@@ -39,8 +39,23 @@
 - Belum diperiksa per game apakah tombol kanan atas menutupi kontrol milik game di sudut itu.
 - Bunyi nyata di pengeras tidak didengar; yang diukur nilai gain dan `muted`.
 
-## Tahap 2 (belum dikerjakan)
-Halaman berdiri sendiri yang punya bunyi (efek atau musik, bukan suara bicara) dan pada audit awal tidak menunjukkan
-tombol suara di salah satu keadaan: `garasi-tempur`, `mojo-swoptops` (layar awal), `stinky-dirty`, `kuis-matematika`,
-`lokomotif-pemberani`, `selamatkan-kereta`, `ejaan-inggris` (layar kategori: musik). Audit itu kasar (satu ketuk per
-halaman); tiap halaman perlu dibuktikan ulang sebelum diubah.
+## Tahap 2: halaman game yang berbunyi (efek, musik) punya tombol suara di setiap layar
+
+Diukur 2026-11-28 dengan menjalani layar tiap halaman: bunyi dibuat di layar tanpa tombol suara pada `garasi-tempur`
+(7 dari 8 layar), `mojo-swoptops` (2 dari 4), `stinky-dirty`, `selamatkan-kereta`, `ejaan-inggris` (kategori, daftar kata).
+
+- **P1** di setiap layar, 390x844 dan 844x390, ada tombol suara di layar: milik halaman atau salinan mengambang;
+  >= 48 px, paling atas, di dalam layar, tidak menutupi kontrol lain.
+- **P2** ketuk salinan membalik keadaan suara halaman (tombol asli berubah) dan salinan menunjukkan keadaan yang sama.
+- **P3** selama tombol asli terlihat, salinan disembunyikan.
+
+Rancangan: `games/data/page-mute.js`. Salinan tidak menyimpan keadaan: ketuk = klik tombol asli halaman. Tempat: kanan
+atas; bila sudut itu sudah dipakai kontrol layar, salinan turun ke bawahnya.
+
+| Tahap | Halaman | Status | Bukti |
+|---|---|---|---|
+| 2a | `garasi-tempur`, `mojo-swoptops` | selesai v65.07 | `qa-prd61-page-mute` 12/0; merah dulu: 7 dan 2 layar tanpa tombol |
+| 2b | `stinky-dirty`, `ejaan-inggris`, `selamatkan-kereta` | belum | suara narasi, musik dan efek punya sakelar terpisah; perlu dipetakan dulu |
+
+Batas jujur 2a: layar dibuat aktif oleh gate (bukan lewat alur main), jadi isi dinamis (misalnya kartu saat bertarung)
+belum ikut diukur.

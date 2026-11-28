@@ -1,0 +1,69 @@
+#!/usr/bin/env node
+// qa-prd61-page-mute — PRD-61 stage 2: a game page that makes sound shows a sound button on EVERY screen.
+// Pages: PAGES below (each: its own sound button, and how muted is read from it).
+//   P1 on every screen of the page (each .scr made active in turn) at 390x844 and 844x390 a sound button is on
+//      screen: the page's own or the floating copy; >= 48 px, on top, inside the viewport, covering no other control.
+//   P2 a tap on the floating copy flips the page's own sound state (its own button's aria-pressed changes) and the
+//      copy shows the same state; a second tap flips it back.
+//   P3 while the page's own button is on screen the copy is hidden (never two).
+// Usage: QA_BASE=http://127.0.0.1:8089 node tools/qa-prd61-page-mute.mjs
+import puppeteer from 'puppeteer'
+
+const BASE = (process.env.QA_BASE || 'http://127.0.0.1:8081').replace(/\/$/, '')
+const PAGES = [
+  { page: 'garasi-tempur', own: '#btn-sound,#p-sound', native: '#btn-sound' },
+  { page: 'mojo-swoptops', own: '#btn-sound,#btn-sound2', native: '#btn-sound' },
+]
+const sleep = ms => new Promise(r => setTimeout(r, ms))
+let pass = 0, fail = 0
+const ok = (c, m) => { if (c) { pass++; console.log('  ok', m) } else { fail++; console.log('  ✗', m) } }
+
+const b = await puppeteer.launch({ headless: 'new', args: ['--no-sandbox', '--mute-audio'] })
+try {
+  for (const cfg of PAGES) for (const [w, h] of [[390, 844], [844, 390]]) {
+    const p = await b.newPage(); const errs = []; p.on('pageerror', e => errs.push(String(e).slice(0, 100)))
+    await p.setViewport({ width: w, height: h, isMobile: true, hasTouch: true })
+    await p.goto(`${BASE}/games/${cfg.page}.html`, { waitUntil: 'load', timeout: 60000 }); await sleep(1200)
+    const res = await p.evaluate(async cfg => {
+      const wait = ms => new Promise(r => setTimeout(r, ms))
+      const on = e => { if (!e || !e.getClientRects().length) return false; const r = e.getBoundingClientRect(), s = getComputedStyle(e)
+        if (r.width < 20 || r.height < 20 || s.visibility === 'hidden' || +s.opacity < 0.1 || r.bottom <= 0 || r.right <= 0 || r.top >= innerHeight || r.left >= innerWidth) return false
+        const t = document.elementFromPoint(Math.min(innerWidth - 1, r.left + r.width / 2), Math.min(innerHeight - 1, r.top + r.height / 2)); return !!t && (e.contains(t) || t.contains(e)) }
+      const scrs = [...document.querySelectorAll('.scr')], rows = [], home = scrs.find(s => s.classList.contains('active'))
+      let flipScreen = null
+      for (const s of scrs) {
+        scrs.forEach(x => x.classList.toggle('active', x === s)); await wait(700)
+        const own = [...document.querySelectorAll(cfg.own)].filter(on), fl = document.getElementById('dunia-page-mute'), flOn = on(fl)
+        const c = own[0] || (flOn ? fl : null), row = { scr: s.id, own: own.length, float: flOn, good: false, why: 'no sound button' }
+        if (c) {
+          const r = c.getBoundingClientRect()
+          const hit = [...document.querySelectorAll('button,a[href],[role="button"],input,select')].find(e => e !== c && !c.contains(e) && !e.contains(c) && on(e) && (() => { const q = e.getBoundingClientRect(); return q.right > r.left && q.left < r.right && q.bottom > r.top && q.top < r.bottom })())
+          row.size = Math.round(r.width) + 'x' + Math.round(r.height)
+          row.why = r.width < 48 || r.height < 48 ? 'under 48 px' : r.left < 0 || r.top < 0 || r.right > innerWidth || r.bottom > innerHeight ? 'off screen' : hit ? 'covers ' + (hit.id || hit.className) : own.length && flOn ? 'two buttons' : ''
+          row.good = !row.why
+          if (flOn && !own.length && !flipScreen) flipScreen = s
+        }
+        rows.push(row)
+      }
+      // P2 on a screen that only has the copy
+      let flip = null
+      if (flipScreen) {
+        scrs.forEach(x => x.classList.toggle('active', x === flipScreen)); await wait(700)
+        const nat = document.querySelector(cfg.native), fl = document.getElementById('dunia-page-mute'), a0 = nat.getAttribute('aria-pressed')
+        fl.click(); await wait(350); const a1 = nat.getAttribute('aria-pressed'), f1 = fl.getAttribute('aria-pressed'), i1 = /stroke="#c0392b"/.test(fl.innerHTML), box = fl.querySelector('svg').getBoundingClientRect().width
+        fl.click(); await wait(350); const a2 = nat.getAttribute('aria-pressed'), f2 = fl.getAttribute('aria-pressed')
+        flip = { scr: flipScreen.id, a0, a1, f1, a2, f2, i1, i2: /stroke="#c0392b"/.test(fl.innerHTML), box }
+      }
+      scrs.forEach(x => x.classList.toggle('active', x === home))
+      return { rows, flip }
+    }, cfg)
+    const bad = res.rows.filter(r => !r.good)
+    ok(res.rows.length >= 3 && bad.length === 0, `P1/P3 ${cfg.page} ${w}x${h}: ${res.rows.length} screens, a sound button on each (own on ${res.rows.filter(r => r.own).length}, floating copy on ${res.rows.filter(r => r.float && !r.own).length}); failing ${bad.length} ${bad.slice(0, 4).map(r => r.scr + ': ' + r.why).join(' | ')}`)
+    const f = res.flip
+    ok(!!f && f.a1 !== f.a0 && f.f1 === f.a1 && f.a2 === f.a0 && f.f2 === f.a2 && f.i1 === true && f.i2 === false && f.box >= 24, `P2 ${cfg.page} ${w}x${h}: ${f ? `on ${f.scr} own button pressed ${f.a0} -> ${f.a1} -> ${f.a2}, copy shows ${f.f1} -> ${f.f2}, crossed icon ${f.i1} -> ${f.i2}, icon ${Math.round(f.box)} px` : 'no screen with the floating copy'}`)
+    ok(errs.length === 0, `${cfg.page} ${w}x${h}: page errors ${errs.length} ${errs[0] || ''}`)
+    await p.close()
+  }
+} finally { await b.close() }
+console.log(`qa-prd61-page-mute: ${pass} passed, ${fail} failed`)
+process.exit(fail ? 1 : 0)

@@ -108,6 +108,8 @@ if [ "${CI_SMOKE:-}" = "1" ]; then
   QA_BASE="http://127.0.0.1:$port" node tools/qa-prd55-mute.mjs
   echo "== film games: sound button always on screen, the game obeys the sound setting (PRD-61)"
   QA_BASE="http://127.0.0.1:$port" node tools/qa-prd61-film-mute.mjs
+  echo "== game pages: a sound button on every screen (PRD-61 stage 2)"
+  QA_BASE="http://127.0.0.1:$port" node tools/qa-prd61-page-mute.mjs
   echo "== G9 Jejak Huruf: picture word, a note per stroke, stroke-order arrows, landscape fit (PRD-52)"
   QA_BASE="http://127.0.0.1:$port" node tools/qa-prd52-g9.mjs
   echo "== one Buku Koleksi per child across games: hub, train, Timmy; old train lists moved (PRD-22)"
