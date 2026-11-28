@@ -135,7 +135,8 @@ const seenP = new Set()
   const one = FAM.build([{ name: 'A', stage: 'g2' }]), base = FAM.steps.find(s => s.id === 'sp-entry').cost
   ok(two.steps.find(s => s.id === 'sp-entry').cost.max === base.max * 3 && one.steps.find(s => s.id === 'sp-entry').cost.max === base.max * 2 && two.steps.find(s => s.id === 'w-nikah-uae').cost.min === FAM.steps.find(s => s.id === 'w-nikah-uae').cost.min * 3, 'L16: per-person and per-document fees count the wife and every child')
   const r = FL.schedule(two.steps, {})
-  ok(r.total[1] <= 90 && r.critical.includes('sp-entry'), `L21: family plan ${r.total} days, critical ${r.critical.join('>')}`)
+  // since PRD-59 8.10 the longest chain is the school attestation (Dinas, Kemenkum, Kemlu, Embassy), not the entry permit
+  ok(r.total[1] <= 90 && r.critical.includes('c-school-uae-1') && r.critical[r.critical.length - 1] === 'f-school', `L21: family plan ${r.total} days, critical ${r.critical.join('>')}`)
   // L21b the plan never puts the departure in the past: steps still open run from today when the start date is behind
   {
     const P = FAM.plan, fresh = P && P(FL, two.steps, {}, '2026-11-28', '2026-11-28')

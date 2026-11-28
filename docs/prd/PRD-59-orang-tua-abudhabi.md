@@ -313,3 +313,39 @@ Diukur dulu (390x844, keadaan awal): kata terlihat 239 (dokumen), 345 (keluarga)
 - Tracker di landing: rincian per menu dibuang dari kalimat (sudah ada di 4 kartu di atasnya).
 - Kata terlihat sesudahnya: 154 (dokumen), 171 (SIM), 280 (koper sebelum daftar "Perlu dikonfirmasi" dilipat).
 - Batas jujur: judul langkah dan isi langkah yang dibuka tidak disunting; kata-katanya berasal dari data bersumber.
+
+### 8.9 Tooltip spesifik dan tanda negara (owner 2026-11-28)
+
+Owner: "Lokasi tulisannya kantor yang didatangi, alamat dan jam layanan. Aneh general sekali, semua tooltip harus
+specific dan detail" dan "banyak yang belum ada tandanya apakah itu di Indonesia atau proses di Abu Dhabi".
+
+- Tombol info sebuah kolom di dalam langkah menampilkan data langkah ITU sebagai baris (tempat, alamat, jam, negara,
+  situs, biaya, kurs, jenis angka, sumber, tanggal cek, langkah yang menunggu). Definisi kolom tidak dipakai lagi di
+  dalam langkah. Judul tooltip memuat nomor dan nama langkah.
+- Setiap langkah membawa tanda di kepalanya: Di Indonesia, Di Abu Dhabi, atau Online. Terlihat saat langkah tertutup.
+- Hukum: L30 (tanda negara), L31 (tooltip per langkah, ID dan EN) di `tools/qa-prd59-uae.mjs`.
+
+### 8.10 Sekolah anak lengkap sebelum berangkat (owner 2026-11-28)
+
+Owner: "kelengkapan anak saya sekolah bagaimana?" dan "harus complete jangan sampai ada yang miss, apalagi saya
+sudah di Abu Dhabi nggak bisa lagi bolak-balik".
+
+Dibaca langsung 2026-11-28:
+- ADEK Student Administrative Affairs Policy v1.2 (September 2025), 1.5: formulir, akta kelahiran, paspor anak,
+  Emirates ID anak (boleh menyusul dengan surat pernyataan sampai akhir term), paspor dan bukti izin tinggal orang
+  tua, berkas kesehatan sesuai DoH, dan untuk Grade 2 ke atas (juga Grade 1 yang masuk tengah tahun) laporan hasil
+  belajar dan Transfer Certificate "attested if applicable to the country of transfer". 1.7: penempatan menurut
+  umur per 31 Agustus dan kelas terakhir yang selesai. ADEK tidak menerbitkan daftar negara.
+- Sumber sekunder (GEMS American Academy Abu Dhabi, lembar Transfer Certificate): untuk Asia wajib stempel
+  sekolah, Kementerian Pendidikan, Kementerian Luar Negeri, dan Kedutaan UAE di negara asal; dokumen berbahasa
+  Inggris atau Arab.
+
+Perubahan:
+- Rantai pengesahan rapor dan surat pindah menjadi empat langkah sendiri di Indonesia (Dinas Pendidikan, Kemenkum,
+  Kemlu, Kedutaan UAE dan MoFA UAE), sebelum pendaftaran sekolah. Sebelumnya hanya catatan "bila diminta".
+- Langkah "Pilih sekolah" berisi 8 jawaban tertulis yang diminta dari sekolah sebelum keluarga berangkat.
+- Anak yang masuk kelas 1 juga mendapat langkah surat pindah (pindah di tengah tahun ajaran UAE).
+- Hukum: L32 (urutan dan negara rantai), `test-uae-data` L21 (jalur terpanjang kini rantai sekolah).
+
+Belum terbukti: loket, biaya dan lama di Dinas Pendidikan (tidak ada sumber resmi); apakah Dinas atau kementerian
+pusat yang diterima sebagai "Ministry of Education"; tarif Kedutaan (halaman resmi tidak menampilkan angka).

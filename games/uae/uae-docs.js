@@ -41,21 +41,63 @@
     pmap: ['Peta', 'Semua bagian sekaligus. Ketuk bagian untuk melompat ke sana.'],
     filter: ['Saring', 'Tampilkan hanya langkah dengan status tertentu.']
   }
+  // PRD-59 8.9: every step says where it happens. The reader is already in Abu Dhabi, so "in Indonesia" means
+  // someone there does it. Listed by id (a family step for a child keeps its base id as prefix).
+  var AT_AE = ['permit', 'insurance', 'medical', 'eid', 'degree', 'uaepass-up', 'bank', 'kbri', 'sp-', 'w-translate', 'f-medical', 'f-residence', 'f-school']
+  var AT_ON = ['offer', 'uaepass', 'c-school-ask']
+  var AT_LABEL = { id: 'Di Indonesia', ae: 'Di Abu Dhabi', on: 'Online' }
+  function atOf(s) {
+    var hit = function (l) { return l.some(function (k) { return s.id === k || s.id.indexOf(k) === 0 && (k.slice(-1) === '-' || s.id.charAt(k.length) === '-' || s.id.charAt(k.length) === ':' || s.id.charAt(k.length) === '_') }) }
+    if (s.id === 'c-school-ask' || s.id.indexOf('c-school-ask-') === 0) return 'on'
+    if (s.land === 'id' || s.land === 'ae') return s.land
+    if (s.id === 'uaepass') return 'on'
+    return hit(AT_AE) ? 'ae' : hit(AT_ON) ? 'on' : 'id'
+  }
+  var curStep = null
+  function host(u) { try { return new URL(u).hostname.replace(/^www\./, '') } catch (e) { return '' } }
+  function payerText(s) { return s.payer === 'employer' ? 'Biasanya pemberi kerja (cek kontrak)' : s.payer === 'either' ? 'Tergantung kontrak' : 'Sendiri' }
+  // PRD-59 8.9: the info button of a field inside a step shows THAT step's facts, row by row (never a definition
+  // of the field). Rows with no value are left out; each value is a text of its own so it is translated like the page.
+  function fieldTip(k, s) {
+    var w = s.where || {}, c = s.cost || {}, st = F.state(saved, s.id), it = F.items(s, st), at = AT_LABEL[atOf(s)]
+    var hosts = (s.sources || []).map(host).filter(function (h, i, a) { return h && a.indexOf(h) === i })
+    var used = D.steps.filter(function (x) { return (x.needs || []).indexOf(s.id) >= 0 }).map(function (x) { return ['Dipakai untuk langkah', num[x.id] + '. ' + x.title] })
+    var waits = (s.needs || []).filter(function (id) { return num[id] }).map(function (id) { return ['Menunggu langkah', num[id] + '. ' + D.steps[num[id] - 1].title] })
+    var srcRows = hosts.map(function (h) { return ['Sumber', h] }).concat([['Dicek', s.checked || D.checked]])
+    var money = [['Biaya', costText(c)]].concat(c.cur === 'AED' && c.max ? [['Dalam rupiah', rp(c.min * fx()) + (c.min !== c.max ? ' sampai ' + rp(c.max * fx()) : '')], ['Kurs', 'AED 1 = ' + rp(fx())]] : [])
+    var kind = [['Jenis angka', c.est ? 'Perkiraan, belum dari sumber resmi' : 'Dari sumber resmi']]
+    var rows = {
+      where: [['Tempat', w.name], ['Alamat', w.address], ['Jam layanan', w.hours], ['Negara', at], ['Situs', host(w.online)], ['Berkas dibawa', it.total ? it.total + ' berkas' : '']],
+      issuer: [['Penerbit', s.issuer], ['Negara', at], ['Hasilnya', s.result], ['Waktu proses', s.time]],
+      why: [['Untuk apa', s.why]].concat(used, srcRows),
+      bring: [['Jumlah berkas', String(it.total)], ['Sudah siap', String(it.checked)]].concat((s.bring || []).map(function (b, i) { return [String(i + 1), b.text, b.copies] })),
+      pages: [['Jumlah lembar', s.pages], ['Hasilnya', s.result]],
+      time: [['Waktu proses', s.time], ['Jenis angka', /perkiraan/i.test(s.time || '') ? 'Perkiraan, sumber resmi tidak menyebut lamanya' : 'Menurut sumber']].concat(waits),
+      cost: money.concat(kind, [['Rincian', c.note], ['Berlaku per', c.asOf], ['Dibayar oleh', payerText(s)]]),
+      payer: [['Dibayar oleh', payerText(s)]].concat(money, [['Rincian', c.note]]),
+      result: [['Hasilnya', s.result]].concat(used),
+      notes: [['Catatan', s.notes]].concat(srcRows),
+      sources: (s.sources || []).map(function (u, i) { return ['Sumber ' + (i + 1), host(u)] }).concat([['Dicek', s.checked || D.checked]], F.stale(s.checked || D.checked) ? [['Status', 'perlu dicek ulang']] : [])
+    }[k]
+    return rows ? rows.filter(function (r) { return r[1] != null && String(r[1]) !== '' }) : null
+  }
   var GLOSS = D.glossary || (window.UAEFamily && window.UAEFamily.glossary) || []
-  function tipBtn(k) { return ' <button type="button" class="u-tip" data-act="tip" data-k="' + k + '" aria-label="Penjelasan: ' + esc(TIP[k][0]) + '">' + ICON.info + '</button>' }
+  function tipBtn(k) { return ' <button type="button" class="u-tip" data-act="tip" data-k="' + k + '"' + (curStep ? ' data-s="' + esc(curStep) + '"' : '') + ' aria-label="Penjelasan: ' + esc(TIP[k][0]) + '">' + ICON.info + '</button>' }
   function dt(k, label) { return '<dt>' + esc(label || TIP[k][0]) + tipBtn(k) + '</dt>' }
   function termsOf(s) {
     var text = [s.title, s.why, s.notes, s.issuer, (s.where || {}).name].concat((s.bring || []).map(function (b) { return b.text })).join(' ')
     return GLOSS.filter(function (g) { return text.indexOf(g.term) >= 0 })
   }
-  function showTip(title, text, from) {
+  function showTip(title, text, from, rows) {
     var box = $('u-tipbox')
     if (!box) {
       box = document.createElement('div'); box.id = 'u-tipbox'; box.className = 'u-tipbox'; box.setAttribute('popover', ''); box.setAttribute('role', 'dialog')
-      box.innerHTML = '<strong id="u-tipbox-h"></strong><p id="u-tipbox-p"></p><button type="button" class="u-btn" data-act="tipclose">Tutup</button>'
+      box.innerHTML = '<strong id="u-tipbox-h"></strong><p id="u-tipbox-p"></p><dl id="u-tipbox-dl" class="u-tiprows"></dl><button type="button" class="u-btn" data-act="tipclose">Tutup</button>'
       box.setAttribute('aria-labelledby', 'u-tipbox-h'); document.body.appendChild(box)
     }
-    $('u-tipbox-h').textContent = title; $('u-tipbox-p').textContent = text
+    $('u-tipbox-h').textContent = title; $('u-tipbox-p').textContent = text || ''; $('u-tipbox-p').hidden = !text
+    $('u-tipbox-dl').hidden = !rows
+    $('u-tipbox-dl').innerHTML = (rows || []).map(function (r) { return '<div><dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + (r[2] ? ' <span class="u-muted">(' + esc(r[2]) + ')</span>' : '') + '</dd></div>' }).join('')
     if (box.showPopover) { try { box.showPopover() } catch (e) {} } else box.classList.add('show')
     box.querySelector('button').focus({ preventScroll: true }); box._from = from
   }
@@ -93,6 +135,7 @@
   }
 
   function stepHtml(s) {
+    curStep = s.id
     var terms = termsOf(s), st = F.state(saved, s.id), c = s.cost || {}, wait = F.blockedBy(D.steps, saved, s.id), it = F.items(s, st), where = s.where || {}
     var bring = (s.bring || []).map(function (b) {
       return '<li><label class="u-check"><input type="checkbox" data-act="item" data-item="' + esc(b.id) + '"' + (st.bring[b.id] ? ' checked' : '') + '><span>' + esc(b.text) + (b.copies ? ' <span class="u-muted">(' + esc(b.copies) + ')</span>' : '') + '</span></label></li>'
@@ -104,7 +147,7 @@
       '<button type="button" class="u-step-head" aria-expanded="false" aria-controls="body-' + s.id + '" data-act="toggle">' +
         '<span class="u-num">' + (st.status === 'done' ? ICON.tick : num[s.id]) + '</span>' +
         '<span><span class="u-step-title">' + esc(s.title) + '</span><br><span class="u-step-sub">' + esc(s.issuer) + '</span><br>' +
-          '<span class="u-tag u-st-' + st.status + '">' + STATUS[st.status] + '</span>' + (it.total ? ' <span class="u-muted u-small">' + it.checked + '/' + it.total + ' berkas</span>' : '') +
+          '<span class="u-tag u-st-' + st.status + '">' + STATUS[st.status] + '</span> <span class="u-tag u-at-' + atOf(s) + '">' + AT_LABEL[atOf(s)] + '</span>' + (it.total ? ' <span class="u-muted u-small">' + it.checked + '/' + it.total + ' berkas</span>' : '') +
           (wait.length && st.status !== 'done' ? '<br><span class="u-wait">Tunggu langkah ' + wait.map(function (w) { return num[w] }).join(', ') + ' dulu</span>' : '') +
           '<span class="u-step-cost"><span class="u-money">' + esc(costText(c)) + '</span>' + (s.payer === 'employer' ? ' <span class="u-tag u-tag-emp">pemberi kerja</span>' : '') + '</span></span>' +
         '<span class="u-step-end">' + ICON.chev + '</span>' +
@@ -116,11 +159,11 @@
           (where.map ? '<br><a href="' + esc(where.map) + '" target="_blank" rel="noopener">' + ICON.pin + '<span>buka peta</span></a>' : '') +
           (where.online ? '<br><a href="' + esc(where.online) + '" target="_blank" rel="noopener">layanan online</a>' : '') + '</dd></div>' +
         '<div class="u-wide">' + dt('bring', 'Yang dibawa (centang yang sudah siap)') + '<dd><ul class="u-checks">' + bring + '</ul></dd></div>' +
-        '<div>' + dt('pages') + '<dd>' + esc(s.pages || '-') + '</dd></div>' +
+        (s.pages ? '<div>' + dt('pages') + '<dd>' + esc(s.pages) + '</dd></div>' : '') +
         '<div>' + dt('time') + '<dd>' + esc(s.time || '-') + '</dd></div>' +
         '<div>' + dt('cost') + '<dd><span class="u-money">' + esc(costText(c)) + '</span>' + aedIdr + (c.est ? ' <span class="u-tag u-tag-est">perkiraan</span>' : '') +
           (c.note ? '<br><span class="u-muted">' + esc(c.note) + '</span>' : '') + '<br><span class="u-muted">berlaku ' + esc(c.asOf) + '</span></dd></div>' +
-        '<div>' + dt('payer') + '<dd>' + (s.payer === 'employer' ? 'Biasanya pemberi kerja (cek kontrak)' : s.payer === 'either' ? 'Tergantung kontrak' : 'Sendiri') + '</dd></div>' +
+        '<div>' + dt('payer') + '<dd>' + payerText(s) + '</dd></div>' +
         (s.result ? '<div>' + dt('result') + '<dd>' + esc(s.result) + '</dd></div>' : '') +
         (s.notes ? '<div class="u-wide">' + dt('notes') + '<dd>' + esc(s.notes) + '</dd></div>' : '') +
         (terms.length ? '<div class="u-wide">' + dt('terms') + '<dd class="u-terms">' + terms.map(function (g) { return '<button type="button" class="u-chip u-term" data-act="term" data-term="' + esc(g.term) + '">' + esc(g.term) + '</button>' }).join('') + '</dd></div>' : '') +
@@ -162,7 +205,12 @@
   document.addEventListener('click', function (e) {
     var b = e.target.closest('[data-act]'); if (!b || b.tagName === 'INPUT' || b.tagName === 'TEXTAREA') return
     var li = b.closest('.u-step'), id = li && li.dataset.id, a = b.dataset.act
-    if (a === 'tip') { e.preventDefault(); showTip(TIP[b.dataset.k][0], TIP[b.dataset.k][1], b) }
+    if (a === 'tip') {
+      e.preventDefault()
+      var ts = b.dataset.s && num[b.dataset.s] ? D.steps[num[b.dataset.s] - 1] : null, tr = ts ? fieldTip(b.dataset.k, ts) : null
+      if (tr && tr.length) showTip(TIP[b.dataset.k][0] + ': ' + num[ts.id] + '. ' + ts.title, '', b, tr)
+      else showTip(TIP[b.dataset.k][0], TIP[b.dataset.k][1], b)
+    }
     else if (a === 'term') { var g = GLOSS.filter(function (x) { return x.term === b.dataset.term })[0]; if (g) showTip(g.term, g.tip, b) }
     else if (a === 'tipclose') { var bx = $('u-tipbox'); if (bx.hidePopover) bx.hidePopover(); else bx.classList.remove('show'); if (bx._from) bx._from.focus({ preventScroll: true }) }
     else if (a === 'toggle') setOpen(li, !li.classList.contains('open'))

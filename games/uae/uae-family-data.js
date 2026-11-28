@@ -15,6 +15,8 @@
   var KEMLU = 'https://legalisasi.kemlu.go.id/en'
   var AHU = 'https://ahu.go.id/'
   var AHU_FEE = 'https://portal.ahu.go.id/uploads/324489_Matriks%20Jenis%20dan%20Tarif%20PNBP%20Ditjen%20AHU%20PP%2028%202019.pdf'
+  // a school in Abu Dhabi that publishes which stamps a Transfer Certificate needs per region (secondary source)
+  var TC_STAMPS = 'https://www.gemsaa-abudhabi.com/-/media/Project/GEMS/GAA_GEMS_American_Academy_Abu_Dhabi/_Files-and-Documents/TC-info-revised.pdf'
   var ADEK = 'https://www.adek.gov.ae/-/media/Project/TAMM/ADEK/Policies/School-Policies/Teaching-and-Learning/ADEK_S_Student-Administrative-Affairs-Policy_EN_1_2.pdf'
   var IMI_ANAK = 'https://jogja.imigrasi.go.id/syarat-pembuatan-paspor-anak-dan-cara-mengurusnya/'
   var KEMENAG = 'https://simbi.kemenag.go.id/info-nikah/legalisasi'
@@ -149,13 +151,20 @@
       bring: [{ id: 'orig', text: 'Akta kelahiran asli berstiker Kemlu', copies: '1 asli' }],
       cost: c(0, 0, 'AED', false, 'Biaya terhitung di langkah pengesahan Kedutaan UAE (istri).'), payer: 'self', needs: ['c-akta-kemlu'], days: { min: 0, max: 0 }, time: 'Bersama langkah istri', sources: [MOFA_JKT] },
     { id: 'c-school-ask', who: 'child', land: 'ae', phase: 'child', school: true, title: 'Pilih sekolah di Abu Dhabi dan minta daftar dokumennya secara tertulis', issuer: 'Sekolah tujuan (aturan ADEK)', where: { name: 'Bagian penerimaan sekolah tujuan' },
-      why: 'ADEK menetapkan minimal, tetapi setiap sekolah punya daftar sendiri. Tanyakan tertulis: perlu rapor dan surat pindah disahkan Kedutaan atau tidak, dan dalam bahasa apa.',
-      bring: [{ id: 'list', text: 'Email jawaban sekolah tentang dokumen yang diminta', copies: '1' }],
+      why: 'ADEK menetapkan dokumen minimal; setiap sekolah menambah daftarnya sendiri. Semua jawaban diminta lewat email SEBELUM keluarga berangkat, karena pengesahan rapor hanya bisa dikerjakan di Indonesia.',
+      bring: [{ id: 'seat', text: 'Email sekolah: kursi tersedia di kelas yang dituju, dan tanggal mulai', copies: '1' },
+        { id: 'list', text: 'Email sekolah: daftar dokumen yang diminta', copies: '1' },
+        { id: 'attest', text: 'Jawaban tertulis: rapor dan surat pindah harus disahkan sampai Kedutaan UAE atau tidak', copies: '1' },
+        { id: 'lang', text: 'Jawaban tertulis: bahasa dokumen (ADEK lewat sekolah: Inggris atau Arab) dan siapa yang boleh menerjemahkan', copies: '1' },
+        { id: 'years', text: 'Jawaban tertulis: rapor berapa tahun terakhir yang diminta', copies: '1' },
+        { id: 'grade', text: 'Jawaban tertulis: kelas penempatan anak (ADEK: menurut umur per 31 Agustus dan kelas terakhir yang selesai)', copies: '1' },
+        { id: 'test', text: 'Jadwal tes masuk atau wawancara, dan apakah bisa daring dari Indonesia', copies: '1' },
+        { id: 'fee', text: 'Rincian biaya tertulis: pendaftaran, uang sekolah per term, seragam, bus', copies: '1' }],
       cost: c(0, 0, 'AED', false), payer: 'self', needs: [], days: { min: 2, max: 10 }, est: true, time: 'Tergantung sekolah', sources: [ADEK] },
-    { id: 'c-school-docs', who: 'child', land: 'id', phase: 'child', school: true, title: 'Rapor terakhir dan surat pindah (Transfer Certificate) dari sekolah asal', issuer: 'Sekolah asal (dan Dinas Pendidikan bila perlu disahkan)', where: { name: 'Sekolah asal, lalu Dinas Pendidikan kabupaten/kota' },
+    { id: 'c-school-docs', who: 'child', land: 'id', phase: 'child', school: true, title: 'Rapor terakhir dan surat pindah (Transfer Certificate) dari sekolah asal', issuer: 'Sekolah asal', where: { name: 'Sekolah asal anak (tata usaha dan kepala sekolah)' },
       why: 'ADEK: untuk masuk kelas 2 ke atas, dan juga kelas 1 bila pindah di tengah tahun ajaran, wajib laporan hasil belajar dan Transfer Certificate yang menyebut kelas terakhir yang SELESAI; penempatan kelas mengikuti itu. Penyetaraan (equivalency) hanya untuk SMA kelas 10-12, tidak untuk SD.',
-      bring: [{ id: 'rapor', text: 'Rapor terakhir, ditandatangani dan distempel kepala sekolah', copies: '1 asli + 2 salinan' }, { id: 'tc', text: 'Surat keterangan pindah / Transfer Certificate, menyebut kelas terakhir yang selesai', copies: '1 asli + 2 salinan' }, { id: 'en', text: 'Versi bahasa Inggris dari sekolah atau terjemahan tersumpah', copies: '1' }],
-      cost: c(0, 0, 'IDR', true, 'Rantai pengesahan rapor (Dinas, Kemenkum, Kemlu, Kedutaan) TIDAK disebut sumber resmi; jalankan hanya bila sekolah tujuan memintanya.'), payer: 'self', needs: ['c-school-ask'], days: { min: 2, max: 14 }, est: true, time: 'Tergantung sekolah dan Dinas', sources: [ADEK] },
+      bring: [{ id: 'rapor', text: 'Rapor terakhir, ditandatangani dan distempel kepala sekolah', copies: '1 asli + 2 salinan' }, { id: 'tc', text: 'Surat keterangan pindah / Transfer Certificate, menyebut kelas terakhir yang selesai', copies: '1 asli + 2 salinan' }, { id: 'en', text: 'Versi bahasa Inggris dari sekolah atau terjemahan tersumpah', copies: '1' }, { id: 'stamp', text: 'Cek: stempel sekolah dan tanda tangan kepala sekolah ada di rapor dan di surat pindah', copies: 'cek' }, { id: 'name', text: 'Cek: nama dan tanggal lahir sama persis dengan paspor anak', copies: 'cek' }],
+      cost: c(0, 0, 'IDR', true, 'Sekolah asal umumnya tidak memungut biaya (belum ada sumber). Biaya pengesahan ada di empat langkah berikutnya.'), payer: 'self', needs: ['c-school-ask'], days: { min: 2, max: 14 }, est: true, time: 'Tergantung sekolah dan Dinas', sources: [ADEK] },
     { id: 'c-vaccine', who: 'child', land: 'id', phase: 'child', title: 'Catatan imunisasi dalam bahasa Inggris', issuer: 'Puskesmas atau rumah sakit/klinik', where: { name: 'Puskesmas atau rumah sakit dengan layanan internasional' },
       why: 'ADEK: perawat sekolah membuat berkas kesehatan sesuai DoH untuk murid dari luar UAE; DoH melengkapi vaksin (mis. MMR dan cacar air 2 dosis) bila tidak ada catatan. Tidak ada aturan resmi yang mewajibkan terjemahan atau legalisasi.',
       bring: [{ id: 'kia', text: 'Buku KIA / kartu imunisasi asli', copies: '1 asli' }, { id: 'cert', text: 'Surat keterangan imunisasi berbahasa Inggris (nama vaksin dan tanggal) yang ditandatangani dokter', copies: '1 asli + 1 salinan' }],
@@ -178,9 +187,28 @@
       cost: c(300, 1200, 'AED', true, 'Per orang. ICP: permohonan 100 + penerbitan izin tinggal per tahun 100 + layanan pintar 100; Emirates ID terpisah. Angka sekunder berbeda jauh (lihat catatan entry permit).'), payer: 'self', per: 'head', needs: ['f-medical'], days: { min: 2, max: 14 }, time: 'ICP 2 hari kerja; kartu dikirim kurir', sources: [ICP_RES, ICP_EID] },
     { id: 'f-school', who: 'family', land: 'ae', phase: 'family', school: true, title: 'Daftarkan anak di sekolah', issuer: 'Sekolah tujuan (aturan ADEK)', where: { name: 'Sekolah tujuan' },
       why: 'ADEK: akta kelahiran, paspor anak, Emirates ID (anak dari luar UAE boleh menyusul dengan surat pernyataan), paspor dan bukti izin tinggal orang tua.',
-      bring: [{ id: 'akta', text: 'Akta kelahiran (yang disahkan)', copies: 'asli + salinan' }, { id: 'pass', text: 'Paspor anak', copies: 'salinan' }, { id: 'eid', text: 'Emirates ID anak, atau surat pernyataan menyusul', copies: 'salinan' }, { id: 'parents', text: 'Paspor dan izin tinggal ayah dan ibu', copies: 'salinan' }, { id: 'tc', text: 'Rapor dan Transfer Certificate', copies: 'asli' }, { id: 'vac', text: 'Catatan imunisasi', copies: 'asli' }, { id: 'form', text: 'Formulir pendaftaran sekolah', copies: '1' }, { id: 'consent', text: 'Persetujuan layanan kesehatan sekolah yang ditandatangani orang tua', copies: '1' }],
-      cost: c(0, 0, 'AED', true, 'Uang sekolah tergantung sekolah.'), payer: 'self', needs: ['f-flight', 'c-school-docs', 'c-vaccine'], days: { min: 2, max: 14 }, est: true, time: 'Tergantung sekolah', sources: [ADEK] }
+      bring: [{ id: 'akta', text: 'Akta kelahiran (yang disahkan)', copies: 'asli + salinan' }, { id: 'pass', text: 'Paspor anak', copies: 'salinan' }, { id: 'eid', text: 'Emirates ID anak, atau surat pernyataan menyusul', copies: 'salinan' }, { id: 'parents', text: 'Paspor dan izin tinggal ayah dan ibu', copies: 'salinan' }, { id: 'tc', text: 'Rapor dan Transfer Certificate yang sudah disahkan', copies: 'asli' }, { id: 'vac', text: 'Catatan imunisasi', copies: 'asli' }, { id: 'form', text: 'Formulir pendaftaran sekolah', copies: '1' }, { id: 'consent', text: 'Persetujuan layanan kesehatan sekolah yang ditandatangani orang tua', copies: '1' }],
+      cost: c(0, 0, 'AED', true, 'Uang sekolah tergantung sekolah.'), payer: 'self', needs: ['f-flight', 'c-school-uae', 'c-vaccine'], days: { min: 2, max: 14 }, est: true, time: 'Tergantung sekolah', sources: [ADEK] }
   )
+
+  // PRD-59 8.10: ADEK asks for a Transfer Certificate "attested if applicable to the country of transfer" and publishes
+  // no country list; an Abu Dhabi school lists Asia as: school, Ministry of Education, Ministry of Foreign Affairs, UAE
+  // Embassy. The reader cannot fly back, so the chain is a step of its own, in Indonesia, before the flight.
+  var SCH = 'rapor dan surat pindah'
+  var schChain = [
+    { id: 'c-school-dinas', who: 'child', land: 'id', phase: 'child', school: true, title: 'Pengesahan ' + SCH + ' di Dinas Pendidikan', issuer: 'Dinas Pendidikan kabupaten/kota (SD dan SMP) atau provinsi (SMA)', where: { name: 'Dinas Pendidikan tempat sekolah asal berada' },
+      why: 'ADEK meminta surat pindah yang disahkan bila berlaku untuk negara asal. Sebuah sekolah di Abu Dhabi menulis untuk Asia: stempel sekolah, Kementerian Pendidikan, Kementerian Luar Negeri, lalu Kedutaan UAE, semuanya wajib. Lewati langkah ini hanya bila sekolah tujuan menulis bahwa pengesahan tidak diminta.',
+      bring: [{ id: 'rapor', text: 'Rapor asli berstempel sekolah', copies: '1 asli + 1 salinan' }, { id: 'tc', text: 'Surat pindah asli berstempel sekolah', copies: '1 asli + 1 salinan' }, { id: 'ktp', text: 'Fotokopi KTP orang tua yang datang', copies: '1' }, { id: 'ask', text: 'Tanyakan lebih dulu lewat telepon: loket, syarat, dan lamanya (belum ada sumber resmi)', copies: 'cek' }],
+      cost: c(0, 0, 'IDR', true, 'Belum ada sumber resmi untuk biaya dan lamanya; tanyakan Dinas.'), payer: 'self', needs: ['c-school-docs'], days: { min: 1, max: 7 }, est: true, time: 'Perkiraan 1 sampai 7 hari kerja', sources: [ADEK, TC_STAMPS] }
+  ].concat(chain('c-school', 'child', SCH, ['c-school-dinas']), [
+    { id: 'c-school-uae', who: 'child', land: 'id', phase: 'child', school: true, title: 'Pengesahan ' + SCH + ' di Kedutaan UAE dan MoFA UAE', issuer: 'UAE Embassy Jakarta dan MoFA UAE', where: EMB,
+      why: 'Stempel terakhir dari rantai pengesahan. Ajukan bersama buku nikah dan akta kelahiran bila waktunya cocok, supaya satu kali kirim.',
+      bring: [{ id: 'orig', text: 'Rapor dan surat pindah asli yang sudah berstiker Kemlu, tidak dilaminasi', copies: '1 asli per dokumen' }, { id: 'copy', text: 'Fotokopi tiap dokumen', copies: '1' }, { id: 'pass', text: 'Fotokopi paspor pemohon', copies: '1' }, { id: 'receipt', text: 'Bukti bayar dari portal MoFA (dicetak)', copies: '1' }],
+      cost: c(600, 600, 'AED', true, 'Dua dokumen (rapor dan surat pindah), masing-masing AED 300 menurut potongan pencarian (AED 150 Kedutaan + AED 150 MoFA); halaman resmi tidak menampilkan tarif. Ditambah biaya layanan VFS/BLS dan kurir.'),
+      payer: 'self', needs: ['c-school-kemlu'], days: { min: 3, max: 7 }, est: true, time: 'MoFA: 3-7 hari kerja lewat kurir; kurir ambil dalam 24 jam, antar 24-48 jam', sources: [MOFA_JKT, TC_STAMPS] }
+  ])
+  schChain.forEach(function (x) { x.school = true; if (x.id === 'c-school-ahu') x.bring = x.bring.map(function (b) { return b.id === 'spec' ? { id: 'spec', text: 'Bila AHU belum punya contoh tanda tangan pejabat Dinas Pendidikan: minta spesimen tanda tangan ke Dinas', copies: 'bila diminta' } : b }) })
+  Array.prototype.splice.apply(steps, [steps.map(function (x) { return x.id }).indexOf('c-vaccine'), 0].concat(schChain))
 
   // the entry permit is filed once the papers from Indonesia are back: list it after the wife and child steps
   var entry = steps.filter(function (x) { return x.id === 'sp-entry' })[0]
@@ -194,9 +222,10 @@
   // PRD-59C §3: child steps are repeated per child. A child step needing a child step needs the SAME child's; any other
   // step needing a child step needs it for EVERY child that has it. Ids become '<id>-<k>' (k = 1..n), titles carry the
   // child's name. School stage decides the school steps (ADEK policy 1.5.2): 'pre' = not yet at school (no school
-  // steps), 'g1' = entering Grade 1 (school chosen, no Transfer Certificate), 'g2' = Grade 2 or above (all).
+  // steps), 'g1' = entering Grade 1 and 'g2' = Grade 2 or above get all of them: ADEK asks a Transfer Certificate from Grade 2,
+  // and from Grade 1 when the child joins mid-year, which a move in the middle of the UAE school year is.
   var STAGES = [{ id: 'g2', title: 'Kelas 2 ke atas' }, { id: 'g1', title: 'Masuk kelas 1' }, { id: 'pre', title: 'Belum sekolah' }]
-  var SKIP = { pre: { 'c-school-ask': 1, 'c-school-docs': 1 }, g1: { 'c-school-docs': 1 }, g2: {} }
+  var SKIP = { pre: { 'c-school-ask': 1, 'c-school-docs': 1, 'c-school-dinas': 1, 'c-school-ahu': 1, 'c-school-kemlu': 1, 'c-school-uae': 1 }, g1: {}, g2: {} }
   function kidOf(x, k) {
     var o = typeof x === 'string' ? { name: x } : Object.assign({}, x || {})
     o.name = String(o.name || '').trim().slice(0, 24) || ('Anak ' + (k + 1)); if (!SKIP[o.stage]) o.stage = 'g2'

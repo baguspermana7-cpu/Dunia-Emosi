@@ -425,3 +425,13 @@ html[lang="en"] .u-id-only { display: none; }
 .u-tl-sum p { margin: 0 0 8px; }
 .u-tl-ok { background: var(--u-done-bg, #e3f4e6); color: var(--u-done, #1d6b34); }
 .u-tl-late { background: var(--u-warn-bg); color: var(--u-warn); }
+
+/* PRD-59 8.9: where a step happens, and tooltips that list the facts of one step */
+.u-at-id { background: #e7ecff; color: #1f3a8a; }
+.u-at-ae { background: #dff3ea; color: #14573a; }
+.u-at-on { background: #f1e9ff; color: #5a2ca0; }
+.u-tiprows { margin: 0 0 12px; display: grid; gap: 8px; max-height: 52vh; overflow: auto; }
+.u-tiprows > div { display: grid; grid-template-columns: minmax(0, 8em) minmax(0, 1fr); gap: 10px; align-items: baseline; }
+.u-tiprows dt { font-size: 14px; font-weight: 800; color: var(--u-muted); }
+.u-tiprows dd { margin: 0; overflow-wrap: anywhere; }
+.u-tipbox [hidden] { display: none; }

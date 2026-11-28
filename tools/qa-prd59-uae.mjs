@@ -524,6 +524,48 @@ try {
     const folds = rows.reduce((a, r) => a + r.n, 0), bad = rows.filter(r => r.long.length || r.shut !== r.n || r.small || r.opened !== r.n || r.text !== r.n || r.printOpen !== r.n || r.after || r.errs)
     ok(folds >= 12 && bad.length === 0, `L29: ${folds} folded explanations on 5 pages, all closed at rest, handle >= 44 px, each opens and shows its text, print opens all; paragraphs over 140 characters on screen 0; failing ${bad.length} ${bad.slice(0, 2).map(r => r.f + ' ' + JSON.stringify(r).slice(0, 160)).join(' | ')}`)
   }
+  // L30-L32 (PRD-59 8.9, 8.10)
+  //  L30 every step says where it happens: In Indonesia / In Abu Dhabi / Online, in its head (visible while closed).
+  //  L31 the info button of a field inside a step lists THAT step's facts as rows (never a definition of the field);
+  //      its heading names the step; the "Lokasi" rows equal the step's own place, and in EN no Indonesian is left.
+  //  L32 a school child has the attestation chain as steps in Indonesia, before school registration.
+  for (const f of ['pindah-abudhabi', 'visa-keluarga-uae']) {
+    const { p, errs } = await page(390, 844)
+    await p.goto(BASE + '/games/' + f + '.html', { waitUntil: 'load' }); await sleep(400)
+    await p.evaluate(() => window.UAEI18N.set('id')); await sleep(400)
+    const m = await p.evaluate(async () => {
+      const steps = [...document.querySelectorAll('.u-step')], tags = {}, noTag = [], flat = x => x.replace(/\s+/g, ' ').trim()
+      for (const s of steps) { const t = s.querySelector('.u-step-head [class*="u-at-"]'); if (!t || !t.getBoundingClientRect().height) noTag.push(s.dataset.id); else tags[t.textContent] = (tags[t.textContent] || 0) + 1 }
+      const tips = [...document.querySelectorAll('.u-step-body .u-tip[data-k]')].filter(x => !/^(status|actual|note|terms)$/.test(x.dataset.k))
+      const generic = [], wrongHead = [], wrongPlace = []
+      for (const t of tips) {
+        t.click(); const dl = document.getElementById('u-tipbox-dl'), st = t.closest('.u-step'), title = st.querySelector('.u-step-title').textContent
+        if (!dl || dl.hidden || !dl.children.length) generic.push(st.dataset.id + '/' + t.dataset.k)
+        if (!document.getElementById('u-tipbox-h').textContent.includes(title)) wrongHead.push(st.dataset.id + '/' + t.dataset.k)
+        if (t.dataset.k === 'where') { const dd = flat(t.closest('div').querySelector('dd').innerText.split('\n')[0]); if (dd && !flat(dl.textContent).includes(dd.slice(0, 24))) wrongPlace.push(st.dataset.id + ' [' + dd.slice(0, 30) + ']') }
+      }
+      const ids = steps.map(s => s.dataset.id), at = id => { const s = steps.find(x => x.dataset.id === id); return s ? s.querySelector('[class*="u-at-"]').textContent : null }
+      return { n: steps.length, noTag, tags, tips: tips.length, generic, wrongHead, wrongPlace, ids, chain: ['c-school-docs-1', 'c-school-dinas-1', 'c-school-ahu-1', 'c-school-kemlu-1', 'c-school-uae-1'].map(at), reg: at('f-school') }
+    })
+    ok(m.n >= 20 && m.noTag.length === 0 && Object.keys(m.tags).every(k => /^(Di Indonesia|Di Abu Dhabi|Online)$/.test(k)) && m.tags['Di Indonesia'] >= 5 && m.tags['Di Abu Dhabi'] >= 5, `L30 ${f}: ${m.n} steps, each tagged with its place ${JSON.stringify(m.tags)}; untagged ${m.noTag.length} ${m.noTag.slice(0, 3).join(', ')}`)
+    ok(m.tips >= 150 && m.generic.length === 0 && m.wrongHead.length === 0 && m.wrongPlace.length === 0, `L31 ${f}: ${m.tips} field tooltips inside steps, each lists its own step's facts; generic ${m.generic.length} ${m.generic.slice(0, 3).join(', ')}, heading without the step ${m.wrongHead.length}, place not the step's ${m.wrongPlace.length} ${m.wrongPlace.slice(0, 3).join(', ')}`)
+    if (f === 'visa-keluarga-uae') {
+      const i = id => m.ids.indexOf(id)
+      ok(m.chain.every(x => x === 'Di Indonesia') && m.reg === 'Di Abu Dhabi' && i('c-school-docs-1') < i('c-school-dinas-1') && i('c-school-dinas-1') < i('c-school-ahu-1') && i('c-school-ahu-1') < i('c-school-kemlu-1') && i('c-school-kemlu-1') < i('c-school-uae-1') && i('c-school-uae-1') < i('f-school'),
+        `L32: school papers are attested in Indonesia in order (school, Dinas, Kemenkum, Kemlu, UAE Embassy: ${m.chain.join(', ')}) before registration (${m.reg})`)
+    }
+    // EN: tooltip of every 7th step, no Indonesian word left
+    await p.evaluate(() => window.UAEI18N.set('en')); await sleep(500)
+    const en = await p.evaluate(async () => {
+      const W = /\b(yang|dan|atau|untuk|dengan|tidak|belum|sudah|dari|pada|bisa|harus|oleh|akan|tiap|bila|lewat|biaya|berkas|langkah|tempat|alamat|sumber|dicek|perkiraan|sendiri)\b/i
+      const tips = [...document.querySelectorAll('.u-step-body .u-tip[data-k]')].filter((x, i) => !/^(status|actual|note|terms|sources)$/.test(x.dataset.k) && i % 7 === 0), left = []
+      for (const t of tips) { t.click(); await new Promise(r => setTimeout(r, 60)); const box = document.getElementById('u-tipbox'), body = t.closest('.u-step').textContent, bad = [box.querySelector('strong'), ...box.querySelectorAll('dt,dd')].map(e => e.textContent).find(x => W.test(x) && !body.includes(x.replace(/ \([^)]*\)$/, ''))); if (bad) left.push(t.closest('.u-step').dataset.id + '/' + t.dataset.k + ': ' + bad.slice(0, 60)) }
+      return { n: tips.length, left, tag: [...new Set([...document.querySelectorAll('.u-step-head [class*="u-at-"]')].map(e => e.textContent))] }
+    })
+    ok(en.n >= 20 && en.left.length === 0 && en.tag.every(x => /^(In Indonesia|In Abu Dhabi|Online)$/.test(x)), `L31 ${f} EN: ${en.n} tooltips sampled, Indonesian left in ${en.left.length} ${en.left.slice(0, 3).join(' | ')}; place tags ${en.tag.join(', ')}`)
+    ok(errs.length === 0, `L30-L32 ${f}: page errors ${errs.length} ${errs[0] || ''}`)
+    await p.close()
+  }
 } finally { await b.close() }
 console.log(`qa-prd59-uae: ${pass} passed, ${fail} failed`)
 process.exit(fail ? 1 : 0)
