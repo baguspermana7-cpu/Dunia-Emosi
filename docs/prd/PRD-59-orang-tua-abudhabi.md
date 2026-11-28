@@ -420,3 +420,34 @@ Ditemukan dari tangkapan layar, masing-masing merah dulu di hukum L35:
 - Tombol alat (Buka semua, Unduh cadangan, Pulihkan) pindah ke bawah daftar langkah.
 
 Batas jujur: isi langkah yang terbuka (12 bagian) dan layar hasil ujian tidak diubah di putaran ini.
+
+
+### 8.15 Audit penuh: tanpa bug, tanpa error (owner 2026-11-29: "full audit, ensure no bug no error")
+
+Gate baru `tools/qa-prd59-audit.mjs` (masuk `ci-verify.sh`), 72 pemeriksaan:
+- A1: setiap tombol, chip, kotak centang dan lipatan diketuk di 5 halaman x 3 ukuran x 2 bahasa. Gagal bila ada
+  page error, console error, permintaan gagal, geser samping, id ganda, kontrol tanpa nama, gambar rusak, atau
+  teks "undefined"/"NaN".
+- A2: tiap halaman dimuat dengan 6 macam data tersimpan yang rusak (bukan JSON, null, tipe salah, id hantu, nama
+  berisi skrip).
+- A3: bug dari tinjauan kode independen, masing-masing dibuktikan merah dulu.
+
+Bug yang ditemukan dan diperbaiki:
+| Bug | Akibat | Perbaikan |
+|---|---|---|
+| Riwayat ujian / daftar anak rusak di penyimpanan | Halaman SIM, Isi Koper, beranda relokasi jatuh | `UAEStore.read` memperbaiki bentuk data |
+| "Buka langkah" saat saringan tempat menyembunyikan langkah | TypeError, tidak terjadi apa-apa | saringan dilepas, elemen dijaga |
+| Cadangan Kelengkapan Dokumen diterima halaman Visa Keluarga (dan sebaliknya) | status langkah tertimpa diam-diam | nama cadangan per halaman; cadangan keluarga lama diterima hanya bila semua langkahnya langkah keluarga |
+| Cadangan keluarga tanpa daftar anak | kemajuan anak ke-3+ hilang di perangkat baru | daftar anak ikut dicadangkan dan dipulihkan |
+| Hapus anak pertama | kemajuan anak pertama menempel ke anak kedua | status digeser bersama anaknya; anak baru mulai kosong |
+| "Uang yang disiapkan" menghitung langkah selesai | angka tidak turun, beda dengan beranda | hanya langkah belum selesai |
+| Status langkah SIM diketuk | halaman loncat ke atas, fokus hilang | posisi dan fokus dipertahankan |
+| Langkah SIM memakai kurs bawaan | total beda dengan halaman lain | memakai kurs tersimpan |
+| Ujian dikumpulkan dengan soal kosong | tanpa peringatan; soal kosong masuk daftar salah | ketukan pertama bertanya, soal kosong tidak dicatat |
+| Peta kelompok Isi Koper ke kelompok yang disaring | ketukan tidak berbuat apa-apa | saringan dilepas |
+| Tanggal selesai memakai UTC | 00:00-07:00 WIB tercatat kemarin | tanggal lokal |
+| Elemen tergulir ke bawah bar atas | pilihan jawaban/fokus tertutup di HP mendatar | `scroll-margin` |
+
+Batas jujur: tidak diuji di Safari sungguhan (aturan cadangan untuk peramban tanpa popover ditambahkan, belum
+terbukti di perangkat); Isi Koper masih menulis "x dari N siap" untuk seluruh kelompok saat disaring; fokus setelah
+menjawab soal kuis belum dikembalikan ke pilihan.

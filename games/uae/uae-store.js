@@ -4,14 +4,34 @@
 (function (root) {
   'use strict'
   var VERSION = 1
+  // PRD-59 8.15: saved data can be damaged (a wrong backup file, an older version, an edited value). Every reader
+  // gets the same repaired shape here, so no page has to guard each field.
+  function plain(o) { return !!o && typeof o === 'object' && !Array.isArray(o) }
+  function clean(key, v) {
+    if (key === 'dunia-uae-sim-v1') {
+      v.history = (Array.isArray(v.history) ? v.history : []).filter(function (r) { return plain(r) && isFinite(r.score) && r.score !== null && Number(r.total) > 0 })
+      if ('q' in v && !plain(v.q)) v.q = {}
+      if ('wrong' in v && !Array.isArray(v.wrong)) delete v.wrong
+      if ('process' in v && !plain(v.process)) delete v.process
+    } else if (key === 'dunia-uae-family-meta-v1') {
+      if ('kids' in v) v.kids = (Array.isArray(v.kids) ? v.kids : []).map(function (k) { return typeof k === 'string' ? { name: k } : k }).filter(function (k) { return plain(k) && typeof k.name === 'string' && k.name.trim() }).slice(0, 6).map(function (k) { return Object.assign({}, k, { name: k.name.slice(0, 40) }) })
+    }
+    return v
+  }
   function read(key, fallback) {
-    try { var raw = localStorage.getItem(key); if (!raw) return fallback; var v = JSON.parse(raw); return v && typeof v === 'object' ? v : fallback } catch (e) { return fallback }
+    try { var raw = localStorage.getItem(key); if (!raw) return fallback; var v = JSON.parse(raw); return plain(v) ? clean(key, v) : fallback } catch (e) { return fallback }
   }
   function write(key, value) {
     try { localStorage.setItem(key, JSON.stringify(value)); return true } catch (e) { return false }
   }
-  function backup(key, tool) {
+  // extraKeys: other saved keys that belong to the same tool (the family page: its list of children)
+  function pack(key, tool, extraKeys) {
     var data = { tool: tool, version: VERSION, saved: new Date().toISOString(), data: read(key, {}) }
+    if (extraKeys && extraKeys.length) { data.extra = {}; extraKeys.forEach(function (k) { data.extra[k] = read(k, {}) }) }
+    return data
+  }
+  function backup(key, tool, extraKeys) {
+    var data = pack(key, tool, extraKeys)
     var blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' })
     var a = document.createElement('a')
     a.href = URL.createObjectURL(blob)
@@ -21,7 +41,8 @@
     return data
   }
   // resolves to the restored data, or rejects with a message a parent can read
-  function restore(key, tool, file) {
+  // legacy(d): optional test that lets an older backup with another tool name through
+  function restore(key, tool, file, legacy) {
     return new Promise(function (ok, no) {
       if (!file) return no('Tidak ada berkas yang dipilih.')
       var r = new FileReader()
@@ -29,13 +50,15 @@
       r.onload = function () {
         var d
         try { d = JSON.parse(String(r.result)) } catch (e) { return no('Berkas ini bukan cadangan yang benar.') }
-        if (!d || d.tool !== tool || typeof d.data !== 'object' || !d.data) return no('Berkas ini cadangan untuk alat lain.')
-        write(key, d.data); ok(d.data)
+        if (!plain(d) || !plain(d.data) || (d.tool !== tool && !(legacy && legacy(d)))) return no('Berkas ini cadangan untuk alat lain.')
+        var known = Object.keys(api.KEYS).map(function (k) { return api.KEYS[k] })
+        if (plain(d.extra)) Object.keys(d.extra).forEach(function (k) { if (k !== key && known.indexOf(k) >= 0 && plain(d.extra[k])) write(k, d.extra[k]) })
+        write(key, d.data); ok(d.data, d)
       }
       r.readAsText(file)
     })
   }
-  var api = { read: read, write: write, backup: backup, restore: restore, KEYS: { docs: 'dunia-uae-docs-v1', sim: 'dunia-uae-sim-v1', family: 'dunia-uae-family-v1', familyMeta: 'dunia-uae-family-meta-v1', koper: 'dunia-uae-koper-v1' } }
+  var api = { read: read, write: write, pack: pack, backup: backup, restore: restore, KEYS: { docs: 'dunia-uae-docs-v1', sim: 'dunia-uae-sim-v1', family: 'dunia-uae-family-v1', familyMeta: 'dunia-uae-family-meta-v1', koper: 'dunia-uae-koper-v1' } }
   root.UAEStore = api
   if (typeof module !== 'undefined' && module.exports) module.exports = api
   // PRD-59 8.8: folded explanations are part of the printed page

@@ -1,0 +1,151 @@
+// PRD-59 8.15: full audit of the relocation pages. Taps every control on every page at three sizes and in both
+// languages, then loads each page with broken saved data. Fails on any page error, console error, failed request,
+// sideways scroll, duplicate id, control without a name, broken image, or a page that draws nothing.
+// Run: QA_BASE=http://127.0.0.1:8089 node tools/qa-prd59-audit.mjs   (A3_ONLY=1 runs only the bug tests)
+import puppeteer from 'puppeteer'
+const BASE = process.env.QA_BASE || 'http://127.0.0.1:8081'
+const sleep = ms => new Promise(r => setTimeout(r, ms))
+let pass = 0, fail = 0
+const ok = (c, m) => { if (c) pass++; else fail++; console.log((c ? '  ok ' : '  ✗ ') + m) }
+const PAGES = ['relokasi-uae', 'pindah-abudhabi', 'visa-keluarga-uae', 'koper-uae', 'ujian-sim-abudhabi']
+// AUDIT_FAST (CI): phone and desktop only; the full run adds the tablet
+const SIZES = process.env.AUDIT_FAST ? [[390, 844], [1280, 800]] : [[390, 844], [800, 1280], [1280, 800]]
+const KEYS = ['dunia-uae-docs-v1', 'dunia-uae-sim-v1', 'dunia-uae-family-v1', 'dunia-uae-family-meta-v1', 'dunia-uae-koper-v1']
+const b = await puppeteer.launch({ headless: 'new', args: ['--no-sandbox', '--autoplay-policy=no-user-gesture-required'] })
+async function open (w, h, f, before) {
+  const p = await b.newPage(), errs = []
+  await p.setViewport({ width: w, height: h, isMobile: w < 700, hasTouch: true })
+  p.on('pageerror', e => errs.push('pageerror ' + String(e.message).slice(0, 160)))
+  p.on('console', m => { if (m.type() === 'error') errs.push('console ' + m.text().slice(0, 160)) })
+  p.on('requestfailed', r => errs.push('failed ' + r.url().slice(-70)))
+  p.on('response', r => { if (r.status() >= 400) errs.push(r.status() + ' ' + r.url().slice(-70)) })
+  p.on('dialog', d => d.dismiss().catch(() => {}))
+  if (before) await p.evaluateOnNewDocument(before.fn, before.arg)
+  await p.goto(BASE + '/games/' + f + '.html', { waitUntil: 'load' }); await sleep(700)
+  return { p, errs }
+}
+const health = p => p.evaluate(() => {
+  const vis = e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden' }
+  const ids = {}; document.querySelectorAll('[id]').forEach(e => { ids[e.id] = (ids[e.id] || 0) + 1 })
+  const name = e => (e.getAttribute('aria-label') || e.textContent || e.title || '').trim() || (e.labels && e.labels[0] && e.labels[0].textContent.trim()) || (e.closest('label') && e.closest('label').textContent.trim())
+  return {
+    wide: document.documentElement.scrollWidth - innerWidth,
+    dup: Object.keys(ids).filter(k => ids[k] > 1).slice(0, 4),
+    noName: [...document.querySelectorAll('button, a[href], input:not([type=hidden]):not([hidden]), select')].filter(e => vis(e) && !name(e)).map(e => e.id || e.className || e.tagName).slice(0, 4),
+    img: [...document.images].filter(i => vis(i) && i.complete && !i.naturalWidth).map(i => i.src.slice(-40)).slice(0, 4),
+    text: document.querySelector('main, .u-wrap').innerText.trim().length,
+    undef: (document.body.innerText.match(/undefined|\[object Object\]|NaN\b/g) || []).slice(0, 3)
+  }
+})
+const bad = h => h.wide > 1 || h.dup.length || h.noName.length || h.img.length || h.text < 200 || h.undef.length
+try {
+  // A1: tap everything
+  for (const f of (process.env.A3_ONLY ? [] : PAGES)) for (const [w, h] of SIZES) for (const lang of ['id', 'en']) {
+    const { p, errs } = await open(w, h, f)
+    await p.evaluate(l => window.UAEI18N && window.UAEI18N.set(l), lang); await sleep(350)
+    const first = await health(p)
+    let taps = 0, worst = null, lastTap = ''
+    for (let round = 0; round < 3; round++) {
+      const n = await p.evaluate(() => {
+        const vis = e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 }
+        window.__q = [...document.querySelectorAll('button, summary, input[type=checkbox], a[href^="#"]')].filter(e => vis(e) && !e.disabled && e.id !== 'btn-print' && e.id !== 'btn-restore' && e.dataset.act !== 'restore' && e.id !== 'kp-reset' && !/^(lang|btn-lang)/.test(e.id) && !e.closest('.u-lang') && e.dataset.act !== 'quit' && e.dataset.act !== 'backup' && e.id !== 'btn-backup')
+        return window.__q.length
+      })
+      for (let i = 0; i < Math.min(n, 140); i++) {
+        const lab = await p.evaluate(i => { if (!window.__q) return '__gone'; const e = window.__q[i]; if (e && e.isConnected) { e.scrollIntoView({ block: 'center' }); const l = (e.id || e.dataset.act || e.textContent || e.tagName).trim().slice(0, 40); e.click(); return l } return '' }, i).catch(() => '__gone'); taps++
+        if (lab === '__gone') { await sleep(600); break }
+        lastTap = lab || lastTap
+        if (i % 12 === 0) { await sleep(30); const hh = await health(p); if (bad(hh) && !worst) worst = { i, round, ...hh } }
+        await p.evaluate(() => { const x = document.getElementById('u-tipbox-x'), bx = document.getElementById('u-tipbox'); if (x && bx && (bx.matches(':popover-open') || bx.classList.contains('show'))) x.click() }).catch(() => {})
+      }
+      await sleep(120)
+    }
+    const last = await health(p)
+    ok(errs.length === 0 && !bad(first) && !bad(last) && !worst, `A1 ${f} ${w}x${h} ${lang}: ${taps} taps, errors ${errs.length}${errs[0] ? ' (' + errs[0] + ')' : ''}; first ${bad(first) ? JSON.stringify(first) : 'clean'}, during ${worst ? JSON.stringify(worst) : 'clean'}, end ${bad(last) ? JSON.stringify(last) : 'clean'}`)
+    await p.close()
+  }
+  // A2: broken saved data must not break a page
+  const JUNK = { garbage: '{not json', nulls: 'null', array: '[1,2,3]', string: '"x"', wrongTypes: JSON.stringify({ v: 1, got: 'x', loc: 7, shut: [1], todo: 'y', steps: 5, state: 'z', kids: 'abc', filter: 9, place: {}, history: 'q', seen: 3, topics: [], start: 'not-a-date', fx: 'x', open: 4 }), ghosts: JSON.stringify({ v: 1, got: { 'no-such-item': 1 }, steps: { 'no-such-step': { status: 'done', got: { x: 1 } } }, s: { 'no-such-step': { status: 'done' } }, kids: [{ name: '<img src=x onerror=window.__xss=1>' }, { name: '' }, null, 5], filter: 'bogus', place: 'bogus', loc: 'bogus', shut: { bogus: true }, history: [{ total: 'a', score: null }, null], start: '2020-13-45' }) }
+  for (const f of (process.env.A3_ONLY ? [] : PAGES)) for (const [kind, val] of Object.entries(JUNK)) {
+    const { p, errs } = await open(390, 844, f, { fn: (a) => { try { a.keys.forEach(k => localStorage.setItem(k, a.val)) } catch (e) {} }, arg: { keys: KEYS, val } })
+    const h = await health(p), xss = await p.evaluate(() => !!window.__xss)
+    ok(errs.length === 0 && !bad(h) && !xss, `A2 ${f} with saved data "${kind}": errors ${errs.length}${errs[0] ? ' (' + errs[0] + ')' : ''}, ${bad(h) ? JSON.stringify(h) : 'draws clean'}, script from a saved name ran: ${xss}`)
+    await p.evaluate(keys => keys.forEach(k => localStorage.removeItem(k)), KEYS); await p.close()
+  }
+  // A3: bugs found by the code review, each proven here (PRD-59 8.15)
+  const fs = await import('node:fs'), os = await import('node:os'), path = await import('node:path')
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'uae-audit-'))
+  const file = (name, obj) => { const f = path.join(tmp, name); fs.writeFileSync(f, JSON.stringify(obj)); return f }
+  { // a place filter must not break "open step"
+    const { p, errs } = await open(390, 844, 'pindah-abudhabi')
+    await p.evaluate(() => document.querySelector('[data-act="place"][data-v="on"]').click()); await sleep(200)
+    await p.evaluate(() => document.querySelector('#next [data-act="goto"]').click()); await sleep(300)
+    const st = await p.evaluate(() => { const id = document.querySelector('#next [data-act="goto"]').dataset.id, e = document.getElementById('step-' + id); return { open: !!e && e.classList.contains('open'), seen: !!e && e.getBoundingClientRect().top < innerHeight } })
+    ok(errs.length === 0 && st.open && st.seen, `A3 open step while the Online filter hides it: errors ${errs.length} ${errs[0] || ''}, step open ${st.open}, on screen ${st.seen}`)
+    // money to prepare counts only steps not done
+    await p.evaluate(() => { localStorage.removeItem('dunia-uae-docs-v1') }); await p.reload({ waitUntil: 'load' }); await sleep(600)
+    const m0 = await p.evaluate(() => document.getElementById('sum-money').textContent)
+    await p.evaluate(() => { const s = document.querySelector('.u-step'); s.querySelector('[data-act="status"][data-v="done"]').click() }); await sleep(300)
+    const m1 = await p.evaluate(() => document.getElementById('sum-money').textContent)
+    ok(m0 !== m1, `A3 money to prepare drops when a paid step is done: "${m0}" then "${m1}"`)
+    await p.evaluate(() => localStorage.removeItem('dunia-uae-docs-v1')); await p.close()
+  }
+  { // backups: a documents backup is refused on the family page; a family backup carries the children and refreshes the schedule
+    const { p, errs } = await open(390, 844, 'visa-keluarga-uae')
+    const up = async f => { const i = await p.$('#file-restore'); await i.uploadFile(f); await sleep(500); return p.evaluate(() => document.getElementById('toast').textContent) }
+    const before = await p.evaluate(() => localStorage.getItem('dunia-uae-family-v1'))
+    const t1 = await up(file('docs.json', { tool: 'relokasi-dokumen', version: 1, data: { v: 1, steps: { passport: { status: 'done' } } } }))
+    const after = await p.evaluate(() => localStorage.getItem('dunia-uae-family-v1'))
+    ok(before === after && /alat lain/i.test(t1), `A3 a documents backup is refused on the family page: storage unchanged ${before === after}, message "${t1}"`)
+    const packed = await p.evaluate(() => { const f = window.UAEStore.pack; return f ? JSON.stringify(f('dunia-uae-family-v1', 'relokasi-keluarga', ['dunia-uae-family-meta-v1'])) : '' })
+    ok(/"kids"/.test(packed) && /relokasi-keluarga/.test(packed), `A3 the family backup carries the children (${packed.length} bytes, has kids ${/"kids"/.test(packed)})`)
+    const crit = await p.evaluate(() => window.__uaeFamily.critical[0]), steps = {}; steps[crit] = { status: 'done', started: '', date: '2026-11-01', actual: '', note: '', bring: {} }
+    const t2 = await up(file('fam.json', { tool: 'relokasi-keluarga', version: 1, data: { v: 1, steps }, extra: { 'dunia-uae-family-meta-v1': { kids: [{ name: 'Rani', stage: 'g2' }, { name: 'Bima', stage: 'g2' }, { name: 'Sari', stage: 'g2' }] } } })); await sleep(1500)
+    const r = await p.evaluate(id => ({ first: window.__uaeFamily.critical[0] !== id && !document.querySelector('#tl-list a[data-id="' + id + '"]') && JSON.parse(localStorage.getItem('dunia-uae-family-v1')).steps[id].status === 'done' ? 'done' : 'stale', kids: (JSON.parse(localStorage.getItem('dunia-uae-family-meta-v1') || '{}').kids || []).map(k => k.name).join(',') }), crit)
+    ok(r.first === 'done' && r.kids === 'Rani,Bima,Sari' && errs.length === 0, `A3 a family backup restores: the finished step ${crit} left the longest chain (${r.first}), children ${r.kids}, errors ${errs.length} ${errs[0] || ''}`)
+    await p.evaluate(keys => keys.forEach(k => localStorage.removeItem(k)), KEYS); await p.close()
+  }
+  { // deleting a child keeps every other child's progress with that child
+    const { p, errs } = await open(390, 844, 'visa-keluarga-uae', { fn: () => { if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1'); localStorage.setItem('dunia-uae-family-meta-v1', JSON.stringify({ kids: [{ name: 'Rani', stage: 'g2' }, { name: 'Bima', stage: 'g2' }, { name: 'Sari', stage: 'g2' }] })); localStorage.setItem('dunia-uae-family-v1', JSON.stringify({ v: 1, steps: { 'c-passport-1': { status: 'done' }, 'c-passport-2': { status: 'doing' }, 'c-passport-3': { status: 'todo', note: 'sari' } } })) } })
+    await p.evaluate(() => { document.querySelector('#kids details').open = true; document.querySelector('[data-kid-del="0"]').click() }); await sleep(1500)
+    const r = await p.evaluate(() => { const s = JSON.parse(localStorage.getItem('dunia-uae-family-v1')).steps, k = JSON.parse(localStorage.getItem('dunia-uae-family-meta-v1')).kids; return { kids: k.map(x => x.name).join(','), s1: s['c-passport-1'] && s['c-passport-1'].status, s2: s['c-passport-2'] && s['c-passport-2'].note, s3: !!s['c-passport-3'] } })
+    ok(r.kids === 'Bima,Sari' && r.s1 === 'doing' && r.s2 === 'sari' && !r.s3 && errs.length === 0, `A3 delete the first of three children: children ${r.kids}; Bima keeps "doing" (${r.s1}), Sari keeps her note (${r.s2}), no left-over third child (${!r.s3}); errors ${errs.length}`)
+    await p.evaluate(() => { document.querySelector('#kids details').open = true; document.getElementById('kid-add').click() }); await sleep(1500)
+    const fresh = await p.evaluate(() => { const s = JSON.parse(localStorage.getItem('dunia-uae-family-v1')).steps; return !s['c-passport-3'] })
+    ok(fresh, `A3 a newly added child starts empty (${fresh})`)
+    await p.evaluate(keys => keys.forEach(k => localStorage.removeItem(k)), KEYS); await p.close()
+  }
+  { // licence steps: a status tap keeps the place on the page; the saved exchange rate is used
+    const { p, errs } = await open(390, 844, 'ujian-sim-abudhabi')
+    await p.evaluate(() => document.querySelector('.u-quick [data-act="process"]').click()); await sleep(500)
+    const txt0 = await p.evaluate(() => document.getElementById('v-process').innerText)
+    const y = await p.evaluate(async () => { const all = document.querySelectorAll('[data-act="pstatus"][data-v="doing"]'), e = all[all.length - 1]; e.scrollIntoView({ block: 'center' }); await new Promise(r => setTimeout(r, 200)); const y0 = scrollY; e.click(); await new Promise(r => setTimeout(r, 300)); return { y0, y1: scrollY, focus: document.activeElement && document.activeElement.dataset.act } })
+    ok(y.y0 > 300 && Math.abs(y.y1 - y.y0) < 200 && y.focus === 'pstatus', `A3 licence step status tap: page stays (${y.y0} then ${y.y1}), focus stays on the control (${y.focus})`)
+    await p.evaluate(() => { localStorage.setItem('dunia-uae-docs-v1', JSON.stringify({ v: 1, steps: {}, fx: 9999 })) }); await p.reload({ waitUntil: 'load' }); await sleep(600)
+    await p.evaluate(() => document.querySelector('.u-quick [data-act="process"]').click()); await sleep(500)
+    const txt1 = await p.evaluate(() => document.getElementById('v-process').innerText)
+    ok(txt0.replace(/Sedang|Belum|Selesai/g, '') !== txt1.replace(/Sedang|Belum|Selesai/g, '') && /Rp/.test(txt1), `A3 licence costs follow the saved exchange rate (text changes with rate 9999: ${txt0.replace(/Sedang|Belum|Selesai/g, '') !== txt1.replace(/Sedang|Belum|Selesai/g, '')})`)
+    await p.evaluate(keys => keys.forEach(k => localStorage.removeItem(k)), KEYS); await p.reload({ waitUntil: 'load' }); await sleep(600)
+    // exam: unanswered questions ask before submitting and do not fill the wrong list
+    await p.evaluate(() => document.querySelector('.u-quick [data-act="exam"]').click()); await sleep(500)
+    const n = await p.evaluate(() => window.__uaeSim.run().qs.length)
+    for (let i = 0; i < n; i++) await p.evaluate(() => document.getElementById('q-next').click())
+    await sleep(300)
+    const askEn = await p.evaluate(async () => { window.UAEI18N.set('en'); await new Promise(r => setTimeout(r, 400)); const t = document.getElementById('q-next').textContent; window.UAEI18N.set('id'); await new Promise(r => setTimeout(r, 400)); return t })
+    ok(/^Submit\? \d+ not answered$/.test(askEn), `A3 the ask-before-submit text is English in EN mode ("${askEn}")`)
+    const ask = await p.evaluate(() => ({ result: !document.getElementById('v-result').hidden, msg: document.getElementById('q-next').textContent }))
+    await p.evaluate(() => document.getElementById('q-next').click()); await sleep(500)
+    const fin = await p.evaluate(() => ({ result: !document.getElementById('v-result').hidden, q: Object.keys(window.__uaeSim.state().q || {}).length, h: window.__uaeSim.state().history.length }))
+    ok(!ask.result && new RegExp(String(n)).test(ask.msg) && fin.result && fin.h === 1 && fin.q === 0 && errs.length === 0, `A3 exam with ${n} unanswered: first tap asks ("${ask.msg.slice(0, 80)}"), second submits (${fin.result}), wrong list not filled (${fin.q} entries); errors ${errs.length} ${errs[0] || ''}`)
+    await p.evaluate(keys => keys.forEach(k => localStorage.removeItem(k)), KEYS); await p.close()
+  }
+  { // packing: a map entry for a group the filter hides still opens it
+    const { p, errs } = await open(390, 844, 'koper-uae')
+    const r = await p.evaluate(async () => { document.querySelector('[data-loc-f="jangan"]').click(); await new Promise(r => setTimeout(r, 150)); const gone = [...document.querySelectorAll('#kg-nav [data-kg-go]')].map(a => a.dataset.kgGo).filter(id => !document.getElementById('kg-' + id)); if (!gone.length) return { none: true }; document.querySelector('[data-kg-go="' + gone[0] + '"]').click(); await new Promise(r => setTimeout(r, 200)); const e = document.getElementById('kg-' + gone[0]); return { gone: gone.length, shown: !!e && e.getBoundingClientRect().height > 0 } })
+    ok(!r.none && r.shown && errs.length === 0, `A3 packing map: ${r.gone} groups hidden by the "do not bring" filter; tapping one shows it (${r.shown}); errors ${errs.length}`)
+    await p.evaluate(keys => keys.forEach(k => localStorage.removeItem(k)), KEYS); await p.close()
+  }
+  fs.rmSync(tmp, { recursive: true, force: true })
+} finally { await b.close() }
+console.log(`qa-prd59-audit: ${pass} passed, ${fail} failed`)
+process.exit(fail ? 1 : 0)

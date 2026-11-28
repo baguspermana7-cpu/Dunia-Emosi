@@ -6,7 +6,7 @@
   'use strict'
   var BLANK = { status: 'todo', started: '', date: '', actual: '', note: '', bring: {} }
   function copy(o) { var r = {}; for (var k in o) if (Object.prototype.hasOwnProperty.call(o, k)) r[k] = o[k]; return r }
-  function today() { return new Date().toISOString().slice(0, 10) }
+  function today() { var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') }
   function savedSteps(saved) { return (saved && saved.steps) || {} }
   function state(saved, id) {
     var s = savedSteps(saved)[id], r = copy(BLANK)

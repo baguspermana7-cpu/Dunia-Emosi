@@ -68,7 +68,9 @@
     persist(); render(); var el = $('kp-' + id); if (el) el.focus({ preventScroll: true })
   })
   document.addEventListener('click', function (e) {
-    var go = e.target.closest('[data-kg-go]'); if (go && saved.shut && saved.shut[go.dataset.kgGo]) { saved.shut[go.dataset.kgGo] = false; persist(); render() }
+    // a map entry always leads to its group: unfold it, and drop a filter that hides it
+    var go = e.target.closest('[data-kg-go]')
+    if (go) { var gid = go.dataset.kgGo, chg = false; if (saved.shut[gid]) { saved.shut[gid] = false; chg = true } if (!$('kg-' + gid) && (saved.loc !== 'all' || saved.todo)) { saved.loc = 'all'; saved.todo = false; chg = true } if (chg) { persist(); render() } if (!$('kg-' + gid)) e.preventDefault() }
     var b = e.target.closest('button'); if (!b) return
     if (b.dataset.tip) showTip(byId[b.dataset.tip], b)
     else if (b.dataset.locF) { saved.loc = b.dataset.locF; persist(); render() }

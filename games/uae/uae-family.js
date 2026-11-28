@@ -9,6 +9,8 @@
   function fmt(iso) { return new Date(iso + 'T00:00:00').toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) }
   function range(a, b) { return a === b ? fmt(a) : fmt(a) + ' sampai ' + fmt(b) }
   function saveMeta(reload) { UAEStore.write(MK, meta); if (reload) location.reload() }
+  // the list of children is saved from the first visit, so a backup always carries it
+  if (!Array.isArray(UAEStore.read(MK, {}).kids)) saveMeta(false)
 
   function renderKids() {
     $('kid-list').innerHTML = meta.kids.map(function (n, i) {
@@ -28,9 +30,23 @@
   })
   $('kid-list').addEventListener('click', function (e) {
     var i = e.target.dataset && e.target.dataset.kidDel; if (i == null) return
-    meta.kids.splice(Number(i), 1); saveMeta(true)
+    rekey(Number(i) + 1, meta.kids.length); meta.kids.splice(Number(i), 1); saveMeta(true)
   })
-  $('kid-add').addEventListener('click', function () { meta.kids.push({ name: 'Anak ' + (meta.kids.length + 1), stage: 'g2' }); saveMeta(true) })
+  // Child steps are saved as <step>-<position>. gone = the position removed (0 = none); every later child moves up
+  // one place and nothing is left behind at the last position, so progress stays with its child.
+  function rekey(gone, count) {
+    var raw = UAEStore.read(C.key, {}), st = raw.steps; if (!st || typeof st !== 'object') return
+    var kid = {}; D.steps.forEach(function (s) { var m = /^(.+)-(\d+)$/.exec(s.id); if (m) kid[m[1]] = 1 })
+    var out = {}
+    Object.keys(st).forEach(function (id) {
+      var m = /^(.+)-(\d+)$/.exec(id), n = m && kid[m[1]] ? Number(m[2]) : 0
+      if (!n) { out[id] = st[id]; return }
+      if (n === gone || n > count) return
+      out[n > gone && gone ? m[1] + '-' + (n - 1) : id] = st[id]
+    })
+    UAEStore.write(C.key, Object.assign({}, raw, { steps: out }))
+  }
+  $('kid-add').addEventListener('click', function () { rekey(0, meta.kids.length); meta.kids.push({ name: 'Anak ' + (meta.kids.length + 1), stage: 'g2' }); saveMeta(true) })
 
   function renderTimeline() {
     var saved = F.migrate(UAEStore.read(C.key, {})), start = meta.start || today()

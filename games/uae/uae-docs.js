@@ -125,7 +125,9 @@
   }
 
   function renderSummary() {
-    var p = F.progress(D.steps, saved), m = F.money(D.steps, saved, fx())
+    // money still to prepare counts only steps not done (as its tooltip says); spent and employer-paid count every step
+    var p = F.progress(D.steps, saved), mAll = F.money(D.steps, saved, fx()), m = F.money(D.steps, saved, fx(), function (s) { return F.state(saved, s.id).status !== 'done' })
+    m.actual = mAll.actual; m.employer = mAll.employer
     $('sum-done').textContent = p.done + ' dari ' + p.n
     $('sum-bar').style.setProperty('--p', p.n ? p.done / p.n : 0)
     $('sum-items').textContent = p.items.checked + ' dari ' + p.items.total + ' berkas siap'
@@ -226,18 +228,24 @@
     else if (a === 'term') { var g = GLOSS.filter(function (x) { return x.term === b.dataset.term })[0]; if (g) showTip(g.term, g.tip, b) }
     else if (a === 'tipclose') { var bx = $('u-tipbox'); if (bx.hidePopover) bx.hidePopover(); else bx.classList.remove('show'); if (bx._from) bx._from.focus({ preventScroll: true }) }
     else if (a === 'toggle') setOpen(li, !li.classList.contains('open'))
-    else if (a === 'status') { update(id, { status: b.dataset.v }); render(); toast('Tersimpan: ' + STATUS[b.dataset.v]) }
+    else if (a === 'status') { update(id, { status: b.dataset.v }); render(); refocus('#step-' + id + ' [data-act="status"][data-v="' + b.dataset.v + '"]'); toast('Tersimpan: ' + STATUS[b.dataset.v]) }
     else if (a === 'filter') { saved.filter = b.dataset.v; persist(); render() }
     else if (a === 'place') { saved.place = b.dataset.v; persist(); render() }
     else if (a === 'goto') {
-      if (saved.filter && saved.filter !== 'all') { saved.filter = 'all'; persist(); render() }
-      var el = $('step-' + b.dataset.id); setOpen(el, true); el.scrollIntoView({ block: 'start' }); el.querySelector('.u-step-head').focus({ preventScroll: true })
+      var el = reveal(b.dataset.id); if (!el) return
+      setOpen(el, true); el.scrollIntoView({ block: 'start' }); el.querySelector('.u-step-head').focus({ preventScroll: true })
     }
   })
+  function refocus(sel) { var e = document.querySelector(sel); if (e) e.focus({ preventScroll: true }) }
+  // a step hidden by the status or the place filter: clear both, then return its element (null if it does not exist)
+  function reveal(id) {
+    if (!$('step-' + id) && ((saved.filter || 'all') !== 'all' || (saved.place || 'all') !== 'all')) { saved.filter = 'all'; saved.place = 'all'; persist(); render() }
+    return $('step-' + id)
+  }
   document.addEventListener('change', function (e) {
     var el = e.target, li = el.closest('.u-step')
     if (!li || el.dataset.act !== 'item') return
-    update(li.dataset.id, { item: el.dataset.item, on: el.checked }); render(); toast('Tersimpan')
+    update(li.dataset.id, { item: el.dataset.item, on: el.checked }); render(); refocus('#step-' + li.dataset.id + ' [data-act="item"][data-item="' + el.dataset.item + '"]'); toast('Tersimpan')
   })
   document.addEventListener('input', function (e) {
     var el = e.target, li = el.closest('.u-step'); if (!li || (el.dataset.act !== 'actual' && el.dataset.act !== 'note')) return
@@ -245,10 +253,15 @@
     if (el.dataset.act === 'actual') renderSummary()
   })
   $('fx').addEventListener('change', function () { var v = Number(String(this.value).replace(',', '.')); saved.fx = v > 0 ? v : null; persist(); render(); toast('Kurs disimpan') })
-  $('btn-backup').addEventListener('click', function () { UAEStore.backup(KEY, 'relokasi-dokumen'); toast('Cadangan diunduh') })
+  // each page has its own backup name, so a documents backup cannot overwrite the family steps (and the reverse)
+  var FAMILY = KEY === UAEStore.KEYS.family, TOOL = FAMILY ? 'relokasi-keluarga' : 'relokasi-dokumen', EXTRA = FAMILY ? [UAEStore.KEYS.familyMeta] : []
+  var bases = {}; D.steps.forEach(function (s) { bases[s.id.replace(/-\d+$/, '')] = 1 })
+  // family backups made before the name existed: accepted only when every step in them is a family step
+  function legacy(d) { var ids = Object.keys((d.data && d.data.steps) || {}); return FAMILY && d.tool === 'relokasi-dokumen' && ids.length > 0 && ids.every(function (id) { return bases[id.replace(/-\d+$/, '')] }) }
+  $('btn-backup').addEventListener('click', function () { UAEStore.backup(KEY, TOOL, EXTRA); toast('Cadangan diunduh') })
   $('btn-restore').addEventListener('click', function () { $('file-restore').click() })
   $('file-restore').addEventListener('change', function () {
-    UAEStore.restore(KEY, 'relokasi-dokumen', this.files[0]).then(function (d) { saved = F.migrate(d); render(); toast('Cadangan dipulihkan') }, toast)
+    UAEStore.restore(KEY, TOOL, this.files[0], legacy).then(function (d) { saved = F.migrate(d); persist(); if (FAMILY) { location.reload(); return } render(); toast('Cadangan dipulihkan') }, toast)
     this.value = ''
   })
   $('btn-print').addEventListener('click', function () { window.print() })
@@ -263,8 +276,8 @@
   // PRD-59 §6: the tracker links here as #step-<id>; open that step (clear a filter that hides it) and bring it into view
   function openHash() {
     var m = /^#step-([\w-]+)$/.exec(location.hash); if (!m || !D.steps.some(function (s) { return s.id === m[1] })) return
-    if (!$('step-' + m[1])) { saved.filter = 'all'; persist(); render() }
-    var li = $('step-' + m[1]); setOpen(li, true); li.scrollIntoView({ block: 'start' })
+    var li = reveal(m[1]); if (!li) return
+    setOpen(li, true); li.scrollIntoView({ block: 'start' })
   }
   openHash(); window.addEventListener('hashchange', openHash)
   window.__uaeDocs = { render: render, state: function () { return saved }, progress: function () { return F.progress(D.steps, saved) }, money: function () { return F.money(D.steps, saved, fx()) } }

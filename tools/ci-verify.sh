@@ -163,6 +163,8 @@ if [ "${CI_SMOKE:-}" = "1" ]; then
   QA_BASE="http://127.0.0.1:$port" node tools/qa-prd58b-feel.mjs
   echo "== Relocation to UAE: home link, documents saved/backed up/printed, mock exam, signs, licence steps (PRD-59)"
   QA_BASE="http://127.0.0.1:$port" node tools/qa-prd59-uae.mjs
+  echo "== Relocation to UAE audit: every control tapped, damaged saved data, backup/restore, child delete, exam submit (PRD-59 8.15)"
+  AUDIT_FAST=1 QA_BASE="http://127.0.0.1:$port" node tools/qa-prd59-audit.mjs
   echo "== no emoji left on screen: hub, parent dashboard, every game page (strict pages none at all)"
   node tools/audit-no-emoji.mjs
 fi

@@ -10,6 +10,7 @@
   var STAGE = { baru: 'Baru', belajar: 'Belajar', dikuasai: 'Dikuasai' }, STATUS = { todo: 'Belum', doing: 'Sedang', done: 'Selesai' }
   var byId = {}; B.questions.forEach(function (q) { byId[q.id] = q })
   function persist() { UAEStore.write(KEY, saved) }
+  var submitArmed = 0
   // English only when the quiz is set to it, or when the whole site is in English (PRD-59 L23)
   function en() { return saved.lang === 'en' || !!(window.UAEI18N && window.UAEI18N.lang === 'en') }
   function show(v) { ['v-home', 'v-quiz', 'v-result', 'v-process', 'v-signs'].forEach(function (x) { $(x).hidden = x !== v }); window.scrollTo(0, 0) }
@@ -101,7 +102,8 @@
         '<p class="u-muted u-small">' + (q.rule ? esc(q.rule) + '. ' : '') + 'Dasar: <a href="' + esc(q.src) + '" target="_blank" rel="noopener">sumber</a>, dicek ' + esc(q.asOf) + '.</p>'
     } else ex.hidden = true
     $('q-prev').disabled = run.i === 0
-    $('q-next').textContent = run.i === run.qs.length - 1 ? (run.kind === 'exam' ? 'Kumpulkan' : 'Selesai') : 'Berikutnya'
+    var emptyN = run.kind === 'exam' ? run.qs.filter(function (q, i) { return run.picks[i] == null }).length : 0, asking = emptyN && Date.now() - submitArmed <= 6000
+    $('q-next').textContent = run.i === run.qs.length - 1 ? (run.kind === 'exam' ? (asking ? 'Kumpulkan? ' + emptyN + ' belum dijawab' : 'Kumpulkan') : 'Selesai') : 'Berikutnya'
     $('q-next').disabled = run.kind !== 'exam' && picked == null
     $('q-quit').textContent = 'Keluar'
   }
@@ -116,8 +118,9 @@
     clearInterval(tick); $('q-timer').hidden = true
     var g = Q.grade(run, B.format), secs = Math.round((Date.now() - run.t0) / 1000)
     if (run.kind === 'exam') {
-      run.qs.forEach(function (item, i) { saved = Q.record(saved, item.q.id, run.picks[i] === item.q.a) })
-      saved.history = (saved.history || []).concat([{ date: new Date().toISOString().slice(0, 10), score: g.score, total: g.total, pass: g.pass, secs: secs, byTopic: g.byTopic }])
+      // a question left empty is not practice: it does not go into the wrong list
+      run.qs.forEach(function (item, i) { if (run.picks[i] != null) saved = Q.record(saved, item.q.id, run.picks[i] === item.q.a) })
+      saved.history = (saved.history || []).concat([{ date: F.today ? F.today() : new Date().toISOString().slice(0, 10), score: g.score, total: g.total, pass: g.pass, secs: secs, byTopic: g.byTopic }])
       persist()
     }
     $('r-score').textContent = g.score + ' / ' + g.total
@@ -134,7 +137,7 @@
 
   // ---------- licence steps (workflow engine, same as the document checklist) ----------
   function renderProcess(focus) {
-    var P = B.process, steps = P.steps, fx = (window.UAEDocs && UAEDocs.fx.aedToIdr) || 4400
+    var P = B.process, steps = P.steps, fx = Number(UAEStore.read(UAEStore.KEYS.docs, {}).fx) > 0 ? Number(UAEStore.read(UAEStore.KEYS.docs, {}).fx) : (window.UAEDocs && UAEDocs.fx.aedToIdr) || 4400
     var num = {}; steps.forEach(function (s, i) { num[s.id] = i + 1 })
     $('p-intro').textContent = P.intro
     var m = F.money(steps, saved.process, fx), pp = F.progress(steps, saved.process)
@@ -187,8 +190,14 @@
     else if (a === 'exam') start('exam', Q.exam(B, B.format))
     else if (a === 'wrong') start('wrong', practice(Q.wrongList(B, saved)))
     else if (a === 'pick') pick(Number(b.dataset.oi))
-    else if (a === 'next') { if (run.i < run.qs.length - 1) { run.i++; renderQ() } else finish() }
-    else if (a === 'prev') { if (run.i > 0) { run.i--; renderQ() } }
+    else if (a === 'next') {
+      if (run.i < run.qs.length - 1) { run.i++; renderQ(); return }
+      // an exam with empty answers asks first; the second tap within 6 s submits (no native confirm)
+      var empty = run.kind === 'exam' ? run.qs.filter(function (q, i) { return run.picks[i] == null }).length : 0
+      if (empty && Date.now() - submitArmed > 6000) { submitArmed = Date.now(); renderQ(); return }
+      submitArmed = 0; finish()
+    }
+    else if (a === 'prev') { if (run.i > 0) { submitArmed = 0; run.i--; renderQ() } }
     else if (a === 'quit') {
       // an exam left half way is not counted; the first tap asks, the second leaves (no native confirm)
       if (run && run.kind === 'exam' && Date.now() - quitArmed > 3000) { quitArmed = Date.now(); b.textContent = 'Keluar? Ujian tidak dihitung'; return }
@@ -198,7 +207,7 @@
     else if (a === 'process') renderProcess()
     else if (a === 'pgo') renderProcess(b.dataset.id)
     else if (a === 'signs') renderSigns()
-    else if (a === 'pstatus') { saved.process = F.apply(saved.process, b.dataset.id, { status: b.dataset.v }); persist(); renderProcess() }
+    else if (a === 'pstatus') { var y = window.scrollY; saved.process = F.apply(saved.process, b.dataset.id, { status: b.dataset.v }); persist(); renderProcess(); window.scrollTo(0, y); var again = document.querySelector('[data-act="pstatus"][data-id="' + b.dataset.id + '"][data-v="' + b.dataset.v + '"]'); if (again) again.focus({ preventScroll: true }) }
     else if (a === 'lang') { saved.lang = b.dataset.v; persist(); if (run) renderQ(); else renderHome() }
     else if (a === 'backup') UAEStore.backup(KEY, 'latihan-sim')
     else if (a === 'restore') $('file-restore').click()

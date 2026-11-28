@@ -474,3 +474,8 @@ html[lang="en"] .u-id-only { display: none; }
 .u-pmap a { height: 100%; align-content: start; }
 .u-pmap-t { overflow-wrap: normal; word-break: normal; hyphens: none; min-width: 0; }
 @media (min-width: 700px) { .u-pmap:has(> li:nth-child(5):last-child) a { grid-template-columns: minmax(0, 1fr); } .u-pmap:has(> li:nth-child(5):last-child) a > .u-muted { grid-column: 1; } .u-pmap:has(> li:nth-child(5):last-child) .u-pmap-t { font-size: 15px; } }
+
+/* a browser without popover drops the :popover-open rule above as invalid; hide the closed tooltip there too */
+@supports not selector(:popover-open) { .u-tipbox:not(.show) { display: none; } }
+/* anything scrolled into view (focus, a link, a script) stops clear of the fixed top bar and the quiz bar */
+.u-wrap * { scroll-margin-top: 84px; scroll-margin-bottom: 84px; }

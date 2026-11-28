@@ -586,6 +586,7 @@
     "Kontrak paket": "Package contract",
     "Kontrak sewa terdaftar Tawtheeq dan tagihan listrik/air": "Tenancy contract registered in Tawtheeq, and electricity/water bill",
     "Kosongkan centang": "Clear ticks",
+    "Kumpulkan? {0} belum dijawab": "Submit? {0} not answered",
     "Kurs": "Rate",
     "Kurs AED ke rupiah untuk menghitung biaya dalam AED. Ganti dengan kurs hari ini dari bank Anda.": "AED to rupiah rate used to work out costs in AED. Replace it with today's rate from your bank.",
     "Kutipan Dukcapil umumnya gratis (belum diverifikasi dari halaman resmi).": "A Dukcapil extract is usually free (not yet verified from an official page).",
