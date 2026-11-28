@@ -108,6 +108,7 @@ Owner minta PRD untuk SEMUA sisanya, supaya tiap ide dikerjakan sampai tuntas â€
 | [PRD-59](PRD-59-orang-tua-abudhabi.md) | Relocation to UAE: Kelengkapan Dokumen (59A) + Persiapan SIM (59B) [ORANG TUA] | owner 2026-11-28 | dikerjakan |
 | [PRD-59C](PRD-59C-visa-keluarga.md) | Visa keluarga istri + anak, per orang, sponsor di UAE [ORANG TUA] | owner 2026-11-28 | riset |
 | [PRD-59D](PRD-59D-koper.md) | Kelengkapan relokasi: isi koper per orang [ORANG TUA] | owner 2026-11-28 | riset |
+| [PRD-61](PRD-61-tombol-suara-selalu-terlihat.md) | Di mana ada suara bicara, tombol mute / unmute selalu terlihat (film: 17 game) | owner 2026-11-28 | tahap 1 selesai v65.05 |
 | [PRD-60](PRD-60-english-adventure.md) | Learning Adventure jadi belajar bahasa Inggris: anak kelas 2-6 SD + mode dewasa (persiapan relokasi UAE) | owner 2026-11-28 | dicatat, belum dirancang |
 
 ## Urutan & perkiraan

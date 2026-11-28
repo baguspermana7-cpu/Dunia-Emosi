@@ -49,6 +49,7 @@ TAGS.next20 = /^qa-prd20-next\.mjs$/   // PRD-20: "main berikutnya" card on the 
 TAGS.g7prd50 = /^qa-prd50-g7\.mjs$/   // PRD-50: G7 sprite bank >= 150, decoys one group, listen rounds, no repeats
 TAGS.g4prd51 = /^qa-prd51-g4\.mjs$/   // PRD-51: G4 sprites, 3 round kinds, number hint, landscape two columns
 TAGS.mute55 = /^qa-prd55-mute\.mjs$/   // PRD-55: no TTS, mute button on the hub headers
+TAGS.mute61 = /^qa-prd61-film-mute\.mjs$/   // PRD-61: sound button on the film wrapper, games obey the setting
 TAGS.g9prd52 = /^qa-prd52-g9\.mjs$/   // PRD-52: G9 picture word, stroke notes, arrows
 TAGS.book22 = /^qa-prd22-book\.mjs$/   // PRD-22: Buku Koleksi across games, per child
 TAGS.rhythm21 = /^qa-prd21-rhythm\.mjs$/   // PRD-21: play-time limit, card, rest screen

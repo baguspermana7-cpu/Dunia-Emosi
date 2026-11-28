@@ -32,6 +32,16 @@
   #back svg{width:20px;height:20px;flex-shrink:0}
   /* dim only slightly when idle — still clearly visible */
   body.dim #back{opacity:.72}
+  /* PRD-61: sound on / off, always on screen (the games have recorded voice-over and no switch of their own) */
+  #snd{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);right:calc(env(safe-area-inset-right,0px) + 10px);z-index:2147483000;
+    width:52px;height:52px;display:flex;align-items:center;justify-content:center;padding:0;border:0;cursor:pointer;color:#3a2b12;
+    background:linear-gradient(180deg,#fff2c2,#ffd968);border-radius:16px;
+    box-shadow:0 4px 0 #d9a92e,0 8px 18px rgba(0,0,0,.5),inset 0 2px 5px rgba(255,255,255,.85);
+    opacity:.96;transition:transform .08s ease,opacity .25s ease}
+  #snd:active{transform:translateY(3px);box-shadow:0 1px 0 #d9a92e,inset 0 2px 6px rgba(0,0,0,.12)}
+  #snd[aria-pressed="true"]{background:linear-gradient(180deg,#f1ede4,#cfc8b8);box-shadow:0 4px 0 #9d9686,0 8px 18px rgba(0,0,0,.5)}
+  #snd:focus-visible{outline:3px solid #fff;outline-offset:2px}
+  body.dim #snd{opacity:.72}
   #err{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;color:#fff;text-align:center}
   #err.show{display:flex}
   #err a{color:#ffe08a;font-weight:800}
@@ -216,13 +226,14 @@
     #pick .pgrid{grid-template-columns:repeat(3,1fr)}
   }
 </style>
-<link rel="stylesheet" href="../assets/fonts/fonts.css?v=v65.04-20261128a">
+<link rel="stylesheet" href="../assets/fonts/fonts.css?v=v65.05-20261128a">
 </head>
 <body>
   <button id="back" onclick="goHome()" aria-label="Kembali ke Film Anak">
     <svg viewBox="0 0 24 24" fill="none" stroke="#3a2b12" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>
     <span>Beranda</span>
   </button>
+  <button id="snd" type="button" aria-pressed="false" aria-label="Suara nyala, ketuk untuk mematikan"></button>
   <div id="splash">
     <div class="bg" id="splashbg"></div>
     <div class="sp"></div>
@@ -278,7 +289,7 @@
   </div>
 <!-- Mesin cat: dipakai untuk pratinjau DAN untuk tekstur yang benar-benar
      dipakai balapan, jadi yang dilihat anak persis yang dia dapat. -->
-<script src="film/gg-paint.js?v=v65.04-20261128a"></script>
+<script src="film/gg-paint.js?v=v65.05-20261128a"></script>
 <script>
   // Whitelist — only these slugs may be framed (no arbitrary iframe injection).
   var GAMES = {
@@ -639,10 +650,32 @@
 </script>
 <!-- The film pages were the only two the child can reach that had no freeze
      watchdog, so a hang here left no evidence at all. -->
-<script src="data/speak.js?v=v65.04-20261128a"></script>
-<script src="data/freeze-watchdog.js?v=v65.04-20261128a"></script>
-<script src="sw-reload.js?v=v65.04-20261128a"></script>
-<script src="vendor/sakuga/core.js?v=v65.04-20261128a" defer></script>
-<script src="data/dunia-sakuga.js?v=v65.04-20261128a" defer></script>
+<script src="data/speak.js?v=v65.05-20261128a"></script>
+<script>
+  // PRD-61: the sound button. It writes the one sound setting; film-mute.js inside the game applies it.
+  (function(){
+    var b=document.getElementById('snd');
+    var SPK='<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/>';
+    function muted(){ try{ return !!window.DuniaSpeak && !DuniaSpeak.soundOn(); }catch(e){ return false; } }
+    function draw(){
+      var m=muted();
+      b.innerHTML=SPK+(m?'<path d="M16.5 9.5l5 5M21.5 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>'
+        :'<path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>')+'</svg>';
+      b.setAttribute('aria-pressed', m?'true':'false');
+      b.setAttribute('aria-label', m?'Suara mati, ketuk untuk menyalakan':'Suara nyala, ketuk untuk mematikan');
+    }
+    function tell(){ try{ var w=document.getElementById('frame').contentWindow; if(w && w.DuniaFilmMute) w.DuniaFilmMute.apply(); }catch(e){} }
+    b.addEventListener('click', function(){
+      try{ var next=localStorage.getItem('dunia-emosi-sound')==='off'?'on':'off'; localStorage.setItem('dunia-emosi-sound',next); }catch(e){}
+      draw(); tell();
+    });
+    window.addEventListener('storage', function(e){ if(!e.key || e.key === 'dunia-emosi-sound') draw(); });
+    draw();
+  })();
+</script>
+<script src="data/freeze-watchdog.js?v=v65.05-20261128a"></script>
+<script src="sw-reload.js?v=v65.05-20261128a"></script>
+<script src="vendor/sakuga/core.js?v=v65.05-20261128a" defer></script>
+<script src="data/dunia-sakuga.js?v=v65.05-20261128a" defer></script>
 </body>
 </html>

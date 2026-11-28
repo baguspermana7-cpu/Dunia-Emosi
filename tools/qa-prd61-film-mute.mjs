@@ -1,0 +1,113 @@
+#!/usr/bin/env node
+// qa-prd61-film-mute — PRD-61 (owner 2026-11-28: where a voice speaks there is always a visible mute / unmute button).
+// The film games carry recorded voice-over and had no sound switch at all.
+//   M1 static: every games/film/<slug>/index.html loads ../film-mute.js as its FIRST script; the shared film manifest
+//      (offline install) lists it.
+//   M2 film-play.html shows #snd (>= 48 px, on screen, on top, clear of #back) at 390x844 and 844x390 while the game
+//      loads, while it plays and after the idle dim.
+//   M3 a tap writes the one sound setting, the button says so (aria-pressed), and inside the game every Web Audio
+//      route to the speakers has gain 0 and a playing <audio> is muted; a second tap brings both back.
+//   M4 the setting survives a reload: a muted game starts muted.
+//   M5 a film page opened on its own (not framed) shows its own button and it works.
+// Usage: QA_BASE=http://127.0.0.1:8089 node tools/qa-prd61-film-mute.mjs
+import fs from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+import puppeteer from 'puppeteer'
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+const BASE = (process.env.QA_BASE || 'http://127.0.0.1:8081').replace(/\/$/, '')
+const KEY = 'dunia-emosi-sound'
+const sleep = ms => new Promise(r => setTimeout(r, ms))
+let pass = 0, fail = 0
+const ok = (c, m) => { if (c) { pass++; console.log('  ok', m) } else { fail++; console.log('  ✗', m) } }
+
+// M1
+const slugs = fs.readdirSync(path.join(ROOT, 'games/film')).filter(d => fs.existsSync(path.join(ROOT, 'games/film', d, 'index.html')))
+const notFirst = slugs.filter(s => {
+  const m = /<script\b[^>]*>/i.exec(fs.readFileSync(path.join(ROOT, 'games/film', s, 'index.html'), 'utf8'))
+  return !m || !/src="\.\.\/film-mute\.js(\?[^"]*)?"/.test(m[0]) || /\b(defer|async)\b/.test(m[0])
+})
+ok(slugs.length >= 17 && notFirst.length === 0, `M1: ${slugs.length} film pages, film-mute.js is the first script (not deferred) in all but ${notFirst.length} ${notFirst.slice(0, 4).join(', ')}`)
+ok(/"film-mute\.js"/.test(fs.readFileSync(path.join(ROOT, 'games/film/shared-manifest.json'), 'utf8')), 'M1: the shared film manifest (offline install) lists film-mute.js')
+
+const b = await puppeteer.launch({ headless: 'new', args: ['--no-sandbox', '--mute-audio', '--autoplay-policy=no-user-gesture-required'] })
+try {
+  const button = p => p.evaluate(() => {
+    const e = document.getElementById('snd') || document.getElementById('dunia-film-mute'); if (!e) return null
+    const r = e.getBoundingClientRect(), s = getComputedStyle(e), t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)
+    const bk = document.getElementById('back'), br = bk ? bk.getBoundingClientRect() : null
+    return { w: Math.round(r.width), h: Math.round(r.height), on: r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight,
+      top: !!t && e.contains(t), op: +s.opacity, shown: s.display !== 'none' && s.visibility !== 'hidden',
+      clear: !br || r.left >= br.right || r.right <= br.left || r.top >= br.bottom || r.bottom <= br.top,
+      pressed: e.getAttribute('aria-pressed'), label: e.getAttribute('aria-label') || '' }
+  })
+  const good = v => !!v && v.w >= 48 && v.h >= 48 && v.on && v.top && v.shown && v.op >= 0.6 && v.clear
+  const show = v => v ? `${v.w}x${v.h} on-screen ${v.on} on-top ${v.top} opacity ${v.op} clear-of-back ${v.clear}` : 'no button'
+  // a sound made inside the game window, the way a game makes it
+  const probe = fr => fr.evaluate(async () => {
+    const C = window.AudioContext || window.webkitAudioContext, ctx = window.__qaCtx || (window.__qaCtx = new C())
+    if (!window.__qaOsc) { const o = ctx.createOscillator(), g = ctx.createGain(); g.gain.value = 0.0001; o.connect(g); g.connect(ctx.destination); o.start(); window.__qaOsc = o }
+    if (!window.__qaAudio) { const a = new Audio(); a.loop = true; a.src = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA='; window.__qaAudio = a; try { await a.play() } catch (e) { /* no data to play: the element is tracked all the same */ } }
+    const st = window.DuniaFilmMute ? window.DuniaFilmMute.state() : null
+    return { has: !!window.DuniaFilmMute, master: ctx.__duniaGain ? ctx.__duniaGain.gain.value : null, audioMuted: window.__qaAudio.muted, gains: st ? st.gains : [], media: st ? st.media : [] }
+  })
+  const quiet = s => s.has && s.master === 0 && s.audioMuted === true && s.gains.every(g => g === 0) && s.media.every(m => m === true)
+  const loud = s => s.has && s.master === 1 && s.audioMuted === false && s.gains.every(g => g === 1)
+
+  for (const [slug, w, h] of [['thomas-track-repair', 390, 844], ['thomas-lift-load-haul', 844, 390], ['batwheels-breakdown', 390, 844]]) {
+    const p = await b.newPage(); const errs = []; p.on('pageerror', e => errs.push(String(e).slice(0, 100)))
+    await p.setViewport({ width: w, height: h, isMobile: true, hasTouch: true })
+    await p.evaluateOnNewDocument(k => { try { if (!sessionStorage.getItem('qa-kept')) { localStorage.removeItem(k); sessionStorage.setItem('qa-kept', '1') } } catch (e) {} }, KEY)
+    await p.goto(`${BASE}/games/film-play.html?g=${slug}`, { waitUntil: 'domcontentloaded', timeout: 60000 })
+    const loading = await button(p)
+    ok(good(loading), `M2 ${slug} ${w}x${h} while loading: ${show(loading)}`)
+    // a film with a picker waits for a choice: skip it
+    await sleep(800); await p.evaluate(() => { const s = document.getElementById('pskip'), k = document.getElementById('pick'); if (s && k && getComputedStyle(k).display !== 'none') s.click() })
+    let fr = null
+    for (let i = 0; i < 80 && !fr; i++) { await sleep(250); const f = p.frames().find(f => f !== p.mainFrame() && f.url().includes('/games/film/' + slug + '/')); if (f && await f.evaluate(() => document.readyState !== 'loading').catch(() => false)) fr = f }
+    ok(!!fr, `M2 ${slug}: game frame loaded`)
+    if (!fr) { await p.close(); continue }
+    await sleep(1500)
+    const playing = await button(p)
+    ok(good(playing) && playing.pressed === 'false', `M2 ${slug} while playing: ${show(playing)}, pressed ${playing && playing.pressed}`)
+    await p.evaluate(() => document.body.classList.add('dim')); await sleep(400)
+    const dim = await button(p)
+    ok(good(dim), `M2 ${slug} after the idle dim: ${show(dim)}`)
+    const s0 = await probe(fr)
+    ok(loud(s0), `M3 ${slug} sound on: master gain ${s0.master}, test audio muted ${s0.audioMuted}, game gains [${s0.gains}]`)
+    await p.tap('#snd'); await sleep(300)
+    const off = await button(p), s1 = await probe(fr), k1 = await p.evaluate(k => localStorage.getItem(k), KEY)
+    ok(k1 === 'off' && off.pressed === 'true' && /menyalakan/.test(off.label) && quiet(s1), `M3 ${slug} after a tap: setting "${k1}", pressed ${off.pressed}, master gain ${s1.master}, test audio muted ${s1.audioMuted}, game gains [${s1.gains}], media muted [${s1.media}]`)
+    await p.reload({ waitUntil: 'domcontentloaded' }); await sleep(800)
+    await p.evaluate(() => { const s = document.getElementById('pskip'), k = document.getElementById('pick'); if (s && k && getComputedStyle(k).display !== 'none') s.click() })
+    let fr2 = null
+    for (let i = 0; i < 80 && !fr2; i++) { await sleep(250); const f = p.frames().find(f => f !== p.mainFrame() && f.url().includes('/games/film/' + slug + '/')); if (f && await f.evaluate(() => document.readyState !== 'loading' && !!window.DuniaFilmMute).catch(() => false)) fr2 = f }
+    await sleep(1200)
+    const re = await button(p), s2 = fr2 ? await probe(fr2) : { has: false, gains: [], media: [] }
+    ok(re && re.pressed === 'true' && quiet(s2), `M4 ${slug} after a reload: pressed ${re && re.pressed}, master gain ${s2.master}, test audio muted ${s2.audioMuted}, game gains [${s2.gains}]`)
+    await p.tap('#snd'); await sleep(300)
+    const on = await button(p), s3 = fr2 ? await probe(fr2) : { has: false, gains: [] }, k3 = await p.evaluate(k => localStorage.getItem(k), KEY)
+    ok(k3 === 'on' && on.pressed === 'false' && loud(s3), `M3 ${slug} second tap: setting "${k3}", pressed ${on.pressed}, master gain ${s3.master}, test audio muted ${s3.audioMuted}, game gains [${s3.gains}]`)
+    ok(errs.length === 0, `${slug}: page errors ${errs.length} ${errs[0] || ''}`)
+    await p.close()
+  }
+
+  // M5: the film page on its own
+  {
+    const p = await b.newPage(); await p.setViewport({ width: 844, height: 390, isMobile: true, hasTouch: true })
+    await p.goto(`${BASE}/games/film/thomas-track-repair/index.html`, { waitUntil: 'domcontentloaded', timeout: 60000 }); await sleep(1500)
+    await p.evaluate(k => localStorage.removeItem(k), KEY)
+    const v = await button(p)
+    ok(good(v), `M5 film page on its own: ${show(v)}`)
+    if (v) {
+      await p.tap('#dunia-film-mute'); await sleep(200)
+      const s = await probe(p.mainFrame()), v2 = await button(p)
+      ok(v2.pressed === 'true' && quiet(s), `M5 its tap mutes: pressed ${v2.pressed}, master gain ${s.master}, test audio muted ${s.audioMuted}`)
+      await p.evaluate(k => localStorage.removeItem(k), KEY)
+    }
+    await p.close()
+  }
+} finally { await b.close() }
+console.log(`qa-prd61-film-mute: ${pass} passed, ${fail} failed`)
+process.exit(fail ? 1 : 0)
