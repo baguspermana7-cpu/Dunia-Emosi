@@ -287,7 +287,10 @@
       'Terjemahan Arab buku nikah: MoFA menerima Inggris; sumber sekunder menyebut Arab. Tanyakan JakartaCVO@mofa.gov.ae.',
       'Siapa membayar asuransi tanggungan: DoH 2016 (karyawan 50 persen) vs DoH 2021 / u.ae (pemberi kerja dan sponsor).',
       
-      'Paspor anak saat ayah di luar negeri: aturan tertulis tidak membahas; tanyakan kantor Imigrasi.'
+      'Paspor anak saat ayah di luar negeri: aturan tertulis tidak membahas; tanyakan kantor Imigrasi.',
+      "Pengesahan rapor dan surat pindah: ADEK menulis \"disahkan bila berlaku untuk negara asal\" tanpa daftar negara; satu sekolah Abu Dhabi mewajibkannya untuk Asia. Minta jawaban tertulis sekolah tujuan.",
+      "Dinas Pendidikan atau kementerian pusat sebagai \"Ministry of Education\": belum ada sumber resmi; tanyakan sekolah tujuan dan Kedutaan UAE Jakarta.",
+      "Legalisasi KBRI Abu Dhabi untuk surat pernyataan ayah: halaman resmi tidak terbaca (syarat, tarif, jam); telepon KBRI."
     ]
   }
   root.UAEFamily = api
