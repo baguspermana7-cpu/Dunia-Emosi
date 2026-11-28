@@ -31,8 +31,18 @@ const notFirst = slugs.filter(s => {
 ok(slugs.length >= 17 && notFirst.length === 0, `M1: ${slugs.length} film pages, film-mute.js is the first script (not deferred) in all but ${notFirst.length} ${notFirst.slice(0, 4).join(', ')}`)
 ok(/"film-mute\.js"/.test(fs.readFileSync(path.join(ROOT, 'games/film/shared-manifest.json'), 'utf8')), 'M1: the shared film manifest (offline install) lists film-mute.js')
 
-const b = await puppeteer.launch({ headless: 'new', args: ['--no-sandbox', '--mute-audio', '--autoplay-policy=no-user-gesture-required'] })
+const b = await puppeteer.launch({ headless: 'new', protocolTimeout: 600000, args: ['--no-sandbox', '--mute-audio', '--autoplay-policy=no-user-gesture-required'] })
 try {
+  // A game frame busy on the CI runner (software GL) can leave an evaluate pending until puppeteer's 180 s protocol
+  // timeout kills the whole gate. Each call into a frame gets 8 s and 4 tries; a call that never answers returns `dflt`.
+  const soon = async (fn, dflt, tries = 4) => {
+    for (let i = 0; i < tries; i++) {
+      const r = await Promise.race([fn().then(v => ({ v }), () => null), sleep(8000).then(() => null)])
+      if (r) return r.v
+      await sleep(1500)
+    }
+    return dflt
+  }
   const button = p => p.evaluate(() => {
     const e = document.getElementById('snd') || document.getElementById('dunia-film-mute'); if (!e) return null
     const r = e.getBoundingClientRect(), s = getComputedStyle(e), t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)
@@ -45,13 +55,13 @@ try {
   const good = v => !!v && v.w >= 48 && v.h >= 48 && v.on && v.top && v.shown && v.op >= 0.6 && v.clear
   const show = v => v ? `${v.w}x${v.h} on-screen ${v.on} on-top ${v.top} opacity ${v.op} clear-of-back ${v.clear}` : 'no button'
   // a sound made inside the game window, the way a game makes it
-  const probe = fr => fr.evaluate(async () => {
+  const probe = fr => soon(() => fr.evaluate(() => {
     const C = window.AudioContext || window.webkitAudioContext, ctx = window.__qaCtx || (window.__qaCtx = new C())
     if (!window.__qaOsc) { const o = ctx.createOscillator(), g = ctx.createGain(); g.gain.value = 0.0001; o.connect(g); g.connect(ctx.destination); o.start(); window.__qaOsc = o }
-    if (!window.__qaAudio) { const a = new Audio(); a.loop = true; a.src = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA='; window.__qaAudio = a; try { await a.play() } catch (e) { /* no data to play: the element is tracked all the same */ } }
+    if (!window.__qaAudio) { const a = new Audio(); a.loop = true; a.src = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA='; window.__qaAudio = a; try { const pr = a.play(); if (pr && pr.catch) pr.catch(() => {}) } catch (e) { /* no data to play: the element is tracked all the same */ } }
     const st = window.DuniaFilmMute ? window.DuniaFilmMute.state() : null
     return { has: !!window.DuniaFilmMute, master: ctx.__duniaGain ? ctx.__duniaGain.gain.value : null, audioMuted: window.__qaAudio.muted, gains: st ? st.gains : [], media: st ? st.media : [] }
-  })
+  }), { has: false, gains: [], media: [] })
   const quiet = s => s.has && s.master === 0 && s.audioMuted === true && s.gains.every(g => g === 0) && s.media.every(m => m === true)
   const loud = s => s.has && s.master === 1 && s.audioMuted === false && s.gains.every(g => g === 1)
 
@@ -65,7 +75,7 @@ try {
     // a film with a picker waits for a choice: skip it
     await sleep(800); await p.evaluate(() => { const s = document.getElementById('pskip'), k = document.getElementById('pick'); if (s && k && getComputedStyle(k).display !== 'none') s.click() })
     let fr = null
-    for (let i = 0; i < 80 && !fr; i++) { await sleep(250); const f = p.frames().find(f => f !== p.mainFrame() && f.url().includes('/games/film/' + slug + '/')); if (f && await f.evaluate(() => document.readyState !== 'loading').catch(() => false)) fr = f }
+    for (let i = 0; i < 80 && !fr; i++) { await sleep(250); const f = p.frames().find(f => f !== p.mainFrame() && f.url().includes('/games/film/' + slug + '/')); if (f && await soon(() => f.evaluate(() => document.readyState !== 'loading'), false, 1)) fr = f }
     ok(!!fr, `M2 ${slug}: game frame loaded`)
     if (!fr) { await p.close(); continue }
     await sleep(1500)
@@ -82,7 +92,7 @@ try {
     await p.reload({ waitUntil: 'domcontentloaded' }); await sleep(800)
     await p.evaluate(() => { const s = document.getElementById('pskip'), k = document.getElementById('pick'); if (s && k && getComputedStyle(k).display !== 'none') s.click() })
     let fr2 = null
-    for (let i = 0; i < 80 && !fr2; i++) { await sleep(250); const f = p.frames().find(f => f !== p.mainFrame() && f.url().includes('/games/film/' + slug + '/')); if (f && await f.evaluate(() => document.readyState !== 'loading' && !!window.DuniaFilmMute).catch(() => false)) fr2 = f }
+    for (let i = 0; i < 80 && !fr2; i++) { await sleep(250); const f = p.frames().find(f => f !== p.mainFrame() && f.url().includes('/games/film/' + slug + '/')); if (f && await soon(() => f.evaluate(() => document.readyState !== 'loading' && !!window.DuniaFilmMute), false, 1)) fr2 = f }
     await sleep(1200)
     const re = await button(p), s2 = fr2 ? await probe(fr2) : { has: false, gains: [], media: [] }
     ok(re && re.pressed === 'true' && quiet(s2), `M4 ${slug} after a reload: pressed ${re && re.pressed}, master gain ${s2.master}, test audio muted ${s2.audioMuted}, game gains [${s2.gains}]`)
