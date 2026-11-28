@@ -282,3 +282,19 @@ kolom "biaya yang dibayar" dan catatan.
   soal mengikuti bahasa saat dijawab). Teks baru di data tanpa padanan menggagalkan `test-uae-data`.
 - v65.03: gate koper menemukan satu butir berperingkat "sumber sekunder" tanpa sumber (adaptor colokan tipe G). Sumber
   ditambahkan setelah dibaca: worldstandards.eu, Abu Dhabi = tipe G, 230 V, 50 Hz (sekunder).
+
+### 8.7 Mudah dibaca di HP dan tablet (owner 2026-11-28: "lebih baguskan uiux, dan mudah dilihat pakai tab atau hp")
+
+Diukur dulu di 5 halaman, 390x844, 800x1280, 1280x800:
+- teks di bawah 14 px: 27 (dokumen), 34 (keluarga), 56 (koper), 26 (SIM) elemen;
+- kotak centang 24 x 24 px: 50 di koper, 68 di dokumen, 107 di keluarga (semua langkah dibuka);
+- tablet mendatar 1280 px: kolom isi tetap 760 px, 520 px kosong, teks sama kecilnya dengan HP (16 px).
+
+| Hukum | Isi | Bukti (v65.06) |
+|---|---|---|
+| L26 | Tidak ada teks di bawah 14 px (semua langkah dibuka) | `qa-prd59-uae` L26-L28, 5 halaman x 3 ukuran: 0 |
+| L27 | Setiap kontrol minimal 44 x 44 px; kotak centang digambar sendiri 44 px, kotak 28 px, tanda centang jelas | sama: 0 |
+| L28 | Tablet: teks isi 17 px (>= 700 px) dan 18 px (>= 1000 px); kolom 940 px di layar >= 1000 px; paragraf maksimal 72 karakter; tanpa geser samping | sama |
+
+Batas jujur: ini ukuran dan keterbacaan, bukan rancang ulang tampilan. Keadaan yang diukur: halaman awal dengan semua
+langkah dibuka; kuis SIM saat berjalan belum diukur untuk L26-L27.

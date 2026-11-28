@@ -482,6 +482,26 @@ try {
     ok(left.size === 0 && errs.length === 0, `L23 states: Indonesian text left in EN: ${left.size} ${[...left].slice(0, 3).map(([t, s]) => '[' + s + '] ' + t.slice(0, 60)).join(' | ')}; errors ${errs.length} ${errs[0] || ''}`)
     await p.close()
   }
+  // L26-L28 (PRD-59 8.7): easy to read on a phone and on a tablet. No text under 14 px, no control under 44 x 44 px,
+  // no sideways scroll; a tablet gets larger text (17 px, 18 px when wide) and the wide tablet a wider column.
+  for (const [w, h, font, col] of [[390, 844, 16, 0], [800, 1280, 17, 0], [1280, 800, 18, 900]]) {
+    const bad = []
+    for (const f of ['relokasi-uae', 'pindah-abudhabi', 'visa-keluarga-uae', 'koper-uae', 'ujian-sim-abudhabi']) {
+      const { p, errs } = await page(w, h)
+      await p.goto(BASE + '/games/' + f + '.html', { waitUntil: 'load' }); await sleep(400)
+      await p.evaluate(() => { const h = document.querySelector('.u-step-head'); if (h) h.click(); const a = document.getElementById('btn-open-all'); if (a) a.click() }); await sleep(300)
+      const m = await p.evaluate(() => {
+        let small = 0, tiny = 0, eg = ''
+        for (const e of document.querySelectorAll('body *')) { if (e.offsetParent && !e.closest('svg') && [...e.childNodes].some(n => n.nodeType === 3 && n.data.trim()) && parseFloat(getComputedStyle(e).fontSize) < 14) { small++; eg = eg || e.tagName + '.' + e.className } }
+        for (const e of document.querySelectorAll('button,a,input,select,summary,[role="button"]')) { const r = e.getBoundingClientRect(); if (e.offsetParent && r.width > 0 && getComputedStyle(e).display !== 'inline' && (r.height < 44 || r.width < 44)) { tiny++; eg = eg || e.tagName + '.' + e.className + ' ' + Math.round(r.width) + 'x' + Math.round(r.height) } }
+        const wrap = document.querySelector('.u-wrap')
+        return { small, tiny, eg, font: parseFloat(getComputedStyle(document.body).fontSize), col: wrap ? wrap.getBoundingClientRect().width : 0, ox: document.documentElement.scrollWidth - innerWidth }
+      })
+      if (m.small || m.tiny || m.ox > 0 || m.font !== font || m.col < col || errs.length) bad.push(`${f}: small ${m.small} tiny ${m.tiny} overflow ${m.ox} font ${m.font} column ${Math.round(m.col)} ${m.eg}`)
+      await p.close()
+    }
+    ok(bad.length === 0, `L26-L28 ${w}x${h}: 5 pages with every step open, text >= 14 px, controls >= 44 px, no sideways scroll, body ${font} px${col ? ', column >= ' + col + ' px' : ''}; failing ${bad.length} ${bad.slice(0, 2).join(' | ')}`)
+  }
 } finally { await b.close() }
 console.log(`qa-prd59-uae: ${pass} passed, ${fail} failed`)
 process.exit(fail ? 1 : 0)

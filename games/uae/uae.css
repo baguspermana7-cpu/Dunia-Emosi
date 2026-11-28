@@ -390,3 +390,23 @@ a > .u-icon + span { margin-left: 4px; }
 /* PRD-59 L23: a line that exists only as the Indonesian reading of an English label; hidden when the site is in English */
 .u-id-only { display: block; }
 html[lang="en"] .u-id-only { display: none; }
+
+/* PRD-59 8.7 (L26-L28): easy to read on a phone and on a tablet.
+   L26 no text under 14 px. L27 every control is at least 44 x 44 px. L28 a tablet gets larger text and a wider column. */
+.u-tag, .u-dl dt, .u-sign-grid figure, .u-credit, .u-card-stat, .u-small { font-size: 14px; }
+.u-kp input[type="checkbox"], .u-check input[type="checkbox"] { -webkit-appearance: none; appearance: none; position: relative; width: 44px; height: 44px; margin: 0; border: 0; background: transparent; cursor: pointer; border-radius: 12px; }
+.u-kp input[type="checkbox"]::before, .u-check input[type="checkbox"]::before { content: ''; position: absolute; inset: 8px; border: 2px solid var(--u-ink); border-radius: 8px; background: var(--u-surface); }
+.u-kp input[type="checkbox"]:checked::before, .u-check input[type="checkbox"]:checked::before { background: var(--u-act); border-color: var(--u-act); }
+.u-kp input[type="checkbox"]:checked::after, .u-check input[type="checkbox"]:checked::after { content: ''; position: absolute; left: 17px; top: 11px; width: 8px; height: 15px; border: solid var(--u-on-act); border-width: 0 3px 3px 0; transform: rotate(45deg); }
+.u-kp input[type="checkbox"]:focus-visible, .u-check input[type="checkbox"]:focus-visible { outline: 3px solid var(--u-focus); outline-offset: -3px; }
+.u-check input[type="checkbox"] { flex: none; }
+@media (min-width: 700px) {
+  body { font-size: 17px; }
+  .u-tag, .u-dl dt, .u-sign-grid figure, .u-credit, .u-card-stat, .u-small, .u-kp-meta { font-size: 15px; }
+}
+@media (min-width: 1000px) {
+  :root { --u-max: 940px; }
+  body { font-size: 18px; }
+  .u-wrap p, .u-wrap li { max-width: 72ch; }
+}
+.u-check { grid-template-columns: 44px minmax(0, 1fr); gap: 8px; align-items: center; padding: 2px 0; }
