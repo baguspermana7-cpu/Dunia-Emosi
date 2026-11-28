@@ -1,6 +1,6 @@
 # PRD-62: Bengkel Balok, sandbox susun balok angka
 
-Status: RANCANGAN v0 (2026-11-29). Belum ada kode. Menunggu video tambahan dari owner dan persetujuan PRD ini.
+Status: RANCANGAN v0.1 (2026-11-29). Belum ada kode. Menunggu video tambahan dari owner dan persetujuan PRD ini.
 
 Owner, 2026-11-29: "pelajarin video ini. Dan buat game yg sama persis utk ditaruh di salah satu game tambahan di
 dunia emosi. Taruh di sebelah yg game stinky and dirty di landing page. Pelajari bener2 accurate logic, uiux dstnya,
@@ -24,8 +24,8 @@ genre umum.
   (867 detik, 1036x720, rekaman layar tablet mendatar, ada suara).
 - Cara: 145 potongan (1 per 6 detik) + 1 potongan ukuran penuh + 160 pergantian adegan terdeteksi.
   Potongan di `~/.cache/qa-tmp/sandbox-study/` (`f_*.jpg`, `s_*.jpg`, `full_200.png`).
-- Dilihat langsung: lembar 1, 2, 4, 7 (48 potongan) dan potongan penuh detik 200.
-- BELUM dilihat: lembar 3, 5, 6, 8 sampai 13 (97 potongan). Suara belum didengar. Video kedua belum ada.
+- Dilihat langsung: lembar 1, 2, 3, 4, 6, 7, 10, 13 (85 potongan) dan potongan penuh detik 200.
+- BELUM dilihat: lembar 5, 8, 9, 11, 12 (60 potongan). Suara belum didengar. Video kedua belum ada.
 
 ## 2. Perilaku yang teramati (satu per satu)
 
@@ -45,7 +45,7 @@ Kolom "Bukti": T = terlihat di potongan, D = dugaan dari bentuk tombol, belum te
 | # | Kontrol | Perilaku | Bukti |
 |---|---|---|---|
 | A1 | "ERASE ALL" | menghapus seluruh kanvas | D (tidak terlihat ditekan) |
-| A2 | "Zoom" + angka + penggeser | nilai 20, 26, 29 terlihat; angka naik = tampak lebih besar | T |
+| A2 | "Zoom" + angka + penggeser | nilai 20, 26, 29, 43, 68 terlihat; angka naik = tampak lebih besar | T |
 | A3 | tombol bulat bergaris dua | belum jelas (dugaan: urutan lapis depan/belakang) | D |
 | A4 | tombol bulat panah melengkung | dugaan: putar stempel | D |
 | A5 | penetes | ambil stempel/warna dari balok di kanvas | D |
@@ -88,6 +88,8 @@ Kolom "Bukti": T = terlihat di potongan, D = dugaan dari bentuk tombol, belum te
 | C1 | Halaman bagian: wajah, mata, mulut, topi, mahkota, pita, lencana, sabuk; tiap butir satu stempel | T |
 | C2 | Halaman balok: tab ukuran "(1x10) (2x5) (5x2) (10x1)", lalu kotak satuan, potongan bentuk L, garis tepi, tangga | T |
 | C3 | Panah kembali di kiri atas; penggulung di kanan | T |
+| C0 | Kaca pembesar membuka layar map: tombol rumah, lalu map bernomor 0 sampai 19, "20-80", "90", map tanda hitung (+ - x :), "OTHER", "CUSTOM". Tiap map berisi bagian untuk angka itu | T |
+| C5 | Nama stempel memakai pola angka + bagian: "Three", "Ten3", "Ten4", "Ten7", "Ten22", "43arrow", "45(+)", "50(+)". Keluarga "Ten" punya banyak bentuk: garis, L, bingkai kosong, tangga | T |
 | C4 | Memilih butir menutup katalog dan menjadikannya stempel aktif (nama muncul di kiri bawah) | T |
 
 ### 2.8 Alur kerja pemain di video
@@ -112,7 +114,11 @@ Kolom "Bukti": T = terlihat di potongan, D = dugaan dari bentuk tombol, belum te
   (panah = geser, kiri/kanan dengan Shift = ganti stempel, Z = urung, E = hapus, G = kisi).
 - Urung: tumpukan 100 langkah; "hapus semua" juga bisa diurungkan dan bertanya dulu (dua ketukan, tanpa dialog).
 - Simpan: otomatis ke `avatarScopedSet('bengkel-balok-v1')`, per anak; 3 slot karya + ekspor PNG.
-- Isi buatan sendiri: 12 wajah, 20 aksesori, 6 bentuk balok, digambar vektor di kode; tanpa emoji.
+- Isi buatan sendiri: 12 wajah, 20 aksesori, bentuk balok (garis, L, bingkai, tangga, satuan), digambar vektor
+  di kode; tanpa emoji. Katalog disusun per map angka seperti sumber (0 sampai 19, puluhan, tanda hitung, lain-lain).
+- Folder aset: katalog dibaca dari `games/assets/bengkel-balok/manifest.json` (nama, map, ukuran kisi, berkas).
+  Bawaan = gambar buatan sendiri. Owner menyatakan punya izin (2026-11-29, tidak bisa saya periksa): aset berizin
+  ditaruh owner sendiri di folder itu; kode tidak berubah. Saya tidak menggambar ulang tokoh sumber.
 - Belajar angka (pembeda dari sumber): penghitung "jumlah kotak di bentuk ini" saat balok menyatu, dan 10 kartu
   tantangan "bangun angka N" yang diperiksa dari jumlah kotak.
 - Suara: mengikuti `dunia-emosi-sound` dan `page-mute.js` (PRD-61).
