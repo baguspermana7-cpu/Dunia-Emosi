@@ -333,6 +333,12 @@
     if (a.id === 'scr-card' && SES) $('stage-bg').style.backgroundImage = sceneBg(SES.cards[Math.min(SES.i, SES.cards.length - 1)])
   })
   document.addEventListener('visibilitychange', function () { if (document.hidden) { stopVoice(); music(false) } else if (SET.music) music(true) })
+  // PRD-61 stage 2b: one switch for narration, effects and music together (the floating sound button, page-mute.js).
+  // It is the app-wide mute this page already obeys at load (GOFF); the three saved choices are not rewritten.
+  window.__sdSound = {
+    muted: function () { return !!GOFF },
+    setMuted: function (m) { GOFF = !!m; if (GOFF) { stopVoice(); music(false) } else if (SET.music) music(true); paintVoice() }
+  }
 
   /* OFFLINE: once the page is open online, warm every picture, background and verified
      narration clip the cards use — a few at a time, when the browser is idle — so a whole

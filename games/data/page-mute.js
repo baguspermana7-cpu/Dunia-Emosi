@@ -5,6 +5,10 @@
  *   <script src="data/page-mute.js" data-native="#btn-sound" data-own="#btn-sound,#p-sound" defer></script>
  *   data-native  the page's own sound button (the one that is clicked)
  *   data-own     every sound button of the page; while one of them is on screen the copy is hidden
+ *   data-api     for a page with several sound switches (narration, effects, music) and no single button: the name
+ *                of a window object { muted(), setMuted(bool) } that silences or restores all of them. A tap then
+ *                writes the one sound setting ('dunia-emosi-sound') and calls setMuted. data-own still lists the
+ *                page's own sound buttons.
  *   data-on      the aria-pressed value of the page's button that means "sound on" (default "true")
  * Place: top right. When a control of the screen already sits there, the copy goes below it.
  */
@@ -12,7 +16,9 @@
   'use strict'
   if (!W || W.DuniaPageMute) return
   var tag = D.currentScript, NATIVE = tag && tag.getAttribute('data-native'), OWN = (tag && tag.getAttribute('data-own')) || NATIVE
-  if (!NATIVE) return
+  var API = tag && tag.getAttribute('data-api')
+  if (!NATIVE && !API) return
+  function api () { var a = API && W[API]; return a && typeof a.muted === 'function' ? a : null }
   var ON = (tag && tag.getAttribute('data-on')) || 'true'
   var SIZE = 52, GAP = 10, btn = null, nat = null
 
@@ -25,6 +31,7 @@
     return !!t && (e.contains(t) || t.contains(e))
   }
   function ownVisible () {
+    if (!OWN) return false
     var l = D.querySelectorAll(OWN)
     for (var i = 0; i < l.length; i++) if (onScreen(l[i])) return true
     return false
@@ -35,8 +42,10 @@
   var ICON_ON = SPK + '<path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'
   var ICON_OFF = SPK + '<path d="M16.5 9.5l5 5M21.5 9.5l-5 5" fill="none" stroke="#c0392b" stroke-width="2.4" stroke-linecap="round"/></svg>'
   function copy () {
-    if (!nat || !btn) return
-    var p = nat.getAttribute('aria-pressed'), on = p == null ? !(nat.classList.contains('off') || nat.classList.contains('muted')) : p === ON
+    if (!btn) return
+    var p = null, on
+    if (API) { var a = api(); if (!a) return; on = !a.muted(); p = on ? 'false' : 'true' }   // pressed = muted
+    else { if (!nat) return; p = nat.getAttribute('aria-pressed'); on = p == null ? !(nat.classList.contains('off') || nat.classList.contains('muted')) : p === ON }
     if (btn.__on !== on) { btn.__on = on; btn.innerHTML = on ? ICON_ON : ICON_OFF }
     if (p != null) btn.setAttribute('aria-pressed', p)
     btn.setAttribute('aria-label', on ? 'Suara nyala, ketuk untuk mematikan' : 'Suara mati, ketuk untuk menyalakan')
@@ -66,7 +75,8 @@
     place()
   }
   function boot () {
-    nat = D.querySelector(NATIVE); if (!nat || btn) return
+    if (btn) return
+    if (API) { if (!api()) { W.setTimeout(boot, 300); return } } else { nat = D.querySelector(NATIVE); if (!nat) return }
     var css = D.createElement('style')
     css.textContent = '.dunia-page-mute{position:fixed;right:calc(env(safe-area-inset-right,0px) + ' + GAP + 'px);top:' + GAP + 'px;z-index:2147482000;' +
       'width:' + SIZE + 'px;height:' + SIZE + 'px;display:flex;align-items:center;justify-content:center;padding:0;border:2px solid rgba(0,0,0,.18);' +
@@ -76,9 +86,17 @@
       '.dunia-page-mute:focus-visible{outline:3px solid #2b2140;outline-offset:2px}'
     D.head.appendChild(css)
     btn = D.createElement('button'); btn.type = 'button'; btn.id = 'dunia-page-mute'; btn.className = 'dunia-page-mute'; btn.hidden = true
-    btn.addEventListener('click', function (e) { e.stopPropagation(); nat.click(); copy() })
+    btn.addEventListener('click', function (e) {
+      e.stopPropagation()
+      if (API) {
+        var m = !api().muted()
+        try { var was = W.localStorage.getItem('dunia-emosi-sound'); W.localStorage.setItem('dunia-emosi-sound', m ? 'off' : 'on'); void was } catch (err) { /* private mode: this session only */ }
+        api().setMuted(m)
+      } else nat.click()
+      copy()
+    })
     D.body.appendChild(btn)
-    new W.MutationObserver(copy).observe(nat, { attributes: true, childList: true, subtree: true })
+    if (nat) new W.MutationObserver(copy).observe(nat, { attributes: true, childList: true, subtree: true })
     W.setInterval(tick, 300); W.addEventListener('resize', tick); tick()
   }
   if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', boot); else boot()

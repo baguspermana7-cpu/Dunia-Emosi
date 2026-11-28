@@ -719,6 +719,12 @@
   })
   on('btn-again', function () { closeWin(); restartWord(); setTimeout(function () { if (S.word) sayAndSpell(S.word.w) }, 250) })
   on('btn-sound', function () { setOpt('voice', !opt('voice')); if (!opt('voice')) stopAudio(); syncSwitches() })
+  // PRD-61 stage 2b: one switch for voice, effects and music together (the floating sound button, page-mute.js).
+  // It is the app-wide mute this page already obeys at load (GOFF); the saved choices are not rewritten.
+  window.__ejSound = {
+    muted: function () { return !!(GOFF.sfx && GOFF.music && GOFF.voice) },
+    setMuted: function (m) { GOFF = m ? { sfx: 1, music: 1, voice: 1 } : {}; if (m) { stopAudio(); music(false) } else music(opt('music')); syncSwitches() }
+  }
   on('coll-l', function () { $('coll').scrollBy({ left: -260, behavior: 'smooth' }) })
   on('coll-r', function () { $('coll').scrollBy({ left: 260, behavior: 'smooth' }) })
 

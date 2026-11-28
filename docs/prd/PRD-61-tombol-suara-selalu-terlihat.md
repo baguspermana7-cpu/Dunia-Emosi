@@ -55,7 +55,8 @@ atas; bila sudut itu sudah dipakai kontrol layar, salinan turun ke bawahnya.
 | Tahap | Halaman | Status | Bukti |
 |---|---|---|---|
 | 2a | `garasi-tempur`, `mojo-swoptops` | selesai v65.07 | `qa-prd61-page-mute` 12/0; merah dulu: 7 dan 2 layar tanpa tombol |
-| 2b | `stinky-dirty`, `ejaan-inggris`, `selamatkan-kereta` | belum | suara narasi, musik dan efek punya sakelar terpisah; perlu dipetakan dulu |
+| 2b-1 | `stinky-dirty`, `ejaan-inggris` | selesai v65.09 | `qa-prd61-page-mute` 24/0. Tiga sakelar (narasi, efek, musik) digerakkan satu sakelar induk milik halaman (`__sdSound`, `__ejSound`); pilihan tersimpan tidak ditimpa. Terukur: bunyi yang dimulai setelah satu ketuk 1 (suara nyala) menjadi 0 (dibisukan) di kedua halaman |
+| 2b-2 | `selamatkan-kereta` | belum | tidak punya tombol suara sama sekali dan bukan berstruktur layar `.scr`; perlu dipetakan |
 
 Batas jujur 2a: layar dibuat aktif oleh gate (bukan lewat alur main), jadi isi dinamis (misalnya kartu saat bertarung)
 belum ikut diukur.

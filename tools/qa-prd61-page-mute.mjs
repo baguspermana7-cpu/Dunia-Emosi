@@ -13,6 +13,9 @@ const BASE = (process.env.QA_BASE || 'http://127.0.0.1:8081').replace(/\/$/, '')
 const PAGES = [
   { page: 'garasi-tempur', own: '#btn-sound,#p-sound', native: '#btn-sound' },
   { page: 'mojo-swoptops', own: '#btn-sound,#btn-sound2', native: '#btn-sound' },
+  // several switches (narration, effects, music): the copy drives one master switch exposed by the page
+  { page: 'stinky-dirty', own: '#btn-voice', api: '__sdSound' },
+  { page: 'ejaan-inggris', own: '#btn-music,#btn-sound', api: '__ejSound' },
 ]
 const sleep = ms => new Promise(r => setTimeout(r, ms))
 let pass = 0, fail = 0
@@ -49,18 +52,20 @@ try {
       let flip = null
       if (flipScreen) {
         scrs.forEach(x => x.classList.toggle('active', x === flipScreen)); await wait(700)
-        const nat = document.querySelector(cfg.native), fl = document.getElementById('dunia-page-mute'), a0 = nat.getAttribute('aria-pressed')
+        const nat = cfg.api ? { getAttribute: () => String(!window[cfg.api].muted()) + '|' + (localStorage.getItem('dunia-emosi-sound') || 'unset') } : document.querySelector(cfg.native), fl = document.getElementById('dunia-page-mute'), a0 = nat.getAttribute('aria-pressed')
         fl.click(); await wait(350); const a1 = nat.getAttribute('aria-pressed'), f1 = fl.getAttribute('aria-pressed'), i1 = /stroke="#c0392b"/.test(fl.innerHTML), box = fl.querySelector('svg').getBoundingClientRect().width
         fl.click(); await wait(350); const a2 = nat.getAttribute('aria-pressed'), f2 = fl.getAttribute('aria-pressed')
         flip = { scr: flipScreen.id, a0, a1, f1, a2, f2, i1, i2: /stroke="#c0392b"/.test(fl.innerHTML), box }
       }
       scrs.forEach(x => x.classList.toggle('active', x === home))
+      try { localStorage.removeItem('dunia-emosi-sound') } catch (e) {}
       return { rows, flip }
     }, cfg)
     const bad = res.rows.filter(r => !r.good)
     ok(res.rows.length >= 3 && bad.length === 0, `P1/P3 ${cfg.page} ${w}x${h}: ${res.rows.length} screens, a sound button on each (own on ${res.rows.filter(r => r.own).length}, floating copy on ${res.rows.filter(r => r.float && !r.own).length}); failing ${bad.length} ${bad.slice(0, 4).map(r => r.scr + ': ' + r.why).join(' | ')}`)
     const f = res.flip
-    ok(!!f && f.a1 !== f.a0 && f.f1 === f.a1 && f.a2 === f.a0 && f.f2 === f.a2 && f.i1 === true && f.i2 === false && f.box >= 24, `P2 ${cfg.page} ${w}x${h}: ${f ? `on ${f.scr} own button pressed ${f.a0} -> ${f.a1} -> ${f.a2}, copy shows ${f.f1} -> ${f.f2}, crossed icon ${f.i1} -> ${f.i2}, icon ${Math.round(f.box)} px` : 'no screen with the floating copy'}`)
+    const same = cfg.api ? f && f.a1 === 'false|off' && f.f1 === 'true' && f.a2 === 'true|on' && f.f2 === 'false' : f && f.f1 === f.a1 && f.a2 === f.a0 && f.f2 === f.a2
+    ok(!!f && f.a1 !== f.a0 && same && f.i1 === true && f.i2 === false && f.box >= 24, `P2 ${cfg.page} ${w}x${h}: ${f ? `on ${f.scr} ${cfg.api ? 'sound on|setting' : 'own button pressed'} ${f.a0} -> ${f.a1} -> ${f.a2}, copy shows ${f.f1} -> ${f.f2}, crossed icon ${f.i1} -> ${f.i2}, icon ${Math.round(f.box)} px` : 'no screen with the floating copy'}`)
     ok(errs.length === 0, `${cfg.page} ${w}x${h}: page errors ${errs.length} ${errs[0] || ''}`)
     await p.close()
   }
