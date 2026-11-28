@@ -56,7 +56,7 @@ atas; bila sudut itu sudah dipakai kontrol layar, salinan turun ke bawahnya.
 |---|---|---|---|
 | 2a | `garasi-tempur`, `mojo-swoptops` | selesai v65.07 | `qa-prd61-page-mute` 12/0; merah dulu: 7 dan 2 layar tanpa tombol |
 | 2b-1 | `stinky-dirty`, `ejaan-inggris` | selesai v65.09 | `qa-prd61-page-mute` 24/0. Tiga sakelar (narasi, efek, musik) digerakkan satu sakelar induk milik halaman (`__sdSound`, `__ejSound`); pilihan tersimpan tidak ditimpa. Terukur: bunyi yang dimulai setelah satu ketuk 1 (suara nyala) menjadi 0 (dibisukan) di kedua halaman |
-| 2b-2 | `selamatkan-kereta` | belum | tidak punya tombol suara sama sekali dan bukan berstruktur layar `.scr`; perlu dipetakan |
+| 2b-2 | `selamatkan-kereta` | selesai v65.12 | Banyak jalur bunyi (tag audio, TrainBGM, Web Audio), jadi halaman memuat mesin bisu film (`film-mute.js`, `data-button="off"`) dan tombol melayang (`page-mute.js data-api="DuniaFilmMute"`, `data-avoid` supaya tidak menutup HUD). `qa-prd61-page-mute` P4: menu dan bermain, 2 ukuran; gain 1 → 0 → 1, audio yang sedang main dibisukan |
 
 Batas jujur 2a: layar dibuat aktif oleh gate (bukan lewat alur main), jadi isi dinamis (misalnya kartu saat bertarung)
 belum ikut diukur.

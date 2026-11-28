@@ -21,7 +21,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms))
 let pass = 0, fail = 0
 const ok = (c, m) => { if (c) { pass++; console.log('  ok', m) } else { fail++; console.log('  ✗', m) } }
 
-const b = await puppeteer.launch({ headless: 'new', args: ['--no-sandbox', '--mute-audio'] })
+const b = await puppeteer.launch({ headless: 'new', args: ['--no-sandbox', '--mute-audio', '--autoplay-policy=no-user-gesture-required'] })
 try {
   for (const cfg of PAGES) for (const [w, h] of [[390, 844], [844, 390]]) {
     const p = await b.newPage(); const errs = []; p.on('pageerror', e => errs.push(String(e).slice(0, 100)))
@@ -68,6 +68,36 @@ try {
     ok(!!f && f.a1 !== f.a0 && same && f.i1 === true && f.i2 === false && f.box >= 24, `P2 ${cfg.page} ${w}x${h}: ${f ? `on ${f.scr} ${cfg.api ? 'sound on|setting' : 'own button pressed'} ${f.a0} -> ${f.a1} -> ${f.a2}, copy shows ${f.f1} -> ${f.f2}, crossed icon ${f.i1} -> ${f.i2}, icon ${Math.round(f.box)} px` : 'no screen with the floating copy'}`)
     ok(errs.length === 0, `${cfg.page} ${w}x${h}: page errors ${errs.length} ${errs[0] || ''}`)
     await p.close()
+  }
+  // P4 selamatkan-kereta: no .scr screens and many sound paths (audio tags, TrainBGM, Web Audio). The page loads the
+  // film mute engine (one gain per audio context + its media elements) and the floating button. Menu and play, both
+  // sizes: the button is on screen, >= 48 px, on top, over no control and not over the HUD; a tap silences every
+  // gain and every playing media element and writes the setting; a second tap restores them.
+  for (const [w, h] of [[390, 844], [844, 390]]) {
+    const p = await b.newPage(); const errs = []; p.on('pageerror', e => errs.push(String(e).slice(0, 100)))
+    await p.setViewport({ width: w, height: h, isMobile: true, hasTouch: true })
+    await p.goto(`${BASE}/games/selamatkan-kereta.html`, { waitUntil: 'domcontentloaded', timeout: 60000 }); await sleep(2500)
+    await p.evaluate(() => localStorage.removeItem('dunia-emosi-sound'))
+    const look = () => p.evaluate(() => {
+      const e = document.getElementById('dunia-page-mute'); if (!e || e.hidden) return null
+      const r = e.getBoundingClientRect(), t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)
+      const hit = [...document.querySelectorAll('button,a[href],[role="button"],input,select,#hud-top,#danger-wrap,#g16-streak')].find(x => x !== e && x.getClientRects().length && getComputedStyle(x).visibility !== 'hidden' && getComputedStyle(x).display !== 'none' && (() => { const q = x.getBoundingClientRect(), c = document.elementFromPoint(Math.min(innerWidth - 1, q.left + q.width / 2), Math.min(innerHeight - 1, q.top + q.height / 2)); if (!c || !(x.contains(c) || c.contains(x))) return false /* behind another layer */; return q.width > 10 && q.height > 10 && q.right > r.left && q.left < r.right && q.bottom > r.top && q.top < r.bottom })())
+      return { w: Math.round(r.width), h: Math.round(r.height), top: !!t && e.contains(t), in: r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight, covers: hit ? (hit.id || hit.className) : '', two: !!document.getElementById('dunia-film-mute') }
+    })
+    const fine = v => !!v && v.w >= 48 && v.h >= 48 && v.top && v.in && !v.covers && !v.two
+    const menu = await look()
+    ok(fine(menu), `P4 selamatkan-kereta ${w}x${h} menu: ${menu ? `${menu.w}x${menu.h} on top ${menu.top}, inside ${menu.in}, over "${menu.covers}", second button ${menu.two}` : 'no button'}`)
+    await p.evaluate(() => { const s = document.getElementById('btn-start'); if (s) s.click() }); await sleep(4000)
+    const play = await look()
+    ok(fine(play), `P4 selamatkan-kereta ${w}x${h} playing: ${play ? `${play.w}x${play.h} on top ${play.top}, inside ${play.in}, over "${play.covers}"` : 'no button'}`)
+    const st = () => p.evaluate(() => ({ s: window.DuniaFilmMute.state(), live: [...document.querySelectorAll('audio')].filter(a => !a.paused).map(a => a.muted), key: localStorage.getItem('dunia-emosi-sound') }))
+    const s0 = await st(); await p.evaluate(() => document.getElementById('dunia-page-mute').click()); await sleep(400)
+    const s1 = await st(); await p.evaluate(() => document.getElementById('dunia-page-mute').click()); await sleep(400)
+    const s2 = await st()
+    ok(s0.s.gains.length + s0.live.length >= 1 && s0.s.gains.every(g => g === 1) && s0.live.every(m => m === false) && s1.key === 'off' && s1.s.gains.every(g => g === 0) && s1.live.every(m => m === true) && s2.key === 'on' && s2.s.gains.every(g => g === 1) && s2.live.every(m => m === false),
+      `P4 selamatkan-kereta ${w}x${h}: gains [${s0.s.gains}] -> [${s1.s.gains}] -> [${s2.s.gains}], playing audio muted [${s0.live}] -> [${s1.live}] -> [${s2.live}], setting ${s0.key} -> ${s1.key} -> ${s2.key}`)
+    ok(errs.length === 0, `selamatkan-kereta ${w}x${h}: page errors ${errs.length} ${errs[0] || ''}`)
+    await p.evaluate(() => localStorage.removeItem('dunia-emosi-sound')); await p.close()
   }
 } finally { await b.close() }
 console.log(`qa-prd61-page-mute: ${pass} passed, ${fail} failed`)

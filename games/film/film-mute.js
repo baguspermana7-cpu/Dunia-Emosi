@@ -13,6 +13,7 @@
   if (!W || W.DuniaFilmMute) return
   var KEY = 'dunia-emosi-sound', gains = [], media = []
 
+  var NO_BUTTON = false; try { NO_BUTTON = W.document.currentScript.getAttribute('data-button') === 'off' } catch (e) { /* no tag to read: keep the button */ }
   function muted () { try { return W.localStorage.getItem(KEY) === 'off' } catch (e) { return false } }
 
   // one gain between the game and the speakers of each context, made the first time the game connects to them
@@ -89,7 +90,8 @@
     draw(); D.body.appendChild(btn)
   }
   var framed = false; try { framed = W.top !== W } catch (e) { framed = true }
-  if (!framed) { if (W.document.body) own(); else W.document.addEventListener('DOMContentLoaded', own) }
+  // data-button="off": a page that brings its own button (page-mute.js) uses only the muting
+  if (!framed && !NO_BUTTON) { if (W.document.body) own(); else W.document.addEventListener('DOMContentLoaded', own) }
 
-  W.DuniaFilmMute = { apply: apply, muted: muted, state: function () { return { gains: gains.map(function (g) { return g.gain.value }), media: media.map(function (el) { return el.muted }) } } }
+  W.DuniaFilmMute = { apply: apply, muted: muted, setMuted: function () { apply() }, state: function () { return { gains: gains.map(function (g) { return g.gain.value }), media: media.map(function (el) { return el.muted }) } } }
 })(typeof window !== 'undefined' ? window : null)

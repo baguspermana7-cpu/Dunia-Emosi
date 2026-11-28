@@ -9,6 +9,8 @@
  *                of a window object { muted(), setMuted(bool) } that silences or restores all of them. A tap then
  *                writes the one sound setting ('dunia-emosi-sound') and calls setMuted. data-own still lists the
  *                page's own sound buttons.
+ *   data-avoid   selectors of screen areas that are not controls but must stay readable (a status bar): the copy
+ *                is placed below them too
  *   data-on      the aria-pressed value of the page's button that means "sound on" (default "true")
  * Place: top right. When a control of the screen already sits there, the copy goes below it.
  */
@@ -19,7 +21,7 @@
   var API = tag && tag.getAttribute('data-api')
   if (!NATIVE && !API) return
   function api () { var a = API && W[API]; return a && typeof a.muted === 'function' ? a : null }
-  var ON = (tag && tag.getAttribute('data-on')) || 'true'
+  var ON = (tag && tag.getAttribute('data-on')) || 'true', AVOID = tag && tag.getAttribute('data-avoid')
   var SIZE = 52, GAP = 10, btn = null, nat = null
 
   function onScreen (e) {
@@ -53,7 +55,7 @@
   }
   // top right, or below whatever control already sits there
   function place () {
-    var x = W.innerWidth - SIZE - GAP, y = GAP, els = D.querySelectorAll('button,a[href],[role="button"],input,select'), n, i
+    var x = W.innerWidth - SIZE - GAP, y = GAP, els = D.querySelectorAll('button,a[href],[role="button"],input,select' + (AVOID ? ',' + AVOID : '')), n, i
     btn.style.visibility = 'hidden'   // not in the way of its own measurement
     for (n = 0; n < 5; n++) {
       var moved = false
