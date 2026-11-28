@@ -593,6 +593,56 @@ try {
     ok(errs.length === 0, `L33 ${f}: page errors ${errs.length} ${errs[0] || ''}`)
     await p.close()
   }
+  // L34 (PRD-59 8.13): packing list has a group map, folding groups and a "not packed yet" filter;
+  // the licence page opens with its four actions and practice comes before the long step map.
+  {
+    const { p, errs } = await page(390, 844)
+    await p.goto(BASE + '/games/koper-uae.html', { waitUntil: 'load' }); await sleep(500)
+    await p.evaluate(() => { localStorage.removeItem('dunia-uae-koper-v1'); window.UAEI18N.set('id') }); await p.reload({ waitUntil: 'load' }); await sleep(600)
+    const k = await p.evaluate(async () => {
+      const wait = ms => new Promise(r => setTimeout(r, ms)), q = s => [...document.querySelectorAll(s)]
+      const nav = q('#kg-nav a'), secs = q('#groups .u-kg'), o = { nav: nav.length, secs: secs.length, small: nav.filter(a => a.getBoundingClientRect().height < 44).length }
+      const id = secs[0].id.slice(3), items = q('#' + secs[0].id + ' .u-kp').length
+      o.navCount = nav[0].textContent.includes('0 dari ' + q('#' + secs[0].id + ' input[type=checkbox]').length)
+      document.querySelector('[data-kg="' + id + '"]').click(); await wait(120)
+      const h = document.querySelector('[data-kg="' + id + '"]')
+      o.folded = h.getAttribute('aria-expanded') === 'false' && q('#kg-' + id + ' .u-kp').every(e => e.getBoundingClientRect().height === 0); o.headH = Math.round(h.getBoundingClientRect().height)
+      o.id = id; o.items = items; return o
+    })
+    await p.reload({ waitUntil: 'load' }); await sleep(600)
+    const k2 = await p.evaluate(async id => {
+      const wait = ms => new Promise(r => setTimeout(r, ms)), q = s => [...document.querySelectorAll(s)], o = {}
+      o.kept = document.querySelector('[data-kg="' + id + '"]').getAttribute('aria-expanded') === 'false'
+      document.querySelector('[data-kg-go="' + id + '"]').click(); await wait(150)
+      o.opened = q('#kg-' + id + ' .u-kp').some(e => e.getBoundingClientRect().height > 0)
+      const all = q('#groups .u-kp').length, box = document.querySelector('#kg-' + id + ' input[type=checkbox]'), bid = box.id
+      box.click(); await wait(120); o.navOne = document.querySelector('[data-kg-go="' + id + '"]').textContent.includes('1 dari ')
+      document.getElementById('kp-todo').click(); await wait(120)
+      o.hidden = !document.getElementById(bid) && q('#groups .u-kp').length === all - 1 && document.getElementById('kp-todo').getAttribute('aria-pressed') === 'true'
+      document.getElementById('kp-todo').click(); await wait(120); o.back = q('#groups .u-kp').length === all && document.getElementById(bid).checked
+      document.getElementById(bid).click(); return o
+    }, k.id)
+    ok(k.nav === k.secs && k.nav >= 8 && k.small === 0 && k.navCount, `L34 koper: group map ${k.nav} entries for ${k.secs} groups, each 44 px or more (${k.small} smaller), count matches the group`)
+    ok(k.folded && k.headH >= 44 && k2.kept && k2.opened, `L34 koper: a group folds (${k.items} rows gone, head ${k.headH} px), stays folded after reload (${k2.kept}), the map opens it again (${k2.opened})`)
+    ok(k2.navOne && k2.hidden && k2.back, `L34 koper: a ticked row counts in the map (${k2.navOne}), "Belum siap saja" hides it (${k2.hidden}) and brings it back (${k2.back})`)
+    ok(errs.length === 0, `L34 koper: page errors ${errs.length} ${errs[0] || ''}`)
+    await p.close()
+  }
+  {
+    const { p, errs } = await page(390, 844), vis = id => p.evaluate(id => { const e = document.getElementById(id); return !!e && e.getBoundingClientRect().height > 0 }, id)
+    const open = async () => { await p.goto(BASE + '/games/ujian-sim-abudhabi.html', { waitUntil: 'load' }); await sleep(600); await p.evaluate(() => window.UAEI18N.set('id')); await sleep(300) }
+    await open()
+    const m = await p.evaluate(() => { const q = [...document.querySelectorAll('.u-quick > *')], y = e => Math.round(e.getBoundingClientRect().top + scrollY); return { n: q.length, small: q.filter(e => e.getBoundingClientRect().height < 44 || e.getBoundingClientRect().width < 44).length, quickY: y(document.querySelector('.u-quick')), topicsY: y(document.getElementById('topics-h')), journeyY: y(document.getElementById('journey-h')), wide: document.documentElement.scrollWidth > innerWidth } })
+    ok(m.n === 4 && m.small === 0 && m.quickY < 844 && !m.wide, `L34 SIM: ${m.n} start actions on the first screen (y ${m.quickY}), ${m.small} under 44 px, no sideways scroll`)
+    ok(m.topicsY < m.journeyY && m.topicsY <= 1688, `L34 SIM: practice by topic at ${m.topicsY} px, before the step map at ${m.journeyY} px (it was after it, at about 1900)`)
+    await p.click('.u-quick a'); await sleep(500)
+    const near = await p.evaluate(() => Math.round(document.getElementById('topics-h').getBoundingClientRect().top))
+    const res = [`topics ${near >= 0 && near < 400}`]
+    for (const [act, view] of [['exam', 'v-quiz'], ['process', 'v-process'], ['signs', 'v-signs']]) { await open(); await p.click('.u-quick [data-act="' + act + '"]'); await sleep(500); res.push(act + ' ' + (await vis(view))) }
+    ok(res.every(r => r.endsWith('true')), `L34 SIM: each start action leads to its screen: ${res.join(', ')}`)
+    ok(errs.length === 0, `L34 SIM: page errors ${errs.length} ${errs[0] || ''}`)
+    await p.close()
+  }
 } finally { await b.close() }
 console.log(`qa-prd59-uae: ${pass} passed, ${fail} failed`)
 process.exit(fail ? 1 : 0)

@@ -9,9 +9,9 @@
 <meta name="description" content="Daftar isi koper istri dan anak dari Jakarta ke Abu Dhabi: tas kabin, bagasi, obat, uang, pakaian, dan barang yang dilarang masuk UAE. Tersimpan di perangkat.">
 <meta name="theme-color" content="#fef9e7">
 <title>Isi Koper, pindah ke Abu Dhabi</title>
-<link rel="stylesheet" href="../assets/fonts/fonts.css?v=v65.14-20261128a">
-<link rel="stylesheet" href="du-buttons.css?v=v65.14-20261128a">
-<link rel="stylesheet" href="uae/uae.css?v=v65.14-20261128a">
+<link rel="stylesheet" href="../assets/fonts/fonts.css?v=v65.15-20261128a">
+<link rel="stylesheet" href="du-buttons.css?v=v65.15-20261128a">
+<link rel="stylesheet" href="uae/uae.css?v=v65.15-20261128a">
 </head>
 <body>
 <header class="u-top">
@@ -31,7 +31,7 @@
     <div class="u-panel"><span class="u-muted">Anak yang ikut</span><b id="kp-kids">-</b><a class="u-small u-kp-kidlink" href="visa-keluarga-uae.html#kids">ubah di Visa Keluarga</a></div>
   </section>
   <section class="u-panel u-stack u-sec">
-    <h2>Lima hal yang paling sering salah</h2>
+    <details class="u-more"><summary>Lima hal yang paling sering salah</summary>
     <ol class="u-conf">
       <li>Obat terkontrol (kodein, tramadol, obat tidur, obat ADHD) wajib izin Kementerian Kesehatan UAE sebelum terbang.</li>
       <li>Power bank hanya satu per orang, maksimal 100 Wh, di tas kabin.</li>
@@ -39,9 +39,11 @@
       <li>Tarif Etihad Basic tanpa bagasi terdaftar; lihat jatah di e-tiket tiap orang.</li>
       <li>Uang di atas AED 60.000 wajib dilaporkan di UAE; Rp 100 juta ke atas wajib dilaporkan saat keluar Indonesia.</li>
     </ol>
+  </details>
   </section>
+  <nav class="u-sec u-noprint" aria-label="Kelompok barang"><ol class="u-pmap" id="kg-nav"></ol></nav>
   <div class="u-row u-sec u-noprint" role="group" aria-label="Saring menurut tempat">
-    <button type="button" class="u-chip" data-loc-f="all">Semua</button><button type="button" class="u-chip" data-loc-f="kabin">Tas kabin</button><button type="button" class="u-chip" data-loc-f="bagasi">Bagasi</button><button type="button" class="u-chip" data-loc-f="tugas">Tugas</button><button type="button" class="u-chip" data-loc-f="jangan">Jangan dibawa</button>
+    <button type="button" class="u-chip" id="kp-todo" aria-pressed="false">Belum siap saja</button><button type="button" class="u-chip" data-loc-f="all">Semua</button><button type="button" class="u-chip" data-loc-f="kabin">Tas kabin</button><button type="button" class="u-chip" data-loc-f="bagasi">Bagasi</button><button type="button" class="u-chip" data-loc-f="tugas">Tugas</button><button type="button" class="u-chip" data-loc-f="jangan">Jangan dibawa</button>
   </div>
   <div id="groups"></div>
   <section class="u-sec u-panel u-stack" aria-labelledby="conf-h">
@@ -54,11 +56,11 @@
 </main>
 <div class="u-tipbox" id="u-tipbox" popover role="dialog" aria-labelledby="u-tipbox-h"><strong id="u-tipbox-h"></strong><p id="u-tipbox-p"></p><p class="u-muted u-small"><span id="u-tipbox-g"></span>. <span id="u-tipbox-s"></span></p><button type="button" class="u-btn" id="u-tipbox-x">Tutup</button></div>
 <div class="u-toast" id="toast" role="status" aria-live="polite"></div>
-<script src="uae/uae-store.js?v=v65.14-20261128a"></script>
-<script src="uae/uae-koper-data.js?v=v65.14-20261128a"></script>
-<script src="uae/uae-koper.js?v=v65.14-20261128a"></script>
-<script src="uae/uae-i18n-en.js?v=v65.14-20261128a"></script>
-<script src="uae/uae-i18n.js?v=v65.14-20261128a"></script>
-<script src="sw-reload.js?v=v65.14-20261128a"></script>
+<script src="uae/uae-store.js?v=v65.15-20261128a"></script>
+<script src="uae/uae-koper-data.js?v=v65.15-20261128a"></script>
+<script src="uae/uae-koper.js?v=v65.15-20261128a"></script>
+<script src="uae/uae-i18n-en.js?v=v65.15-20261128a"></script>
+<script src="uae/uae-i18n.js?v=v65.15-20261128a"></script>
+<script src="sw-reload.js?v=v65.15-20261128a"></script>
 </body>
 </html>

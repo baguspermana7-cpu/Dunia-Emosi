@@ -445,3 +445,17 @@ html[lang="en"] .u-id-only { display: none; }
 @media (min-width: 700px) { .u-pmap { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .u-place-row { gap: 8px; margin-bottom: -6px; }
 .u-place-row .u-chip[aria-pressed="true"] { outline: 3px solid var(--u-act); outline-offset: 1px; }
+
+/* PRD-59 8.13: packing groups fold and have a map; the licence page starts with its four actions */
+.u-kg-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-height: 56px; padding: 6px 0; background: none; border: 0; text-align: left; font: inherit; color: inherit; cursor: pointer; }
+.u-kg-head .u-phase-head { flex: 1; min-width: 0; }
+.u-kg-head h2 { margin: 0; }
+.u-kg-head:focus-visible { outline: 3px solid var(--u-act); outline-offset: 2px; border-radius: 8px; }
+.u-kg-chev { flex: none; transition: transform .16s ease-out; }
+.u-kg:not(.u-kg-shut) .u-kg-chev { transform: rotate(180deg); }
+@media (prefers-reduced-motion: reduce) { .u-kg-chev { transition: none; } }
+.u-quick { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.u-quick .u-btn { min-height: 56px; display: flex; align-items: center; justify-content: center; text-align: center; text-decoration: none; }
+@media (min-width: 700px) { .u-quick { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+#topics-h, .u-kg { scroll-margin-top: 84px; }
+@media print { .u-kg-body[hidden] { display: block !important; } .u-kg-chev { display: none; } }

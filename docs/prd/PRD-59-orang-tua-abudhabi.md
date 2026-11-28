@@ -390,3 +390,21 @@ KBRI Abu Dhabi (dibaca 2026-11-28):
   dari daftar misi MOFA UAE (42 Al Yaqout St, Al Rawdah). Keduanya ditulis di "Perlu dikonfirmasi".
 
 Belum terbukti: tarif dan syarat tahun berjalan (buku tahun 2022); jam layanan; alamat mana yang berlaku.
+
+### 8.13 Isi Koper dan Persiapan SIM: lebih mudah dipakai (owner 2026-11-28: "sempurnakan uiux isi koper dan persiapan SIM")
+
+Isi Koper (57 barang, halaman 8892 px di HP):
+- Peta kelompok di atas: 8 kelompok dengan jumlah siap; ketuk untuk loncat. Kelompok yang selesai bertanda centang.
+- Tiap kelompok bisa dilipat; lipatan tersimpan. Ketuk di peta membuka kelompok yang terlipat.
+- Saring "Belum siap saja" menyembunyikan barang yang sudah dicentang.
+- "Lima hal yang paling sering salah" dilipat.
+
+Persiapan SIM:
+- Empat tombol mulai di layar pertama: Latihan per topik, Ujian simulasi, Langkah dan biaya, Galeri rambu.
+- Latihan per topik naik ke 969 px (sebelumnya sekitar 1900 px, di bawah peta 11 langkah). Peta langkah pindah ke bawah.
+
+Hukum L34 di `tools/qa-prd59-uae.mjs`. Ditemukan gate: lipatan hilang setelah muat ulang (state tidak dibaca saat
+memuat), diperbaiki.
+
+Batas jujur: barang pertama Isi Koper kini mulai di sekitar 1080 px (sebelumnya 912 px), karena peta kelompok
+menambah tinggi; gantinya loncat ke kelompok dengan satu ketukan. Layar kuis saat berjalan tidak diubah.

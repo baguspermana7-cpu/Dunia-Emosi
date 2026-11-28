@@ -7,7 +7,7 @@
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] }) }
   var INFO = '<svg aria-hidden="true" class="u-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>'
   var saved = UAEStore.read(KEY, {}); if (!saved || typeof saved !== 'object') saved = {}
-  saved = { v: 1, got: Object.assign({}, saved.got), loc: saved.loc || 'all' }
+  saved = { v: 1, got: Object.assign({}, saved.got), loc: saved.loc || 'all', shut: Object.assign({}, saved.shut), todo: !!saved.todo }
   var meta = UAEStore.read(UAEStore.KEYS.familyMeta, {}), kids = Array.isArray(meta.kids) && meta.kids.length ? meta.kids : [{ name: 'Anak 1' }, { name: 'Anak 2' }]
   var all = []; K.groups.forEach(function (g) { g.items.forEach(function (it) { all.push(it) }) })
   var byId = {}; all.forEach(function (it) { byId[it.id] = it })
@@ -17,6 +17,8 @@
   var toastT
   function toast(m) { var t = $('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(function () { t.classList.remove('show') }, 2400) }
 
+  var TICK = '<svg class="u-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'
+  var CHEV = '<svg class="u-icon u-kg-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>'
   function itemHtml(it) {
     var got = !!saved.got[it.id], no = it.loc === 'jangan'
     var who = it.who === 'anak' ? WHO.anak + ' (' + kids.length + ')' : WHO[it.who]
@@ -28,13 +30,22 @@
       '<button type="button" class="u-tip" data-tip="' + it.id + '" aria-label="Penjelasan: ' + esc(it.text) + '">' + INFO + '</button></li>'
   }
   function render() {
-    var shown = function (it) { return saved.loc === 'all' || it.loc === saved.loc }
+    // PRD-59 8.13: a group map with counts, groups that fold, and "not packed yet" to hide what is ticked
+    var shown = function (it) { return (saved.loc === 'all' || it.loc === saved.loc) && !(saved.todo && saved.got[it.id]) }
+    saved.shut = saved.shut || {}
+    var short = function (t) { return t.split(' (')[0].split(':')[0] }
+    $('kg-nav').innerHTML = K.groups.map(function (g, i) {
+      var pk = g.items.filter(packable), done = pk.filter(function (it) { return saved.got[it.id] }).length
+      return '<li><a href="#kg-' + g.id + '" data-kg-go="' + g.id + '"><span class="u-pmap-n">' + (pk.length && done === pk.length ? TICK : i + 1) + '</span><span class="u-pmap-t">' + esc(short(g.title)) + '</span><span class="u-muted u-small">' + done + ' dari ' + pk.length + '</span><span class="u-progress"><i style="--p:' + (pk.length ? done / pk.length : 0) + '"></i></span></a></li>'
+    }).join('')
     $('groups').innerHTML = K.groups.map(function (g) {
       var list = g.items.filter(shown); if (!list.length) return ''
-      var pk = g.items.filter(packable), done = pk.filter(function (it) { return saved.got[it.id] }).length
-      return '<section class="u-phase" id="kg-' + g.id + '"><div class="u-phase-head"><h2>' + esc(g.title) + '</h2><span class="u-muted">' + done + ' dari ' + pk.length + ' siap</span></div>' +
-        (g.intro ? '<details class="u-more u-sec-sm"><summary>Catatan</summary><p class="u-muted">' + esc(g.intro) + '</p></details>' : '') + '<ul class="u-kps">' + list.map(itemHtml).join('') + '</ul></section>'
-    }).join('')
+      var pk = g.items.filter(packable), done = pk.filter(function (it) { return saved.got[it.id] }).length, shut = !!saved.shut[g.id]
+      return '<section class="u-phase u-kg' + (shut ? ' u-kg-shut' : '') + '" id="kg-' + g.id + '"><button type="button" class="u-kg-head" data-kg="' + g.id + '" aria-expanded="' + !shut + '"><span class="u-phase-head"><h2>' + esc(g.title) + '</h2><span class="u-muted">' + done + ' dari ' + pk.length + ' siap</span></span>' + CHEV + '</button>' +
+        '<div class="u-kg-body"' + (shut ? ' hidden' : '') + '>' +
+        (g.intro ? '<details class="u-more u-sec-sm"><summary>Catatan</summary><p class="u-muted">' + esc(g.intro) + '</p></details>' : '') + '<ul class="u-kps">' + list.map(itemHtml).join('') + '</ul></div></section>'
+    }).join('') || '<p class="u-muted u-sec">Semua barang di saringan ini sudah siap.</p>'
+    var tb = $('kp-todo'); if (tb) tb.setAttribute('aria-pressed', String(!!saved.todo))
     var pk = all.filter(packable), d = pk.filter(function (it) { return saved.got[it.id] }).length
     $('kp-done').textContent = d + ' dari ' + pk.length
     $('kp-bar').style.setProperty('--p', pk.length ? d / pk.length : 0)
@@ -57,9 +68,12 @@
     persist(); render(); var el = $('kp-' + id); if (el) el.focus({ preventScroll: true })
   })
   document.addEventListener('click', function (e) {
+    var go = e.target.closest('[data-kg-go]'); if (go && saved.shut && saved.shut[go.dataset.kgGo]) { saved.shut[go.dataset.kgGo] = false; persist(); render() }
     var b = e.target.closest('button'); if (!b) return
     if (b.dataset.tip) showTip(byId[b.dataset.tip], b)
     else if (b.dataset.locF) { saved.loc = b.dataset.locF; persist(); render() }
+    else if (b.dataset.kg) { saved.shut[b.dataset.kg] = !saved.shut[b.dataset.kg]; persist(); render(); var hb = document.querySelector('[data-kg="' + b.dataset.kg + '"]'); if (hb) hb.focus({ preventScroll: true }) }
+    else if (b.id === 'kp-todo') { saved.todo = !saved.todo; persist(); render() }
     else if (b.id === 'u-tipbox-x') { var bx = $('u-tipbox'); if (bx.hidePopover) bx.hidePopover(); else bx.classList.remove('show'); if (bx._from) bx._from.focus({ preventScroll: true }) }
     else if (b.id === 'kp-reset') { saved.got = {}; persist(); render(); toast('Centang dikosongkan') }
   })
