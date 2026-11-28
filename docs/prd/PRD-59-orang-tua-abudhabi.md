@@ -274,8 +274,11 @@ kolom "biaya yang dibayar" dan catatan.
   "Tunggu langkah ...", gabungan `A, B` yang hanya diterjemahkan bila setiap bagian punya padanan).
 - Saat ganti bahasa, elemen di tengah layar dijaga di tempatnya; halaman yang sedang di puncak tetap di puncak.
 - Isi soal ujian SIM memakai mode bahasanya sendiri (`data-noi18n`).
-- Batas jujur: gate L23 memeriksa keadaan awal tiap halaman. Teks keadaan lain (hasil ujian, peringatan terlambat,
-  toast) diterjemahkan dari daftar literal renderer, tetapi belum diuji di browser satu per satu. Teks baru di data
-  tanpa padanan akan menggagalkan `test-uae-data`.
+- v65.04: gate L23 juga menjalani 117 keadaan dalam EN (langkah selesai dan toast, tiap saringan, tiap tooltip dan istilah,
+  rencana keluarga yang terlambat, latihan sampai hasil dengan jawaban salah, ujian simulasi dan keluar, katalog 125
+  rambu, toast reset koper): 0 teks Indonesia tersisa. Kuis SIM ikut bahasa situs; baris Indonesia di katalog rambu
+  disembunyikan dalam EN. Merah dulu: 72 temuan, 50 di antaranya isi kuis dan katalog rambu.
+- Batas jujur: halaman hasil yang sudah tergambar tidak digambar ulang saat bahasa diganti (awalan diterjemahkan, isi
+  soal mengikuti bahasa saat dijawab). Teks baru di data tanpa padanan menggagalkan `test-uae-data`.
 - v65.03: gate koper menemukan satu butir berperingkat "sumber sekunder" tanpa sumber (adaptor colokan tipe G). Sumber
   ditambahkan setelah dibaca: worldstandards.eu, Abu Dhabi = tipe G, 230 V, 50 Hz (sekunder).

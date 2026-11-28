@@ -387,3 +387,6 @@ a > .u-icon + span { margin-left: 4px; }
 .u-lang button[aria-pressed="true"] { background: var(--u-act); color: var(--u-on-act); }
 .u-lang button:focus-visible { outline: 3px solid var(--u-focus); outline-offset: -3px; }
 @media print { .u-lang { display: none; } }
+/* PRD-59 L23: a line that exists only as the Indonesian reading of an English label; hidden when the site is in English */
+.u-id-only { display: block; }
+html[lang="en"] .u-id-only { display: none; }

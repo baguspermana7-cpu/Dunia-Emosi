@@ -10,7 +10,8 @@
   var STAGE = { baru: 'Baru', belajar: 'Belajar', dikuasai: 'Dikuasai' }, STATUS = { todo: 'Belum', doing: 'Sedang', done: 'Selesai' }
   var byId = {}; B.questions.forEach(function (q) { byId[q.id] = q })
   function persist() { UAEStore.write(KEY, saved) }
-  function en() { return saved.lang === 'en' }
+  // English only when the quiz is set to it, or when the whole site is in English (PRD-59 L23)
+  function en() { return saved.lang === 'en' || !!(window.UAEI18N && window.UAEI18N.lang === 'en') }
   function show(v) { ['v-home', 'v-quiz', 'v-result', 'v-process', 'v-signs'].forEach(function (x) { $(x).hidden = x !== v }); window.scrollTo(0, 0) }
   function topicTitle(id) { var t = B.topics.filter(function (x) { return x.id === id })[0]; return t ? t.title : id }
   function bi(o) { return en() ? esc(o.en) : esc(o.id) + '<span class="u-en" lang="en">' + esc(o.en) + '</span>' }
@@ -165,7 +166,7 @@
         nav.push('<a class="u-chip" href="#sg-' + g + '">' + esc(R.groups[g]) + ' (' + items.length + ')</a>')
         html += '<h2 class="u-sec u-sg-h" id="sg-' + g + '">' + esc(R.groups[g]) + ' <span class="u-muted u-small">(' + items.length + ')</span></h2><div class="u-sign-grid">' + items.map(function (x) {
           var c = C[x.code]
-          return '<figure>' + UAESigns.img(x.code, x.en) + '<figcaption><span lang="en">' + esc(x.en) + '</span><br><span class="u-muted">' + esc(x.id) + '</span>' +
+          return '<figure>' + UAESigns.img(x.code, x.en) + '<figcaption><span lang="en">' + esc(x.en) + '</span><span class="u-muted u-id-only" data-noi18n>' + esc(x.id) + '</span>' +
             '<br><a class="u-credit" href="' + esc(c.page) + '" target="_blank" rel="noopener">' + esc(x.code.replace(/_/g, ' ')) + ', ' + esc(c.licence) + (/^cc by/i.test(c.licence) && c.artist ? ', ' + esc(c.artist) : '') + '</a></figcaption></figure>'
         }).join('') + '</div>'
       })
@@ -173,7 +174,7 @@
     // a drawn stand-in is shown only when a question needs it (no free UAE file exists for it); the rest are not shown
     var used = {}; B.questions.forEach(function (q) { if (q.sign) used[q.sign] = 1 })
     var drawn = UAESigns.keys.filter(function (k) { return !UAESigns.realCode(k) && used[k] })
-    if (drawn.length) html += '<h2 class="u-sec">Gambar ulang (belum ada berkas asli)</h2><div class="u-sign-grid">' + drawn.map(function (k) { return '<figure>' + UAESigns.svg(k) + '<figcaption><span lang="en">' + esc(UAESigns.label(k)) + '</span><br><span class="u-muted">' + esc(UAESigns.labelId(k)) + '</span></figcaption></figure>' }).join('') + '</div>'
+    if (drawn.length) html += '<h2 class="u-sec">Gambar ulang (belum ada berkas asli)</h2><div class="u-sign-grid">' + drawn.map(function (k) { return '<figure>' + UAESigns.svg(k) + '<figcaption><span lang="en">' + esc(UAESigns.label(k)) + '</span><span class="u-muted u-id-only" data-noi18n>' + esc(UAESigns.labelId(k)) + '</span></figcaption></figure>' }).join('') + '</div>'
     // a long gallery (125 signs): one row of links to each group, like the sections of the sign manual
     $('s-grid').innerHTML = (nav.length ? '<nav class="u-row u-sg-nav" aria-label="Kelompok rambu">' + nav.join('') + '</nav>' : '') + html
     show('v-signs')
@@ -207,6 +208,8 @@
     this.value = ''
   })
   renderHome()
+  // the question on screen follows the site language at once
+  document.addEventListener('uae-lang', function () { if (run) renderQ() })
   // PRD-59 §6: the tracker links here as #ps-<id>
   var hm = /^#ps-([\w-]+)$/.exec(location.hash)
   if (hm && B.process.steps.some(function (s) { return s.id === hm[1] })) renderProcess(hm[1])

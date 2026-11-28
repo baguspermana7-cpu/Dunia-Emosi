@@ -412,6 +412,76 @@ try {
     await p.evaluate(() => localStorage.removeItem('dunia-uae-koper-v1'))
     await p.close()
   }
+  // L23 states (PRD-59 8.6): English through the states the starting page never shows: a step set to done and its
+  // toast, every filter, every tooltip and glossary term, a late family plan, a practice run to its result with wrong
+  // answers, a mock test and quitting it, the sign catalogue, the packing reset toast.
+  {
+    const { p, errs } = await page(390, 844)
+    p.on('dialog', d => d.accept())
+    await p.evaluateOnNewDocument(() => { try { localStorage.setItem('dunia-uae-lang-v1', 'en') } catch (e) {} })
+    // English text that quotes an Indonesian or system name on purpose
+    const KEEP2 = ['Direktorat Pembelajaran dan Kemahasiswaan', 'DARI', '\\(surat [a-z ]+\\)']
+    const left = new Map(), seen = new Set(), reached = {}
+    const scan = async tag => {
+      seen.add(tag)
+      const r = await p.evaluate(KEEP => {
+        const keep = KEEP.map(k => new RegExp(k)), re = /\b(yang|dan|atau|untuk|dengan|tidak|belum|sudah|dari|pada|bisa|harus|oleh|akan|juga|tanpa|tiap|bila|jika|karena|lalu|sebelum|setelah|dalam|langkah|biaya|selesai|lembar|sumber|dicek|sampai|buka|tutup|siap|perkiraan|gratis|fotokopi|istri|lihat|simpan|hapus|catatan|pilih|semua|barang|orang|berkas|sekolah|surat|hari|soal|ujian|benar|salah|jawaban|lulus|tersimpan|ulang|keluar|lanjut|kembali|mulai|berikutnya|sebelumnya|terjawab|dikuasai|latihan|rambu|topik|waktu|menit|ibu|anak)\b/i
+        const out = [], w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let n
+        while ((n = w.nextNode())) { const pe = n.parentElement; if (!pe || pe.closest('[data-noi18n],script,style,textarea')) continue; const t = n.data.trim().replace(/\s+/g, ' '); if (t && re.test(t) && !keep.some(k => k.test(t))) out.push(t.slice(0, 160)) }
+        for (const e of document.querySelectorAll('[aria-label],[placeholder],[title]')) { if (e.closest('[data-noi18n]')) continue; for (const a of ['aria-label', 'placeholder', 'title']) { const v = e.getAttribute(a); if (v && re.test(v) && !keep.some(k => k.test(v))) out.push('@' + a + ' ' + v.slice(0, 120)) } }
+        return out
+      }, KEEP2)
+      for (const t of r) if (!left.has(t)) left.set(t, tag)
+    }
+    const click = (sel, i = 0) => p.evaluate((sel, i) => { const e = document.querySelectorAll(sel)[i]; if (e) { e.click(); return true } return false }, sel, i)
+    // docs: status toast, done step, filters, tips, terms
+    await p.goto(BASE + '/games/pindah-abudhabi.html', { waitUntil: 'load' }); await sleep(500)
+    await click('.u-step-head'); await sleep(100)
+    await click('[data-act="status"][data-v="done"]'); await sleep(150); await scan('docs done+toast')
+    await click('[data-act="status"][data-v="doing"]', 1); await sleep(150); await scan('docs doing')
+    for (const v of ['done', 'doing', 'todo', 'all']) { await click(`[data-act="filter"][data-v="${v}"]`); await sleep(120); await scan('docs filter ' + v) }
+    await click('#btn-open-all'); await sleep(150); await scan('docs open all')
+    const nt = await p.evaluate(() => document.querySelectorAll('[data-act="tip"]').length)
+    for (let i = 0; i < Math.min(nt, 40); i++) { await click('[data-act="tip"]', i); await sleep(30); await scan('docs tip ' + i); await click('[data-act="tipclose"]') }
+    const nterm = await p.evaluate(() => document.querySelectorAll('[data-act="term"]').length)
+    for (let i = 0; i < Math.min(nterm, 60); i += 3) { await click('[data-act="term"]', i); await sleep(30); await scan('docs term ' + i); await click('[data-act="tipclose"]') }
+    await p.evaluate(() => { const i = document.querySelector('[data-act="actual"]'); if (i) { i.value = '650000'; i.dispatchEvent(new Event('change', { bubbles: true })) } }); await sleep(150); await scan('docs actual')
+    // family: late start, kids
+    await p.goto(BASE + '/games/visa-keluarga-uae.html', { waitUntil: 'load' }); await sleep(500)
+    await p.evaluate(() => { const d = new Date(Date.now() - 120 * 864e5), i = document.getElementById('tl-start'); i.value = d.toISOString().slice(0, 10); i.dispatchEvent(new Event('change', { bubbles: true })) }); await sleep(200); await scan('family late')
+    await click('.u-step-head'); await click('[data-act="status"][data-v="done"]'); await sleep(150); await scan('family done')
+    const nterm2 = await p.evaluate(() => document.querySelectorAll('[data-act="term"]').length)
+    for (let i = 0; i < Math.min(nterm2, 90); i += 2) { await click('[data-act="term"]', i); await sleep(30); await scan('family term ' + i); await click('[data-act="tipclose"]') }
+    // landing with progress + late
+    await p.goto(BASE + '/games/relokasi-uae.html', { waitUntil: 'load' }); await sleep(500); await scan('landing late')
+    // sim: practice, wrong answer, result, exam, quit, signs, process
+    await p.goto(BASE + '/games/ujian-sim-abudhabi.html', { waitUntil: 'load' }); await sleep(500)
+    await click('[data-act="pstatus"][data-v="done"]'); await sleep(150); await scan('sim process done')
+    await click('[data-act="topic"]'); await sleep(300); await scan('sim question')
+    for (let q = 0; q < 60; q++) {
+      const more = await p.evaluate(() => !!document.querySelector('[data-act="pick"]') && getComputedStyle(document.getElementById('q-opts')).display !== 'none' && !document.querySelector('#s-result.on, #result:not([hidden])'))
+      if (!(await click('[data-act="pick"]', q % 2))) break
+      await sleep(60); if (q < 3) await scan('sim answered ' + q)
+      if (!(await click('[data-act="next"]'))) break
+      await sleep(60)
+      if (await p.evaluate(() => { const r = document.getElementById('r-verdict'); return r && r.offsetParent !== null })) break
+    }
+    await sleep(200); await scan('sim practice result')
+    reached.result = await p.evaluate(() => { const r = document.getElementById('r-verdict'); return r && r.offsetParent !== null ? r.textContent : '' })
+    await click('[data-act="home"]'); await sleep(200)
+    await click('[data-act="exam"]'); await sleep(300); await scan('sim exam q1')
+    await click('[data-act="pick"]'); await click('[data-act="next"]'); await sleep(100); await scan('sim exam q2')
+    await click('[data-act="quit"]'); await sleep(300); await scan('sim after quit')
+    await click('[data-act="signs"]'); await sleep(300); await scan('sim signs')
+    reached.signs = await p.evaluate(() => ({ n: document.querySelectorAll('.u-sign-grid figure').length, idShown: [...document.querySelectorAll('.u-id-only')].filter(e => e.offsetParent !== null).length }))
+    await click('[data-act="home"]'); await sleep(200); await click('[data-act="process"]'); await sleep(300); await scan('sim process')
+    // koper: reset toast
+    await p.goto(BASE + '/games/koper-uae.html', { waitUntil: 'load' }); await sleep(400); await click('.u-kp input'); await click('#kp-reset'); await sleep(150); await scan('koper reset toast')
+    await p.evaluate(() => { for (const k of Object.keys(localStorage)) if (k.startsWith('dunia-uae-')) localStorage.removeItem(k) })
+    ok(seen.size >= 50 && /topic|once more/i.test(reached.result) && reached.signs.n > 100 && reached.signs.idShown === 0, `L23 states: ${seen.size} states reached; practice result "${reached.result}"; ${reached.signs.n} signs, Indonesian sign lines shown in EN ${reached.signs.idShown}`)
+    ok(left.size === 0 && errs.length === 0, `L23 states: Indonesian text left in EN: ${left.size} ${[...left].slice(0, 3).map(([t, s]) => '[' + s + '] ' + t.slice(0, 60)).join(' | ')}; errors ${errs.length} ${errs[0] || ''}`)
+    await p.close()
+  }
 } finally { await b.close() }
 console.log(`qa-prd59-uae: ${pass} passed, ${fail} failed`)
 process.exit(fail ? 1 : 0)

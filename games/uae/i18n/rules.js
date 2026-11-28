@@ -40,8 +40,11 @@ var rules = [
   [/^Penjelasan: (.+)$/, function (s, x) { var e = this.core(x); return 'Explanation: ' + (e == null ? x : e) }],
   [/^Tunggu langkah (\d+(?:, \d+)*) dulu$/, 'Wait for step $1 first'],
   [/^Tiap anak \((\d+)\), (.+)$/, function (s, n, x) { var e = this.core(x); return e == null ? null : 'Each child (' + n + '), ' + e }],
+  [/^(.+) \((\d+)\)$/, function (s, x, n) { var e = this.core(x); return e == null ? null : e + ' (' + n + ')' }],
+  [/^([^()]+) \(([^()]+)\)$/, function (s, a, b) { var x = this.core(a), y = this.core(b); return x == null || y == null ? null : x + ' (' + y + ')' }],
   [/^\((.+)\)$/, function (s, x) { var e = this.core(x); return e == null ? null : '(' + e + ')' }],
   [/^(.+?): (.+)$/, function (s, a, b) { return all(this, [a, b], ': ') }],
+  [/; /, function (s) { return all(this, s.split('; '), '; ') }],
   [/, /, function (s) { return all(this, s.split(', '), ', ') }],
   [/ \+ /, function (s) { return all(this, s.split(' + '), ' + ') }]
 ]
