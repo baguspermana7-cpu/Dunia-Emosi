@@ -1,53 +1,328 @@
-# PRD-60: Learning Adventure untuk belajar bahasa Inggris (kelas 2-6 SD + mode dewasa)
+# PRD-60 English Adventure: belajar Inggris terstruktur dari kata ke kalimat ke percakapan
 
-Status: **dicatat, belum dirancang** (owner 2026-11-28). Ini task terpisah dari PRD-59; dikerjakan sesudah PRD-59 rilis.
+- **Status:** rancangan 2026-11-28. Gelombang 60A (data + mesin + uji) dikerjakan lebih dulu; 60B-60E menyusul, satu gelombang = satu rilis.
+- **Sumber (owner, 2026-11-28, kata demi kata):**
+  1. "spelling learning juga improve dengan kata2 yang common dipakai untuk percakapan, dan mungkin bisa dikembangkan jadi
+     selain kata2 ke kalimat2 misalnya melengkapi kalimat, buat sekitar 10-30 level, kalimat itu dibagi percakapan2
+     sehari2 buat enginenya, dan ada 3 mode easy-medium-hard itu pemilihannya pada halaman awal game"
+  2. "bener2 terstruktur model belajarnya super comprehensive, buat enginenya 10000-50000 kalimat yang kaya, agar nggak
+     terlihat banyak dibagi perlevel atau kategory, rancang metodenya agar sangat mudah diikuti oleh anak SD kelas 2 ke
+     atas dan ada mode anak kecil dan dewasa (istri saya, persiapan relokasi ke UAE)"
+  3. Gambar/ikon harus akurat, tidak pernah emoji. Suara harus alami (TTS).
+- **Game yang diperluas:** G27 Spelling Adventure (`games/ejaan-inggris.html/.js`, kata + gambar + suara + simpanan per anak)
+  dan G28 Stinky & Dirty (`games/stinky-dirty.html/.js`, kartu cerita + pertanyaan). Mesin, simpanan, dan seni mereka
+  dipakai ulang, tidak ditulis ulang.
+- **Pembaca:** owner (keputusan), sesi pelaksana (langkah, berkas, bukti).
 
-## Permintaan owner (verbatim)
-"learning adventure itu kembangkan juga, ini task lain catat aja utk bisa belajar bahasa inggris, kembangkan ini utk
-anak kelas 2-6 sd dan ada mode orang dewasa utk istri saya persiapan relokasi ke uae agar lancar bahasa inggris"
+## 0. Aturan yang berlaku di semua gelombang
 
-## Yang dimaksud
-- "Learning Adventure" = G28 The Stinky & Dirty Show (`games/stinky-dirty.html`, kartu di peta dunia sebelah G27
-  Spelling Adventure): cerita lalu kartu soal, 6 dunia.
-- Dikembangkan menjadi jalur belajar bahasa Inggris:
-  1. **Anak kelas 2-6 SD**: level per kelas (kosakata, kalimat, membaca, mendengar), mengikuti kurikulum bahasa
-     Inggris SD Indonesia; per anak, tersimpan per avatar seperti game lain.
-  2. **Mode dewasa** (istri owner, persiapan relokasi UAE): bahasa Inggris sehari-hari untuk hidup di Abu Dhabi
-     (belanja, dokter, sekolah anak, bank, kantor pemerintah, sopir/taksi, tetangga), level CEFR A1-B1, tidak
-     memakai karakter anak.
+1. **Hukum dulu, bukti merah dulu.** Setiap butir punya hukum yang bisa dicek dengan satu perintah (bagian 12). Hukum
+   harus gagal pada mutasi yang disengaja sebelum dianggap benar.
+2. **Tanpa emoji** di antarmuka, data, dan gambar. Ikon dan gambar adalah berkas (webp/svg) yang akurat untuk kata yang
+   diajarkan, bukan glif emoji.
+3. **Tanpa jaringan** di aplikasi. Semua data dan suara dimuat dari berkas lokal; luring penuh (service worker).
+4. **Per anak / per profil.** Simpanan memakai `avatarScopedGet/Set` (save-engine), seperti G27 dan G28.
+5. **Tanpa pustaka baru.** Vanilla JS, nol build. Pembangkit korpus adalah skrip Node di `tools/`, hasilnya berkas `.js` statis.
+6. **Tidak menyentuh** `games/uae/*` dan halaman relokasi yang sudah ada. Isi UAE di PRD ini adalah korpus kalimat baru,
+   bukan perubahan halaman itu.
+7. **Anak SD kelas 2+ harus bisa mengikutinya sendiri:** satu jalur, satu tombol "Lanjut", tanpa menu kategori.
+8. Hasil dilaporkan dengan bukti (keluaran perintah), bukan kata-kata. Hukum yang tidak terbukti dilaporkan PERTAMA.
 
-## Suara (owner 2026-11-28, verbatim)
-"ttsnya jangan yang generic yang bener2 accurate bener2 natural kan ada toolsnya kan dari github yang sudah ada"
-- Bukan TTS bawaan browser (speechSynthesis). Audio dibuat sekali di home lab dengan model TTS open-source yang
-  sudah ada, lalu disimpan sebagai berkas (Opus/WebM) per kalimat, supaya tetap jalan luring dan sama di semua
-  perangkat.
-- Kandidat untuk dinilai saat rancang (dengar sampel, bukan percaya klaim): VoiceStudio/OmniVoice yang sudah
-  terpasang (docker :3900), Kokoro-82M (Apache-2.0), Piper (MIT, suara en_US/en_GB). Pilih lisensi yang mengizinkan
-  distribusi audio, tanpa layanan berbayar.
-- Aksen: anak en (umum); mode dewasa sebaiknya mendengar juga aksen yang lazim di UAE bila model punya.
-- Hukum suara: setiap kalimat punya berkas audio yang ada di manifest luring; ejaan yang diucapkan cocok dengan teks
-  (uji transkrip balik dengan ASR lokal, mis. whisper.cpp, WER <= 5 %); sampel didengar dan dicatat.
+## 1. Masalah dan tujuan
 
-## Pertanyaan terbuka untuk tahap rancang (diputuskan di PRD lengkap)
-- Mode dewasa di dalam G28 atau halaman sendiri di bawah "Relocation to UAE" (PRD-59)?
-- Sumber kurikulum dan daftar kata (bebas lisensi), cara mengukur kemajuan (Leitner seperti UAEQuiz).
+**Sekarang.** G27 mengajarkan ejaan kata (330 kata, per kategori, tanpa kunci level). G28 menyajikan kartu cerita. Tidak ada
+jalur dari kata ke kalimat ke percakapan, tidak ada pengulangan berjarak, dan tidak ada isi untuk orang dewasa.
 
-## Hukum awal (dipertajam saat rancang)
-- L1 setiap soal punya teks EN + terjemahan ID, jawaban tunggal, level (kelas 2-6 atau CEFR), sumber.
-- L2 kemajuan tersimpan per anak / per profil dewasa, selamat reload, ada cadangan.
-- L3 main dengan ketukan nyata di 390x844, 844x390, 800x1280: 0 error, 0 emoji, foto dilihat.
+**Tujuan.** Satu jalur belajar Inggris yang terstruktur:
+kata sehari-hari -> kalimat -> melengkapi kalimat -> menyusun kalimat -> membalas percakapan, dengan:
+- 30 level per mode; setiap level punya satu situasi percakapan sehari-hari;
+- korpus 10.000+ kalimat (target jangka panjang 50.000) dengan terjemahan Indonesia, supaya jarang bertemu soal yang sama;
+- tiga mode pengguna: **Anak kecil**, **Anak SD (kelas 2-6)**, **Dewasa** (A1-B1, persiapan hidup di UAE);
+- tiga tingkat bantuan (**mudah / sedang / sulit**) yang dipilih di halaman awal;
+- pengulangan berjarak (spaced repetition) per anak.
 
-## Permintaan lanjutan owner (2026-11-28, verbatim)
-1. "yang spelling learning juga improve dengan kata2 yang common dipakai untuk percakapan, dan mungkin bisa
-   dikembangkan jadi selain kata2 ke kalimat2 misalnya melengkapi kalimat, buat sekitar 10-30 level, kalimat itu
-   dibagi percakapan2 sehari2 buat enginenya, dan ada 3 mode easy-medium-hard itu pemilihannya pada halaman awal game
-   spelling learning atau learning stinky and dirty"
-2. "sempurnakan buat bener2 terstruktur model belajarnya bener2 super comprehensive mungkin buat enginenya buat aja
-   10000-50000 kalimat yang kaya, agar nggak terlihat banyak dibagi perlevel atau kategory, rancang bener2 terstruktur
-   dan rancang metodenya agar sangat mudah diikuti oleh anak SD kelas 2 SD keatas dan ada mode anak kecil dan dewasa
-   (utk istri saya), deploy agent utk develop ini, while the main membuat yang kelengkapan relokasi dan sim itu"
-3. "gambar, object, icon, harus accurate, jangan ada bug, error atau aneh2 jangan pakai emoji, dan harus bener2 bagus
-   dan mudah dilihat dan valid. deploy agent utk audit dan memberikan rekomendasi2 action utk perbaikan"
+## 2. Metode belajar (inti PRD)
 
-Status: dirancang dan dibangun oleh agen terpisah di worktree sendiri (2026-11-28); main session meninjau,
-menguji ulang dan merilis.
+### 2.1 Satu jalur, bukan daftar kategori
+Anak tidak memilih "kategori" dari menu. Halaman jalur menampilkan satu peta level 1-30 dan satu tombol besar
+**Lanjut**. Tombol itu memilih sesi: sekitar 60% kalimat baru dari level sekarang, 40% ulangan dari level-level sebelumnya
+yang sudah jatuh tempo. Situasi (unit) ditampilkan kecil sebagai nama level ("Level 5: Makan"), bukan sebagai pintu
+masuk. Hasilnya: isi terasa tidak terbagi-bagi, padahal datanya terstruktur.
+
+### 2.2 Spiral tiga putaran
+Setiap situasi dikunjungi tiga kali dengan tata bahasa makin kaya (tier 1, 2, 3):
+
+| Tier | Level (SD / anak kecil) | Isi | Contoh (unit Makan) |
+|---|---|---|---|
+| 1 | 1-10 | kalimat inti: "This is", "I like", "I have", "It is" | "I like rice." |
+| 2 | 11-20 | kalimat lebih panjang: sifat, jumlah, tempat, kebiasaan, pertanyaan | "She eats a big egg every morning." |
+| 3 | 21-30 | tanya-jawab, bentuk lampau/akan, permintaan sopan | "Can I have a glass of milk, please?" |
+
+Dewasa mengikuti CEFR: level 1-10 = A1, 11-20 = A2, 21-30 = B1.
+
+### 2.3 Peta level (sumber tunggal: `LEVEL_PLAN` di `games/data/english-engine.js`)
+
+Anak kecil dan SD (10 slot x 3 tier). Slot 10 menggabungkan dua unit kecil:
+
+| Slot | Unit | Nama level |
+|---|---|---|
+| 1 | greetings | Salam |
+| 2 | family | Keluarga |
+| 3 | feelings | Perasaan |
+| 4 | school | Sekolah |
+| 5 | food | Makan |
+| 6 | home | Rumah |
+| 7 | shopping | Belanja |
+| 8 | health | Sehat |
+| 9 | transport | Perjalanan |
+| 10 | time + weather | Waktu dan cuaca |
+
+Level n = slot ((n-1) mod 10) + 1, tier floor((n-1)/10) + 1.
+
+Dewasa (18 unit; unit UAE di tier 2 dan 3):
+
+| Level | Isi |
+|---|---|
+| 1-10 (A1) | sebelas unit harian dengan register dewasa (salam, keluarga, perasaan, waktu+cuaca, makan, rumah, belanja, transportasi, kesehatan, sekolah anak) |
+| 11-17 (A2) | tujuh unit UAE tier 2: supermarket, taksi, dokter, kantor sekolah, pemilik rumah, bank, kantor pemerintah |
+| 18-20 (A2) | unit harian tier 2 (keluarga+rumah, makan+belanja, transportasi+waktu) |
+| 21-27 (B1) | tujuh unit UAE tier 3 (urutan sama) |
+| 28-30 (B1) | unit harian tier 3: percakapan ringan, kesehatan+perasaan, ulangan hidup di UAE |
+
+### 2.4 Pengulangan berjarak (Leitner, 5 kotak)
+Setiap kalimat per anak punya `{box, due, seen, right, wrong}`.
+- Jawaban benar tanpa bantuan: kalimat baru (belum pernah dijawab) langsung ke kotak 2; selain itu kotak + 1 (maks 5);
+  jatuh tempo = hari ini + interval[kotak].
+- Interval (hari): kotak 1 = 0 (ulang di sesi yang sama), 2 = 1, 3 = 3, 4 = 7, 5 = 16.
+- Benar dengan bantuan: kotak tetap, jatuh tempo besok.
+- Salah: kotak kembali ke 1, jatuh tempo hari ini.
+- Sesi: item jatuh tempo lebih dulu (paling lama terlambat, paling banyak salah), lalu kalimat baru dari level
+  sekarang, lalu pengisi dari level sebelumnya.
+- Fungsi murni, hari diberikan pemanggil (`today` = bilangan bulat), supaya bisa diuji tanpa jam.
+
+### 2.5 Level dan bintang
+- 1 bintang >= 60% benar, 2 bintang >= 80%, 3 bintang >= 95% tanpa bantuan.
+- Level n+1 terbuka bila level n >= 1 bintang. Level yang sudah terbuka selalu bisa diulang (tetap semangat "drill, bukan
+  kunci" milik G27).
+- **Tes penempatan** (dewasa, dan anak SD lewat orang tua): 12 soal lintas level. Level naik satu per satu bila >= 75%
+  jawabannya sendiri benar (>= 2 soal); level pertama yang gagal menghentikan kenaikan, jadi level rendah yang kuat tidak
+  merata-ratakan level tinggi yang lemah. Hasilnya membuka level sampai tingkat yang dikuasai, supaya istri owner tidak mengulang A1 yang sudah ia kuasai.
+- Anak kecil: tidak ada gagal. Salah dua kali berarti jawaban benar ditampilkan dan item dijadwalkan ulang.
+
+## 3. Tiga mode pengguna
+
+| | Anak kecil (4-7 th) | Anak SD (kelas 2-6) | Dewasa (A1-B1) |
+|---|---|---|---|
+| Kalimat | 2-6 kata, benda nyata | 3-12 kata | 5-18 kata |
+| Isi utama | gambar + suara | membaca + mengetik | situasi nyata (UAE) |
+| Jenis latihan | pilih kata dari gambar, eja kata, lengkapi (pilihan), susun (<=5 kata) | semua 5 jenis | semua 5 jenis, balas dialog sejak level 1 |
+| Terjemahan | selalu terlihat | tergantung tingkat | tergantung tingkat |
+| Suara | otomatis, kalimat dibacakan | tombol dengar | tombol dengar + kecepatan 0,8x |
+| Antarmuka | tombol sangat besar, tanpa pengetikan panjang | tombol 56 px, papan huruf | huruf lebih kecil, daftar kemajuan |
+| Kosakata | kata ber-gambar | kata sekolah dan rumah | UAE: supermarket, dokter, bank, taksi, sewa rumah, kantor pemerintah, kantor sekolah |
+
+Pemilihan mode ada di halaman awal (bagian 5) dan dapat diganti per profil.
+
+## 4. Jenis latihan
+
+| Kode | Latihan | Soal | Jawaban | Sumber data |
+|---|---|---|---|---|
+| `spell` | Eja kata | gambar/terjemahan + suara | mengetik atau menyusun huruf `kw` | `kw` tiap kalimat |
+| `choose` | Pilih kata | gambar/terjemahan | satu dari 3-4 kata | `kw` + pengecoh kelas lain |
+| `cloze` | Lengkapi kalimat | kalimat dengan satu kata kosong | pilih atau ketik | `kw` pada kalimat |
+| `order` | Susun kata | kata acak (+ pengecoh di level sulit) | urutan kata | seluruh kalimat |
+| `reply` | Pilih balasan | pertanyaan/ucapan | satu dari 3-4 balasan | baris dialog (`reply`) |
+
+Aturan benar-by-construction:
+- **Pengecoh tidak boleh benar.** Pengecoh cloze berasal dari kelas semantik (`cls`) yang berbeda, dan ada hukum yang
+  memeriksa bahwa mengganti kata kosong dengan pengecoh tidak pernah menghasilkan kalimat yang ada di korpus.
+- Pengecoh balasan berasal dari pola dialog (`pat`) yang berbeda.
+- Jawaban diterima dengan normalisasi: kapital, spasi ganda, tanda baca akhir, apostrof, dan daftar jawaban alternatif.
+- Salah ketik satu huruf (kata >= 5 huruf) dilaporkan "hampir benar", bukan benar, dan tidak menghukum kotak SR.
+
+### 4.1 Tingkat mudah / sedang / sulit (dipilih di halaman awal)
+
+| | Mudah | Sedang | Sulit |
+|---|---|---|---|
+| Pilihan | 3 | 4 | tanpa pilihan (mengetik) pada cloze; pengecoh ditambahkan pada susun kata |
+| Terjemahan | selalu | muncul setelah salah atau minta bantuan | tersembunyi sampai selesai |
+| Huruf pertama | diberikan pada `spell` | tidak | tidak |
+| Bantuan | tidak terbatas | 3 per sesi | 1 per sesi |
+| Suara | otomatis | tombol | tombol, satu kali putar ulang |
+| Jenis soal | `choose`, `cloze` pilihan, `order` | campuran | campuran dengan `spell`, `order` pengecoh, `reply` |
+| Panjang sesi | 8 soal | 10 soal | 12 soal |
+
+Tingkat adalah **bantuan**, bukan level. Level (isi) naik lewat bintang; tingkat dapat diganti kapan saja di halaman awal.
+
+## 5. Halaman awal game (alur)
+
+1. **Siapa yang belajar?** Kartu mode: Anak kecil / Anak SD / Dewasa (gambar akurat, tanpa emoji).
+2. **Tingkat:** tiga tombol Mudah / Sedang / Sulit (default sesuai mode: kecil = Mudah, SD = Sedang, dewasa = Sedang).
+3. **Lanjut** (satu tombol besar) membuka sesi berikutnya. "Peta level" adalah tombol sekunder.
+4. Pengulangan hari ini ditampilkan sebagai satu angka kecil ("12 kalimat menunggu diulang"), bukan daftar.
+
+Kerangka halaman memakai ulang `ejaan-inggris.html` (judul, tombol clay `.pill`, tokoh truk/digger) dan token
+`DESIGN.md`. Layar baru: `scr-mode`, `scr-path`, `scr-lesson`. Tidak ada dialog native.
+
+## 6. Korpus (10.000+ kalimat)
+
+### 6.1 Bentuk data
+Satu berkas per unit: `games/data/english-corpus/<unit>.js`, mendaftarkan `EnglishCorpus.units['<unit>']`:
+
+```
+{ kecil: [row, ...], sd: [row, ...], dewasa: [row, ...] }
+row = [en, id, level, kw, cls, pat, replyEn?, replyId?]
+```
+- `en`: kalimat Inggris. `id`: terjemahan Indonesia. `level`: 1-30 di dalam mode.
+- `kw`: kata kunci (huruf kecil, satu kata) untuk `spell`, `choose`, `cloze`.
+- `cls`: kelas semantik `kw` (untuk pengecoh). `pat`: id pola pembangkit (untuk pengecoh balasan dan diagnosis).
+- `replyEn`/`replyId`: balasan dialog bila baris ini sebuah tanya-jawab.
+- ID kalimat stabil = hash FNV-1a 32-bit dari `mode|en`, tidak bergantung urutan, sehingga simpanan SR tetap berlaku
+  saat korpus dibangun ulang.
+
+### 6.2 Pembangkit (`tools/build-english-corpus.mjs`)
+Kalimat dibangkitkan dari **templat + kosakata + tata bahasa**, benar menurut konstruksi:
+- artikel a/an menurut bunyi (hour, university, one, dst. sebagai pengecualian tertulis);
+- jamak teratur dan tidak teratur (tabel pengecualian), kata massa tidak pernah memakai a/an atau jamak;
+- kata kerja orang ketiga tunggal (-s/-es/-ies, has, does, goes), bentuk -ing (penggandaan konsonan), lampau teratur dan tidak
+  teratur;
+- kata ganti (I/you/we/they/he/she + nama) dengan be/have/do dan kata ganti milik yang sepakat;
+- terjemahan Indonesia lewat kelas penggolong (seekor, sebuah, seorang) dan urutan nomina-sifat;
+- tier menentukan tata bahasa yang boleh muncul; kosakata mengurut dari yang paling umum.
+Setiap slot memakai kolam kata dengan tipe, sehingga "The cat drinks a red bus" tidak dapat dibangkitkan. Slot kosong atau
+bentuk yang tidak ada (mis. jamak kata massa) menghentikan pembangkit dengan galat, bukan menghasilkan teks aneh.
+Pembangkit deterministik (benih tetap), jadi keluaran sama di setiap mesin.
+
+Pemeriksaan manusia: pembangkit mencetak 200 kalimat acak; semuanya dibaca dan templat yang menghasilkan kalimat janggal
+diperbaiki sebelum rilis.
+
+### 6.3 Ukuran dan skala
+- Gelombang 60A: >= 10.000 kalimat berbeda; tiap (mode, level) >= 100 kalimat.
+- Ke 50.000: menambah kolam kata dan templat (data), tanpa mengubah mesin. Anggaran ukuran per unit diukur setelah gzip
+  (<= 40 KB per unit); dimuat per unit sesuai level (bukan semua sekaligus), dan di-precache oleh service worker saat luring.
+
+## 7. Gambar dan ikon (akurat, tanpa emoji)
+
+- Setiap `kw` pada mode anak kecil wajib punya gambar yang tepat mewakili kata itu. Sumber berurutan:
+  (1) gambar G27 yang sudah ada (`assets/spelling/**`, lembar aset owner), (2) gambar Fluent Emoji (MIT) yang sudah
+  dirender menjadi berkas webp seperti yang sudah dilakukan G27, (3) gambar yang digambar sendiri bila tidak ada.
+- Tidak boleh karakter emoji di UI: gambar selalu `<img>`/svg.
+- Kata abstrak (verb, sifat) memakai gambar adegan, bukan ikon asal-asalan; kata yang tidak bisa digambar dengan akurat
+  tidak masuk mode anak kecil.
+- Hukum cakupan (60D): setiap `kw` anak kecil punya berkas gambar; dilaporkan sejak 60A, digate di 60D.
+
+## 8. Suara (rencana saja)
+
+PRD-55 menghapus TTS bawaan peramban (suara beda di tiap perangkat). Suara baru adalah **audio pra-render** dari model
+sumber terbuka yang alami:
+- Kandidat: Kokoro-82M (Apache-2.0, kualitas tinggi, kecil) atau Piper (MIT, ringan, CPU). Dipilih di 60C lewat tes dengar.
+- Alur: skrip `tools/render-english-audio.*` membaca korpus, merender `en` per kalimat (kecepatan normal; dewasa tambahan 0,8x),
+  mengompres ke `.webm` (opus), menaruh di `assets/english/audio/<mode>/<hash>.webm`, dan membuat `verified.json` (ASR memeriksa
+  teks == audio, seperti G27 `assets/spelling/audio/verified.json`).
+- Ukuran: ~12.000 kalimat x ~8 KB = ~100 MB, terlalu besar untuk diunduh sekaligus. Strateginya: audio per unit, dimuat
+  malas dan dipanaskan hanya untuk level yang terbuka; kalimat tier 3 dan level yang belum terbuka tidak diunduh.
+- **Tidak ada model yang dipasang atau diunduh di 60A.** Tidak ada permintaan jaringan oleh aplikasi.
+- Tanpa audio: soal tetap dapat diselesaikan dari teks dan gambar (tombol bisu PRD-55 tetap berlaku).
+
+## 9. Simpanan dan profil
+
+- Kunci: `dunia-g27-english-v1` lewat `avatarScopedGet/Set` (per anak), terpisah dari `dunia-g27-spelling` supaya kemajuan ejaan
+  lama tetap utuh. Bentuk:
+  `{ v:1, mode, diff, items:{sid:{box,due,seen,right,wrong,last}}, levels:{'sd:5':{stars,runs}}, placement:{...} }`.
+- Profil dewasa bukan avatar anak: memakai avatar yang sama dengan nama "Dewasa" (disepakati di 60B), tanpa tokoh anak.
+- Pelaporan kemajuan ke peta dunia lewat `saveLevelProgress` memakai ID game baru (diputuskan di 60B; ID `g27` sudah dipakai
+  indeks kata).
+- Bus jawaban (PRD-48) dan log belajar menerima hasil latihan, sehingga dasbor orang tua melihat bahasa Inggris per mode.
+
+## 10. Integrasi dengan G27 dan G28
+
+- **G27:** 330 kata yang sudah ada menjadi `kw` pada kalimat tier 1 (jembatan kata -> kalimat); gambar, suara kata/huruf, dan
+  mesin tarik-letak huruf dipakai ulang untuk `spell`.
+- **G28:** kartu cerita yang ada tetap. Latihan `reply` memakai gaya pertanyaan G28 (tokoh bertanya, anak memilih balasan).
+- Tidak ada penulisan ulang mesin lama; mesin baru (`english-engine.js`) murni dan berdiri sendiri.
+
+## 11. Gelombang
+
+| Gelombang | Isi | Status |
+|---|---|---|
+| **60A** | PRD, mesin murni, pembangkit korpus 10.000+, uji (hukum 1-13) | dikerjakan |
+| 60B | halaman awal (mode, tingkat), jalur, layar latihan, simpanan per anak, gate layar 390x844 / 844x390 / 800x1280 | belum |
+| 60C | pra-render audio (Kokoro/Piper), kemasan per unit, gate luring | belum |
+| 60D | gambar akurat untuk `kw` anak kecil, gate cakupan gambar | belum |
+| 60E | tinjauan isi UAE oleh pemilik (istri) + perbaikan; tes penempatan dewasa | belum |
+
+Satu gelombang = satu rilis (token `?v=`, manifest luring, CI, cek live).
+
+## 12. Hukum (tiap hukum punya perintah)
+
+Semua dijalankan dengan `node tools/test-english-engine.mjs` (keluar 1 bila ada yang gagal). Setiap pemeriksaan sudah
+dibuktikan merah pada mutasi sengaja (lihat bagian 13).
+
+| # | Hukum | Cek |
+|---|---|---|
+| L1 | Korpus >= 10.000 kalimat berbeda | `corpus: count >= 10000` |
+| L2 | Tanpa duplikat kalimat (tidak peka kapital) dan tanpa tabrakan ID hash | `corpus: no duplicate sentences`, `corpus: ids unique` |
+| L3 | Setiap baris punya en, id (bukan salinan en), level 1-30, mode, unit, kw valid, cls, pat | `corpus: required fields` |
+| L4 | a/an benar pada semua kalimat dan balasan | `corpus: a/an correct` |
+| L5 | Tanpa slot kosong, `undefined`, spasi ganda, tanda baca terpisah; huruf pertama kapital; berakhir . ? atau ! | `corpus: no empty slots` |
+| L6 | Tiap (mode, level) >= 100 kalimat; setiap unit di peta level punya kalimat | `corpus: per-level size` |
+| L7 | Tanpa emoji di korpus dan mesin | `corpus: no emoji` |
+| L8 | SR: benar menaikkan kotak dan jadwal, salah mengembalikan ke kotak 1, jatuh tempo diutamakan | `engine: repetition` |
+| L9 | Level n+1 terbuka hanya setelah level n >= 1 bintang; penempatan membuka sampai tingkat yang dikuasai | `engine: level unlock` |
+| L10 | Penilaian: kapital, spasi, tanda baca, apostrof; salah satu huruf = hampir benar; urutan kata | `engine: grading` |
+| L11 | Pengecoh tidak pernah benar (tidak membentuk kalimat korpus); pengecoh balasan beda pola | `engine: distractors` |
+| L12 | Mesin murni dan deterministik: tanpa `document`/`window`/jaringan, hasil sama untuk benih sama | `engine: pure` |
+| L13 | Tiap `kw` valid (huruf kecil, satu kata) dan ada dalam kalimat (atau bentuk dasarnya) | `corpus: kw in sentence` |
+| L14 | Gambar akurat untuk tiap `kw` anak kecil | dilaporkan di 60A (`report: picture coverage`), digate di 60D |
+
+## 13. Hasil 60A (bukti merah-ke-hijau)
+
+Perintah: `node tools/build-english-corpus.mjs --levels` (pembangkit) dan `node tools/test-english-engine.mjs --mutate`
+(14 pemeriksaan: tiap pemeriksaan dibuat gagal oleh mutasi sengaja, lalu dijalankan pada keadaan sebenarnya).
+
+**Korpus:** 20.388 kalimat berbeda (kecil 7.271, sd 8.014, dewasa 5.103), 18 berkas unit, 0 peringatan pembangkit. Tiap
+(mode, level) memuat 104 sampai 914 kalimat. Ukuran: 2,55 MB mentah, 263 KB gzip seluruhnya; unit terbesar (greetings) 292 KB
+mentah, 25 KB gzip. Setiap kalimat punya terjemahan Indonesia; 6.313 artikel a/an diperiksa.
+
+**Fase merah (mutasi sengaja, semuanya gagal sebagaimana mestinya):**
+
+| Pemeriksaan | Mutasi | Baris keluaran |
+|---|---|---|
+| count >= 10000 | 40 kalimat per unit | `only 1600 sentences` |
+| no duplicate sentences | kalimat sama, huruf besar | `duplicate "I WOULD LIKE TO OPEN A SAVINGS ACCOUNT."` |
+| ids unique | semua ID dijadikan satu | `20387 sentence ids collide` |
+| required fields | terjemahan dikosongkan | `empty en/id at bank/dewasa` |
+| a/an correct | "a account" | `"a account" should be "an account"` |
+| no empty slots | `{n}` tertinggal | `unfilled slot at bank/dewasa field 0: "Where is {n} nearest ATM?"` |
+| per-level size | semua sd level 7 dihapus | `sd L7 has only 0 sentences` |
+| no emoji | senyum ditambahkan | `emoji in bank/dewasa` |
+| kw in sentence | kw `zebra` | `kw "zebra" is not a word of:` |
+| engine: repetition | kalimat baru tetap di kotak 0 | `new item right should be box 2 due 101, got box 0 due 100` |
+| engine: level unlock | buka tanpa bintang | `only level 1 starts unlocked` |
+| engine: grading | penilaian peka kapital | `case must not matter` |
+| engine: distractors | pengecoh boleh sekelas | `distractor "money" shares the answer's class` |
+| engine: pure | acak memakai `Math.random` | `engine touches the outside world: Math.random` |
+
+Fase hijau: `ALL 14 CHECKS PASS`.
+
+**Temuan nyata dari uji (sudah diperbaiki di mesin):** (1) penempatan merata-ratakan semua level, sehingga 1 benar dari 4
+di level 9 tetap menempatkan di level 9; kini tiap level dinilai sendiri. (2) soal balasan di beberapa unit hanya punya 1
+pilihan karena pengecoh hanya diambil dari unit yang sama; kini melebar ke level lalu ke seluruh mode.
+
+**Laporan, bukan gerbang:** `report: picture coverage` menunjukkan 2.710 dari 7.271 kalimat mode kecil (37%), dan 116 dari
+462 kata kunci kecil, sudah punya gambar di `SpellingData`. Sisanya dikerjakan di 60D; sampai gambar akurat tersedia,
+kalimat mode kecil yang `kw`-nya tanpa gambar tidak boleh memakai latihan `spell`/`choose` bergambar.
+
+**Dari 200 kalimat acak yang dibaca** (tujuh putaran, benih berbeda) templat berikut diperbaiki: lampau tak beraturan
+(`sweeped`), ketidakcocokan kendaraan-tempat ("by plane to the hospital"), warna tidak wajar ("The sun is pink"),
+kata massa/jamak ("Is the noodles good?"), pasangan waktu-kegiatan ("have lunch at half past four"), nama sama dua kali,
+"a expensive", dan "Take a storm". Pembangkit kini menolak kata kerja tak beraturan tanpa bentuk lampau eksplisit.
+
+## 14. Risiko dan keputusan untuk owner
+
+1. **Isi UAE untuk dewasa:** terjemahan dan situasi dibangkitkan dari templat; sebelum rilis 60E sebaiknya dibaca istri owner
+   (register bahasa Indonesia, kosakata yang berlaku di UAE).
+2. **ID game untuk peta dunia** (bagian 9) dan nama menu baru "English Adventure" akan disebut ke owner saat 60B.
+3. **Ukuran audio** (~100 MB bila semua): tergantung model dan kompresi; dipilih di 60C dengan tes dengar dan anggaran
+   unduhan (PRD-34).
+4. Hukum yang belum dapat dibuktikan di 60A: kualitas suara (60C), akurasi gambar (60D), tampilan layar (60B).

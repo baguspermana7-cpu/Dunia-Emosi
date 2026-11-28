@@ -1,0 +1,183 @@
+/* PRD-60 vocabulary. Entry flags: k = a picture can show it (kids' mode), a = adults only,
+ * m = mass noun (no a/an, no plural). Every list is ordered most-common first.
+ * Visibility: kecil sees only k, sd sees everything except a, dewasa sees everything. */
+import { N, A, V, X, Q, S } from './grammar.mjs'
+
+export const POOLS = {}
+const def = (name, make, list) => { POOLS[name] = list.map(make) }
+
+/* ── subjects ──────────────────────────────────────────────────────────── */
+def('S.kid', S, ['I', 'you', 'he', 'she', 'Dina||k', 'Budi||k', 'Mom|Ibu|k', 'Dad|Ayah|k', 'Rina||k', 'Andi||k'])
+def('S.sd', S, ['I', 'you', 'he', 'she', 'we', 'they', 'Dina', 'Budi', 'Rina', 'Andi', 'Mom|Ibu', 'Dad|Ayah', 'my friend|teman saya', 'my sister|saudara perempuan saya', 'my brother|saudara laki-laki saya'])
+def('S.ad', S, ['I', 'you', 'we', 'they', 'he', 'she', 'my husband|suami saya|a', 'my son|anak laki-laki saya|a', 'my daughter|anak perempuan saya|a', 'my friend|teman saya|a'])
+def('S.nm', S, ['Dina||k', 'Budi||k', 'Rina||k', 'Andi||k', 'Sari||k', 'Tono||k'])
+def('S.ch', S, ['my son|anak laki-laki saya|a', 'my daughter|anak perempuan saya|a', 'my child|anak saya|a'])
+def('S.pl', S, ['I', 'you', 'we', 'they'])
+def('S.3', S, ['he', 'she', 'Dina', 'Budi', 'Mom|Ibu', 'Dad|Ayah', 'Rina', 'Andi'])
+def('when', X, ['today|hari ini|k', 'now|sekarang|k', 'this morning|pagi ini|k', 'this afternoon|sore ini|k', 'at home|di rumah|k', 'at school|di sekolah|kc'])
+def('N.s', Q, ['two|dua', 'three|tiga', 'four|empat', 'five|lima'])
+def('N', Q, ['two|dua', 'three|tiga', 'four|empat', 'five|lima', 'six|enam', 'seven|tujuh', 'eight|delapan', 'nine|sembilan', 'ten|sepuluh'])
+
+/* ── shared adjectives ─────────────────────────────────────────────────── */
+def('col', A, ['red|merah|k', 'blue|biru|k', 'green|hijau|k', 'yellow|kuning|k', 'pink|merah muda|k', 'orange|oranye|k', 'purple|ungu|k', 'black|hitam|k', 'white|putih|k', 'brown|cokelat|k'])
+def('size', A, ['big|besar|k', 'small|kecil|k', 'new|baru|k', 'old|lama|k', 'nice|bagus|k', 'clean|bersih|k'])
+def('feel', A, ['happy|senang|k', 'sad|sedih|k', 'angry|marah|k', 'tired|lelah|k', 'hungry|lapar|k', 'thirsty|haus|k', 'sleepy|mengantuk|k', 'scared|takut|k', 'excited|bersemangat', 'bored|bosan', 'worried|khawatir', 'proud|bangga', 'nervous|gugup', 'shy|malu', 'calm|tenang', 'surprised|terkejut'])
+
+/* ── greetings ─────────────────────────────────────────────────────────── */
+def('greetings.n', N, ['friend|teman|orang|k', 'teacher|guru|orang|k', 'boy|anak laki-laki|orang|k', 'girl|anak perempuan|orang|k', 'baby|bayi|orang|k', 'neighbor|tetangga|orang', 'classmate|teman sekelas|orang', 'student|murid|orang|k', 'man|pria|orang|k', 'woman|wanita|orang|k'])
+def('greetings.name', X, ['Dina|Dina|k', 'Budi|Budi|k', 'Rina|Rina|k', 'Andi|Andi|k', 'Sari|Sari|k', 'Tono|Tono|k', 'Mom|Ibu|k', 'Dad|Ayah|k', 'teacher|Bu Guru|k', 'friend|teman|k', 'Sam|Sam|', 'Maya|Maya|', 'Joko|Joko|', 'Dewi|Dewi|', 'Bayu|Bayu|', 'Lina|Lina|', 'Eko|Eko|', 'Nina|Nina|', 'Agus|Agus|', 'Wati|Wati|', 'Ali|Ali|', 'Fatima|Fatima|', 'neighbor|tetangga|', 'classmate|teman sekelas|'])
+def('greetings.time', X, ['good morning|selamat pagi|k', 'good afternoon|selamat siang|k', 'good evening|selamat malam|k', 'good day|selamat siang|'])
+def('greetings.ad', X, ['Mr. Ahmed|Pak Ahmed|a', 'Mrs. Fatima|Bu Fatima|a', 'Ms. Sara|Bu Sara|a', 'Dr. Omar|Dr. Omar|a', 'Mr. Khan|Pak Khan|a', 'Mrs. Ali|Bu Ali|a', 'Mr. Hassan|Pak Hassan|a', 'Ms. Layla|Bu Layla|a'])
+
+def('greetings.me', X, ['Dina|Dina|k', 'Budi|Budi|k', 'Rina|Rina|k', 'Andi|Andi|k', 'Sari|Sari|k', 'Tono|Tono|k', 'Maya|Maya|k', 'Joko|Joko|k', 'Dewi|Dewi|k', 'Bayu|Bayu|k'])
+def('greetings.who', N, ['friend|teman|orang|k', 'teacher|guru|orang|k', 'neighbor|tetangga|orang|', 'classmate|teman sekelas|orang|', 'cousin|sepupu|orang|'])
+def('greetings.country', X, ['Indonesia|Indonesia|k', 'Jakarta|Jakarta|k', 'Bandung|Bandung|k', 'Surabaya|Surabaya|k', 'Bali|Bali|k', 'Yogyakarta|Yogyakarta|k', 'Medan|Medan|k', 'Malaysia|Malaysia|', 'Japan|Jepang|', 'Egypt|Mesir|'])
+
+/* ── family ────────────────────────────────────────────────────────────── */
+def('family.n', N, ['mother|ibu|orang|k', 'father|ayah|orang|k', 'sister|saudara perempuan|orang|k', 'brother|saudara laki-laki|orang|k', 'grandmother|nenek|orang|k', 'grandfather|kakek|orang|k', 'uncle|paman|orang|k', 'aunt|bibi|orang|k', 'cousin|sepupu|orang'])
+def('family.pet', N, ['cat|kucing|ekor|k', 'dog|anjing|ekor|k', 'bird|burung|ekor|k', 'fish|ikan|ekor|k', 'rabbit|kelinci|ekor|k', 'turtle|kura-kura|ekor|k', 'hamster|hamster|ekor|k'])
+def('family.adj', A, ['kind|baik hati|k', 'funny|lucu|k', 'strong|kuat|k', 'busy|sibuk|k', 'happy|senang|k', 'nice|ramah|k', 'polite|sopan|', 'tall|tinggi|', 'clever|pintar|', 'friendly|ramah|', 'patient|sabar|', 'tired|lelah|', 'brave|berani|', 'quiet|pendiam|', 'cheerful|periang|', 'careful|hati-hati|'])
+def('family.verb', V, ['help|helped|membantu|k', 'call|called|menelepon|k', 'visit|visited|mengunjungi|k', 'hug|hugged|memeluk|k', 'love|loved|menyayangi|k', 'thank|thanked|berterima kasih kepada|', 'invite|invited|mengundang|', 'miss|missed|merindukan|', 'respect|respected|menghormati|', 'listen to|listened to|mendengarkan|'])
+def('family.city', X, ['Dubai|Dubai|a', 'Abu Dhabi|Abu Dhabi|a', 'Sharjah|Sharjah|a', 'Jakarta|Jakarta|a', 'Surabaya|Surabaya|a', 'Bandung|Bandung|a'])
+def('family.aage', X, ['thirty|tiga puluh|a', 'thirty-two|tiga puluh dua|a', 'thirty-five|tiga puluh lima|a', 'thirty-eight|tiga puluh delapan|a', 'forty|empat puluh|a', 'forty-two|empat puluh dua|a'])
+def('family.work', V, ['work|worked|bekerja|a', 'live|lived|tinggal|a', 'study|studied|belajar|a'])
+def('family.sib', N, ['sister|saudara perempuan|orang|k', 'brother|saudara laki-laki|orang|k', 'cousin|sepupu|orang|'])
+def('col.pet', A, ['white|putih|k', 'black|hitam|k', 'brown|cokelat|k', 'orange|oranye|k'])
+def('when2', X, ['today|hari ini|k', 'now|sekarang|k', 'this morning|pagi ini|k', 'this afternoon|sore ini|k'])
+def('shopping.too', A, ['big|besar|k', 'small|kecil|k', 'long|panjang|k', 'short|pendek|k', 'expensive|mahal|k', 'cheap|murah|k'])
+def('family.age', X, ['seven|tujuh|k', 'eight|delapan|k', 'nine|sembilan|k', 'ten|sepuluh|k', 'eleven|sebelas|k', 'twelve|dua belas|k', 'six|enam|k', 'five|lima|k', 'thirteen|tiga belas|', 'fourteen|empat belas|', 'fifteen|lima belas|', 'sixteen|enam belas|', 'thirty|tiga puluh|a', 'forty|empat puluh|a'])
+def('family.job', N, ['teacher|guru|orang|k', 'doctor|dokter|orang|k', 'driver|sopir|orang|k', 'nurse|perawat|orang|k', 'farmer|petani|orang|k', 'cook|juru masak|orang|k', 'engineer|insinyur|orang', 'police officer|polisi|orang|k', 'pilot|pilot|orang|k', 'dentist|dokter gigi|orang'])
+def('family.ad', N, ['husband|suami|orang|a', 'wife|istri|orang|a', 'son|anak laki-laki|orang|a', 'daughter|anak perempuan|orang|a', 'mother-in-law|ibu mertua|orang|a', 'sister-in-law|ipar perempuan|orang|a', 'nephew|keponakan laki-laki|orang|a', 'niece|keponakan perempuan|orang|a'])
+
+/* ── feelings ──────────────────────────────────────────────────────────── */
+def('feelings.n', N, ['hug|pelukan|kali|k', 'smile|senyuman|buah|k', 'gift|hadiah|buah|k', 'toy|mainan|buah|k', 'friend|teman|orang|k', 'puppy|anak anjing|ekor|k', 'ice cream|es krim|buah|k'])
+def('feelings.fc', X, ['happy because it is sunny|senang karena cuacanya cerah|k', 'happy because the party is today|senang karena pestanya hari ini|k', 'happy because the cake is sweet|senang karena kuenya manis|k', 'happy because the puppy is cute|senang karena anak anjing itu lucu|k', 'sad because the toy is broken|sedih karena mainannya rusak|k', 'sad because it is raining|sedih karena hujan turun|k', 'sad because the game is over|sedih karena permainannya sudah selesai|k', 'tired because the day is long|lelah karena harinya panjang|k', 'hungry because lunch is late|lapar karena makan siang terlambat|k', 'scared because the dog is big|takut karena anjingnya besar|k', 'sleepy because it is late|mengantuk karena sudah larut|k', 'thirsty because it is hot|haus karena cuaca panas|k', 'excited because the trip is tomorrow|bersemangat karena perjalanannya besok|k', 'worried because the test is hard|khawatir karena ujiannya sulit|', 'proud because the picture is nice|bangga karena gambarnya bagus|', 'nervous because the show is soon|gugup karena pertunjukannya sebentar lagi|'])
+def('feelings.move', A, ['excited|bersemangat|a', 'nervous|gugup|a', 'worried|khawatir|a', 'happy|senang|a', 'hopeful|penuh harapan|a', 'calm|tenang|a'])
+def('feelings.why', X, ['because it is my birthday|karena hari ini ulang tahunku|k', 'because I am with my friends|karena aku bersama teman-temanku|k', 'because I did not sleep well|karena aku tidur kurang nyenyak|k', 'because I lost my toy|karena mainanku hilang|k', 'because the test is tomorrow|karena besok ada ujian|', 'because I miss my family|karena aku rindu keluargaku|', 'because I have a new bike|karena aku punya sepeda baru|k', 'because it is raining|karena sedang hujan|k'])
+
+/* ── school ────────────────────────────────────────────────────────────── */
+def('school.n', N, ['book|buku|buah|k', 'pencil|pensil|batang|k', 'pen|pena|batang|k', 'eraser|penghapus|buah|k', 'ruler|penggaris|buah|k', 'bag|tas|buah|k', 'desk|meja|buah|k', 'chair|kursi|buah|k', 'notebook|buku tulis|buah|k', 'crayon|krayon|batang|k', 'map|peta|lembar|k', 'clock|jam dinding|buah|k', 'computer|komputer|buah|k', 'lunch box|kotak bekal|buah|k', 'backpack|ransel|buah|k', 'calculator|kalkulator|buah|k', 'bottle|botol|buah|k', 'board|papan tulis|buah|k', 'ball|bola|buah|k'])
+def('school.sm', N, ['book|buku|buah|k', 'pencil|pensil|batang|k', 'pen|pena|batang|k', 'eraser|penghapus|buah|k', 'ruler|penggaris|buah|k', 'notebook|buku tulis|buah|k', 'crayon|krayon|batang|k', 'calculator|kalkulator|buah|k', 'bottle|botol|buah|k', 'lunch box|kotak bekal|buah|k', 'ball|bola|buah|k'])
+def('school.lg', N, ['desk|meja|buah|k', 'chair|kursi|buah|k', 'board|papan tulis|buah|k', 'clock|jam dinding|buah|k', 'computer|komputer|buah|k', 'map|peta|lembar|k'])
+def('school.ps', X, ['in my bag|di dalam tasku|k', 'on the desk|di atas meja|k', 'in the classroom|di ruang kelas|k', 'at school|di sekolah|k', 'in the library|di perpustakaan|k'])
+def('school.pl', X, ['in the classroom|di ruang kelas|k', 'at school|di sekolah|k', 'in the library|di perpustakaan|k'])
+def('school.vsub', V, ['study|studied|belajar|k', 'learn|learned|mempelajari|k'])
+def('school.abs', N, ['story|cerita|buah|k', 'song|lagu|buah|k', 'word|kata|buah|k', 'sentence|kalimat|buah', 'lesson|pelajaran|buah', 'test|ujian|buah', 'question|pertanyaan|buah', 'answer|jawaban|buah', 'project|proyek|buah', 'game|permainan|buah|k'])
+def('school.abj', A, ['easy|mudah|k', 'hard|sulit|k', 'fun|menyenangkan|k', 'short|pendek|k', 'long|panjang|k', 'interesting|menarik', 'boring|membosankan', 'useful|berguna'])
+
+def('school.open', N, ['book|buku|buah|k', 'notebook|buku tulis|buah|k', 'bag|tas|buah|k', 'lunch box|kotak bekal|buah|k', 'bottle|botol|buah|k', 'backpack|ransel|buah|k', 'computer|komputer|buah|k'])
+def('school.verb', V, ['read|read|membaca|k', 'write|wrote|menulis|k', 'draw|drew|menggambar|k', 'learn|learned|belajar|k', 'count|counted|menghitung|k', 'sing|sang|bernyanyi|k', 'listen|listened|mendengarkan|k', 'study|studied|belajar|k'])
+def('school.subj', X, ['math|matematika|k', 'English|bahasa Inggris|k', 'science|sains|k', 'art|seni|k', 'music|musik|k', 'history|sejarah', 'geography|geografi', 'sport|olahraga|k'])
+def('school.ad', N, ['teacher|guru|orang', 'principal|kepala sekolah|orang', 'homework|pekerjaan rumah||m', 'report card|rapor|buah', 'uniform|seragam|buah', 'timetable|jadwal pelajaran|buah', 'exam|ujian|buah'])
+
+/* ── food ──────────────────────────────────────────────────────────────── */
+def('food.snack', N, ['apple|apel|buah|k', 'banana|pisang|buah|k', 'orange|jeruk|buah|k', 'sandwich|roti lapis|buah|k', 'cookie|kue kering|buah|k', 'cake|kue|potong|k', 'pizza|pizza|potong|k', 'pancake|panekuk|buah|k', 'mango|mangga|buah|k'])
+def('food.n', N, ['apple|apel|buah|k', 'banana|pisang|buah|k', 'egg|telur|butir|k', 'orange|jeruk|buah|k', 'sandwich|roti lapis|buah|k', 'cookie|kue kering|buah|k', 'carrot|wortel|buah|k', 'tomato|tomat|buah|k', 'potato|kentang|buah|k', 'mango|mangga|buah|k', 'grape|anggur|butir|k', 'strawberry|stroberi|buah|k', 'cake|kue|potong|k', 'pizza|pizza|potong|k', 'onion|bawang|buah|k', 'watermelon|semangka|buah|k', 'pancake|panekuk|buah|k'])
+def('food.tool', N, ['cup|cangkir|buah|k', 'plate|piring|buah|k', 'spoon|sendok|buah|k', 'fork|garpu|buah|k', 'bowl|mangkuk|buah|k', 'glass|gelas|buah|k', 'knife|pisau|buah|k'])
+def('food.mm', N, ['rice|nasi||km', 'bread|roti||km', 'soup|sup||km', 'cheese|keju||km', 'chicken|ayam||km', 'fish|ikan||km', 'meat|daging||m', 'pasta|pasta||m'])
+def('food.m', N, ['rice|nasi||km', 'bread|roti||km', 'soup|sup||km', 'cheese|keju||km', 'chicken|ayam||km', 'fish|ikan||km', 'meat|daging||m', 'sugar|gula||km', 'salt|garam||km', 'butter|mentega||m', 'ice cream|es krim||km', 'chocolate|cokelat||km', 'jam|selai||m', 'honey|madu||m', 'pasta|pasta||m'])
+def('food.drink', N, ['water|air||km', 'milk|susu||km', 'juice|jus||km', 'tea|teh||km', 'coffee|kopi||m', 'lemonade|limun||m'])
+def('food.adj', A, ['fresh|segar|k', 'tasty|enak|k', 'delicious|lezat|k', 'healthy|sehat|k', 'big|besar|k', 'small|kecil|k'])
+def('food.madj', A, ['tasty|enak|k', 'delicious|lezat|k', 'good|enak|k'])
+def('food.hc', A, ['hot|panas|k', 'cold|dingin|k', 'sweet|manis|k', 'fresh|segar|k'])
+def('food.meal', X, ['breakfast|sarapan|k', 'lunch|makan siang|k', 'dinner|makan malam|k', 'a snack|camilan|k'])
+def('food.when', X, ['every morning|setiap pagi|k', 'at noon|pada siang hari|k', 'every evening|setiap sore|k', 'on Sunday|pada hari Minggu|k', 'at school|di sekolah|k', 'at home|di rumah|k'])
+def('food.verb', V, ['eat|ate|makan|k', 'like|liked|suka|k', 'love|loved|suka sekali|k', 'want|wanted|mau|k', 'need|needed|butuh|k', 'buy|bought|membeli|k'])
+def('food.verbe', V, ['eat|ate|makan|k', 'like|liked|suka|k', 'love|loved|suka sekali|k'])
+def('food.ad', N, ['menu|menu|buah|a', 'bill|tagihan|lembar|a', 'table|meja|buah|a', 'order|pesanan|buah|a', 'dish|hidangan|buah|a', 'drink|minuman|gelas|a', 'dessert|makanan penutup|porsi|a', 'salad|salad|porsi|a'])
+def('food.adish', N, ['dessert|makanan penutup|porsi|a', 'salad|salad|porsi|a', 'soup|sup|mangkuk|a', 'dish|hidangan|buah|a'])
+
+/* ── home ──────────────────────────────────────────────────────────────── */
+def('home.cn', N, ['bed|tempat tidur|buah|k', 'table|meja|buah|k', 'chair|kursi|buah|k', 'sofa|sofa|buah|k', 'lamp|lampu|buah|k', 'fridge|kulkas|buah|k', 'pillow|bantal|buah|k', 'blanket|selimut|lembar|k', 'carpet|karpet|lembar|k', 'fan|kipas angin|buah|k', 'cup|cangkir|buah|k', 'bucket|ember|buah|k', 'broom|sapu|buah|k'])
+def('home.n', N, ['bed|tempat tidur|buah|k', 'table|meja|buah|k', 'chair|kursi|buah|k', 'sofa|sofa|buah|k', 'door|pintu|buah|k', 'window|jendela|buah|k', 'lamp|lampu|buah|k', 'TV|televisi|buah|k', 'fridge|kulkas|buah|k', 'bath|bak mandi|buah|k', 'toilet|toilet|buah|k', 'sink|wastafel|buah|k', 'clock|jam|buah|k', 'mirror|cermin|buah|k', 'broom|sapu|buah|k', 'pillow|bantal|buah|k', 'blanket|selimut|lembar|k', 'carpet|karpet|lembar|k', 'fan|kipas angin|buah|k', 'key|kunci|buah|k', 'cup|cangkir|buah|k', 'bucket|ember|buah|k'])
+def('home.loc', X, ['the pillow is on the bed|bantal ada di atas tempat tidur|k', 'the cat is under the table|kucing ada di bawah meja|k', 'the shoes are by the door|sepatu ada di dekat pintu|k', 'the cup is in the sink|cangkir ada di wastafel|k', 'the lamp is next to the bed|lampu ada di samping tempat tidur|k', 'the mirror is in the bathroom|cermin ada di kamar mandi|k', 'the TV is in the living room|televisi ada di ruang tamu|k', 'the fridge is in the kitchen|kulkas ada di dapur|k', 'the car is in the garage|mobil ada di garasi|k', 'the flowers are in the garden|bunga-bunga ada di kebun|k', 'the broom is behind the door|sapu ada di belakang pintu|k', 'the keys are on the table|kunci-kunci ada di atas meja|k', 'the towel is in the bathroom|handuk ada di kamar mandi|k', 'the clock is on the wall|jam ada di dinding|k'])
+def('home.room', X, ['in the kitchen|di dapur|k', 'in the bedroom|di kamar tidur|k', 'in the living room|di ruang tamu|k', 'in the bathroom|di kamar mandi|k', 'in the garden|di kebun|k', 'in the garage|di garasi|k', 'on the table|di atas meja|k', 'under the bed|di bawah tempat tidur|k', 'behind the door|di belakang pintu|k', 'next to the window|di sebelah jendela|k'])
+def('home.adj', A, ['big|besar|k', 'small|kecil|k', 'new|baru|k', 'old|lama|k', 'clean|bersih|k', 'dirty|kotor|k', 'soft|empuk|k', 'nice|bagus|k', 'broken|rusak|k'])
+def('home.vp', V, ['clean the window||membersihkan jendela|k', 'open the door||membuka pintu|k', 'close the door||menutup pintu|k', 'wash the dishes||mencuci piring|k', 'turn on the lamp||menyalakan lampu|k', 'turn on the TV||menyalakan televisi|k', 'clean the kitchen||membersihkan dapur|k', 'make the bed|made the bed|merapikan tempat tidur|k', 'sweep the floor|swept the floor|menyapu lantai|k', 'close the window||menutup jendela|k', 'fix the chair||memperbaiki kursi|k', 'wash the cup||mencuci cangkir|k'])
+def('home.ad', N, ['villa|vila|buah|a', 'balcony|balkon|buah|a', 'air conditioner|AC|buah|a', 'washing machine|mesin cuci|buah|a', 'oven|oven|buah|a', 'curtain|gorden|lembar|a', 'bedroom|kamar tidur|buah|a', 'kitchen|dapur|buah|a', 'bathroom|kamar mandi|buah|a', 'living room|ruang tamu|buah|a', 'floor|lantai|buah|a'])
+
+/* ── shopping ──────────────────────────────────────────────────────────── */
+def('shopping.n', N, ['shirt|kemeja|buah|k', 'dress|gaun|buah|k', 'hat|topi|buah|k', 'bag|tas|buah|k', 'toy|mainan|buah|kc', 'ball|bola|buah|kc', 'book|buku|buah|k', 'cap|topi|buah|k', 'jacket|jaket|buah|k', 'umbrella|payung|buah|k', 'watch|jam tangan|buah|k', 'phone|ponsel|buah|k', 'bike|sepeda|buah|k', 'doll|boneka|buah|kc', 'kite|layangan|buah|kc', 'pen|pena|batang|k', 'sweater|sweter|buah|k', 'coat|mantel|buah|k', 'scarf|syal|buah|k'])
+def('shopping.adj', A, ['cheap|murah|k', 'expensive|mahal|k', 'new|baru|k', 'big|besar|k', 'small|kecil|k', 'nice|bagus|k', 'pretty|cantik|k'])
+def('shopping.price', X, ['five thousand rupiah|lima ribu rupiah|k', 'ten thousand rupiah|sepuluh ribu rupiah|k', 'twenty thousand rupiah|dua puluh ribu rupiah|k', 'fifty thousand rupiah|lima puluh ribu rupiah|k', 'one hundred thousand rupiah|seratus ribu rupiah|'])
+def('shopping.place', X, ['the market|pasar|k', 'the shop|toko|k', 'the mall|mal|k', 'the store|toko|k'])
+def('shopping.verb', V, ['buy|bought|membeli|k', 'sell|sold|menjual|k', 'choose|chose|memilih|k', 'want|wanted|mau|k', 'need|needed|butuh|k'])
+def('shopping.ad', N, ['receipt|struk|lembar|a', 'discount|diskon|buah|a', 'size|ukuran|buah|a', 'price|harga|buah|a', 'cashier|kasir|orang|a', 'basket|keranjang|buah|a', 'trolley|troli|buah|a', 'refund|pengembalian uang|buah|a'])
+
+/* ── health ────────────────────────────────────────────────────────────── */
+def('health.body', N, ['head|kepala|buah|k', 'hand|tangan|buah|k', 'foot|kaki|buah|k', 'eye|mata|buah|k', 'ear|telinga|buah|k', 'nose|hidung|buah|k', 'mouth|mulut|buah|k', 'arm|lengan|buah|k', 'leg|kaki|buah|k', 'tooth|gigi|buah|k', 'finger|jari|buah|k', 'knee|lutut|buah|k', 'tummy|perut|buah|kc', 'back|punggung|buah|k', 'neck|leher|buah|k', 'shoulder|bahu|buah|k', 'stomach|perut|buah|', 'face|wajah|buah|k', 'elbow|siku|buah|k', 'chest|dada|buah|', 'throat|tenggorokan|buah|'])
+def('health.ill', X, ['a headache|sakit kepala|k', 'a fever|demam|k', 'a cough|batuk|k', 'a cold|pilek|k', 'a stomachache|sakit perut|k', 'a toothache|sakit gigi|k', 'a sore throat|sakit tenggorokan|k', 'an earache|sakit telinga|', 'the flu|flu|', 'a sore knee|sakit lutut|', 'a sore back|sakit punggung|', 'a stomach ache|sakit perut|', 'a high temperature|demam tinggi|'])
+def('health.n', N, ['doctor|dokter|orang|k', 'nurse|perawat|orang|k', 'bandage|perban|lembar|k', 'thermometer|termometer|buah|k', 'toothbrush|sikat gigi|buah|k', 'soap|sabun|batang|k', 'towel|handuk|lembar|k', 'mask|masker|buah|k'])
+def('health.need', N, ['medicine|obat||m', 'bandage|perban|lembar|k', 'soap|sabun|batang|k', 'towel|handuk|lembar|k', 'tissue|tisu|lembar|k', 'mask|masker|buah|k'])
+def('health.habit', X, ['wash my hands before lunch|mencuci tangan sebelum makan siang|k', 'brush my teeth twice a day|menyikat gigi dua kali sehari|k', 'drink water every day|minum air setiap hari|k', 'sleep early at night|tidur lebih awal pada malam hari|k', 'eat fruit every day|makan buah setiap hari|k', 'play outside after school|bermain di luar sesudah sekolah|k'])
+
+/* ── transport ─────────────────────────────────────────────────────────── */
+def('transport.n', N, ['bus|bus|buah|k', 'car|mobil|buah|k', 'train|kereta|buah|k', 'bike|sepeda|buah|k', 'plane|pesawat|buah|k', 'boat|perahu|buah|k', 'motorbike|sepeda motor|buah|k', 'truck|truk|buah|k', 'taxi|taksi|buah|k', 'helicopter|helikopter|buah|k', 'ship|kapal|buah|k', 'scooter|skuter|buah|k', 'tram|trem|buah|k', 'van|mobil van|buah|k'])
+def('transport.place', N, ['station|stasiun|buah|k', 'airport|bandara|buah|k', 'bus stop|halte bus|buah|k', 'port|pelabuhan|buah|k', 'park|taman|buah|k', 'school|sekolah|buah|k', 'market|pasar|buah|k', 'hospital|rumah sakit|buah|k', 'mosque|masjid|buah|k', 'mall|mal|buah|k'])
+def('transport.pub', N, ['bus|bus|buah|k', 'train|kereta|buah|k', 'tram|trem|buah|k', 'taxi|taksi|buah|k'])
+def('transport.stop', N, ['station|stasiun|buah|k', 'bus stop|halte bus|buah|k', 'airport|bandara|buah|k'])
+def('transport.com', N, ['bus|bus|buah|k', 'car|mobil|buah|k', 'train|kereta|buah|k', 'bike|sepeda|buah|k', 'motorbike|sepeda motor|buah|k', 'taxi|taksi|buah|k', 'tram|trem|buah|k', 'van|mobil van|buah|k', 'scooter|skuter|buah|k'])
+def('transport.land', N, ['station|stasiun|buah|k', 'bus stop|halte bus|buah|k', 'park|taman|buah|k', 'school|sekolah|buah|k', 'market|pasar|buah|k', 'hospital|rumah sakit|buah|k', 'mosque|masjid|buah|k', 'mall|mal|buah|k'])
+def('transport.adj', A, ['fast|cepat|k', 'slow|lambat|k', 'big|besar|k', 'small|kecil|k', 'old|tua|k', 'new|baru|k', 'full|penuh|k', 'noisy|berisik|k', 'clean|bersih|k', 'late|terlambat|k'])
+def('transport.verb', V, ['take|took|naik|k', 'wait for|waited for|menunggu|k'])
+def('transport.verb2', V, ['go|went|pergi|k', 'walk|walked|berjalan kaki|k', 'drive|drove|mengemudi|k'])
+
+/* ── time + weather ────────────────────────────────────────────────────── */
+def('time.day', X, ['Monday|Senin|k', 'Tuesday|Selasa|k', 'Wednesday|Rabu|k', 'Thursday|Kamis|k', 'Friday|Jumat|k', 'Saturday|Sabtu|k', 'Sunday|Minggu|k'])
+def('time.clock', X, ['seven o\'clock|pukul tujuh|k14', 'eight o\'clock|pukul delapan|k14', 'nine o\'clock|pukul sembilan|k14', 'ten o\'clock|pukul sepuluh|k14', 'twelve o\'clock|pukul dua belas|k2', 'two o\'clock|pukul dua|k23', 'three o\'clock|pukul tiga|k3', 'four o\'clock|pukul empat|k3', 'five o\'clock|pukul lima|k3', 'six o\'clock|pukul enam|k13', 'half past seven|setengah delapan|14', 'half past six|setengah tujuh|14', 'a quarter past eight|pukul delapan lewat lima belas|14', 'a quarter to nine|pukul sembilan kurang lima belas|14', 'half past four|setengah lima|3'])
+def('time.act', V, ['go to work|went to work|pergi bekerja|a1', 'finish work|finished work|selesai bekerja|a3', 'start work|started work|mulai bekerja|a1', 'drive to work|drove to work|mengemudi ke tempat kerja|a1', 'have a meeting|had a meeting|mengadakan rapat|a123', 'pick up the children|picked up the children|menjemput anak-anak|a3', 'wake up|woke up|bangun|k1', 'get up|got up|bangkit dari tempat tidur|k1', 'eat breakfast|ate breakfast|sarapan|k1', 'go to school|went to school|pergi ke sekolah|kc1', 'go home|went home|pulang|k3', 'play|played|bermain|kc3', 'do homework|did homework|mengerjakan PR|kc34', 'go to bed|went to bed|pergi tidur|k4', 'take a bath|took a bath|mandi|k4', 'have lunch|had lunch|makan siang|k2', 'read a book|read a book|membaca buku|34', 'watch TV|watched TV|menonton televisi|34', 'walk to school|walked to school|berjalan ke sekolah|1'])
+def('time.month', X, ['January|Januari|k', 'February|Februari|k', 'March|Maret|k', 'April|April|k', 'May|Mei|k', 'June|Juni|k', 'July|Juli|k', 'August|Agustus|k', 'September|September|k', 'October|Oktober|k', 'November|November|k', 'December|Desember|k'])
+def('weather.adj', A, ['sunny|cerah|k', 'rainy|hujan|k', 'cloudy|berawan|k', 'windy|berangin|k', 'hot|panas|k', 'cold|dingin|k', 'warm|hangat|k', 'cool|sejuk|k', 'foggy|berkabut|k', 'stormy|berbadai|k', 'dry|kering|k', 'wet|basah|k', 'humid|lembap|', 'freezing|sangat dingin|', 'pleasant|nyaman|', 'chilly|sejuk|', 'snowy|bersalju|', 'sticky|gerah|', 'clear|cerah|', 'misty|berkabut tipis|'])
+def('weather.n', N, ['sun|matahari|buah|k', 'cloud|awan|buah|k', 'rainbow|pelangi|buah|k', 'storm|badai|buah|k', 'umbrella|payung|buah|k', 'moon|bulan|buah|k', 'star|bintang|buah|k'])
+def('weather.temp', A, ['hot|panas|k', 'cold|dingin|k', 'warm|hangat|k', 'cool|sejuk|k', 'chilly|sejuk|', 'freezing|sangat dingin|'])
+def('weather.sky', A, ['sunny|cerah|k', 'rainy|hujan|k', 'cloudy|berawan|k', 'windy|berangin|k', 'foggy|berkabut|k', 'stormy|berbadai|k'])
+def('weather.bring', N, ['umbrella|payung|buah|k', 'jacket|jaket|buah|k', 'hat|topi|buah|k', 'coat|mantel|buah|k', 'scarf|syal|buah|', 'raincoat|jas hujan|buah|'])
+def('weather.m', N, ['rain|hujan||km', 'wind|angin||km', 'snow|salju||km'])
+def('weather.act', X, ['play outside|bermain di luar|k', 'stay at home|tinggal di rumah|k', 'wear a jacket|memakai jaket|k', 'take an umbrella|membawa payung|k', 'drink cold water|minum air dingin|k', 'fly a kite|menerbangkan layangan|k', 'go to the beach|pergi ke pantai|k', 'wear a hat|memakai topi|k'])
+
+/* ── UAE units (adults) ────────────────────────────────────────────────── */
+def('supermarket.f', N, ['rice|beras||m', 'flour|tepung||m', 'sugar|gula||m', 'milk|susu||m', 'bread|roti||m', 'chicken|ayam||m', 'lamb|daging kambing||m', 'fish|ikan||m', 'cheese|keju||m', 'yogurt|yogurt||m', 'butter|mentega||m', 'olive oil|minyak zaitun||m', 'tea|teh||m', 'coffee|kopi||m', 'dates|kurma||m', 'egg|telur|butir|a', 'tomato|tomat|buah|a', 'potato|kentang|buah|a', 'onion|bawang bombai|buah|a', 'banana|pisang|buah|a', 'apple|apel|buah|a', 'cucumber|timun|buah|a'])
+def('supermarket.meat', N, ['chicken|ayam||m', 'lamb|daging kambing||m', 'beef|daging sapi||m', 'fish|ikan||m', 'turkey|kalkun||m', 'sausage|sosis|buah|a'])
+def('supermarket.n', N, ['trolley|troli|buah|a', 'basket|keranjang|buah|a', 'bag|kantong|buah|a', 'receipt|struk|lembar|a', 'cashier|kasir|orang|a', 'discount|diskon|buah|a', 'aisle|lorong|buah|a', 'offer|penawaran|buah|a', 'loyalty card|kartu member|buah|a', 'self-checkout|kasir mandiri|buah|a'])
+def('supermarket.kg', N, ['rice|beras||m', 'flour|tepung||m', 'sugar|gula||m', 'chicken|ayam||m', 'lamb|daging kambing||m', 'fish|ikan||m', 'cheese|keju||m', 'dates|kurma||m', 'tomato|tomat|buah|a', 'potato|kentang|buah|a', 'onion|bawang bombai|buah|a', 'banana|pisang|buah|a', 'apple|apel|buah|a', 'cucumber|timun|buah|a', 'beef|daging sapi||m'])
+def('supermarket.l', N, ['milk|susu||m', 'olive oil|minyak zaitun||m', 'water|air||m', 'juice|jus||m', 'yogurt|yogurt||m'])
+def('supermarket.cnt', N, ['tomato|tomat|buah|a', 'potato|kentang|buah|a', 'onion|bawang bombai|buah|a', 'banana|pisang|buah|a', 'apple|apel|buah|a', 'cucumber|timun|buah|a', 'egg|telur|butir|a'])
+def('supermarket.price', X, ['five dirhams|lima dirham|a', 'eight dirhams|delapan dirham|a', 'twelve dirhams|dua belas dirham|a', 'twenty dirhams|dua puluh dirham|a', 'thirty dirhams|tiga puluh dirham|a', 'forty dirhams|empat puluh dirham|a'])
+def('supermarket.pack', N, ['bottle|botol|-|a', 'packet|bungkus|-|a', 'box|kotak|-|a'])
+def('supermarket.ad', A, ['fresh|segar|a', 'frozen|beku|a', 'organic|organik|a', 'halal|halal|a', 'cheap|murah|a', 'expensive|mahal|a'])
+def('taxi.dest', X, ['the airport|bandara|a', 'the mall|mal|a', 'this address|alamat ini|a', 'the hospital|rumah sakit|a', 'the metro station|stasiun metro|a', 'my children\'s school|sekolah anak-anak saya|a', 'the bus station|terminal bus|a', 'the supermarket|supermarket|a', 'the clinic|klinik|a', 'the bank|bank|a', 'Dubai Mall|Dubai Mall|a', 'the beach|pantai|a'])
+def('taxi.n', N, ['meter|argo|buah|a', 'fare|tarif|buah|a', 'trunk|bagasi|buah|a', 'seat belt|sabuk pengaman|buah|a', 'driver|sopir|orang|a', 'receipt|struk|lembar|a', 'traffic|lalu lintas||ma', 'route|rute|buah|a'])
+def('taxi.cost', X, ['twenty dirhams|dua puluh dirham|a', 'thirty dirhams|tiga puluh dirham|a', 'fifty dirhams|lima puluh dirham|a', 'sixty dirhams|enam puluh dirham|a', 'one hundred dirhams|seratus dirham|a', 'forty-five dirhams|empat puluh lima dirham|a'])
+def('taxi.time', X, ['ten minutes|sepuluh menit|a', 'twenty minutes|dua puluh menit|a', 'half an hour|setengah jam|a', 'forty minutes|empat puluh menit|a', 'one hour|satu jam|a', 'fifteen minutes|lima belas menit|a'])
+def('doctor.sym', X, ['a fever|demam|a', 'a headache|sakit kepala|a', 'a cough|batuk|a', 'a sore throat|sakit tenggorokan|a', 'a stomachache|sakit perut|a', 'back pain|nyeri punggung|a', 'a rash|ruam kulit|a', 'a cold|pilek|a', 'chest pain|nyeri dada|a', 'an earache|sakit telinga|a', 'a toothache|sakit gigi|a', 'high blood pressure|tekanan darah tinggi|a'])
+def('doctor.n', N, ['prescription|resep|lembar|a', 'appointment|janji temu|buah|a', 'insurance card|kartu asuransi|buah|a', 'medicine|obat||ma', 'test|tes|buah|a', 'x-ray|rontgen|buah|a', 'vaccine|vaksin|buah|a', 'pharmacy|apotek|buah|a', 'receptionist|resepsionis|orang|a', 'medical report|laporan medis|lembar|a', 'blood test|tes darah|buah|a', 'clinic|klinik|buah|a'])
+def('doctor.csym', X, ['a fever|demam|a', 'a headache|sakit kepala|a', 'a cough|batuk|a', 'a sore throat|sakit tenggorokan|a', 'a stomachache|sakit perut|a', 'a rash|ruam kulit|a', 'a cold|pilek|a', 'an earache|sakit telinga|a', 'a toothache|sakit gigi|a'])
+def('doctor.dur', X, ['for two days|selama dua hari|a', 'for three days|selama tiga hari|a', 'for a week|selama seminggu|a', 'for two weeks|selama dua minggu|a', 'since yesterday|sejak kemarin|a', 'since Monday|sejak hari Senin|a'])
+def('doctor.place', X, ['the pharmacy|apotek|a', 'the clinic|klinik|a', 'the waiting room|ruang tunggu|a', 'the x-ray room|ruang rontgen|a', 'the reception desk|meja resepsionis|a', 'the laboratory|laboratorium|a'])
+def('doctor.need', N, ['prescription|resep|lembar|a', 'appointment|janji temu|buah|a', 'x-ray|rontgen|buah|a', 'vaccine|vaksin|buah|a', 'blood test|tes darah|buah|a', 'medical report|laporan medis|lembar|a'])
+def('doctor.freq', X, ['twice a day|dua kali sehari|a', 'three times a day|tiga kali sehari|a', 'once a day|sekali sehari|a', 'after meals|setelah makan|a', 'before bed|sebelum tidur|a', 'every eight hours|setiap delapan jam|a'])
+def('schooloffice.n', N, ['form|formulir|lembar|a', 'certificate|ijazah|lembar|a', 'passport copy|salinan paspor|lembar|a', 'birth certificate|akta kelahiran|lembar|a', 'report card|rapor|buah|a', 'uniform|seragam|buah|a', 'fee|biaya|buah|a', 'timetable|jadwal|buah|a', 'bus service|layanan bus sekolah|buah|a', 'registration|pendaftaran||ma', 'vaccination record|catatan vaksin|lembar|a', 'meeting|pertemuan|buah|a', 'principal|kepala sekolah|orang|a', 'class teacher|wali kelas|orang|a'])
+def('schooloffice.grade', X, ['grade one|kelas satu|a', 'grade two|kelas dua|a', 'grade three|kelas tiga|a', 'grade four|kelas empat|a', 'grade five|kelas lima|a', 'grade six|kelas enam|a'])
+def('schooloffice.docs', N, ['form|formulir|lembar|a', 'certificate|ijazah|lembar|a', 'passport copy|salinan paspor|lembar|a', 'birth certificate|akta kelahiran|lembar|a', 'report card|rapor|buah|a', 'vaccination record|catatan vaksin|lembar|a'])
+def('schooloffice.staff', X, ['principal|kepala sekolah|a', 'class teacher|wali kelas|a', 'school nurse|perawat sekolah|a', 'receptionist|resepsionis|a'])
+def('schooloffice.need', N, ['uniform|seragam|buah|a', 'timetable|jadwal pelajaran|buah|a', 'report card|rapor|buah|a', 'school bag|tas sekolah|buah|a', 'notebook|buku tulis|buah|a'])
+def('landlord.n', N, ['contract|kontrak|buah|a', 'deposit|uang jaminan|buah|a', 'rent|sewa||ma', 'key|kunci|buah|a', 'lease|perjanjian sewa|buah|a', 'bill|tagihan|lembar|a', 'maintenance fee|biaya perawatan|buah|a', 'parking space|tempat parkir|buah|a', 'air conditioner|AC|buah|a', 'balcony|balkon|buah|a', 'building|gedung|buah|a', 'neighbor|tetangga|orang|a', 'furniture|perabot||ma', 'cheque|cek|lembar|a'])
+def('landlord.problem', X, ['the air conditioner does not work|AC tidak berfungsi|a', 'the kitchen sink is leaking|wastafel dapur bocor|a', 'there is no hot water|tidak ada air panas|a', 'the lift is broken|lift rusak|a', 'the door lock is broken|kunci pintu rusak|a', 'the light in the bedroom is out|lampu di kamar tidur mati|a', 'the internet is very slow|internet sangat lambat|a', 'the washing machine is not working|mesin cuci tidak berfungsi|a'])
+def('landlord.due', N, ['rent|sewa||ma', 'bill|tagihan|lembar|a', 'maintenance fee|biaya perawatan|buah|a', 'deposit|uang jaminan|buah|a'])
+def('landlord.pay', X, ['cheque|cek|a', 'card|kartu|a', 'bank transfer|transfer bank|a', 'cash|uang tunai|a'])
+def('landlord.feat', N, ['balcony|balkon|buah|a', 'parking space|tempat parkir|buah|a', 'air conditioner|AC|buah|a', 'washing machine|mesin cuci|buah|a', 'storage room|ruang penyimpanan|buah|a', 'swimming pool|kolam renang|buah|a'])
+def('landlord.feat2', N, ['air conditioner|AC|buah|a', 'washing machine|mesin cuci|buah|a', 'oven|oven|buah|a', 'door lock|kunci pintu|buah|a', 'water heater|pemanas air|buah|a'])
+def('landlord.renew', N, ['contract|kontrak|buah|a', 'lease|perjanjian sewa|buah|a'])
+def('bank.n', N, ['account|rekening|buah|a', 'card|kartu|buah|a', 'cheque|cek|lembar|a', 'statement|laporan rekening|lembar|a', 'salary|gaji||ma', 'transfer|transfer|buah|a', 'balance|saldo||ma', 'loan|pinjaman|buah|a', 'PIN|PIN|buah|a', 'ATM|ATM|buah|a', 'branch|kantor cabang|buah|a', 'cashier|kasir|orang|a', 'form|formulir|lembar|a', 'passport|paspor|buah|a', 'Emirates ID|Emirates ID|buah|a', 'savings account|rekening tabungan|buah|a', 'bank manager|manajer bank|orang|a', 'currency|mata uang|buah|a'])
+def('bank.amount', X, ['one thousand dirhams|seribu dirham|a', 'five thousand dirhams|lima ribu dirham|a', 'two hundred dirhams|dua ratus dirham|a', 'ten thousand dirhams|sepuluh ribu dirham|a', 'five hundred dirhams|lima ratus dirham|a'])
+def('bank.open', N, ['account|rekening|buah|a', 'savings account|rekening tabungan|buah|a'])
+def('bank.docs', N, ['passport|paspor|buah|a', 'Emirates ID|Emirates ID|buah|a', 'visa|visa|buah|a', 'salary certificate|surat keterangan gaji|lembar|a', 'proof of address|bukti alamat|lembar|a'])
+def('bank.blk', N, ['card|kartu|buah|a', 'account|rekening|buah|a', 'PIN|PIN|buah|a'])
+def('bank.forgot', N, ['PIN|PIN|buah|a', 'password|kata sandi|buah|a'])
+def('bank.near', N, ['ATM|ATM|buah|a', 'branch|kantor cabang|buah|a'])
+def('bank.apply', N, ['loan|pinjaman|buah|a', 'credit card|kartu kredit|buah|a', 'debit card|kartu debit|buah|a'])
+def('government.n', N, ['visa|visa|buah|a', 'residence permit|izin tinggal|buah|a', 'Emirates ID|Emirates ID|buah|a', 'passport|paspor|buah|a', 'application|permohonan|buah|a', 'photo|foto|lembar|a', 'receipt|tanda terima|lembar|a', 'queue|antrean|buah|a', 'ticket number|nomor antrean|buah|a', 'form|formulir|lembar|a', 'medical test|tes kesehatan|buah|a', 'translation|terjemahan|buah|a', 'counter|loket|buah|a', 'officer|petugas|orang|a', 'document|dokumen|lembar|a', 'appointment|janji temu|buah|a', 'sponsor|sponsor|orang|a', 'certificate|surat keterangan|lembar|a'])
+def('government.fee', X, ['three hundred dirhams|tiga ratus dirham|a', 'five hundred dirhams|lima ratus dirham|a', 'one thousand dirhams|seribu dirham|a', 'two hundred dirhams|dua ratus dirham|a'])
+def('government.apply', N, ['visa|visa|buah|a', 'residence permit|izin tinggal|buah|a', 'Emirates ID|Emirates ID|buah|a', 'passport|paspor|buah|a'])
+def('government.docs', N, ['passport|paspor|buah|a', 'photo|foto|lembar|a', 'receipt|tanda terima|lembar|a', 'medical test|hasil tes kesehatan|lembar|a', 'certificate|surat keterangan|lembar|a', 'translation|terjemahan|lembar|a', 'application|surat permohonan|lembar|a'])
+def('government.time', X, ['three days|tiga hari|a', 'five working days|lima hari kerja|a', 'one week|satu minggu|a', 'two weeks|dua minggu|a', 'ten days|sepuluh hari|a'])
