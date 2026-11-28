@@ -37,11 +37,14 @@
     var pl = UAEFamily.plan(F, D.steps, saved, start, today()), r = pl.schedule, base = pl.anchor
     $('tl-start').value = start
     var by = {}; D.steps.forEach(function (s) { by[s.id] = s })
-    $('tl-sum').innerHTML = pl.done ? 'Semua langkah visa keluarga sudah selesai.' :
-      (base !== start ? 'Mulai mengurus sudah lewat, jadi langkah yang belum selesai dihitung dari hari ini. ' : '') +
-      'Keluarga bisa berangkat sekitar <b>' + esc(range(pl.depart[0], pl.depart[1])) + '</b>. ' +
-      'Semua selesai (izin tinggal dan sekolah) <b>' + esc(range(pl.finish[0], pl.finish[1])) + '</b>, ' + r.total[0] + ' sampai ' + r.total[1] + ' hari lagi. ' +
-      (pl.late ? '<span class="u-wait">Bisa melewati target 90 hari (' + esc(fmt(pl.goal)) + '); kerjakan jalur terpanjang lebih dulu.</span>' : 'Masih di dalam target 90 hari (' + esc(fmt(pl.goal)) + ').')
+    // three short rows instead of one long sentence (PRD-59 8.8)
+    $('tl-sum').innerHTML = pl.done ? '<p>Semua langkah visa keluarga sudah selesai.</p>' :
+      (base !== start ? '<p class="u-wait u-small">Langkah yang belum selesai dihitung dari hari ini.</p>' : '') +
+      '<dl class="u-tl-rows">' +
+      '<div><dt>Keluarga berangkat</dt><dd><b>' + esc(range(pl.depart[0], pl.depart[1])) + '</b></dd></div>' +
+      '<div><dt>Semua selesai</dt><dd><b>' + esc(range(pl.finish[0], pl.finish[1])) + '</b></dd></div>' +
+      '<div><dt>Target 90 hari</dt><dd><b>' + esc(fmt(pl.goal)) + '</b> <span class="u-tag ' + (pl.late ? 'u-tl-late">Bisa terlewat' : 'u-tl-ok">Masih di dalam target') + '</span></dd></div>' +
+      '</dl>'
     $('tl-list').innerHTML = r.critical.map(function (id) {
       var s = by[id], x = r.steps[id], done = F.state(saved, id).status === 'done'
       return '<li data-k="' + (done ? 'done' : 'todo') + '"><a href="#step-' + esc(id) + '" data-act="goto" data-id="' + esc(id) + '"><span class="u-tl-t">' + esc(s.title) + '</span>' +

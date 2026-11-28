@@ -410,3 +410,18 @@ html[lang="en"] .u-id-only { display: none; }
   .u-wrap p, .u-wrap li { max-width: 72ch; }
 }
 .u-check { grid-template-columns: 44px minmax(0, 1fr); gap: 8px; align-items: center; padding: 2px 0; }
+
+/* PRD-59 8.8 (L29): long explanations are folded away; one tap opens them. Print shows them all (uae-store.js). */
+.u-more > summary { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 2px; cursor: pointer; font-weight: 700; color: var(--u-act); list-style: none; }
+.u-more > summary::-webkit-details-marker { display: none; }
+.u-more > summary::after { content: ''; width: 8px; height: 8px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg) translateY(-2px); }
+.u-more[open] > summary::after { transform: rotate(-135deg) translateY(-2px); }
+.u-more > summary:focus-visible { outline: 3px solid var(--u-focus); outline-offset: 2px; border-radius: 8px; }
+.u-more > p { margin-top: 0; }
+.u-tl-rows { margin: 0; display: grid; gap: 6px; }
+.u-tl-rows > div { display: grid; grid-template-columns: minmax(0, 9.5em) minmax(0, 1fr); gap: 10px; align-items: baseline; }
+.u-tl-rows dt { color: var(--u-muted); font-weight: 700; font-size: 14px; }
+.u-tl-rows dd { margin: 0; }
+.u-tl-sum p { margin: 0 0 8px; }
+.u-tl-ok { background: var(--u-done-bg, #e3f4e6); color: var(--u-done, #1d6b34); }
+.u-tl-late { background: var(--u-warn-bg); color: var(--u-warn); }

@@ -298,3 +298,18 @@ Diukur dulu di 5 halaman, 390x844, 800x1280, 1280x800:
 
 Batas jujur: ini ukuran dan keterbacaan, bukan rancang ulang tampilan. Keadaan yang diukur: halaman awal dengan semua
 langkah dibuka; kuis SIM saat berjalan belum diukur untuk L26-L27.
+
+### 8.8 Tanpa penjelasan berlebihan (owner 2026-11-28: "jangan ada kata2 penjelasan aneh yg over, jadi malah menyulitkan")
+
+Diukur dulu (390x844, keadaan awal): kata terlihat 239 (dokumen), 345 (keluarga), 336 (koper), 241 (SIM); paragraf terpanjang
+299 karakter (format ujian SIM), 204 (ringkasan jadwal), 173 (catatan fase).
+
+| Hukum | Isi | Bukti (v65.08) |
+|---|---|---|
+| L29 | Penjelasan panjang dilipat di balik satu ketuk ("Catatan", "Asal kurs", "Sumber format ujian", "Tentang soal latihan", "Lihat daftar"); tidak ada paragraf di atas 140 karakter di layar awal; lipatan >= 44 px, terbuka saat diketuk, dan terbuka semua saat dicetak | `qa-prd59-uae` L29: 14 lipatan di 5 halaman, 0 paragraf panjang |
+
+- Tidak ada isi yang dihapus: teks sumber dan peringatan tetap ada di dalam lipatan.
+- Ringkasan jadwal keluarga: satu kalimat 204 karakter menjadi 3 baris (Keluarga berangkat, Semua selesai, Target 90 hari).
+- Tracker di landing: rincian per menu dibuang dari kalimat (sudah ada di 4 kartu di atasnya).
+- Kata terlihat sesudahnya: 154 (dokumen), 171 (SIM), 280 (koper sebelum daftar "Perlu dikonfirmasi" dilipat).
+- Batas jujur: judul langkah dan isi langkah yang dibuka tidak disunting; kata-katanya berasal dari data bersumber.

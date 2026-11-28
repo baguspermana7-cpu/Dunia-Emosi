@@ -316,7 +316,7 @@ try {
       const pre = await p.evaluate(() => {
         window.__noReload = 1
         const h = document.querySelector('.u-step-head'); if (h) { h.click(); h.scrollIntoView({ block: 'center' }) }
-        const el = document.querySelector('.u-sec:last-of-type'); if (!h && el) el.scrollIntoView()
+        if (!h) scrollTo(0, Math.round((document.documentElement.scrollHeight - innerHeight) / 2))   // mid page: at the very bottom a page cannot scroll further, so nothing can hold the anchor there
         window.__anc = document.elementFromPoint(innerWidth / 2, innerHeight / 2)
         window.__idText = new Set(); { const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) window.__idText.add(n.data.trim().replace(/\s+/g, ' ')) }
         for (const e of document.querySelectorAll('[aria-label],[placeholder],[title]')) for (const a of ['aria-label', 'placeholder', 'title']) if (e.getAttribute(a)) window.__idText.add(e.getAttribute(a))
@@ -501,6 +501,28 @@ try {
       await p.close()
     }
     ok(bad.length === 0, `L26-L28 ${w}x${h}: 5 pages with every step open, text >= 14 px, controls >= 44 px, no sideways scroll, body ${font} px${col ? ', column >= ' + col + ' px' : ''}; failing ${bad.length} ${bad.slice(0, 2).join(' | ')}`)
+  }
+  // L29 (PRD-59 8.8): long explanations are folded. At rest no paragraph over 140 characters is on screen, every fold
+  // is closed, its handle is >= 44 px, a tap opens it and shows the text, and print opens them all.
+  {
+    const rows = []
+    for (const f of ['relokasi-uae', 'pindah-abudhabi', 'visa-keluarga-uae', 'koper-uae', 'ujian-sim-abudhabi']) {
+      const { p, errs } = await page(390, 844)
+      await p.goto(BASE + '/games/' + f + '.html', { waitUntil: 'load' }); await sleep(500)
+      const m = await p.evaluate(async () => {
+        const hidden = e => !e.offsetParent || e.closest('.u-step-body,[hidden],.u-tip') || (e.closest('details:not([open])') && !e.closest('summary'))
+        const long = [...document.querySelectorAll('main p, .u-wrap p')].filter(e => !hidden(e) && e.textContent.trim().replace(/\s+/g, ' ').length > 140).map(e => e.textContent.trim().slice(0, 50))
+        const folds = [...document.querySelectorAll('details.u-more')], shut = folds.filter(d => !d.open).length
+        const small = folds.filter(d => d.querySelector('summary').getBoundingClientRect().height < 44).length
+        let opened = 0, text = 0
+        for (const d of folds) { d.querySelector('summary').click(); await new Promise(r => setTimeout(r, 30)); if (d.open) opened++; if ([...d.children].some(c => c.tagName !== 'SUMMARY' && c.getBoundingClientRect().height > 10)) text++; d.querySelector('summary').click() }
+        window.dispatchEvent(new Event('beforeprint')); const printOpen = folds.filter(d => d.open).length; window.dispatchEvent(new Event('afterprint'))
+        return { long, n: folds.length, shut, small, opened, text, printOpen, after: folds.filter(d => d.open).length }
+      })
+      rows.push({ f, ...m, errs: errs.length }); await p.close()
+    }
+    const folds = rows.reduce((a, r) => a + r.n, 0), bad = rows.filter(r => r.long.length || r.shut !== r.n || r.small || r.opened !== r.n || r.text !== r.n || r.printOpen !== r.n || r.after || r.errs)
+    ok(folds >= 12 && bad.length === 0, `L29: ${folds} folded explanations on 5 pages, all closed at rest, handle >= 44 px, each opens and shows its text, print opens all; paragraphs over 140 characters on screen 0; failing ${bad.length} ${bad.slice(0, 2).map(r => r.f + ' ' + JSON.stringify(r).slice(0, 160)).join(' | ')}`)
   }
 } finally { await b.close() }
 console.log(`qa-prd59-uae: ${pass} passed, ${fail} failed`)

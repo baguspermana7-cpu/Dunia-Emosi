@@ -33,7 +33,7 @@
       var list = g.items.filter(shown); if (!list.length) return ''
       var pk = g.items.filter(packable), done = pk.filter(function (it) { return saved.got[it.id] }).length
       return '<section class="u-phase" id="kg-' + g.id + '"><div class="u-phase-head"><h2>' + esc(g.title) + '</h2><span class="u-muted">' + done + ' dari ' + pk.length + ' siap</span></div>' +
-        (g.intro ? '<p class="u-muted u-sec-sm">' + esc(g.intro) + '</p>' : '') + '<ul class="u-kps">' + list.map(itemHtml).join('') + '</ul></section>'
+        (g.intro ? '<details class="u-more u-sec-sm"><summary>Catatan</summary><p class="u-muted">' + esc(g.intro) + '</p></details>' : '') + '<ul class="u-kps">' + list.map(itemHtml).join('') + '</ul></section>'
     }).join('')
     var pk = all.filter(packable), d = pk.filter(function (it) { return saved.got[it.id] }).length
     $('kp-done').textContent = d + ' dari ' + pk.length

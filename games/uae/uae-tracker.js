@@ -27,7 +27,7 @@
 
   $('tr-total').textContent = Math.round(n ? done / n * 100 : 0) + '%'
   $('tr-total-bar').style.setProperty('--p', n ? done / n : 0)
-  $('tr-total-text').textContent = done + ' dari ' + n + ' langkah selesai (' + pd.n + ' dokumen kerja, ' + pf.n + ' visa keluarga, ' + ps.n + ' SIM). Koper: ' + kpDone + ' dari ' + kpAll.length + ' barang siap.'
+  $('tr-total-text').textContent = done + ' dari ' + n + ' langkah selesai. Koper: ' + kpDone + ' dari ' + kpAll.length + ' barang siap.'
 
   function costText(c) {
     return !c.max ? 'Gratis atau termasuk paket' : (c.cur === 'AED' ? 'AED ' + c.min.toLocaleString('id-ID') + (c.min !== c.max ? '-' + c.max.toLocaleString('id-ID') : '') : rp(c.min) + (c.min !== c.max ? ' sampai ' + rp(c.max) : ''))

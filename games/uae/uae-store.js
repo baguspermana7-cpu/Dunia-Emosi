@@ -38,4 +38,9 @@
   var api = { read: read, write: write, backup: backup, restore: restore, KEYS: { docs: 'dunia-uae-docs-v1', sim: 'dunia-uae-sim-v1', family: 'dunia-uae-family-v1', familyMeta: 'dunia-uae-family-meta-v1', koper: 'dunia-uae-koper-v1' } }
   root.UAEStore = api
   if (typeof module !== 'undefined' && module.exports) module.exports = api
+  // PRD-59 8.8: folded explanations are part of the printed page
+  if (typeof window !== 'undefined' && window.addEventListener) {
+    window.addEventListener('beforeprint', function () { var l = document.querySelectorAll('details.u-more:not([open])'); for (var i = 0; i < l.length; i++) { l[i].open = true; l[i].setAttribute('data-print-open', '') } })
+    window.addEventListener('afterprint', function () { var l = document.querySelectorAll('details.u-more[data-print-open]'); for (var i = 0; i < l.length; i++) { l[i].open = false; l[i].removeAttribute('data-print-open') } })
+  }
 })(typeof window !== 'undefined' ? window : globalThis)

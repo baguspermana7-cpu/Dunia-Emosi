@@ -147,7 +147,7 @@
       return '<section class="u-phase" id="phase-' + ph.id + '"><div class="u-phase-head"><h2>' + esc(ph.title) + '</h2>' +
         '<span class="u-muted">' + p.done + ' dari ' + p.n + ' selesai, ' + moneyText(m) + '</span></div>' +
         '<span class="u-progress"><i style="--p:' + (p.n ? p.done / p.n : 0) + '"></i></span>' +
-        (ph.intro ? '<p class="u-muted u-sec-sm">' + esc(ph.intro) + '</p>' : '') +
+        (ph.intro ? '<details class="u-more u-sec-sm"><summary>Catatan</summary><p class="u-muted">' + esc(ph.intro) + '</p></details>' : '') +
         (list.length ? '<ol class="u-steps">' + list.map(stepHtml).join('') + '</ol>' : '<p class="u-muted u-sec-sm">Tidak ada langkah dengan saringan ini.</p>') + '</section>'
     }).join('')
     Object.keys(open).forEach(function (id) { setOpen($('step-' + id), true) })
