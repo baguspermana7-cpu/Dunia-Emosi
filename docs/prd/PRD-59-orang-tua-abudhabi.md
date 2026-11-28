@@ -349,3 +349,20 @@ Perubahan:
 
 Belum terbukti: loket, biaya dan lama di Dinas Pendidikan (tidak ada sumber resmi); apakah Dinas atau kementerian
 pusat yang diterima sebagai "Ministry of Education"; tarif Kedutaan (halaman resmi tidak menampilkan angka).
+
+### 8.11 Yang tidak bisa diambil lagi setelah berangkat (owner 2026-11-28: "sempurnakan semua jangan ada yang miss")
+
+Audit: apa yang hanya bisa dikerjakan dari satu negara, dengan sponsor sudah di Abu Dhabi.
+
+- Langkah baru `c-consent` (Di Abu Dhabi, per anak, sebelum paspor anak): surat pernyataan dan surat kuasa ayah,
+  ditandatangani di Abu Dhabi, dilegalisasi KBRI bila Imigrasi meminta, lalu dikirim kurir. Sebelumnya hanya kalimat
+  di dalam langkah paspor anak, tanpa waktu kurir di jadwal. Dasar: syarat Imigrasi (sumber lama) dan Putusan MA
+  3038 K/Pdt/1981 lewat Hukumonline (dibaca 2026-11-28): surat kuasa yang dibuat di luar negeri harus dilegalisasi
+  KBRI setempat.
+- Isi Koper, 7 baris baru: rapor dan surat pindah yang sudah disahkan (menggantikan baris lama), buku KIA, SIM
+  Indonesia asli (jalur Golden Chance, sumber sekolah mengemudi), KK dan KTP, dokumen asli suami yang tertinggal,
+  surat kuasa untuk keluarga di Indonesia, rekam medis, nomor HP Indonesia untuk OTP bank. Baris tanpa aturan
+  resmi diberi tingkat "Saran, belum ada aturan".
+
+Belum terbukti: halaman resmi KBRI Abu Dhabi tentang legalisasi surat pernyataan tidak terbaca (tarif, jam,
+syarat); alamat KBRI memakai data yang sudah ada (daftar misi MOFA UAE).
