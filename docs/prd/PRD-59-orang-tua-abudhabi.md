@@ -408,3 +408,15 @@ memuat), diperbaiki.
 
 Batas jujur: barang pertama Isi Koper kini mulai di sekitar 1080 px (sebelumnya 912 px), karena peta kelompok
 menambah tinggi; gantinya loncat ke kelompok dengan satu ketukan. Layar kuis saat berjalan tidak diubah.
+
+### 8.14 Polesan: judul utuh, tombol kuis selalu terlihat, peta fase rapi di tablet (owner 2026-11-29: "berbaiki uiux lebih baik dan bagus", "improve and polish more")
+
+Ditemukan dari tangkapan layar, masing-masing merah dulu di hukum L35:
+- Judul halaman terpotong di HP ("Kelengkapan..."): kini dua baris, utuh, di 5 halaman x 2 bahasa.
+- Kuis SIM: tombol Berikutnya di bawah lipatan setelah menjawab. Kini bar Sebelumnya / Keluar / Berikutnya menempel
+  di bawah layar. Di layar pendek (HP mendatar, tinggi <= 520 px) bar ikut gulir, karena dua bar tetap menutup soal.
+- Tablet 800 px: 5 fase visa keluarga terbagi 4 + 1 dan nama terpotong di tengah kata. Kini satu baris, tinggi sama,
+  kata tidak pernah dipotong.
+- Tombol alat (Buka semua, Unduh cadangan, Pulihkan) pindah ke bawah daftar langkah.
+
+Batas jujur: isi langkah yang terbuka (12 bagian) dan layar hasil ujian tidak diubah di putaran ini.

@@ -459,3 +459,18 @@ html[lang="en"] .u-id-only { display: none; }
 @media (min-width: 700px) { .u-quick { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 #topics-h, .u-kg { scroll-margin-top: 84px; }
 @media print { .u-kg-body[hidden] { display: block !important; } .u-kg-chev { display: none; } }
+
+/* PRD-59 8.14: full page title, quiz bar always on screen, phase map in one row on a tablet */
+.u-top-title { white-space: normal; text-overflow: clip; font-size: 16px; line-height: 1.15; overflow-wrap: anywhere; }
+@media (min-width: 480px) { .u-top-title { font-size: 18px; } }
+.u-qnav { position: sticky; bottom: 0; z-index: 4; margin-left: -16px; margin-right: -16px; padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px)); background: var(--u-bg); border-top: 1px solid var(--u-line); flex-wrap: nowrap; gap: 8px; }
+.u-qnav .u-btn { flex: 1 1 0; min-width: 0; padding-left: 8px; padding-right: 8px; }
+.u-qnav .u-btn-primary { flex: 1.4 1 0; }
+@media (min-width: 700px) { .u-pmap:has(> li:nth-child(5):last-child) { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+@media print { .u-qnav { position: static; } }
+/* a short screen (phone on its side) has no room for two fixed bars: the quiz bar scrolls with the page there */
+@media (max-height: 520px) { .u-qnav { position: static; margin-left: 0; margin-right: 0; padding: 0; border-top: 0; } }
+/* phase map cards: equal height, words never split; five across puts the number above the name */
+.u-pmap a { height: 100%; align-content: start; }
+.u-pmap-t { overflow-wrap: normal; word-break: normal; hyphens: none; min-width: 0; }
+@media (min-width: 700px) { .u-pmap:has(> li:nth-child(5):last-child) a { grid-template-columns: minmax(0, 1fr); } .u-pmap:has(> li:nth-child(5):last-child) a > .u-muted { grid-column: 1; } .u-pmap:has(> li:nth-child(5):last-child) .u-pmap-t { font-size: 15px; } }

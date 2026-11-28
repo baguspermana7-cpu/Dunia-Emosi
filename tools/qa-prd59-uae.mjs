@@ -643,6 +643,32 @@ try {
     ok(errs.length === 0, `L34 SIM: page errors ${errs.length} ${errs[0] || ''}`)
     await p.close()
   }
+  // L35 (PRD-59 8.14): page title readable in full, the quiz's Next button always on screen, the phase map in
+  // one row on a tablet, page tools after the step list.
+  {
+    const cut = []
+    for (const f of ['relokasi-uae', 'pindah-abudhabi', 'visa-keluarga-uae', 'koper-uae', 'ujian-sim-abudhabi']) for (const lang of ['id', 'en']) {
+      const { p } = await page(390, 844); await p.goto(BASE + '/games/' + f + '.html', { waitUntil: 'load' }); await sleep(400); await p.evaluate(l => window.UAEI18N.set(l), lang); await sleep(350)
+      const t = await p.evaluate(() => { const e = document.querySelector('.u-top-title'), r = e.getBoundingClientRect(), bar = document.querySelector('.u-top').getBoundingClientRect(); return { cut: e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 1, h: Math.round(bar.height), txt: e.textContent, in: r.top >= bar.top && r.bottom <= bar.bottom + 1 } })
+      if (t.cut || !t.in || t.h > 76) cut.push(f + ' ' + lang + ' "' + t.txt + '" bar ' + t.h); await p.close()
+    }
+    ok(cut.length === 0, `L35: page title shown in full in the top bar, 5 pages x 2 languages at 390 px; cut: ${cut.length} ${cut.join(' | ')}`)
+    const { p, errs } = await page(390, 844); await p.goto(BASE + '/games/ujian-sim-abudhabi.html', { waitUntil: 'load' }); await sleep(600); await p.evaluate(() => window.UAEI18N.set('id')); await sleep(300)
+    await p.evaluate(() => document.querySelector('#topics button, #topics [data-act]').click()); await sleep(700)
+    const seen = () => p.evaluate(() => { const r = document.getElementById('q-next').getBoundingClientRect(); return r.top >= 60 && r.bottom <= innerHeight && r.height >= 44 })
+    const before = await seen()
+    await p.evaluate(() => document.querySelector('#q-opts button, #q-opts [role="radio"]').click()); await sleep(600)
+    const after = await seen(), dis = await p.evaluate(() => document.getElementById('q-next').disabled)
+    await p.evaluate(() => scrollTo(0, document.documentElement.scrollHeight)); await sleep(300)
+    const clear = await p.evaluate(() => { const n = document.querySelector('.u-qnav').getBoundingClientRect(), e = document.getElementById('q-explain').getBoundingClientRect(); return e.bottom <= n.top + 1 })
+    ok(before && after && !dis && clear, `L35 SIM quiz: Next on screen before an answer (${before}) and after it (${after}, enabled ${!dis}); at the page end the explanation is not under the bar (${clear})`)
+    ok(errs.length === 0, `L35 SIM quiz: page errors ${errs.length} ${errs[0] || ''}`); await p.close()
+    const t = await page(800, 1280); await t.p.goto(BASE + '/games/visa-keluarga-uae.html', { waitUntil: 'load' }); await sleep(700)
+    const rows = await t.p.evaluate(() => ({ tops: new Set([...document.querySelectorAll('#pmap li')].map(e => Math.round(e.getBoundingClientRect().top))).size, n: document.querySelectorAll('#pmap li').length, spill: [...document.querySelectorAll('#pmap .u-pmap-t')].filter(e => e.scrollWidth > e.clientWidth + 1 || getComputedStyle(e).overflowWrap !== 'normal').length, hs: new Set([...document.querySelectorAll('#pmap a')].map(e => Math.round(e.getBoundingClientRect().height))).size, tools: document.getElementById('btn-open-all').getBoundingClientRect().top > document.querySelector('.u-step').getBoundingClientRect().top, wide: document.documentElement.scrollWidth > innerWidth }))
+    ok(rows.tops === 1 && !rows.wide && rows.spill === 0 && rows.hs === 1, `L35: tablet 800 px, the ${rows.n} phases of the family page sit in ${rows.tops} row, no sideways scroll, names that split a word or spill ${rows.spill}, card heights ${rows.hs}`)
+    ok(rows.tools, `L35: page tools (open all, backup, restore) come after the first step (${rows.tools})`)
+    await t.p.close()
+  }
 } finally { await b.close() }
 console.log(`qa-prd59-uae: ${pass} passed, ${fail} failed`)
 process.exit(fail ? 1 : 0)
