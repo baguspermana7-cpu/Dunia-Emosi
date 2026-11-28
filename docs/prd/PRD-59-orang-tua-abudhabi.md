@@ -366,3 +366,27 @@ Audit: apa yang hanya bisa dikerjakan dari satu negara, dengan sponsor sudah di 
 
 Belum terbukti: halaman resmi KBRI Abu Dhabi tentang legalisasi surat pernyataan tidak terbaca (tarif, jam,
 syarat); alamat KBRI memakai data yang sudah ada (daftar misi MOFA UAE).
+
+### 8.12 Daftar langkah lebih cepat terlihat, saring menurut tempat, KBRI terbaca (owner 2026-11-28)
+
+Owner: "sempurnakan lagi uiux nya" dan, tentang halaman KBRI yang tidak terbaca, "harusnya bisa terbaca, cari cara".
+
+UI/UX:
+- Saring menurut tempat di kedua halaman langkah: Semua tempat, Di Abu Dhabi, Di Indonesia, Online, masing-masing
+  dengan jumlah langkah yang belum selesai. Pilihan tersimpan. Bagian tanpa langkah tidak digambar saat disaring.
+- Halaman visa keluarga: "Langkah berikutnya" naik ke bawah ringkasan; "Anak yang ikut" dan "Perkiraan waktu"
+  pindah ke bawah daftar langkah; editor anak dan rincian jadwal dilipat; peta fase dua kolom di HP.
+  Langkah pertama mulai di 1590 px (sebelumnya 3371 px) pada HP 390x844.
+- Keterangan jadwal diperbaiki: rantai paling lama kini rantai sekolah, bukan penentu keberangkatan.
+- Hukum L33 di `tools/qa-prd59-uae.mjs`.
+
+KBRI Abu Dhabi (dibaca 2026-11-28):
+- kemlu.go.id dan peduliwni.kemlu.go.id menjawab halaman "pemeliharaan terjadwal"; isi halaman lama dimuat lewat
+  POST yang tidak ada di arsip. Yang terbaca: Buku Panduan Konsuler KBRI Abu Dhabi (gambar halaman 13, tarif SK
+  001/KU/01/2022/SK): pengesahan tanda tangan atau legalisasi dokumen non-bisnis termasuk surat kuasa AED 95 per
+  surat, syarat dokumen asli yang sudah dilegalisasi Kemlu PEA, Emirates ID, paspor, residence visa; Surat
+  Keterangan pengganti SIM Indonesia AED 75. Hotline konsuler +971 56 511 5193.
+- Halaman kontak Kemlu (arsip 2022-10-04): Villa No. 819, Sultan Bin Zayed Street (Str. 32), Al Bateen. Berbeda
+  dari daftar misi MOFA UAE (42 Al Yaqout St, Al Rawdah). Keduanya ditulis di "Perlu dikonfirmasi".
+
+Belum terbukti: tarif dan syarat tahun berjalan (buku tahun 2022); jam layanan; alamat mana yang berlaku.

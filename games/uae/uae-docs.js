@@ -113,7 +113,16 @@
   function persist() { if (!UAEStore.write(KEY, saved)) toast('Tidak bisa menyimpan di perangkat ini'); document.dispatchEvent(new CustomEvent('uae-saved', { detail: saved })) }
   function update(id, patch) { saved = F.apply(saved, id, patch); persist() }
   function inPhase(ph) { return function (s) { return s.phase === ph } }
-  function shown(s) { var f = saved.filter || 'all'; return f === 'all' || F.state(saved, s.id).status === f }
+  function shown(s) { var f = saved.filter || 'all', pl = saved.place || 'all'; return (f === 'all' || F.state(saved, s.id).status === f) && (pl === 'all' || atOf(s) === pl) }
+  // PRD-59 8.12: a second row of chips filters by where a step happens, each with its count of steps not yet done
+  function placeRow() {
+    var row = $('place-row'), st = document.querySelector('[data-act="filter"]')
+    if (!row) { if (!st) return; row = document.createElement('div'); row.id = 'place-row'; row.className = 'u-row u-sec u-noprint u-place-row'; row.setAttribute('role', 'group'); row.setAttribute('aria-label', 'Saring tempat'); st.parentNode.parentNode.insertBefore(row, st.parentNode) }
+    var left = { id: 0, ae: 0, on: 0 }, all = 0
+    D.steps.forEach(function (x) { if (F.state(saved, x.id).status !== 'done') { left[atOf(x)]++; all++ } })
+    var chip = function (v, label, n) { return '<button type="button" class="u-chip' + (v === 'all' ? '' : ' u-at-' + v) + '" data-act="place" data-v="' + v + '" aria-pressed="' + ((saved.place || 'all') === v) + '">' + label + ' (' + n + ')</button>' }
+    row.innerHTML = chip('all', 'Semua tempat', all) + chip('ae', AT_LABEL.ae, left.ae) + chip('id', AT_LABEL.id, left.id) + chip('on', AT_LABEL.on, left.on)
+  }
 
   function renderSummary() {
     var p = F.progress(D.steps, saved), m = F.money(D.steps, saved, fx())
@@ -184,15 +193,18 @@
       var p = F.progress(D.steps, saved, inPhase(ph.id)), k = p.done === p.n ? 'done' : p.done ? 'doing' : 'todo'
       return '<li data-k="' + k + '"><a href="#phase-' + ph.id + '"><span class="u-pmap-n">' + (i + 1) + '</span><span class="u-pmap-t">' + esc(ph.title.replace(/^\d+\.\s*/, '')) + '</span><span class="u-muted u-small">' + p.done + ' dari ' + p.n + '</span><span class="u-progress"><i style="--p:' + (p.n ? p.done / p.n : 0) + '"></i></span></a></li>'
     }).join('')
+    var filtered = (saved.filter || 'all') !== 'all' || (saved.place || 'all') !== 'all'
     $('phases').innerHTML = D.phases.map(function (ph) {
       var p = F.progress(D.steps, saved, inPhase(ph.id)), m = F.money(D.steps, saved, fx(), inPhase(ph.id))
       var list = D.steps.filter(function (s) { return s.phase === ph.id && shown(s) })
+      if (!list.length && filtered) return ''
       return '<section class="u-phase" id="phase-' + ph.id + '"><div class="u-phase-head"><h2>' + esc(ph.title) + '</h2>' +
         '<span class="u-muted">' + p.done + ' dari ' + p.n + ' selesai, ' + moneyText(m) + '</span></div>' +
         '<span class="u-progress"><i style="--p:' + (p.n ? p.done / p.n : 0) + '"></i></span>' +
         (ph.intro ? '<details class="u-more u-sec-sm"><summary>Catatan</summary><p class="u-muted">' + esc(ph.intro) + '</p></details>' : '') +
         (list.length ? '<ol class="u-steps">' + list.map(stepHtml).join('') + '</ol>' : '<p class="u-muted u-sec-sm">Tidak ada langkah dengan saringan ini.</p>') + '</section>'
-    }).join('')
+    }).join('') || '<p class="u-muted u-sec">Tidak ada langkah dengan saringan ini.</p>'
+    placeRow()
     Object.keys(open).forEach(function (id) { setOpen($('step-' + id), true) })
     document.querySelectorAll('[data-act="filter"]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.v === (saved.filter || 'all'))) })
     renderSummary()
@@ -216,6 +228,7 @@
     else if (a === 'toggle') setOpen(li, !li.classList.contains('open'))
     else if (a === 'status') { update(id, { status: b.dataset.v }); render(); toast('Tersimpan: ' + STATUS[b.dataset.v]) }
     else if (a === 'filter') { saved.filter = b.dataset.v; persist(); render() }
+    else if (a === 'place') { saved.place = b.dataset.v; persist(); render() }
     else if (a === 'goto') {
       if (saved.filter && saved.filter !== 'all') { saved.filter = 'all'; persist(); render() }
       var el = $('step-' + b.dataset.id); setOpen(el, true); el.scrollIntoView({ block: 'start' }); el.querySelector('.u-step-head').focus({ preventScroll: true })

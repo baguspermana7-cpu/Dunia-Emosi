@@ -435,3 +435,13 @@ html[lang="en"] .u-id-only { display: none; }
 .u-tiprows dt { font-size: 14px; font-weight: 800; color: var(--u-muted); }
 .u-tiprows dd { margin: 0; overflow-wrap: anywhere; }
 .u-tipbox [hidden] { display: none; }
+
+/* PRD-59 8.12: steps come sooner. Phase map two across on a phone, place filter chips, less air above the list */
+.u-pmap { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.u-pmap a { grid-template-columns: 30px minmax(0, 1fr); min-height: 56px; padding: 8px 10px; }
+.u-pmap a > .u-progress { grid-column: 1 / -1; }
+.u-pmap a > .u-muted { grid-column: 2; font-size: 14px; }
+.u-pmap-n { width: 30px; height: 30px; grid-row: auto; }
+@media (min-width: 700px) { .u-pmap { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.u-place-row { gap: 8px; margin-bottom: -6px; }
+.u-place-row .u-chip[aria-pressed="true"] { outline: 3px solid var(--u-act); outline-offset: 1px; }

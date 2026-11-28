@@ -566,6 +566,33 @@ try {
     ok(errs.length === 0, `L30-L32 ${f}: page errors ${errs.length} ${errs[0] || ''}`)
     await p.close()
   }
+  // L33 (PRD-59 8.12): the step list comes sooner and can be filtered by place.
+  //  - on a phone the first step of the family page starts within two screens of the top (it was 3371 px down);
+  //  - a place chip shows only steps with that tag, its number is the count of steps not done, the choice survives
+  //    a reload, and "Semua tempat" brings every step back.
+  for (const f of ['pindah-abudhabi', 'visa-keluarga-uae']) {
+    const { p, errs } = await page(390, 844)
+    await p.goto(BASE + '/games/' + f + '.html', { waitUntil: 'load' }); await sleep(400)
+    await p.evaluate(() => window.UAEI18N.set('id')); await sleep(400)
+    const m = await p.evaluate(async () => {
+      const wait = ms => new Promise(r => setTimeout(r, ms)), tagsOf = () => [...document.querySelectorAll('.u-step .u-step-head [class*="u-at-"]')].map(e => e.textContent)
+      const all = tagsOf().length, y = Math.round(document.querySelector('.u-step').getBoundingClientRect().top + scrollY), out = { all, y, rows: [] }
+      for (const v of ['ae', 'id', 'on']) {
+        const c = document.querySelector('[data-act="place"][data-v="' + v + '"]'); if (!c) { out.rows.push({ v, missing: true }); continue }
+        const label = c.textContent.replace(/ \(\d+\)$/, ''), n = +(c.textContent.match(/\((\d+)\)$/) || [])[1], h = c.getBoundingClientRect().height
+        c.click(); await wait(150); const t = tagsOf()
+        out.rows.push({ v, label, n, h: Math.round(h), shown: t.length, pure: t.every(x => x === label), pressed: document.querySelector('[data-act="place"][data-v="' + v + '"]').getAttribute('aria-pressed'), empty: document.querySelectorAll('.u-phase').length ? [...document.querySelectorAll('.u-phase')].filter(s => !s.querySelector('.u-step')).length : 0 })
+      }
+      return out
+    })
+    await p.reload({ waitUntil: 'load' }); await sleep(600)
+    const kept = await p.evaluate(async () => { const on = document.querySelector('[data-act="place"][aria-pressed="true"]'), v = on && on.dataset.v; document.querySelector('[data-act="place"][data-v="all"]').click(); await new Promise(r => setTimeout(r, 150)); return { v, back: document.querySelectorAll('.u-step').length } })
+    const bad = m.rows.filter(r => r.missing || r.shown !== r.n || !r.pure || r.pressed !== 'true' || r.h < 44 || r.empty)
+    ok(bad.length === 0 && m.rows.reduce((a, r) => a + r.shown, 0) === m.all && kept.v === 'on' && kept.back === m.all, `L33 ${f}: place chips ${m.rows.map(r => `${r.label} ${r.shown}/${r.n}`).join(', ')} of ${m.all} steps, only their own tag, no empty section; choice kept after reload (${kept.v}), all ${kept.back} back; failing ${bad.length} ${JSON.stringify(bad[0] || '')}`)
+    if (f === 'visa-keluarga-uae') ok(m.y <= 1700, `L33: first step of the family page starts at ${m.y} px on a 390x844 phone (two screens = 1688)`)
+    ok(errs.length === 0, `L33 ${f}: page errors ${errs.length} ${errs[0] || ''}`)
+    await p.close()
+  }
 } finally { await b.close() }
 console.log(`qa-prd59-uae: ${pass} passed, ${fail} failed`)
 process.exit(fail ? 1 : 0)
