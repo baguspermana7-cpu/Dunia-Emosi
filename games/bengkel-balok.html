@@ -7,63 +7,74 @@
 <title>Bengkel Balok</title>
 <link rel="icon" href="data:,">
 <link rel="manifest" href="../manifest.json">
-<link rel="stylesheet" href="bengkel-balok.css?v=v65.20-20261129a">
-<script src="data/speak.js?v=v65.20-20261129a"></script>
-<script src="data/freeze-watchdog.js?v=v65.20-20261129a"></script>
-<script defer src="data/save-engine.js?v=v65.20-20261129a"></script>
-<script defer src="data/bengkel-balok-core.js?v=v65.20-20261129a"></script>
-<script defer src="bengkel-balok.js?v=v65.20-20261129a"></script>
-<script defer src="data/page-mute.js?v=v65.20-20261129a" data-native="#sound" data-own="#sound"></script>
-<script src="vendor/sakuga/core.js?v=v65.20-20261129a" defer></script>
-<script src="data/dunia-sakuga.js?v=v65.20-20261129a" defer></script>
+<link rel="stylesheet" href="../assets/fonts/fonts.css?v=v65.21-20261129a">
+<link rel="stylesheet" href="bengkel-balok.css?v=v65.21-20261129a">
+<script src="data/speak.js?v=v65.21-20261129a"></script>
+<script src="data/freeze-watchdog.js?v=v65.21-20261129a"></script>
+<script defer src="data/save-engine.js?v=v65.21-20261129a"></script>
+<script defer src="data/bengkel-balok-core.js?v=v65.21-20261129a"></script>
+<script defer src="bengkel-balok.js?v=v65.21-20261129a"></script>
+<script defer src="data/page-mute.js?v=v65.21-20261129a" data-native="#sound" data-own="#sound"></script>
+<script src="vendor/sakuga/core.js?v=v65.21-20261129a" defer></script>
+<script src="data/dunia-sakuga.js?v=v65.21-20261129a" defer></script>
 </head>
 <body>
 <header>
   <a class="control" href="../index.html" aria-label="Kembali ke beranda" title="Beranda" data-icon="home"></a>
   <h1>Bengkel Balok</h1>
+  <button id="undo" data-icon="undo" title="Urungkan" aria-label="Urungkan"></button>
+  <button id="catalogue" data-icon="search" title="Katalog stempel" aria-label="Katalog stempel"></button>
   <button id="sound" data-icon="sound" aria-label="Suara" aria-pressed="true"></button>
 </header>
 <main>
-  <section class="toolbar" aria-label="Alat bengkel">
-    <div class="buttons">
-      <button id="stamp" data-icon="stamp" title="Stempel" aria-label="Stempel"></button>
-      <button id="erase" data-icon="erase" title="Penghapus" aria-label="Penghapus"></button>
-      <button id="dropper" data-icon="dropper" title="Penetes" aria-label="Penetes"></button>
-      <button id="pan" data-icon="pan" title="Geser bidang" aria-label="Geser bidang"></button>
-      <button id="rotate" data-icon="rotate" title="Putar stempel" aria-label="Putar stempel"></button>
-      <button id="undo" data-icon="undo" title="Urungkan" aria-label="Urungkan"></button>
-      <button id="catalogue" data-icon="search" title="Katalog stempel" aria-label="Katalog stempel"></button>
+  <section class="bench" aria-label="Meja kerja">
+    <div class="rail" role="group" aria-label="Alat">
+      <button id="stamp" data-icon="stamp" data-label="Cap" title="Stempel" aria-label="Stempel"></button>
+      <button id="erase" data-icon="erase" data-label="Hapus" title="Penghapus" aria-label="Penghapus"></button>
+      <button id="dropper" data-icon="dropper" data-label="Ambil" title="Penetes" aria-label="Penetes"></button>
+      <button id="pan" data-icon="pan" data-label="Geser" title="Geser bidang" aria-label="Geser bidang"></button>
+      <button id="rotate" data-icon="rotate" data-label="Putar" title="Putar stempel" aria-label="Putar stempel"></button>
     </div>
-    <div class="sliders">
-      <label>Perbesaran <output id="zoom-value">20</output><input id="zoom" type="range" min="10" max="40" value="20"></label>
-      <label>Warna <output id="hue-value">12</output><input id="hue" type="range" min="0" max="100" value="12"></label>
-      <label>Kecerahan <output id="brightness-value">0</output><input id="brightness" type="range" min="-50" max="50" value="0"></label>
+    <div class="workspace">
+      <canvas id="world" aria-label="Kisi susun balok"></canvas>
+      <div class="readout">
+        <strong id="stamp-name">Memuat katalog</strong>
+        <span><span id="coords">0, 0</span> <span id="count"></span></span>
+      </div>
+      <p id="notice" role="status"></p>
+    </div>
+    <div class="rail" role="group" aria-label="Tampilan">
+      <button id="zoom-in" data-icon="plus" data-label="Besar" title="Perbesar" aria-label="Perbesar"></button>
+      <button id="zoom-out" data-icon="minus" data-label="Kecil" title="Perkecil" aria-label="Perkecil"></button>
+      <button id="centre" data-icon="centre" data-label="Tengah" aria-label="Pusatkan" title="Pusatkan"></button>
+      <button id="grid" data-icon="grid" data-label="Kisi" aria-label="Kisi" aria-pressed="true" title="Kisi"></button>
+      <button id="night" data-icon="night" data-label="Malam" aria-label="Mode malam" aria-pressed="false" title="Mode malam"></button>
     </div>
   </section>
-  <section class="workspace" aria-label="Bidang kerja">
-    <canvas id="world" aria-label="Kisi susun balok"></canvas>
-    <div class="readout">
-      <strong id="stamp-name">Memuat katalog</strong>
-      <span id="coords">0, 0</span>
-      <span id="count"></span>
-    </div>
-    <p id="notice" role="status"></p>
-  </section>
-  <section class="footer" aria-label="Tampilan dan karya">
-    <div class="buttons">
-      <button id="prev" data-icon="prev" aria-label="Stempel sebelumnya" title="Stempel sebelumnya"></button>
-      <button id="next" data-icon="next" aria-label="Stempel berikutnya" title="Stempel berikutnya"></button>
-      <button id="left" data-icon="left" aria-label="Geser kiri" title="Geser kiri"></button>
-      <button id="up" data-icon="up" aria-label="Geser atas" title="Geser atas"></button>
-      <button id="down" data-icon="down" aria-label="Geser bawah" title="Geser bawah"></button>
-      <button id="right" data-icon="right" aria-label="Geser kanan" title="Geser kanan"></button>
-    </div>
-    <div class="buttons">
-      <button id="centre" data-icon="centre" aria-label="Pusatkan" title="Pusatkan"></button>
-      <button id="grid" data-icon="grid" aria-label="Kisi" aria-pressed="true" title="Kisi"></button>
-      <button id="night" data-icon="night" aria-label="Mode malam" aria-pressed="false" title="Mode malam"></button>
+  <section class="tray" aria-label="Warna, geser dan karya">
+    <div class="pots" id="pots" role="group" aria-label="Warna balok"></div>
+    <div class="row">
+      <div class="dpad" role="group" aria-label="Geser bidang">
+        <button id="left" data-icon="left" aria-label="Geser kiri" title="Geser kiri"></button>
+        <button id="up" data-icon="up" aria-label="Geser atas" title="Geser atas"></button>
+        <button id="down" data-icon="down" aria-label="Geser bawah" title="Geser bawah"></button>
+        <button id="right" data-icon="right" aria-label="Geser kanan" title="Geser kanan"></button>
+      </div>
+      <details class="fine">
+        <summary>Atur halus</summary>
+        <div class="sliders">
+          <label>Perbesaran <output id="zoom-value">20</output><input id="zoom" type="range" min="10" max="40" value="20"></label>
+          <label>Warna <output id="hue-value">12</output><input id="hue" type="range" min="0" max="100" value="12"></label>
+          <label>Kecerahan <output id="brightness-value">0</output><input id="brightness" type="range" min="-50" max="50" value="0"></label>
+        </div>
+      </details>
       <button id="clear">Hapus semua</button>
       <button id="save" data-icon="save" aria-label="Simpan karya" title="Simpan karya"></button>
+    </div>
+    <div class="shelf" aria-label="Rak stempel">
+      <button id="prev" data-icon="prev" aria-label="Stempel sebelumnya" title="Stempel sebelumnya"></button>
+      <div id="shelf-items"></div>
+      <button id="next" data-icon="next" aria-label="Stempel berikutnya" title="Stempel berikutnya"></button>
     </div>
   </section>
 </main>

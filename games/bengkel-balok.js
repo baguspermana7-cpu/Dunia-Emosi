@@ -31,6 +31,8 @@
     rotate: 'M18 8a7 7 0 1 0 1 7M18 3v5h-5',
     undo: 'M9 5l-5 5 5 5m-5-5h10q6 0 6 7',
     search: 'M20 20l-5-5m2-5a7 7 0 1 1-14 0 7 7 0 0 1 14 0z',
+    plus: 'M12 5v14M5 12h14',
+    minus: 'M5 12h14',
     prev: 'M6 5v14m12-13-7 6 7 6z',
     next: 'M18 5v14M6 6l7 6-7 6z',
     left: 'M19 12H5m6-6-6 6 6 6',
@@ -129,12 +131,22 @@
     g.restore()
   }
 
+  // a pressed tile: a side wall under the lowest cells, a face, a light along the top, a soft shade at the foot
   function drawBlocks(g, cells, view) {
-    const z = view.zoom
+    const z = view.zoom, wall = Math.max(2, z * .16)
+    for (const { x, y, stamp } of cells.values()) {
+      if (cells.has(x + ',' + (y + 1))) continue
+      g.fillStyle = color(stamp.hue, stamp.brightness - 26)
+      g.fillRect(view.x + x * z, view.y + y * z + wall, z + .25, z)
+    }
     for (const { x, y, stamp } of cells.values()) {
       const px = view.x + x * z, py = view.y + y * z
       g.fillStyle = color(stamp.hue, stamp.brightness)
       g.fillRect(px, py, z + .25, z + .25)
+      g.fillStyle = '#ffffff66'
+      g.fillRect(px + z * .16, py + z * .12, z * .68, Math.max(1.5, z * .11))
+      g.fillStyle = '#00000018'
+      g.fillRect(px, py + z * .84, z, z * .16)
     }
     for (const { x, y } of cells.values()) {
       const px = view.x + x * z, py = view.y + y * z
@@ -144,8 +156,8 @@
       ]) {
         const adjacent = cells.has((x + dx) + ',' + (y + dy))
         if (adjacent && (dx < 0 || dy < 0)) continue
-        g.strokeStyle = adjacent ? '#38242060' : '#382420'
-        g.lineWidth = adjacent ? .7 : 1.4
+        g.strokeStyle = adjacent ? '#2b1d1455' : '#2b1d14'
+        g.lineWidth = adjacent ? .8 : Math.max(1.6, z * .07)
         g.beginPath()
         g.moveTo(px + sx * z, py + sy * z)
         g.lineTo(px + ex * z, py + ey * z)
@@ -164,7 +176,7 @@
 
   function drawGrid() {
     const z = camera.zoom
-    ctx.strokeStyle = night ? '#443631' : '#e3d4c3'
+    ctx.strokeStyle = night ? '#443631' : '#e7d8b8'
     ctx.lineWidth = 1
     ctx.beginPath()
     for (let x = camera.x % z; x < width; x += z) {
@@ -186,7 +198,7 @@
 
   function render() {
     const point = cursor()
-    ctx.fillStyle = night ? '#211c1b' : '#fff8ec'
+    ctx.fillStyle = night ? '#211c1b' : '#fbf1dc'
     ctx.fillRect(0, 0, width, height)
     if (grid) drawGrid()
     drawStamps(ctx, state.stamps, camera)
@@ -237,6 +249,8 @@
     brightness = nextBrightness
     $('hue').value = $('hue-value').value = hue
     $('brightness').value = $('brightness-value').value = brightness
+    pots()
+    shelf()
     render()
   }
 
@@ -244,6 +258,7 @@
     if (!entries.length) return
     active = (index + entries.length) % entries.length
     rotation = 0
+    shelf()
     setTool('stamp')
   }
 
@@ -413,6 +428,49 @@
     }
   })
 
+  function thumbnail(entry) {
+    const thumb = document.createElement('canvas')
+    thumb.width = 120
+    thumb.height = 92
+    thumb.setAttribute('aria-hidden', 'true')
+    const zoom = Math.min(62 / entry.width, 62 / entry.height)
+    drawStamps(thumb.getContext('2d'), [{ ...entry, x: 0, y: 0, hue, brightness }],
+      { zoom, x: (120 - entry.width * zoom) / 2, y: (86 - entry.height * zoom) / 2 })
+    return thumb
+  }
+
+  // the shelf: the active stamp with its two neighbours on each side, drawn in the current colour
+  function shelf() {
+    if (!entries.length) return
+    $('shelf-items').replaceChildren(...[-2, -1, 0, 1, 2].map(d => {
+      const index = (active + d + entries.length * 2) % entries.length, entry = entries[index]
+      const button = document.createElement('button'), name = document.createElement('span')
+      button.type = 'button'
+      button.title = entry.name
+      button.setAttribute('aria-pressed', d === 0)
+      name.textContent = entry.name
+      button.append(thumbnail(entry), name)
+      button.onclick = () => select(index)
+      return button
+    }))
+  }
+
+  // paint pots: seven fixed colours; the fine sliders can still mix any other
+  const POTS = [[3, 'Merah bata'], [12, 'Kuning'], [27, 'Hijau'], [47, 'Toska'], [62, 'Biru'], [76, 'Ungu'], [92, 'Merah muda']]
+  function pots() {
+    $('pots').replaceChildren(...POTS.map(([h, name]) => {
+      const button = document.createElement('button')
+      button.type = 'button'
+      button.title = name
+      button.setAttribute('aria-label', 'Warna ' + name.toLowerCase())
+      button.setAttribute('aria-pressed', h === hue)
+      button.style.setProperty('--pot', color(h, 0))
+      button.style.setProperty('--pot-2', color(h, -26))
+      button.onclick = () => ink(h, brightness)
+      return button
+    }))
+  }
+
   function itemButton(text, click) {
     const button = document.createElement('button')
     button.type = 'button'
@@ -430,14 +488,7 @@
     const buttons = folder === null ? folders.map(name => itemButton(name, () => openFolder(name))) :
       entries.filter(entry => entry.folder === folder).map(entry => {
         const button = itemButton(entry.name, () => { select(entries.indexOf(entry)); catalogue.close() })
-        const thumb = document.createElement('canvas')
-        thumb.width = 120
-        thumb.height = 92
-        thumb.setAttribute('aria-hidden', 'true')
-        const zoom = Math.min(62 / entry.width, 62 / entry.height)
-        drawStamps(thumb.getContext('2d'), [{ ...entry, x: 0, y: 0, hue, brightness }],
-          { zoom, x: (120 - entry.width * zoom) / 2, y: (92 - entry.height * zoom) / 2 })
-        button.prepend(thumb)
+        button.prepend(thumbnail(entry))
         return button
       })
     items.replaceChildren(...buttons)
@@ -523,6 +574,8 @@
     for (const [id, x, y] of [['left', -1, 0], ['right', 1, 0], ['up', 0, -1], ['down', 0, 1]]) {
       $(id).onclick = () => pan(x, y)
     }
+    for (const [id, step] of [['zoom-in', 5], ['zoom-out', -5]]) $(id).onclick = () => zoomTo(camera.zoom + step, { x: width / 2, y: height / 2 })
+    pots()
     $('centre').onclick = () => { camera.x = width / 2; camera.y = height / 2; render() }
     $('grid').onclick = () => { grid = !grid; $('grid').setAttribute('aria-pressed', grid); render() }
     $('night').onclick = () => {

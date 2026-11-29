@@ -161,3 +161,18 @@ Satu peramban sekaligus (kunci `kereta-browser.lock`); commit hanya berkas sendi
 4. Urutan lapis: aksesori selalu di atas balok, atau menurut urutan pasang.
 5. Isi layar simpan (disket) dan apakah ada muat karya.
 6. Bunyi saat memasang dan menghapus; musik latar.
+
+## 9. Tampilan v2: meja kerja kayu (owner 2026-11-29: "terlalu basic dan ai design slop, gunakan figcraft")
+
+Mockup FigCraft: `docs/prd/mockups/prd62-bengkel-phone.png` (pembuatnya `prd62-bengkel-gen.py`).
+- Balok jadi ubin timbul: dinding sisi di bawah, cahaya di atas, bayang di kaki, garis tepi tebal.
+- Alat di rel kiri dengan nama (Cap, Hapus, Ambil, Geser, Putar); tampilan di rel kanan (Besar, Kecil, Tengah,
+  Kisi, Malam). Kertas kerja di tengah, tidak tertutup tombol.
+- Tujuh pot cat menggantikan geser warna tanpa nama; geser halus (perbesaran, warna, kecerahan) di "Atur halus".
+- Rak stempel: stempel aktif dan tetangganya sebagai gambar kecil, dalam warna yang sedang dipilih.
+- HP miring: baki pindah ke samping meja.
+- Huruf rumah (Fredoka One, Nunito) dari `assets/fonts`.
+
+Bukti: `qa-prd62-bengkel` 8/8 (termasuk 48 px dan 4 ukuran layar), tangkapan layar 390x844 dan 844x390 dilihat.
+Tetap: semua gambar asli; tidak ada karakter, wajah, nama atau tampilan dari app rujukan, dan tidak ada berkas
+dari app itu yang diunduh atau disalin.
