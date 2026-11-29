@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#25201e">
+<title>Bengkel Balok</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="bengkel-balok.css">
+<script defer src="data/save-engine.js"></script>
+<script defer src="data/bengkel-balok-core.js"></script>
+<script defer src="bengkel-balok.js"></script>
+<script defer src="data/page-mute.js" data-native="#sound"></script>
+</head>
+<body>
+<header>
+  <a class="control" href="../index.html" aria-label="Kembali ke beranda" title="Beranda" data-icon="home"></a>
+  <h1>Bengkel Balok</h1>
+  <button id="sound" data-icon="sound" aria-label="Suara" aria-pressed="true"></button>
+</header>
+<main>
+  <section class="toolbar" aria-label="Alat bengkel">
+    <div class="buttons">
+      <button id="stamp" data-icon="stamp" title="Stempel" aria-label="Stempel"></button>
+      <button id="erase" data-icon="erase" title="Penghapus" aria-label="Penghapus"></button>
+      <button id="dropper" data-icon="dropper" title="Penetes" aria-label="Penetes"></button>
+      <button id="pan" data-icon="pan" title="Geser bidang" aria-label="Geser bidang"></button>
+      <button id="rotate" data-icon="rotate" title="Putar stempel" aria-label="Putar stempel"></button>
+      <button id="undo" data-icon="undo" title="Urungkan" aria-label="Urungkan"></button>
+      <button id="catalogue" data-icon="search" title="Katalog stempel" aria-label="Katalog stempel"></button>
+    </div>
+    <div class="sliders">
+      <label>Perbesaran <output id="zoom-value">20</output><input id="zoom" type="range" min="10" max="40" value="20"></label>
+      <label>Warna <output id="hue-value">12</output><input id="hue" type="range" min="0" max="100" value="12"></label>
+      <label>Kecerahan <output id="brightness-value">0</output><input id="brightness" type="range" min="-50" max="50" value="0"></label>
+    </div>
+  </section>
+  <section class="workspace" aria-label="Bidang kerja">
+    <canvas id="world" aria-label="Kisi susun balok"></canvas>
+    <div class="readout">
+      <strong id="stamp-name">Memuat katalog</strong>
+      <span id="coords">0, 0</span>
+      <span id="count"></span>
+    </div>
+    <p id="notice" role="status"></p>
+  </section>
+  <section class="footer" aria-label="Tampilan dan karya">
+    <div class="buttons">
+      <button id="prev" data-icon="prev" aria-label="Stempel sebelumnya" title="Stempel sebelumnya"></button>
+      <button id="next" data-icon="next" aria-label="Stempel berikutnya" title="Stempel berikutnya"></button>
+      <button id="left" data-icon="left" aria-label="Geser kiri" title="Geser kiri"></button>
+      <button id="up" data-icon="up" aria-label="Geser atas" title="Geser atas"></button>
+      <button id="down" data-icon="down" aria-label="Geser bawah" title="Geser bawah"></button>
+      <button id="right" data-icon="right" aria-label="Geser kanan" title="Geser kanan"></button>
+    </div>
+    <div class="buttons">
+      <button id="centre" data-icon="centre" aria-label="Pusatkan" title="Pusatkan"></button>
+      <button id="grid" data-icon="grid" aria-label="Kisi" aria-pressed="true" title="Kisi"></button>
+      <button id="night" data-icon="night" aria-label="Mode malam" aria-pressed="false" title="Mode malam"></button>
+      <button id="clear">Hapus semua</button>
+      <button id="save" data-icon="save" aria-label="Simpan karya" title="Simpan karya"></button>
+    </div>
+  </section>
+</main>
+<dialog id="catalog-dialog" aria-labelledby="catalog-title">
+  <div class="dialog-bar">
+    <button id="folders" data-icon="left" aria-label="Daftar map" title="Daftar map"></button>
+    <h2 id="catalog-title">Katalog stempel</h2>
+    <button id="catalog-close" data-icon="close" aria-label="Tutup katalog" title="Tutup katalog"></button>
+  </div>
+  <div id="catalog-items"></div>
+</dialog>
+<dialog id="save-dialog" aria-labelledby="save-title">
+  <div class="dialog-bar">
+    <h2 id="save-title">Simpan karya</h2>
+    <button id="save-close" data-icon="close" aria-label="Tutup penyimpanan" title="Tutup penyimpanan"></button>
+  </div>
+  <div class="save-options">
+    <label>Pilih tempat karya
+      <select id="slot"><option value="0">Karya 1</option><option value="1">Karya 2</option><option value="2">Karya 3</option></select>
+    </label>
+    <button id="save-now">Simpan</button>
+    <button id="export">Unduh PNG</button>
+  </div>
+</dialog>
+</body>
+</html>
