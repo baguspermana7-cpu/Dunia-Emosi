@@ -227,7 +227,7 @@
       ['rice', 'D:objects/31', 'nasi', "Small white grains we eat every day.", "We eat rice for lunch."],
       ['cheese', 'L:food/cheese', 'keju', "A yellow food made from milk. Mice love it.", "I put cheese on my bread."],
       ['soup', 'D:objects/38', 'sup', "A hot food with water, vegetables and a spoon.", "Grandma makes chicken soup."],
-      ['salad', 'D:objects/39', 'selada', "A bowl of fresh vegetables mixed together.", "I eat salad with tomatoes."],
+      ['salad', 'D:objects/39', 'salad', "A bowl of fresh vegetables mixed together.", "I eat salad with tomatoes."],
       ['cookie', 'L:food/cookie', 'kue kering', "A small round sweet snack.", "May I have a cookie, please?"],
       ['chocolate', 'L:food/chocolate', 'cokelat', "A sweet brown snack.", "The chocolate melts in the sun."],
       ['pancakes', 'L:food/pancakes', 'panekuk', "Flat round cakes for breakfast, with honey on top.", "Mom makes pancakes on Sunday."],

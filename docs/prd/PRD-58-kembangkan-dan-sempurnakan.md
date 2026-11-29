@@ -503,3 +503,17 @@ mudah dilihat dan valid." Dua agen audit read-only; laporan lengkap: `PRD-58-aud
   atas ular, kereta uap jadi kereta modern).
 - Terbuka, peta dunia: label simpul 7 px di 390 px, kerucut cokelat dan tabung biru tua di spanduk Arena Pokemon dan
   Lab Sains.
+
+### Audit gambar, pengerjaan 2026-11-29 (v65.22)
+- B-02 selesai: label simpul peta 12 px di HP dan 13 px di layar lebar (dulu 7 dan 9,5 px), pil padat. Diukur pada
+  33 label: paling kecil 12 px, 0 label bertumpuk, 0 geser samping.
+- B-05 selesai: gambar kata G27 di atas pelat padat berbingkai, tidak lagi tembus ke tiang lampu.
+- B-11 selesai: 13 `<img src="">` (index 10, G28 3) tanpa `src` kosong. B-12: panah teks di dua tombol G28 dibuang.
+  B-13: favicon di halaman G27. G-07: `salad` = "salad" (bukan selada).
+- Dikerjakan agen latar (belum diperiksa): G-01, G-03 potong ulang, B-01 gate ukuran dan tepi gambar.
+- Masih terbuka: G-02, B-03, G-04, G-05, G-06 (perlu gambar baru), E-01 (9 pemetaan salah; gambar yang benar belum
+  ada), B-04, B-06, B-07, B-10, B-14.
+- Hasil agen (diperiksa di lembar kontak): `vehicles/060` roket dan `vehicles/023` traktor bersih dari potongan
+  gambar tetangga. 14 berkas lain (G-01 sisanya, G-03) TIDAK bisa dipotong ulang: lembar sumbernya sudah tidak ada
+  di repo, riwayat git, atau disk. Perlu gambar baru. `tools/qa-g27-pics.mjs` mengukur 330 gambar G27: 92 dengan
+  sisi pendek di bawah 128 px, 29 menyentuh tepi, 20 terpotong lurus. Alat ini laporan, belum gate (masih merah).
