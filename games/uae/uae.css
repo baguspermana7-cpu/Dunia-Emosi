@@ -524,3 +524,24 @@ html[lang="en"] .u-id-only { display: none; }
 .u-fl-meta { align-items: center; }
 .u-fl-w { font-size: 14px; }
 .u-fl-lines path { opacity: .55; }
+
+/* PRD-59 8.17 flow map as rails: a card per part, chains as straight rails, no curves */
+#alur-chart.u-fl { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); gap: 14px; align-items: start; }
+.u-rl-part { background: var(--u-surface); border: 1.5px solid var(--u-line); border-radius: 16px; padding: 14px 12px 10px; display: grid; gap: 8px; min-width: 0; }
+.u-rl-part h4 { margin: 0; font-size: 17px; display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.u-rl { list-style: none; margin: 6px 0 0; padding: 0; }
+.u-rl + .u-rl { margin-top: 14px; padding-top: 14px; border-top: 1px dashed var(--u-line); }
+.u-rl li { position: relative; padding-bottom: 14px; }
+.u-rl li:last-child { padding-bottom: 0; }
+/* the rail: from under this number to the next number, with an arrow head */
+.u-rl li:not(:last-child)::before { content: ""; position: absolute; left: 24px; top: 46px; bottom: 2px; width: 3px; margin-left: -1.5px; border-radius: 2px; background: #b9aed3; }
+.u-rl li:not(:last-child)::after { content: ""; position: absolute; left: 24px; bottom: -4px; margin-left: -6px; border: 6px solid transparent; border-top: 8px solid #b9aed3; border-bottom: 0; z-index: 1; }
+.u-rl li[data-k="done"]:not(:last-child)::before { background: #14573a; }
+.u-rl li[data-k="done"]:not(:last-child)::after { border-top-color: #14573a; }
+.u-rl .u-fl-node { grid-template-columns: 32px minmax(0, 1fr); gap: 4px 10px; border: 0; background: none; padding: 6px 4px 6px 8px; border-radius: 12px; align-items: start; min-height: 48px; }
+.u-rl .u-fl-node:hover { background: var(--u-surface-2); }
+.u-rl .u-fl-n { width: 32px; height: 32px; background: var(--u-surface); border: 2.5px solid #b9aed3; position: relative; z-index: 2; }
+.u-rl .u-fl-node[data-k="doing"] .u-fl-n { border-color: #c77700; background: #fff1d6; }
+.u-rl .u-fl-node[data-k="done"] .u-fl-n { border-color: #14573a; background: #14573a; color: #fff; }
+.u-rl .u-fl-t { padding-top: 5px; font-size: 15px; }
+.u-rl .u-fl-meta { grid-column: 2; }

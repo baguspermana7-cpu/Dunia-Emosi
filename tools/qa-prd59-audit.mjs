@@ -151,20 +151,22 @@ try {
     for (const tr of ['family', 'docs', 'sim']) {
       await p.evaluate(tr => document.querySelector('[data-alur="' + tr + '"]').click(), tr); await sleep(350)
       rows.push(await p.evaluate(tr => {
-        const q = s => [...document.querySelectorAll(s)], A = window.__uaeAlur, nodes = q('#alur-chart .u-fl-node'), paths = q('#alur-chart .u-fl-lines > path')
-        const num = {}; nodes.forEach(n => { num[n.dataset.id] = n.querySelector('.u-fl-n').textContent })
-        const need = {}; paths.forEach(e => { (need[e.dataset.to] = need[e.dataset.to] || []).push(+num[e.dataset.from]) })
-        const up = paths.filter(e => { const m = e.getAttribute('d').match(/-?[\d.]+/g).map(Number); return !(m[1] < m[7]) }).length
+        const q = s => [...document.querySelectorAll(s)], A = window.__uaeAlur, nodes = q('#alur-chart .u-fl-node')
+        const num = {}; nodes.forEach(n => { num[n.dataset.id] = +n.querySelector('.u-fl-n').textContent })
+        // every "needs" is shown exactly once: as the rail from the step directly above, or as a number on the step
+        const paths = nodes.filter(n => n.dataset.prev).map(n => ({ dataset: { from: n.dataset.prev, to: n.dataset.id } }))
+        const up = nodes.filter(n => { const li = n.parentElement.previousElementSibling; return n.dataset.prev ? !(li && li.firstElementChild.dataset.id === n.dataset.prev) : !!li }).length
         const rect = nodes.map(n => n.getBoundingClientRect()), hit = rect.some((a, i) => rect.some((b, j) => j > i && a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1))
-        const wrongWait = nodes.filter(n => { const t = n.querySelector('.u-fl-w b'), said = t ? t.textContent.split(', ').map(Number).join() : '', real = (need[n.dataset.id] || []).sort((a, b) => a - b).join(); return said !== real }).length
+        const wrongWait = nodes.filter(n => { const t = n.querySelector('.u-fl-w b'), said = (t ? t.textContent.split(', ').map(Number) : []).concat(n.dataset.prev ? [num[n.dataset.prev]] : []).sort((a, b) => a - b).join(); return said !== (A.need[n.dataset.id] || []).join() }).length
+        const edges = Object.values(A.need).reduce((a, l) => a + l.length, 0), shown = nodes.reduce((a, n) => a + (n.dataset.prev ? 1 : 0) + (n.querySelector('.u-fl-w b') ? n.querySelector('.u-fl-w b').textContent.split(', ').length : 0), 0)
         const bars = q('#alur-time-all li'), by = {}; bars.forEach(b => { by[b.dataset.id] = b })
         const early = paths.filter(e => by[e.dataset.to] && +by[e.dataset.to].dataset.s < +by[e.dataset.from].dataset.s).length
         const off = q('#alur-time i, #alur-time-all i').filter(i => parseFloat(i.style.left) + parseFloat(i.style.width) > 101.5 || parseFloat(i.style.left) < 0).length
-        return { tr, nodes: nodes.length, steps: A.steps, paths: paths.length, edges: A.edges, up, hit, small: rect.filter(r => r.height < 44).length, wrongWait, parts: q('#alur-time li').length, bars: bars.length, early, off, none: !document.getElementById('alur-none').hidden, wide: document.documentElement.scrollWidth - innerWidth, pressed: document.querySelector('[data-alur="' + tr + '"]').getAttribute('aria-pressed') }
+        return { tr, nodes: nodes.length, steps: A.steps, paths: shown, edges, rails: paths.length, up, hit, small: rect.filter(r => r.height < 44).length, wrongWait, parts: q('#alur-time li').length, bars: bars.length, early, off, none: !document.getElementById('alur-none').hidden, wide: document.documentElement.scrollWidth - innerWidth, pressed: document.querySelector('[data-alur="' + tr + '"]').getAttribute('aria-pressed') }
       }, tr))
     }
     const bad = rows.filter(r => r.nodes !== r.steps || r.paths !== r.edges || r.up || r.hit || r.small || r.wrongWait || r.early || r.off || r.wide > 1 || r.pressed !== 'true' || (r.tr === 'family' ? (r.parts !== 5 || r.bars !== r.steps || r.none) : (!r.none || r.bars)))
-    ok(bad.length === 0 && errs.length === 0, `A4 flow map ${w}x${h}: ${rows.map(r => `${r.tr} ${r.nodes} boxes ${r.paths} arrows`).join(', ')}; every arrow points down, no box overlaps, "waits for" numbers match the arrows, bars follow the order; failing ${bad.length} ${JSON.stringify(bad[0] || '')}; errors ${errs.length} ${errs[0] || ''}`)
+    ok(bad.length === 0 && errs.length === 0, `A4 flow map ${w}x${h}: ${rows.map(r => `${r.tr} ${r.nodes} steps, ${r.edges} needs = ${r.rails} rails + ${r.paths - r.rails} written`).join(', ')}; each rail joins neighbours, no step overlaps, every need shown once, bars follow the order; failing ${bad.length} ${JSON.stringify(bad[0] || '')}; errors ${errs.length} ${errs[0] || ''}`)
     if (w === 390) {
       await p.evaluate(() => { localStorage.setItem('dunia-uae-family-v1', JSON.stringify({ v: 1, steps: { [window.__first = document.querySelector('[data-alur="family"]') && 'x']: {} } })) })
       const id = await p.evaluate(() => { document.querySelector('[data-alur="family"]').click(); return document.querySelector('#alur-chart .u-fl-node').dataset.id })

@@ -473,3 +473,14 @@ jadwal mengikuti urutan, status tersimpan tampil, tautan membuka langkah yang be
 
 Batas jujur: di jalur yang berisi banyak kotak, panah lewat di belakang kotak dan bersilangan; angka di kotak yang
 pasti. Dokumen kerja dan SIM belum punya data lama langkah, jadi tanpa jadwal. Gambar keluarga 3827 px di HP.
+
+### 8.17 Peta alur digambar ulang sebagai rel (owner 2026-11-29: "peta alurnya berantakan panah-panahnya")
+
+8.16 menggambar satu kurva per `needs`: 48 kurva bersilangan di belakang 42 kotak. Diganti:
+- Satu kartu per bagian (Saya, Istri, Anak 1, Anak 2, Berangkat). Di dalamnya langkah disusun sebagai rel: tiap
+  langkah di rel menunggu langkah tepat di atasnya, jadi garisnya pendek dan lurus. Tidak ada kurva.
+- Syarat lain ditulis di langkahnya: "Setelah langkah 5, 12". Tiap `needs` tampil tepat satu kali.
+- Kartu berjajar di layar lebar, bertumpuk di HP. Tag tempat ada di tiap langkah.
+
+Hukum A4 diperbarui: tiap rel menghubungkan dua langkah yang bersebelahan, tidak ada langkah bertumpuk, jumlah rel +
+jumlah yang tertulis = jumlah `needs` (keluarga 48 = 28 + 20). Merah terbukti dengan mutasi (3 gagal).

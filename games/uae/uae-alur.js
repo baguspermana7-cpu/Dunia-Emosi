@@ -20,41 +20,19 @@
   function fmt(iso) { return new Date(iso + 'T00:00:00').toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) }
   function tick(iso) { return new Date(iso + 'T00:00:00').toLocaleDateString('id-ID', { day: 'numeric', month: 'numeric' }) }
   function track() { return TRACKS.filter(function (t) { return t.id === cur })[0] }
-  // dependency level: 0 for a step that waits for nothing, else one more than the deepest step it waits for
-  function levels(steps) {
-    var by = {}, lv = {}; steps.forEach(function (s) { by[s.id] = s })
-    function L(id, seen) { if (lv[id] != null) return lv[id]; if (seen[id]) return 0; seen[id] = 1; var m = -1; (by[id].needs || []).forEach(function (n) { if (by[n]) m = Math.max(m, L(n, seen)) }); return (lv[id] = m + 1) }
-    steps.forEach(function (s) { L(s.id, {}) }); return lv
-  }
-  function laneOf(t, s) { var p = t.lane || F.placeOf(s); return p === 'id' ? 'id' : 'ae' }
-
-  // ---- one drawing routine for both pictures: boxes in rows by level, an arrow for every edge
-  // spec: { lanes: ['id','ae'] | null, nodes: [{ id, level, lane, html }], edges: [[from, to]] }
-  function draw(boxId, spec) {
-    var box = $(boxId), max = 0, lanes = spec.lanes
-    spec.nodes.forEach(function (n) { if (n.level > max) max = n.level })
-    var html = lanes ? '<div class="u-fl-head" style="--lanes:' + lanes.length + '">' + lanes.map(function (l) { return '<span class="u-fl-lane u-at-' + l + '">' + F.PLACE[l] + '</span>' }).join('') + '</div>' : ''
-    for (var r = 0; r <= max; r++) {
-      var row = spec.nodes.filter(function (n) { return n.level === r })
-      html += lanes ? '<div class="u-fl-row" style="--lanes:' + lanes.length + '">' + lanes.map(function (l) { return '<div class="u-fl-cell">' + row.filter(function (n) { return n.lane === l }).map(function (n) { return n.html }).join('') + '</div>' }).join('') + '</div>'
-        : '<div class="u-fl-row u-fl-free" style="--lanes:' + row.length + '">' + row.map(function (n) { return n.html }).join('') + '</div>'
-    }
-    box.innerHTML = '<svg class="u-fl-lines" aria-hidden="true"></svg>' + html
-    box._edges = spec.edges; lines(box)
-  }
-  // from the bottom of the earlier box to the top of the later one, drawn behind the boxes
-  function lines(box) {
-    var svg = box.querySelector('.u-fl-lines'); if (!svg || !box._edges || !box.offsetHeight) return
-    var o = box.getBoundingClientRect(), el = {}, out = '', mk = box.id + '-arrow'
-    box.querySelectorAll('.u-fl-node').forEach(function (n) { el[n.dataset.id] = n.getBoundingClientRect() })
-    box._edges.forEach(function (e) {
-      var a = el[e[0]], b = el[e[1]]; if (!a || !b) return
-      var x1 = a.left + a.width / 2 - o.left, y1 = a.bottom - o.top, x2 = b.left + b.width / 2 - o.left, y2 = b.top - o.top - 5, my = (y1 + y2) / 2
-      out += '<path data-from="' + esc(e[0]) + '" data-to="' + esc(e[1]) + '" d="M' + x1.toFixed(1) + ' ' + y1.toFixed(1) + ' C' + x1.toFixed(1) + ' ' + my.toFixed(1) + ' ' + x2.toFixed(1) + ' ' + my.toFixed(1) + ' ' + x2.toFixed(1) + ' ' + y2.toFixed(1) + '" marker-end="url(#' + mk + ')"/>'
+  // ---- the picture (8.17): one card per part, inside it the steps as rails. A rail is a chain: each step on it
+  // waits for the one above, so the only lines drawn are short and straight. Every other "needs" is written on
+  // the step as "Setelah langkah 5, 12". (8.16 drew a curve per "needs": 48 curves crossed behind 42 boxes.)
+  // rail link: the last in-part need not already continued by another step
+  function rails(ps) {
+    var inP = {}, taken = {}, prev = {}, next = {}
+    ps.forEach(function (s) { inP[s.id] = 1 })
+    ps.forEach(function (s) {
+      var c = (s.needs || []).filter(function (n) { return inP[n] && !taken[n] })
+      if (c.length) { var n = c[c.length - 1]; taken[n] = 1; prev[s.id] = n; next[n] = s.id }
     })
-    var w = box.scrollWidth, h = box.scrollHeight
-    svg.setAttribute('width', w); svg.setAttribute('height', h); svg.setAttribute('viewBox', '0 0 ' + w + ' ' + h)
-    svg.innerHTML = '<defs><marker id="' + mk + '" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z"/></marker></defs>' + out
+    var by = {}; ps.forEach(function (s) { by[s.id] = s })
+    return { prev: prev, chains: ps.filter(function (s) { return !prev[s.id] }).map(function (s) { var c = []; for (var k = s.id; k; k = next[k]) c.push(by[k]); return c }) }
   }
   function sched(t) { if (!t.timed) return null; var start = meta.start || today(), pl = FM.plan(F, t.steps, t.saved, start, today()); return { r: pl.schedule, base: pl.anchor, total: Math.max(1, pl.schedule.total[1]) } }
   // the parts of a track: its phases (documents, family) or its stages (licence), each with the steps inside
@@ -62,20 +40,26 @@
     if (t.id === 'sim') return S.process.stages.map(function (g) { return { id: g.id, title: g.title, steps: t.steps.filter(function (s) { return g.steps.indexOf(s.id) >= 0 }) } })
     return t.phases.map(function (p) { return { id: p.id, title: p.title.replace(/^\d+\.\s*/, ''), steps: t.steps.filter(function (s) { return s.phase === p.id }) } })
   }
-  // No picture of part-to-part arrows: the parts run side by side and only single steps wait for each other, so
-  // such arrows read as "children first, then wife" while the dates say the opposite (seen on a screenshot, removed).
-  // the picture: every step, in two lanes by place, a row per dependency level
   function renderChart() {
-    var t = track(), lv = levels(t.steps), num = {}, edges = []
-    t.steps.forEach(function (s, i) { num[s.id] = i + 1; (s.needs || []).forEach(function (n) { edges.push([n, s.id]) }) })
-    var lanes = ['id', 'ae'].filter(function (l) { return t.steps.some(function (s) { return laneOf(t, s) === l }) })
-    draw('alur-chart', { lanes: lanes, edges: edges, nodes: t.steps.map(function (s) {
-      var st = F.state(t.saved, s.id).status, place = t.lane || F.placeOf(s), waits = (s.needs || []).filter(function (n) { return num[n] }).map(function (n) { return num[n] }).sort(function (x, y) { return x - y })
-      return { id: s.id, level: lv[s.id], lane: laneOf(t, s), html: '<a class="u-fl-node" data-id="' + esc(s.id) + '" data-k="' + st + '" href="' + t.href + (t.hash ? '#step-' + esc(s.id) : '') + '">' +
-        '<span class="u-fl-n">' + num[s.id] + '</span><span class="u-fl-t">' + esc(s.title) + '</span>' +
-        // the arrows can cross; the numbers say exactly which steps this one waits for
-        (waits.length || place === 'on' || st !== 'todo' ? '<span class="u-fl-meta">' + (place === 'on' ? '<span class="u-tag u-at-on">' + F.PLACE.on + '</span>' : '') + (st !== 'todo' ? '<span class="u-tag u-fl-st">' + STATUS[st] + '</span>' : '') + (waits.length ? '<span class="u-muted u-fl-w">Setelah langkah <b>' + waits.join(', ') + '</b></span>' : '') + '</span>' : '') + '</a>' }
-    }) })
+    var t = track(), num = {}, need = {}
+    t.steps.forEach(function (s, i) { num[s.id] = i + 1 })
+    $('alur-chart').innerHTML = parts(t).map(function (p, pi) {
+      var r = rails(p.steps), pr = F.progress(p.steps, t.saved)
+      return '<section class="u-rl-part" data-part="' + esc(p.id) + '"><h4><span>' + esc(p.title) + '</span> <span class="u-muted" data-noi18n>' + pr.done + '/' + pr.n + '</span></h4>' +
+        '<span class="u-progress"><i style="--p:' + (pr.n ? pr.done / pr.n : 0) + '"></i></span>' +
+        r.chains.map(function (c) {
+          return '<ol class="u-rl">' + c.map(function (s) {
+            var st = F.state(t.saved, s.id).status, place = t.lane || F.placeOf(s), all = (s.needs || []).filter(function (n) { return num[n] })
+            var waits = all.filter(function (n) { return n !== r.prev[s.id] }).map(function (n) { return num[n] }).sort(function (x, y) { return x - y })
+            need[s.id] = all.map(function (n) { return num[n] }).sort(function (x, y) { return x - y })
+            return '<li data-k="' + st + '"><a class="u-fl-node" data-id="' + esc(s.id) + '" data-k="' + st + '"' + (r.prev[s.id] ? ' data-prev="' + esc(r.prev[s.id]) + '"' : '') + ' href="' + t.href + (t.hash ? '#step-' + esc(s.id) : '') + '">' +
+              '<span class="u-fl-n">' + num[s.id] + '</span><span class="u-fl-t">' + esc(s.title) + '</span>' +
+              '<span class="u-fl-meta"><span class="u-tag u-at-' + place + '">' + F.PLACE[place] + '</span>' + (st !== 'todo' ? '<span class="u-tag u-fl-st">' + STATUS[st] + '</span>' : '') +
+              (waits.length ? '<span class="u-muted u-fl-w">Setelah langkah <b>' + waits.join(', ') + '</b></span>' : '') + '</span></a></li>'
+          }).join('') + '</ol>'
+        }).join('') + '</section>'
+    }).join('')
+    return need
   }
   // schedule bars. rows: [{ id, label html, s, e, k, place, crit }]
   function bars(sc, rows) {
@@ -109,14 +93,10 @@
   }
   function render() {
     $('alur-tabs').innerHTML = TRACKS.map(function (t) { var p = F.progress(t.steps, t.saved); return '<button type="button" class="u-chip" data-alur="' + t.id + '" aria-pressed="' + (t.id === cur) + '">' + '<span>' + esc(t.title) + '</span> <span data-noi18n>(' + p.done + '/' + p.n + ')</span></button>' }).join('')
-    renderChart(); renderTime()
+    var need = renderChart(); renderTime()
     var t = track()
-    window.__uaeAlur = { track: cur, steps: t.steps.length, parts: parts(t).length, edges: t.steps.reduce(function (a, s) { return a + (s.needs || []).filter(function (n) { return t.steps.some(function (x) { return x.id === n }) }).length }, 0) }
+    window.__uaeAlur = { track: cur, steps: t.steps.length, parts: parts(t).length, need: need }
   }
   $('alur-tabs').addEventListener('click', function (e) { var b = e.target.closest('[data-alur]'); if (!b) return; cur = b.dataset.alur; render(); var again = document.querySelector('[data-alur="' + cur + '"]'); if (again) again.focus({ preventScroll: true }) })
-  var raf = 0, redraw = function () { cancelAnimationFrame(raf); raf = requestAnimationFrame(function () { lines($('alur-chart')) }) }
-  window.addEventListener('resize', redraw)
-  if (window.ResizeObserver) new ResizeObserver(redraw).observe($('alur-chart'))
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(redraw)
   render()
 })()
