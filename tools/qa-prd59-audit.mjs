@@ -145,6 +145,39 @@ try {
     ok(!r.none && r.shown && errs.length === 0, `A3 packing map: ${r.gone} groups hidden by the "do not bring" filter; tapping one shows it (${r.shown}); errors ${errs.length}`)
     await p.evaluate(keys => keys.forEach(k => localStorage.removeItem(k)), KEYS); await p.close()
   }
+  // A4 (PRD-59 8.16): the flow map on the landing page says what the step data says
+  for (const [w, h] of [[390, 844], [800, 1280], [1280, 800]]) {
+    const { p, errs } = await open(w, h, 'relokasi-uae'), rows = []
+    for (const tr of ['family', 'docs', 'sim']) {
+      await p.evaluate(tr => document.querySelector('[data-alur="' + tr + '"]').click(), tr); await sleep(350)
+      rows.push(await p.evaluate(tr => {
+        const q = s => [...document.querySelectorAll(s)], A = window.__uaeAlur, nodes = q('#alur-chart .u-fl-node'), paths = q('#alur-chart .u-fl-lines > path')
+        const num = {}; nodes.forEach(n => { num[n.dataset.id] = n.querySelector('.u-fl-n').textContent })
+        const need = {}; paths.forEach(e => { (need[e.dataset.to] = need[e.dataset.to] || []).push(+num[e.dataset.from]) })
+        const up = paths.filter(e => { const m = e.getAttribute('d').match(/-?[\d.]+/g).map(Number); return !(m[1] < m[7]) }).length
+        const rect = nodes.map(n => n.getBoundingClientRect()), hit = rect.some((a, i) => rect.some((b, j) => j > i && a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1))
+        const wrongWait = nodes.filter(n => { const t = n.querySelector('.u-fl-w b'), said = t ? t.textContent.split(', ').map(Number).join() : '', real = (need[n.dataset.id] || []).sort((a, b) => a - b).join(); return said !== real }).length
+        const bars = q('#alur-time-all li'), by = {}; bars.forEach(b => { by[b.dataset.id] = b })
+        const early = paths.filter(e => by[e.dataset.to] && +by[e.dataset.to].dataset.s < +by[e.dataset.from].dataset.s).length
+        const off = q('#alur-time i, #alur-time-all i').filter(i => parseFloat(i.style.left) + parseFloat(i.style.width) > 101.5 || parseFloat(i.style.left) < 0).length
+        return { tr, nodes: nodes.length, steps: A.steps, paths: paths.length, edges: A.edges, up, hit, small: rect.filter(r => r.height < 44).length, wrongWait, parts: q('#alur-time li').length, bars: bars.length, early, off, none: !document.getElementById('alur-none').hidden, wide: document.documentElement.scrollWidth - innerWidth, pressed: document.querySelector('[data-alur="' + tr + '"]').getAttribute('aria-pressed') }
+      }, tr))
+    }
+    const bad = rows.filter(r => r.nodes !== r.steps || r.paths !== r.edges || r.up || r.hit || r.small || r.wrongWait || r.early || r.off || r.wide > 1 || r.pressed !== 'true' || (r.tr === 'family' ? (r.parts !== 5 || r.bars !== r.steps || r.none) : (!r.none || r.bars)))
+    ok(bad.length === 0 && errs.length === 0, `A4 flow map ${w}x${h}: ${rows.map(r => `${r.tr} ${r.nodes} boxes ${r.paths} arrows`).join(', ')}; every arrow points down, no box overlaps, "waits for" numbers match the arrows, bars follow the order; failing ${bad.length} ${JSON.stringify(bad[0] || '')}; errors ${errs.length} ${errs[0] || ''}`)
+    if (w === 390) {
+      await p.evaluate(() => { localStorage.setItem('dunia-uae-family-v1', JSON.stringify({ v: 1, steps: { [window.__first = document.querySelector('[data-alur="family"]') && 'x']: {} } })) })
+      const id = await p.evaluate(() => { document.querySelector('[data-alur="family"]').click(); return document.querySelector('#alur-chart .u-fl-node').dataset.id })
+      await p.evaluate(id => localStorage.setItem('dunia-uae-family-v1', JSON.stringify({ v: 1, steps: { [id]: { status: 'done', started: '', date: '2026-11-01', actual: '', note: '', bring: {} } } })), id)
+      await p.reload({ waitUntil: 'load' }); await sleep(700)
+      const st = await p.evaluate(id => ({ k: document.querySelector('#alur-chart .u-fl-node[data-id="' + id + '"]').dataset.k, tab: document.querySelector('[data-alur="family"]').textContent, href: document.querySelector('#alur-chart .u-fl-node[data-id="' + id + '"]').getAttribute('href') }), id)
+      await p.goto(BASE + '/games/' + st.href, { waitUntil: 'load' }); await sleep(700)
+      const opened = await p.evaluate(id => { const e = document.getElementById('step-' + id); return !!e && e.classList.contains('open') }, id)
+      ok(st.k === 'done' && /\(1\/\d+\)/.test(st.tab) && opened, `A4 flow map follows saved status: box ${id} is "${st.k}", tab "${st.tab}", its link opens that step (${opened})`)
+      await p.evaluate(keys => keys.forEach(k => localStorage.removeItem(k)), KEYS)
+    }
+    await p.close()
+  }
   fs.rmSync(tmp, { recursive: true, force: true })
 } finally { await b.close() }
 console.log(`qa-prd59-audit: ${pass} passed, ${fail} failed`)

@@ -41,18 +41,8 @@
     pmap: ['Peta', 'Semua bagian sekaligus. Ketuk bagian untuk melompat ke sana.'],
     filter: ['Saring', 'Tampilkan hanya langkah dengan status tertentu.']
   }
-  // PRD-59 8.9: every step says where it happens. The reader is already in Abu Dhabi, so "in Indonesia" means
-  // someone there does it. Listed by id (a family step for a child keeps its base id as prefix).
-  var AT_AE = ['permit', 'insurance', 'medical', 'eid', 'degree', 'uaepass-up', 'bank', 'kbri', 'sp-', 'w-translate', 'f-medical', 'f-residence', 'f-school']
-  var AT_ON = ['offer', 'uaepass', 'c-school-ask']
-  var AT_LABEL = { id: 'Di Indonesia', ae: 'Di Abu Dhabi', on: 'Online' }
-  function atOf(s) {
-    var hit = function (l) { return l.some(function (k) { return s.id === k || s.id.indexOf(k) === 0 && (k.slice(-1) === '-' || s.id.charAt(k.length) === '-' || s.id.charAt(k.length) === ':' || s.id.charAt(k.length) === '_') }) }
-    if (s.id === 'c-school-ask' || s.id.indexOf('c-school-ask-') === 0) return 'on'
-    if (s.land === 'id' || s.land === 'ae') return s.land
-    if (s.id === 'uaepass') return 'on'
-    return hit(AT_AE) ? 'ae' : hit(AT_ON) ? 'on' : 'id'
-  }
+  // PRD-59 8.9: every step says where it happens (the rule lives in uae-flow.js, shared with the flow map)
+  var AT_LABEL = F.PLACE, atOf = F.placeOf
   var curStep = null
   function host(u) { try { return new URL(u).hostname.replace(/^www\./, '') } catch (e) { return '' } }
   function payerText(s) { return s.payer === 'employer' ? 'Biasanya pemberi kerja (cek kontrak)' : s.payer === 'either' ? 'Tergantung kontrak' : 'Sendiri' }

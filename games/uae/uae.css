@@ -479,3 +479,48 @@ html[lang="en"] .u-id-only { display: none; }
 @supports not selector(:popover-open) { .u-tipbox:not(.show) { display: none; } }
 /* anything scrolled into view (focus, a link, a script) stops clear of the fixed top bar and the quiz bar */
 .u-wrap * { scroll-margin-top: 84px; scroll-margin-bottom: 84px; }
+
+/* PRD-59 8.16 flow map: lanes by place, a row per dependency level, arrows behind the boxes; schedule bars */
+.u-fl { position: relative; display: grid; gap: 26px; }
+.u-fl-lines { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 0; overflow: visible; }
+.u-fl-lines path { fill: none; stroke: #8a7fa8; stroke-width: 1.6; }
+.u-fl-lines marker path { fill: #8a7fa8; stroke: none; }
+.u-fl-head, .u-fl-row { display: grid; grid-template-columns: repeat(var(--lanes, 2), minmax(0, 1fr)); gap: 12px; position: relative; z-index: 1; }
+.u-fl-head { position: sticky; top: 68px; z-index: 3; }
+.u-fl-lane { display: block; text-align: center; font-weight: 800; font-size: 14px; padding: 8px 6px; border-radius: 10px; }
+.u-fl-cell { display: grid; gap: 22px; align-content: start; }
+.u-fl-node { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 4px 8px; align-items: start; min-height: 56px; padding: 8px 10px; background: var(--u-surface); border: 1.5px solid var(--u-line); border-radius: 12px; color: inherit; text-decoration: none; }
+.u-fl-node:focus-visible { outline: 3px solid var(--u-act); outline-offset: 2px; }
+.u-fl-node[data-k="doing"] { border-color: #c77700; }
+.u-fl-node[data-k="done"] { border-color: #14573a; background: #eef8f2; }
+.u-fl-n { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 14px; background: var(--u-surface-2); flex: none; }
+.u-fl-t { font-weight: 700; font-size: 14px; line-height: 1.3; overflow-wrap: break-word; min-width: 0; }
+.u-fl-meta { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px; }
+.u-fl-meta .u-tag { font-size: 14px; }
+.u-gt-axis { position: relative; height: 26px; margin: 8px 0 0; border-bottom: 1px solid var(--u-line); font-size: 14px; color: var(--u-muted, #5b5470); overflow: hidden; }
+.u-gt-axis span { position: absolute; top: 0; white-space: nowrap; padding-left: 4px; border-left: 1px solid var(--u-line); height: 100%; }
+.u-gt { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 10px; }
+.u-gt li { display: grid; gap: 4px; }
+.u-gt-t { display: flex; gap: 8px; align-items: center; min-height: 44px; color: inherit; text-decoration: none; font-weight: 700; font-size: 15px; }
+.u-gt-t:focus-visible { outline: 3px solid var(--u-act); outline-offset: 2px; border-radius: 8px; }
+.u-gt-lane { position: relative; display: block; height: 12px; border-radius: 6px; background: var(--u-surface-2); }
+.u-gt-lane i { position: absolute; top: 0; height: 100%; border-radius: 6px; min-width: 6px; border: 1px solid currentColor; }
+.u-gt-crit .u-gt-lane { height: 16px; }
+.u-gt-crit .u-gt-lane i { border-width: 2px; }
+.u-gt li[data-k="done"] .u-gt-lane i { opacity: .45; }
+@media (min-width: 700px) { .u-gt li { grid-template-columns: minmax(0, 300px) minmax(0, 1fr); align-items: center; column-gap: 14px; } .u-gt li > .u-muted { grid-column: 2; } .u-gt-axis { margin-left: 314px; } }
+@media print { .u-fl-head { position: static; } }
+
+.u-fl-free { grid-template-columns: repeat(var(--lanes, 1), minmax(0, 1fr)); justify-content: center; }
+.u-fl-part { grid-template-columns: 30px minmax(0, 1fr); }
+.u-fl-part .u-fl-meta { display: grid; gap: 2px; font-size: 14px; }
+.u-fl-part .u-progress { grid-column: 1 / -1; }
+.u-fl-lines path { opacity: .75; }
+#alur-all[open] > .u-fl { margin-top: 14px; }
+
+.u-fl { gap: 22px; }
+.u-fl-cell { gap: 14px; }
+.u-fl-node { min-height: 48px; padding: 7px 9px; align-items: center; }
+.u-fl-meta { align-items: center; }
+.u-fl-w { font-size: 14px; }
+.u-fl-lines path { opacity: .55; }

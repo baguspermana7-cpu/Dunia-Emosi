@@ -133,7 +133,19 @@
     var d = new Date(+m[1], +m[2] - 1 + (months || 6), +(m[3] || 1)), n = now ? new Date(now + 'T00:00:00') : new Date()
     return n > d
   }
-  var api = { stale: stale, state: state, blockedBy: blockedBy, items: items, next: next, progress: progress, money: money, apply: apply, validate: validate, migrate: migrate, schedule: schedule, addDays: addDays }
+  // PRD-59 8.9: where a step happens. The reader is already in Abu Dhabi, so "in Indonesia" means someone there
+  // does it. Listed by id (a family step for a child keeps its base id as prefix). Shared by every page.
+  var AT_AE = ['permit', 'insurance', 'medical', 'eid', 'degree', 'uaepass-up', 'bank', 'kbri', 'sp-', 'w-translate', 'f-medical', 'f-residence', 'f-school']
+  var AT_ON = ['offer', 'uaepass', 'c-school-ask']
+  var PLACE = { id: 'Di Indonesia', ae: 'Di Abu Dhabi', on: 'Online' }
+  function placeOf(s) {
+    var hit = function (l) { return l.some(function (k) { return s.id === k || s.id.indexOf(k) === 0 && (k.slice(-1) === '-' || s.id.charAt(k.length) === '-' || s.id.charAt(k.length) === ':' || s.id.charAt(k.length) === '_') }) }
+    if (s.id === 'c-school-ask' || s.id.indexOf('c-school-ask-') === 0) return 'on'
+    if (s.land === 'id' || s.land === 'ae') return s.land
+    if (s.id === 'uaepass') return 'on'
+    return hit(AT_AE) ? 'ae' : hit(AT_ON) ? 'on' : 'id'
+  }
+  var api = { placeOf: placeOf, PLACE: PLACE, stale: stale, state: state, blockedBy: blockedBy, items: items, next: next, progress: progress, money: money, apply: apply, validate: validate, migrate: migrate, schedule: schedule, addDays: addDays }
   root.UAEFlow = api
   if (typeof module !== 'undefined' && module.exports) module.exports = api
 })(typeof window !== 'undefined' ? window : globalThis)

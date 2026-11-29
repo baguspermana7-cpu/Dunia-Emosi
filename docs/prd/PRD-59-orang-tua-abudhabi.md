@@ -451,3 +451,25 @@ Bug yang ditemukan dan diperbaiki:
 Batas jujur: tidak diuji di Safari sungguhan (aturan cadangan untuk peramban tanpa popover ditambahkan, belum
 terbukti di perangkat); Isi Koper masih menulis "x dari N siap" untuk seluruh kelompok saat disaring; fokus setelah
 menjawab soal kuis belum dikembalikan ke pilihan.
+
+### 8.16 Peta alur: seluruh proses dalam satu gambar (owner 2026-11-29: "alurnya dan timeline dibuat gambar flowchart semacamnya agar terlihat keseluruhan proses")
+
+Bagian baru "Peta alur" di beranda relokasi (`games/uae/uae-alur.js`), dibangun dari data langkah yang sama dengan
+daftar periksa (`needs`, tempat, `days`, status tersimpan); tidak ada yang diketik dua kali.
+- Tiga tab: Visa keluarga, Dokumen kerja, SIM, masing-masing dengan jumlah selesai.
+- Jadwal per bagian (hanya Visa keluarga, satu-satunya yang punya data lama langkah): satu garis per bagian dari
+  paling cepat mulai sampai paling lambat selesai; garis tebal = rantai paling lama. Jadwal 42 langkah dilipat.
+- Urutan langkah: dua jalur (Di Indonesia, Di Abu Dhabi), satu baris per tingkat ketergantungan, satu panah per
+  `needs`. Tiap kotak menulis "Setelah langkah 5, 12" karena panah bisa bersilangan. Kotak membuka langkahnya.
+- Aturan tempat (`placeOf`) pindah ke `uae-flow.js` supaya dipakai bersama.
+
+Dibuang setelah dilihat di tangkapan layar: gambar panah antar-bagian. Ia terbaca "Anak dulu, baru Istri",
+padahal tanggalnya Anak 18 Jan dan Istri 28 Des; bagian berjalan bersamaan, hanya langkah tertentu yang menunggu.
+
+Hukum A4 di `tools/qa-prd59-audit.mjs` (3 ukuran x 3 tab): jumlah kotak = jumlah langkah, jumlah panah = jumlah
+`needs`, semua panah mengarah ke bawah, kotak tidak bertumpuk, angka "Setelah langkah" sama dengan panah, garis
+jadwal mengikuti urutan, status tersimpan tampil, tautan membuka langkah yang benar. Merah terbukti dengan mutasi
+(satu angka dibuang: 3 gagal).
+
+Batas jujur: di jalur yang berisi banyak kotak, panah lewat di belakang kotak dan bersilangan; angka di kotak yang
+pasti. Dokumen kerja dan SIM belum punya data lama langkah, jadi tanpa jadwal. Gambar keluarga 3827 px di HP.
