@@ -9,9 +9,9 @@
 <meta name="description" content="Dua alat untuk orang tua yang pindah kerja ke Abu Dhabi: kelengkapan dokumen dan persiapan SIM.">
 <meta name="theme-color" content="#fef9e7">
 <title>Relocation to UAE</title>
-<link rel="stylesheet" href="../assets/fonts/fonts.css?v=v65.24-20261130a">
-<link rel="stylesheet" href="du-buttons.css?v=v65.24-20261130a">
-<link rel="stylesheet" href="uae/uae.css?v=v65.24-20261130a">
+<link rel="stylesheet" href="../assets/fonts/fonts.css?v=v65.25-20261130b">
+<link rel="stylesheet" href="du-buttons.css?v=v65.25-20261130b">
+<link rel="stylesheet" href="uae/uae.css?v=v65.25-20261130b">
 </head>
 <body>
 <header class="u-top">
@@ -26,6 +26,18 @@
   <section class="u-hero">
     <h1>Pindah kerja ke Abu Dhabi</h1>
     <p id="hero-plan">Dokumen kerja, visa keluarga, isi koper, dan SIM. Semua tersimpan di perangkat ini.</p>
+  </section>
+  <section class="u-sec u-panel u-stack" id="bw-in" aria-labelledby="bw-in-h" hidden>
+    <h2 id="bw-in-h">Catatan dari HP lain</h2>
+    <div class="u-stack" id="bw-in-ok">
+      <p><span>Tautan ini membawa catatan yang disimpan pada</span> <b id="bw-in-date" data-noi18n></b></p>
+      <p class="u-muted u-small">Catatan di HP ini akan diganti. Riwayat latihan kuis tidak berubah.</p>
+    </div>
+    <p id="bw-in-bad" hidden>Tautan ini rusak atau tidak lengkap. Tidak ada yang diubah.</p>
+    <div class="u-row u-rl-tools">
+      <button type="button" class="u-btn u-btn-primary" id="bw-yes">Ganti catatan di HP ini</button>
+      <button type="button" class="u-btn" id="bw-no">Batal</button>
+    </div>
   </section>
   <section class="u-start" id="start" aria-labelledby="start-h" hidden>
     <span class="u-start-k">Mulai dari sini</span>
@@ -104,17 +116,25 @@
     <h3>Masih perlu disiapkan</h3>
     <ul class="u-tr-left" id="tr-left"></ul>
   </section>
+  <section class="u-sec u-stack" aria-labelledby="bw-h" id="bawa">
+    <h2 id="bw-h">Pindah ke HP lain</h2>
+    <p class="u-muted u-small">Catatan tersimpan di HP ini saja. Satu tautan menyalin semuanya ke HP lain.</p>
+    <div class="u-row u-rl-tools"><button type="button" class="u-btn" id="bw-send">Kirim semua catatan</button></div>
+    <p class="u-muted u-small" id="bw-msg" role="status"><span></span></p>
+    <textarea class="u-rl-text" id="bw-text" rows="6" readonly hidden aria-label="Tautan catatan" data-noi18n></textarea>
+  </section>
   <p class="u-muted u-sec">Biaya dan aturan bisa berubah. Setiap angka di dalam membawa tanggal cek dan sumbernya.</p>
 </main>
-<script src="uae/uae-store.js?v=v65.24-20261130a"></script>
-<script src="uae/uae-flow.js?v=v65.24-20261130a"></script>
-<script src="uae/uae-quiz.js?v=v65.24-20261130a"></script>
-<script src="uae/uae-sim-bank.js?v=v65.24-20261130a"></script>
-<script src="uae/uae-docs-data.js?v=v65.24-20261130a"></script>
-<script src="uae/uae-family-data.js?v=v65.24-20261130a"></script>
-<script src="uae/uae-koper-data.js?v=v65.24-20261130a"></script>
-<script src="uae/uae-tracker.js?v=v65.24-20261130a"></script>
-<script src="uae/uae-alur.js?v=v65.24-20261130a"></script>
+<script src="uae/uae-store.js?v=v65.25-20261130b"></script>
+<script src="uae/uae-flow.js?v=v65.25-20261130b"></script>
+<script src="uae/uae-quiz.js?v=v65.25-20261130b"></script>
+<script src="uae/uae-sim-bank.js?v=v65.25-20261130b"></script>
+<script src="uae/uae-docs-data.js?v=v65.25-20261130b"></script>
+<script src="uae/uae-family-data.js?v=v65.25-20261130b"></script>
+<script src="uae/uae-koper-data.js?v=v65.25-20261130b"></script>
+<script src="uae/uae-tracker.js?v=v65.25-20261130b"></script>
+<script src="uae/uae-alur.js?v=v65.25-20261130b"></script>
+<script src="uae/uae-bawa.js?v=v65.25-20261130b"></script>
 <script>
 // PRD-59 L1: the landing shows each tool's saved progress, from the same engines the tools use. Always a count and a
 // bar, also at 0, so the 2x2 grid reads the same before and after the first tick.
@@ -140,8 +160,8 @@
   }
 })()
 </script>
-<script src="uae/uae-i18n-en.js?v=v65.24-20261130a"></script>
-<script src="uae/uae-i18n.js?v=v65.24-20261130a"></script>
-<script src="sw-reload.js?v=v65.24-20261130a"></script>
+<script src="uae/uae-i18n-en.js?v=v65.25-20261130b"></script>
+<script src="uae/uae-i18n.js?v=v65.25-20261130b"></script>
+<script src="sw-reload.js?v=v65.25-20261130b"></script>
 </body>
 </html>

@@ -212,7 +212,9 @@ for (const size of SIZES) {
     await new Promise(r => setTimeout(r, 700))
     const on = [...document.querySelectorAll('.scr.on')].map(x => x.id), intro = document.getElementById('s-intro')
     const log = window.CekMotion.log.map(x => x.k)
-    document.getElementById('btn-back').click(); await new Promise(r => setTimeout(r, 60))
+    // read the slide as soon as it exists: on a loaded machine it can start later than 60 ms after the tap
+    document.getElementById('btn-back').click()
+    for (let i = 0; i < 50 && !document.getElementById('s-map').getAnimations().length; i++) await new Promise(r => setTimeout(r, 20))
     const an = document.getElementById('s-map').getAnimations().map(a => ({ d: a.effect.getTiming().duration, props: Object.keys(a.effect.getKeyframes()[0]).filter(k => !['offset', 'easing', 'composite', 'computedOffset'].includes(k)) }))
     await new Promise(r => setTimeout(r, 500))
     return { on, zoom: log.includes('zoom'), an, intro: !!intro }

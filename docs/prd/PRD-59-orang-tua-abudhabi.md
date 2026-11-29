@@ -508,3 +508,29 @@ Laws (gate `tools/qa-prd59-audit.mjs` A5, red on v65.23: 3 failed):
 - A4 unchanged (measured with the parts open): 3 sizes, 3 tabs.
 
 Not proven: the share sheet on a real phone (the gate uses a stand-in clipboard); real Safari.
+
+## 8.19 One link carries all the notes to another phone (v65.25, 2026-11-30)
+
+Owner, 2026-11-30: "Continue improve more uiux dan fature2 agar mudah saya".
+
+Everything is saved on one phone only. The owner is in Abu Dhabi and the wife in Indonesia; to see the same progress
+she had to receive four backup files, one per tool, and restore each on its own page.
+
+1. **Send.** The landing page has a section "Pindah ke HP lain" with one button. It packs the documents, family
+   visa, list of children, suitcase and licence steps into one link (`relokasi-uae.html#bawa=...`), compressed when
+   the browser can. The link goes to the share sheet; without one it is copied; without a clipboard it is shown in a
+   text box. Quiz practice history stays on its own phone.
+2. **Receive.** Opening the link shows a panel at the top: the date the notes were saved, "Ganti catatan di HP ini"
+   and "Batal". Nothing is written before the tap. After it the link part is removed from the address.
+3. **Private.** The notes sit after `#`, which a browser never sends to a server. The app sends nothing itself.
+4. **Damaged link.** A link that cannot be read says so and changes nothing.
+
+Laws (gate `tools/qa-prd59-audit.mjs` A6, red on v65.24):
+- A6 send, 390x844: the copied text holds one link to this page; buttons at least 44 px; 0 page errors.
+- A6 receive: on a clean phone the link shows the panel and writes nothing; "Batal" writes nothing; "Ganti" makes
+  the 4 stores and the licence steps equal to the sender's; the address has no `#bawa` after either.
+- A6 quiz history of the receiving phone survives.
+- A6 damaged link: message shown, nothing written, no page error.
+- A6 without compression (`CompressionStream` removed): the link still round-trips.
+
+Not proven: the share sheet and a long link inside WhatsApp on a real phone; real Safari.

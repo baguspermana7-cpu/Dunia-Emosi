@@ -215,6 +215,47 @@ try {
     await p.evaluate(keys => keys.forEach(k => localStorage.removeItem(k)), KEYS)
     await p.close()
   }
+  // A6 (PRD-59 8.19): one link carries all the notes to another phone.
+  {
+    const stub = () => { window.__copied = null; Object.defineProperty(navigator, 'share', { value: undefined, configurable: true }); Object.defineProperty(navigator, 'clipboard', { value: { writeText: t => { window.__copied = t; return Promise.resolve() } }, configurable: true }) }
+    const snap = p => p.evaluate(keys => { const o = {}; keys.forEach(k => { o[k] = localStorage.getItem(k) }); return o }, KEYS)
+    const seed = () => { const K = UAEStore.KEYS
+      UAEStore.write(K.docs, { v: 1, steps: { a1: { status: 'done', note: 'catatan é 1' } }, fx: 4400 }); UAEStore.write(K.family, { v: 1, steps: { f1: { status: 'done' } } })
+      UAEStore.write(K.familyMeta, { kids: [{ name: 'Anak Satu' }, { name: 'Anak Dua' }], start: '2026-12-01' }); UAEStore.write(K.koper, { got: { x1: true, x2: true } })
+      UAEStore.write(K.sim, { history: [{ score: 9, total: 10 }], process: { steps: { s1: { status: 'done' } } } }) }
+    const linkOf = async (p) => { await p.evaluate(stub); await p.evaluate(() => { const b = document.getElementById('bw-send'); if (b) b.click() }); await sleep(500); return p.evaluate(() => { const b = document.getElementById('bw-send'); return { t: window.__copied, h: b ? Math.round(b.getBoundingClientRect().height) : 0, msg: (document.getElementById('bw-msg') || {}).textContent || '' } }) }
+    const { p, errs } = await open(390, 844, 'relokasi-uae')
+    await p.evaluate(seed); await p.reload({ waitUntil: 'domcontentloaded' }); await sleep(900)
+    const sent = await linkOf(p), src = await snap(p)
+    const links = (sent.t || '').match(/https?:\/\/\S+/g) || [], link = links[0] || ''
+    ok(links.length === 1 && /relokasi-uae\.html#bawa=[zj]\.[\w-]+$/.test(link) && sent.h >= 44 && /disalin/i.test(sent.msg) && errs.length === 0, `A6 send at 390x844: ${links.length} link in the copied text (${link.length} characters), button ${sent.h} px, message "${sent.msg.slice(0, 50)}", page errors ${errs.length}`)
+    // the receiving phone: its own quiz history, nothing else
+    const go = async (url) => { await p.evaluate(keys => keys.forEach(k => localStorage.removeItem(k)), KEYS); await p.evaluate(() => UAEStore.write(UAEStore.KEYS.sim, { history: [{ score: 3, total: 10 }] })); await p.goto('about:blank'); await p.goto(url, { waitUntil: 'domcontentloaded' }); await sleep(900); return p.evaluate(() => { const e = document.getElementById('bw-in'); return { shown: !!e && !e.hidden && e.getBoundingClientRect().height > 0, date: (document.getElementById('bw-in-date') || {}).textContent || '', bad: !!document.getElementById('bw-in-bad') && !document.getElementById('bw-in-bad').hidden, yes: !!document.getElementById('bw-yes') && !document.getElementById('bw-yes').hidden } }) }
+    const hist = s => { try { return JSON.stringify(JSON.parse(s['dunia-uae-sim-v1']).history) } catch (e) { return 'none' } }
+    const proc = s => { try { return JSON.stringify(JSON.parse(s['dunia-uae-sim-v1']).process) } catch (e) { return 'none' } }
+    const four = s => KEYS.filter(k => k !== 'dunia-uae-sim-v1').map(k => s[k]).join('|')
+    const in1 = await go(link), before = await snap(p)
+    await p.evaluate(() => document.getElementById('bw-no') && document.getElementById('bw-no').click()); await sleep(300)
+    const afterNo = await snap(p), hashNo = await p.evaluate(() => location.hash)
+    ok(in1.shown && /^\d{4}-\d{2}-\d{2}/.test(in1.date) && four(before) === '|||' && four(afterNo) === four(before) && !/bawa/.test(hashNo), `A6 receive, cancel: panel shown (${in1.shown}), saved date "${in1.date}", nothing written before or after "Batal" (${four(afterNo) === four(before)}), address hash "${hashNo}"`)
+    const in2 = await go(link)
+    await p.evaluate(() => document.getElementById('bw-yes') && document.getElementById('bw-yes').click()); await sleep(1500)
+    const afterYes = await snap(p), hashYes = await p.evaluate(() => location.hash)
+    ok(in2.shown && four(afterYes) === four(src) && proc(afterYes) === proc(src) && !/bawa/.test(hashYes), `A6 receive, replace: 4 stores equal to the sender (${four(afterYes) === four(src)}), licence steps equal (${proc(afterYes) === proc(src)}), address hash "${hashYes}"`)
+    ok(hist(afterYes) === '[{"score":3,"total":10}]', `A6 the receiving phone keeps its quiz history: ${hist(afterYes)}`)
+    const in3 = await go(link.slice(0, link.length - 9) + 'A'), s3 = await snap(p)
+    ok(in3.shown && in3.bad && !in3.yes && four(s3) === four(before) && errs.length === 0, `A6 damaged link: message shown (${in3.bad}), no replace button (${!in3.yes}), nothing written (${four(s3) === four(before)}), page errors ${errs.length}`)
+    // a browser without compression still round-trips
+    await p.evaluate(keys => keys.forEach(k => localStorage.removeItem(k)), KEYS); await p.goto(BASE + '/games/relokasi-uae.html', { waitUntil: 'domcontentloaded' }); await sleep(600)
+    await p.evaluate(seed); await p.evaluate(() => { window.CompressionStream = undefined })
+    const plainSent = await linkOf(p), plainLink = ((plainSent.t || '').match(/https?:\/\/\S+/) || [''])[0], srcP = await snap(p)
+    const in4 = await go(plainLink)
+    await p.evaluate(() => document.getElementById('bw-yes') && document.getElementById('bw-yes').click()); await sleep(1500)
+    const afterP = await snap(p)
+    ok(/#bawa=j\./.test(plainLink) && in4.shown && four(afterP) === four(srcP), `A6 without CompressionStream: plain link (${plainLink.length} characters) round-trips (${four(afterP) === four(srcP)})`)
+    await p.evaluate(keys => keys.forEach(k => localStorage.removeItem(k)), KEYS)
+    await p.close()
+  }
   fs.rmSync(tmp, { recursive: true, force: true })
 } finally { await b.close() }
 console.log(`qa-prd59-audit: ${pass} passed, ${fail} failed`)
