@@ -21,6 +21,7 @@ node tools/qa-local-refs.mjs
 
 echo "== every page loads the Sakuga core + button module, both precached (PRD-46)"
 node tools/qa-sakuga-wired.mjs
+node tools/test-bengkel-core.mjs
 
 echo "== game.js split: every games/hub/*.js part loaded after game.js, same token, precached; game.js only shrinks (audit A-18)"
 node tools/qa-hub-split.mjs

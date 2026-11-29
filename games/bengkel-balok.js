@@ -8,7 +8,6 @@
   const catalogue = $('catalog-dialog')
   const saveDialog = $('save-dialog')
   const SAVE_KEY = 'bengkel-balok-v1'
-  const SOUND_KEY = 'dunia-emosi-sound'
   const SLOT_COUNT = 3
   const INITIAL_ZOOM = 20
   const drawAssets = new Map()
@@ -303,8 +302,7 @@
   }
 
   function muted() {
-    try { return localStorage.getItem(SOUND_KEY) === 'off' }
-    catch (error) { return $('sound').getAttribute('aria-pressed') === 'false' }
+    return !DuniaSpeak.soundOn()   // the one shared read of the sound setting (audit A-13)
   }
 
   function refreshSound(off) {
@@ -557,12 +555,12 @@
     $('export').onclick = exportPNG
     $('sound').onclick = () => {
       const off = !muted()
-      try { localStorage.setItem(SOUND_KEY, off ? 'off' : 'on') }
+      try { localStorage.setItem('dunia-emosi-sound', off ? 'off' : 'on') }
       catch (error) { notice('Setelan suara berlaku sementara') }
       refreshSound(off)
     }
     refreshSound(muted())
-    addEventListener('storage', event => { if (event.key === SOUND_KEY) refreshSound(muted()) })
+    addEventListener('storage', event => { if (event.key === 'dunia-emosi-sound') refreshSound(muted()) })
     for (const dialog of [catalogue, saveDialog]) dialog.addEventListener('close', () => DuniaPageMute.tick())
   }
 
