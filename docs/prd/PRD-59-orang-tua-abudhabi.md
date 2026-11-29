@@ -484,3 +484,27 @@ pasti. Dokumen kerja dan SIM belum punya data lama langkah, jadi tanpa jadwal. G
 
 Hukum A4 diperbarui: tiap rel menghubungkan dua langkah yang bersebelahan, tidak ada langkah bertumpuk, jumlah rel +
 jumlah yang tertulis = jumlah `needs` (keluarga 48 = 28 + 20). Merah terbukti dengan mutasi (3 gagal).
+
+## 8.18 Easier on a phone: folding parts and "send the tasks in Indonesia" (v65.24, 2026-11-30)
+
+Owner, 2026-11-30: "Continue improve more uiux dan fature2 agar mudah saya".
+
+Found by looking at the landing page at 390x844: the page was 8,696 px tall, 5,992 px of it the flow map. The owner
+is in Abu Dhabi and the wife does the steps in Indonesia, but the app had no way to hand her the list.
+
+1. **Parts fold.** Each part of the flow map is a `<details>`. At load only the first unfinished part is open. One
+   button opens or closes all. What the reader opened survives a tab switch.
+2. **Send the tasks in Indonesia.** One button builds plain text: every step done in Indonesia that is not finished,
+   in step order, with its map number. It goes to the phone's share sheet; without one it is copied; without a
+   clipboard it is shown in a text box to copy by hand. Always Indonesian (it is for the family). Nothing is sent by
+   the app itself. Hidden on the licence tab (no step in Indonesia).
+
+Laws (gate `tools/qa-prd59-audit.mjs` A5, red on v65.23: 3 failed):
+- A5 fold, 390x844: 5 parts, 1 open at load (the first), headers at least 48 px, open all and close all work,
+  42 of 42 steps kept, section 1,929 px folded against 5,978 px open.
+- A5 send: the copied text is exactly the 29 open steps in Indonesia, in order.
+- A5 send follows saved status: one step marked done, 29 lines become 28.
+- A5 licence tab: button hidden, nothing copied.
+- A4 unchanged (measured with the parts open): 3 sizes, 3 tabs.
+
+Not proven: the share sheet on a real phone (the gate uses a stand-in clipboard); real Safari.

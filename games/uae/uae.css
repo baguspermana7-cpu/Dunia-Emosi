@@ -529,6 +529,19 @@ html[lang="en"] .u-id-only { display: none; }
 #alur-chart.u-fl { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); gap: 14px; align-items: start; }
 .u-rl-part { background: var(--u-surface); border: 1.5px solid var(--u-line); border-radius: 16px; padding: 14px 12px 10px; display: grid; gap: 8px; min-width: 0; }
 .u-rl-part h4 { margin: 0; font-size: 17px; display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+/* 8.18: a part folds; its header is the whole tap row */
+details.u-rl-part { display: block; padding: 0 12px; }
+details.u-rl-part[open] { padding-bottom: 10px; }
+details.u-rl-part > summary { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 52px; cursor: pointer; list-style: none; font-family: var(--u-display, inherit); font-size: 17px; font-weight: 700; }
+details.u-rl-part > summary::-webkit-details-marker { display: none; }
+details.u-rl-part > summary > span:first-child { flex: 1; min-width: 0; }
+details.u-rl-part > summary::after { content: ''; flex: none; width: 9px; height: 9px; margin: 0 4px 4px 2px; border: solid var(--u-act); border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); transition: transform .16s ease-out; }
+details.u-rl-part[open] > summary::after { transform: rotate(-135deg); margin-bottom: -4px; }
+details.u-rl-part > summary:focus-visible { outline: 3px solid var(--u-focus); outline-offset: 2px; border-radius: 10px; }
+details.u-rl-part > .u-progress { display: block; margin-bottom: 10px; }
+.u-rl-tools { flex-wrap: wrap; }
+.u-rl-text { width: 100%; box-sizing: border-box; font: inherit; font-size: 16px; padding: 10px; border: 1.5px solid var(--u-line); border-radius: 12px; background: var(--u-surface); color: inherit; }
+@media (prefers-reduced-motion: reduce) { details.u-rl-part > summary::after { transition: none; } }
 .u-rl { list-style: none; margin: 6px 0 0; padding: 0; }
 .u-rl + .u-rl { margin-top: 14px; padding-top: 14px; border-top: 1px dashed var(--u-line); }
 .u-rl li { position: relative; padding-bottom: 14px; }

@@ -9,9 +9,9 @@
 <meta name="description" content="Dua alat untuk orang tua yang pindah kerja ke Abu Dhabi: kelengkapan dokumen dan persiapan SIM.">
 <meta name="theme-color" content="#fef9e7">
 <title>Relocation to UAE</title>
-<link rel="stylesheet" href="../assets/fonts/fonts.css?v=v65.23-20261129a">
-<link rel="stylesheet" href="du-buttons.css?v=v65.23-20261129a">
-<link rel="stylesheet" href="uae/uae.css?v=v65.23-20261129a">
+<link rel="stylesheet" href="../assets/fonts/fonts.css?v=v65.24-20261130a">
+<link rel="stylesheet" href="du-buttons.css?v=v65.24-20261130a">
+<link rel="stylesheet" href="uae/uae.css?v=v65.24-20261130a">
 </head>
 <body>
 <header class="u-top">
@@ -83,6 +83,12 @@
     <p class="u-muted" id="alur-none" hidden>Lama tiap langkah di bagian ini belum ada datanya. Gambar menunjukkan urutannya.</p>
     <h3 id="alur-chart-h">Urutan langkah</h3>
     <p class="u-muted u-small">Garis berarti langkah di atas harus selesai dulu. Syarat lain tertulis di langkahnya. Ketuk langkah untuk membukanya.</p>
+    <div class="u-row u-rl-tools">
+      <button type="button" class="u-chip" id="alur-all" aria-controls="alur-chart" aria-expanded="false"><span>Buka semua</span></button>
+      <button type="button" class="u-chip" id="alur-share"><span>Kirim tugas di Indonesia</span></button>
+    </div>
+    <p class="u-muted u-small" id="alur-share-msg" role="status"><span></span></p>
+    <textarea class="u-rl-text" id="alur-share-text" rows="8" readonly hidden aria-label="Daftar tugas di Indonesia" data-noi18n></textarea>
     <div class="u-fl" id="alur-chart"></div>
   </section>
   <section class="u-sec u-stack" aria-labelledby="tr-h" id="tracker">
@@ -100,15 +106,15 @@
   </section>
   <p class="u-muted u-sec">Biaya dan aturan bisa berubah. Setiap angka di dalam membawa tanggal cek dan sumbernya.</p>
 </main>
-<script src="uae/uae-store.js?v=v65.23-20261129a"></script>
-<script src="uae/uae-flow.js?v=v65.23-20261129a"></script>
-<script src="uae/uae-quiz.js?v=v65.23-20261129a"></script>
-<script src="uae/uae-sim-bank.js?v=v65.23-20261129a"></script>
-<script src="uae/uae-docs-data.js?v=v65.23-20261129a"></script>
-<script src="uae/uae-family-data.js?v=v65.23-20261129a"></script>
-<script src="uae/uae-koper-data.js?v=v65.23-20261129a"></script>
-<script src="uae/uae-tracker.js?v=v65.23-20261129a"></script>
-<script src="uae/uae-alur.js?v=v65.23-20261129a"></script>
+<script src="uae/uae-store.js?v=v65.24-20261130a"></script>
+<script src="uae/uae-flow.js?v=v65.24-20261130a"></script>
+<script src="uae/uae-quiz.js?v=v65.24-20261130a"></script>
+<script src="uae/uae-sim-bank.js?v=v65.24-20261130a"></script>
+<script src="uae/uae-docs-data.js?v=v65.24-20261130a"></script>
+<script src="uae/uae-family-data.js?v=v65.24-20261130a"></script>
+<script src="uae/uae-koper-data.js?v=v65.24-20261130a"></script>
+<script src="uae/uae-tracker.js?v=v65.24-20261130a"></script>
+<script src="uae/uae-alur.js?v=v65.24-20261130a"></script>
 <script>
 // PRD-59 L1: the landing shows each tool's saved progress, from the same engines the tools use. Always a count and a
 // bar, also at 0, so the 2x2 grid reads the same before and after the first tick.
@@ -134,8 +140,8 @@
   }
 })()
 </script>
-<script src="uae/uae-i18n-en.js?v=v65.23-20261129a"></script>
-<script src="uae/uae-i18n.js?v=v65.23-20261129a"></script>
-<script src="sw-reload.js?v=v65.23-20261129a"></script>
+<script src="uae/uae-i18n-en.js?v=v65.24-20261130a"></script>
+<script src="uae/uae-i18n.js?v=v65.24-20261130a"></script>
+<script src="sw-reload.js?v=v65.24-20261130a"></script>
 </body>
 </html>

@@ -16,6 +16,7 @@
     { id: 'sim', title: 'SIM', steps: S.process.steps, phases: [], saved: (Q.migrate(UAEStore.read(UAEStore.KEYS.sim, {})).process) || { steps: {} }, href: 'ujian-sim-abudhabi.html', lane: 'ae' }
   ]
   var cur = 'family', STATUS = { todo: 'Belum', doing: 'Sedang', done: 'Selesai' }
+  var opened = {} // 8.18: which parts the reader has open, per track; unset = the first unfinished part
   function today() { var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') }
   function fmt(iso) { return new Date(iso + 'T00:00:00').toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) }
   function tick(iso) { return new Date(iso + 'T00:00:00').toLocaleDateString('id-ID', { day: 'numeric', month: 'numeric' }) }
@@ -43,9 +44,12 @@
   function renderChart() {
     var t = track(), num = {}, need = {}
     t.steps.forEach(function (s, i) { num[s.id] = i + 1 })
-    $('alur-chart').innerHTML = parts(t).map(function (p, pi) {
+    var ps = parts(t), first = -1
+    ps.forEach(function (p, i) { var pr = F.progress(p.steps, t.saved); if (first < 0 && pr.done < pr.n) first = i })
+    if (!opened[cur]) { opened[cur] = {}; if (ps[Math.max(first, 0)]) opened[cur][ps[Math.max(first, 0)].id] = 1 }
+    $('alur-chart').innerHTML = ps.map(function (p, pi) {
       var r = rails(p.steps), pr = F.progress(p.steps, t.saved)
-      return '<section class="u-rl-part" data-part="' + esc(p.id) + '"><h4><span>' + esc(p.title) + '</span> <span class="u-muted" data-noi18n>' + pr.done + '/' + pr.n + '</span></h4>' +
+      return '<details class="u-rl-part" data-part="' + esc(p.id) + '"' + (opened[cur][p.id] ? ' open' : '') + '><summary><span>' + esc(p.title) + '</span> <span class="u-muted" data-noi18n>' + pr.done + '/' + pr.n + '</span></summary>' +
         '<span class="u-progress"><i style="--p:' + (pr.n ? pr.done / pr.n : 0) + '"></i></span>' +
         r.chains.map(function (c) {
           return '<ol class="u-rl">' + c.map(function (s) {
@@ -57,9 +61,28 @@
               '<span class="u-fl-meta"><span class="u-tag u-at-' + place + '">' + F.PLACE[place] + '</span>' + (st !== 'todo' ? '<span class="u-tag u-fl-st">' + STATUS[st] + '</span>' : '') +
               (waits.length ? '<span class="u-muted u-fl-w">Setelah langkah <b>' + waits.join(', ') + '</b></span>' : '') + '</span></a></li>'
           }).join('') + '</ol>'
-        }).join('') + '</section>'
+        }).join('') + '</details>'
     }).join('')
+    syncAll()
     return need
+  }
+  // 8.18: fold and unfold. The button says what a tap will do.
+  function partsEl() { return [].slice.call($('alur-chart').querySelectorAll('details.u-rl-part')) }
+  function syncAll() { var d = partsEl(), all = d.length && d.every(function (x) { return x.open }); $('alur-all').firstElementChild.textContent = all ? 'Tutup semua' : 'Buka semua'; $('alur-all').setAttribute('aria-expanded', String(!!all)) }
+  // 8.18: the open steps done in Indonesia, as plain text for the person there. Always Indonesian: it is for the family.
+  function tasks() {
+    var t = track(), out = []
+    t.steps.forEach(function (s, i) { if ((t.lane || F.placeOf(s)) === 'id' && F.state(t.saved, s.id).status !== 'done') out.push((i + 1) + '. ' + s.title) })
+    return out
+  }
+  function say(m) { $('alur-share-msg').firstElementChild.textContent = m }
+  function send() {
+    var list = tasks(); if (!list.length) return
+    var text = 'Tugas di Indonesia, ' + track().title + ' (' + list.length + ' langkah belum selesai):\n' + list.join('\n')
+    if (navigator.share) { navigator.share({ text: text }).then(function () { say('Daftar dikirim.') }, function () {}); return }
+    var done = function () { say('Daftar disalin. Tempel di WhatsApp atau pesan lain.') }
+    var manual = function () { var a = $('alur-share-text'); a.hidden = false; a.value = text; a.focus(); a.select(); say('Salin teks di bawah ini.') }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, manual); else manual()
   }
   // schedule bars. rows: [{ id, label html, s, e, k, place, crit }]
   function bars(sc, rows) {
@@ -95,8 +118,12 @@
     $('alur-tabs').innerHTML = TRACKS.map(function (t) { var p = F.progress(t.steps, t.saved); return '<button type="button" class="u-chip" data-alur="' + t.id + '" aria-pressed="' + (t.id === cur) + '">' + '<span>' + esc(t.title) + '</span> <span data-noi18n>(' + p.done + '/' + p.n + ')</span></button>' }).join('')
     var need = renderChart(); renderTime()
     var t = track()
+    $('alur-share').hidden = !tasks().length; say(''); $('alur-share-text').hidden = true
     window.__uaeAlur = { track: cur, steps: t.steps.length, parts: parts(t).length, need: need }
   }
   $('alur-tabs').addEventListener('click', function (e) { var b = e.target.closest('[data-alur]'); if (!b) return; cur = b.dataset.alur; render(); var again = document.querySelector('[data-alur="' + cur + '"]'); if (again) again.focus({ preventScroll: true }) })
+  $('alur-all').addEventListener('click', function () { var d = partsEl(), open = !d.every(function (x) { return x.open }); d.forEach(function (x) { x.open = open }) })
+  $('alur-chart').addEventListener('toggle', function (e) { var d = e.target; if (!d.dataset || !d.dataset.part) return; if (d.open) opened[cur][d.dataset.part] = 1; else delete opened[cur][d.dataset.part]; syncAll() }, true)
+  $('alur-share').addEventListener('click', send)
   render()
 })()

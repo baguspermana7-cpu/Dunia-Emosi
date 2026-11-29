@@ -150,6 +150,7 @@ try {
     const { p, errs } = await open(w, h, 'relokasi-uae'), rows = []
     for (const tr of ['family', 'docs', 'sim']) {
       await p.evaluate(tr => document.querySelector('[data-alur="' + tr + '"]').click(), tr); await sleep(350)
+      await p.evaluate(() => document.querySelectorAll('#alur-chart details').forEach(d => { d.open = true })); await sleep(120) // 8.18: parts fold; A4 measures them open
       rows.push(await p.evaluate(tr => {
         const q = s => [...document.querySelectorAll(s)], A = window.__uaeAlur, nodes = q('#alur-chart .u-fl-node')
         const num = {}; nodes.forEach(n => { num[n.dataset.id] = +n.querySelector('.u-fl-n').textContent })
@@ -178,6 +179,40 @@ try {
       ok(st.k === 'done' && /\(1\/\d+\)/.test(st.tab) && opened, `A4 flow map follows saved status: box ${id} is "${st.k}", tab "${st.tab}", its link opens that step (${opened})`)
       await p.evaluate(keys => keys.forEach(k => localStorage.removeItem(k)), KEYS)
     }
+    await p.close()
+  }
+  // A5 (PRD-59 8.18): easier on a phone. The parts of the flow map fold, and the open tasks in Indonesia can be sent.
+  {
+    const { p, errs } = await open(390, 844, 'relokasi-uae')
+    await p.evaluate(() => { window.__copied = null; Object.defineProperty(navigator, 'share', { value: undefined, configurable: true }); Object.defineProperty(navigator, 'clipboard', { value: { writeText: t => { window.__copied = t; return Promise.resolve() } }, configurable: true }) })
+    const fold = await p.evaluate(() => {
+      const d = [...document.querySelectorAll('#alur-chart details.u-rl-part')], sum = d.map(x => x.querySelector('summary')).filter(Boolean)
+      const firstOpen = d.findIndex(x => x.open), open0 = d.filter(x => x.open).length, all = document.getElementById('alur-all')
+      const h0 = document.getElementById('alur').getBoundingClientRect().height
+      if (all) all.click()
+      const allOpen = d.length > 0 && d.every(x => x.open), h1 = document.getElementById('alur').getBoundingClientRect().height
+      if (all) all.click()
+      return { parts: d.length, open: open0, firstOpen, small: sum.filter(x => x.getBoundingClientRect().height < 48).length, allOpen, h0: Math.round(h0), h1: Math.round(h1), closedAgain: d.every(x => !x.open), nodes: document.querySelectorAll('#alur-chart .u-fl-node').length, steps: window.__uaeAlur.steps }
+    })
+    ok(fold.parts >= 4 && fold.open === 1 && fold.firstOpen === 0 && fold.small === 0 && fold.allOpen && fold.closedAgain && fold.nodes === fold.steps && fold.h0 < fold.h1 * 0.5 && errs.length === 0,
+      `A5 flow map folds at 390x844: ${fold.parts} parts, ${fold.open} open at load (index ${fold.firstOpen}), headers under 48 px: ${fold.small}, "open all" opens all (${fold.allOpen}) and closes all (${fold.closedAgain}), ${fold.nodes}/${fold.steps} steps kept, section ${fold.h0} px folded against ${fold.h1} px open`)
+    const share = async () => { await p.evaluate(() => { window.__copied = null; const b = document.getElementById('alur-share'); if (b) b.click() }); await sleep(250); return p.evaluate(() => ({ t: window.__copied, msg: (document.getElementById('alur-share-msg') || {}).textContent || '', hidden: !document.getElementById('alur-share') || document.getElementById('alur-share').hidden })) }
+    const want = () => p.evaluate(() => { const A = window.UAEFlow, saved = A.migrate(UAEStore.read(UAEStore.KEYS.family, {})); return [...document.querySelectorAll('#alur-chart .u-fl-node')].map(n => ({ id: n.dataset.id, n: n.querySelector('.u-fl-n').textContent, title: n.querySelector('.u-fl-t').textContent, id_: !!n.querySelector('.u-at-id'), done: A.state(saved, n.dataset.id).status === 'done' })) })
+    const s1 = await share(), w1 = await want()
+    const need1 = w1.filter(x => x.id_ && !x.done).sort((x, y) => x.n - y.n), lines1 = (s1.t || '').split('\n').filter(l => /^\d+\. /.test(l))
+    const exact1 = lines1.length === need1.length && need1.every((x, i) => lines1[i] === x.n + '. ' + x.title)
+    ok(!!s1.t && need1.length > 0 && exact1 && /disalin/i.test(s1.msg) && errs.length === 0, `A5 send tasks: the copied text lists the ${need1.length} open steps in Indonesia, in order and nothing else (${lines1.length} lines, exact ${exact1}); message "${s1.msg.slice(0, 60)}"`)
+    // a finished step leaves the list
+    const gone = need1[0]
+    await p.evaluate(id => { const k = UAEStore.KEYS.family, v = UAEStore.read(k, {}); v.v = v.v || 1; v.steps = v.steps || {}; v.steps[id] = Object.assign({}, v.steps[id], { status: 'done' }); UAEStore.write(k, v) }, gone.id)
+    await p.reload({ waitUntil: 'domcontentloaded' }); await sleep(900)
+    await p.evaluate(() => { Object.defineProperty(navigator, 'share', { value: undefined, configurable: true }); Object.defineProperty(navigator, 'clipboard', { value: { writeText: t => { window.__copied = t; return Promise.resolve() } }, configurable: true }) })
+    const s2 = await share(), lines2 = (s2.t || '').split('\n').filter(l => /^\d+\. /.test(l))
+    ok(lines2.length === need1.length - 1 && !lines2.includes(gone.n + '. ' + gone.title), `A5 send tasks follows saved status: step ${gone.n} marked done, list ${need1.length} -> ${lines2.length}, that step gone`)
+    await p.evaluate(() => document.querySelector('[data-alur="sim"]').click()); await sleep(300)
+    const s3 = await share()
+    ok(s3.hidden && !s3.t, `A5 the licence tab has no step in Indonesia: send button hidden (${s3.hidden}), nothing copied`)
+    await p.evaluate(keys => keys.forEach(k => localStorage.removeItem(k)), KEYS)
     await p.close()
   }
   fs.rmSync(tmp, { recursive: true, force: true })
