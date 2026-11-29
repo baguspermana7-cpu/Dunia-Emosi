@@ -952,7 +952,7 @@ body:has(#screen-result.active) .achievement-toast.show { transform:translate(-5
 }
 .home-title-sub {
   font-size: 12px; font-weight: 900; color: rgba(255,255,255,0.65);
-  letter-spacing: 2.5px; margin-top: 6px;
+  letter-spacing: 1.4px; margin-top: 6px; white-space: nowrap;
   text-shadow: 0 2px 4px rgba(0,0,0,0.6);
 }
 /* Leo floating — top-right, like CaveBoy character */
@@ -1027,6 +1027,7 @@ body:has(#screen-result.active) .achievement-toast.show { transform:translate(-5
   display: flex; justify-content: center; gap: 9px;
   padding: 6px 18px 4px;
   margin-top: auto;
+  margin-bottom: 24px; /* clear of the small train that runs along the bottom edge (audit B-06) */
 }
 .home-cube {
   display: flex; flex-direction: column; align-items: center; gap: 4px;
@@ -8505,11 +8506,13 @@ button:disabled, [aria-disabled="true"] {
 /* PRD-59: the parent link under the main buttons (Relocation to UAE). Quiet on purpose: a dark stone pill, not a
    bright game button, so a child is not drawn to it. */
 .home-parent-link {
-  display: flex; align-items: center; gap: 10px; max-width: 404px; width: calc(100% - 36px); margin: 4px auto 0;
+  display: flex; box-sizing: border-box; align-items: center; gap: 10px; max-width: 404px; width: calc(100% - 36px); margin: 4px auto 0;
   min-height: 48px; padding: 8px 16px; border-radius: 50px; text-decoration: none; color: #fff;
   background: rgba(30, 36, 52, 0.78); border: 1px solid rgba(255, 255, 255, 0.22);
   font-family: 'Nunito', sans-serif; transition: transform .1s ease-out, background-color .15s ease-out;
 }
+/* line 887 gives every welcome child width 100 %; the id rule there outranks the class (audit B-06) */
+#screen-welcome > .home-parent-link { width: calc(100% - 36px); }
 .home-parent-link:active { transform: translateY(2px); }
 .home-parent-link:focus-visible { outline: 3px solid #fde68a; outline-offset: 2px; }
 .home-parent-tag { font-size: 12px; font-weight: 800; background: rgba(255, 255, 255, 0.16); border-radius: 6px; padding: 2px 8px; }

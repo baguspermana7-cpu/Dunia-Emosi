@@ -517,3 +517,22 @@ mudah dilihat dan valid." Dua agen audit read-only; laporan lengkap: `PRD-58-aud
   gambar tetangga. 14 berkas lain (G-01 sisanya, G-03) TIDAK bisa dipotong ulang: lembar sumbernya sudah tidak ada
   di repo, riwayat git, atau disk. Perlu gambar baru. `tools/qa-g27-pics.mjs` mengukur 330 gambar G27: 92 dengan
   sisi pendek di bawah 128 px, 29 menyentuh tepi, 20 terpotong lurus. Alat ini laporan, belum gate (masih merah).
+
+### Audit B-06, hub on a phone (v65.23, 2026-11-29)
+- Tagline: `white-space: nowrap`, letter-spacing 2.5 px to 1.4 px. Before: 2 lines (h 32 px), lone glyph. After: 1 line (h 16 px).
+- "Relocation to UAE" row: `#screen-welcome > *` (style.css:887) forced width 100 %. New rule
+  `#screen-welcome > .home-parent-link`. Before: x 0, w 390. After: x 18, w 354 (same inset as the buttons).
+- Bottom row against the train: `.home-cubes` margin-bottom 24 px. Before: row ends at y 808, train starts at 794.
+  After: row ends at 784. At 360x640: row ends 580, train starts 590.
+- Proof: measured boxes and screenshots at 390x844 and 360x640, looked at.
+
+### Audit E-01, wrong EmojiMap pictures (v65.23, 2026-11-29)
+- Fixed from the named library (no new art): conifer emoji to `lib:mojo-prop/tree-pine` (was the leafy bush),
+  siren emoji to `lib:mojo-item/siren-bar` (was a bell). Neither emoji is used on a Pokemon page, where `lib:` is off.
+- Proof: on index.html, selamatkan-kereta.html and balapan-kereta.html both keys resolve, the files answer 200,
+  the pictures are in the DOM (index: 7 images) and 0 raw emoji remain.
+- Still open, with the reason:
+  - palm, deciduous tree, frog: correct art exists in the library (gt-el/palm-tree, kereta-prop/tree-round,
+    animals/frog) but these emoji are used on Pokemon pages, where a `lib:` value stays an emoji (owner rule
+    2026-09-27). Needs art in the main DB or an owner decision on that rule.
+  - full moon, baby chick, volleyball, clover/herb, steam locomotive (364 uses): no correct picture exists. New art.

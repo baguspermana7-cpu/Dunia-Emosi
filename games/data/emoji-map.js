@@ -118,7 +118,7 @@
     // ── Sky / decor (UISprites: deco) ──
     '☀': 'deco:sun', '🌞': 'deco:sun', '🌙': 'deco:moon', '🌛': 'deco:moon', '🌜': 'deco:moon',
     '🌕': 'deco:moon', '☁': 'deco:cloud', '⛅': 'deco:cloud', '🌤': 'deco:cloud', '🌳': 'deco:tree',
-    '🌲': 'deco:tree', '🌴': 'deco:tree', '🌈': 'deco:rainbow', '🍄': 'deco:mushroom', '🌸': 'deco:flower-pink',
+    '🌲': 'lib:mojo-prop/tree-pine', '🌴': 'deco:tree', '🌈': 'deco:rainbow', '🍄': 'deco:mushroom', '🌸': 'deco:flower-pink',
     '🌺': 'deco:flower-pink', '🌷': 'deco:flower-pink', '🌻': 'deco:flower-yellow', '🌼': 'deco:flower-yellow',
     '🌱': 'deco:grass', '🌾': 'deco:grass',
 
@@ -135,7 +135,7 @@
     '📳': 'ui/10', '📴': 'ui/10', '⚙': 'ui/11', '🏠': 'ui/12', '🏡': 'ui/12', '🗺': 'ui/13',
     '🔄': 'ui/14', '🔃': 'ui/14', '🔁': 'ui/15', '🔂': 'ui/15', '↩': 'ui/16', '↪': 'ui/16',
     '✅': 'ui/17', '☑': 'ui/17', '✔': 'ui/17', '❌': 'ui/18', '✖': 'ui/18', '❎': 'ui/18',
-    '⚠': 'ui/19', '🚨': 'ui/20', '🆘': 'ui/21', '🔍': 'ui/22', '🔎': 'ui/22', '🗑': 'ui/23',
+    '⚠': 'ui/19', '🚨': 'lib:mojo-item/siren-bar', '🆘': 'ui/21', '🔍': 'ui/22', '🔎': 'ui/22', '🗑': 'ui/23',
     '📝': 'ui/24', '✍': 'ui/25', '⬆': 'ui/26', '🔼': 'ui/26', '⬇': 'ui/27', '🔽': 'ui/27',
     '⬅': 'ui/28', '➡': 'ui/29', '👆': 'ui/30', '☝': 'ui/30', '🏁': 'ui/31', '🚦': 'ui/32', '🚥': 'ui/32',
     '🟢': 'ui/33', '🟩': 'ui/33', '🔴': 'ui/34', '🟥': 'ui/34', '🟡': 'ui/35', '🟨': 'ui/35',
