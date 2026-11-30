@@ -230,5 +230,12 @@ const seenP = new Set()
     ok(JSON.stringify(M(null, 'x')) === '{}' && M({ steps: { a: 3 } }, { steps: { a: { status: 'bogus' } } }).steps.a.status === 'todo', 'L8.20: damaged input gives a clean result')
   }
 }
+{ // L8.22: licence notes that arrive by link have the v1 step shape without "v"; the reader keeps them
+  const Qz = require('../games/uae/uae-quiz.js')
+  const m = Qz.migrate({ process: { steps: { eye: { status: 'done', date: '2026-12-01' } } } })
+  ok(m.v === 1 && m.process.steps.eye && m.process.steps.eye.status === 'done' && Array.isArray(m.history), 'L8.22: migrate keeps v1 licence steps saved without "v"')
+  const old = Qz.migrate({ process: { eye: true, steps: true }, wrong: ['a'] })
+  ok(old.process.steps.eye.status === 'done' && old.process.steps.steps.status === 'done' && old.q.a, 'L8.22: migrate still reads the first shape ({id: true})')
+}
 console.log(`test-uae-data: ${pass} passed, ${fail} failed`)
 process.exit(fail ? 1 : 0)

@@ -596,3 +596,31 @@ rule: 4 failed; red again for three code-review findings: 3 failed):
 
 Not proven: a real phone keyboard; real Safari. Limit: a word that is only inside a step (a document in its list) is
 not found; the reader opens the step for that.
+
+## 8.22 Mark the step done on the landing page; licence notes survive on a new phone (v65.28, 2026-12-01)
+
+Owner, 2026-11-30: "Continue improve more uiux dan fature2 agar mudah saya" (renewed 2026-12-01: "CONTINUE").
+
+1. **"Tandai selesai" on the landing page.** The landing page names the step to do now (one "Mulai dari sini" card,
+   three "Yang dikerjakan sekarang" cards), but finishing it meant: open the tool page, find the step, open it, tap
+   "Selesai". Each of the four cards now has a "Tandai selesai" button. The step is saved as done with today's date
+   and the page is read again from the saved data, so every number on it follows.
+2. **One tap takes it back.** After the tap a bar at the bottom says "Ditandai selesai: (step)" with "Batalkan".
+   "Batalkan" puts back the saved text exactly as it was. The bar is offered once and leaves after 20 seconds.
+3. **Bug found while building this, live since v65.25.** Licence (SIM) steps written without `"v": 1` were read as
+   the first saved shape and dropped. "Pindah ke HP lain" wrote exactly that on a phone with no licence data yet, so
+   the sender's licence steps did not show there, and opening the licence page then saved the empty list.
+   `UAEQuiz.migrate` now keeps steps that already have the v1 shape. A phone that already opened its licence page
+   after receiving cannot get those steps back; sending the link again repairs it.
+
+Laws (gate `tools/qa-prd59-audit.mjs` A9 and A7, `tools/test-uae-data.mjs` L8.22; red first: A9 crashed with 0 buttons,
+A7 new phone 2 failed, L8.22 1 failed on the old reader):
+- A9 buttons at 390x844: 4 buttons, each at least 44 px, no sideways scroll.
+- A9 each of the three "now" cards: done count +1, the next step changes, the bar names the step, undo at least 44 px.
+- A9 undo: the saved data is identical to before the tap, the bar is gone.
+- A9 "start here": the lead step is saved as done with a date, the lead moves on.
+- A9 a second load shows no bar.
+- A7 new phone, replace and merge: the licence step that arrived is read as done by the reader the pages use.
+- L8.22: `migrate` keeps v1 steps saved without "v", and still reads the first shape.
+
+Not proven: a real phone; real Safari. Limit: marking a step done here does not tick its papers; the paper count stays.

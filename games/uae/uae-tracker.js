@@ -56,23 +56,51 @@
     $('start-h').textContent = ls.title
     $('start-meta').textContent = [w.name || ls.issuer, (ls.cost && ls.cost.max ? costText(ls.cost) : 'gratis'), dd ? (dd.min === dd.max ? dd.min + ' hari' : dd.min + ' sampai ' + dd.max + ' hari') : ''].filter(Boolean).join(', ')
     $('start-go').href = lead.href + ls.id
+    if ($('start-done')) $('start-done').dataset.trDone = (lead.href.indexOf('visa') === 0 ? 'family' : lead.href.indexOf('pindah') === 0 ? 'docs' : 'sim') + ':' + ls.id
     $('start').hidden = false
   }
 
   // what to do now: the next open step of each tool, opened directly
-  var card = function (kind, steps, saved, id, href, num) {
+  var card = function (kind, steps, saved, id, href, num, key) {
     if (!id) return '<li class="u-tr-next"><span class="u-tr-kind">' + kind + '</span><b>Semua langkah selesai.</b></li>'
     var s = steps.filter(function (x) { return x.id === id })[0], c = s.cost || {}
     var cost = costText(c)
     var st = F.state(saved, id).status
     return '<li class="u-tr-next"><a href="' + href + '"><span class="u-tr-kind">' + kind + ', langkah ' + num + (st === 'doing' ? ', sedang dikerjakan' : '') + '</span>' +
-      '<b>' + esc(s.title) + '</b><span class="u-muted u-small">' + esc(s.issuer || '') + '</span><span class="u-money u-small">' + esc(cost) + (s.payer === 'employer' ? ', dibayar pemberi kerja' : '') + '</span></a></li>'
+      '<b>' + esc(s.title) + '</b><span class="u-muted u-small">' + esc(s.issuer || '') + '</span><span class="u-money u-small">' + esc(cost) + (s.payer === 'employer' ? ', dibayar pemberi kerja' : '') + '</span></a>' +
+      '<button type="button" class="u-btn u-tr-done" data-tr-done="' + key + ':' + esc(id) + '">Tandai selesai</button></li>'
   }
   var nd = F.next(D.steps, docs), ns = F.next(S.process.steps, simP), nf = (pl && pl.first) || F.next(fam.steps, famS)
   var idx = function (steps, id) { var i = 0; steps.some(function (s, k) { i = k; return s.id === id }); return i + 1 }
-  $('tr-next').innerHTML = card('Dokumen', D.steps, docs, nd, 'pindah-abudhabi.html#step-' + nd, idx(D.steps, nd)) +
-    card('Visa keluarga', fam.steps, famS, nf, 'visa-keluarga-uae.html#step-' + nf, idx(fam.steps, nf)) +
-    card('SIM', S.process.steps, simP, ns, 'ujian-sim-abudhabi.html#ps-' + ns, idx(S.process.steps, ns))
+  $('tr-next').innerHTML = card('Dokumen', D.steps, docs, nd, 'pindah-abudhabi.html#step-' + nd, idx(D.steps, nd), 'docs') +
+    card('Visa keluarga', fam.steps, famS, nf, 'visa-keluarga-uae.html#step-' + nf, idx(fam.steps, nf), 'family') +
+    card('SIM', S.process.steps, simP, ns, 'ujian-sim-abudhabi.html#ps-' + ns, idx(S.process.steps, ns), 'sim')
+
+  // PRD-59 8.22: the step to do now is marked done here, without opening its page. The page is read again from the
+  // saved data (one source of truth), and the tap can be taken back once, exactly: the old saved text is put back.
+  var UNDO = 'dunia-uae-undo-v1', KEY = { docs: UAEStore.KEYS.docs, family: UAEStore.KEYS.family, sim: UAEStore.KEYS.sim }
+  var ALL = { docs: [D.steps, docs], family: [fam.steps, famS], sim: [S.process.steps, simP] }
+  function raw(k) { try { return localStorage.getItem(k) } catch (e) { return null } }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-tr-done]'); if (!b) return
+    var at = b.dataset.trDone.indexOf(':'), kind = b.dataset.trDone.slice(0, at), id = b.dataset.trDone.slice(at + 1), set = ALL[kind]; if (!set) return
+    var step = set[0].filter(function (x) { return x.id === id })[0]; if (!step) return
+    var old = raw(KEY[kind]), next = F.apply(set[1], id, { status: 'done' })
+    if (!UAEStore.write(KEY[kind], kind === 'sim' ? Object.assign({}, sim, { process: next }) : next)) return
+    try { sessionStorage.setItem(UNDO, JSON.stringify({ key: KEY[kind], old: old, title: step.title })) } catch (e2) {}
+    location.reload()
+  })
+  var undo = null
+  try { undo = JSON.parse(sessionStorage.getItem(UNDO) || 'null'); sessionStorage.removeItem(UNDO) } catch (e3) {}
+  if (undo && undo.key && $('tr-undo')) {
+    $('tr-undo-t').textContent = String(undo.title || '')
+    $('tr-undo').hidden = false
+    $('tr-undo-b').addEventListener('click', function () {
+      try { if (undo.old == null) localStorage.removeItem(undo.key); else localStorage.setItem(undo.key, undo.old) } catch (e4) {}
+      location.reload()
+    })
+    setTimeout(function () { $('tr-undo').hidden = true }, 20000)
+  }
 
   // the whole journey: 4 document phases, then 3 licence stages
   var rows = D.phases.map(function (ph) {

@@ -48,14 +48,14 @@ try {
     for (let round = 0; round < 3; round++) {
       const n = await p.evaluate(() => {
         const vis = e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 }
-        window.__q = [...document.querySelectorAll('button, summary, input[type=checkbox], a[href^="#"]')].filter(e => vis(e) && !e.disabled && e.id !== 'btn-print' && e.id !== 'btn-restore' && e.dataset.act !== 'restore' && e.id !== 'kp-reset' && !/^(lang|btn-lang)/.test(e.id) && !e.closest('.u-lang') && e.dataset.act !== 'quit' && e.dataset.act !== 'backup' && e.id !== 'btn-backup')
+        window.__q = [...document.querySelectorAll('button, summary, input[type=checkbox], a[href^="#"]')].filter(e => vis(e) && !e.disabled && e.id !== 'btn-print' && e.id !== 'btn-restore' && !e.dataset.trDone && e.id !== 'tr-undo-b' && e.dataset.act !== 'restore' && e.id !== 'kp-reset' && !/^(lang|btn-lang)/.test(e.id) && !e.closest('.u-lang') && e.dataset.act !== 'quit' && e.dataset.act !== 'backup' && e.id !== 'btn-backup')
         return window.__q.length
       })
       for (let i = 0; i < Math.min(n, 140); i++) {
         const lab = await p.evaluate(i => { if (!window.__q) return '__gone'; const e = window.__q[i]; if (e && e.isConnected) { e.scrollIntoView({ block: 'center' }); const l = (e.id || e.dataset.act || e.textContent || e.tagName).trim().slice(0, 40); e.click(); return l } return '' }, i).catch(() => '__gone'); taps++
         if (lab === '__gone') { await sleep(600); break }
         lastTap = lab || lastTap
-        if (i % 12 === 0) { await sleep(30); const hh = await health(p); if (bad(hh) && !worst) worst = { i, round, ...hh } }
+        if (i % 12 === 0) { await sleep(30); const hh = await health(p).catch(() => null); if (!hh) { await sleep(900); break } if (bad(hh) && !worst) worst = { i, round, ...hh } } // a tap that reloads the page (mark as done, undo) ends the round
         await p.evaluate(() => { const x = document.getElementById('u-tipbox-x'), bx = document.getElementById('u-tipbox'); if (x && bx && (bx.matches(':popover-open') || bx.classList.contains('show'))) x.click() }).catch(() => {})
       }
       await sleep(120)
@@ -267,6 +267,15 @@ try {
       ok(ui.merge >= 44 && ui.yes >= 44 && ui.no >= 44 && ui.focus === 'bw-merge' && ui.sw <= 390, `A7 receive panel at 390x844: merge ${ui.merge} px, replace ${ui.yes} px, cancel ${ui.no} px, focus on "${ui.focus}", page width ${ui.sw}`)
       ok(m.f1 === 'done' && m.mine === 'done' && m.bag && m.sim === 'done/done' && m.hist === '[{"score":3,"total":10}]' && !/bawa/.test(m.hash) && errs.length === 0, `A7 merge: sender's finished step ${m.f1}, this phone's own finished step ${m.mine}, suitcase of both ${m.bag}, licence steps ${m.sim}, quiz history ${m.hist}, hash "${m.hash}", page errors ${errs.length}`)
     }
+    { // a phone with no licence data yet: the licence steps that arrive must survive the reader the pages use
+      for (const how of ['bw-yes', 'bw-merge']) {
+        await p.evaluate(keys => keys.forEach(k => localStorage.removeItem(k)), KEYS)
+        await p.goto('about:blank'); await p.goto(link, { waitUntil: 'domcontentloaded' }); await sleep(900)
+        await p.evaluate(id => document.getElementById(id).click(), how); await sleep(1500)
+        const got = await p.evaluate(() => { const m = UAEQuiz.migrate(UAEStore.read(UAEStore.KEYS.sim, {})); return ((m.process.steps || {}).s1 || {}).status + ' v' + m.v + ' tracker ' + (window.__uaeTracker.next || [])[1] })
+        ok(/^done v1 /.test(got) && !/tracker s1$/.test(got), `A7 new phone, ${how}: licence step s1 read by the pages as "${got}"`)
+      }
+    }
     await p.evaluate(keys => keys.forEach(k => localStorage.removeItem(k)), KEYS)
     await p.close()
   }
@@ -313,6 +322,34 @@ try {
     }
     ok(errs.length === 0, `A8 ${f}: page errors ${errs.length} ${errs[0] || ''}`)
     await p.evaluate(() => localStorage.removeItem('dunia-uae-lang-v1')); await p.close()
+  }
+  // A9 (PRD-59 8.22): the step to do now is marked done on the landing page itself, and one tap takes it back
+  {
+    const { p, errs } = await open(390, 844, 'relokasi-uae')
+    const snap = () => p.evaluate(keys => keys.map(k => localStorage.getItem(k) || '').join('|'), KEYS)
+    const read = () => p.evaluate(() => { const t = window.__uaeTracker || {}, u = document.getElementById('tr-undo'), vis = e => !!e && e.getClientRects().length > 0
+      return { next: (t.next || []).join(','), lead: t.lead, done: t.done, btn: [...document.querySelectorAll('[data-tr-done]')].filter(vis).map(e => Math.round(e.getBoundingClientRect().height)), bar: vis(u), barText: u ? u.textContent.replace(/\s+/g, ' ').trim() : '', undo: vis(document.getElementById('tr-undo-b')) ? Math.round(document.getElementById('tr-undo-b').getBoundingClientRect().height) : 0, sw: document.documentElement.scrollWidth } })
+    const s0 = await snap(), r0 = await read()
+    ok(r0.btn.length === 4 && r0.btn.every(h => h >= 44) && !r0.bar && r0.sw <= 390, `A9 buttons at 390x844: ${r0.btn.length} "mark done" buttons, heights ${r0.btn.join('/')} px, undo bar shown ${r0.bar}, page width ${r0.sw}`)
+    for (const i of [1, 2, 3]) { // the three "now" cards: work documents, family visa, licence
+      const was = await read(), before = await snap()
+      const title = await p.evaluate(i => { const b = document.querySelectorAll('#tr-next [data-tr-done]')[i - 1]; const t = b.closest('li').querySelector('b').textContent; b.click(); return t }, i)
+      await sleep(1500)
+      const now = await read()
+      ok(now.done === was.done + 1 && now.next !== was.next && now.bar && now.barText.includes(title) && now.undo >= 44, `A9 card ${i} "${title.slice(0, 30)}": done ${was.done} -> ${now.done}, next steps changed (${now.next !== was.next}), bar says "${now.barText.slice(0, 60)}", undo button ${now.undo} px`)
+      await p.evaluate(() => document.getElementById('tr-undo-b').click()); await sleep(1500)
+      const back = await read(), after = await snap()
+      ok(after === before && back.done === was.done && back.next === was.next && !back.bar, `A9 card ${i} undo: saved data identical ${after === before}, done ${back.done}, bar shown ${back.bar}`)
+    }
+    const lead0 = (await read()).lead
+    await p.evaluate(() => document.getElementById('start-done').click()); await sleep(1500)
+    const l1 = await read(), st = await p.evaluate(id => { const K = UAEStore.KEYS, x = (UAEStore.read(K.family, {}).steps || {})[id] || {}; return x.status + ' ' + (x.date || '') }, lead0)
+    ok(/^done \d{4}-\d\d-\d\d$/.test(st) && l1.lead !== lead0 && l1.bar, `A9 "start here": step ${lead0} saved as "${st}", next lead ${l1.lead}, bar shown ${l1.bar}`)
+    await p.reload({ waitUntil: 'load' }); await sleep(700)
+    const l2 = await read()
+    ok(!l2.bar && l2.lead === l1.lead, `A9 a second load: bar shown ${l2.bar} (the undo is offered once), lead still ${l2.lead}`)
+    ok(errs.length === 0, `A9 page errors ${errs.length} ${errs[0] || ''}`)
+    await p.evaluate(keys => keys.forEach(k => localStorage.removeItem(k)), KEYS); await p.close()
   }
   fs.rmSync(tmp, { recursive: true, force: true })
 } finally { await b.close() }

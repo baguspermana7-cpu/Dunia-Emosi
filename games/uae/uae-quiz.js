@@ -64,7 +64,9 @@
     if (out.v === 1) return out
     var q = {}
     ;(out.wrong || []).forEach(function (id) { q[id] = { seen: 1, right: 0, streak: 0, last: '', box: 0 } })
-    var steps = {}
+    // PRD-59 8.22: notes that arrived by link on a phone with no licence data carry the v1 step shape without "v";
+    // those steps are kept, not read as the first shape and dropped
+    var v1 = out.process && out.process.steps, steps = v1 && typeof v1 === 'object' && !Array.isArray(v1) ? copy(v1) : {}
     Object.keys(out.process || {}).forEach(function (k) { if (out.process[k] === true) steps[k] = { status: 'done', started: '', date: '', actual: '', note: '', bring: {} } })
     return { v: 1, lang: out.lang === 'en' ? 'en' : 'iden', q: q, history: out.history || [], process: { steps: steps } }
   }
