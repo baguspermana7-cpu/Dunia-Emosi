@@ -206,5 +206,29 @@ const seenP = new Set()
   const builder = new URL('./build-uae-i18n.py', import.meta.url).pathname
   if (require('node:fs').existsSync(builder)) ok(require('node:child_process').spawnSync('python3', [builder, '--check']).status === 0, 'L23: uae-i18n-en.js is fresh (tools/build-uae-i18n.py --check)')
 }
+// PRD-59 8.20: merging the notes of two phones never loses a tick
+{
+  const ST = require('../games/uae/uae-store.js'), M = ST.merge
+  ok(typeof M === 'function', 'L8.20: UAEStore.merge exists')
+  if (typeof M === 'function') {
+    const mine = { v: 1, fx: 4400, steps: { a: { status: 'done', date: '2026-11-20', started: '2026-11-10', note: 'di sini', bring: { p: true } }, b: { status: 'todo' }, c: { status: 'doing', started: '2026-11-25', bring: { x: true } }, only: { status: 'doing' } } }
+    const theirs = { v: 1, fx: 4500, steps: { a: { status: 'doing', started: '2026-11-05', note: 'di sana', bring: { q: true } }, b: { status: 'done', date: '2026-11-28', started: '2026-11-27', actual: '150' }, c: { status: 'doing', started: '2026-11-22', bring: ['y'] }, far: { status: 'done', date: '2026-11-01' } } }
+    const keepMine = JSON.stringify(mine), keepTheirs = JSON.stringify(theirs), r = M(mine, theirs)
+    ok(r.steps.a.status === 'done' && r.steps.a.date === '2026-11-20' && r.steps.b.status === 'done' && r.steps.b.date === '2026-11-28' && r.steps.b.actual === '150', 'L8.20: the further status wins on either side, with its date and cost')
+    ok(r.steps.a.started === '2026-11-05' && r.steps.c.started === '2026-11-22', 'L8.20: the earlier start date is kept')
+    ok(r.steps.a.bring.p && r.steps.a.bring.q && r.steps.c.bring.x && r.steps.c.bring.y, 'L8.20: checked papers add up (also from an old list form)')
+    ok(r.steps.a.note === 'di sini\ndi sana' && M(r, theirs).steps.a.note === 'di sini\ndi sana', 'L8.20: both notes are kept, and merging again does not repeat them')
+    ok(r.steps.only.status === 'doing' && r.steps.far.status === 'done' && Object.keys(r.steps).length === 5, 'L8.20: a step only one phone knows is kept')
+    ok(r.fx === 4400, 'L8.20: where both phones hold a setting, this phone keeps its own')
+    ok(JSON.stringify(mine) === keepMine && JSON.stringify(theirs) === keepTheirs, 'L8.20: merge changes neither input')
+    ok(JSON.stringify(M(M(mine, theirs), theirs)) === JSON.stringify(r), 'L8.20: merging the same link twice changes nothing more')
+    const sameDone = s => Object.keys(s).filter(k => s[k].status === 'done').sort().join()
+    ok(sameDone(M(mine, theirs).steps) === sameDone(M(theirs, mine).steps), 'L8.20: both phones end with the same finished steps, whoever sends first')
+    const k = M({ got: { x1: true, x2: false }, loc: 'id' }, { got: { x2: true, x3: true }, loc: 'all' })
+    ok(k.got.x1 && k.got.x2 && k.got.x3 && k.loc === 'id', 'L8.20: packed suitcase items add up')
+    ok(M({ kids: [] }, { kids: [{ name: 'A' }] }).kids.length === 1 && M({ kids: [{ name: 'B' }] }, { kids: [{ name: 'A' }] }).kids[0].name === 'B', 'L8.20: the list of children comes over only when this phone has none')
+    ok(JSON.stringify(M(null, 'x')) === '{}' && M({ steps: { a: 3 } }, { steps: { a: { status: 'bogus' } } }).steps.a.status === 'todo', 'L8.20: damaged input gives a clean result')
+  }
+}
 console.log(`test-uae-data: ${pass} passed, ${fail} failed`)
 process.exit(fail ? 1 : 0)

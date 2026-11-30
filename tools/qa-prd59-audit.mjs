@@ -253,6 +253,20 @@ try {
     await p.evaluate(() => document.getElementById('bw-yes') && document.getElementById('bw-yes').click()); await sleep(1500)
     const afterP = await snap(p)
     ok(/#bawa=j\./.test(plainLink) && in4.shown && four(afterP) === four(srcP), `A6 without CompressionStream: plain link (${plainLink.length} characters) round-trips (${four(afterP) === four(srcP)})`)
+    // A7 (PRD-59 8.20): the receiving phone merges by default, so a tick made on either phone survives
+    {
+      await p.evaluate(keys => keys.forEach(k => localStorage.removeItem(k)), KEYS)
+      await p.evaluate(() => { const K = UAEStore.KEYS
+        UAEStore.write(K.family, { v: 1, steps: { f1: { status: 'doing' }, mine: { status: 'done', date: '2026-11-30' } } }); UAEStore.write(K.koper, { v: 1, got: { mineBag: true } })
+        UAEStore.write(K.sim, { history: [{ score: 3, total: 10 }], process: { steps: { m1: { status: 'done' } } } }) })
+      await p.goto('about:blank'); await p.goto(link, { waitUntil: 'domcontentloaded' }); await sleep(900)
+      const ui = await p.evaluate(() => { const v = id => { const e = document.getElementById(id); return e && !e.hidden ? Math.round(e.getBoundingClientRect().height) : 0 }; return { merge: v('bw-merge'), yes: v('bw-yes'), no: v('bw-no'), focus: (document.activeElement || {}).id, sw: document.documentElement.scrollWidth } })
+      await p.evaluate(() => document.getElementById('bw-merge') && document.getElementById('bw-merge').click()); await sleep(1500)
+      const m = await p.evaluate(() => { const K = UAEStore.KEYS, f = UAEStore.read(K.family, {}).steps || {}, g = UAEStore.read(K.koper, {}).got || {}, s = UAEStore.read(K.sim, {}), ps = (s.process || {}).steps || {}
+        return { f1: (f.f1 || {}).status, mine: (f.mine || {}).status, bag: !!g.mineBag && !!g.x1 && !!g.x2, sim: (ps.m1 || {}).status + '/' + (ps.s1 || {}).status, hist: JSON.stringify(s.history), hash: location.hash } })
+      ok(ui.merge >= 44 && ui.yes >= 44 && ui.no >= 44 && ui.focus === 'bw-merge' && ui.sw <= 390, `A7 receive panel at 390x844: merge ${ui.merge} px, replace ${ui.yes} px, cancel ${ui.no} px, focus on "${ui.focus}", page width ${ui.sw}`)
+      ok(m.f1 === 'done' && m.mine === 'done' && m.bag && m.sim === 'done/done' && m.hist === '[{"score":3,"total":10}]' && !/bawa/.test(m.hash) && errs.length === 0, `A7 merge: sender's finished step ${m.f1}, this phone's own finished step ${m.mine}, suitcase of both ${m.bag}, licence steps ${m.sim}, quiz history ${m.hist}, hash "${m.hash}", page errors ${errs.length}`)
+    }
     await p.evaluate(keys => keys.forEach(k => localStorage.removeItem(k)), KEYS)
     await p.close()
   }

@@ -534,3 +534,28 @@ Laws (gate `tools/qa-prd59-audit.mjs` A6, red on v65.24):
 - A6 without compression (`CompressionStream` removed): the link still round-trips.
 
 Not proven: the share sheet and a long link inside WhatsApp on a real phone; real Safari.
+
+## 8.20 Two phones merge instead of overwrite (v65.26, 2026-11-30)
+
+Owner, 2026-11-30: "CONTINUE". Found in 8.19: the received link replaced everything, so when both phones had ticked
+steps, the one who sent last erased the other's work.
+
+1. **Merge is the first button** on the receive panel: "Gabung dengan catatan di HP ini". "Ganti semua" stays as
+   the second button, "Batal" as the third.
+2. **Rule** (`UAEStore.merge`, this phone = a, the link = b): per step the further status wins (todo, doing, done)
+   with its date and cost; the earlier start date is kept; checked papers and packed suitcase items add up; both
+   notes are kept, once; a step only one phone knows is kept; a setting both phones hold stays this phone's; the list
+   of children comes over only when this phone has none.
+3. **What merge cannot do:** carry an un-tick. A step set back to "belum" on one phone returns to "selesai" after a
+   merge with a phone that still has it finished. "Ganti semua" is for that.
+
+Laws:
+- `tools/test-uae-data.mjs` L8.20, 13 checks: status, dates, papers, notes (no repeat on a second merge), unknown
+  steps, settings, inputs unchanged, same link twice changes nothing, same finished steps whoever sends first,
+  suitcase, children, damaged input. Red: with "this phone always wins" 3 fail; on the v65.25 store 1 fails.
+- `tools/qa-prd59-audit.mjs` A7, 390x844: three buttons at least 44 px, focus on merge, no sideways scroll; after
+  merge the sender's finished step and this phone's own finished step are both finished, suitcase of both, licence
+  steps of both, quiz history kept, address clean.
+- A6 unchanged (replace still equals the sender).
+
+Not proven: on a real phone; real Safari.

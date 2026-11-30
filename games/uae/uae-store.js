@@ -58,7 +58,47 @@
       r.readAsText(file)
     })
   }
-  var api = { read: read, write: write, pack: pack, backup: backup, restore: restore, KEYS: { docs: 'dunia-uae-docs-v1', sim: 'dunia-uae-sim-v1', family: 'dunia-uae-family-v1', familyMeta: 'dunia-uae-family-meta-v1', koper: 'dunia-uae-koper-v1' } }
+  // PRD-59 8.20: two phones, one family. Merging never loses a tick: the further status wins, checked things add up,
+  // and where both phones hold a value this phone's stays. a = this phone, b = the other one.
+  var RANK = { todo: 0, doing: 1, done: 2 }
+  function rank(s) { return RANK[s.status] || 0 }
+  function early(a, b) { return a && b ? (a < b ? a : b) : (a || b || '') }
+  function bag(x) {
+    var o = {}
+    if (Array.isArray(x)) x.forEach(function (k) { o[k] = true })
+    else if (plain(x)) Object.keys(x).forEach(function (k) { if (x[k]) o[k] = x[k] })
+    return o
+  }
+  function bothNotes(a, b) {
+    a = String(a || ''); b = String(b || '')
+    if (!b || a.indexOf(b) >= 0) return a
+    if (!a || b.indexOf(a) >= 0) return b
+    return a + '\n' + b
+  }
+  function mergeStep(a, b) {
+    a = plain(a) ? a : {}; b = plain(b) ? b : {}
+    var hi = rank(b) > rank(a) ? b : a, out = Object.assign({}, b, a)
+    out.status = ['todo', 'doing', 'done'][rank(hi)]
+    out.bring = Object.assign(bag(b.bring), bag(a.bring))
+    out.started = early(a.started, b.started)
+    out.date = out.status === 'done' ? (hi.date || a.date || b.date || '') : ''
+    out.note = bothNotes(a.note, b.note)
+    out.actual = String(a.actual || b.actual || '')
+    return out
+  }
+  function merge(a, b) {
+    a = plain(a) ? a : {}; b = plain(b) ? b : {}
+    var out = Object.assign({}, b, a)
+    if (plain(a.steps) || plain(b.steps)) {
+      var sa = plain(a.steps) ? a.steps : {}, sb = plain(b.steps) ? b.steps : {}
+      out.steps = {}
+      Object.keys(Object.assign({}, sb, sa)).forEach(function (id) { out.steps[id] = mergeStep(sa[id], sb[id]) })
+    }
+    if (plain(a.got) || plain(b.got)) out.got = Object.assign(bag(b.got), bag(a.got))
+    if (Array.isArray(b.kids) && !(Array.isArray(a.kids) && a.kids.length)) out.kids = b.kids
+    return out
+  }
+  var api = { read: read, write: write, pack: pack, backup: backup, restore: restore, merge: merge, KEYS: { docs: 'dunia-uae-docs-v1', sim: 'dunia-uae-sim-v1', family: 'dunia-uae-family-v1', familyMeta: 'dunia-uae-family-meta-v1', koper: 'dunia-uae-koper-v1' } }
   root.UAEStore = api
   if (typeof module !== 'undefined' && module.exports) module.exports = api
   // PRD-59 8.8: folded explanations are part of the printed page

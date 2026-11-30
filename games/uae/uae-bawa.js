@@ -49,10 +49,14 @@
       return d
     })
   }
-  function apply(d) {
+  // join = true: merge with what this phone holds (PRD-59 8.20); false: replace it
+  function apply(d, join) {
     var ok = true
-    WHOLE.forEach(function (n) { if (plain(d.keys[n])) ok = S.write(K[n], d.keys[n]) && ok })
-    if (plain(d.keys.simProcess)) ok = S.write(K.sim, Object.assign({}, S.read(K.sim, {}), { process: d.keys.simProcess })) && ok
+    WHOLE.forEach(function (n) { if (plain(d.keys[n])) ok = S.write(K[n], join ? S.merge(S.read(K[n], {}), d.keys[n]) : d.keys[n]) && ok })
+    if (plain(d.keys.simProcess)) {
+      var sim = S.read(K.sim, {})
+      ok = S.write(K.sim, Object.assign({}, sim, { process: join ? S.merge(sim.process, d.keys.simProcess) : d.keys.simProcess })) && ok
+    }
     return ok
   }
 
@@ -79,16 +83,18 @@
   var panel = $('bw-in'), got = null
   function clearHash() { try { history.replaceState(null, '', location.pathname + location.search) } catch (e) { location.hash = '' } }
   function show(bad) {
-    $('bw-in-ok').hidden = bad; $('bw-in-bad').hidden = !bad; $('bw-yes').hidden = bad
+    $('bw-in-ok').hidden = bad; $('bw-in-bad').hidden = !bad; $('bw-yes').hidden = bad; $('bw-merge').hidden = bad
     panel.hidden = false
     panel.scrollIntoView({ block: 'start' })
-    ;(bad ? $('bw-no') : $('bw-yes')).focus({ preventScroll: true })
+    ;(bad ? $('bw-no') : $('bw-merge')).focus({ preventScroll: true })
+  }
+  function take(join) {
+    if (!got) return
+    if (!apply(got, join)) return show(true)
+    clearHash(); location.reload()
   }
   decode(m[1]).then(function (d) { got = d; $('bw-in-date').textContent = String(d.saved || '').slice(0, 10); show(false) }, function () { show(true) })
   $('bw-no').addEventListener('click', function () { clearHash(); panel.hidden = true })
-  $('bw-yes').addEventListener('click', function () {
-    if (!got) return
-    if (!apply(got)) { $('bw-in-ok').hidden = true; $('bw-in-bad').hidden = false; $('bw-yes').hidden = true; return }
-    clearHash(); location.reload()
-  })
+  $('bw-merge').addEventListener('click', function () { take(true) })
+  $('bw-yes').addEventListener('click', function () { take(false) })
 })()
