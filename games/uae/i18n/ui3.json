@@ -46,6 +46,11 @@
 "Buku KIA atau kartu imunisasi asli dan surat imunisasi berbahasa Inggris": "Original KIA book or immunisation card and an immunisation letter in English",
 "Cadangan dipulihkan": "Backup restored",
 "Cadangan diunduh": "Backup downloaded",
+"Cari barang": "Search items",
+"Cari barang, misalnya paspor": "Search items, for example passport",
+"Cari langkah": "Search steps",
+"Cari langkah, misalnya Emirates ID": "Search steps, for example Emirates ID",
+"Cari langkah, misalnya akta": "Search steps, for example birth",
 "Catatan dari HP lain": "Notes from another phone",
 "Catatan tersimpan di HP ini saja. Satu tautan menyalin semuanya ke HP lain.": "The notes are saved on this phone only. One link copies everything to another phone.",
 "Cek: nama dan tanggal lahir sama persis dengan paspor anak": "Check: name and date of birth match the child's passport exactly",
@@ -205,6 +210,7 @@
 "Tersimpan": "Saved",
 "Tiap anak": "Each child",
 "Tidak ada langkah dengan saringan ini.": "No steps match this filter.",
+"Tidak ada yang cocok. Coba kata lain.": "Nothing found. Try another word.",
 "Tidak bisa menyimpan di perangkat ini": "Cannot save on this device",
 "Tidak dijawab": "Not answered",
 "Tidak tertulis di buku panduan konsuler; tanyakan hotline": "Not written in the consular guidebook; ask the hotline",
@@ -224,6 +230,7 @@
 "semua asli": "all originals",
 "sumber ini": "this source",
 "{0} berkas": "{0} papers",
+"{0} cocok": "{0} found",
 "{0} dari {1} langkah selesai.": "{0} of {1} steps done.",
 "{0} dari {1} langkah selesai. Koper: {2} dari {3} barang siap.": "{0} of {1} steps done. Packing: {2} of {3} items ready."
 }

@@ -559,3 +559,40 @@ Laws:
 - A6 unchanged (replace still equals the sender).
 
 Not proven: on a real phone; real Safari.
+
+## 8.21 Search box for the long lists (v65.27, 2026-12-01)
+
+Owner, 2026-11-30: "Continue improve more uiux dan fature2 agar mudah saya" (renewed 2026-12-01: "CONTINUE").
+
+Found by looking at 390x844: Visa Keluarga is 11,682 px (42 steps), Isi Koper 9,211 px (63 lines), Kelengkapan Dokumen
+6,620 px (21 steps). To find one step ("akta", "KBRI") the reader had to scroll and read every card.
+
+1. **One search box** above the list on the three pages (`games/uae/uae-find.js`). Every word typed must be in the
+   item. Capital letters and accents do not matter.
+2. **A step is found by its head** (title, office, place, cost), not by the folded text inside it. First version
+   searched the folded text too: "akta" returned 17 steps, 7 of them without the word on screen. Rejected after
+   looking at the screenshot. Now 10, each showing the word.
+3. **It reads the text on screen**, so it works in Indonesian and English and together with the status and place
+   filters. Groups with no result disappear. A folded packing group still gives up its items.
+4. **Count and clear.** "10 cocok" or "Tidak ada yang cocok. Coba kata lain."; one "Hapus" button (the browser's own
+   small x is hidden, two clear buttons were one too many); Escape clears; a tap on the phase map clears, so the
+   map still leads to its group.
+5. Nothing is saved. A reload shows the whole list. Not printed.
+
+Laws (gate `tools/qa-prd59-audit.mjs` A8, 18 checks; red before the feature: 9 failed; red again for the visible-word
+rule: 4 failed; red again for three code-review findings: 3 failed):
+- A8 word, each page at 390x844: box at least 48 px high, font at least 16 px (no zoom on iOS), fewer items shown
+  than all, every shown item has the word in its visible text, page shorter, count said, clear button at least 44 px.
+  Measured: visa 10 of 42 (11,778 to 4,912 px), documents 1 of 21, packing 2 of 63 (9,307 to 1,853 px).
+- A8 no match: 0 items, 0 group headings, a sentence without a number.
+- A8 clear: all items back, same page height, no message.
+- A8 English: the English word finds the items, the count says "found".
+- A8 packing: a folded group still shows its results; a tick keeps the search and is saved; a map tap ends it.
+- A8 review findings (all three reproduced before the fix): "Buka langkah" during a search ends the search and shows
+  the step; a status tap during a search keeps the focus on its button (the item worked on is never hidden); a folded
+  packing group shown by a search says `aria-expanded="true"`.
+- Paper always carries the whole list (the hiding rule is `@media screen`). Not gated.
+- 0 page errors.
+
+Not proven: a real phone keyboard; real Safari. Limit: a word that is only inside a step (a document in its list) is
+not found; the reader opens the step for that.

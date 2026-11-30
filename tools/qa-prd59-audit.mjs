@@ -270,6 +270,50 @@ try {
     await p.evaluate(keys => keys.forEach(k => localStorage.removeItem(k)), KEYS)
     await p.close()
   }
+  // A8 (PRD-59 8.21): a search box narrows the long lists; it reads the text on screen, so it works in both languages
+  for (const [f, word, en] of [['visa-keluarga-uae', 'akta', 'birth'], ['pindah-abudhabi', 'emirates', 'emirates'], ['koper-uae', 'paspor', 'passport']]) {
+    const { p, errs } = await open(390, 844, f)
+    const ITEM = '.u-steps > li, .u-kps > li'
+    const look = () => p.evaluate(sel => { const vis = e => e.getClientRects().length > 0, li = [...document.querySelectorAll(sel)], inp = document.getElementById('u-find'), n = document.getElementById('u-find-n'), x = document.getElementById('u-find-x')
+      return { all: li.length, shown: li.filter(vis).length, heads: [...document.querySelectorAll('.u-phase')].filter(vis).length, h: document.documentElement.scrollHeight, sw: document.documentElement.scrollWidth,
+        box: inp ? Math.round(inp.getBoundingClientRect().height) : 0, font: inp ? parseFloat(getComputedStyle(inp).fontSize) : 0, say: n ? n.textContent.trim() : '', x: x && vis(x) ? Math.round(x.getBoundingClientRect().height) : 0 } }, ITEM)
+    const type = async t => { await p.evaluate(() => { const i = document.getElementById('u-find'); if (i) { i.value = ''; i.focus() } }); if (await p.$('#u-find')) await p.type('#u-find', t); await sleep(350) }
+    const hits = t => p.evaluate((sel, w) => [...document.querySelectorAll(sel)].filter(e => e.getClientRects().length > 0).every(e => e.innerText.toLowerCase().includes(w)), ITEM, t)   // innerText: only what the reader can see
+    const a = await look()
+    await type(word); const s = await look(), right = await hits(word)
+    ok(a.box >= 48 && a.font >= 16 && s.shown > 0 && s.shown < a.all && right && s.h < a.h && s.sw <= 390 && /\d/.test(s.say) && s.x >= 44, `A8 ${f} "${word}": box ${a.box} px, font ${a.font} px, ${s.shown} of ${a.all} shown, every shown item has the word (${right}), page ${a.h} -> ${s.h} px, says "${s.say}", clear button ${s.x} px`)
+    await type('zzqq'); const z = await look()
+    ok(z.shown === 0 && z.heads === 0 && z.say.length > 8 && !/\d/.test(z.say), `A8 ${f} no match: ${z.shown} shown, ${z.heads} group headings, says "${z.say}"`)
+    await p.evaluate(() => { const x = document.getElementById('u-find-x'); if (x) x.click() }); await sleep(300); const c = await look()
+    ok(c.shown === a.shown && c.say === '' && c.x === 0 && c.h === a.h, `A8 ${f} clear: ${c.shown} of ${a.shown} back, says "${c.say}", page ${c.h} px`)
+    await p.evaluate(() => { const g = document.querySelector('[data-lang="en"]'); if (g) g.click() }); await sleep(500)
+    await type(en); const e = await look(), rightEn = await hits(en)
+    ok(e.shown > 0 && e.shown < a.all && rightEn && /found/.test(e.say), `A8 ${f} English "${en}": ${e.shown} shown, every shown item has the word (${rightEn}), says "${e.say}"`)
+    if (f === 'koper-uae') { // a folded group still gives up its items, a tick keeps the search, a map entry ends it
+      await p.evaluate(() => document.getElementById('u-find-x').click()); await sleep(200)
+      await p.evaluate(() => document.querySelector('.u-kg-head').click()); await sleep(300)
+      const shut = await p.evaluate(() => document.querySelector('.u-kg-body').hidden)
+      await type(en); const f1 = await look()
+      const said = await p.evaluate(() => document.querySelector('.u-kg-head').getAttribute('aria-expanded'))
+      await p.evaluate(sel => [...document.querySelectorAll(sel)].filter(e => e.getClientRects().length > 0)[0].querySelector('input').click(), ITEM); await sleep(400)
+      const f2 = await look(), got = await p.evaluate(() => Object.keys(UAEStore.read(UAEStore.KEYS.koper, {}).got || {}).length)
+      await p.evaluate(() => document.querySelector('.u-pmap a').click()); await sleep(400); const f3 = await look()
+      ok(said === 'true' && shut && f1.shown === e.shown && f2.shown === f1.shown && got === 1 && f3.shown === a.all && f3.say === '', `A8 ${f} folded group: folded ${shut}, search still shows ${f1.shown} of ${e.shown}; after a tick ${f2.shown} shown and ${got} saved; after a map tap ${f3.shown} of ${a.all} shown`)
+      await p.evaluate(keys => keys.forEach(k => localStorage.removeItem(k)), KEYS)
+    }
+    if (f === 'visa-keluarga-uae') { // a button that leads to a step ends the search; a status tap keeps its place
+      await p.evaluate(() => document.querySelector('[data-lang="id"]').click()); await sleep(300)
+      await type('zzqq')
+      const go = await p.evaluate(async () => { const g = document.querySelector('#next [data-act="goto"]'); g.click(); await new Promise(r => setTimeout(r, 400)); const li = document.getElementById('step-' + g.dataset.id); return { seen: li.getClientRects().length > 0, open: li.classList.contains('open'), q: document.getElementById('u-find').value } })
+      ok(go.seen && go.open && go.q === '', `A8 ${f} "open the step" during a search: step on screen ${go.seen}, open ${go.open}, search box "${go.q}"`)
+      await type('belum')
+      const fo = await p.evaluate(async sel => { const li = [...document.querySelectorAll(sel)].filter(e => e.getClientRects().length > 0)[0]; if (!li.classList.contains('open')) li.querySelector('.u-step-head').click(); li.querySelector('[data-act="status"][data-v="done"]').click(); await new Promise(r => setTimeout(r, 500)); const a = document.activeElement; return { tag: a.tagName, seen: a.getClientRects().length > 0, v: a.dataset.v || '' } }, ITEM)
+      ok(fo.tag === 'BUTTON' && fo.seen && fo.v === 'done', `A8 ${f} status tap during a search: focus on ${fo.tag} "${fo.v}", on screen ${fo.seen}`)
+      await p.evaluate(keys => keys.forEach(k => localStorage.removeItem(k)), KEYS)
+    }
+    ok(errs.length === 0, `A8 ${f}: page errors ${errs.length} ${errs[0] || ''}`)
+    await p.evaluate(() => localStorage.removeItem('dunia-uae-lang-v1')); await p.close()
+  }
   fs.rmSync(tmp, { recursive: true, force: true })
 } finally { await b.close() }
 console.log(`qa-prd59-audit: ${pass} passed, ${fail} failed`)

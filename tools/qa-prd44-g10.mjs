@@ -93,6 +93,10 @@ if (process.env.QA_BASE) {
       g10State.playerPoke = { ...g10State.playerPoke, type: pType }; g10State.enemyPoke = { ...g10State.enemyPoke, type: eType }
       g10State.enemyHp = g10State.enemyMaxHp = 5; g10State.weather = weather; g10State.locked = false
       document.querySelectorAll('.eff-text').forEach(e => e.remove())
+      // the sign lives 1.4 s: note it when it appears, a single read at a fixed moment missed it under load
+      window.__eff = []; if (window.__effMo) window.__effMo.disconnect()
+      window.__effMo = new MutationObserver(l => l.forEach(m => m.addedNodes.forEach(n => { if (n.classList && n.classList.contains('eff-text')) window.__eff.push(n.textContent.trim()) })))
+      window.__effMo.observe(document.body, { childList: true })
     }, pType, eType, weather)
     const ans = await p.evaluate(() => String(g10State.currentAnswer))
     for (const x of await p.$$('.g10-cbtn')) {
@@ -103,7 +107,7 @@ if (process.env.QA_BASE) {
     }
     await p.waitForFunction(() => g10State.enemyHp < 5, { timeout: 8000 }).catch(() => {})
     await sleep(300)
-    const r = await p.evaluate(() => ({ lost: 5 - g10State.enemyHp, sign: [...document.querySelectorAll('.eff-text')].map(e => e.textContent.trim()).join('|') }))
+    const r = await p.evaluate(() => ({ lost: 5 - g10State.enemyHp, sign: window.__eff.join('|') }))
     await p.waitForFunction(() => !g10State.locked && document.querySelectorAll('.g10-cbtn:not([disabled])').length >= 2, { timeout: 8000 }).catch(() => {})
     await sleep(300)
     return r

@@ -558,3 +558,12 @@ details.u-rl-part > .u-progress { display: block; margin-bottom: 10px; }
 .u-rl .u-fl-node[data-k="done"] .u-fl-n { border-color: #14573a; background: #14573a; color: #fff; }
 .u-rl .u-fl-t { padding-top: 5px; font-size: 15px; }
 .u-rl .u-fl-meta { grid-column: 2; }
+
+/* PRD-59 8.21: search box above a long list */
+.u-find { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.u-find input { flex: 1 1 200px; min-width: 0; min-height: 48px; box-sizing: border-box; font: inherit; font-size: 16px; padding: 10px 16px; border: 1.5px solid var(--u-line); border-radius: 999px; background: var(--u-surface); color: inherit; }
+.u-find input::-webkit-search-cancel-button { display: none; }
+.u-find p { flex: 1 0 100%; margin: 0; min-height: 1.2em; }
+/* screen only: paper always carries the whole list */
+@media screen { .u-find-off { display: none !important; } }
+.u-finding .u-kg-body[hidden] { display: block !important; }
