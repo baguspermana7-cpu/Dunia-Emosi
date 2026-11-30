@@ -92,6 +92,7 @@ async function passGate (p, cancel) {
   await p.mouse.click(195, 300); await p.keyboard.press('Escape'); await sleep(300)
   const r1 = await ui(p)
   await p.reload({ waitUntil: 'load' }); await sleep(1500)
+  await p.waitForFunction(() => document.querySelector('#rh-rest .rh-parent'), { timeout: 15000 }).catch(() => {})   // a slow CI runner draws the rest screen later than 1.5 s
   const r2 = await ui(p)
   const g = await open(ctx, '/games/kuis-matematika.html?nocine=1'); await g.waitForFunction(() => document.getElementById('rh-rest'), { timeout: 15000 }).catch(() => {})
   const r3 = await ui(g); await g.close()
