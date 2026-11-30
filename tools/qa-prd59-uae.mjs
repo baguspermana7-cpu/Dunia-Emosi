@@ -279,6 +279,7 @@ try {
     await l.goto(BASE + '/games/relokasi-uae.html', { waitUntil: 'load' })
     const s1 = await l.evaluate(() => ({ plan: document.getElementById('hero-plan').textContent, late: window.__uaeTracker.late }))
     await l.goto(BASE + '/games/visa-keluarga-uae.html', { waitUntil: 'load' })
+    await l.waitForFunction(() => window.__uaeFamily, { timeout: 15000 })   // CI: the page can be loaded once more by a service worker update right after 'load'
     const f1 = await l.evaluate(() => ({ anchor: window.__uaeFamily.anchor, late: window.__uaeFamily.late, sum: document.getElementById('tl-sum').textContent }))
     const td = await l.evaluate(() => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') })
     ok(s1.late === true && /melewati target/.test(s1.plan) && f1.anchor === td && f1.late && /dihitung dari hari ini/.test(f1.sum), `L24: start 120 days back -> late ${s1.late}, family anchor ${f1.anchor} (today ${td}): "${f1.sum.slice(0, 90)}"`)
