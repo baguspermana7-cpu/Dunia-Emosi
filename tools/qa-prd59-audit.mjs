@@ -298,6 +298,16 @@ try {
     await p.evaluate(() => { const g = document.querySelector('[data-lang="en"]'); if (g) g.click() }); await sleep(500)
     await type(en); const e = await look(), rightEn = await hits(en)
     ok(e.shown > 0 && e.shown < a.all && rightEn && /found/.test(e.say), `A8 ${f} English "${en}": ${e.shown} shown, every shown item has the word (${rightEn}), says "${e.say}"`)
+    if (f !== 'koper-uae') {   // 8.23: a word that is only inside the folded part of a step finds the step and shows where
+      await type('')
+      const deep = await p.evaluate(() => { const heads = [...document.querySelectorAll('.u-step-head')].map(e => e.textContent.toLowerCase()).join(' ')
+        for (const dd of document.querySelectorAll('.u-step-body dd')) for (const w of dd.textContent.toLowerCase().split(/[^a-z]+/)) if (w.length >= 7 && !heads.includes(w)) return w
+        return '' })
+      await type(deep); const d = await look(), seen = await hits(deep)
+      const ln = await p.evaluate(w => { const v = [...document.querySelectorAll('.u-find-in')].filter(e => e.getClientRects().length > 0); return { n: v.length, has: v.every(e => e.innerText.toLowerCase().includes(w)), max: Math.max(0, ...v.map(e => e.innerText.length)), first: v[0] ? v[0].innerText.slice(0, 70) : '' } }, deep)
+      await p.focus('#u-find'); await p.keyboard.press('Escape'); await sleep(200); const left = await p.evaluate(() => document.querySelectorAll('.u-find-in').length)
+      ok(deep && d.shown > 0 && d.shown < a.all && seen && ln.n === d.shown && ln.has && /^Inside the step:/.test(ln.first) && ln.max < 160 && d.sw <= 390 && left === 0, `A8 ${f} word inside a step "${deep}": ${d.shown} shown, word on screen in each (${seen}), ${ln.n} place lines, longest ${ln.max} chars, page width ${d.sw}, lines left after clear ${left}; first: "${ln.first}"`)
+    }
     if (f === 'koper-uae') { // a folded group still gives up its items, a tick keeps the search, a map entry ends it
       await p.evaluate(() => document.getElementById('u-find-x').click()); await sleep(200)
       await p.evaluate(() => document.querySelector('.u-kg-head').click()); await sleep(300)

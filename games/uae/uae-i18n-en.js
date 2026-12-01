@@ -303,6 +303,7 @@
     "Di Abu Dhabi": "In Abu Dhabi",
     "Di Abu Dhabi, pemberi kerja wajib menyediakan asuransi kesehatan bagi karyawan; tanpa polis tidak ada izin tinggal.": "In Abu Dhabi, the employer must provide health insurance for employees; without a policy there is no residence permit.",
     "Di Indonesia": "In Indonesia",
+    "Di dalam langkah:": "Inside the step:",
     "Di kabin cairan maks. 100 ml per wadah; di bagasi boleh, bungkus rapat.": "In the cabin, liquids are max. 100 ml per container; in the checked bag they are allowed, wrap them tightly.",
     "Diajukan bersama buku nikah (langkah istri: pengesahan Kedutaan UAE). Centang di sini bila akta anak ini sudah kembali dari Kedutaan.": "Submitted together with the marriage book (buku nikah) (wife's step: UAE Embassy attestation). Tick here when this child's birth certificate is back from the Embassy.",
     "Dibayar oleh": "Paid by",

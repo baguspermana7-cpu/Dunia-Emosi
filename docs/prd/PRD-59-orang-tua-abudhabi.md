@@ -624,3 +624,26 @@ A7 new phone 2 failed, L8.22 1 failed on the old reader):
 - L8.22: `migrate` keeps v1 steps saved without "v", and still reads the first shape.
 
 Not proven: a real phone; real Safari. Limit: marking a step done here does not tick its papers; the paper count stays.
+
+## 8.23 Search finds words inside a step (v65.29)
+
+Limit left by 8.21: a step was found by its head only. The papers, the reason and the address sit inside the folded
+part, so "materai", "sponsor" or a street name found nothing.
+
+Design:
+- `games/uae/uae-find.js`: a word that is not in the head is looked for inside the step (its text and the reader's own
+  note; not the status and print buttons). All words must be found in head + inside.
+- The 8.21 rule stays: a result shows the word that found it. A step found by its inside gets one line under the head,
+  "Di dalam langkah: ..." with about 100 characters around the word. The line goes when the step is opened (the text
+  itself is then on screen), when the search ends, and on paper.
+- Packing items have no folded part: unchanged.
+
+Laws (gate `tools/qa-prd59-audit.mjs` A8, one check per step page; red on the 8.21 module: 2 failed, 0 steps shown):
+- A word that is in no head (picked from the page) shows more than 0 and fewer than all steps.
+- Every shown step has the word on screen (`innerText`), one place line per shown step, each line under 160 characters.
+- The label is English in English mode ("Inside the step:").
+- Page width stays 390 px; after Escape 0 lines are left.
+
+Seen in a screenshot (390x844, "akta"): 17 steps, 10 by head, 7 with a place line.
+
+Not proven: a real phone. Limit: only the first place inside a step is shown.

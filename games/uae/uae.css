@@ -567,6 +567,9 @@ details.u-rl-part > .u-progress { display: block; margin-bottom: 10px; }
 /* screen only: paper always carries the whole list */
 @media screen { .u-find-off { display: none !important; } }
 .u-finding .u-kg-body[hidden] { display: block !important; }
+.u-find-in { margin: 0; padding: 0 16px 12px 68px; overflow-wrap: anywhere; }
+.u-step.open > .u-find-in { display: none; }
+@media print { .u-find-in { display: none; } }
 
 /* PRD-59 8.22: mark the step done on the landing page, and take it back once */
 .u-tr-next { align-content: start; }
