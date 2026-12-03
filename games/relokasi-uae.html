@@ -9,9 +9,9 @@
 <meta name="description" content="Dua alat untuk orang tua yang pindah kerja ke Abu Dhabi: kelengkapan dokumen dan persiapan SIM.">
 <meta name="theme-color" content="#fef9e7">
 <title>Relocation to UAE</title>
-<link rel="stylesheet" href="../assets/fonts/fonts.css?v=v65.29-20261201c">
-<link rel="stylesheet" href="du-buttons.css?v=v65.29-20261201c">
-<link rel="stylesheet" href="uae/uae.css?v=v65.29-20261201c">
+<link rel="stylesheet" href="../assets/fonts/fonts.css?v=v65.30-20261201d">
+<link rel="stylesheet" href="du-buttons.css?v=v65.30-20261201d">
+<link rel="stylesheet" href="uae/uae.css?v=v65.30-20261201d">
 </head>
 <body>
 <header class="u-top">
@@ -84,6 +84,12 @@
     </a>
   </nav>
   </div>
+  <nav class="u-row u-sec-sm u-noprint" id="u-jump" aria-label="Bagian halaman ini">
+    <a class="u-btn u-chip" href="#tr-now-h"><span>Dikerjakan sekarang</span></a>
+    <a class="u-btn u-chip" href="#alur-h"><span>Peta alur</span></a>
+    <a class="u-btn u-chip" href="#tr-h"><span>Tracker</span></a>
+    <a class="u-btn u-chip" href="#bw-h"><span>Pindah ke HP lain</span></a>
+  </nav>
   <section class="u-sec u-stack" aria-labelledby="alur-h" id="alur">
     <h2 id="alur-h">Peta alur</h2>
     <p class="u-muted">Seluruh proses dalam satu gambar: jadwal tiap bagian, lalu urutan semua langkah.</p>
@@ -111,7 +117,7 @@
       <span class="u-progress"><i id="tr-total-bar"></i></span>
       <p class="u-small" id="tr-total-text"></p>
     </div>
-    <h3>Yang dikerjakan sekarang</h3>
+    <h3 id="tr-now-h">Yang dikerjakan sekarang</h3>
     <ul class="u-tr-nexts" id="tr-next"></ul>
     <h3>Seluruh perjalanan</h3>
     <ol class="u-pmap u-tr-journey" id="tr-journey"></ol>
@@ -128,16 +134,16 @@
   <p class="u-muted u-sec">Biaya dan aturan bisa berubah. Setiap angka di dalam membawa tanggal cek dan sumbernya.</p>
 </main>
 <div class="u-tr-undo u-noprint" id="tr-undo" role="status" hidden><p><span>Ditandai selesai:</span> <b id="tr-undo-t"></b></p><button type="button" class="u-btn" id="tr-undo-b">Batalkan</button></div>
-<script src="uae/uae-store.js?v=v65.29-20261201c"></script>
-<script src="uae/uae-flow.js?v=v65.29-20261201c"></script>
-<script src="uae/uae-quiz.js?v=v65.29-20261201c"></script>
-<script src="uae/uae-sim-bank.js?v=v65.29-20261201c"></script>
-<script src="uae/uae-docs-data.js?v=v65.29-20261201c"></script>
-<script src="uae/uae-family-data.js?v=v65.29-20261201c"></script>
-<script src="uae/uae-koper-data.js?v=v65.29-20261201c"></script>
-<script src="uae/uae-tracker.js?v=v65.29-20261201c"></script>
-<script src="uae/uae-alur.js?v=v65.29-20261201c"></script>
-<script src="uae/uae-bawa.js?v=v65.29-20261201c"></script>
+<script src="uae/uae-store.js?v=v65.30-20261201d"></script>
+<script src="uae/uae-flow.js?v=v65.30-20261201d"></script>
+<script src="uae/uae-quiz.js?v=v65.30-20261201d"></script>
+<script src="uae/uae-sim-bank.js?v=v65.30-20261201d"></script>
+<script src="uae/uae-docs-data.js?v=v65.30-20261201d"></script>
+<script src="uae/uae-family-data.js?v=v65.30-20261201d"></script>
+<script src="uae/uae-koper-data.js?v=v65.30-20261201d"></script>
+<script src="uae/uae-tracker.js?v=v65.30-20261201d"></script>
+<script src="uae/uae-alur.js?v=v65.30-20261201d"></script>
+<script src="uae/uae-bawa.js?v=v65.30-20261201d"></script>
 <script>
 // PRD-59 L1: the landing shows each tool's saved progress, from the same engines the tools use. Always a count and a
 // bar, also at 0, so the 2x2 grid reads the same before and after the first tick.
@@ -163,8 +169,8 @@
   }
 })()
 </script>
-<script src="uae/uae-i18n-en.js?v=v65.29-20261201c"></script>
-<script src="uae/uae-i18n.js?v=v65.29-20261201c"></script>
-<script src="sw-reload.js?v=v65.29-20261201c"></script>
+<script src="uae/uae-i18n-en.js?v=v65.30-20261201d"></script>
+<script src="uae/uae-i18n.js?v=v65.30-20261201d"></script>
+<script src="sw-reload.js?v=v65.30-20261201d"></script>
 </body>
 </html>

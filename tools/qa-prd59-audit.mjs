@@ -333,6 +333,22 @@ try {
     ok(errs.length === 0, `A8 ${f}: page errors ${errs.length} ${errs[0] || ''}`)
     await p.evaluate(() => localStorage.removeItem('dunia-uae-lang-v1')); await p.close()
   }
+  // A10 (PRD-59 8.24): the landing page is about 5,000 px at 390 px; a row of jump links under the four tools leads to its parts
+  {
+    const { p, errs } = await open(390, 844, 'relokasi-uae')
+    for (const lang of ['id', 'en']) {
+      await p.evaluate(l => window.UAEI18N && window.UAEI18N.set(l), lang); await sleep(350)
+      const j = await p.evaluate(() => { const a = [...document.querySelectorAll('#u-jump a')]; return { n: a.length, h: a.map(e => Math.round(e.getBoundingClientRect().height)), t: a.map(e => e.textContent.trim()), top: a[0] ? Math.round(a[0].getBoundingClientRect().top + scrollY) : -1, sw: document.documentElement.scrollWidth, bar: Math.round(document.querySelector('.u-top').getBoundingClientRect().bottom) } })
+      const land = []
+      for (let k = 0; k < j.n; k++) {
+        await p.evaluate(() => scrollTo(0, 0)); await p.evaluate(k => document.querySelectorAll('#u-jump a')[k].click(), k); await sleep(450)
+        land.push(await p.evaluate(k => { const a = document.querySelectorAll('#u-jump a')[k], t = document.getElementById(a.getAttribute('href').slice(1)); return t ? Math.round(t.getBoundingClientRect().top) : -999 }, k))
+      }
+      ok(j.n === 4 && j.h.every(h => h >= 44) && j.top > 0 && j.top < 1100 && j.sw <= 390 && land.every(y => y >= j.bar && y < 700) && (lang === 'id' || j.t.every(t => !/Sekarang|Peta|Pindah/.test(t))), `A10 ${lang}: ${j.n} jump links at ${j.top} px, heights ${j.h.join('/')}, "${j.t.join('", "')}", page width ${j.sw}; after a tap the part starts on screen at ${land.join('/')} px (bar ends at ${j.bar})`)
+    }
+    ok(errs.length === 0, `A10: page errors ${errs.length} ${errs[0] || ''}`)
+    await p.close()
+  }
   // A9 (PRD-59 8.22): the step to do now is marked done on the landing page itself, and one tap takes it back
   {
     const { p, errs } = await open(390, 844, 'relokasi-uae')

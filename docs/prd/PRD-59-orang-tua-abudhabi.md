@@ -647,3 +647,22 @@ Laws (gate `tools/qa-prd59-audit.mjs` A8, one check per step page; red on the 8.
 Seen in a screenshot (390x844, "akta"): 17 steps, 10 by head, 7 with a place line.
 
 Not proven: a real phone. Limit: only the first place inside a step is shown.
+
+## 8.24 Jump links on the landing page (v65.30)
+
+The landing page is 5,006 px at 390x844: "Yang dikerjakan sekarang" starts at 2,857 px, below the flow map, and
+"Pindah ke HP lain" at 4,750 px. Nothing on the first screens says these parts exist.
+
+Design: one row of four links under the four tools (`#u-jump` in `games/relokasi-uae.html`): "Dikerjakan sekarang",
+"Peta alur", "Tracker", "Pindah ke HP lain". Plain anchors, no script. The order of the page is unchanged (the flow
+map was asked for by the owner in 8.16 and stays where it is). Not printed.
+
+Laws (gate `tools/qa-prd59-audit.mjs` A10, Indonesian and English; red before the row: 2 failed, 0 links):
+- 4 links, each 44 px or taller, inside the first 1,100 px of the page, page width 390.
+- After a tap the heading of that part is on screen, below the top bar.
+- English mode shows English labels.
+- 0 page errors.
+
+Seen in screenshots at 390x844 (two rows) and 800x1280 (one row).
+
+Not proven: a real phone.
