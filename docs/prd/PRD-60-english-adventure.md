@@ -366,6 +366,11 @@ Hukum (gate `tools/qa-prd60-english.mjs`, ketuk nyata, 21 pemeriksaan):
 - L4: tingkat sedang menyembunyikan terjemahan sampai "Bantuan"; hitungan 3 lalu 2.
 - L5: tombol kembali dari latihan ke halaman awal; level terkunci tidak terbuka.
 
+v65.32, tiga cacat mode anak kecil (L7, merah dulu: tingkat bawaan "sulit", terjemahan hilang di 10 dari 10 soal, tombol
+pertama di bawah layar pada 4 soal di 844x390): memilih mode kini memasang tingkat bawaannya (kecil = mudah, SD dan
+dewasa = sedang); anak kecil selalu melihat terjemahan; pada layar mendatar pilihan dua kolom dan kotak soal dipadatkan.
+L6: tombol di G27 dan G28 membuka halaman ini dan tombol kembali pulang ke game asal.
+
 Merah terbukti:
 - Cacat nyata: susunan jawaban hilang setelah diperiksa (4 gagal, "0 of 7 built tiles still visible"), lalu diperbaiki.
 - Mutasi "tidak menyimpan": 4 gagal. Mutasi "jawaban benar dinilai salah": 10 gagal.

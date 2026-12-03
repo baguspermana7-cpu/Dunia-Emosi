@@ -149,6 +149,25 @@ try {
     ok(s1 === 'scr-mode' && s2 === 'scr-path' && errs.length === 0, `L5 back from a lesson shows ${s1}; a tap on locked level 5 stays on ${s2}; errors ${errs.length}`)
     await p.close()
   }
+  // L7: a small child always sees the translation; choosing who learns also sets that learner's usual help level
+  {
+    const { p, errs } = await open(844, 390)
+    await p.click('[data-diff="sulit"]'); await p.click('[data-mode="kecil"]'); await sleep(80)
+    const d1 = await p.evaluate(() => document.querySelector('[data-diff][aria-pressed="true"]').dataset.diff)
+    await p.click('[data-mode="dewasa"]'); await sleep(80)
+    const d2 = await p.evaluate(() => document.querySelector('[data-diff][aria-pressed="true"]').dataset.diff)
+    await pick(p, 'kecil', 'sedang'); await p.click('#en-go'); await p.waitForFunction(() => window.__english.lesson(), { timeout: 20000 })
+    let hidden = 0, n = 0, below = 0
+    for (let k = 0; k < 10; k++) {
+      const c = await cur(p), t = await p.evaluate(() => { const e = document.getElementById('en-tr'), b = document.getElementById('en-check'), o = document.querySelector('.en-opt'), last = b.hidden ? o : b; return { tr: !e.hidden && e.getBoundingClientRect().height > 0 ? e.textContent : '', bottom: last ? Math.round(last.getBoundingClientRect().top) : 0 } })
+      n++; if (t.tr !== c.id) hidden++
+      if (t.bottom > 390 - 44) below++
+      await reply(p, true); await p.click('#en-next'); await sleep(60)
+      if ((await look(p)).screen !== 'scr-lesson') break
+    }
+    ok(d1 === 'mudah' && d2 === 'sedang' && n === 10 && hidden === 0 && below === 0 && errs.length === 0, `L7 choosing "Anak kecil" sets help level ${d1}, "Dewasa" sets ${d2}; small child at medium, 844x390: translation missing on ${hidden} of ${n} questions; the first control to tap starts below the screen on ${below}; errors ${errs.length}`)
+    await p.close()
+  }
   // L6: the two games lead here, and the back button leads back to the game
   for (const [game, sel] of [['ejaan-inggris', '#btn-sentences'], ['stinky-dirty', '#btn-english']]) {
     const ctx = await b.createBrowserContext(), p = await ctx.newPage(), errs = []

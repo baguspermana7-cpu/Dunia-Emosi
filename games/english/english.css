@@ -40,6 +40,16 @@
 .en-fb .en-en { font-weight: 800; margin-top: 4px; }
 .en-fb .en-id { color: var(--u-muted); font-size: 15px; }
 .u-warn-box { margin-top: 16px; padding: 12px 16px; border: 2px solid var(--u-warn); background: var(--u-warn-bg); border-radius: var(--u-r); }
+/* a phone held sideways: the first thing to tap stays on the first screen */
+@media (max-height: 480px) {
+  #scr-lesson.u-stack > * + * { margin-top: 6px; }
+  .en-prompt { min-height: 0; padding: 8px 14px; font-size: 18px; line-height: 1.35; }
+  .en-prompt .en-id { margin-top: 2px; font-size: 15px; }
+  .en-line { min-height: 56px; padding: 4px 8px; }
+  .en-answer { gap: 6px; }
+  .en-opts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .en-opt, .en-check { min-height: 48px; }
+}
 @media (max-width: 380px) { .en-modes { grid-template-columns: 1fr; } .en-mode { min-height: 64px; } }
 @media (prefers-reduced-motion: no-preference) {
   .en-fb:not([hidden]) { animation: en-in 180ms cubic-bezier(.2, .8, .2, 1); }

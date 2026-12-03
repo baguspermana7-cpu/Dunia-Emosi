@@ -12,6 +12,7 @@
     sedang: ['Sedang', '4 pilihan, terjemahan lewat tombol Bantuan (3 kali), 10 soal.'],
     sulit: ['Sulit', 'Mengetik sendiri, terjemahan muncul sesudah menjawab, 12 soal.']
   }
+  var USUAL = { kecil: 'mudah', sd: 'sedang', dewasa: 'sedang' }   // the help level a learner starts with; it can be changed after
   var KIND = { cloze: 'Pilih kata yang hilang', typed: 'Ketik kata yang hilang', spell: 'Susun huruf kata yang hilang', order: 'Susun kata menjadi kalimat', reply: 'Pilih balasan yang cocok' }
   var SCREENS = ['scr-mode', 'scr-path', 'scr-lesson', 'scr-done']
   var STAR = 'M12 2.5l2.9 6.2 6.6.8-4.9 4.6 1.3 6.6-5.9-3.3-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z'
@@ -134,11 +135,12 @@
     $('en-count').textContent = (L.i + 1) + ' / ' + L.list.length
     $('en-bar').firstElementChild.style.setProperty('--p', L.i / L.list.length)
     $('en-kind').textContent = KIND[kind]
+    var always = ex.help.showId === 'always' || L.mode === 'kecil'   // a small child always sees the translation
     var en = kind === 'reply' ? esc(ex.prompt.en) : kind === 'order' ? '' : gapText(q.row)
     var first = kind === 'spell' && ex.help.firstLetter ? '<div class="en-id" id="en-first">Huruf pertama: <b>' + esc(ex.answer.charAt(0)) + '</b></div>' : ''
     $('en-prompt').innerHTML = (en ? '<div class="en-en" lang="en">' + en + '</div>' : '') +
-      '<div class="en-id" id="en-tr"' + (ex.help.showId === 'always' || !en ? '' : ' hidden') + '>' + esc(q.row.id) + '</div>' + first
-    if (!en && ex.help.showId !== 'always') { $('en-tr').textContent = 'Susun kata-kata di bawah menjadi satu kalimat.'; $('en-tr').dataset.hint = '1' }
+      '<div class="en-id" id="en-tr"' + (always || !en ? '' : ' hidden') + '>' + esc(q.row.id) + '</div>' + first
+    if (!en && !always) { $('en-tr').textContent = 'Susun kata-kata di bawah menjadi satu kalimat.'; $('en-tr').dataset.hint = '1' }
     var a = $('en-answer')
     if (kind === 'cloze' || kind === 'reply') {
       a.innerHTML = '<div class="en-opts">' + ex.options.map(function (o, k) { return '<button type="button" class="u-btn en-opt" lang="en" data-opt="' + k + '">' + esc(o) + '</button>' }).join('') + '</div>'
@@ -241,7 +243,7 @@
   }
 
   /* ── events ─────────────────────────────────────────────────────────── */
-  $('en-modes').addEventListener('click', function (e) { var b = e.target.closest('[data-mode]'); if (b) { put({ mode: b.dataset.mode }); renderMode(); $('en-modes').querySelector('[aria-pressed="true"]').focus() } })
+  $('en-modes').addEventListener('click', function (e) { var b = e.target.closest('[data-mode]'); if (b) { put({ mode: b.dataset.mode, diff: USUAL[b.dataset.mode] }); renderMode(); $('en-modes').querySelector('[aria-pressed="true"]').focus() } })
   $('en-diffs').addEventListener('click', function (e) { var b = e.target.closest('[data-diff]'); if (b) { put({ diff: b.dataset.diff }); renderMode(); $('en-diffs').querySelector('[aria-pressed="true"]').focus() } })
   $('en-go').addEventListener('click', function () { start(+$('en-go').dataset.level) })
   $('en-map').addEventListener('click', function () { renderPath(); show('scr-path') })
