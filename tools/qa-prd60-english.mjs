@@ -1,0 +1,155 @@
+// PRD-60B gate: English Adventure played with real taps. Three modes, three help levels, three screen sizes.
+// Run: QA_BASE=http://127.0.0.1:<port> node tools/qa-prd60-english.mjs
+import puppeteer from 'puppeteer'
+const BASE = process.env.QA_BASE || 'http://127.0.0.1:8089'
+const URL = BASE + '/games/english-adventure.html'
+const sleep = ms => new Promise(r => setTimeout(r, ms))
+let pass = 0, fail = 0
+const ok = (c, m) => { if (c) { pass++; console.log('  ok ' + m) } else { fail++; console.log('  ✗ ' + m) } }
+const b = await puppeteer.launch({ headless: 'new', args: ['--no-sandbox'] })
+
+async function open (w, h) {
+  const ctx = await b.createBrowserContext(), p = await ctx.newPage(), errs = []
+  p.on('pageerror', e => errs.push(String(e).slice(0, 120)))
+  p.on('console', m => { if (m.type() === 'error') errs.push('console: ' + m.text().slice(0, 120)) })
+  await p.setViewport({ width: w, height: h, isMobile: true, hasTouch: true })
+  await p.goto(URL, { waitUntil: 'load' }); await p.waitForFunction(() => window.__english, { timeout: 15000 })
+  return { p, errs, ctx }
+}
+// what the reader can see and tap right now
+const look = p => p.evaluate(() => {
+  const vis = e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 }
+  const btn = [...document.querySelectorAll('main button, main input, header button')].filter(vis)
+  return { sw: document.documentElement.scrollWidth, small: btn.filter(e => e.getBoundingClientRect().height < 44).map(e => (e.id || e.textContent).slice(0, 20)),
+    emoji: /\p{Extended_Pictographic}/u.test(document.body.innerText), screen: [...document.querySelectorAll('main > section')].filter(s => !s.hidden).map(s => s.id).join(',') }
+})
+const pick = async (p, mode, diff) => { await p.click(`[data-mode="${mode}"]`); await p.click(`[data-diff="${diff}"]`); await sleep(80) }
+const cur = p => p.evaluate(() => { const L = window.__english.lesson(); if (!L) return null; const q = L.list[L.i], ex = q.ex
+  return { i: L.i, n: L.list.length, kind: L.q.kind, answer: ex.answer, options: ex.options || null, tiles: ex.letters || ex.tiles || null, sid: q.row.sid, en: q.row.en, id: q.row.id, help: L.helpLeft } })
+// answer the question on screen with taps; right = false gives a wrong answer
+async function reply (p, right) {
+  const c = await cur(p)
+  if (c.kind === 'cloze' || c.kind === 'reply') {
+    const want = right ? c.options.indexOf(c.answer) : c.options.findIndex(o => o !== c.answer)
+    await p.click(`[data-opt="${want}"]:not([disabled])`)
+  } else if (c.kind === 'typed') {
+    await p.type('#en-type', right ? c.answer : 'zzqx'); await p.click('#en-check')
+  } else {
+    const need = c.kind === 'spell' ? c.answer.split('') : c.answer.slice()
+    const order = right ? need : need.slice().reverse()
+    if (!right && order.join('|') === need.join('|')) order.pop()
+    for (const t of order) await p.evaluate(t => { const e = [...document.querySelectorAll('#en-bank [data-tile]')].find(e => !e.disabled && e.textContent === t); e.click() }, t)
+    await p.click('#en-check')
+  }
+  await sleep(60)
+  return c
+}
+const fb = p => p.evaluate(() => { const f = document.getElementById('en-fb'), n = document.getElementById('en-next'), r = n.getBoundingClientRect()
+  return { cls: f.hidden ? '' : f.className, text: f.hidden ? '' : f.innerText, next: !n.hidden, nextOn: r.top >= 0 && r.bottom <= innerHeight } })
+
+try {
+  // L1: the start page at three sizes
+  for (const [w, h] of [[390, 844], [844, 390], [800, 1280]]) {
+    const { p, errs } = await open(w, h)
+    const v = await look(p)
+    const s = await p.evaluate(() => ({ modes: document.querySelectorAll('[data-mode]').length, diffs: document.querySelectorAll('[data-diff]').length, go: document.getElementById('en-go').textContent, st: window.__english.state() }))
+    ok(v.screen === 'scr-mode' && s.modes === 3 && s.diffs === 3 && /level 1, Salam/.test(s.go) && v.sw <= w && !v.small.length && !v.emoji && errs.length === 0,
+      `L1 ${w}x${h}: start page with ${s.modes} modes, ${s.diffs} help levels, "${s.go}", page width ${v.sw}, targets under 44 px: ${v.small.join('|') || 'none'}, emoji ${v.emoji}, errors ${errs.length} ${errs[0] || ''}`)
+    await p.click('#en-map'); await sleep(100)
+    const m = await p.evaluate(() => ({ n: document.querySelectorAll('.en-lv').length, open: document.querySelectorAll('.en-lv:not([disabled])').length }))
+    const v2 = await look(p)
+    ok(m.n === 30 && m.open === 1 && v2.sw <= w && !v2.small.length, `L1 ${w}x${h}: level map has ${m.n} levels, ${m.open} open on a new save, page width ${v2.sw}, small targets ${v2.small.length}`)
+    await p.close()
+  }
+
+  // L2: a whole level answered right in each mode: every exercise kind is solvable by taps, 3 stars, level 2 opens, it survives a reload
+  const kinds = {}
+  for (const [mode, diff, w, h] of [['kecil', 'mudah', 390, 844], ['sd', 'sedang', 844, 390], ['dewasa', 'sulit', 390, 844], ['sd', 'sulit', 800, 1280]]) {
+    const { p, errs } = await open(w, h)
+    await pick(p, mode, diff); await p.click('#en-go'); await p.waitForFunction(() => window.__english.lesson(), { timeout: 20000 })
+    const first = await cur(p)
+    let bad = '', n = 0, wide = 0, small = [], hiddenNext = 0
+    for (let k = 0; k < 14; k++) {
+      const c = await reply(p, true), f = await fb(p), v = await look(p)
+      kinds[c.kind] = (kinds[c.kind] || 0) + 1; n++
+      if (!/ ok$/.test(f.cls) || !f.text.includes(c.en.slice(0, 12)) || !f.text.includes(c.id.slice(0, 10))) bad = bad || `q${c.i} ${c.kind} "${c.en}" -> ${f.cls} "${f.text.slice(0, 60)}"`
+      if (c.kind === 'order' || c.kind === 'spell') {   // the answer the child built stays on screen beside the verdict
+        const kept = await p.evaluate(() => [...document.querySelectorAll('#en-line button')].filter(e => getComputedStyle(e).visibility !== 'hidden' && e.getBoundingClientRect().height > 0).length)
+        if (kept !== c.answer.length) bad = bad || `q${c.i} ${c.kind}: ${kept} of ${c.answer.length} built tiles still visible after the answer`
+      }
+      if (v.sw > w) wide++
+      if (v.small.length) small = v.small
+      if (!f.next || !f.nextOn) hiddenNext++
+      await p.click('#en-next'); await sleep(60)
+      if ((await look(p)).screen !== 'scr-lesson') break
+    }
+    const d = await p.evaluate(m => { const st = window.__english.state(); return { screen: [...document.querySelectorAll('main > section')].filter(s => !s.hidden)[0].id, stars: document.getElementById('en-stars').getAttribute('aria-label'), saved: (st.levels[m + ':1'] || {}).stars, items: Object.keys(st.items).length, nextBtn: !document.getElementById('en-done-next').hidden } }, mode)
+    const size = { mudah: 8, sedang: 10, sulit: 12 }[diff]
+    ok(!bad && n === first.n && n === size && d.screen === 'scr-done' && d.stars === '3 dari 3 bintang' && d.saved === 3 && d.items === n && d.nextBtn && !wide && !small.length && !hiddenNext && errs.length === 0,
+      `L2 ${mode}/${diff} ${w}x${h}: ${n} of ${size} questions answered right by taps${bad ? ' (FIRST BAD: ' + bad + ')' : ''}, result "${d.stars}", saved stars ${d.saved}, ${d.items} sentences scheduled, "next level" offered ${d.nextBtn}; too wide ${wide}, small targets ${small.join('|') || 'none'}, "Lanjut" off screen ${hiddenNext}, errors ${errs.length} ${errs[0] || ''}`)
+    await p.reload({ waitUntil: 'load' }); await p.waitForFunction(() => window.__english, { timeout: 15000 })
+    const r = await p.evaluate(() => ({ go: document.getElementById('en-go').textContent, mode: document.querySelector('[data-mode][aria-pressed="true"]').dataset.mode, diff: document.querySelector('[data-diff][aria-pressed="true"]').dataset.diff }))
+    ok(/level 2,/.test(r.go) && r.mode === mode && r.diff === diff, `L2 ${mode}/${diff}: after a reload the page offers "${r.go}", mode ${r.mode}, help level ${r.diff}`)
+    await p.close()
+  }
+  ok(['cloze', 'typed', 'spell', 'order', 'reply'].every(k => kinds[k] > 0), `L2 every exercise kind was played: ${JSON.stringify(kinds)}`)
+
+  // L3: wrong answers. A grown-up sees the right sentence at once; a small child gets one more try with the wrong choice taken away
+  {
+    const { p, errs } = await open(390, 844)
+    await pick(p, 'sd', 'sedang'); await p.click('#en-go'); await p.waitForFunction(() => window.__english.lesson(), { timeout: 20000 })
+    const c = await reply(p, false), f = await fb(p)
+    const it = await p.evaluate(sid => window.__english.state().items[sid], c.sid)
+    ok(/ no$/.test(f.cls) && f.text.includes(c.en.slice(0, 12)) && f.next && it && it.box === 1 && it.wrong === 1, `L3 sd wrong answer (${c.kind}): panel "${f.text.slice(0, 50).replace(/\n/g, ' / ')}", shows the right sentence, saved box ${it && it.box}, wrong ${it && it.wrong}`)
+    await p.click('#en-next'); await sleep(60)
+    for (let k = 0; k < 14 && (await look(p)).screen === 'scr-lesson'; k++) { await reply(p, true); await p.click('#en-next'); await sleep(60) }
+    const d = await p.evaluate(() => ({ stars: document.getElementById('en-stars').getAttribute('aria-label'), say: document.getElementById('en-done-say').textContent }))
+    ok(d.stars === '2 dari 3 bintang' && /Benar 9 dari 10/.test(d.say) && errs.length === 0, `L3 one wrong of ten: "${d.stars}", "${d.say}", errors ${errs.length}`)
+    await p.close()
+  }
+  {
+    const { p, errs } = await open(390, 844)
+    await pick(p, 'kecil', 'mudah'); await p.click('#en-go'); await p.waitForFunction(() => window.__english.lesson(), { timeout: 20000 })
+    for (let k = 0; k < 8; k++) { const c = await cur(p); if (c.kind === 'cloze' || c.kind === 'reply') break; await reply(p, true); await p.click('#en-next'); await sleep(60) }
+    const c = await reply(p, false), f1 = await fb(p)
+    const off = await p.evaluate(() => document.querySelectorAll('[data-opt][disabled]').length)
+    await reply(p, true); const f2 = await fb(p)
+    const it = await p.evaluate(sid => window.__english.state().items[sid], c.sid)
+    ok(/ no$/.test(f1.cls) && !f1.next && off === 1 && / ok$/.test(f2.cls) && f2.next && it.box === 1 && it.right === 1 && it.wrong === 0, `L3 small child: first wrong tap says "${f1.text.replace(/\n/g, ' / ')}" and removes ${off} choice, no "Lanjut" yet (${!f1.next}); the second tap is right (${f2.cls.split(' ').pop()}), saved as helped: box ${it.box}, due tomorrow`)
+    ok(errs.length === 0, `L3: page errors ${errs.length} ${errs[0] || ''}`)
+    await p.close()
+  }
+
+  // L4: help. Medium level hides the translation until "Bantuan"; three per lesson
+  {
+    const { p, errs } = await open(390, 844)
+    await pick(p, 'sd', 'sedang'); await p.click('#en-go'); await p.waitForFunction(() => window.__english.lesson(), { timeout: 20000 })
+    for (let k = 0; k < 8; k++) { const c = await cur(p); if (c.kind !== 'order') break; await reply(p, true); await p.click('#en-next'); await sleep(60) }
+    const c = await cur(p)
+    const before = await p.evaluate(() => ({ tr: document.getElementById('en-tr').hidden, b: document.getElementById('en-help').textContent }))
+    await p.click('#en-help'); await sleep(50)
+    const after = await p.evaluate(() => ({ tr: document.getElementById('en-tr').hidden, text: document.getElementById('en-tr').textContent, b: document.getElementById('en-help').hidden }))
+    await reply(p, true); const it = await p.evaluate(sid => window.__english.state().items[sid], c.sid)
+    await p.click('#en-next'); await sleep(60)
+    const left = await p.evaluate(() => document.getElementById('en-help').textContent)
+    ok(before.tr && before.b === 'Bantuan (3)' && !after.tr && after.text === c.id && after.b && it.box === 1 && left === 'Bantuan (2)' && errs.length === 0,
+      `L4 help at medium: translation hidden ${before.tr}, button "${before.b}"; after a tap it shows "${after.text}"; the answer counts as helped (box ${it.box}); next question says "${left}"`)
+    await p.close()
+  }
+
+  // L5: the back button leaves a lesson to the start page; a locked level cannot be opened
+  {
+    const { p, errs } = await open(390, 844)
+    await pick(p, 'dewasa', 'mudah'); await p.click('#en-go'); await p.waitForFunction(() => window.__english.lesson(), { timeout: 20000 })
+    await p.click('#en-back'); await sleep(80)
+    const s1 = (await look(p)).screen
+    await p.click('#en-map'); await sleep(80)
+    await p.evaluate(() => document.querySelector('.en-lv[data-level="5"]').click()); await sleep(300)
+    const s2 = (await look(p)).screen
+    ok(s1 === 'scr-mode' && s2 === 'scr-path' && errs.length === 0, `L5 back from a lesson shows ${s1}; a tap on locked level 5 stays on ${s2}; errors ${errs.length}`)
+    await p.close()
+  }
+} catch (e) { fail++; console.log('  ✗ gate crashed: ' + String(e && e.stack || e).slice(0, 400)) }
+await b.close()
+console.log(`qa-prd60-english: ${pass} passed, ${fail} failed`)
+process.exit(fail ? 1 : 0)

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="../manifest.json">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/favicon-32.png">
+<meta name="description" content="Belajar kalimat bahasa Inggris sehari-hari: 30 level untuk anak kecil, anak SD dan dewasa.">
+<meta name="theme-color" content="#fef9e7">
+<title>English Adventure</title>
+<link rel="stylesheet" href="../assets/fonts/fonts.css?v=v65.29-20261201c">
+<link rel="stylesheet" href="du-buttons.css?v=v65.29-20261201c">
+<link rel="stylesheet" href="uae/uae.css?v=v65.29-20261201c">
+<link rel="stylesheet" href="english/english.css?v=v65.29-20261201c">
+</head>
+<body>
+<header class="u-top">
+  <div class="u-top-in">
+    <button type="button" class="u-icon-btn" id="en-back" aria-label="Kembali"><svg aria-hidden="true" class="u-icon" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <span class="u-top-title" id="en-title">English Adventure</span>
+    <span class="u-muted en-count" id="en-count" hidden></span>
+  </div>
+  <span class="u-progress en-bar" id="en-bar" hidden><i></i></span>
+</header>
+<main class="u-wrap">
+
+  <section id="scr-mode" class="u-stack">
+    <h1>Belajar kalimat bahasa Inggris</h1>
+    <p class="u-muted">Kalimat sehari-hari, 30 level. Kalimat yang salah muncul lagi di hari berikutnya.</p>
+    <h2 id="en-who-h">Siapa yang belajar?</h2>
+    <div class="en-modes" role="group" aria-labelledby="en-who-h" id="en-modes"></div>
+    <h2 id="en-diff-h">Tingkat bantuan</h2>
+    <div class="u-row" role="group" aria-labelledby="en-diff-h" id="en-diffs"></div>
+    <p class="u-muted u-small" id="en-diff-say"></p>
+    <button type="button" class="u-btn u-btn-primary en-go" id="en-go"></button>
+    <button type="button" class="u-btn en-go" id="en-map">Peta level</button>
+    <p class="u-muted u-small" id="en-due" role="status"></p>
+  </section>
+
+  <section id="scr-path" class="u-stack" hidden>
+    <h1 id="en-path-h">Peta level</h1>
+    <p class="u-muted" id="en-path-say"></p>
+    <ol class="en-path" id="en-path"></ol>
+  </section>
+
+  <section id="scr-lesson" class="u-stack" hidden>
+    <p class="u-muted u-small" id="en-kind"></p>
+    <div class="u-panel en-prompt" id="en-prompt"></div>
+    <div class="en-answer" id="en-answer"></div>
+    <div class="u-row">
+      <button type="button" class="u-btn u-btn-primary en-check" id="en-check">Periksa</button>
+      <button type="button" class="u-chip u-btn" id="en-help"></button>
+    </div>
+    <div class="u-panel en-fb" id="en-fb" role="status" hidden></div>
+    <button type="button" class="u-btn u-btn-primary en-go" id="en-next" hidden>Lanjut</button>
+  </section>
+
+  <section id="scr-done" class="u-stack" hidden>
+    <h1 id="en-done-h"></h1>
+    <div class="en-stars" id="en-stars" role="img"></div>
+    <p id="en-done-say"></p>
+    <button type="button" class="u-btn u-btn-primary en-go" id="en-done-next"></button>
+    <button type="button" class="u-btn en-go" id="en-done-again">Ulangi level ini</button>
+    <button type="button" class="u-btn en-go" id="en-done-map">Peta level</button>
+  </section>
+
+  <p class="u-warn-box" id="en-err" role="alert" hidden>Kalimat belum bisa dimuat. Periksa sambungan internet, lalu coba lagi.</p>
+</main>
+<script src="data/save-engine.js?v=v65.29-20261201c"></script>
+<script src="data/english-engine.js?v=v65.29-20261201c"></script>
+<script src="english/english-page.js?v=v65.29-20261201c"></script>
+<script src="sw-reload.js?v=v65.29-20261201c"></script>
+</body>
+</html>

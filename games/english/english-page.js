@@ -1,0 +1,277 @@
+/* PRD-60B English Adventure: the screens. All rules (levels, repeats, exercises, grading) live in the pure engine
+   games/data/english-engine.js; this file only draws, listens and saves. No speech (PRD-55), no emoji. */
+(function () {
+  'use strict'
+  var E = window.EnglishEngine
+  if (!E) return
+  var KEY = 'dunia-g27-english-v1'
+  var TOKEN = ((document.currentScript || {}).src || '').split('?v=')[1] || ''
+  var MODE = { kecil: ['Anak kecil', '4 sampai 7 tahun'], sd: ['Anak SD', 'kelas 2 sampai 6'], dewasa: ['Dewasa', 'percakapan di UAE'] }
+  var DIFF = {
+    mudah: ['Mudah', '3 pilihan, terjemahan selalu terlihat, 8 soal.'],
+    sedang: ['Sedang', '4 pilihan, terjemahan lewat tombol Bantuan (3 kali), 10 soal.'],
+    sulit: ['Sulit', 'Mengetik sendiri, terjemahan muncul sesudah menjawab, 12 soal.']
+  }
+  var KIND = { cloze: 'Pilih kata yang hilang', typed: 'Ketik kata yang hilang', spell: 'Susun huruf kata yang hilang', order: 'Susun kata menjadi kalimat', reply: 'Pilih balasan yang cocok' }
+  var SCREENS = ['scr-mode', 'scr-path', 'scr-lesson', 'scr-done']
+  var STAR = 'M12 2.5l2.9 6.2 6.6.8-4.9 4.6 1.3 6.6-5.9-3.3-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z'
+
+  function $ (id) { return document.getElementById(id) }
+  function esc (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c] }) }
+  function plain (o) { return !!o && typeof o === 'object' && !Array.isArray(o) }
+  function star (on) { return '<svg class="en-star' + (on ? ' on' : '') + '" viewBox="0 0 24 24" aria-hidden="true"><path d="' + STAR + '"/></svg>' }
+  function stars (n) { return star(n >= 1) + star(n >= 2) + star(n >= 3) }
+
+  /* ── saved progress (per child) ─────────────────────────────────────── */
+  function load () {
+    var s = null
+    try { s = JSON.parse(window.avatarScopedGet(KEY, 'null')) } catch (e) { s = null }
+    if (!plain(s) || s.v !== 1 || E.MODES.indexOf(s.mode) < 0 || E.DIFFS.indexOf(s.diff) < 0) s = E.newState('sd', 'sedang')
+    var out = {}
+    Object.keys(s).forEach(function (k) { out[k] = s[k] })
+    ;['items', 'levels', 'placed', 'where'].forEach(function (k) { if (!plain(out[k])) out[k] = {} })
+    return out
+  }
+  var state = load()
+  function put (changes) {
+    var next = {}
+    Object.keys(state).forEach(function (k) { next[k] = state[k] })
+    Object.keys(changes).forEach(function (k) { next[k] = changes[k] })
+    state = next
+    window.avatarScopedSet(KEY, JSON.stringify(state))
+  }
+
+  /* ── corpus: one file per situation, loaded when a level needs it ───── */
+  var loading = {}, idx = null
+  function loadUnit (u) {
+    if (loading[u]) return loading[u]
+    loading[u] = new Promise(function (ok, no) {
+      var s = document.createElement('script')
+      s.src = 'data/english-corpus/' + u + '.js' + (TOKEN ? '?v=' + TOKEN : '')
+      s.onload = function () { ok() }
+      s.onerror = function () { loading[u] = null; no(new Error('unit ' + u)) }
+      document.head.appendChild(s)
+    })
+    return loading[u]
+  }
+  function need (units) { return Promise.all(units.map(loadUnit)).then(function () { idx = E.indexCorpus(window.EnglishCorpus) }) }
+  /* where[sid] = first letter of the mode + unit, so a repeat that is due can load its own file */
+  function dueOf (mode, today) {
+    var tag = mode.charAt(0), units = {}, n = 0
+    Object.keys(state.items).forEach(function (id) {
+      var it = state.items[id], w = state.where[id]
+      if (!it || it.box < 1 || it.due > today || typeof w !== 'string' || w.charAt(0) !== tag) return
+      n++; units[w.slice(1)] = (units[w.slice(1)] || 0) + 1
+    })
+    return { n: n, units: Object.keys(units).sort(function (a, b) { return units[b] - units[a] || (a < b ? -1 : 1) }).slice(0, 3) }
+  }
+
+  /* ── screens ────────────────────────────────────────────────────────── */
+  var L = null
+  function show (id) {
+    SCREENS.forEach(function (s) { $(s).hidden = s !== id })
+    var inLesson = id === 'scr-lesson'
+    $('en-count').hidden = !inLesson; $('en-bar').hidden = !inLesson
+    $('en-title').textContent = inLesson && L ? 'Level ' + L.level + ', ' + E.levelInfo(L.mode, L.level).name : 'English Adventure'
+    window.scrollTo(0, 0)
+  }
+  function renderMode () {
+    $('en-modes').innerHTML = E.MODES.map(function (m) {
+      return '<button type="button" class="u-btn en-mode" data-mode="' + m + '" aria-pressed="' + (state.mode === m) + '"><b>' + MODE[m][0] + '</b><span>' + MODE[m][1] + '</span></button>'
+    }).join('')
+    $('en-diffs').innerHTML = E.DIFFS.map(function (d) {
+      return '<button type="button" class="u-btn u-chip" data-diff="' + d + '" aria-pressed="' + (state.diff === d) + '">' + DIFF[d][0] + '</button>'
+    }).join('')
+    $('en-diff-say').textContent = DIFF[state.diff][1]
+    var lv = E.highestUnlocked(state, state.mode), due = dueOf(state.mode, E.dayNumber()).n
+    $('en-go').textContent = 'Lanjut: level ' + lv + ', ' + E.levelInfo(state.mode, lv).name
+    $('en-go').dataset.level = lv
+    $('en-due').textContent = due ? due + ' kalimat menunggu diulang hari ini.' : ''
+  }
+  function renderPath () {
+    var mode = state.mode
+    $('en-path-say').textContent = MODE[mode][0] + ', tingkat ' + DIFF[state.diff][0].toLowerCase() + '. Satu bintang membuka level berikutnya.'
+    var html = ''
+    for (var l = 1; l <= E.MAX_LEVEL; l++) {
+      var info = E.levelInfo(mode, l), open = E.isUnlocked(state, mode, l), st = E.starsOf(state, mode, l)
+      html += '<li><button type="button" class="u-btn en-lv" data-level="' + l + '"' + (open ? '' : ' disabled') +
+        ' aria-label="Level ' + l + ', ' + esc(info.name) + ', ' + (open ? st + ' bintang' : 'terkunci') + '">' +
+        '<span class="en-n">' + l + '</span><span class="en-name">' + esc(info.name) + '</span>' +
+        '<span class="en-sub">' + (open ? stars(st) : 'Terkunci') + '</span></button></li>'
+    }
+    $('en-path').innerHTML = html
+  }
+  function home () { L = null; renderMode(); show('scr-mode') }
+
+  /* ── a lesson ───────────────────────────────────────────────────────── */
+  function start (level) {
+    var mode = state.mode, diff = state.diff, today = E.dayNumber(), info = E.levelInfo(mode, level)
+    if (!info || !E.isUnlocked(state, mode, level)) return
+    var units = info.units.slice()
+    dueOf(mode, today).units.forEach(function (u) { if (units.indexOf(u) < 0) units.push(u) })
+    $('en-err').hidden = true
+    need(units).then(function () {
+      var runs = (state.levels[mode + ':' + level] || {}).runs || 0, seed = today * 100 + runs, rnd = E.rng(seed), list = []
+      E.pickSession(idx, state, { mode: mode, level: level, diff: diff, today: today, seed: seed }).forEach(function (row) {
+        var type = E.pickType(mode, diff, row, rnd), d = diff
+        if (!type) return
+        // "choose" asks for a picture of the word; pictures come in 60D, so until then it is asked as a sentence with a gap
+        if (type === 'choose') { type = 'cloze'; if (d === 'sulit') d = 'sedang' }
+        list.push({ row: row, ex: E.makeExercise(idx, row, type, d, seed) })
+      })
+      if (!list.length) throw new Error('empty lesson')
+      L = { level: level, mode: mode, diff: diff, today: today, list: list, i: 0, right: 0, hints: 0, helpLeft: E.DIFF_CFG[diff].hints }
+      show('scr-lesson'); ask()
+    }).catch(function () { $('en-err').hidden = false; $('en-err').scrollIntoView({ block: 'center' }) })
+  }
+  function gapText (row) {
+    var t = E.tokenize(row.en), i = E.kwIndex(row), core = E.stripPunct(t[i])
+    return t.map(function (w, k) { return k === i ? esc(w.slice(0, w.indexOf(core))) + '<span class="en-gap">&nbsp;</span>' + esc(w.slice(w.indexOf(core) + core.length)) : esc(w) }).join(' ')
+  }
+  function ask () {
+    var q = L.list[L.i], ex = q.ex, kind = ex.type === 'cloze' && ex.typed ? 'typed' : ex.type
+    L.q = { kind: kind, tries: 0, helped: false, close: false, done: false, built: [] }
+    $('en-count').textContent = (L.i + 1) + ' / ' + L.list.length
+    $('en-bar').firstElementChild.style.setProperty('--p', L.i / L.list.length)
+    $('en-kind').textContent = KIND[kind]
+    var en = kind === 'reply' ? esc(ex.prompt.en) : kind === 'order' ? '' : gapText(q.row)
+    var first = kind === 'spell' && ex.help.firstLetter ? '<div class="en-id" id="en-first">Huruf pertama: <b>' + esc(ex.answer.charAt(0)) + '</b></div>' : ''
+    $('en-prompt').innerHTML = (en ? '<div class="en-en" lang="en">' + en + '</div>' : '') +
+      '<div class="en-id" id="en-tr"' + (ex.help.showId === 'always' || !en ? '' : ' hidden') + '>' + esc(q.row.id) + '</div>' + first
+    if (!en && ex.help.showId !== 'always') { $('en-tr').textContent = 'Susun kata-kata di bawah menjadi satu kalimat.'; $('en-tr').dataset.hint = '1' }
+    var a = $('en-answer')
+    if (kind === 'cloze' || kind === 'reply') {
+      a.innerHTML = '<div class="en-opts">' + ex.options.map(function (o, k) { return '<button type="button" class="u-btn en-opt" lang="en" data-opt="' + k + '">' + esc(o) + '</button>' }).join('') + '</div>'
+    } else if (kind === 'typed') {
+      a.innerHTML = '<input class="en-type" id="en-type" type="text" lang="en" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="Kata yang hilang">'
+    } else {
+      var tiles = kind === 'spell' ? ex.letters : ex.tiles
+      a.innerHTML = '<div class="en-line" id="en-line" aria-label="Jawabanmu"></div><div class="en-bank" id="en-bank">' +
+        tiles.map(function (t, k) { return '<button type="button" class="u-btn en-tile" lang="en" data-tile="' + k + '">' + esc(t) + '</button>' }).join('') + '</div>'
+    }
+    var needsCheck = kind !== 'cloze' && kind !== 'reply'
+    $('en-check').hidden = !needsCheck; $('en-check').disabled = needsCheck
+    helpButton()
+    $('en-fb').hidden = true; $('en-next').hidden = true
+    if (kind === 'typed') $('en-type').focus({ preventScroll: true })
+  }
+  /* help shows the translation; for a typed or spelled word it also gives the first letter */
+  function canHelp () {
+    var ex = L.list[L.i].ex, k = L.q.kind, tr = $('en-tr')
+    return !L.q.helped && !L.q.done && ((tr && (tr.hidden || tr.dataset.hint)) || ((k === 'typed' || k === 'spell') && !$('en-first')))
+  }
+  function helpButton () {
+    var b = $('en-help'), on = canHelp()
+    b.hidden = !on
+    b.disabled = L.helpLeft < 1
+    b.textContent = L.helpLeft > 50 ? 'Bantuan' : 'Bantuan (' + L.helpLeft + ')'
+  }
+  function help () {
+    if (!canHelp() || L.helpLeft < 1) return
+    var q = L.list[L.i], tr = $('en-tr'), k = L.q.kind
+    L.helpLeft--; L.q.helped = true
+    tr.hidden = false; tr.textContent = q.row.id; delete tr.dataset.hint
+    if ((k === 'typed' || k === 'spell') && !$('en-first')) tr.insertAdjacentHTML('afterend', '<div class="en-id" id="en-first">Huruf pertama: <b>' + esc(q.ex.answer.charAt(0)) + '</b></div>')
+    helpButton()
+  }
+  function say (ok, title, en, id) {
+    var f = $('en-fb')
+    f.className = 'u-panel en-fb ' + (ok ? 'ok' : 'no')
+    f.innerHTML = '<b>' + esc(title) + '</b>' + (en ? '<div class="en-en" lang="en">' + esc(en) + '</div>' : '') + (id ? '<div class="en-id">' + esc(id) + '</div>' : '')
+    f.hidden = false
+  }
+  function response () {
+    var k = L.q.kind
+    if (k === 'typed') return $('en-type').value
+    return L.q.built.map(function (b) { return b.text })
+  }
+  function answer (resp, optButton) {
+    if (!L || L.q.done) return
+    var q = L.list[L.i], g = E.grade(q.ex, resp)
+    if (g.correct) return finish(L.q.tries || L.q.helped ? 'hint' : 'right')
+    if (g.close && !L.q.close) { L.q.close = true; return say(false, 'Hampir benar', '', 'Periksa ejaannya, lalu coba sekali lagi.') }
+    L.q.tries++
+    // a small child gets a second try; the wrong choice is taken away
+    if (L.mode === 'kecil' && L.q.tries < 2) {
+      if (optButton) optButton.disabled = true
+      return say(false, 'Belum tepat', '', 'Coba sekali lagi.')
+    }
+    finish('wrong')
+  }
+  function finish (outcome) {
+    var q = L.list[L.i], ex = q.ex, ok = outcome !== 'wrong', where = {}
+    L.q.done = true
+    if (ok) L.right++
+    if (outcome === 'hint') L.hints++
+    Object.keys(state.where).forEach(function (k) { where[k] = state.where[k] })
+    where[q.row.sid] = L.mode.charAt(0) + q.row.unit
+    var next = E.review(state, q.row.sid, outcome, L.today)
+    put({ items: next.items, where: where })
+    if (window.DuniaBus) window.DuniaBus.emit('answer', { domain: 'inggris', skill: 'kalimat-' + L.q.kind, item: q.row.sid, ok: outcome === 'right', tries: L.q.tries + 1, ms: null })
+    var en = ex.type === 'reply' ? ex.prompt.en + ' ' + ex.answer : q.row.en
+    var id = ex.type === 'reply' ? q.row.id + ' ' + (ex.answerId || '') : q.row.id
+    say(ok, ok ? 'Benar' : 'Jawaban yang benar', en, id)
+    $('en-answer').querySelectorAll('button, input').forEach(function (b) { b.disabled = true })
+    $('en-check').hidden = true; $('en-help').hidden = true
+    var n = $('en-next')
+    n.textContent = L.i + 1 < L.list.length ? 'Lanjut' : 'Lihat hasil'
+    n.hidden = false; n.focus({ preventScroll: true })
+    n.scrollIntoView({ block: 'nearest' })
+  }
+  function done () {
+    var total = L.list.length, res = { correct: L.right, total: total, hints: L.hints }, s = E.starsFor(res.correct, res.total, res.hints)
+    put({ levels: E.levelResult(state, L.mode, L.level, res).levels })
+    var nextOpen = L.level < E.MAX_LEVEL && E.isUnlocked(state, L.mode, L.level + 1)
+    $('en-done-h').textContent = 'Level ' + L.level + ' selesai'
+    $('en-stars').innerHTML = stars(s); $('en-stars').setAttribute('aria-label', s + ' dari 3 bintang')
+    $('en-done-say').textContent = 'Benar ' + res.correct + ' dari ' + total + '.' + (s ? '' : ' Perlu 60% benar untuk satu bintang.') +
+      (L.level < E.MAX_LEVEL ? (nextOpen ? ' Level ' + (L.level + 1) + ' terbuka.' : ' Level berikutnya masih terkunci.') : '')
+    $('en-done-next').hidden = !nextOpen
+    $('en-done-next').textContent = 'Lanjut ke level ' + (L.level + 1)
+    $('en-done-next').dataset.level = L.level + 1
+    $('en-done-again').dataset.level = L.level
+    show('scr-done')
+    ;($('en-done-next').hidden ? $('en-done-again') : $('en-done-next')).focus({ preventScroll: true })
+  }
+
+  /* ── tiles: tap a tile to put it on the line, tap it on the line to take it back ── */
+  function drawLine () {
+    $('en-line').innerHTML = L.q.built.map(function (b, k) { return '<button type="button" class="u-btn en-tile" lang="en" data-back="' + k + '">' + esc(b.text) + '</button>' }).join('')
+    $('en-check').disabled = !L.q.built.length
+  }
+
+  /* ── events ─────────────────────────────────────────────────────────── */
+  $('en-modes').addEventListener('click', function (e) { var b = e.target.closest('[data-mode]'); if (b) { put({ mode: b.dataset.mode }); renderMode(); $('en-modes').querySelector('[aria-pressed="true"]').focus() } })
+  $('en-diffs').addEventListener('click', function (e) { var b = e.target.closest('[data-diff]'); if (b) { put({ diff: b.dataset.diff }); renderMode(); $('en-diffs').querySelector('[aria-pressed="true"]').focus() } })
+  $('en-go').addEventListener('click', function () { start(+$('en-go').dataset.level) })
+  $('en-map').addEventListener('click', function () { renderPath(); show('scr-path') })
+  $('en-path').addEventListener('click', function (e) { var b = e.target.closest('[data-level]'); if (b && !b.disabled) start(+b.dataset.level) })
+  $('en-answer').addEventListener('click', function (e) {
+    if (!L || L.q.done) return
+    var o = e.target.closest('[data-opt]'), t = e.target.closest('[data-tile]'), back = e.target.closest('[data-back]')
+    if (o && !o.disabled) return answer(L.list[L.i].ex.options[+o.dataset.opt], o)
+    if (t && !t.disabled) { t.disabled = true; L.q.built = L.q.built.concat([{ text: t.textContent, tile: t.dataset.tile }]); drawLine() }
+    if (back) {
+      var b = L.q.built[+back.dataset.back]
+      L.q.built = L.q.built.filter(function (x) { return x !== b })
+      $('en-bank').querySelector('[data-tile="' + b.tile + '"]').disabled = false
+      drawLine()
+    }
+  })
+  $('en-answer').addEventListener('input', function (e) { if (e.target.id === 'en-type') $('en-check').disabled = !e.target.value.trim() })
+  $('en-answer').addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.id === 'en-type' && e.target.value.trim()) answer(response()) })
+  $('en-check').addEventListener('click', function () { answer(response()) })
+  $('en-help').addEventListener('click', help)
+  $('en-next').addEventListener('click', function () { if (!L) return; L.i++; if (L.i < L.list.length) { ask(); window.scrollTo(0, 0) } else done() })
+  $('en-done-next').addEventListener('click', function () { start(+$('en-done-next').dataset.level) })
+  $('en-done-again').addEventListener('click', function () { start(+$('en-done-again').dataset.level) })
+  $('en-done-map').addEventListener('click', function () { L = null; renderPath(); show('scr-path') })
+  $('en-back').addEventListener('click', function () { if ($('scr-mode').hidden) return home()
+    // back to the game that led here (Spelling Adventure, Stinky and Dirty), or to the map
+    var from = ''
+    try { from = new URL(document.referrer).origin } catch (e) { from = '' }
+    if (from === location.origin && history.length > 1) history.back(); else location.href = '../index.html' })
+
+  window.__english = { state: function () { return state }, lesson: function () { return L } }
+  renderMode()
+})()

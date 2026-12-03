@@ -22,6 +22,8 @@ node tools/qa-local-refs.mjs
 echo "== every page loads the Sakuga core + button module, both precached (PRD-46)"
 node tools/qa-sakuga-wired.mjs
 node tools/test-bengkel-core.mjs
+echo "== English Adventure engine: levels, repeats, exercises, grading, corpus laws (PRD-60)"
+node tools/test-english-engine.mjs | tail -3
 
 echo "== game.js split: every games/hub/*.js part loaded after game.js, same token, precached; game.js only shrinks (audit A-18)"
 node tools/qa-hub-split.mjs
@@ -166,6 +168,8 @@ if [ "${CI_SMOKE:-}" = "1" ]; then
   QA_BASE="http://127.0.0.1:$port" node tools/qa-prd59-uae.mjs
   echo "== Relocation to UAE audit: every control tapped, damaged saved data, backup/restore, child delete, exam submit (PRD-59 8.15)"
   AUDIT_FAST=1 QA_BASE="http://127.0.0.1:$port" node tools/qa-prd59-audit.mjs
+  echo "== English Adventure played by taps: three modes, three help levels, three sizes (PRD-60B)"
+  QA_BASE="http://127.0.0.1:$port" node tools/qa-prd60-english.mjs
   echo "== no emoji left on screen: hub, parent dashboard, every game page (strict pages none at all)"
   node tools/audit-no-emoji.mjs
 fi

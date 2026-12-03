@@ -246,7 +246,7 @@ sumber terbuka yang alami:
 | Gelombang | Isi | Status |
 |---|---|---|
 | **60A** | PRD, mesin murni, pembangkit korpus 10.000+, uji (hukum 1-13) | dikerjakan |
-| 60B | halaman awal (mode, tingkat), jalur, layar latihan, simpanan per anak, gate layar 390x844 / 844x390 / 800x1280 | belum |
+| 60B | halaman awal (mode, tingkat), jalur, layar latihan, simpanan per anak, gate layar 390x844 / 844x390 / 800x1280 | selesai v65.31 (bagian 15) |
 | 60C | pra-render audio (Kokoro/Piper), kemasan per unit, gate luring | belum |
 | 60D | gambar akurat untuk `kw` anak kecil, gate cakupan gambar | belum |
 | 60E | tinjauan isi UAE oleh pemilik (istri) + perbaikan; tes penempatan dewasa | belum |
@@ -326,3 +326,49 @@ kata massa/jamak ("Is the noodles good?"), pasangan waktu-kegiatan ("have lunch 
 3. **Ukuran audio** (~100 MB bila semua): tergantung model dan kompresi; dipilih di 60C dengan tes dengar dan anggaran
    unduhan (PRD-34).
 4. Hukum yang belum dapat dibuktikan di 60A: kualitas suara (60C), akurasi gambar (60D), tampilan layar (60B).
+
+## 15. Hasil 60B (v65.31): halaman game
+
+Sebab ditulis: mesin dan korpus 60A hanya ada di cabang `worktree-agent-af5cb95bc88cc7080` dan tidak pernah digabung,
+jadi tidak ada yang bisa dimainkan. Owner 2026-12-01: "jangan lupa improvement yang saya bilang pada game spelling
+learning adventure dan game stinky and dirty untuk belajar inggris".
+
+Yang dibuat:
+- `games/english-adventure.html` + `games/english/english-page.js` + `games/english/english.css`. Kerangka dan token
+  memakai `games/uae/uae.css` (sama dengan Relocation to UAE), bukan kerangka G27, supaya mode dewasa dan anak satu rupa.
+- Halaman awal: tiga kartu mode, tiga tombol tingkat bantuan dengan satu kalimat penjelasan, satu tombol "Lanjut: level
+  N, nama", "Peta level", dan jumlah kalimat yang menunggu diulang hari ini.
+- Peta level: 30 level, bintang per level, level terkunci tidak bisa dibuka.
+- Latihan: `cloze` (pilihan), `cloze` diketik (sulit), `spell`, `order`, `reply`. Panel hasil selalu menampilkan kalimat
+  Inggris lengkap dan terjemahannya. Anak kecil mendapat satu kesempatan lagi dan pilihan yang salah diambil.
+- Simpanan `dunia-g27-english-v1` per anak (`avatarScopedGet/Set`); `where[sid]` mencatat unit tiap kalimat supaya
+  pengulangan yang jatuh tempo memuat berkas unitnya sendiri (paling banyak 3 unit tambahan per sesi).
+- Korpus dimuat per unit saat level dibuka (bukan 2,6 MB sekaligus).
+- Pintu masuk: tombol "Sentences" di Spelling Adventure (G27) dan "Kalimat Inggris" di Stinky & Dirty (G28).
+
+Keputusan yang diambil di 60B (dapat diubah owner):
+- Satu halaman bersama untuk G27 dan G28, nama "English Adventure", tanpa ubin sendiri di peta dunia.
+- Mode dewasa memakai profil yang sama; pilihan mode disimpan per profil.
+- Belum melapor ke peta dunia (`saveLevelProgress` butuh ID game; belum diberi).
+
+Penyimpangan dari rancangan, dengan alasan:
+- `choose` (pilih kata dari gambar) ditanyakan sebagai kalimat berlubang dengan pilihan, sampai gambar per kata ada (60D).
+- Tidak ada suara (60C). Semua soal dapat diselesaikan dari teks.
+- Tes penempatan dewasa belum ada (60E).
+
+Hukum (gate `tools/qa-prd60-english.mjs`, ketuk nyata, 21 pemeriksaan):
+- L1: halaman awal dan peta di 390x844, 844x390, 800x1280: 3 mode, 3 tingkat, 30 level, 1 terbuka, tidak melebar,
+  tidak ada sasaran di bawah 44 px, tidak ada emoji, 0 galat.
+- L2: satu level penuh dijawab benar di 4 gabungan mode x tingkat x ukuran: 8/10/12 soal, 3 bintang, tersimpan,
+  level 2 ditawarkan, bertahan setelah muat ulang; kelima jenis latihan termainkan; jawaban yang disusun tetap terlihat.
+- L3: jawaban salah menampilkan kalimat yang benar dan turun ke kotak 1; 9 dari 10 = 2 bintang; anak kecil: salah
+  pertama mengambil satu pilihan, benar kedua dicatat "dibantu".
+- L4: tingkat sedang menyembunyikan terjemahan sampai "Bantuan"; hitungan 3 lalu 2.
+- L5: tombol kembali dari latihan ke halaman awal; level terkunci tidak terbuka.
+
+Merah terbukti:
+- Cacat nyata: susunan jawaban hilang setelah diperiksa (4 gagal, "0 of 7 built tiles still visible"), lalu diperbaiki.
+- Mutasi "tidak menyimpan": 4 gagal. Mutasi "jawaban benar dinilai salah": 10 gagal.
+
+Belum terbukti: HP asli; isi kalimat belum ditinjau manusia di luar 200 contoh 60A; mode anak kecil tanpa gambar dan
+tanpa suara belum cocok untuk anak yang belum bisa membaca.
