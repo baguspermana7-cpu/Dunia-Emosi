@@ -149,6 +149,20 @@ try {
     ok(s1 === 'scr-mode' && s2 === 'scr-path' && errs.length === 0, `L5 back from a lesson shows ${s1}; a tap on locked level 5 stays on ${s2}; errors ${errs.length}`)
     await p.close()
   }
+  // L6: the two games lead here, and the back button leads back to the game
+  for (const [game, sel] of [['ejaan-inggris', '#btn-sentences'], ['stinky-dirty', '#btn-english']]) {
+    const ctx = await b.createBrowserContext(), p = await ctx.newPage(), errs = []
+    p.on('pageerror', e => errs.push(String(e).slice(0, 120)))
+    await p.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true })
+    await p.goto(BASE + '/games/' + game + '.html?nocine=1', { waitUntil: 'load', timeout: 60000 }); await p.waitForSelector(sel, { timeout: 15000 }); await sleep(1500)
+    const v = await p.evaluate(sel => { const e = document.querySelector(sel), r = e.getBoundingClientRect(), t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return { h: Math.round(r.height), on: r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth, top: !!t && e.contains(t), text: e.textContent.trim() } }, sel)
+    await Promise.all([p.waitForNavigation({ waitUntil: 'load' }), p.click(sel)]); await p.waitForFunction(() => window.__english, { timeout: 15000 })
+    const there = await p.evaluate(() => location.pathname.split('/').pop())
+    await Promise.all([p.waitForNavigation({ waitUntil: 'load' }), p.click('#en-back')]); await sleep(300)
+    const back = await p.evaluate(() => location.pathname.split('/').pop())
+    ok(v.h >= 48 && v.on && v.top && there === 'english-adventure.html' && back === game + '.html' && errs.length === 0, `L6 ${game}: button "${v.text}" is ${v.h} px, on screen ${v.on}, not covered ${v.top}; a tap opens ${there}; the back button returns to ${back}; errors ${errs.length} ${errs[0] || ''}`)
+    await p.close()
+  }
 } catch (e) { fail++; console.log('  ✗ gate crashed: ' + String(e && e.stack || e).slice(0, 400)) }
 await b.close()
 console.log(`qa-prd60-english: ${pass} passed, ${fail} failed`)

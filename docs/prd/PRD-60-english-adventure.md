@@ -370,5 +370,8 @@ Merah terbukti:
 - Cacat nyata: susunan jawaban hilang setelah diperiksa (4 gagal, "0 of 7 built tiles still visible"), lalu diperbaiki.
 - Mutasi "tidak menyimpan": 4 gagal. Mutasi "jawaban benar dinilai salah": 10 gagal.
 
+Belum ada: main luring. Halaman ini tidak punya ubin di peta dunia, jadi tidak masuk `offline-manifest.json` dan tidak
+di-precache; korpus dimuat dari jaringan (kemasan luring per unit adalah bagian 60C).
+
 Belum terbukti: HP asli; isi kalimat belum ditinjau manusia di luar 200 contoh 60A; mode anak kecil tanpa gambar dan
 tanpa suara belum cocok untuk anak yang belum bisa membaca.

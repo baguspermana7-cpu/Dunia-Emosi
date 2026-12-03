@@ -10214,7 +10214,7 @@ function showGameResult({ emoji, title, stars, msg, buttons }) {
       '#g13-evo-overlay', '#g13b-result', '#g13b-level-complete',
       '#math-quiz-overlay', '#pause-overlay', '#bag-overlay',
       '.g13b-result-overlay', '.gr-overlay-extra', '.quiz-panel.show'
-    ]
+    ]; const _pp = document.getElementById('g10-party-overlay'); if (_pp) _pp.classList.remove('open')   // PRD-58G: the "Ganti Pokemon" sheet must not stay over the result card (class only: closePartyPicker would resume timers)
     KILL_SELECTORS.forEach(sel => {
       try {
         document.querySelectorAll(sel).forEach(el => {

@@ -481,6 +481,10 @@ frame-by-frame bintang/emoji dilihat. Semua: game tetap lolos gate main (qa-prd5
     boleh diketuk.
   - **Terbuka:** G10-hard (390x844 dan 844x390). Lembar "Ganti Pokémon" masih terbuka di atas kartu hasil, menutup
     tombolnya. Kemungkinan permainan selesai saat lembar terbuka. Belum diperbaiki di game.
+    **Diperbaiki v65.31:** `showGameResult` kini menutup lembar itu (`game.js`, sapuan overlay). Gate
+    `tools/qa-prd58g-result-sheet.mjs` (G10 dan G13b, 390x844 dan 844x390): merah di kode lama (4 gagal, lembar tetap
+    terbuka), hijau 4/0. Catatan jujur: di kode lama tombol kartu hasil tetap berada di atas lembar pada uji ini, jadi
+    "menutup tombol" tidak tereproduksi; yang terbukti hanya lembar tertinggal terbuka. Bot monyet belum diulang.
   - **Terbuka:** G13 di 844x390 tidak sampai hasil dalam 240 s. Bot tertahan di pemilih "Pilih Keluarga Pokémon" dan
     di efek serangan yang meredupkan pilihan. Belum dipastikan apakah ini batas bot atau bug game.
   - **Terbuka:** G18 di 844x390, satu kali macet saat menjelajah. Kartu koleksi ada di bawah lipatan; kemungkinan

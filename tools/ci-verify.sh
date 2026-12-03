@@ -168,6 +168,8 @@ if [ "${CI_SMOKE:-}" = "1" ]; then
   QA_BASE="http://127.0.0.1:$port" node tools/qa-prd59-uae.mjs
   echo "== Relocation to UAE audit: every control tapped, damaged saved data, backup/restore, child delete, exam submit (PRD-59 8.15)"
   AUDIT_FAST=1 QA_BASE="http://127.0.0.1:$port" node tools/qa-prd59-audit.mjs
+  echo "== the result card is not left under the \"Ganti Pokemon\" sheet (PRD-58G)"
+  QA_BASE="http://127.0.0.1:$port" node tools/qa-prd58g-result-sheet.mjs
   echo "== English Adventure played by taps: three modes, three help levels, three sizes (PRD-60B)"
   QA_BASE="http://127.0.0.1:$port" node tools/qa-prd60-english.mjs
   echo "== no emoji left on screen: hub, parent dashboard, every game page (strict pages none at all)"
