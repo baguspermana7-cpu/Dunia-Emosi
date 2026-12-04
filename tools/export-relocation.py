@@ -13,7 +13,7 @@ import hashlib, json, os, re, shutil, subprocess, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 G = os.path.join(ROOT, 'games')
 PAGES = {'relokasi-uae.html': 'index.html', 'pindah-abudhabi.html': 'pindah-abudhabi.html',
-         'visa-keluarga-uae.html': 'visa-keluarga-uae.html', 'koper-uae.html': 'koper-uae.html',
+         'visa-keluarga-uae.html': 'visa-keluarga-uae.html', 'koper-uae.html': 'koper-uae.html', 'larangan-uae.html': 'larangan-uae.html',
          'ujian-sim-abudhabi.html': 'ujian-sim-abudhabi.html'}
 FONTS = ('Fredoka One', 'Nunito')
 TESTS = ['test-uae-data.mjs', 'test-uae-engines.mjs']

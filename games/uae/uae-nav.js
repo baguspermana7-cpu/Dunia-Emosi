@@ -1,4 +1,4 @@
-/* PRD-59 section 8.26: one bottom bar with the five relocation tools, and on the long lists a thin bar with the
+/* PRD-59 section 8.26: one bottom bar with the six relocation tools, and on the long lists a thin bar with the
    count and a "Berikutnya" button that leads to the first unfinished item. One module for every relocation page. */
 (function () {
   'use strict'
@@ -8,6 +8,7 @@
     ['pindah-abudhabi.html', 'Dokumen', '<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M10 13l2 2 4-4"/>'],
     ['visa-keluarga-uae.html', 'Visa', '<circle cx="8" cy="7" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M2.5 20c.6-4 2.8-6 5.5-6s4.9 2 5.5 6M13.5 20c.4-3 1.8-4.5 3.5-4.5s3.1 1.5 3.5 4.5"/>'],
     ['koper-uae.html', 'Koper', '<rect x="5" y="7" width="14" height="13" rx="2"/><path d="M9 7V4h6v3M9 11v5M15 11v5"/>'],
+    ['larangan-uae.html', 'Dilarang', '<circle cx="12" cy="12" r="9"/><path d="M6 6l12 12"/>'],
     ['ujian-sim-abudhabi.html', 'Tes SIM', '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/><path d="M12 14.5V21M9.6 11.2L3.5 9.5M14.4 11.2l6.1-1.7"/>']
   ]
   // the page's own count, and what "not finished yet" means on it

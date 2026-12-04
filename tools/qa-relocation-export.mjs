@@ -16,7 +16,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const live = process.argv.includes('--live') ? process.argv[process.argv.indexOf('--live') + 1] : ''
 let pass = 0, fail = 0
 const ok = (c, m) => { c ? pass++ : fail++; console.log((c ? '  ok ' : '  ✗ ') + m) }
-const PAGES = ['', 'pindah-abudhabi.html', 'visa-keluarga-uae.html', 'koper-uae.html', 'ujian-sim-abudhabi.html']
+const PAGES = ['', 'pindah-abudhabi.html', 'visa-keluarga-uae.html', 'koper-uae.html', 'larangan-uae.html', 'ujian-sim-abudhabi.html']
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.webp': 'image/webp', '.png': 'image/png', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json', '.json': 'application/json' }
 const swVersion = dir => (/const VERSION = '([0-9a-f]+)'/.exec(fs.readFileSync(path.join(dir, 'sw.js'), 'utf8')) || [])[1]
 

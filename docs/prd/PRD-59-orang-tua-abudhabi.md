@@ -948,3 +948,15 @@ Owner did not answer D1 and D2; the defaults below are taken and can be reversed
 | Items by child age | Each child item may carry `min`/`max` age in months; a child's age is read from Visa Keluarga when given, else every item shows. | K16 an item outside the age range is hidden for that child only |
 
 Order of work: 8.27 first (new page), then K11 to K16 one release each.
+
+### 8.27 result (v65.40)
+- Built: `games/larangan-uae.html`, `uae/uae-ban-data.js` (41 rows: 14 banned, 13 permit, 8 limit, 6 airline),
+  `uae/uae-ban.js`, sixth tab "Dilarang", landing card, link from Isi Koper, export lists.
+- Gate `tools/qa-prd59-ban.mjs` red first (404), then 9 passed. Data laws B2, B3, B10 in `test-uae-data.mjs`: they
+  rejected three of my own rows (a number in the rule that was not in the quoted sentence; a rule of 15 words).
+- Law L1 of the landing page changed, on purpose: five cards need a third row on a phone, so "all menus in view"
+  now means the card or its bottom-bar entry is in view. The bar did not exist when L1 was written.
+- Tab labels: six tabs are 65 px wide at 390 px. "Dokumen" was cut by 0.6 px until the 8 px gap of an older
+  `.u-tabs` rule was removed on phones.
+- Bold number inside the rule (design point 2) was dropped: the dictionary translates whole text nodes. The rule
+  line is bold as a whole.

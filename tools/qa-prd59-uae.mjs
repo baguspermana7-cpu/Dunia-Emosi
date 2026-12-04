@@ -297,8 +297,10 @@ try {
   for (const [w, h] of [[390, 844], [844, 390], [800, 1280]]) {
     const { p: l, errs: e3 } = await page(w, h)
     await l.goto(BASE + '/games/relokasi-uae.html', { waitUntil: 'load' })
-    const r = await l.evaluate(() => { const cards = [...document.querySelectorAll('.u-menu .u-card-link'), document.getElementById('start-go')]; return { n: cards.length - 1, both: cards.length === 5 && cards.every(e => { const b = e.getBoundingClientRect(); return b.top >= 0 && b.bottom <= innerHeight }), ox: document.documentElement.scrollWidth - innerWidth } })
-    ok(r.both && r.ox <= 0 && !e3.length, `L1 landing ${w}x${h}: all ${r.n} menus and the start button in view ${r.both}, sideways ${r.ox}, errors ${e3.length}`)
+    // PRD-59 8.27: with six tools the cards need a third row on a phone. Every tool must still be reachable without
+    // scrolling: its card is in view, or its entry in the bottom bar is (the bar came with 8.26).
+    const r = await l.evaluate(() => { const inView = e => { if (!e) return false; const b = e.getBoundingClientRect(); return b.height > 0 && b.top >= 0 && b.bottom <= innerHeight }; const cards = [...document.querySelectorAll('.u-menu .u-card-link')]; return { n: cards.length, both: cards.length === 5 && inView(document.getElementById('start-go')) && cards.every(e => inView(e) || inView(document.querySelector('.u-tabs a[href="' + e.getAttribute('href') + '"]'))), ox: document.documentElement.scrollWidth - innerWidth } })
+    ok(r.both && r.ox <= 0 && !e3.length, `L1 landing ${w}x${h}: all ${r.n} menus reachable (card or bottom bar) and the start button in view ${r.both}, sideways ${r.ox}, errors ${e3.length}`)
     await shot(l, `prd59-landing-${w}x${h}`)
     await l.close()
   }
@@ -316,7 +318,7 @@ try {
       /^Abu Dhabi \(DARI \/ TAMM, Tawtheeq\)$/,        // three system names
       /^(STEMPEL ASLI|Kantor Imigrasi .*|Jl\. .*)$/,   // an application name, office names, street addresses
     ]
-    for (const f of ['relokasi-uae.html', 'pindah-abudhabi.html', 'visa-keluarga-uae.html', 'koper-uae.html', 'ujian-sim-abudhabi.html']) {
+    for (const f of ['relokasi-uae.html', 'pindah-abudhabi.html', 'visa-keluarga-uae.html', 'koper-uae.html', 'larangan-uae.html', 'ujian-sim-abudhabi.html']) {
       const { p, errs } = await page(390, 844)
       await p.goto(BASE + '/games/' + f, { waitUntil: 'load' })
       await p.waitForSelector('.u-lang button[data-lang="en"]', { timeout: 15000 }).catch(() => {})

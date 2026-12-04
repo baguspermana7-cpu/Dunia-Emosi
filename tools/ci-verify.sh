@@ -170,6 +170,7 @@ if [ "${CI_SMOKE:-}" = "1" ]; then
   AUDIT_FAST=1 QA_BASE="http://127.0.0.1:$port" node tools/qa-prd59-audit.mjs
   QA_BASE="http://127.0.0.1:$port" node tools/qa-prd59-ux.mjs
   QA_BASE="http://127.0.0.1:$port" node tools/qa-prd59-koper-who.mjs
+  QA_BASE="http://127.0.0.1:$port" node tools/qa-prd59-ban.mjs
   echo "== the result card is not left under the \"Ganti Pokemon\" sheet (PRD-58G)"
   QA_BASE="http://127.0.0.1:$port" node tools/qa-prd58g-result-sheet.mjs
   echo "== English Adventure played by taps: three modes, three help levels, three sizes (PRD-60B)"

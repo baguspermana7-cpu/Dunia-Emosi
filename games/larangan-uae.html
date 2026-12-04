@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="../manifest.json">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/favicon-32.png">
+<meta name="description" content="Barang yang dilarang, perlu izin, atau dibatasi saat masuk UAE dari Indonesia: obat terkontrol, uang tunai, rokok, makanan, dan aturan tas kabin. Dengan sumber resmi.">
+<meta name="theme-color" content="#fef9e7">
+<title>Dilarang Dibawa, pindah ke Abu Dhabi</title>
+<link rel="stylesheet" href="../assets/fonts/fonts.css?v=v65.40-20261205a">
+<link rel="stylesheet" href="du-buttons.css?v=v65.40-20261205a">
+<link rel="stylesheet" href="uae/uae.css?v=v65.40-20261205a">
+</head>
+<body>
+<header class="u-top">
+  <div class="u-top-in">
+    <a class="u-icon-btn" href="relokasi-uae.html" aria-label="Kembali ke menu relokasi"><svg aria-hidden="true" class="u-icon" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></a>
+    <span class="u-top-title">Dilarang Dibawa</span>
+    <button type="button" class="u-icon-btn" id="btn-print" aria-label="Cetak atau simpan PDF"><svg aria-hidden="true" class="u-icon" viewBox="0 0 24 24"><path d="M7 9V3h10v6"/><rect x="4" y="9" width="16" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg></button>
+  </div>
+</header>
+<main class="u-wrap">
+  <section class="u-hero">
+    <h1>Yang tidak boleh dibawa ke UAE</h1>
+    <p>Ketik nama barang, atau pilih tingkatnya. Ketuk tombol info untuk alasan dan sumbernya.</p>
+  </section>
+  <div class="u-find u-noprint" role="search">
+    <input type="search" id="u-find" placeholder="Cari barang, misalnya rokok" aria-label="Cari barang" autocomplete="off" enterkeyhint="search">
+    <button type="button" class="u-chip" id="u-find-x" hidden>Hapus</button>
+    <p class="u-muted u-small" id="u-find-n" role="status"><span></span></p>
+  </div>
+  <div class="u-row u-sec u-noprint" id="bn-levels" role="group" aria-label="Saring menurut tingkat"></div>
+  <p class="u-panel u-sec" id="bn-none" role="status" hidden>Tidak ada di daftar ini. Belum tentu boleh: untuk obat tanyakan MOHAP 800 111 11, untuk barang lain tanyakan Bea Cukai Abu Dhabi.</p>
+  <div id="groups"></div>
+  <section class="u-sec u-panel u-stack" id="bn-cash" aria-labelledby="cash-h">
+    <h2 id="cash-h">Cek uang tunai</h2>
+    <p class="u-muted">Isi jumlah yang dibawa satu orang dewasa. Uang anak dihitung ke orang dewasa yang menemani.</p>
+    <div class="u-bn-form">
+      <label for="cash-adult">Dibawa orang dewasa, setara AED</label><input type="text" inputmode="numeric" id="cash-adult" autocomplete="off">
+      <label for="cash-kid">Dibawa anak yang ikut, setara AED</label><input type="text" inputmode="numeric" id="cash-kid" autocomplete="off">
+      <p class="u-bn-out" id="cash-uae" role="status"></p>
+      <label for="cash-idr">Uang tunai saat keluar Indonesia, setara rupiah</label><input type="text" inputmode="numeric" id="cash-idr" autocomplete="off">
+      <p class="u-bn-out" id="cash-id" role="status"></p>
+    </div>
+    <p class="u-muted u-small">Kurs tidak dihitung di sini: isi angka yang sudah disetarakan.</p>
+  </section>
+  <section class="u-sec u-panel u-stack" aria-labelledby="conf-h">
+    <h2 id="conf-h">Perlu dikonfirmasi</h2>
+    <details class="u-more u-bn-more"><summary>Lihat daftar</summary>
+    <ul class="u-conf" id="conf"></ul></details>
+  </section>
+  <p class="u-muted u-sec">Data dicek <span id="checked"></span>. Cek tautan sumber sebelum berangkat.</p>
+</main>
+<div class="u-tipbox" id="u-tipbox" popover role="dialog" aria-labelledby="u-tipbox-h"><strong id="u-tipbox-h"></strong><p id="u-tipbox-p"></p><p class="u-muted u-small"><span id="u-tipbox-g"></span>. <span id="u-tipbox-s"></span></p><button type="button" class="u-btn" id="u-tipbox-x">Tutup</button></div>
+<script src="uae/uae-store.js?v=v65.40-20261205a"></script>
+<script src="uae/uae-ban-data.js?v=v65.40-20261205a"></script>
+<script src="uae/uae-ban.js?v=v65.40-20261205a"></script>
+<script src="uae/uae-find.js?v=v65.40-20261205a"></script>
+<script src="uae/uae-nav.js?v=v65.40-20261205a"></script>
+<script src="uae/uae-i18n-en.js?v=v65.40-20261205a"></script>
+<script src="uae/uae-i18n.js?v=v65.40-20261205a"></script>
+</body>
+</html>

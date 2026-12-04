@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // PRD-59 section 8.26: the relocation app is easier to move in.
-//   U1 every relocation page has the bottom bar: 5 links >= 48 px, exactly one aria-current, a tap opens the right page,
+//   U1 every relocation page has the bottom bar: 6 links >= 48 px, exactly one aria-current, a tap opens the right page,
 //      the bar never covers the end of the page
 //   U2 3 screens down on Koper, Dokumen and Visa the count is visible and equals the page's own count; "Berikutnya" puts
 //      the first unfinished shown item inside the screen, also when its group is folded
@@ -11,7 +11,7 @@ const BASE = (process.env.QA_BASE || 'http://127.0.0.1:8089').replace(/\/$/, '')
 const sleep = ms => new Promise(r => setTimeout(r, ms))
 let pass = 0, fail = 0
 const ok = (c, m) => { if (c) { pass++; console.log('  ok ' + m) } else { fail++; console.log('  ✗ ' + m) } }
-const PAGES = ['relokasi-uae', 'pindah-abudhabi', 'visa-keluarga-uae', 'koper-uae', 'ujian-sim-abudhabi']
+const PAGES = ['relokasi-uae', 'pindah-abudhabi', 'visa-keluarga-uae', 'koper-uae', 'larangan-uae', 'ujian-sim-abudhabi']
 const LISTS = { 'koper-uae': ['kp-done', '.u-kp input[type=checkbox]:not(:checked)'], 'pindah-abudhabi': ['sum-done', '.u-step:not([data-status="done"])'], 'visa-keluarga-uae': ['sum-done', '.u-step:not([data-status="done"])'] }
 const b = await puppeteer.launch({ headless: 'new', args: ['--no-sandbox'] })
 try {
@@ -29,7 +29,7 @@ try {
         const out = { n: as.length, minH: Math.min(...as.map(a => Math.round(a.getBoundingClientRect().height))), minW: Math.min(...as.map(a => Math.round(a.getBoundingClientRect().width))), cur: as.filter(a => a.getAttribute('aria-current') === 'page').map(a => a.getAttribute('href')), bottom: Math.round(r.bottom), vh: innerHeight, clear: last.bottom <= nav.getBoundingClientRect().top + 1, wide: document.documentElement.scrollWidth > innerWidth + 1 }
         scrollTo(0, 0); return out
       })
-      ok(!!u1 && u1.n === 5 && u1.minH >= 48 && u1.minW >= 48 && u1.cur.length === 1 && u1.cur[0] === pg + '.html' && u1.bottom === u1.vh && u1.clear && !u1.wide && errs.length === 0,
+      ok(!!u1 && u1.n === 6 && u1.minH >= 48 && u1.minW >= 48 && u1.cur.length === 1 && u1.cur[0] === pg + '.html' && u1.bottom === u1.vh && u1.clear && !u1.wide && errs.length === 0,
         `U1 ${pg} ${w}x${h}: ` + (u1 ? `${u1.n} links, smallest ${u1.minW}x${u1.minH} px, current ${u1.cur.join(',') || 'none'}, bar ends at ${u1.bottom} of ${u1.vh}, page end clear of the bar ${u1.clear}, sideways scroll ${u1.wide}, errors ${errs.length} ${errs[0] || ''}` : 'no bottom bar'))
       if (u1 && LISTS[pg]) {
         const [countId, sel] = LISTS[pg]
@@ -109,7 +109,7 @@ try {
     const en = await p.evaluate(() => { const n = document.querySelector('nav.u-tabs'), x = document.querySelector('.u-gobar'); return n && x ? { tabs: [...n.querySelectorAll('a')].map(a => a.textContent.trim()), next: x.textContent.replace(/\s+/g, ' ').trim() } : null })
     await p.emulateMediaType('print')
     const pr = await p.evaluate(() => ['nav.u-tabs', '.u-gobar'].map(s => { const e = document.querySelector(s); return e ? getComputedStyle(e).display : 'missing' }))
-    ok(!!en && en.tabs.join('|') === 'Home|Documents|Visa|Suitcase|Licence' && /Next/.test(en.next) && !/dari|Berikutnya/.test(en.next) && pr.every(d => d === 'none'), `U6 English: tabs ${en ? en.tabs.join('|') : 'none'}; bar "${en ? en.next : ''}"; in print the bars are ${pr.join(', ')}`)
+    ok(!!en && en.tabs.join('|') === 'Home|Documents|Visa|Suitcase|Banned|Licence' && /Next/.test(en.next) && !/dari|Berikutnya/.test(en.next) && pr.every(d => d === 'none'), `U6 English: tabs ${en ? en.tabs.join('|') : 'none'}; bar "${en ? en.next : ''}"; in print the bars are ${pr.join(', ')}`)
     await ctx.close()
   }
 } catch (e) { fail++; console.log('  ✗ gate crashed: ' + String(e && e.stack || e).slice(0, 300)) }

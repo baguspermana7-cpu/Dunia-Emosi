@@ -645,3 +645,16 @@ details.u-rl-part > .u-progress { display: block; margin-bottom: 10px; }
 .u-summary .u-panel:has(.u-kp-dateb) > .u-muted { flex: 1 0 100%; }
 .u-summary .u-panel:has(.u-kp-dateb) .u-progress { flex: 1 0 100%; }
 @media (max-width: 599px) { .u-summary .u-panel:has(.u-kp-dateb) > .u-muted { flex: 0 0 auto; } }
+
+/* PRD-59 8.27: the page "Dilarang Dibawa" */
+.u-bn-rule { color: var(--u-ink); font-weight: 700; }
+.u-kp.u-bn-izin .u-kp-mark, .u-kp.u-bn-batas .u-kp-mark, .u-kp.u-bn-pesawat .u-kp-mark { color: var(--u-act); }
+.u-kp.u-kp-no > .u-kp-t { cursor: default; }
+.u-bn-form { display: grid; gap: 6px; max-width: 420px; }
+.u-bn-form label { font-size: 15px; font-weight: 700; margin-top: 6px; }
+.u-bn-form input { min-height: 48px; padding: 0 12px; font: inherit; font-size: 16px; color: var(--u-ink); background: var(--u-surface); border: 1px solid var(--u-line); border-radius: var(--u-r-sm); }
+.u-bn-out { min-height: 24px; margin: 0; font-weight: 800; }
+.u-bn-out[data-s="warn"] { color: var(--u-warn); }
+@media (max-width: 420px) { nav.u-tabs { gap: 0; } .u-tabs a { padding: 4px 0; font-weight: 700; letter-spacing: -.5px; } .u-tabs a .u-icon { width: 22px; height: 22px; } }
+.u-bn-more > summary { min-height: 48px; }
+@media print { #bn-cash { display: none; } }

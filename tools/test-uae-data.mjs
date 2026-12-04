@@ -178,6 +178,21 @@ const seenP = new Set()
   ok(['passport', 'nikah', 'akta', 'powerbank', 'rx'].every(id => items.find(y => y.id === id).loc === 'kabin'), 'L19: originals, medicine and power bank are in the cabin bag')
   ok(KP.conflicts.length >= 3, 'L19: conflicts listed')
 }
+// ---- B2, B3, B10 (PRD-59 8.27): the "Dilarang Dibawa" data ----
+{
+  const BAN = require('../games/uae/uae-ban-data.js')
+  const LV = BAN.levels.map(l => l.id), READ = ['adcustoms.gov.ae', 'dubaiairports.ae', 'icp.gov.ae', 'uae-embassy.org', 'etihad.com', 'setkab.go.id', 'mofa.gov.ae']
+  ok(BAN.rows.length >= 35 && LV.join() === 'larang,izin,batas,pesawat' && LV.every(l => BAN.rows.filter(r => r.level === l).length >= 5) && new Set(BAN.rows.map(r => r.id)).size === BAN.rows.length, `B2: ${BAN.rows.length} rows in ${LV.length} levels, ids unique`)
+  for (const r of BAN.rows) {
+    ok(LV.includes(r.level) && r.text.length > 4 && r.rule.length > 8 && r.rule.split(' ').length <= 14 && r.why.length > 12 && BAN.grades[r.grade] && r.src.length >= 1 && r.src.every(u => /^https:\/\//.test(u)), `B2 ${r.id}: level, thing, rule of at most 14 words (${r.rule.split(' ').length}), reason, grade, https source`)
+    const shown = (r.rule.match(/\d+(?:\.\d{3})*/g) || [])
+    ok(shown.every(n => r.nums.some(x => x[0] === n)) && r.nums.every(x => r.rule.includes(x[0]) && r.quote.includes(x[1])), `B3 ${r.id}: every number of the rule (${shown.join(', ') || 'none'}) is paired with its form in the quoted source sentence`)
+    if (r.grade === 'resmi') ok(r.quote.length > 0 || r.id === 'obatcontoh' ? READ.some(h => r.src[0].includes(h)) : false, `B10 ${r.id}: graded "resmi" with a quoted sentence from a source that was read (${r.src[0].split('/')[2]})`)
+  }
+  const cash = BAN.rows.find(r => r.id === 'tunai'), idr = BAN.rows.find(r => r.id === 'idr')
+  ok(BAN.limits.aedAdult === 60000 && /60\.000/.test(cash.rule) && BAN.limits.idrReport === 100000000 && /100 juta/.test(idr.rule), 'B3: the cash checker limits equal the limits in the rows')
+  ok(BAN.conflicts.length >= 4 && BAN.conflicts.some(c => /bukan daftar lengkap/.test(c)), 'B10: the page says the medicine names are examples, not the full list')
+}
 // ---- L23 (PRD-59 8.3): every text of the data has an English text, numbers and official names survive ----
 {
   const EN = require('../games/uae/uae-i18n-en.js'); globalThis.UAEI18N_EN = EN
@@ -186,7 +201,7 @@ const seenP = new Set()
   const SKIP = /^(id|sources|src|asOf|checked|cur|url|needs|phase|who|land|loc|grade|payer|per|sign|map|tel|href|code|stage)$/
   const texts = new Set()
   const walk = o => { if (o == null) return; if (typeof o === 'string') { const t = o.trim().replace(/\s+/g, ' '); if (t.length > 1 && /[A-Za-z]{2}/.test(t) && !/^https?:/.test(t) && !/^\d{4}-\d\d/.test(t) && !/^[a-z0-9-]+$/.test(t)) texts.add(t); return } if (Array.isArray(o)) return o.forEach(walk); if (typeof o === 'object') for (const k in o) if (!SKIP.test(k)) walk(o[k]) }
-  walk([D.steps, D.phases, FMd.build([{ name: 'Anak 1', stage: 'g2' }, { name: 'Anak 2', stage: 'kg' }]).steps, FMd.glossary, FMd.conflicts, KPd.groups, KPd.conflicts, B.process])
+  walk([D.steps, D.phases, FMd.build([{ name: 'Anak 1', stage: 'g2' }, { name: 'Anak 2', stage: 'kg' }]).steps, FMd.glossary, FMd.conflicts, KPd.groups, KPd.conflicts, B.process, require('../games/uae/uae-ban-data.js').rows.map(r => [r.text, r.rule, r.why]), require('../games/uae/uae-ban-data.js').levels, require('../games/uae/uae-ban-data.js').conflicts])
   const none = [...texts].filter(t => T.core(t) == null)
   ok(texts.size > 700 && none.length === 0, `L23: ${none.length} of ${texts.size} data texts have no English text: ${none.slice(0, 6).join(' | ')}`)
   const nums = s => (s.match(/\d+(?:[.,]\d+)*/g) || []).sort().join(' ')
