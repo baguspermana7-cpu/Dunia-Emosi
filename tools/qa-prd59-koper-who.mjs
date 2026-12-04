@@ -63,6 +63,25 @@ try {
     ok(m === 'anak2:passport,suami:passport', `K8 merge of two phones keeps ${m || 'nothing'}`)
     await ctx.close()
   }
+  { // K9 every chooser button shows that traveller's own count; K10 an optional departure date per trip
+    const { p, errs, ctx } = await open(390, 844)
+    await who(p, 'suami'); await p.evaluate(() => document.getElementById('kp-passport').click()); await sleep(250)
+    const chips = await p.evaluate(() => Object.fromEntries([...document.querySelectorAll('[data-who]')].map(e => [e.dataset.who, (e.querySelector('.u-chip-n') || {}).textContent || ''])))
+    ok(chips.suami === '1/21' && chips.keluarga === '0/57' && /^0\/\d+$/.test(chips.istri) && /^0\/\d+$/.test(chips.anak1), `K9 chooser counts after one tick for Suami: ${JSON.stringify(chips)}`)
+    const day = n => { const d = new Date(Date.now() + n * 864e5); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') }
+    const setDate = v => p.evaluate(v => { const e = document.getElementById('kp-date'); if (!e) return false; e.value = v; e.dispatchEvent(new Event('change', { bubbles: true })); return true }, v).then(async r => { await sleep(250); return r })
+    const when = () => p.evaluate(() => { const w = document.getElementById('kp-when'); if (w) w.hidden = false; const e = document.getElementById('kp-date'), t = document.getElementById('kp-date-t'), l = document.querySelector('label[for="kp-date"]'); return e ? { v: e.value, t: t.textContent.replace(/\s+/g, ' ').trim(), l: l ? l.textContent.trim() : '', h: Math.round(e.getBoundingClientRect().height), fs: parseFloat(getComputedStyle(e).fontSize) } : null })
+    const btn = () => p.evaluate(() => { const b = document.getElementById('kp-date-b'), w = document.getElementById('kp-when'); return b ? { h: Math.round(b.getBoundingClientRect().height), open: !w.hidden, exp: b.getAttribute('aria-expanded') } : null })
+    const shut0 = await btn(); await p.evaluate(() => document.getElementById('kp-date-b') && document.getElementById('kp-date-b').click()); await sleep(250); const open1 = await btn()
+    const empty = await when(); const had = await setDate(day(12)); const su = await when()
+    ok(shut0 && shut0.h >= 48 && !shut0.open && open1.open && open1.exp === 'true', `K10 the date button is ${shut0 && shut0.h} px, the date field is hidden first (${shut0 && !shut0.open}) and shown after a tap (${open1 && open1.open}, aria-expanded ${open1 && open1.exp})`)
+    await who(p, 'keluarga'); const famEmpty = await when(); await setDate(day(40))
+    await p.reload({ waitUntil: 'load' }); await sleep(900)
+    const fam = await when(); await who(p, 'istri'); const is = await when(); await who(p, 'suami'); const su2 = await when()
+    await setDate(day(-3)); const gone = await when(); await setDate(''); const cleared = await when()
+    ok(had && empty && empty.v === '' && empty.t === 'Atur tanggal' && empty.h >= 48 && empty.fs >= 16 && /suami/i.test(empty.l) && su.t === '12 hari lagi' && famEmpty.v === '' && /istri dan anak/i.test(famEmpty.l) && fam.t === '40 hari lagi' && is.v === fam.v && su2.t === '12 hari lagi' && gone.t === 'Sudah berangkat' && cleared.t === 'Atur tanggal' && errs.length === 0, `K10 departure date: empty "${empty && empty.t}" (${empty && empty.h} px, ${empty && empty.fs} px text, "${empty && empty.l}"); Suami "${su && su.t}", family "${fam && fam.t}" after a reload ("${famEmpty && famEmpty.l}"), Istri shares the family date ${is && fam && is.v === fam.v}, Suami kept "${su2 && su2.t}", past "${gone && gone.t}", cleared "${cleared && cleared.t}"; errors ${errs.length}`)
+    await ctx.close()
+  }
   { // K5 old saved state
     const { p, errs, ctx } = await open(390, 844, { v: 1, got: { passport: 1, nikah: 1 }, loc: 'all' })
     const fam = await list(p); const per = {}

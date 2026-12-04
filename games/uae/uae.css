@@ -633,3 +633,15 @@ details.u-rl-part > .u-progress { display: block; margin-bottom: 10px; }
   #kp-filters .u-chip { flex: 0 0 auto; }
 }
 @media print { .u-tabs, .u-gobar { display: none !important; } .u-has-tabs { padding-bottom: 0; } }
+
+/* PRD-59 8.25 step 3: count per traveller on the chooser, optional departure date per trip */
+.u-chip-n { font-weight: 400; opacity: .8; font-variant-numeric: tabular-nums; }
+.u-kp-when { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 8px 0 0; font-size: 14px; color: var(--u-muted, var(--u-ink)); }
+.u-kp-when input { min-height: 48px; padding: 0 10px; font: inherit; font-size: 16px; color: var(--u-ink); background: var(--u-surface); border: 1px solid var(--u-line); border-radius: var(--u-r-sm); }
+.u-kp-when[hidden] { display: none; }
+.u-kp-dateb { min-height: 48px; margin: -12px 0 -12px auto; padding: 0 4px; border: 0; background: none; font: inherit; font-size: 14px; font-weight: 700; color: var(--u-act); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; white-space: nowrap; }
+.u-kp-dateb b { display: inline; font-size: inherit; }
+.u-summary .u-panel:has(.u-kp-dateb) { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; }
+.u-summary .u-panel:has(.u-kp-dateb) > .u-muted { flex: 1 0 100%; }
+.u-summary .u-panel:has(.u-kp-dateb) .u-progress { flex: 1 0 100%; }
+@media (max-width: 599px) { .u-summary .u-panel:has(.u-kp-dateb) > .u-muted { flex: 0 0 auto; } }

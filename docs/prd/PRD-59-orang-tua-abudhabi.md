@@ -853,3 +853,14 @@ Built with these defaults, because D1 to D3 are not answered yet: nothing in ste
   data 1738/0.
 - Still open: first weeks alone (clothes, what to buy there), "titipan" for the second trip, shared-item carrier,
   baggage per person, departure dates, age limits per child, print per traveller. D1 to D3 unanswered.
+
+### 8.25 result, step 3 (v65.39): count per traveller, optional departure date
+- K9: every chooser button carries that suitcase's own count ("Suami 1/21"), whichever view is open.
+- K10: one optional date per trip (Suami; wife and children share one). A text button in the summary panel shows
+  "Atur tanggal" or the countdown ("12 hari lagi", "Hari ini", "Sudah berangkat") and opens the date field. Saved in
+  `saved.dates = { suami, keluarga }`. Default of D3 (dates optional) taken; the owner has not answered.
+- A separate date row was tried first: it pushed the first tick box under the bottom bar (U5 red, 799 px against
+  787). The button form keeps it at 737 to 785 px. Margin is 2 px: any new row above the list will break U5.
+- Print per traveller needed no change: measured, the print of Suami's view is titled "Isi koper suami" and lists
+  his 24 rows with folded groups opened (PDF read).
+- Gates red first (K9, K10), then `qa-prd59-koper-who` 13 passed; ux 33/0.

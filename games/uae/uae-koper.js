@@ -7,7 +7,7 @@
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] }) }
   var INFO = '<svg aria-hidden="true" class="u-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>'
   var saved = UAEStore.read(KEY, {}); if (!saved || typeof saved !== 'object') saved = {}
-  saved = { v: 1, got: Object.assign({}, saved.got), gotp: saved.gotp && typeof saved.gotp === 'object' ? Object.assign({}, saved.gotp) : null, who: saved.who || 'keluarga', loc: saved.loc || 'all', shut: Object.assign({}, saved.shut), todo: !!saved.todo }
+  saved = { v: 1, got: Object.assign({}, saved.got), gotp: saved.gotp && typeof saved.gotp === 'object' ? Object.assign({}, saved.gotp) : null, who: saved.who || 'keluarga', loc: saved.loc || 'all', shut: Object.assign({}, saved.shut), todo: !!saved.todo, dates: Object.assign({}, saved.dates) }
   var meta = UAEStore.read(UAEStore.KEYS.familyMeta, {}), kids = Array.isArray(meta.kids) && meta.kids.length ? meta.kids : [{ name: 'Anak 1' }, { name: 'Anak 2' }]
   var all = []; K.groups.forEach(function (g) { g.items.forEach(function (it) { all.push(it) }) })
   var byId = {}; all.forEach(function (it) { byId[it.id] = it })
@@ -31,6 +31,14 @@
     if (hasAll(it)) saved.got[it.id] = 1; else delete saved.got[it.id]
   }
   function mine(it) { return saved.who === 'keluarga' ? owners(it).length > 0 : applies(it, saved.who) }
+  // the count of one suitcase, whichever view is open (the chooser shows all of them)
+  function tally(pid) {
+    var pk = all.filter(function (it) { return it.loc !== 'jangan' && (pid === 'keluarga' ? owners(it).length > 0 : applies(it, pid)) })
+    return pk.filter(function (it) { return pid === 'keluarga' ? hasAll(it) : has(it, pid) }).length + '/' + pk.length
+  }
+  // two trips: the husband first, then wife and children together. The date is optional.
+  function trip() { return saved.who === 'suami' ? 'suami' : 'keluarga' }
+  function daysTo(v) { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v || ''); if (!m) return null; var n = new Date(); return Math.round((new Date(+m[1], +m[2] - 1, +m[3]) - new Date(n.getFullYear(), n.getMonth(), n.getDate())) / 864e5) }
   function persist() { if (!UAEStore.write(KEY, saved)) toast('Tidak bisa menyimpan di perangkat ini') }
   var toastT
   function toast(m) { var t = $('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(function () { t.classList.remove('show') }, 2400) }
@@ -73,8 +81,15 @@
     document.querySelectorAll('#groups [data-part]').forEach(function (e) { e.indeterminate = true })
     var wb = $('kp-who')
     if (wb) wb.innerHTML = [{ id: 'keluarga', name: 'Istri dan anak' }].concat(PEOPLE).map(function (x) {
-      return '<button type="button" class="u-chip" data-who="' + x.id + '" aria-pressed="' + (saved.who === x.id) + '">' + esc(x.name) + '</button>'
+      return '<button type="button" class="u-chip" data-who="' + x.id + '" aria-pressed="' + (saved.who === x.id) + '">' + esc(x.name) + ' <span class="u-chip-n">' + tally(x.id) + '</span></button>'
     }).join('')
+    var dl = $('kp-date-l'), di = $('kp-date')
+    if (di) {
+      dl.textContent = trip() === 'suami' ? 'Tanggal berangkat suami' : 'Tanggal berangkat istri dan anak'
+      if (di.value !== (saved.dates[trip()] || '')) di.value = saved.dates[trip()] || ''
+      var n = daysTo(saved.dates[trip()])
+      $('kp-date-t').innerHTML = n === null ? '<span>Atur tanggal</span>' : n < 0 ? '<span>Sudah berangkat</span>' : n === 0 ? '<span>Hari ini</span>' : '<b>' + n + '</b> <span>hari lagi</span>'
+    }
     $('kp-kids').textContent = kids.map(function (k) { return k.name || k }).join(', ')
     document.querySelectorAll('[data-loc-f]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.locF === saved.loc)) })
     var seen = all.filter(mine).length   // rows of the chosen traveller, not the whole data
@@ -97,6 +112,7 @@
     box._from = from; $('u-tipbox-x').focus({ preventScroll: true })
   }
   document.addEventListener('change', function (e) {
+    if (e.target.id === 'kp-date') { if (daysTo(e.target.value) === null) delete saved.dates[trip()]; else saved.dates[trip()] = e.target.value; persist(); render(); return }
     var id = e.target.dataset && e.target.dataset.id; if (!id || !byId[id]) return
     setGot(byId[id], e.target.checked)
     // PRD-59 8.26 C: a tick answers (what, how far, undo), and a group folds once when its last item is ticked
@@ -113,6 +129,7 @@
     if (b.dataset.tip) showTip(byId[b.dataset.tip], b)
     else if (b.dataset.locF) { saved.loc = b.dataset.locF; persist(); render() }
     else if (b.dataset.kg) { saved.shut[b.dataset.kg] = !saved.shut[b.dataset.kg]; persist(); render(); var hb = document.querySelector('[data-kg="' + b.dataset.kg + '"]'); if (hb) hb.focus({ preventScroll: true }) }
+    else if (b.id === 'kp-date-b') { var wr = $('kp-when'); wr.hidden = !wr.hidden; b.setAttribute('aria-expanded', String(!wr.hidden)); if (!wr.hidden) $('kp-date').focus({ preventScroll: true }) }
     else if (b.id === 'kp-todo') { saved.todo = !saved.todo; persist(); render() }
     else if (b.id === 'u-tipbox-x') { var bx = $('u-tipbox'); if (bx.hidePopover) bx.hidePopover(); else bx.classList.remove('show'); if (bx._from) bx._from.focus({ preventScroll: true }) }
     else if (b.id === 'kp-undo-b') { if (answerId) { setGot(byId[answerId], false); var ug = K.groups.filter(function (g) { return g.items.indexOf(byId[answerId]) >= 0 })[0]; if (ug) saved.shut[ug.id] = false; persist(); render(); var ue = $('kp-' + answerId); if (ue) ue.focus({ preventScroll: true }) } hideAnswer() }
