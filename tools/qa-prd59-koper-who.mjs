@@ -23,7 +23,7 @@ async function open (w, h, seed) {
   return { p, errs, ctx }
 }
 const who = (p, id) => p.evaluate(id => { const e = document.querySelector('[data-who="' + id + '"]'); if (!e) return false; e.click(); return true }, id).then(async r => { await sleep(250); return r })
-const list = p => p.evaluate(() => ({ ids: [...document.querySelectorAll('.u-kp input[type=checkbox]')].map(e => e.dataset.id), checked: [...document.querySelectorAll('.u-kp input[type=checkbox]:checked')].map(e => e.dataset.id), part: [...document.querySelectorAll('.u-kp input[type=checkbox]')].filter(e => e.indeterminate).map(e => e.dataset.id), count: document.getElementById('kp-done').textContent.trim() }))
+const list = p => p.evaluate(() => ({ ids: [...document.querySelectorAll('.u-kp input[type=checkbox]')].map(e => e.dataset.id), checked: [...document.querySelectorAll('.u-kp input[type=checkbox]:checked')].map(e => e.dataset.id), part: [...document.querySelectorAll('.u-kp input[type=checkbox]')].filter(e => e.indeterminate && getComputedStyle(e, '::after').content !== 'none' && parseFloat(getComputedStyle(e, '::after').height) >= 3).map(e => e.dataset.id), box: Math.min(...[...document.querySelectorAll('.u-kp input[type=checkbox]')].map(e => Math.round(Math.min(e.getBoundingClientRect().width, e.getBoundingClientRect().height)))), count: document.getElementById('kp-done').textContent.trim() }))
 try {
   const key = await (async () => { const { p, ctx } = await open(390, 844); const k = await p.evaluate(() => UAEStore.KEYS.koper); const tags = await p.evaluate(() => { const o = {}; UAEKoper.groups.forEach(g => g.items.forEach(i => { o[i.id] = i.who })); return o }); await ctx.close(); return { k, tags } })()
   ok(key.k === KEY, `the saved key is ${key.k}`)
@@ -48,7 +48,8 @@ try {
     const stay = await p.evaluate(() => document.querySelector('[data-who][aria-pressed="true"]').dataset.who)
     const r1 = await list(p); await who(p, 'anak2'); const r2 = await list(p)
     await who(p, 'keluarga'); const fam = await list(p)
-    ok(stay === 'anak1' && r1.checked.includes(kid) && !r2.checked.includes(kid) && fam.part.includes(kid) && !fam.checked.includes(kid), `K2 "${kid}" ticked for Anak 1: after a reload the view is ${stay}, ticked for Anak 1 ${r1.checked.includes(kid)}, for Anak 2 ${r2.checked.includes(kid)}; the family view shows it partly ${fam.part.includes(kid)}`)
+    ok(fam.box >= 48, `K2 the smallest tick box is ${fam.box} px (48 asked)`)
+    ok(stay === 'anak1' && r1.checked.includes(kid) && !r2.checked.includes(kid) && fam.part.includes(kid) && !fam.checked.includes(kid), `K2 "${kid}" ticked for Anak 1: after a reload the view is ${stay}, ticked for Anak 1 ${r1.checked.includes(kid)}, for Anak 2 ${r2.checked.includes(kid)}; the family view draws the partly-ticked bar ${fam.part.includes(kid)}`)
     // K4 the family view ticks for wife and children together
     const shared = fam.ids.find(id => T[id] === 'semua')
     await p.evaluate(id => document.getElementById('kp-' + id).click(), shared); await sleep(250)

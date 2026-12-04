@@ -833,3 +833,10 @@ Built with these defaults, because D1 to D3 are not answered yet: nothing in ste
   per person, the two departure dates, age limits per child (K7), print per traveller, English check of the new
   headings (K9). The group title "dipegang ibu" also shows in the husband's view. The landing card counts the
   family trip only.
+
+### v65.37: tick boxes 48 px, the partly-ticked state is drawn
+- CI of v65.35 stopped at `qa-game-a11y`: Koper rose to 1 small target. The 44 px tick box had come onto the first
+  screen (8.26 E) and that gate asks 48 px. Tick boxes are 48 px now (K2 checks the smallest one).
+- The family view marked a partly ticked item only as `indeterminate`, which draws nothing on a restyled box. It now
+  draws a bar; K2 checks the drawn bar. Screenshot read.
+- a11y 3/0, audit 113/0, uae 169/0, ux 33/0, koper-who 9/0, instruction 2/0, static set green.
