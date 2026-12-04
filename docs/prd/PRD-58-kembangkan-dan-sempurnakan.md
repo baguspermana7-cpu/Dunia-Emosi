@@ -489,6 +489,12 @@ frame-by-frame bintang/emoji dilihat. Semua: game tetap lolos gate main (qa-prd5
     di efek serangan yang meredupkan pilihan. Belum dipastikan apakah ini batas bot atau bug game.
   - **Terbuka:** G18 di 844x390, satu kali macet saat menjelajah. Kartu koleksi ada di bawah lipatan; kemungkinan
     batas bot.
+  - Ulangan bot 2026-12-04 (v65.32, G10/G13/G18, dua orientasi): 26 lulus, 4 gagal.
+    - G10-hard hijau di 390x844 dan 844x390 (157 s, kartu hasil bersih) setelah perbaikan lembar.
+    - G13 844x390 masih gagal di bot (240 s, 295 dan 326 ketukan). **Batas bot, terbukti:** skrip yang hanya mengetuk
+      tombol jawaban dan tombol "EVOLUSI SEKARANG" sampai kartu hasil dalam 33 s di 844x390 (16 ketukan, 0 tombol
+      tertutup, 0 di luar layar) dan 35 s di 390x844. Bot acak mengetuk tombol bar atas dan membuka pemilih keluarga.
+    - G18 844x390 masih "stall 1" (20 dan 25 ketukan). Belum diperiksa lebih jauh.
   - Bot belum masuk CI; aturannya masuk setelah 3 kali hijau.
 
 ## Audit gambar, objek dan ikon (owner 2026-11-28)
