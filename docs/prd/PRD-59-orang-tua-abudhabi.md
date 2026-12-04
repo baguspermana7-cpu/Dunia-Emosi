@@ -864,3 +864,87 @@ Built with these defaults, because D1 to D3 are not answered yet: nothing in ste
 - Print per traveller needed no change: measured, the print of Suami's view is titled "Isi koper suami" and lists
   his 24 rows with folded groups opened (PDF read).
 - Gates red first (K9, K10), then `qa-prd59-koper-who` 13 passed; ux 33/0.
+
+## 8.27 New menu "Dilarang Dibawa" (owner, 2026-12-05)
+
+Owner: "Tambah 1 menu tambahan utk yg gak boleh di bawa, deep research pastikan valid dan lengkap misal list obat yg
+gk boleh, uang cash sebesar xxx yg gak boleh di bawa. Rancang prdnya."
+
+### Today
+Isi Koper holds 6 "jangan dibawa" rows at the end of a 66-row list. There is no place that answers "may I bring X?"
+and no amounts (cash, cigarettes, gift value, months of medicine) in one view.
+
+### Research (2026-12-05). What was read, and what could not be read
+Read in full, text quoted in the data file:
+| Source | What it gives |
+|---|---|
+| Abu Dhabi Customs, Restricted and Banned Commodities (adcustoms.gov.ae) | 12 prohibited groups; 28 restricted groups with the authority that gives the permit |
+| Dubai Airports, Arrivals prohibited items (dubaiairports.ae) | prohibited list; duty-free limits: gifts AED 3,000, 400 cigarettes or 50 cigars or 500 g tobacco, alcohol 4 litres or 2 cartons of beer; cash rule; no cigarettes or alcohol for under 18; e-cigarettes and medicines must be declared; no seedlings with soil; no food in commercial quantity |
+| ICP (federal customs authority) news release on cash | every traveller over 18 may carry up to AED 60,000 or its equivalent without disclosure; above it, disclose in the "Afseh" system; fine or referral for not disclosing |
+| UAE Embassy, Bringing medication into the UAE | controlled medicine needs MOHAP approval before the trip; a prescription for the quantity carried; other medicines need no prior approval |
+| Etihad, Prohibited items and dangerous goods | one power bank per passenger, 100 Wh or less, not used on board; liquids 100 ml in the cabin; knives, scissors over 6 cm and tools only in checked baggage; stun devices and gun-shaped lighters nowhere |
+| Setkab (PP 99/2016) | cash or bearer instruments of Rp 100 million or more, in or out of Indonesia, must be reported to Bea Cukai; rupiah cash of Rp 100 million or more going out needs a Bank Indonesia permit; fine 10 %, at most Rp 300 million |
+
+Could not be opened from this network (connection reset, 401, 404 or timeout, tried by curl, by a reader service,
+by a fetch agent and by headless Chrome): the MOHAP permit page, the MOHAP "Annex to travellers guidelines" PDF (the
+list of controlled medicines by name), the Dubai Customs passenger guide PDF, the u.ae customs pages, the federal
+travellers guide. Consequences, stated on the page itself:
+- **Medicine names are not a closed list here.** The page names the groups the embassy and the earlier research
+  (8.9, MOFA copy of the annex) give (codeine, tramadol, sleeping pills, ADHD medicine, diazepam, alprazolam), grades
+  them, and tells the reader to check each medicine by its active ingredient in the MOHAP list (link) or at
+  800 111 11. It must never say "everything else is fine".
+- Quantity of medicine: sources differ (3 months ordinary, 1 month controlled; one annex text says 3 months). Shown
+  as a conflict, with the cautious figure first.
+- Kratom, CBD, poppy seeds, pork, home-cooked food: only secondary sources found. Listed with grade "sekunder" or
+  left out; never graded "resmi".
+
+### Design
+One new page `games/larangan-uae.html`, title "Dilarang Dibawa", sixth entry of the relocation menu (landing card and
+bottom bar), in both the Dunia Emosi copy and OUT_COUNTRY_RE.
+
+1. **Four levels, one colour word each, never colour alone:** "Dilarang" (never, no permit exists), "Perlu izin"
+   (allowed only with a permit obtained before flying, with the authority named), "Ada batas" (allowed up to an
+   amount), "Aturan pesawat" (airline cabin and baggage rules).
+2. **The answer first.** Every row is one line: the thing, then the rule in at most 12 words, with the number in
+   bold ("Uang tunai: lapor bila lebih dari **AED 60.000** per orang dewasa"). Why, penalty, source link, grade and
+   check date sit behind the info button (same tip box as Isi Koper).
+3. **Find by typing.** The search box of 8.21 on top: "paracetamol", "rokok", "drone". No result says so and
+   shows the MOHAP and customs contacts instead of an empty screen.
+4. **Level chips** filter the list; counts on each chip.
+5. **Cash checker** (the owner's own example). Two fields per trip: amount in AED-equivalent carried by each adult,
+   amount carried by each child. Output in words: "Tidak perlu lapor" or "Wajib lapor di Afseh sebelum terbang",
+   computed as: a child's amount is added to the accompanying adult's; threshold AED 60,000 per adult. A second
+   field for rupiah cash: Rp 100 juta or more means report to Bea Cukai and, for rupiah notes, a Bank Indonesia
+   permit. No exchange rate is guessed: the UAE field is typed in AED-equivalent, the Indonesia field in rupiah.
+6. **Conflicts and limits of the research** in a folded block at the end, as on Isi Koper.
+7. Isi Koper keeps its 6 rows and gains one link "Daftar lengkap yang dilarang".
+8. English through the same dictionary; print lists everything unfolded.
+
+### Laws
+- B1 The page loads at 390x844 and 844x390 with 0 page errors; text at least 14 px, controls at least 48 px.
+- B2 Every row has a level, a rule text, at least one https source or the grade "belum", a grade and the check date.
+- B3 Every number shown in a rule (60.000, 3.000, 400, 50, 500, 4, 100 Wh, 100 ml, 100 juta, 10 %) is found in the
+  quoted source sentence stored with the row (data test, not eyeballing).
+- B4 Search "tramadol", "rokok", "drone", "uang" each shows a matching row; a nonsense word shows the contact line.
+- B5 Level chips: each shows only its level, counts add up to the total.
+- B6 Cash checker: adult 59,999 says no report; 60,001 says report; adult 40,000 plus child 25,000 says report;
+  rupiah 99,999,999 no report, 100,000,000 report plus Bank Indonesia permit.
+- B7 The page is the sixth tab and a landing card; Isi Koper links to it; all six tabs stay at least 48 px high and
+  their labels are not cut at 390 px.
+- B8 English: no Indonesian text left after switching; the data test finds an English text for every data text.
+- B9 The exported standalone site has the page and passes `qa-relocation-export --live`.
+- B10 No row is graded "resmi" unless its source was read in this research or in 8.9.
+
+## 8.28 Isi Koper: what was still open (owner, 2026-12-05: "Rancang prd dan sempurnakan. Kerjakan")
+
+Owner did not answer D1 and D2; the defaults below are taken and can be reversed in the data file.
+| Item | Decision | Law |
+|---|---|---|
+| Shared items carrier (D1) | Items needed once per family (not per person) get `per: 'keluarga'` and show in the family view only; the tip says who carries it ("dipegang ibu"). Suami has his own copies where the rule is per person. | K11 a family-once item appears once, not in a child's suitcase |
+| "Beli di sana" (D2) | Suitcase list only. A folded note per traveller lists what is better bought in Abu Dhabi; no tick boxes. | K12 the note has no tick box and does not change any count |
+| Husband's first weeks alone | A group "Suami: minggu pertama" (clothes for work, adapter, SIM plan, copies of family documents for the sponsor file). Only items with a source or marked "belum". | K13 the group shows only for Suami |
+| "Titipan" for the second trip | A tick in Suami's view "dititipkan ke keberangkatan kedua" moves the item to the family view with a mark. | K14 a handed-over item leaves Suami's count and appears marked in the family view |
+| Baggage per person | No number can be read without a booking (8.9 conflict). One optional field per traveller "jatah bagasi (kg)" typed from the e-ticket, shown on the chooser. No guess. | K15 empty field shows nothing; a typed value survives reload |
+| Items by child age | Each child item may carry `min`/`max` age in months; a child's age is read from Visa Keluarga when given, else every item shows. | K16 an item outside the age range is hidden for that child only |
+
+Order of work: 8.27 first (new page), then K11 to K16 one release each.
