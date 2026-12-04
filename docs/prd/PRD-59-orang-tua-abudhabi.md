@@ -666,3 +666,73 @@ Laws (gate `tools/qa-prd59-audit.mjs` A10, Indonesian and English; red before th
 Seen in screenshots at 390x844 (two rows) and 800x1280 (one row).
 
 Not proven: a real phone.
+
+## 8.25 Isi Koper per person: husband first, then wife and two children (owner 2026-12-04, DRAFT, not built)
+
+Owner: "Yg isi koper relokasi uae. Itu pisah antara suami, istri dan 2 anak. Karena kan saya akan berangkat dulu."
+
+### Today (read in the code, v65.32)
+- `games/koper-uae.html` + `uae/uae-koper-data.js`: one list, 8 groups, written as "what the wife packs for herself
+  and the children". Tags: `who` = ibu 26, anak 18, semua 22. There is no list for the husband.
+- One tick per item (`saved.got[id]`). An item for "Anak (2)" or "Semua" has one tick for everybody, so nobody can
+  see that child 1 is packed and child 2 is not.
+- One trip is assumed. The husband flies first and alone; the wife flies later with two children and no second adult.
+
+### Goal
+Each traveller opens their own suitcase list and ticks their own items. The two departures are separate: what the
+husband takes ahead is no longer on the wife's list, and the wife sees only what she must carry for herself and
+each child.
+
+### Design
+1. **Two departures.** `Keberangkatan 1: Suami` and `Keberangkatan 2: Istri dan anak`. Each has its own date (optional,
+   typed by the parent; with a date the page shows "H-n").
+2. **Four travellers.** Suami, Istri, Anak 1, Anak 2. Children's names and ages come from the family page
+   (`uae-family-data`); with no saved child the labels are "Anak 1", "Anak 2". More or fewer children follow the saved
+   list, nothing is hardcoded to two.
+3. **Chooser on top:** one button per traveller plus `Semua`. The choice is remembered. Each button shows that
+   person's count ("Suami 12/31").
+4. **Tick per person.** Saved as `got[person][itemId]`. An item for several people shows one row in each person's
+   list. In `Semua` the row shows one small tick box per person, with the name.
+5. **Data.** `who` becomes a list of roles: `suami`, `istri`, `anak`, or several. A new field `trip` is derived from
+   the roles (suami = 1, others = 2).
+   - Shared family items (one per family, for example the document folder, power adapters, medicine box) get
+     `carrier`: the person who carries it by default. The parent can move a shared item to another traveller with
+     one tap ("Dibawa oleh: Suami / Istri"). This is how the husband takes weight off the later trip.
+   - Child items may carry `minAge` / `maxAge` (months), so a 3-year-old and an 8-year-old do not get the same list.
+6. **New content for the husband** (same source rule as the rest: every item has a source and a grade; no source =
+   grade `belum`, shown as a precaution):
+   - documents he needs to sponsor the family (already researched in `uae-docs-data.js`; linked, not copied);
+   - first weeks alone: work clothes, a small first-night kit, what to buy there instead of carrying;
+   - `Titipan untuk keberangkatan 2`: items the family will need on arrival that he can bring or buy ahead.
+7. **Wife travels with two children and no second adult.** Her list gets a short block "Sendirian dengan 2 anak":
+   what goes in the bag under the seat, one change of clothes per child in the cabin, documents in one folder she
+   holds. Airline rules for children come from the sources already in the file (`ETI_KIDS`).
+8. **Baggage count per person.** Each traveller's header shows cabin and checked pieces as the parent types them
+   (pieces and kg per ticket; no default is invented, the field starts empty with a link to the airline page).
+9. **Old ticks are kept.** Migration: an old tick on an `ibu` item goes to Istri; on an `anak` or `semua` item it goes
+   to every traveller of departure 2. Nothing is lost, nothing is ticked for Suami.
+10. **Sync, print, search, English** keep working: two phones merge per person and per item (8.20), print gives one
+    page block per traveller, search (8.21, 8.23) searches the chosen traveller, all new text goes through `ui3.json`.
+
+### Laws (each red on v65.32 first)
+- K1 The chooser shows one button per saved traveller (2 children saved = 4 + Semua; 1 child = 3 + Semua), each
+  >= 48 px, on screen at 390x844 and 844x390.
+- K2 Ticking an item as Anak 1 leaves the same item unticked for Anak 2; both survive a reload.
+- K3 Suami's list has 0 items tagged only for istri or anak; Istri's list has 0 items tagged only for suami.
+- K4 Moving a shared item from Istri to Suami removes it from her list, adds it to his, and both counts change by 1.
+- K5 Migration: a saved state from v65.32 with n ticks gives the same n items ticked for Istri/children after the
+  update, and 0 for Suami.
+- K6 Every new item has `src` with at least one https link or grade `belum`; `test-uae-data.mjs` fails otherwise.
+- K7 A child aged 36 months and a child aged 96 months get different lists where an item has an age limit.
+- K8 Two phones: a tick for Suami on phone A and a tick for Anak 2 on phone B both exist after a merge.
+- K9 English: 0 untranslated strings on the page in English mode; print shows one block per traveller.
+- K10 No regression: `qa-prd59-audit`, `qa-prd59-uae`, `test-uae-data`, export to OUT_COUNTRY_RE and its live gate.
+
+### Open decisions (owner)
+- D1 Shared items: default carrier Suami (he goes first, lighter second trip) or Istri?
+- D2 Does the husband's list also cover the first flat (bedding, kitchen basics to buy there), or the suitcase only?
+- D3 Dates of both departures: typed in the app, or not needed?
+
+### Limits
+- The husband's content is new research; anything without a page I have read is marked `belum`.
+- Baggage allowance depends on the ticket; the app records what the parent types and does not guess.
