@@ -1,11 +1,12 @@
 /* PRD-59D: what the wife packs for herself and the children, Jakarta (CGK) to Abu Dhabi (AUH). Research 2026-11-28.
-   item: { id, text, who: 'ibu'|'anak'|'semua', qty (text, per person unless said), loc: 'kabin'|'bagasi'|'pakai'|'jangan',
+   item: { id, text, who: 'ibu'|'anak'|'semua'|'suami', qty (text, per person unless said), loc: 'kabin'|'bagasi'|'pakai'|'jangan',
            tip (the rule behind it, plain words), src: [https], grade: 'resmi'|'sekunder'|'belum' }
    grade 'resmi' = read on the official page; 'sekunder' = official page silent, other source; 'belum' = no source, a
    precaution. Conflicts between sources are listed in `conflicts`, never chosen silently. */
 (function (root) {
   'use strict'
   var AS = '2026-11-28'
+  var U_RIGHTS = 'https://u.ae/en/information-and-services/jobs/employment-in-the-private-sector/labour-rights'
   var ETI_BAG = 'https://www.etihad.com/en/help/baggage-information'
   var ETI_FAQ = 'https://www.etihad.com/en-ro/help/faq/baggage'
   var ETI_PROH = 'https://www.etihad.com/en/help/baggage-information/prohibited-items'
@@ -102,6 +103,13 @@
       i('canned', 'Makanan kemasan tahan lama (rendang kaleng, abon)', 'ibu', '2-4', 'bagasi', 'Kemasan pabrik, jumlah pribadi.', [DXB_ARR], 'sekunder'),
       i('fresh', 'Daging, ayam atau unggas beku, buah segar, biji atau tanaman dengan tanah', 'ibu', 'jangan dibawa', 'jangan', 'Unggas beku dilarang; bibit tanaman dengan tanah tidak boleh dibawa penumpang.', [DXB_ARR], 'resmi'),
       i('betel', 'Daun sirih (paan), naswar, laser pointer merah, alat judi', 'semua', 'jangan dibawa', 'jangan', 'Termasuk barang dilarang Bea Cukai Abu Dhabi.', [AD_CUST], 'resmi')
+    ] },
+    // PRD-59 8.25: the husband flies first and alone. These three come from Kelengkapan Dokumen, step "Tiket, uang awal,
+    // dan berkas yang dibawa di kabin" (uae-docs-data.js); passport, entry permit and photos are already above for everyone.
+    { id: 'suami', title: 'Suami: berkas kerja (tas kabin)', intro: 'Daftar ini mengikuti langkah "Tiket, uang awal, dan berkas yang dibawa di kabin" di Kelengkapan Dokumen.', items: [
+      i('s-ijazah', 'Ijazah dan transkrip asli yang sudah diatestasi', 'suami', 'asli, di tas kabin', 'kabin', 'Gelar diverifikasi di MOHRE setelah tiba. Dokumen asli tidak bisa diganti dalam 2 hari, jadi tidak masuk bagasi.', [U_RIGHTS], 'belum'),
+      i('s-kontrak', 'Kontrak kerja yang sudah ditandatangani', 'suami', '1 cetak', 'kabin', 'Diminta saat mengurus izin tinggal dan rekening bank untuk gaji.', [U_RIGHTS], 'belum'),
+      i('s-uang', 'Uang awal: tunai AED atau kartu debit internasional', 'suami', 'isi sendiri', 'kabin', 'Hari-hari pertama sebelum gaji dan rekening bank berjalan memerlukan uang tunai atau kartu internasional.', [U_RIGHTS], 'belum')
     ] }
   ]
 

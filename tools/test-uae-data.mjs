@@ -166,7 +166,7 @@ const seenP = new Set()
   ok(date(KP.checked) && KP.groups.length >= 8 && items.length >= 50, `L19: ${KP.groups.length} groups, ${items.length} items, dated`)
   ok(new Set(items.map(x => x.id)).size === items.length, 'L19: item ids unique')
   items.forEach(x => {
-    ok(['ibu', 'anak', 'semua'].includes(x.who) && KP.locs[x.loc] && KP.grades[x.grade] && x.qty && x.text.length > 8, `L19 ${x.id}: who, place, grade, quantity`)
+    ok(['ibu', 'anak', 'semua', 'suami'].includes(x.who) && KP.locs[x.loc] && KP.grades[x.grade] && x.qty && x.text.length > 8, `L19 ${x.id}: who, place, grade, quantity`)
     ok(x.tip && x.tip.length > 20, `L19 ${x.id}: explanation for the info button`)
     ok(x.grade !== 'resmi' || (x.src.length && x.src.every(url)), `L19 ${x.id}: an "official" item cites https sources`)
   })

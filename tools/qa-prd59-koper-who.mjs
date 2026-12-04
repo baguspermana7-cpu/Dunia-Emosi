@@ -40,7 +40,9 @@ try {
     await who(p, 'istri'); const is = await list(p)
     await who(p, 'anak1'); const a1 = await list(p)
     const bad = (l, allowed) => l.ids.filter(id => !allowed.includes(T[id]))
-    ok(su.ids.length > 5 && bad(su, ['semua']).length === 0 && bad(is, ['semua', 'ibu']).length === 0 && is.ids.some(id => T[id] === 'ibu') && bad(a1, ['semua', 'anak']).length === 0 && a1.ids.some(id => T[id] === 'anak'), `K3 Suami ${su.ids.length} items (foreign ${bad(su, ['semua']).length}), Istri ${is.ids.length} (foreign ${bad(is, ['semua', 'ibu']).length}), Anak 1 ${a1.ids.length} (foreign ${bad(a1, ['semua', 'anak']).length}); counts "${su.count}" / "${is.count}" / "${a1.count}"`)
+    const own = su.ids.filter(id => T[id] === 'suami'), famNow = await (async () => { await who(p, 'keluarga'); const f = await list(p); await who(p, 'anak1'); return f })()
+    ok(own.length >= 3 && famNow.ids.every(id => T[id] !== 'suami') && is.ids.every(id => T[id] !== 'suami') && /dari 57$/.test(famNow.count), `K3b Suami has ${own.length} items of his own (${own.join(', ')}); the family view holds ${famNow.ids.filter(id => T[id] === 'suami').length} of them and counts "${famNow.count}"`)
+    ok(su.ids.length > 5 && bad(su, ['semua', 'suami']).length === 0 && bad(is, ['semua', 'ibu']).length === 0 && is.ids.some(id => T[id] === 'ibu') && bad(a1, ['semua', 'anak']).length === 0 && a1.ids.some(id => T[id] === 'anak'), `K3 Suami ${su.ids.length} items (foreign ${bad(su, ['semua', 'suami']).length}), Istri ${is.ids.length} (foreign ${bad(is, ['semua', 'ibu']).length}), Anak 1 ${a1.ids.length} (foreign ${bad(a1, ['semua', 'anak']).length}); counts "${su.count}" / "${is.count}" / "${a1.count}"`)
     // K2
     const kid = a1.ids.find(id => T[id] === 'anak')
     await p.evaluate(id => document.getElementById('kp-' + id).click(), kid); await sleep(250)

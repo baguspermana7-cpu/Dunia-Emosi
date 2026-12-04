@@ -840,3 +840,16 @@ Built with these defaults, because D1 to D3 are not answered yet: nothing in ste
 - The family view marked a partly ticked item only as `indeterminate`, which draws nothing on a restyled box. It now
   draws a bar; K2 checks the drawn bar. Screenshot read.
 - a11y 3/0, audit 113/0, uae 169/0, ux 33/0, koper-who 9/0, instruction 2/0, static set green.
+
+### 8.25 result, step 2 (v65.38): the husband's own items
+- New group "Suami: berkas kerja (tas kabin)", 3 items tagged `who: 'suami'`: attested degree and transcript, signed
+  contract, first money. They repeat the bring list of the step "Tiket, uang awal, dan berkas yang dibawa di kabin" in
+  Kelengkapan Dokumen; no new research. Grade `belum` (the linked u.ae page does not state the list).
+- They show only in Suami's suitcase (21 rows now); the family view and the landing card still count 57.
+- In Suami's view the group title drops "dipegang ibu".
+- `__uaeKoper.items` now counts the rows of the chosen traveller (the old gate read the whole data: 3 failed, then
+  169 passed).
+- Gate K3b red first (0 items of his own), `qa-prd59-koper-who` 10 passed; ux 33/0, audit 113/0, uae 169/0,
+  data 1738/0.
+- Still open: first weeks alone (clothes, what to buy there), "titipan" for the second trip, shared-item carrier,
+  baggage per person, departure dates, age limits per child, print per traveller. D1 to D3 unanswered.

@@ -11,14 +11,14 @@
   var meta = UAEStore.read(UAEStore.KEYS.familyMeta, {}), kids = Array.isArray(meta.kids) && meta.kids.length ? meta.kids : [{ name: 'Anak 1' }, { name: 'Anak 2' }]
   var all = []; K.groups.forEach(function (g) { g.items.forEach(function (it) { all.push(it) }) })
   var byId = {}; all.forEach(function (it) { byId[it.id] = it })
-  var WHO = { ibu: 'Ibu', anak: 'Tiap anak', semua: 'Semua orang' }
+  var WHO = { ibu: 'Ibu', anak: 'Tiap anak', semua: 'Semua orang', suami: 'Suami' }
   var packable = function (it) { return it.loc !== 'jangan' }
   // PRD-59 8.25: one suitcase per traveller. The husband flies first, so his ticks are his own; the family view
   // (wife and children, the old list) ticks an item for all of them at once. Saved: gotp['<person>:<item>'] = 1.
   // saved.got[item] stays as "every traveller of the family trip has it": the landing page and the tracker read it.
   var PEOPLE = [{ id: 'suami', name: 'Suami' }, { id: 'istri', name: 'Istri' }].concat(kids.map(function (k, i) { return { id: 'anak' + (i + 1), name: k.name || k } }))
   var FAM = PEOPLE.filter(function (x) { return x.id !== 'suami' })
-  function applies(it, pid) { return it.who === 'semua' || (it.who === 'ibu' ? pid === 'istri' : pid.indexOf('anak') === 0) }
+  function applies(it, pid) { return it.who === 'semua' || (it.who === 'suami' ? pid === 'suami' : it.who === 'ibu' ? pid === 'istri' : pid.indexOf('anak') === 0) }
   function owners(it) { return FAM.filter(function (x) { return applies(it, x.id) }) }
   if (!saved.gotp) { saved.gotp = {}; all.forEach(function (it) { if (saved.got[it.id]) owners(it).forEach(function (x) { saved.gotp[x.id + ':' + it.id] = 1 }) }) }   // ticks of the old version
   if (saved.who !== 'keluarga' && !PEOPLE.some(function (x) { return x.id === saved.who })) saved.who = 'keluarga'
@@ -30,7 +30,7 @@
     (saved.who === 'keluarga' ? owners(it) : [{ id: saved.who }]).forEach(function (x) { if (on) saved.gotp[x.id + ':' + it.id] = 1; else delete saved.gotp[x.id + ':' + it.id] })
     if (hasAll(it)) saved.got[it.id] = 1; else delete saved.got[it.id]
   }
-  function mine(it) { return saved.who === 'keluarga' || applies(it, saved.who) }
+  function mine(it) { return saved.who === 'keluarga' ? owners(it).length > 0 : applies(it, saved.who) }
   function persist() { if (!UAEStore.write(KEY, saved)) toast('Tidak bisa menyimpan di perangkat ini') }
   var toastT
   function toast(m) { var t = $('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(function () { t.classList.remove('show') }, 2400) }
@@ -62,7 +62,7 @@
     $('groups').innerHTML = K.groups.map(function (g) {
       var list = g.items.filter(shown); if (!list.length) return ''
       var pk = g.items.filter(packable), done = pk.filter(got).length, shut = !!saved.shut[g.id]
-      return '<section class="u-phase u-kg' + (shut ? ' u-kg-shut' : '') + '" id="kg-' + g.id + '"><button type="button" class="u-kg-head" data-kg="' + g.id + '" aria-expanded="' + !shut + '"><span class="u-phase-head"><h2>' + esc(g.title) + '</h2><span class="u-muted">' + done + ' dari ' + pk.length + ' siap</span></span>' + CHEV + '</button>' +
+      return '<section class="u-phase u-kg' + (shut ? ' u-kg-shut' : '') + '" id="kg-' + g.id + '"><button type="button" class="u-kg-head" data-kg="' + g.id + '" aria-expanded="' + !shut + '"><span class="u-phase-head"><h2>' + esc(saved.who === 'suami' ? g.title.replace(', dipegang ibu', '') : g.title) + '</h2><span class="u-muted">' + done + ' dari ' + pk.length + ' siap</span></span>' + CHEV + '</button>' +
         '<div class="u-kg-body"' + (shut ? ' hidden' : '') + '>' +
         '<ul class="u-kps">' + list.map(itemHtml).join('') + '</ul>' + (g.intro ? '<details class="u-more u-sec-sm"><summary>Catatan</summary><p class="u-muted">' + esc(g.intro) + '</p></details>' : '') + '</div></section>'
     }).join('') || '<p class="u-muted u-sec">Semua barang di saringan ini sudah siap.</p>'
@@ -77,7 +77,8 @@
     }).join('')
     $('kp-kids').textContent = kids.map(function (k) { return k.name || k }).join(', ')
     document.querySelectorAll('[data-loc-f]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.locF === saved.loc)) })
-    window.__uaeKoper = { done: d, n: pk.length, items: all.length, no: all.length - pk.length, kids: kids.length, loc: saved.loc }
+    var seen = all.filter(mine).length   // rows of the chosen traveller, not the whole data
+    window.__uaeKoper = { done: d, n: pk.length, items: seen, no: seen - pk.length, who: saved.who, kids: kids.length, loc: saved.loc }
   }
   var answerT, answerId
   function hideAnswer() { clearTimeout(answerT); var u = $('kp-undo'); if (u) u.hidden = true }

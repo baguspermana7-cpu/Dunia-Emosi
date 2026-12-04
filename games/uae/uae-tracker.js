@@ -17,7 +17,7 @@
   var fam = FM ? FM.build(Array.isArray(meta.kids) && meta.kids.length ? meta.kids : [{ name: 'Anak 1', stage: 'g2' }, { name: 'Anak 2', stage: 'g2' }]) : { steps: [], phases: [] }
   var famS = F.migrate(UAEStore.read(UAEStore.KEYS.family, {}))
   var kpGot = (UAEStore.read(UAEStore.KEYS.koper, {}) || {}).got || {}
-  var kpAll = KP ? [].concat.apply([], KP.groups.map(function (g) { return g.items })).filter(function (x) { return x.loc !== 'jangan' }) : []
+  var kpAll = KP ? [].concat.apply([], KP.groups.map(function (g) { return g.items })).filter(function (x) { return x.loc !== 'jangan' && x.who !== 'suami' }) : []
   var kpDone = kpAll.filter(function (x) { return kpGot[x.id] }).length
   var pd = F.progress(D.steps, docs), ps = F.progress(S.process.steps, simP), pf = F.progress(fam.steps, famS)
   var done = pd.done + ps.done + pf.done, n = pd.n + ps.n + pf.n
