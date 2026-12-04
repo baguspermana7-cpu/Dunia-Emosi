@@ -279,7 +279,14 @@ try {
     await l.goto(BASE + '/games/relokasi-uae.html', { waitUntil: 'load' })
     const s1 = await l.evaluate(() => ({ plan: document.getElementById('hero-plan').textContent, late: window.__uaeTracker.late }))
     await l.goto(BASE + '/games/visa-keluarga-uae.html', { waitUntil: 'load' })
-    await l.waitForFunction(() => window.__uaeFamily, { timeout: 15000 })   // CI: the page can be loaded once more by a service worker update right after 'load'
+    // CI stopped here twice (v65.28, v65.33): the handle never came within 15 s; locally it always does, also in UTC.
+    // Cause unproven. One more load is tried, and a second miss now reports what the page was missing.
+    const lost = []; l.on('requestfailed', r => lost.push(r.url().split('/').pop() + ' ' + (r.failure() ? r.failure().errorText : ''))); l.on('pageerror', e => lost.push('pageerror ' + String(e).slice(0, 120)))
+    try { await l.waitForFunction(() => window.__uaeFamily, { timeout: 15000 }) } catch (e) {
+      console.log('  note: __uaeFamily missing after 15 s; ' + JSON.stringify(await l.evaluate(() => ({ ready: document.readyState, scripts: [...document.scripts].length, store: typeof UAEStore, sw: !!(navigator.serviceWorker && navigator.serviceWorker.controller), url: location.href })).catch(x => String(x))) + ' lost ' + JSON.stringify(lost.slice(0, 6)))
+      await l.reload({ waitUntil: 'load' })
+      await l.waitForFunction(() => window.__uaeFamily, { timeout: 30000 }).catch(() => { throw new Error('__uaeFamily missing after a second load; lost: ' + JSON.stringify(lost.slice(0, 8))) })
+    }
     const f1 = await l.evaluate(() => ({ anchor: window.__uaeFamily.anchor, late: window.__uaeFamily.late, sum: document.getElementById('tl-sum').textContent }))
     const td = await l.evaluate(() => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') })
     ok(s1.late === true && /melewati target/.test(s1.plan) && f1.anchor === td && f1.late && /dihitung dari hari ini/.test(f1.sum), `L24: start 120 days back -> late ${s1.late}, family anchor ${f1.anchor} (today ${td}): "${f1.sum.slice(0, 90)}"`)
