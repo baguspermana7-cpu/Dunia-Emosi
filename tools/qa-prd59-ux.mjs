@@ -84,6 +84,22 @@ try {
     ok(!fold.early && fold.shut && fold.reopened && errs.length === 0, `U3 Koper: ticking the last of ${fold.n} items folds the group ${fold.shut} ("${fold.head}"), not before the last ${!fold.early}; a tap opens it again ${fold.reopened}; errors ${errs.length} ${errs[0] || ''}`)
     await ctx.close()
   }
+  for (const pg of ['pindah-abudhabi', 'visa-keluarga-uae']) { // U4 "Bisa sekarang": steps that can be done today
+    const ctx = await b.createBrowserContext(), p = await ctx.newPage(), errs = []
+    p.on('pageerror', e => errs.push(String(e).slice(0, 100)))
+    await p.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true })
+    await p.goto(BASE + pg + '.html', { waitUntil: 'load', timeout: 60000 }); await sleep(900)
+    const read = () => p.evaluate(() => { const st = [...document.querySelectorAll('.u-step')]; return { n: st.length, wait: st.filter(e => e.querySelector('.u-wait')).length, done: st.filter(e => e.dataset.status === 'done').length } })
+    const all = await read(), chip = await p.$('[data-act="filter"][data-v="ready"]')
+    let r = null, back = null, h = 0
+    if (chip) {
+      await p.evaluate(() => document.querySelector('[data-act="filter"][data-v="ready"]').click()); await sleep(300); r = await read()
+      h = await p.evaluate(() => Math.round(document.querySelector('[data-act="filter"][data-v="ready"]').getBoundingClientRect().height))
+      await p.evaluate(() => document.querySelector('[data-act="filter"][data-v="all"]').click()); await sleep(300); back = await read()
+    }
+    ok(!!r && r.n > 0 && r.n === all.n - all.wait - all.done && r.wait === 0 && r.done === 0 && back.n === all.n && h >= 44 && errs.length === 0, `U4 ${pg}: ` + (r ? `of ${all.n} steps (${all.wait} waiting, ${all.done} done) "Bisa sekarang" shows ${r.n}, waiting among them ${r.wait}, done ${r.done}; chip ${h} px; "Semua" brings back ${back.n}; errors ${errs.length}` : 'no "Bisa sekarang" chip'))
+    await ctx.close()
+  }
   { // U6
     const ctx = await b.createBrowserContext(), p = await ctx.newPage()
     await p.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true })

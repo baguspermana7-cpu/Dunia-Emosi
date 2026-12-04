@@ -235,6 +235,7 @@
     "Biometrik, izin tinggal (residence) dan Emirates ID": "Biometrics, residence permit and Emirates ID",
     "Biro penerjemah tersumpah pilihan sendiri": "A sworn translation bureau of your choice",
     "Bisa melewati target {0} hari ({tgl}); kerjakan jalur terpanjang lebih dulu.": "May pass the {0}-day target ({tgl}); do the longest path first.",
+    "Bisa sekarang": "Can do now",
     "Bisa terlewat": "May be missed",
     "Boneka atau selimut kesayangan": "Favourite doll or blanket",
     "Botol minum kosong": "Empty water bottle",

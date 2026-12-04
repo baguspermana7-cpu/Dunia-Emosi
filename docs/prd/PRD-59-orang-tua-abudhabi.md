@@ -806,3 +806,13 @@ Release 1: A + B. Release 2: C + E. Release 3: D. Then 8.25 (per-person suitcase
 - Gate: U3 and U5 red first (3 failed), now `qa-prd59-ux` 31 passed. Regression: audit 113/0, uae 169/0,
   test-uae-data 1729/0. Screenshots read.
 - Not done: D ("Bisa dikerjakan sekarang"). Not proven: a real phone.
+
+### 8.26 result, release 3 (v65.35): D
+- Dokumen and Visa: chip "Bisa sekarang" (filter value `ready`): steps not done and waiting for no other step.
+  Fresh state: Dokumen 7 of 21, Visa 11 of 42. Gate U4 red first (2 failed), `qa-prd59-ux` 33 passed.
+  Regression: audit 113/0, uae 169/0, data 1729/0.
+- v65.34 proven on the live standalone site (OUT_COUNTRY_RE, 390x844, cache off): bottom bar on the landing page
+  marks "./", a tap opens Koper, a tick shows "Siap: Paspor, ... 1 dari 57" with Urungkan, undo gives "0 dari 57",
+  "Berikutnya" marks the first item, the home tab returns to index.html, 0 page errors. Screenshot read.
+  The first deploy of v65.33 there failed in `actions/deploy-pages` (no artifact found); a rerun was started and the
+  next push deployed.

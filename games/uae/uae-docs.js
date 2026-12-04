@@ -103,7 +103,7 @@
   function persist() { if (!UAEStore.write(KEY, saved)) toast('Tidak bisa menyimpan di perangkat ini'); document.dispatchEvent(new CustomEvent('uae-saved', { detail: saved })) }
   function update(id, patch) { saved = F.apply(saved, id, patch); persist() }
   function inPhase(ph) { return function (s) { return s.phase === ph } }
-  function shown(s) { var f = saved.filter || 'all', pl = saved.place || 'all'; return (f === 'all' || F.state(saved, s.id).status === f) && (pl === 'all' || atOf(s) === pl) }
+  function shown(s) { var f = saved.filter || 'all', pl = saved.place || 'all'; var st = F.state(saved, s.id).status; return (f === 'all' || (f === 'ready' ? st !== 'done' && !F.blockedBy(D.steps, saved, s.id).length : st === f)) && (pl === 'all' || atOf(s) === pl) }   // 'ready' (PRD-59 8.26 D): not done and waiting for no other step
   // PRD-59 8.12: a second row of chips filters by where a step happens, each with its count of steps not yet done
   function placeRow() {
     var row = $('place-row'), st = document.querySelector('[data-act="filter"]')
