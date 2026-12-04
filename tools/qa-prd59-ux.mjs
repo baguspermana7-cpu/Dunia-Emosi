@@ -58,6 +58,32 @@ try {
       await p.close(); await ctx.close()
     }
   }
+  { // U3 a tick answers, U5 the first item is on the first screen
+    const ctx = await b.createBrowserContext(), p = await ctx.newPage(), errs = []
+    p.on('pageerror', e => errs.push(String(e).slice(0, 100)))
+    await p.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true })
+    await p.goto(BASE + 'koper-uae.html', { waitUntil: 'load', timeout: 60000 }); await sleep(900)
+    const first = await p.evaluate(() => { const e = document.querySelector('.u-kp input[type=checkbox]'), r = e.getBoundingClientRect(), bar = Math.round(document.querySelector('nav.u-tabs').getBoundingClientRect().top), m = document.getElementById('kg-nav').getBoundingClientRect(); return { top: Math.round(r.top), id: e.dataset.id, text: e.closest('.u-kp').querySelector('label').textContent.trim().slice(0, 18), mapH: Math.round(m.height), bar, bottom: Math.round(r.bottom), wide: document.documentElement.scrollWidth > innerWidth + 1 } })
+    ok(first.bottom <= first.bar && !first.wide, `U5 Koper 390x844: the first tick box is at ${first.top} to ${first.bottom} px, the bottom bar starts at ${first.bar}, the group map is ${first.mapH} px high, sideways page scroll ${first.wide}`)
+    const st = () => p.evaluate(id => { const u = document.getElementById('kp-undo'), c = document.getElementById('kp-' + id); return { undo: !!u && !u.hidden && u.getBoundingClientRect().height > 0 ? u.textContent.replace(/\s+/g, ' ').trim() : '', checked: c.checked, count: document.getElementById('kp-done').textContent.trim() } }, first.id)
+    await p.evaluate(id => document.getElementById('kp-' + id).click(), first.id); await sleep(300)
+    const a1 = await st()
+    if (a1.undo) { await p.tap('#kp-undo-b'); await sleep(300) }
+    const a2 = await st()
+    ok(a1.checked && a1.undo.includes(first.text) && a1.undo.includes('1 dari 57') && !a2.checked && a2.count === '0 dari 57' && !a2.undo, `U3 Koper: after a tick the bar says "${a1.undo}"; after "Urungkan" the box is ticked ${a2.checked}, the count is "${a2.count}", the bar is ${a2.undo ? 'still shown' : 'gone'}`)
+    const fold = await p.evaluate(async () => {
+      const wait = ms => new Promise(r => setTimeout(r, ms)), g = 'kg-shoes'
+      const ids = [...document.querySelectorAll('#' + g + ' input[type=checkbox]')].map(e => e.id)
+      for (let i = 0; i < ids.length; i++) { document.getElementById(ids[i]).click(); await wait(80); if (i === ids.length - 2 && document.getElementById(g).classList.contains('u-kg-shut')) return { early: true } }
+      await wait(200)
+      const shut = document.getElementById(g).classList.contains('u-kg-shut'), head = document.querySelector('#' + g + ' .u-kg-head').textContent.replace(/\s+/g, ' ').trim()
+      document.querySelector('#' + g + ' .u-kg-head').click(); await wait(150)
+      const reopened = !document.getElementById(g).classList.contains('u-kg-shut')
+      return { n: ids.length, shut, head, reopened }
+    })
+    ok(!fold.early && fold.shut && fold.reopened && errs.length === 0, `U3 Koper: ticking the last of ${fold.n} items folds the group ${fold.shut} ("${fold.head}"), not before the last ${!fold.early}; a tap opens it again ${fold.reopened}; errors ${errs.length} ${errs[0] || ''}`)
+    await ctx.close()
+  }
   { // U6
     const ctx = await b.createBrowserContext(), p = await ctx.newPage()
     await p.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true })

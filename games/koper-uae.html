@@ -9,9 +9,9 @@
 <meta name="description" content="Daftar isi koper istri dan anak dari Jakarta ke Abu Dhabi: tas kabin, bagasi, obat, uang, pakaian, dan barang yang dilarang masuk UAE. Tersimpan di perangkat.">
 <meta name="theme-color" content="#fef9e7">
 <title>Isi Koper, pindah ke Abu Dhabi</title>
-<link rel="stylesheet" href="../assets/fonts/fonts.css?v=v65.33-20261204c">
-<link rel="stylesheet" href="du-buttons.css?v=v65.33-20261204c">
-<link rel="stylesheet" href="uae/uae.css?v=v65.33-20261204c">
+<link rel="stylesheet" href="../assets/fonts/fonts.css?v=v65.34-20261204d">
+<link rel="stylesheet" href="du-buttons.css?v=v65.34-20261204d">
+<link rel="stylesheet" href="uae/uae.css?v=v65.34-20261204d">
 </head>
 <body>
 <header class="u-top">
@@ -26,11 +26,11 @@
     <h1>Isi koper istri dan anak</h1>
     <p>Centang barang yang sudah masuk koper. Ketuk tombol info untuk aturan dan sumbernya.</p>
   </section>
-  <section class="u-summary" aria-label="Ringkasan">
+  <section class="u-summary" id="kp-sum" aria-label="Ringkasan">
     <div class="u-panel"><span class="u-muted">Barang siap</span><b id="kp-done">0</b><span class="u-progress"><i id="kp-bar"></i></span></div>
     <div class="u-panel"><span class="u-muted">Anak yang ikut</span><b id="kp-kids">-</b><a class="u-small u-kp-kidlink" href="visa-keluarga-uae.html#kids">ubah di Visa Keluarga</a></div>
   </section>
-  <section class="u-panel u-stack u-sec">
+  <section class="u-panel u-stack u-sec" id="kp-tips">
     <details class="u-more"><summary>Lima hal yang paling sering salah</summary>
     <ol class="u-conf">
       <li>Obat terkontrol (kodein, tramadol, obat tidur, obat ADHD) wajib izin Kementerian Kesehatan UAE sebelum terbang.</li>
@@ -42,7 +42,7 @@
   </details>
   </section>
   <nav class="u-sec u-noprint" aria-label="Kelompok barang"><ol class="u-pmap" id="kg-nav"></ol></nav>
-  <div class="u-row u-sec u-noprint" role="group" aria-label="Saring menurut tempat">
+  <div class="u-row u-sec u-noprint" id="kp-filters" role="group" aria-label="Saring menurut tempat">
     <button type="button" class="u-chip" id="kp-todo" aria-pressed="false">Belum siap saja</button><button type="button" class="u-chip" data-loc-f="all">Semua</button><button type="button" class="u-chip" data-loc-f="kabin">Tas kabin</button><button type="button" class="u-chip" data-loc-f="bagasi">Bagasi</button><button type="button" class="u-chip" data-loc-f="tugas">Tugas</button><button type="button" class="u-chip" data-loc-f="jangan">Jangan dibawa</button>
   </div>
   <div class="u-find u-sec u-noprint" role="search">
@@ -61,13 +61,14 @@
 </main>
 <div class="u-tipbox" id="u-tipbox" popover role="dialog" aria-labelledby="u-tipbox-h"><strong id="u-tipbox-h"></strong><p id="u-tipbox-p"></p><p class="u-muted u-small"><span id="u-tipbox-g"></span>. <span id="u-tipbox-s"></span></p><button type="button" class="u-btn" id="u-tipbox-x">Tutup</button></div>
 <div class="u-toast" id="toast" role="status" aria-live="polite"></div>
-<script src="uae/uae-store.js?v=v65.33-20261204c"></script>
-<script src="uae/uae-koper-data.js?v=v65.33-20261204c"></script>
-<script src="uae/uae-koper.js?v=v65.33-20261204c"></script>
-<script src="uae/uae-find.js?v=v65.33-20261204c"></script>
-<script src="uae/uae-nav.js?v=v65.33-20261204c"></script>
-<script src="uae/uae-i18n-en.js?v=v65.33-20261204c"></script>
-<script src="uae/uae-i18n.js?v=v65.33-20261204c"></script>
-<script src="sw-reload.js?v=v65.33-20261204c"></script>
+<div class="u-tr-undo u-noprint" id="kp-undo" role="status" hidden><p><span>Siap:</span> <b id="kp-undo-t"></b>. <span id="kp-undo-n"></span></p><button type="button" class="u-btn" id="kp-undo-b">Urungkan</button></div>
+<script src="uae/uae-store.js?v=v65.34-20261204d"></script>
+<script src="uae/uae-koper-data.js?v=v65.34-20261204d"></script>
+<script src="uae/uae-koper.js?v=v65.34-20261204d"></script>
+<script src="uae/uae-find.js?v=v65.34-20261204d"></script>
+<script src="uae/uae-nav.js?v=v65.34-20261204d"></script>
+<script src="uae/uae-i18n-en.js?v=v65.34-20261204d"></script>
+<script src="uae/uae-i18n.js?v=v65.34-20261204d"></script>
+<script src="sw-reload.js?v=v65.34-20261204d"></script>
 </body>
 </html>

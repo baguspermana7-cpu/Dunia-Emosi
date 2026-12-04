@@ -796,3 +796,13 @@ Release 1: A + B. Release 2: C + E. Release 3: D. Then 8.25 (per-person suitcase
   were 12 px, under the 14 px law of `qa-prd59-uae` (3 failed, then 169 passed).
 - The quiz bar, the undo bar and the tooltip sheet sit above the bottom bar.
 - Not done: C (tick answers), D ("Bisa dikerjakan sekarang"), E (Koper first screen). Not proven: a real phone.
+
+### 8.26 result, release 2 (v65.34): C + E
+- Koper: a tick shows "Siap: <barang>. n dari 57" with `Urungkan` for 5 s; a group folds when its last item is ticked
+  and opens again on a tap; undo reopens it.
+- Koper on a phone (< 600 px): group map and filter chips are one row each that scrolls sideways, summary panels and
+  the tips panel are tighter, the group note moved under its list, the empty search-result line keeps no room.
+  First tick box: 1343 px before, 729 to 773 px now; the bottom bar starts at 787 px.
+- Gate: U3 and U5 red first (3 failed), now `qa-prd59-ux` 31 passed. Regression: audit 113/0, uae 169/0,
+  test-uae-data 1729/0. Screenshots read.
+- Not done: D ("Bisa dikerjakan sekarang"). Not proven: a real phone.
