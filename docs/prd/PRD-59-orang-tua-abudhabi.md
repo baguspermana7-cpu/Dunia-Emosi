@@ -736,3 +736,63 @@ each child.
 ### Limits
 - The husband's content is new research; anything without a page I have read is marked `belum`.
 - Baggage allowance depends on the ticket; the app records what the parent types and does not guess.
+
+## 8.26 More interactive, easier to use (owner 2026-12-04: "improve uiux relokasi uae, lebih interactive dan mudah pemakaiannya, best practice design")
+
+### Measured on a phone (390x844, v65.32, screenshots read)
+| Page | Height in screens | Things to tap | Words |
+|---|---|---|---|
+| relokasi-uae | 6.1 | 132 | 582 |
+| pindah-abudhabi | 8.0 | 54 | 719 |
+| visa-keluarga-uae | 14.0 | 90 | 1353 |
+| koper-uae | 11.0 | 155 | 1075 |
+| ujian-sim-abudhabi | 4.2 | 40 | 310 |
+
+Findings:
+1. Moving between the five tools always goes through the landing page (back, then a card): 2 taps and a page load.
+2. On the long lists the progress count, the filters and the search box scroll away after the first screen. After a
+   tick 8 screens down nothing on screen says how far the parent is or what is next.
+3. A tick gives no answer: no count, no undo, a finished group stays open at full height.
+4. In Isi Koper the first item starts on the second screen (153 words and an 8-tile map come first).
+5. In the step lists a step that waits for another step looks like one that can be done today.
+
+### Design (standard mobile patterns, no library)
+- **A. Bottom bar with the five tools** on every relocation page (Beranda, Dokumen, Visa, Koper, SIM): icon + word,
+  the current page marked (`aria-current="page"`), each target >= 48 px, safe-area padding, hidden in print. Module
+  `uae/uae-nav.js`, one place.
+- **B. "Berikutnya" bar.** When the page progress card is off screen, a thin bar above the bottom bar shows the
+  count ("12 dari 57") and one button `Berikutnya`: it scrolls to the first unfinished item that is shown, opens its
+  group when folded, and marks it for 2 s. Works on Koper, Dokumen and Visa.
+- **C. A tick answers.** Koper: a toast "Siap: <item>. 13 dari 57" with `Urungkan` (5 s). A group whose items are all
+  ticked folds itself once and shows a tick in its header.
+- **D. "Bisa dikerjakan sekarang"** filter on Dokumen and Visa: only steps that are not done and do not wait for
+  another step.
+- **E. Koper first screen:** the group map becomes one row that scrolls sideways; the first item is on the first
+  screen.
+- Motion: transform/opacity only, <= 200 ms, none under `prefers-reduced-motion`.
+
+### Laws (each red on v65.32 first; gate `tools/qa-prd59-ux.mjs`, 390x844 and 844x390)
+- U1 Every relocation page has the bottom bar: 5 links, each >= 48 px high, exactly one `aria-current`, a tap opens
+  the right page, the bar never covers the last item of the page (page bottom padding >= bar height).
+- U2 After scrolling 3 screens on Koper, Dokumen and Visa the count is visible and equals the page's own count; a tap
+  on `Berikutnya` puts the first unfinished shown item inside the screen.
+- U3 Koper: a tick shows the toast with the new count; `Urungkan` restores the tick and the count; ticking the last
+  item of a group folds it.
+- U4 "Bisa dikerjakan sekarang" shows n steps, all of them not done and none with a "Tunggu langkah" tag; n > 0 on a
+  fresh state.
+- U5 Koper at 390x844: the first tick box starts above 844 px on first load.
+- U6 English mode: 0 untranslated new strings. Print: bars hidden.
+- U7 No regression: `qa-prd59-audit` (63), `qa-prd59-uae`, `test-uae-data`, export + live gate.
+
+### Order
+Release 1: A + B. Release 2: C + E. Release 3: D. Then 8.25 (per-person suitcases) on the new base.
+
+### 8.26 result, release 1 (v65.33): A + B
+- `uae/uae-nav.js` + CSS: bottom bar on the five pages; "Berikutnya" bar (`.u-gobar`) on Koper, Dokumen, Visa.
+- Gate `tools/qa-prd59-ux.mjs`, in `ci-verify.sh`: red on v65.32 (0 passed, 11 failed), now 28 passed, 0 failed at
+  390x844 and 844x390. Screenshots read.
+- Caught on the way: my bar first used the class `.u-next`, the name of the page's own "Langkah berikutnya" card, which
+  pinned that card to the bottom (seen in the 844x390 screenshot; the gate now checks the card's position). Tab labels
+  were 12 px, under the 14 px law of `qa-prd59-uae` (3 failed, then 169 passed).
+- The quiz bar, the undo bar and the tooltip sheet sit above the bottom bar.
+- Not done: C (tick answers), D ("Bisa dikerjakan sekarang"), E (Koper first screen). Not proven: a real phone.

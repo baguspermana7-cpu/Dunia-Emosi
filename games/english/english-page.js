@@ -9,8 +9,8 @@
   var MODE = { kecil: ['Anak kecil', '4 sampai 7 tahun'], sd: ['Anak SD', 'kelas 2 sampai 6'], dewasa: ['Dewasa', 'percakapan di UAE'] }
   var DIFF = {
     mudah: ['Mudah', '3 pilihan, terjemahan selalu terlihat, 8 soal.'],
-    sedang: ['Sedang', '4 pilihan, terjemahan lewat tombol Bantuan (3 kali), 10 soal.'],
-    sulit: ['Sulit', 'Mengetik sendiri, terjemahan muncul sesudah menjawab, 12 soal.']
+    sedang: ['Sedang', '4 pilihan, Bantuan 3 kali, 10 soal.'],
+    sulit: ['Sulit', 'Ketik sendiri, arti sesudahnya, 12 soal.']
   }
   var USUAL = { kecil: 'mudah', sd: 'sedang', dewasa: 'sedang' }   // the help level a learner starts with; it can be changed after
   var KIND = { cloze: 'Pilih kata yang hilang', typed: 'Ketik kata yang hilang', spell: 'Susun huruf kata yang hilang', order: 'Susun kata menjadi kalimat', reply: 'Pilih balasan yang cocok' }
