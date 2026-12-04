@@ -601,6 +601,7 @@ details.u-rl-part > .u-progress { display: block; margin-bottom: 10px; }
   .u-has-tabs .u-qnav { bottom: calc(49px + env(safe-area-inset-bottom)); }
   .u-has-tabs .u-tr-undo, .u-has-tabs .u-tipbox { bottom: calc(57px + env(safe-area-inset-bottom)); }
 }
+#kp-who { margin-bottom: 12px; }
 /* PRD-59 8.26 E: on a phone the Koper group map and the filter chips are one row each that scrolls sideways */
 @media (max-width: 599px) {
   #kg-nav.u-pmap { display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x proximity; padding-bottom: 4px; margin-right: -16px; padding-right: 16px; scrollbar-width: none; }
@@ -611,6 +612,8 @@ details.u-rl-part > .u-progress { display: block; margin-bottom: 10px; }
   #kg-nav.u-pmap .u-pmap-n { width: 28px; height: 28px; }
   #kp-sum .u-panel { padding: 8px 12px; }
   #kp-sum .u-panel b { font-size: 18px; }
+  #kp-sum { grid-template-columns: 1fr; }
+  #kp-sum .u-panel:nth-child(2) { display: none; }   /* the traveller buttons above already name the children */
   #kp-sum .u-kp-kidlink { margin-top: 0; }
   #kp-sum .u-panel { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; }
   #kp-sum .u-panel .u-progress { flex: 1 0 100%; }
@@ -620,6 +623,9 @@ details.u-rl-part > .u-progress { display: block; margin-bottom: 10px; }
   #groups .u-kg-head { padding-top: 8px; padding-bottom: 8px; }
   #kp-tips { padding: 4px 12px; margin-top: 12px; }
   #kp-sum + #kp-tips + nav, #kp-filters { margin-top: 12px; }
+  #kp-who { flex-wrap: nowrap; overflow-x: auto; margin: 0 -16px 12px 0; padding-right: 16px; scrollbar-width: none; }
+  #kp-who::-webkit-scrollbar { display: none; }
+  #kp-who .u-chip { flex: 0 0 auto; }
   #kp-filters { flex-wrap: nowrap; overflow-x: auto; margin-right: -16px; padding-right: 16px; scrollbar-width: none; }
   #kp-filters::-webkit-scrollbar { display: none; }
   #kp-filters .u-chip { flex: 0 0 auto; }

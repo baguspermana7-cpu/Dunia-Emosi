@@ -1,0 +1,73 @@
+#!/usr/bin/env node
+// PRD-59 section 8.25, step 1: Isi Koper has one suitcase per traveller (the husband flies first).
+//   K1 one button per traveller: family view + Suami + Istri + every saved child, each >= 48 px, on screen
+//   K2 a tick for child 1 leaves the same item unticked for child 2; both survive a reload
+//   K3 Suami's list holds no item meant only for the wife or the children; Istri's list holds none meant only for a child
+//   K4 the family view (wife and children) still ticks an item for all of them, and shows "partly" when only some have it
+//   K5 ticks saved by the old version are kept for the wife and children, none appear for Suami
+//   K8 two phones: a tick for Suami and a tick for child 2 both survive UAEStore.merge
+// Run: QA_BASE=http://127.0.0.1:<port> node tools/qa-prd59-koper-who.mjs
+import puppeteer from 'puppeteer'
+const BASE = (process.env.QA_BASE || 'http://127.0.0.1:8089').replace(/\/$/, '') + '/games/koper-uae.html'
+const sleep = ms => new Promise(r => setTimeout(r, ms))
+let pass = 0, fail = 0
+const ok = (c, m) => { if (c) { pass++; console.log('  ok ' + m) } else { fail++; console.log('  ✗ ' + m) } }
+const b = await puppeteer.launch({ headless: 'new', args: ['--no-sandbox'] })
+const KEY = 'dunia-uae-koper-v1'
+async function open (w, h, seed) {
+  const ctx = await b.createBrowserContext(), p = await ctx.newPage(), errs = []
+  p.on('pageerror', e => errs.push(String(e).slice(0, 100)))
+  await p.setViewport({ width: w, height: h, isMobile: true, hasTouch: true })
+  if (seed) await p.evaluateOnNewDocument((k, v) => { if (!sessionStorage.__s) { localStorage.setItem(k, v); sessionStorage.__s = 1 } }, KEY, JSON.stringify(seed))
+  await p.goto(BASE, { waitUntil: 'load', timeout: 60000 }); await sleep(900)
+  return { p, errs, ctx }
+}
+const who = (p, id) => p.evaluate(id => { const e = document.querySelector('[data-who="' + id + '"]'); if (!e) return false; e.click(); return true }, id).then(async r => { await sleep(250); return r })
+const list = p => p.evaluate(() => ({ ids: [...document.querySelectorAll('.u-kp input[type=checkbox]')].map(e => e.dataset.id), checked: [...document.querySelectorAll('.u-kp input[type=checkbox]:checked')].map(e => e.dataset.id), part: [...document.querySelectorAll('.u-kp input[type=checkbox]')].filter(e => e.indeterminate).map(e => e.dataset.id), count: document.getElementById('kp-done').textContent.trim() }))
+try {
+  const key = await (async () => { const { p, ctx } = await open(390, 844); const k = await p.evaluate(() => UAEStore.KEYS.koper); const tags = await p.evaluate(() => { const o = {}; UAEKoper.groups.forEach(g => g.items.forEach(i => { o[i.id] = i.who })); return o }); await ctx.close(); return { k, tags } })()
+  ok(key.k === KEY, `the saved key is ${key.k}`)
+  const T = key.tags
+  for (const [w, h] of [[390, 844], [844, 390]]) {
+    const { p, errs, ctx } = await open(w, h)
+    const k1 = await p.evaluate(() => [...document.querySelectorAll('[data-who]')].map(e => { const r = e.getBoundingClientRect(); return { id: e.dataset.who, h: Math.round(r.height), on: r.top >= 0 && r.bottom <= innerHeight, pressed: e.getAttribute('aria-pressed'), text: e.textContent.replace(/\s+/g, ' ').trim() } }))
+    ok(k1.map(x => x.id).join(',') === 'keluarga,suami,istri,anak1,anak2' && k1.every(x => x.h >= 48 && x.on) && k1.filter(x => x.pressed === 'true').map(x => x.id).join() === 'keluarga' && errs.length === 0, `K1 ${w}x${h}: buttons ${k1.map(x => x.text + ' ' + x.h + 'px' + (x.on ? '' : ' OFF') + (x.pressed === 'true' ? '*' : '')).join(' | ') || 'none'}; errors ${errs.length}`)
+    await ctx.close()
+  }
+  {
+    const { p, errs, ctx } = await open(390, 844)
+    await who(p, 'suami'); const su = await list(p)
+    await who(p, 'istri'); const is = await list(p)
+    await who(p, 'anak1'); const a1 = await list(p)
+    const bad = (l, allowed) => l.ids.filter(id => !allowed.includes(T[id]))
+    ok(su.ids.length > 5 && bad(su, ['semua']).length === 0 && bad(is, ['semua', 'ibu']).length === 0 && is.ids.some(id => T[id] === 'ibu') && bad(a1, ['semua', 'anak']).length === 0 && a1.ids.some(id => T[id] === 'anak'), `K3 Suami ${su.ids.length} items (foreign ${bad(su, ['semua']).length}), Istri ${is.ids.length} (foreign ${bad(is, ['semua', 'ibu']).length}), Anak 1 ${a1.ids.length} (foreign ${bad(a1, ['semua', 'anak']).length}); counts "${su.count}" / "${is.count}" / "${a1.count}"`)
+    // K2
+    const kid = a1.ids.find(id => T[id] === 'anak')
+    await p.evaluate(id => document.getElementById('kp-' + id).click(), kid); await sleep(250)
+    await p.reload({ waitUntil: 'load' }); await sleep(900)
+    const stay = await p.evaluate(() => document.querySelector('[data-who][aria-pressed="true"]').dataset.who)
+    const r1 = await list(p); await who(p, 'anak2'); const r2 = await list(p)
+    await who(p, 'keluarga'); const fam = await list(p)
+    ok(stay === 'anak1' && r1.checked.includes(kid) && !r2.checked.includes(kid) && fam.part.includes(kid) && !fam.checked.includes(kid), `K2 "${kid}" ticked for Anak 1: after a reload the view is ${stay}, ticked for Anak 1 ${r1.checked.includes(kid)}, for Anak 2 ${r2.checked.includes(kid)}; the family view shows it partly ${fam.part.includes(kid)}`)
+    // K4 the family view ticks for wife and children together
+    const shared = fam.ids.find(id => T[id] === 'semua')
+    await p.evaluate(id => document.getElementById('kp-' + id).click(), shared); await sleep(250)
+    const f2 = await list(p); const per = {}
+    for (const x of ['suami', 'istri', 'anak1', 'anak2']) { await who(p, x); per[x] = (await list(p)).checked.includes(shared) }
+    ok(f2.checked.includes(shared) && per.istri && per.anak1 && per.anak2 && !per.suami && errs.length === 0, `K4 "${shared}" ticked in the family view: Istri ${per.istri}, Anak 1 ${per.anak1}, Anak 2 ${per.anak2}, Suami ${per.suami}; errors ${errs.length} ${errs[0] || ''}`)
+    // K8
+    const m = await p.evaluate(() => { const a = { v: 1, got: {}, gotp: { 'suami:passport': 1 } }, c = { v: 1, got: {}, gotp: { 'anak2:passport': 1 } }; const o = UAEStore.merge(a, c); return Object.keys(o.gotp || {}).sort().join(',') })
+    ok(m === 'anak2:passport,suami:passport', `K8 merge of two phones keeps ${m || 'nothing'}`)
+    await ctx.close()
+  }
+  { // K5 old saved state
+    const { p, errs, ctx } = await open(390, 844, { v: 1, got: { passport: 1, nikah: 1 }, loc: 'all' })
+    const fam = await list(p); const per = {}
+    for (const x of ['suami', 'istri', 'anak1', 'anak2']) { await who(p, x); per[x] = (await list(p)).checked }
+    ok(fam.checked.includes('passport') && fam.checked.includes('nikah') && fam.count.startsWith('2 dari') && per.istri.includes('passport') && per.istri.includes('nikah') && per.anak1.includes('passport') && per.anak2.includes('passport') && per.suami.length === 0 && errs.length === 0, `K5 old ticks (passport, nikah): family view "${fam.count}", Istri ${per.istri.join('+')}, Anak 1 ${per.anak1.join('+')}, Anak 2 ${per.anak2.join('+')}, Suami ${per.suami.length} ticks; errors ${errs.length}`)
+    await ctx.close()
+  }
+} catch (e) { fail++; console.log('  ✗ gate crashed: ' + String(e && e.stack || e).slice(0, 300)) }
+await b.close()
+console.log(`qa-prd59-koper-who: ${pass} passed, ${fail} failed`)
+process.exit(fail ? 1 : 0)

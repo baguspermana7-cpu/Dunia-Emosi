@@ -95,6 +95,7 @@
       Object.keys(Object.assign({}, sb, sa)).forEach(function (id) { out.steps[id] = mergeStep(sa[id], sb[id]) })
     }
     if (plain(a.got) || plain(b.got)) out.got = Object.assign(bag(b.got), bag(a.got))
+    if (plain(a.gotp) || plain(b.gotp)) out.gotp = Object.assign(bag(b.gotp), bag(a.gotp))   // PRD-59 8.25: ticks per traveller
     if (Array.isArray(b.kids) && !(Array.isArray(a.kids) && a.kids.length)) out.kids = b.kids
     return out
   }

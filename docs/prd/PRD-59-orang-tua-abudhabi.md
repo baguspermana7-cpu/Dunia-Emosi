@@ -816,3 +816,20 @@ Release 1: A + B. Release 2: C + E. Release 3: D. Then 8.25 (per-person suitcase
   "Berikutnya" marks the first item, the home tab returns to index.html, 0 page errors. Screenshot read.
   The first deploy of v65.33 there failed in `actions/deploy-pages` (no artifact found); a rerun was started and the
   next push deployed.
+
+### 8.25 result, step 1 (v65.36): one suitcase per traveller
+Built with these defaults, because D1 to D3 are not answered yet: nothing in step 1 depends on them.
+- `uae-koper.js`: travellers = Suami, Istri and every saved child; buttons `#kp-who` (family view "Istri dan anak" first,
+  the old list). Ticks saved per traveller in `gotp['<orang>:<barang>']`; `got[barang]` stays "the wife and every child
+  have it", so the landing card and the tracker keep their meaning. A family-view tick sets all of them; a partly
+  ticked item shows the half state.
+- Suami sees the 18 packable items tagged for everyone and none tagged only for the wife or a child.
+- Old ticks migrate to the wife and children, none to Suami. `UAEStore.merge` merges `gotp` (two phones).
+- On a phone the "Anak yang ikut" panel is hidden (the buttons name the children); the first tick box stays on the
+  first screen (727 to 771 px, bar at 787).
+- Gate `tools/qa-prd59-koper-who.mjs` in `ci-verify.sh`: red before (1 passed, 4 failed), 8 passed now (K1 at two
+  sizes, K2, K3, K4, K5, K8). Regression: audit 113/0, uae 169/0, ux 33/0, data 1729/0. Screenshots read.
+- Not built: items only for the husband (needs sourced research), shared-item carrier (K4 of the plan), baggage
+  per person, the two departure dates, age limits per child (K7), print per traveller, English check of the new
+  headings (K9). The group title "dipegang ibu" also shows in the husband's view. The landing card counts the
+  family trip only.
