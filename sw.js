@@ -84,6 +84,7 @@ const SHELL = [
   './games/hub/huruf-kecil.js?v=v65.62-20261205w',
   './games/hub/dash-insight.js?v=v65.62-20261205w',
   './games/hub/g3-bank.js?v=v65.62-20261205w',
+  './games/hub/round-kinds.js?v=v65.62-20261205w',
   './style.css',
   './manifest.json',
   './assets/icon-192.png',

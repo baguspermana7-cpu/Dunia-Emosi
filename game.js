@@ -2703,8 +2703,8 @@ function nextG3Round(){
   const isLetterMode=(roundInSet/g3State.maxRound)<0.6
   const _rx=isLetterMode&&roundInSet%3===0?(duniaRevPick('huruf',g3State.shuffled,(x,L)=>state.selectedLevel==='easy'?x.word[0]===L:x.word.indexOf(L)>=0)||duniaRevPick('kata',g3State.shuffled,(x,K)=>x.word===K)):null,_rl=_rx&&duniaRevPick.last,_rv=(g3State.revLetter=_rl&&_rl.length===1?_rl:null),item=_rx||pickBag('g3',g3State.shuffled)||g3State.shuffled[roundInSet%g3State.shuffled.length],numChoices=g3State.choices
   // PRD-42: every third round of the letter part is a listen round (only with an Indonesian voice, see duniaCanListen)
-  const isListen=isLetterMode&&roundInSet%3===2&&duniaCanListen(), isPair=isLetterMode&&roundInSet%3===1&&state.selectedLevel!=='easy'&&typeof g3PairRound==='function' // PRD-58 C9: B <-> b
-  g3State.currentItem=item; g3State.isLetterMode=isLetterMode; g3State.isListen=isListen; g3State.isPair=isPair
+  const isListen=isLetterMode&&roundInSet%3===2&&duniaCanListen(), isPair=isLetterMode&&roundInSet%3===1&&state.selectedLevel!=='easy'&&typeof g3PairRound==='function', isLast=!isListen&&!isPair&&isLetterMode&&RoundKinds.kindFor('g3',roundInSet,state.selectedLevel,duniaCanListen(),g3State.maxRound)==='last' // PRD-58 C9: B <-> b; PRD-58 A4: silent last-letter round
+  g3State.currentItem=item; g3State.isLetterMode=isLetterMode; g3State.isListen=isListen; g3State.isPair=isPair; g3State.kind=isListen?'listen':isPair?'pair':isLast?'last':'normal'
   document.getElementById('g3-mode-badge').textContent=isLetterMode?'Level: Huruf 🔤':'Level: Angka 🔢'
   document.getElementById('g3-animal').textContent=item.animal
   document.getElementById('g3-progress-bar').style.width=((roundInSet/g3State.maxRound)*100)+'%'
@@ -2723,10 +2723,10 @@ function nextG3Round(){
     // Blank a RANDOM position (was always the first letter → trivially predictable).
     // Easy stays position 0 for the youngest; medium/hard blank anywhere. Words are
     // ALL-CAPS so the blanked char already matches the uppercase choice buttons.
-    const _bp=g3State.revLetter&&item.word.indexOf(g3State.revLetter)>=0?item.word.indexOf(g3State.revLetter):(state.selectedLevel==='easy')?0:Math.floor(Math.random()*item.word.length)
+    const _bp=isLast?RoundKinds.g3Last(item.word,Math.random,numChoices).pos:g3State.revLetter&&item.word.indexOf(g3State.revLetter)>=0?item.word.indexOf(g3State.revLetter):(state.selectedLevel==='easy')?0:Math.floor(Math.random()*item.word.length)
     g3State.blankPos=_bp; const _ans=item.word[_bp]
     document.getElementById('g3-word').innerHTML=item.word.split('').map((ch,i)=>i===_bp?`<span class="g3-letter g3-blank" id="g3-ltr-${i}">_</span>`:`<span class="g3-letter" id="g3-ltr-${i}">${ch}</span>`).join('')
-    document.getElementById('g3-hint').textContent=`💡 ${item.hint}`
+    document.getElementById('g3-hint').textContent=isLast?`Huruf terakhirnya apa? ${item.hint}`:`💡 ${item.hint}`
     const wrongLetters=ALL_LETTERS.split('').filter(l=>l!==_ans).sort(()=>Math.random()-0.5).slice(0,numChoices-1)
     renderG3Choices([_ans,...wrongLetters].sort(()=>Math.random()-0.5),_ans,false,numChoices)
   } else {
@@ -2750,14 +2750,14 @@ function renderG3Choices(choices,correctVal,isNum,numChoices){
     btn.onclick=()=>{
       if(g3State.answered)return;g3State.answered=true
       const correct=ch===correctVal
-      if(g3State.isLetterMode) duniaReport('g3','bahasa',g3State.isPair?'besar-kecil':'awal',g3State.isPair?g3State.pairShown+' '+g3State.pairAns:(g3State.isListen?'dengar ':'')+(g3State.currentItem&&g3State.currentItem.word),correct) // PRD-42
+      if(g3State.isLetterMode) duniaReport('g3','bahasa',g3State.isPair?'besar-kecil':'awal',g3State.isPair?g3State.pairShown+' '+g3State.pairAns:(g3State.isListen?'dengar ':g3State.kind==='last'?'akhir ':'')+(g3State.currentItem&&g3State.currentItem.word),correct) // PRD-42
       el.querySelectorAll('.g3-choice-btn').forEach(b=>{b.style.pointerEvents='none';if(b.textContent===correctVal){b.classList.add('correct');if(!correct)spawnCorrectCardJuice(b,{burst:false})}})
       const hintEl=document.getElementById('g3-hint')
       if(!correct){
         btn.classList.add('wrong');spawnWrongShake(btn);quizStreakReset();playWrong();flashScreen('red')
         const it=g3State.currentItem
         if(g3State.isLetterMode && it){
-          hintEl.innerHTML=g3State.isPair?`<b>${g3State.pairShown}</b> dan <b>${correctVal}</b> huruf yang sama`:`💡 <b>${correctVal}</b>... seperti <b>${it.animal} ${it.word}</b>. Kata ini mulai dengan huruf <b>${correctVal}</b>!`
+          hintEl.innerHTML=g3State.isPair?`<b>${g3State.pairShown}</b> dan <b>${correctVal}</b> huruf yang sama`:`💡 <b>${correctVal}</b>... seperti <b>${it.animal} ${it.word}</b>. Kata ini ${g3State.kind==='last'?'berakhir':'mulai'} dengan huruf <b>${correctVal}</b>!`
         } else if(it){
           hintEl.innerHTML=`💡 Coba hitung lagi: ada <b>${it.num}</b> ${it.animal} di atas!`
         }
@@ -3141,7 +3141,7 @@ function nextG8Round(){
   g8State.currentWord=item.word; g8State.userInput=[]; g8State.wrongs=0
   document.getElementById('g8-progress-bar').style.width=((roundInSet/g8State.maxRound)*100)+'%'
   // PRD-42: every third word is heard instead of seen (only with an Indonesian voice, see duniaCanListen)
-  g8State.isListen=g8State.round%3===2&&duniaCanListen()
+  g8State.isListen=g8State.round%3===2&&duniaCanListen(); g8State.kind=RoundKinds.kindFor('g8',g8State.round,state.selectedLevel,duniaCanListen()) // PRD-58 A4
   if(g8State.isListen){
     document.getElementById('g8-hint-img').innerHTML=listenButtonHTML('g8-listen')
     document.getElementById('g8-hint-text').textContent='Dengar, lalu susun katanya'
@@ -3151,13 +3151,13 @@ function nextG8Round(){
     document.getElementById('g8-hint-img').innerHTML=`<span style="font-size:inherit">${item.emoji}</span>`
     document.getElementById('g8-hint-text').textContent=item.hint
   }
-  renderG8Slots()
+  RoundKinds.g8Apply(g8State); renderG8Slots()
   const diff=state.selectedLevel||'medium'
   const numExtra=diff==='easy'?2:diff==='medium'?4:6
   const correctLetters=item.word.split('')
   const allLetters='ABCDEFGHIJKLMNOPQRSTUVWXYZ'
   const extra=Array.from({length:numExtra},()=>allLetters[Math.floor(Math.random()*allLetters.length)])
-  g8State.availableLetters=[...correctLetters,...extra].sort(()=>Math.random()-0.5)
+  g8State.availableLetters=g8State.missingTray||[...correctLetters,...extra].sort(()=>Math.random()-0.5)
   renderG8Letters()
   document.getElementById('g8-progress').textContent=state.mode==='duo'?`${state.players[state.currentPlayer].name} — ${roundInSet+1}/${g8State.maxRound}`:`${roundInSet+1} / ${g8State.maxRound}`
   g8State.round++
@@ -3166,9 +3166,9 @@ function renderG8Slots(){
   const el=document.getElementById('g8-slots')
   const activeIdx=g8State.userInput.length
   el.innerHTML=g8State.currentWord.split('').map((_,i)=>{
-    const filled=g8State.userInput[i]
+    const filled=g8State.userInput[i]||(g8State.tail&&i>g8State.gap?g8State.tail[i-g8State.gap-1]:'')
     const cls=['g8-slot', filled?'filled':'', (!filled&&i===activeIdx)?'active':''].filter(Boolean).join(' ')
-    const onclick=filled?`onclick="g8Backspace()"`:''
+    const onclick=filled&&g8State.kind!=='missing'?`onclick="g8Backspace()"`:''
     return `<div class="${cls}" id="g8-slot-${i}" ${onclick}>${filled||''}</div>`
   }).join('')
 }
@@ -3189,7 +3189,7 @@ function g8TapLetter(letter,idx,btn){
     setTimeout(()=>{
       btn.classList.add('used')
       const slotIdx=g8State.userInput.length
-      g8State.userInput.push(letter); renderG8Slots(); playClick()
+      g8State.userInput.push(letter,...(g8State.tail||[])); renderG8Slots(); playClick()
       const slot=document.getElementById(`g8-slot-${slotIdx}`)
       if(slot){slot.classList.add('just-filled');setTimeout(()=>slot.classList.remove('just-filled'),350)}
       if(g8State.userInput.length===g8State.currentWord.length){
@@ -3219,7 +3219,7 @@ function g8TapLetter(letter,idx,btn){
   }
 }
 function g8Backspace(){
-  if(g8State.userInput.length===0)return; g8State.userInput.pop()
+  if(g8State.userInput.length===0||g8State.kind==='missing')return; g8State.userInput.pop()
   const usedBtns=document.querySelectorAll('.g8-letter-btn.used')
   if(usedBtns.length>0)usedBtns[usedBtns.length-1].classList.remove('used')
   renderG8Slots(); playClick()
