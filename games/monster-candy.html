@@ -124,6 +124,7 @@ canvas{position:fixed;inset:0;width:100vw;height:100svh;display:block}
 <script src="data/freeze-watchdog.js?v=v65.58-20261205s"></script>
 <script src="data/save-engine.js?v=v65.58-20261205s"></script>
 <script src="question-bank.js"></script>
+<script src="data/soal-arcade-boot.js?v=v65.58-20261205s"></script><!-- PRD-63 B3: shared SoalEngine stack (tier from DuniaMastery) loads on the first tap; the page bank answers until then -->
 <script src="data/sfx-engine.js?v=v65.58-20261205s"></script><!-- shared coin/answer cues (owner) -->
 <script src="data/emoji-map.js?v=v65.58-20261205s"></script><script src="data/ui-sprites.js?v=v65.58-20261205s"></script><!-- eco HUD sprites -->
 <script src="vfx-engine.js?v=v65.58-20261205s"></script><!-- shared VFX (combo-milestone pop) -->
@@ -151,6 +152,9 @@ const BALL_CAT_NAMES = ['Matematika','Warna','Hewan','Buah','Matematika','Warna'
 const BALL_CATEGORIES = BALL_CAT_KEYS.map(k => (QB && QB._pools[k]) ? QB._pools[k] : Q_MATH)
 
 function pickQ(ballIdx){
+  // PRD-63 B3 (E3): the shared SoalEngine picks (tier from DuniaMastery); the page bank below only backs it up
+  const sq = window.SoalArcade && SoalArcade.next('g22')
+  if (sq) return { q: sq.prompt, a: sq.answer, _s: sq }
   const cat = BALL_CAT_KEYS[ballIdx || 0] || 'math'
   return QB ? QB.pick(cat) : (BALL_CATEGORIES[ballIdx || 0] || Q_MATH)[0]
 }
@@ -614,7 +618,7 @@ function spawnCandy() {
   gameLayer.addChild(container)
 
   const candy = {
-    container, q, color, ballType, ballName: bd.name, catName: BALL_CAT_NAMES[ballType] || 'Quiz',
+    container, q, color, ballType, ballName: bd.name, catName: q._s ? (q._s.topic.charAt(0).toUpperCase() + q._s.topic.slice(1)) : (BALL_CAT_NAMES[ballType] || 'Quiz'),
     x: container.x, y: container.y,
     speed: S.fallSpeed * (0.85 + Math.random() * 0.3),
     // v59.95 — this now spins the BALL, not the whole container. See the loop.
@@ -676,6 +680,7 @@ function spawnCatchRing(x, y, color) {
 }
 
 function showCandyQuiz(candy) {
+  const quizShownAt = Date.now()
   S.quizActive = true
   S.currentCandy = candy
 
@@ -702,6 +707,7 @@ function showCandyQuiz(candy) {
     for (const w of shuffled) { if (!choices.includes(w) && choices.length < 4) choices.push(w) }
     while (choices.length < 4) choices.push(['???','---','...'][choices.length - 1])
   }
+  if (candy.q._s) { choices.length = 0; candy.q._s.choices.forEach(c => choices.push(c)) }   // PRD-63 B3: the engine's own options
   choices.sort(() => Math.random() - 0.5)
 
   // Create choice buttons as PIXI — uniform colors, bigger for mobile
@@ -756,7 +762,7 @@ function showCandyQuiz(candy) {
     cursor += w + gap
     btn.eventMode = 'static'; btn.cursor = 'pointer'
     btn.on('pointerdown', () => {
-      try { if (!panel._answered && window.DuniaAnswerQ) DuniaAnswerQ(labelText, c === correct) } catch (_) {}   // PRD-08c
+      try { if (!panel._answered) { if (candy.q._s) SoalArcade.answer(candy.q._s, c === correct, 1, Date.now() - quizShownAt); else if (window.DuniaAnswerQ) DuniaAnswerQ(labelText, c === correct) } } catch (_) {}   // PRD-08c; PRD-63 B3
       panel._answered = true
       if (c === correct) {
         S.combo++

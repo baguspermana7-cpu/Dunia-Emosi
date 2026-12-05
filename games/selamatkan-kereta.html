@@ -232,6 +232,7 @@ canvas.ts-preview{border-radius:8px;max-width:100%}
 <!-- v54.83 — ObstacleEngine + Koleksi gallery available from G16 (Practice Mode) -->
 <script src="obstacle-engine.js?v=v65.58-20261205s"></script>
 <script src="data/kids-questions.js?v=v65.58-20261205s"></script>
+<script src="data/soal-arcade-boot.js?v=v65.58-20261205s"></script><!-- PRD-63 B3: shared SoalEngine stack (tier from DuniaMastery) loads on the first tap; the page bank answers until then -->
 <script src="data/obstacles.js?v=v65.58-20261205s"></script>
 <script src="data/routes.js?v=v65.58-20261205s"></script>
 <script src="data/reward-catalog.js?v=v65.58-20261205s"></script>
@@ -946,6 +947,12 @@ const QUESTIONS = {
     {q:'Tulang manusia ada...?',ans:'206',wrong:['150','300','180']},
   ]
 };
+// PRD-63 B3 (E4): the shared SoalEngine asks (tier from DuniaMastery); a page question above is the fallback.
+// Resolved when the quiz opens, not when the track is built: the engine files arrive on the first tap, after Mulai.
+function g16Soal(fallbackQ){
+  const sq = window.SoalArcade && SoalArcade.next('g16')
+  return sq ? { q: sq.prompt, ans: sq.answer, wrong: sq.choices.filter(c => c !== sq.answer), _s: sq } : fallbackQ
+}
 function getDifficulty(l){return l<=8?'easy':l<=16?'medium':l<=24?'hard':'expert'}
 function pickQuestions(level){
   const pool=[...QUESTIONS[getDifficulty(level)]];
@@ -2800,8 +2807,10 @@ function updateSparks(dt){
 let quizActive=false, quizLocked=false
 function showQuizPanel(obs){
   if(quizActive)return; quizActive=true; quizLocked=false
+  if(!obs._mini && !obs.question._s) obs.question = g16Soal(obs.question)
   const qNum = (obs.qIdx||0)+1
   const qTotal = obs.questions ? obs.questions.length : 1
+  obs._shownAt = Date.now()
   document.getElementById('quiz-question').textContent = obs.question.q
   // No (1/2) counter — mercy dots serve as indicator
   const choicesEl=document.getElementById('quiz-choices'); choicesEl.innerHTML=''
@@ -2831,7 +2840,7 @@ function showQuizPanel(obs){
 
 function onChoiceTap(btn,choice,obs){
   if(quizLocked)return; quizLocked=true
-  try{ if(window.DuniaAnswerQ) DuniaAnswerQ(obs.question && obs.question.q, choice===obs.question.ans) }catch(_){}   // PRD-08c
+  try{ if(obs.question && obs.question._s) SoalArcade.answer(obs.question._s, choice===obs.question.ans, 1, Date.now()-(obs._shownAt||Date.now())); else if(window.DuniaAnswerQ) DuniaAnswerQ(obs.question && obs.question.q, choice===obs.question.ans) }catch(_){}   // PRD-08c; PRD-63 B3
   if(choice===obs.question.ans){
     btn.classList.add('correct'); flashScreen('#00ff44',0.35)
     S.correctStreak = (S.correctStreak||0) + 1
