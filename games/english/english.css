@@ -179,3 +179,35 @@ button.en-slot { cursor: pointer; }
 @media (prefers-reduced-motion: reduce) { .en-scene *, .ea-slot { animation: none !important; } }
 /* tablet: three actors must not push the first answer off a 657 px screen */
 @media (min-width: 900px) and (max-height: 720px) { .en-scene { flex-wrap: nowrap; gap: 8px; padding: 8px; } .en-act, .ea-img, .ea-leaf { width: 80px; height: 80px; } .ea-many { width: 116px; } .ea-many .ea-img { width: 34px; height: 34px; } .ea-person svg { width: 62px; height: 62px; } }
+/* PRD-60 section 26 (owner 2026-12-05: "banyak white space itu, optimalkan"): the lesson fills the screen. The question
+   card takes the spare height, the picture grows with it, the answer and the check button sit at the bottom edge. */
+@media (min-height: 560px) {
+  /* no fixed offsets: the page is a column (top bar, then the lesson), so the lesson gets exactly the height the device leaves */
+  body:has(#scr-lesson:not([hidden])) { min-height: 100dvh; display: flex; flex-direction: column; }
+  body:has(#scr-lesson:not([hidden])) > main.u-wrap { flex: 1 1 auto; display: flex; flex-direction: column; width: 100%; box-sizing: border-box; padding-bottom: max(12px, env(safe-area-inset-bottom)); }
+  #scr-lesson:not([hidden]) { display: flex; flex-direction: column; flex: 1 1 auto; }
+  #scr-lesson > .en-prompt { flex: 1 1 auto; grid-template-rows: minmax(0, 1fr); align-items: center; }
+  #scr-lesson .en-art { min-height: 128px; align-self: stretch; }
+  #scr-lesson > .en-prompt > :not(.en-art):only-child, #scr-lesson > .en-prompt.en-noart > * { align-self: center; }
+  /* the picture is sized from its own panel: one actor nearly fills it, three share its width */
+  #scr-lesson .en-art { container-type: size; --n: 1; --sz: clamp(84px, min(74cqh, calc(92cqw / var(--n) - 14px)), 300px); }
+  #scr-lesson .en-art:has(.ea-slot:nth-child(2)) { --n: 2; }
+  #scr-lesson .en-art:has(.ea-slot:nth-child(3)) { --n: 3; }
+  #scr-lesson .en-scene { gap: 14px; flex-wrap: nowrap; }
+  #scr-lesson .en-act, #scr-lesson .ea-img, #scr-lesson .ea-leaf { width: var(--sz); height: var(--sz); }
+  #scr-lesson .ea-many { width: var(--sz); height: auto; min-height: 0; justify-content: center; }
+  #scr-lesson .ea-many .ea-img { width: calc(var(--sz) / 3.3); height: calc(var(--sz) / 3.3); }
+  #scr-lesson .ea-many[data-n="2"] .ea-img, #scr-lesson .ea-many[data-n="3"] .ea-img, #scr-lesson .ea-many[data-n="4"] .ea-img { width: calc(var(--sz) / 2.2); height: calc(var(--sz) / 2.2); }
+  #scr-lesson .ea-person svg { width: 76%; height: 76%; }
+  #scr-lesson .ea-cap { font-size: clamp(13px, calc(var(--sz) * .11), 22px); }
+  #scr-lesson .ea-leaf-top { height: 26%; }
+  #scr-lesson .ea-leaf-txt { font-size: calc(var(--sz) * .19); }
+  #scr-lesson .en-pic { width: clamp(96px, min(70cqh, 80cqw), 280px); height: clamp(96px, min(70cqh, 80cqw), 280px); }
+  #scr-lesson .en-art-topic .en-topic { width: clamp(96px, min(60cqh, 70cqw), 200px); height: clamp(96px, min(60cqh, 70cqw), 200px); }
+  #scr-lesson .en-pics-n .en-pic { width: clamp(64px, min(40cqh, 28cqw), 130px); height: clamp(64px, min(40cqh, 28cqw), 130px); }
+  #scr-lesson .en-pics { flex-wrap: wrap; }
+  #scr-lesson .en-art-cap { font-size: clamp(14px, 4cqh, 18px); }
+}
+@media (min-height: 560px) and (max-width: 619px) { #scr-lesson > .en-prompt:not(.en-noart) { grid-template-rows: minmax(0, 1fr) auto; } }
+@media (min-height: 560px) and (min-width: 620px) { #scr-lesson > .en-prompt:not(.en-noart) { grid-template-columns: minmax(208px, 42%) minmax(0, 1fr); } }
+@media (min-height: 700px) and (min-width: 900px) { #scr-lesson .en-prompt { font-size: 30px; } #scr-lesson .en-prompt .en-id { font-size: 24px; } body:has(#scr-lesson:not([hidden])) { --u-max: 1040px; } }

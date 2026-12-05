@@ -132,7 +132,7 @@ try {
     await sleep(500)
     const img = seen ? await p.evaluate(() => { const i = document.querySelector('#en-prompt img'); if (!i) return null; const r = i.getBoundingClientRect(); return { ok: i.complete && i.naturalWidth > 0, alt: i.getAttribute('alt'), src: i.getAttribute('src').split('?')[0], w: Math.round(r.width), h: Math.round(r.height), inView: r.bottom <= innerHeight && r.top >= 0, text: document.getElementById('en-prompt').textContent, opts: [...document.querySelectorAll('[data-opt]')].map(e => Math.round(e.getBoundingClientRect().bottom)) } }) : null
     ok(nPics >= 116 && kinds.some(k => k.t === 'choose') && kinds.every(k => k.t !== 'choose' || k.pic), `60D pictures for ${nPics} key words; lesson types ${kinds.map(k => k.t).join(',')}; a choose question without a picture: ${kinds.filter(k => k.t === 'choose' && !k.pic).length}`)
-    ok(seen && img && img.ok && img.alt === '' && /\.webp$/.test(img.src) && img.w >= 120 && img.inView && !new RegExp('\\b' + seen.answer + '\\b', 'i').test(img.text) && img.opts.every(b => b <= 844 - 60), `60D choose "${seen && seen.answer}": picture ${img ? img.src + ' loaded ' + img.ok + ', ' + img.w + 'x' + img.h + ', alt "' + img.alt + '", in view ' + img.inView + ', prompt text "' + img.text.trim().slice(0, 40) + '", lowest choice at ' + Math.max(...img.opts) : 'missing'}`)
+    ok(seen && img && img.ok && img.alt === '' && /\.webp$/.test(img.src) && img.w >= 120 && img.inView && !new RegExp('\\b' + seen.answer + '\\b', 'i').test(img.text) && img.opts.every(b => b <= 844), `60D choose "${seen && seen.answer}": picture ${img ? img.src + ' loaded ' + img.ok + ', ' + img.w + 'x' + img.h + ', alt "' + img.alt + '", in view ' + img.inView + ', prompt text "' + img.text.trim().slice(0, 40) + '", lowest choice at ' + Math.max(...img.opts) : 'missing'}`)
     if (seen) { await reply(p, false); const f1 = await fb(p); await reply(p, true); const f2 = await fb(p); ok(/ no$/.test(f1.cls) && / ok$/.test(f2.cls) && f2.text.includes(seen.en) && errs.length === 0, `60D choose answers: wrong "${f1.cls.split(' ').pop()}", right "${f2.cls.split(' ').pop()}", the sentence is shown after (${f2.text.includes(seen.en)}); errors ${errs.length} ${errs[0] || ''}`) } else ok(false, '60D choose answers: no choose question met')
     await p.close()
   }
@@ -256,6 +256,7 @@ try {
     const { p, errs } = await open(w, h)
     const seen = {}, bad = []
     let spell = null, wrong = null, listen = null, scenes = 0
+    const reaches = [], fills = []
     for (let run = 0; run < 3 && !(spell && wrong && listen && seen.cloze + seen.order + seen.typed > 0); run++) {
       if (run) { await p.goto(URL, { waitUntil: 'load' }); await p.waitForFunction(() => window.__english, { timeout: 15000 }) }
       await pick(p, mode, diff); await p.click('#en-go'); await p.waitForFunction(() => window.__english.lesson() && !document.getElementById('scr-lesson').hidden, { timeout: 15000 })
@@ -270,6 +271,9 @@ try {
           const first = document.querySelector('#en-answer [data-opt], #en-answer [data-tile], #en-type'), img = [...document.querySelectorAll('#en-prompt img')], scene = document.querySelector('#en-prompt .en-scene')
           const want = window.EnglishArt ? EnglishArt.plan(row.en, window.EnglishPics || {}).map(a => a.t).join(' ') : null
           return { tr: !!tr && !tr.hidden && tr.textContent.trim() === row.id, slots: document.querySelectorAll('#en-line .en-slot').length, img: img.length + document.querySelectorAll('#en-prompt .en-act').length,
+            // section 26: how far down the lesson reaches, and how much of its panel the picture takes
+            reach: Math.max(...[...document.querySelectorAll('#scr-lesson > *')].filter(e => !e.hidden && e.offsetParent).map(e => e.getBoundingClientRect().bottom)) / innerHeight, scroll: document.documentElement.scrollHeight - innerHeight,
+            pic: (() => { const a = document.querySelector('#en-prompt .en-art'), x = a && a.querySelector('.en-act, .en-pic, .en-topic'); if (!x) return null; const all = [...a.querySelectorAll('.ea-slot')].reduce((s, e) => s + e.offsetWidth, 0); return Math.max(x.offsetWidth / a.offsetWidth, all / a.offsetWidth, x.offsetHeight / a.offsetHeight) })(),   // layout sizes: the entrance animation scales the box
             want, got: scene ? scene.dataset.actors : '', moving: scene ? scene.getAnimations({ subtree: true }).filter(a => a.effect.getComputedTiming().iterations === Infinity).length : 0, reduce: matchMedia('(prefers-reduced-motion: reduce)').matches, imgOk: img.every(i => i.complete && i.naturalWidth > 0),
             hasPic: !!(window.EnglishPics || {})[row.kw], hasClip: !!(window.EnglishAudio || {})[String(row.kw).toLowerCase()], listen: box(document.getElementById('en-listen')), first: box(first), vh: innerHeight,
             tile: box(document.querySelector('#en-bank.en-letters [data-tile]')), small: [...document.querySelectorAll('#scr-lesson button, #scr-lesson input')].filter(e => { const r = e.getBoundingClientRect(); return r.width > 0 && (r.height < 48 || r.width < 48) }).map(e => (e.id || e.className).slice(0, 24)) }
@@ -282,6 +286,9 @@ try {
         if (m.want === null) bad.push('scene builder missing')
         else if (m.want && c.kind !== 'choose' && m.got !== m.want) bad.push('scene "' + m.got + '" is not the plan "' + m.want + '": ' + at)
         else if (m.want && c.kind !== 'choose') { scenes++; if (m.moving < 1) bad.push('scene does not move: ' + at) }
+        if (h >= 560 && (m.reach < 0.93 || m.scroll > 1)) bad.push('lesson ends at ' + Math.round(m.reach * 100) + ' % of the screen (scroll ' + m.scroll + ' px): ' + at)
+        if (h >= 560 && m.pic !== null) { fills.push(m.pic); if (m.pic < 0.38) bad.push('picture takes ' + Math.round(m.pic * 100) + ' % of its panel: ' + at) }
+        reaches.push(m.reach)
         if (!m.first || m.first.bottom > m.vh) bad.push('first answer below the fold (' + (m.first && m.first.bottom) + ' > ' + m.vh + '): ' + at)
         if (m.small.length) bad.push('small target ' + m.small[0] + ': ' + at)
         if (c.kind === 'spell') {
@@ -310,7 +317,7 @@ try {
         if (await p.evaluate(() => { const n = document.getElementById('en-next'); return !n.hidden })) { await p.click('#en-next'); await sleep(150) } else { await reply(p, true).catch(() => {}); await sleep(200); await p.click('#en-next').catch(() => {}); await sleep(150) }
       }
     }
-    ok(bad.length === 0 && errs.length === 0 && scenes >= 8, `S1/S3/U1/R2 ${w}x${h} ${mode} ${diff}: kinds met ${Object.entries(seen).map(([k, v]) => k + ' ' + v).join(', ')}; ${scenes} moving scenes built from the sentence; ${bad.length} defects ${bad.slice(0, 2).join(' | ')}; errors ${errs.length} ${errs[0] || ''}`)
+    ok(bad.length === 0 && errs.length === 0 && scenes >= 8, `S1/S3/U1/R2/W1 ${w}x${h} ${mode} ${diff}: kinds met ${Object.entries(seen).map(([k, v]) => k + ' ' + v).join(', ')}; ${scenes} moving scenes built from the sentence; lesson reaches ${Math.round(Math.min(...reaches) * 100)} % of the screen at least${fills.length ? ', picture at least ' + Math.round(Math.min(...fills) * 100) + ' % of its panel' : ''}; ${bad.length} defects ${bad.slice(0, 2).join(' | ')}; errors ${errs.length} ${errs[0] || ''}`)
     ok(!!spell && spell.read === spell.want, `S2 ${w}x${h} boxes: ${spell ? '"' + spell.read + '" for "' + spell.want + '"' : 'no letter question met'}`)
     ok(!!wrong && wrong.read === wrong.want && !wrong.bank && wrong.fix === wrong.want.length, `S5 ${w}x${h} after a wrong word: ${wrong ? 'boxes read "' + wrong.read + '" (answer "' + wrong.want + '"), letter bank ' + (wrong.bank ? 'STILL SHOWN' : 'gone') : 'no second letter question met'}`)
     ok(!!listen && listen.box && listen.box.on && listen.box.h >= 48 && listen.plays.length === 1, `S4 ${w}x${h} listen before answering: ${listen ? 'button ' + (listen.box && listen.box.on ? listen.box.w + 'x' + listen.box.h : 'MISSING') + ', played [' + listen.plays.join() + '] for "' + listen.kw + '"' : 'no letter question with a clip met'}`)

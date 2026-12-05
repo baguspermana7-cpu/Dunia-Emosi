@@ -629,3 +629,25 @@ daripada gambar yang salah.
 - Sosok orang generik: "sepupu" dan "tetangga" dibedakan oleh tulisan, bukan oleh gambar.
 - Aturan buah/warna untuk "orange" memakai kata di depannya; bukan pemahaman kalimat.
 
+
+## 26. Layar pelajaran mengisi layar (owner 2026-12-05)
+
+Owner: "banyak white space itu optimalkan, yang bagus uiuxnya", "positioning harus dinamis dan responsive based on
+device optimize".
+
+Ukuran sebelum (v65.58): isi pelajaran berhenti di 54 % tinggi layar pada 390x844 dan 68 % pada 1000x657; sisanya
+kertas kosong.
+
+Perubahan (hanya CSS, tinggi layar minimal 560 px):
+- Halaman menjadi kolom: bilah atas, lalu pelajaran yang mengambil seluruh sisa tinggi perangkat. Tidak ada angka
+  tinggi tetap; safe-area bawah dihormati.
+- Kartu soal mengambil ruang lebih; jawaban dan tombol Periksa duduk di tepi bawah (dekat ibu jari).
+- Gambar diukur dari panelnya sendiri (container query): satu pelaku hampir memenuhi panel, tiga pelaku berbagi lebar.
+- Layar lebar: panel gambar 42 % kartu, teks soal 30 px.
+- HP mendatar (tinggi di bawah 560 px) tetap tata letak dua kolom bagian 24.
+
+Hukum W1 (`qa-prd60-english`, di setiap soal): pelajaran mencapai minimal 93 % tinggi layar tanpa gulir, dan gambar
+mengambil minimal 38 % panelnya (ukuran tata letak, bukan kotak saat animasi masuk).
+Merah di v65.58: 54 % dan 68 %, 28 dan 36 cacat. Hijau: 94 % dan 98 %, 0 cacat, dua run berturut 52/0.
+
+Batas: HP mendatar 844x390 masih 62 % (dua kolom pendek); belum diubah.
