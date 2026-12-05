@@ -113,10 +113,10 @@ D2 (lima game mulai dari tingkat penguasaan), D3 (huruf dan kata masuk antrean u
 | Gelombang | Rilis | Merah lalu hijau | Status |
 |---|---|---|---|
 | 63A | v65.56 | `qa-prd63a-feel`: kode v65.55 3 lulus 6 gagal (A1, A2, A4 di kedua keadaan gerak); kode baru 9 lulus 0 gagal | A1, A2, A4 selesai; A3 sudah ada; A5 belum |
-| 63B | | B1 sudah benar sebelum PRD ini: `game.js` `g7State.mode`, tingkat mudah memberi `word2img` di setiap ronde ketiga (33 %), commit `1b623f9c` | B1 ditutup; B2-B6 belum |
-| 63C | | | belum |
-| 63D | | | belum |
-| 63E | v65.56 (E4 saja) | `test-important-ratchet`: satu aturan tambahan = exit 1; baseline 1708 tanpa komentar | E4 selesai; E1, E2, E3, E5-E8 belum |
+| 63B | | B1 sudah benar sebelum PRD ini: `game.js` `g7State.mode`, tingkat mudah memberi `word2img` di setiap ronde ketiga (33 %), commit `1b623f9c` | B1 ditutup. v65.59: B3 (`test-prd63b-arcade`, Monster Candy dan Selamatkan Kereta lewat `SoalArcade`), B5 (`test-prd63b-mario`, level 11-20 remix; halaman tidak punya mekanisme bos), `qa-prd63b-smoke` 3 lulus. B2, B4, B6 belum |
+| 63C | v65.59 | `test-prd58c-curriculum` (7 hukum, mutasi exit 1): suku kata 103, kalimat 64, emosi 34 dari 48 (14 tanpa wajah: bangga, cinta, kaget). `test-prd58c-math` (5 hukum, mutasi exit 1): bentuk 83, uang 45 (22 susunan koin berbeda), ukuran 182. `qa-prd63c-kelas1` (browser): 6 keluarga tampil di kartu kuis di 390x844 dan 1000x657, 0 gambar rusak | C3-C8 selesai. Batas: uang hanya 22 susunan koin; segi lima tidak ada; soal hanya sampai ke kuis Kereta |
+| 63D | v65.59 | D3: `test-prd63d-review` (mutasi exit 1) + `qa-prd63d-review-hub` (browser): merah tanpa `review-queue.js` di hub ("DuniaReview missing"), hijau: kata salah tersimpan, tidak muncul hari itu, muncul sekali dua hari kemudian. D5: `test-prd63d-dash` 12 lulus, mutasi exit 1; di browser 4 blok tampil | D3, D5 selesai. D2 belum. Temuan: hub tidak memuat `review-queue.js`, diperbaiki |
+| 63E | v65.56 (E4 saja) | `test-important-ratchet`: satu aturan tambahan = exit 1; baseline 1708 tanpa komentar | E4 selesai (v65.56). v65.59: E3 (`test-heavy-image-ratchet`, baseline 75), E5 (`test-orphan-gates`, 203 yatim terdaftar), E7 (`test-prd63e-saves`: merah di kode lama 10 situs langsung, hijau 0; empat kunci per anak, migrasi memindahkan nilai lama ke anak pertama yang membaca), E8 (`report-hub-payload`: 2055,7 KB, 53 skrip). E1 menunggu bukti live; E2, E6 belum |
 | 63F | | | belum |
 
 ### 5.1 Catatan 63A (2026-12-05)

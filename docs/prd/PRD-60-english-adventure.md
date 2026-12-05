@@ -651,3 +651,65 @@ mengambil minimal 38 % panelnya (ukuran tata letak, bukan kotak saat animasi mas
 Merah di v65.58: 54 % dan 68 %, 28 dan 36 cacat. Hijau: 94 % dan 98 %, 0 cacat, dua run berturut 52/0.
 
 Batas: HP mendatar 844x390 masih 62 % (dua kolom pendek); belum diubah.
+
+## 27. Kosakata: tangga kosakata bertingkat (owner 2026-12-05)
+
+Kata owner: "sempurnakan juga ada module utk belajar kosakata yang banyak dan kaya", "per level harus ada
+peningkatan, rancang module dan gamenya", "positioning harus dinamis dan responsive based on device optimize",
+"beljar dari uiux duolingo atau apps2 aaa utk education", "adopt".
+
+### 27.1 Isi
+- Bank: `games/data/english-vocab.js`, dibangun oleh `tools/build-english-vocab.mjs` dari leksikon korpus
+  (`tools/english-corpus/lexicon.mjs`). 649 kata, 20 topik, 627 kata punya kalimat contoh dua bahasa.
+- Tiga pelajar: anak kecil (376 kata bergambar, 62 level), anak SD (456 kata, 77 level), dewasa (649 kata, 110 level).
+- Satu level = 6 kata baru dari satu topik. Berkas hasil bangun tidak diedit tangan (`--check` di CI).
+
+### 27.2 Kenaikan per level
+| Tahap | Level | Jenis soal | Pilihan | Kata lama diulang | Kilat (detik per kartu) |
+|---|---|---|---|---|---|
+| 1 Kenal | 1-3 | kenal, Inggris ke Indonesia, Indonesia ke Inggris, pasangkan | 3 | 0 | tidak ada |
+| 2 Dengar | 4-8 | tambah dengar dan kalimat rumpang | 3 | 2 | 5 |
+| 3 Eja | 9-16 | tambah susun huruf | 4 | 3 | 4 |
+| 4 Ingat | 17+ | tambah ketik sendiri | 4 | 4 | 3 |
+
+Anak kecil berhenti di tahap 3 (tidak mengetik). Tahap tidak pernah turun dari satu level ke level berikutnya.
+
+### 27.3 Permainan di dalam pelajaran
+- Kenal: gambar, kata, tombol dengar, arti, kalimat contoh.
+- Pilih arti, pilih kata Inggris, dengar lalu pilih, lengkapi kalimat.
+- Susun huruf (ketuk ubin), ketik kata.
+- Pasangkan: dua kolom, ketuk kata lalu artinya.
+- Kilat: kartu "kata = arti", jawab benar atau salah sebelum garis waktu habis; kartu yang tidak dijawab dihitung
+  salah dan ronde selesai sendiri.
+
+### 27.4 Ingatan jangka panjang
+Kotak Leitner 0-5 per kata, jarak ulang 0, 1, 2, 4, 8, 16 hari. Kata yang salah turun kotak dan muncul lebih cepat.
+Bintang: 3 pada 90 %, 2 pada 75 %, 1 pada 50 %. Satu bintang membuka level berikutnya; percobaan lebih buruk tidak
+menurunkan bintang. Simpanan per anak (`avatarScopedGet/Set`, kunci `english-kosakata-v1`).
+
+### 27.5 Pola antarmuka yang diadopsi
+Dari aplikasi belajar bahasa kelas atas diambil POLANYA saja: jalur level berkelok per topik dengan bintang dan
+gembok, gelembung "Mulai" di level saat ini, satu tugas per layar, garis kemajuan di atas, satu tombol besar di tepi
+bawah, lembar umpan balik hijau atau merah yang menyebut jawaban benar, poin dan hari beruntun, layar hasil dengan
+empat ubin angka. Tidak ada maskot, gambar, nama, atau kalimat milik produk lain.
+
+### 27.6 Posisi dinamis
+Halaman adalah kolom setinggi layar: panggung mengambil sisa tinggi, jawaban dan tombol menempel di bawah.
+Ukuran gambar dan huruf memakai `dvh` dan `cqw`. Catatan: `cqh` bernilai 0 di panggung (tinggi dari flex dianggap
+tak tentu), gambar sempat jatuh ke 96 px; itu sebabnya `dvh`. HP mendatar: pilihan dua kolom, papan pasangan tiga
+kolom, contoh kalimat disembunyikan.
+
+### 27.7 Hukum
+- `tools/test-english-vocab.mjs` (node, 7 hukum + mutasi 2/2): bank bersih, pelajar, level, kenaikan, sesi bisa
+  dijawab, jenis soal naik, kemajuan.
+- `tools/qa-prd60-kosakata.mjs` (browser, 390x844, 1000x657, 844x390): K1 peta, K2 level 1 dimainkan penuh (tombol
+  di layar dan >= 48 px, pelajaran mencapai >= 93 % tinggi layar tanpa gulir, gambar >= 30 % panggung), K3 jawaban
+  salah, K4 simpanan dan ganti pelajar, K5 level terakhir (eja atau ketik, kilat selesai sendiri).
+- Merah dulu: run pertama 10 lulus 2 gagal (HP mendatar: papan pasangan keluar layar, level tidak selesai).
+  Hijau: 12 lulus 0 gagal.
+
+### 27.8 Batas jujur
+- 22 kata tanpa kalimat contoh; kata tanpa foto memakai gambar aktor atau ubin huruf.
+- 389 dari 649 kata punya klip suara. Suara mesin dimatikan di seluruh aplikasi (PRD-55), jadi 260 kata lain
+  tanpa suara: tombol dengar tidak ditampilkan dan soal "dengar" tidak dibuat untuk kata itu.
+- Belum diuji di HP atau tablet sungguhan. Arti kata belum ditinjau penutur asli (lihat 60E).

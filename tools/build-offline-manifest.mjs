@@ -126,6 +126,7 @@ while ((t = tileRe.exec(index))) {
 // same ?v= token the page asks with (games/english/english-page.js warm()).
 {
   const page = 'games/english-adventure.html', q = TOKEN ? '?v=' + TOKEN : '', set = new Set(refs(page))
+  refs('games/english-kosakata.html').forEach(f => set.add(f)); set.add('games/english-kosakata.html')   // PRD-60 section 27: Kosakata shares the pack (same pictures and clips)
   fs.readdirSync(path.join(ROOT, 'games/data/english-corpus')).filter(n => n.endsWith('.js')).forEach(n => set.add('games/data/english-corpus/' + n + q))
   const load = (f, name) => { const w = {}; w.window = w; new Function('window', 'globalThis', read(f))(w, w); return w[name] || {} }
   Object.values(load('games/data/english-pics.js', 'EnglishPics')).forEach(v => set.add(v[0] + q))

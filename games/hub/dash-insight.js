@@ -33,7 +33,7 @@
       var ids = t === null ? R.due() : Object.keys(all).filter(function (k) { return all[k].due <= t })
       ids.sort(function (p, q) { return all[p].due - all[q].due })
       count = ids.length
-      texts = ids.slice(0, 5).map(function (k) { var it = all[k]; return it.a + ' ' + it.op + ' ' + it.b })
+      texts = ids.slice(0, 5).map(function (k) { var it = all[k]; return it.item ? (it.k === 'huruf' ? 'huruf ' : 'kata ') + it.item : it.a + ' ' + it.op + ' ' + it.b })
     } catch (e) {}
     return { n: count, items: texts }
   }

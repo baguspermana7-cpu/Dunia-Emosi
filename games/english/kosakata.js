@@ -42,14 +42,14 @@
     if (plan.length) return '<span class="kv-art en-scene">' + ART.html(plan.slice(0, 1), {}) + '</span>'
     return '<span class="kv-art kv-letter" style="--h:' + hueOf(w.topic) + '">' + esc(w.en.charAt(0).toUpperCase()) + '</span>'
   }
-  function hasSound (w) { return !!AUD[w.en.toLowerCase()] || ('speechSynthesis' in window) }
+  function hasSound (w) { return !!AUD[w.en.toLowerCase()] || !!(window.DuniaSpeak && !window.DuniaSpeak.off && 'speechSynthesis' in window) }
   function say (en) {
     if (!sound) return
     try {
       if (player) { player.pause(); player = null }
       var clip = AUD[String(en).toLowerCase()]
       if (clip) { player = new Audio('../' + clip + Q); player.play().catch(function () {}); return }
-      if ('speechSynthesis' in window) { var u = new SpeechSynthesisUtterance(en); u.lang = 'en-US'; u.rate = 0.9; speechSynthesis.cancel(); speechSynthesis.speak(u) }
+      if (window.DuniaSpeak) window.DuniaSpeak.say(en, { lang: 'en-US', rate: 0.9 })   // the one speech path; silent while speech is switched off app-wide
     } catch (e) { /* no sound device: the word is still on screen */ }
   }
   function show (id) { ['kv-map', 'kv-lesson', 'kv-done'].forEach(function (s) { $(s).hidden = s !== id }); document.body.dataset.scr = id; window.scrollTo(0, 0) }
@@ -120,7 +120,7 @@
     $('kv-kind').textContent = KIND[s.t]; $('kv-lesson').dataset.kind = s.t
     stage.className = 'kv-stage kv-in'; void stage.offsetWidth
     ans.innerHTML = ''; foot('Periksa', false, null)
-    var hear = '<button type="button" class="kv-say" data-say="' + esc(s.en || '') + '" aria-label="Dengar katanya">' + ICON.say + '</button>'
+    var hear = w && !hasSound(w) ? '' : '<button type="button" class="kv-say" data-say="' + esc(s.en || '') + '" aria-label="Dengar katanya">' + ICON.say + '</button>'
     if (s.t === 'meet') {
       stage.innerHTML = art(w) + '<div class="kv-word"><b class="kv-en">' + esc(w.en) + '</b>' + hear + '</div><p class="kv-id">' + esc(w.id) + '</p>' +
         (w.ex ? '<p class="kv-ex"><span>' + esc(w.ex) + '</span><i>' + esc(w.exId) + '</i></p>' : '')

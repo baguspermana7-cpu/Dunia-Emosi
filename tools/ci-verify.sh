@@ -39,6 +39,11 @@ node tools/build-english-audio.mjs --check
 node tools/test-english-vocab.mjs | tail -1
 node tools/test-english-vocab.mjs --mutate | tail -2 | head -1
 node tools/build-english-vocab.mjs --check
+node tools/test-prd58c-curriculum.mjs | tail -1
+node tools/test-prd58c-math.mjs | tail -1
+node tools/test-prd63d-dash.mjs | tail -1
+node tools/test-prd63d-review.mjs | tail -1
+node tools/test-prd63e-saves.mjs | tail -1
 
 echo "== game.js split: every games/hub/*.js part loaded after game.js, same token, precached; game.js only shrinks (audit A-18)"
 node tools/qa-hub-split.mjs
@@ -193,6 +198,8 @@ if [ "${CI_SMOKE:-}" = "1" ]; then
   echo "== English Adventure played by taps: three modes, three help levels, three sizes (PRD-60B)"
   QA_BASE="http://127.0.0.1:$port" node tools/qa-prd60-english.mjs
   QA_BASE="http://127.0.0.1:$port" node tools/qa-prd60-kosakata.mjs
+  QA_BASE="http://127.0.0.1:$port" node tools/qa-prd63c-kelas1.mjs
+  QA_BASE="http://127.0.0.1:$port" node tools/qa-prd63d-review-hub.mjs
   # PRD-62 section 10: Bengkel Balok touch strokes, motion, faces (8 old laws + 10 new)
   QA_BASE="http://127.0.0.1:$port" node tools/qa-prd62-bengkel.mjs
   echo "== play feel: G8 wrong tile shakes, G18 quiz reports answers, screens fade in, pictures breathe (PRD-63 A)"

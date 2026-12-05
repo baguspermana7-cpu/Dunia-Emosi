@@ -71,7 +71,7 @@
       ch += '<button type="button" class="kq-choice" data-i="' + i + '">' + (pic ? '<img alt="" decoding="async" src="' + W.KeretaArt.src(pic) + '">' : '') + '<span>' + esc(c) + '</span></button>'
     })
     over.innerHTML = '<div class="kq-card"><div class="kq-head"><span class="kq-tag">' + esc(TITLE[place] || 'Pertanyaan') + '</span></div>' +
-      '<p class="kq-prompt">' + esc(q.prompt) + '</p>' + body(q) + '<div class="kq-choices' + (q.choicePics ? ' kq-picchoice' : '') + '">' + ch + '</div>' +
+      '<p class="kq-prompt">' + esc(q.prompt) + '</p>' + body(q) + '<div class="kq-choices' + (q.choicePics ? ' kq-picchoice' + (q.choices.every(function (c) { return /^[A-D]$/.test(c) }) ? ' kq-piconly' : '') : '') + '">' + ch + '</div>' +
       '<p class="kq-msg" aria-live="polite"></p></div>'
     root.appendChild(over)
     var msg = over.querySelector('.kq-msg'), btns = [].slice.call(over.querySelectorAll('.kq-choice'))
