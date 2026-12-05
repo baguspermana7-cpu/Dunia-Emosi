@@ -53,6 +53,7 @@ body.kv > main.u-wrap { flex: 1 1 auto; display: flex; flex-direction: column; w
 .kv-sheet-in p { margin: 0; color: var(--u-muted); font-weight: 700; }
 .kv-sheet-words, .kv-learned { display: flex; flex-wrap: wrap; gap: 6px; }
 .kv-sheet-words span, .kv-learned span { padding: 6px 12px; border-radius: 99px; background: var(--u-surface); border: 1px solid var(--u-line); font-weight: 700; font-size: 15px; }
+.kv-learned span.kv-badge { flex-basis: 100%; border-color: #f0d48a; background: var(--u-money-bg); color: #6b4a00; font-size: 16px; padding: 10px 14px; border-radius: 14px; }
 .kv-learned span.miss { border-color: var(--u-warn); background: var(--u-warn-bg); }
 .kv-go[disabled] { background: #e8e2d3; color: #a39b88; border-color: #d6cfbd; box-shadow: 0 3px 0 #d6cfbd; }
 .kv-go { width: 100%; min-height: 58px; font-size: 19px; font-weight: 800; text-transform: uppercase; letter-spacing: .03em; }

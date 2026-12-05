@@ -128,6 +128,18 @@ try {
       }
       ok(!sameDay.btn && sameDay.due === 0 && /Ulangan hari ini: 10 kata/.test(later.btn) && later.due === 12 && revEnd && revEnd.h === 'Ulangan selesai' && revEnd.again && revEnd.due === 2 && revEnd.s1 === 3 && !revKinds.meet,
         `K6: on the day of learning due ${sameDay.due}, button ${sameDay.btn}; two days later "${later.btn}" (due ${later.due}); session kinds ${Object.entries(revKinds).map(([k, v]) => k + ' ' + v).join(', ')}; ended "${revEnd && revEnd.h}", due left ${revEnd && revEnd.due}, level 1 stars still ${revEnd && revEnd.s1}`)
+      // K7 (PRD-63 B6): finishing the last level of a topic puts one badge in the child's collection book, once
+      const book = () => p.evaluate(() => (window.RewardBook ? window.RewardBook.list() : []).filter(e => e.src === 'kosakata').map(e => e.id + '|' + e.title))
+      const before = await book(), shown = []
+      for (const round of [1, 2]) {
+        await p.evaluate(() => window.__kosakata.start(3, 11)); await sleep(200)
+        for (let guard = 0; guard < 80; guard++) { const s = await st(p); if (s.screen !== 'kv-lesson') break; const t = await answer(p, true); if (t !== 'meet' && t !== 'match' && t !== 'kilat') await p.click('#kv-go') }
+        shown.push(await p.evaluate(() => (document.getElementById('kv-badge') || {}).textContent || ''))
+        if (SHOTS && round === 1) { await sleep(900); await p.screenshot({ path: `${SHOTS}/kv-badge-${tag}.png` }) }
+      }
+      const got = await book()
+      ok(before.length === 0 && got.length === 1 && /^kosakata_sd_/.test(got[0]) && /Lencana baru/.test(shown[0]) && shown[1] === '', `K7: badges before ${before.length}; after the topic's last level: ${got.join(' ; ')}; result screen says "${shown[0]}"; a second pass gives no second badge (${got.length}, "${shown[1]}")`)
+      await p.click('#kv-tomap'); await sleep(200)
       // K5: a late level
       const late = back.levels
       await p.evaluate(n => window.__kosakata.start(n, 5), late); await sleep(200)

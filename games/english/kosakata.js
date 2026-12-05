@@ -205,13 +205,24 @@
     meta.core = res.state; meta.xp += gain
     if (res.stars && meta.days.indexOf(t) < 0) meta.days = meta.days.concat(t).slice(-60)
     save()
+    // PRD-63 B6: a topic whose levels all have a star gives one badge to the child's collection book (once per learner mode)
+    var badge = ''
+    if (les.n && res.stars) {
+      var tp = idx.levels[les.n - 1].topic, whole = idx.levels.filter(function (x) { return x.topic === tp }).every(function (x) { return E.starsOf(meta.core, mode, x.n) >= 1 })
+      var key = mode + '_' + tp; meta.badges = meta.badges || []
+      if (whole && meta.badges.indexOf(key) < 0) {
+        badge = 'Kosakata ' + V.topics.find(function (x) { return x[0] === tp })[1]
+        meta.badges = meta.badges.concat(key); save()
+        try { if (window.DuniaEmit) window.DuniaEmit('reward', { id: 'kosakata_' + key, kind: 'badge', src: 'kosakata', title: badge }) } catch (e) { /* the book is optional: the lesson result still shows */ }
+      }
+    }
     var l = les.n ? idx.levels[les.n - 1] : { words: idx.words.filter(function (w) { return les.log.some(function (e) { return e.en === w.en }) }).map(function (w) { return w.i }) }, secs = Math.round((Date.now() - les.t0) / 1000), next = les.n ? idx.levels[les.n] : null
     $('kv-done-h').textContent = !les.n ? 'Ulangan selesai' : res.stars ? 'Level ' + les.n + ' selesai' : 'Belum lulus, coba lagi'
     $('kv-again').hidden = !les.n
     $('kv-stars').setAttribute('aria-label', res.stars + ' dari 3 bintang')
     $('kv-stars').innerHTML = [1, 2, 3].map(function (k) { return '<i class="' + (res.stars >= k ? 'on' : '') + '" style="--i:' + k + '">' + ICON.star + '</i>' }).join('')
     $('kv-tiles').innerHTML = '<div><b>' + Math.round(100 * res.right / Math.max(1, res.total)) + ' %</b><span>tepat</span></div><div><b>+' + gain + '</b><span>poin</span></div><div><b>' + les.best + '</b><span>beruntun</span></div><div><b>' + Math.floor(secs / 60) + ':' + ('0' + secs % 60).slice(-2) + '</b><span>waktu</span></div>'
-    $('kv-learned').innerHTML = l.words.map(function (i) { var w = idx.words[i], missed = les.log.some(function (e) { return e.en === w.en && !e.ok }); return '<span class="' + (missed ? 'miss' : '') + '"><b>' + esc(w.en) + '</b> ' + esc(w.id) + '</span>' }).join('')
+    $('kv-learned').innerHTML = (badge ? '<span class="kv-badge" id="kv-badge">Lencana baru di buku koleksi: <b>' + esc(badge) + '</b></span>' : '') + l.words.map(function (i) { var w = idx.words[i], missed = les.log.some(function (e) { return e.en === w.en && !e.ok }); return '<span class="' + (missed ? 'miss' : '') + '"><b>' + esc(w.en) + '</b> ' + esc(w.id) + '</span>' }).join('')
     $('kv-next').hidden = !(res.stars && next); if (next) $('kv-next').textContent = 'Lanjut: level ' + next.n + ', ' + next.name
     $('kv-bar').firstElementChild.style.setProperty('--p', 1); $('kv-combo').hidden = true
     les.result = res; show('kv-done'); chips()

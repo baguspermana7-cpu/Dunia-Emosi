@@ -172,3 +172,7 @@ D2 (lima game mulai dari tingkat penguasaan), D3 (huruf dan kata masuk antrean u
   Hukum F6 di `qa-g18-floaters`: merah di halaman lama (3 dari 36 kartu tertutup, bilah atas 392 dari 390 px), hijau
   sekarang (0 kartu, 382 px). Sisa: judul "Museum Kereta Ambarawa" tidak tampil di bilah 390 px (tempatnya habis);
   nama stasiun ada tepat di bawahnya.
+- **B6 diukur lalu dikerjakan satu.** Pengirim `reward` yang nyata: hub (lencana pencapaian), `obstacle-engine.js`
+  (stiker dan lencana kereta), Timmy Kapal, Mojo, Lokomotif, Balapan Kereta. Tambahan: Kosakata memberi satu lencana
+  per topik yang semua levelnya berbintang (sumber `kosakata`). Hukum K7 di `qa-prd60-kosakata`: 0 lencana sebelum,
+  1 sesudah level terakhir topik, lulus kedua tidak menambah. Game lain belum ditambah.
