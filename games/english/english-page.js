@@ -351,6 +351,15 @@
     $('en-stars').innerHTML = stars(s); $('en-stars').setAttribute('aria-label', s + ' dari 3 bintang')
     $('en-done-say').textContent = 'Benar ' + res.correct + ' dari ' + total + '.' + (s ? '' : ' Perlu 60% benar untuk satu bintang.') +
       (L.level < E.MAX_LEVEL ? (nextOpen ? ' Level ' + (L.level + 1) + ' terbuka.' : ' Level berikutnya masih terkunci.') : '')
+    // PRD-63 B6: level 1 and every fifth level give one badge to the child's collection book (the book refuses a repeat)
+    if (s && (L.level === 1 || L.level % 5 === 0)) {
+      var bid = 'english_' + L.mode + '_' + L.level, who = { kecil: 'Anak kecil', sd: 'Anak SD', dewasa: 'Dewasa' }[L.mode] || L.mode
+      var had = false; try { had = !!window.RewardBook && window.RewardBook.list().some(function (e) { return e.src === 'english' && e.id === bid }) } catch (e) { had = false }
+      if (!had) {
+        try { if (window.DuniaEmit) window.DuniaEmit('reward', { id: bid, kind: 'badge', src: 'english', title: 'English level ' + L.level + ' (' + who + ')' }) } catch (e) { /* the book is optional: the result still shows */ }
+        $('en-done-say').textContent += ' Lencana baru di buku koleksi.'
+      }
+    }
     $('en-done-next').hidden = !nextOpen
     $('en-done-next').textContent = 'Lanjut ke level ' + (L.level + 1)
     $('en-done-next').dataset.level = L.level + 1

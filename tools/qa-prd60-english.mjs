@@ -85,6 +85,10 @@ try {
     }
     const d = await p.evaluate(m => { const st = window.__english.state(); return { screen: [...document.querySelectorAll('main > section')].filter(s => !s.hidden)[0].id, stars: document.getElementById('en-stars').getAttribute('aria-label'), saved: (st.levels[m + ':1'] || {}).stars, items: Object.keys(st.items).length, nextBtn: !document.getElementById('en-done-next').hidden } }, mode)
     const size = { mudah: 8, sedang: 10, sulit: 12 }[diff]
+    // L2b (PRD-63 B6): the first finished level puts one badge in the child's collection book and the result says so
+    await p.waitForFunction(() => window.RewardBook && window.RewardBook.list().some(e => e.src === 'english'), { timeout: 5000 }).catch(() => {})   // the book module is loaded on the first event
+    const rb = await p.evaluate(() => ({ book: (window.RewardBook ? window.RewardBook.list() : []).filter(e => e.src === 'english').map(e => e.id + '|' + e.title), say: document.getElementById('en-done-say').textContent }))
+    ok(rb.book.length === 1 && /^english_/.test(rb.book[0]) && /Lencana baru/.test(rb.say), `L2b ${mode}/${diff} ${w}x${h}: English badges in the book ${rb.book.length} (${rb.book[0] || 'none'}); result text "${rb.say.slice(-60)}"`)
     ok(!bad && n === first.n && n === size && d.screen === 'scr-done' && d.stars === '3 dari 3 bintang' && d.saved === 3 && d.items === n && d.nextBtn && !wide && !small.length && !hiddenNext && errs.length === 0,
       `L2 ${mode}/${diff} ${w}x${h}: ${n} of ${size} questions answered right by taps${bad ? ' (FIRST BAD: ' + bad + ')' : ''}, result "${d.stars}", saved stars ${d.saved}, ${d.items} sentences scheduled, "next level" offered ${d.nextBtn}; too wide ${wide}, small targets ${small.join('|') || 'none'}, "Lanjut" off screen ${hiddenNext}, errors ${errs.length} ${errs[0] || ''}`)
     await p.reload({ waitUntil: 'load' }); await p.waitForFunction(() => window.__english, { timeout: 15000 })

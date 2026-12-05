@@ -206,3 +206,14 @@ D2 (lima game mulai dari tingkat penguasaan), D3 (huruf dan kata masuk antrean u
 - **E6 terukur.** Run `ac2c5fe5`: pecahan 0 = 21 menit 53 detik, pecahan 2 = 21 menit 44 detik, keduanya lulus;
   pecahan 1 gagal di menit ke-12 pada ratchet `instruction-baseline.json` (Kosakata belum terdaftar, kini 0).
   Target di bawah 25 menit tercapai pada 2 pecahan dari 1 run; belum 3 run.
+- **D2 terbukti di browser.** Anak baru (0 jawaban): G3 level 1 = `easy`, 6 ronde, 3 pilihan. Sesudah 30 jawaban
+  benar di domain bahasa (tingkat 4): `startLevel('bahasa','easy')` = `medium`; G3, G7, G8 level 1 = 10 ronde, G3 4
+  pilihan; 0 galat halaman.
+- **B6 English Adventure.** Level 1 dan setiap level kelipatan 5 yang berbintang memberi satu lencana (sumber
+  `english`); buku menolak ulangan. Hukum L2b di `qa-prd60-english`: merah 4 (0 lencana), hijau 56 dari 56.
+  Halaman belajar yang masih tanpa hadiah: `bengkel-balok`.
+- **E5 ditinjau.** 196 gate "belum ditinjau" diganti fakta terukur: 26 statis dijalankan (23 lulus, 3 gagal), 17 yang
+  lulus di bawah 3 detik masuk CI (104 ke 121 gate di CI, yatim 203 ke 186). 170 gate browser dibaca, tidak
+  dijalankan: 90 terpaku ke `localhost:8081` (port proyek lain) sehingga tidak bisa menguji tree ini. Tiga yang
+  gagal: `qa-asset-index` (1 berkas `face-chip.webp` di luar indeks, dipakai lewat path), `qa-train-sprites`
+  (butuh artefak build), `qa-g27-pics` (92 gambar di bawah 128 px, hutang gambar lama).
