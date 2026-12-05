@@ -1,0 +1,256 @@
+/* PRD-60 section 27: Kosakata, the vocabulary ladder (page). Logic lives in data/english-vocab-engine.js.
+ * Interface patterns of good language apps (owner 2026-12-05: "belajar dari uiux duolingo ... adopt"): a winding
+ * path of level nodes, one task per screen, a progress bar, one big button at the bottom edge, a green or red
+ * feedback sheet, points and a day streak. Patterns only: no mascot, art or wording of another product.
+ */
+;(function () {
+  'use strict'
+  var E = window.VocabEngine, V = window.EnglishVocab, PICS = window.EnglishPics || {}, AUD = window.EnglishAudio || {}, ART = window.EnglishArt
+  var $ = function (id) { return document.getElementById(id) }
+  var KEY = 'english-kosakata-v1'
+  var TOKEN = ((document.currentScript && document.currentScript.src.match(/[?&]v=([^&]+)/)) || [])[1] || ''
+  var Q = TOKEN ? '?v=' + TOKEN : ''
+  var HUES = [262, 199, 152, 28, 340, 45, 174, 12, 222, 290]                 // one colour per topic, in topic order
+  var KIND = { meet: 'Kata baru', en2id: 'Apa artinya?', id2en: 'Pilih kata Inggrisnya', listen: 'Dengar, lalu pilih artinya', cloze: 'Lengkapi kalimat', spell: 'Susun hurufnya', typed: 'Ketik kata Inggrisnya', match: 'Pasangkan kata dan artinya', kilat: 'Kilat: benar atau salah?' }
+  var ICON = {
+    lock: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none"/></svg>',
+    star: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6-5.4-3-5.4 3 1.1-6L3.200 9.400l6.100-.8z"/></svg>',
+    say: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 8.500a5 5 0 0 1 0 7" fill="none"/></svg>',
+    flame: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-4-1-6 1-10z"/></svg>'
+  }
+  var meta, idx, mode, les = null, player = null, sound = true
+
+  function load () {
+    var s = null
+    try { s = JSON.parse((window.avatarScopedGet ? window.avatarScopedGet(KEY, 'null') : localStorage.getItem(KEY)) || 'null') } catch (e) { s = null }
+    if (!s || s.v !== 1 || !s.core) s = { v: 1, mode: 'sd', core: E.newState(), xp: 0, days: [], sound: true }
+    return s
+  }
+  function save () {
+    try { var t = JSON.stringify(meta); if (window.avatarScopedSet) window.avatarScopedSet(KEY, t); else localStorage.setItem(KEY, t) } catch (e) { /* storage full or blocked: the lesson still runs */ }
+  }
+  function today () { var d = new Date(); return Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 86400000) }
+  function streak () { var n = 0, t = today(); if (meta.days.indexOf(t) < 0) t--; while (meta.days.indexOf(t) >= 0) { n++; t-- } return n }
+  function esc (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c] }) }
+  function hueOf (topic) { var i = V.topics.findIndex(function (t) { return t[0] === topic }); return HUES[(i < 0 ? 0 : i) % HUES.length] }
+
+  /* the picture of a word: its photo, else a drawn actor (weather, feeling, person, colour, day), else a letter tile */
+  function art (w) {
+    var p = PICS[w.en.toLowerCase()]
+    if (p) return '<span class="kv-art"><img src="../' + p[0] + Q + '" alt="" decoding="async"></span>'
+    var plan = ART ? ART.plan(w.en, {}) : []
+    if (plan.length) return '<span class="kv-art en-scene">' + ART.html(plan.slice(0, 1), {}) + '</span>'
+    return '<span class="kv-art kv-letter" style="--h:' + hueOf(w.topic) + '">' + esc(w.en.charAt(0).toUpperCase()) + '</span>'
+  }
+  function hasSound (w) { return !!AUD[w.en.toLowerCase()] || ('speechSynthesis' in window) }
+  function say (en) {
+    if (!sound) return
+    try {
+      if (player) { player.pause(); player = null }
+      var clip = AUD[String(en).toLowerCase()]
+      if (clip) { player = new Audio('../' + clip + Q); player.play().catch(function () {}); return }
+      if ('speechSynthesis' in window) { var u = new SpeechSynthesisUtterance(en); u.lang = 'en-US'; u.rate = 0.9; speechSynthesis.cancel(); speechSynthesis.speak(u) }
+    } catch (e) { /* no sound device: the word is still on screen */ }
+  }
+  function show (id) { ['kv-map', 'kv-lesson', 'kv-done'].forEach(function (s) { $(s).hidden = s !== id }); document.body.dataset.scr = id; window.scrollTo(0, 0) }
+
+  /* ── map ───────────────────────────────────────────────────────────────── */
+  function chips () {
+    var st = streak()
+    $('kv-streak').innerHTML = ICON.flame + '<b>' + st + '</b>'; $('kv-streak').classList.toggle('on', st > 0)
+    $('kv-xp').innerHTML = ICON.star + '<b>' + meta.xp + '</b>'
+  }
+  function map () {
+    les = null
+    idx = E.index(V, mode)
+    document.querySelectorAll('.kv-mode').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.mode === mode)) })
+    var s = E.stats(idx, meta.core), cur = 1
+    while (cur < idx.levels.length && E.starsOf(meta.core, mode, cur) >= 1) cur++
+    $('kv-title').textContent = 'Kosakata'; $('kv-bar').hidden = true; $('kv-combo').hidden = true; $('kv-streak').hidden = false; $('kv-xp').hidden = false
+    $('kv-sum').innerHTML = '<div class="kv-sum-n"><b>' + s.seen + '</b> dari ' + s.total + ' kata sudah dikenal, <b>' + s.strong + '</b> sudah kuat</div><span class="kv-meter"><i style="--p:' + (s.seen / s.total).toFixed(3) + '"></i><i class="kv-strong" style="--p:' + (s.strong / s.total).toFixed(3) + '"></i></span>'
+    var html = '', topic = ''
+    idx.levels.forEach(function (l, i) {
+      if (l.topic !== topic) {
+        topic = l.topic
+        var name = V.topics.find(function (t) { return t[0] === topic })[1], n = idx.levels.filter(function (x) { return x.topic === topic }).length
+        html += '<div class="kv-unit" style="--h:' + hueOf(topic) + '"><b>' + esc(name) + '</b><span>' + n + ' level, tahap ' + E.STAGES[l.stage].name + '</span></div>'
+      }
+      var stars = E.starsOf(meta.core, mode, l.n), open = E.unlocked(meta.core, mode, l.n), state = !open ? 'lock' : l.n === cur ? 'cur' : stars ? 'done' : 'open'
+      html += '<div class="kv-row" style="--x:' + Math.round(Math.sin(i * 0.9) * 100) + ';--h:' + hueOf(l.topic) + '">' +
+        '<button type="button" class="kv-node kv-' + state + '" data-level="' + l.n + '"' + (open ? '' : ' disabled') + ' aria-label="Level ' + l.n + ', ' + esc(l.name) + (open ? ', ' + stars + ' bintang' : ', terkunci') + '">' +
+        (state === 'lock' ? ICON.lock : '<span>' + l.n + '</span>') + '</button>' +
+        (state === 'cur' ? '<span class="kv-bubble">Mulai</span>' : '') +
+        '<span class="kv-node-stars" aria-hidden="true">' + [1, 2, 3].map(function (k) { return '<i class="' + (stars >= k ? 'on' : '') + '">' + ICON.star + '</i>' }).join('') + '</span></div>'
+    })
+    $('kv-path').innerHTML = html
+    chips(); show('kv-map')
+    var node = document.querySelector('.kv-cur'); if (node && node.scrollIntoView) node.scrollIntoView({ block: 'center' })
+  }
+  function sheet (n) {
+    var l = idx.levels[n - 1], st = E.STAGES[l.stage]
+    $('kv-sheet-h').textContent = 'Level ' + n + ': ' + l.name
+    $('kv-sheet-p').textContent = 'Tahap ' + l.stage + ' (' + st.name + '). ' + l.words.length + ' kata baru' + (st.old ? ', ' + st.old + ' kata lama diulang' : '') + '.'
+    $('kv-sheet-words').innerHTML = l.words.map(function (i) { return '<span>' + esc(idx.words[i].en) + '</span>' }).join('')
+    $('kv-sheet').hidden = false; $('kv-sheet').dataset.level = n; $('kv-start').focus()
+  }
+
+  /* ── lesson ────────────────────────────────────────────────────────────── */
+  function start (n, seed) {
+    $('kv-sheet').hidden = true
+    var steps = E.session(idx, n, meta.core, seed || ((Date.now() & 0x7fffffff) || 1), { sound: hasSound })
+    les = { n: n, steps: steps, i: 0, log: [], combo: 0, best: 0, t0: Date.now(), pick: null, done: false }
+    $('kv-title').textContent = idx.levels[n - 1].name; $('kv-bar').hidden = false; $('kv-streak').hidden = true; $('kv-xp').hidden = true
+    show('kv-lesson'); step()
+  }
+  function record (en, ok) {
+    les.log.push({ en: en, ok: ok })
+    les.combo = ok ? les.combo + 1 : 0; les.best = Math.max(les.best, les.combo)
+    $('kv-combo').hidden = les.combo < 2; $('kv-combo').innerHTML = ICON.flame + '<b>' + les.combo + '</b>'
+  }
+  function foot (label, enabled, fb) {
+    var go = $('kv-go'), box = $('kv-fb')
+    go.textContent = label; go.disabled = !enabled
+    box.hidden = !fb; $('kv-foot').className = 'kv-foot' + (fb ? ' ' + fb.cls : '')
+    if (fb) box.innerHTML = '<b>' + esc(fb.title) + '</b>' + (fb.text ? '<span>' + esc(fb.text) + '</span>' : '')
+  }
+  function step () {
+    var s = les.steps[les.i], w = s.w != null ? idx.words[s.w] : null, stage = $('kv-stage'), ans = $('kv-answer')
+    les.pick = null; les.done = false
+    $('kv-bar').firstElementChild.style.setProperty('--p', (les.i / les.steps.length).toFixed(3))
+    $('kv-kind').textContent = KIND[s.t]; $('kv-lesson').dataset.kind = s.t
+    stage.className = 'kv-stage kv-in'; void stage.offsetWidth
+    ans.innerHTML = ''; foot('Periksa', false, null)
+    var hear = '<button type="button" class="kv-say" data-say="' + esc(s.en || '') + '" aria-label="Dengar katanya">' + ICON.say + '</button>'
+    if (s.t === 'meet') {
+      stage.innerHTML = art(w) + '<div class="kv-word"><b class="kv-en">' + esc(w.en) + '</b>' + hear + '</div><p class="kv-id">' + esc(w.id) + '</p>' +
+        (w.ex ? '<p class="kv-ex"><span>' + esc(w.ex) + '</span><i>' + esc(w.exId) + '</i></p>' : '')
+      foot('Lanjut', true, null); les.done = true; say(w.en)
+    } else if (s.t === 'en2id' || s.t === 'listen' || s.t === 'id2en' || s.t === 'cloze') {
+      if (s.t === 'en2id') { stage.innerHTML = '<div class="kv-word"><b class="kv-en">' + esc(w.en) + '</b>' + hear + '</div>'; say(w.en) }
+      else if (s.t === 'listen') { stage.innerHTML = '<button type="button" class="kv-say kv-say-big" data-say="' + esc(w.en) + '" aria-label="Dengar katanya">' + ICON.say + '</button><p class="kv-id">Ketuk untuk mendengar lagi</p>'; say(w.en) }
+      else if (s.t === 'id2en') stage.innerHTML = art(w) + '<p class="kv-ask">' + esc(w.id) + '</p>'
+      else stage.innerHTML = '<p class="kv-sent">' + esc(s.gap.before) + '<span class="kv-gap"></span>' + esc(s.gap.after) + '</p><p class="kv-id">' + esc(s.gap.id) + '</p>'
+      ans.innerHTML = '<div class="kv-opts kv-n' + s.opts.length + '">' + s.opts.map(function (o) { return '<button type="button" class="u-btn kv-opt" data-opt="' + esc(o) + '">' + esc(o) + '</button>' }).join('') + '</div>'
+    } else if (s.t === 'spell') {
+      stage.innerHTML = art(w) + '<p class="kv-ask">' + esc(w.id) + '</p>'
+      ans.innerHTML = '<div class="kv-slots" id="kv-slots">' + s.letters.map(function () { return '<span class="kv-slot"></span>' }).join('') + '</div><div class="kv-bank" id="kv-bank">' + s.letters.map(function (c, i) { return '<button type="button" class="kv-tile" data-tile="' + i + '">' + esc(c) + '</button>' }).join('') + '</div>'
+      les.pick = []
+    } else if (s.t === 'typed') {
+      stage.innerHTML = art(w) + '<p class="kv-ask">' + esc(w.id) + '</p>'
+      ans.innerHTML = '<input id="kv-type" class="kv-type" type="text" inputmode="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Kata Inggrisnya" placeholder="ketik di sini">'
+    } else if (s.t === 'match') {
+      var right = E.shuffle(s.pairs, E.rng(les.i + les.n))
+      stage.innerHTML = '<div class="kv-match"><div>' + s.pairs.map(function (p) { return '<button type="button" class="u-btn kv-pair" data-side="en" data-w="' + p.w + '">' + esc(p.en) + '</button>' }).join('') + '</div><div>' +
+        right.map(function (p) { return '<button type="button" class="u-btn kv-pair" data-side="id" data-w="' + p.w + '">' + esc(p.id) + '</button>' }).join('') + '</div></div>'
+      les.pick = { en: null, id: null, left: s.pairs.length, missed: {} }
+      foot('Pasangkan semuanya', false, null)
+    } else if (s.t === 'kilat') {
+      les.pick = { k: 0, right: 0 }; kilat()
+    }
+  }
+  function settle (ok, s, shown) {
+    les.done = true
+    record(s.en, ok)
+    document.querySelectorAll('#kv-answer button, #kv-answer input').forEach(function (b) { b.disabled = true })
+    foot('Lanjut', true, ok ? { cls: 'ok', title: les.combo >= 3 ? 'Benar, ' + les.combo + ' berturut-turut!' : 'Benar!', text: s.en + ' = ' + s.id } : { cls: 'no', title: 'Belum tepat', text: 'Jawaban: ' + (shown || s.answer) + (s.t === 'en2id' || s.t === 'listen' ? ' (' + s.en + ')' : ' = ' + s.id) })
+    if (s.t !== 'en2id') say(s.en)
+  }
+  function check () {
+    var s = les.steps[les.i]
+    if (les.done) { les.i++; if (les.i >= les.steps.length) finish(); else step(); return }
+    var resp = s.t === 'typed' ? $('kv-type').value : s.t === 'spell' ? les.pick.map(function (i) { return s.letters[i] }).join('') : les.pick
+    var ok = E.grade(s, resp)
+    document.querySelectorAll('.kv-opt').forEach(function (b) { if (b.dataset.opt === s.answer) b.classList.add('right'); else if (b.dataset.opt === les.pick) b.classList.add('wrong') })
+    settle(ok, s)
+  }
+  function kilat () {
+    var s = les.steps[les.i], c = s.cards[les.pick.k]
+    if (!c) { les.done = true; foot('Lanjut', true, { cls: 'ok', title: 'Kilat selesai', text: les.pick.right + ' dari ' + s.cards.length + ' benar' }); $('kv-answer').innerHTML = ''; return }
+    $('kv-stage').innerHTML = '<span class="kv-timer"><i style="animation-duration:' + s.pace + 's"></i></span><p class="kv-count">' + (les.pick.k + 1) + ' / ' + s.cards.length + '</p><div class="kv-flash"><b>' + esc(c.en) + '</b><span>=</span><b>' + esc(c.shown) + '</b></div>'
+    $('kv-answer').innerHTML = '<div class="kv-opts kv-n2"><button type="button" class="u-btn kv-opt kv-yes" data-truth="1">Benar</button><button type="button" class="u-btn kv-opt kv-nope" data-truth="0">Salah</button></div>'
+    foot('Jawab cepat', false, null)
+    clearTimeout(les.timer); var at = les.pick.k
+    les.timer = setTimeout(function () { if (les && les.steps[les.i] === s && les.pick.k === at) kilatAnswer(null) }, s.pace * 1000)
+  }
+  function kilatAnswer (truth) {
+    var s = les.steps[les.i], c = s.cards[les.pick.k], ok = truth !== null && truth === c.truth
+    clearTimeout(les.timer)
+    record(c.en, ok); if (ok) les.pick.right++
+    $('kv-stage').classList.remove('kv-good', 'kv-bad'); void $('kv-stage').offsetWidth; $('kv-stage').classList.add(ok ? 'kv-good' : 'kv-bad')
+    les.pick.k++; setTimeout(function () { if (les && les.steps[les.i] === s) kilat() }, 260)
+  }
+  function pair (btn) {
+    var p = les.pick, s = les.steps[les.i], side = btn.dataset.side
+    document.querySelectorAll('.kv-pair[data-side="' + side + '"]').forEach(function (b) { b.classList.remove('sel') })
+    btn.classList.add('sel'); p[side] = btn
+    if (side === 'en') say(btn.textContent)
+    if (!p.en || !p.id) return
+    var a = p.en, b = p.id, word = s.pairs.find(function (x) { return String(x.w) === a.dataset.w })
+    p.en = p.id = null
+    if (a.dataset.w === b.dataset.w) {
+      a.classList.remove('sel'); b.classList.remove('sel'); a.classList.add('matched'); b.classList.add('matched'); a.disabled = b.disabled = true
+      record(word.en, !p.missed[word.en]); p.left--
+      if (!p.left) { les.done = true; foot('Lanjut', true, { cls: 'ok', title: 'Semua berpasangan', text: '' }) }
+    } else {
+      p.missed[word.en] = 1
+      ;[a, b].forEach(function (x) { x.classList.remove('sel'); x.classList.add('shake'); setTimeout(function () { x.classList.remove('shake') }, 400) })
+    }
+  }
+  function finish () {
+    clearTimeout(les.timer)
+    var res = E.finish(idx, meta.core, les.n, les.log, today()), gain = res.right * 10 + res.stars * 20, t = today()
+    meta.core = res.state; meta.xp += gain
+    if (res.stars && meta.days.indexOf(t) < 0) meta.days = meta.days.concat(t).slice(-60)
+    save()
+    var l = idx.levels[les.n - 1], secs = Math.round((Date.now() - les.t0) / 1000), next = idx.levels[les.n]
+    $('kv-done-h').textContent = res.stars ? 'Level ' + les.n + ' selesai' : 'Belum lulus, coba lagi'
+    $('kv-stars').setAttribute('aria-label', res.stars + ' dari 3 bintang')
+    $('kv-stars').innerHTML = [1, 2, 3].map(function (k) { return '<i class="' + (res.stars >= k ? 'on' : '') + '" style="--i:' + k + '">' + ICON.star + '</i>' }).join('')
+    $('kv-tiles').innerHTML = '<div><b>' + Math.round(100 * res.right / Math.max(1, res.total)) + ' %</b><span>tepat</span></div><div><b>+' + gain + '</b><span>poin</span></div><div><b>' + les.best + '</b><span>beruntun</span></div><div><b>' + Math.floor(secs / 60) + ':' + ('0' + secs % 60).slice(-2) + '</b><span>waktu</span></div>'
+    $('kv-learned').innerHTML = l.words.map(function (i) { var w = idx.words[i], missed = les.log.some(function (e) { return e.en === w.en && !e.ok }); return '<span class="' + (missed ? 'miss' : '') + '"><b>' + esc(w.en) + '</b> ' + esc(w.id) + '</span>' }).join('')
+    $('kv-next').hidden = !(res.stars && next); if (next) $('kv-next').textContent = 'Lanjut: level ' + next.n + ', ' + next.name
+    $('kv-bar').firstElementChild.style.setProperty('--p', 1); $('kv-combo').hidden = true
+    les.result = res; show('kv-done'); chips()
+  }
+
+  /* ── wiring ────────────────────────────────────────────────────────────── */
+  document.addEventListener('click', function (ev) {
+    var t = ev.target.closest('button'); if (!t) { if (ev.target.id === 'kv-sheet') $('kv-sheet').hidden = true; return }
+    if (t.dataset.say) return say(t.dataset.say)
+    if (t.dataset.mode) { mode = meta.mode = t.dataset.mode; save(); return map() }
+    if (t.dataset.level) return sheet(+t.dataset.level)
+    if (t.id === 'kv-start') return start(+$('kv-sheet').dataset.level)
+    if (t.id === 'kv-go') return check()
+    if (t.id === 'kv-next') return start(les.n + 1)
+    if (t.id === 'kv-again') return start(les.n)
+    if (t.id === 'kv-tomap') return map()
+    if (t.id === 'kv-snd') { sound = meta.sound = !sound; save(); t.setAttribute('aria-pressed', String(sound)); t.setAttribute('aria-label', sound ? 'Suara menyala' : 'Suara mati'); if (!sound && player) player.pause(); return }
+    if (t.id === 'kv-back') { if (!$('kv-sheet').hidden) { $('kv-sheet').hidden = true; return } if (les && $('kv-map').hidden) { clearTimeout(les.timer); return map() } location.href = 'english-adventure.html'; return }
+    if (!les || les.done) return
+    var s = les.steps[les.i]
+    if (t.dataset.truth) return kilatAnswer(t.dataset.truth === '1')
+    if (t.dataset.opt != null) { les.pick = t.dataset.opt; document.querySelectorAll('.kv-opt').forEach(function (b) { b.classList.toggle('sel', b === t) }); foot('Periksa', true, null); return }
+    if (t.dataset.side) return pair(t)
+    if (t.dataset.tile != null) {
+      var i = +t.dataset.tile, at = les.pick.indexOf(i)
+      if (at >= 0) les.pick.splice(at, 1); else les.pick.push(i)
+      var slots = document.querySelectorAll('.kv-slot'); slots.forEach(function (el, k) { el.textContent = les.pick[k] != null ? s.letters[les.pick[k]] : ''; el.classList.toggle('full', les.pick[k] != null) })
+      document.querySelectorAll('.kv-tile').forEach(function (b) { b.classList.toggle('used', les.pick.indexOf(+b.dataset.tile) >= 0) })
+      foot('Periksa', les.pick.length === s.letters.length, null)
+    }
+  })
+  document.addEventListener('input', function (ev) { if (ev.target.id === 'kv-type' && les && !les.done) foot('Periksa', ev.target.value.trim().length > 0, null) })
+  document.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' && les && !$('kv-go').disabled && !$('kv-lesson').hidden) { ev.preventDefault(); check() } if (ev.key === 'Escape') $('kv-sheet').hidden = true })
+
+  if (!E || !V) { document.querySelector('main').innerHTML = '<p class="u-warn-box" role="alert">Kosakata belum bisa dimuat. Periksa sambungan internet, lalu coba lagi.</p>'; return }
+  meta = load(); mode = meta.mode; sound = meta.sound !== false
+  $('kv-snd').setAttribute('aria-pressed', String(sound))
+  map()
+  window.__kosakata = {
+    state: function () { return { mode: mode, screen: document.body.dataset.scr, xp: meta.xp, streak: streak(), levels: idx.levels.length, words: idx.words.length, lesson: les ? { n: les.n, i: les.i, steps: les.steps.length, kind: les.steps[les.i] && les.steps[les.i].t, done: les.done, combo: les.combo, log: les.log.length } : null } },
+    step: function () { return les ? les.steps[les.i] : null },
+    start: start,
+    stars: function (n) { return E.starsOf(meta.core, mode, n) },
+    reset: function () { meta = { v: 1, mode: mode, core: E.newState(), xp: 0, days: [], sound: sound }; save(); map() }
+  }
+})()
