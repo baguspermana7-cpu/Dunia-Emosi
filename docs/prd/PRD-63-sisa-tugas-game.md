@@ -164,3 +164,7 @@ D2 (lima game mulai dari tingkat penguasaan), D3 (huruf dan kata masuk antrean u
 - **Temuan dari foto, diperbaiki:** di tablet 1000x657 kotak gambar G7 diperas dari 300 px ke 132 px dan memotong
   gambar 190 px atas dan bawah (30 px tiap sisi); bilah atas game dibatasi 640 px dan menempel kiri. Sesudah:
   gambar utuh, bilah 1000 px. Kalimat G3 "nama hewannya" menjadi "nama gambarnya" (isi kini bukan hanya hewan).
+- **E6 dibuat.** 53 gate browser di `tools/ci-verify.sh` lewat `run()`; `CI_SHARD=k/3` menjalankan setiap gate
+  ketiga. Workflow: tiga job `verify` sejajar, `deploy` menunggu ketiganya. `test-ci-shards`: 18 + 18 + 17 = 53,
+  tidak ada yang hilang atau ganda; mutasi (satu gate melewati `run()`) exit 1. Belum terbukti: lama run di CI
+  sesudah dipecah (diukur pada run pertama).

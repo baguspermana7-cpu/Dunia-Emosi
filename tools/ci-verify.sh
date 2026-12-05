@@ -46,6 +46,7 @@ node tools/test-prd63d-review.mjs | tail -1
 node tools/test-prd63e-saves.mjs | tail -1
 node tools/test-prd63d-mastery-start.mjs | tail -1
 node tools/test-prd63b-g3.mjs | tail -1
+node tools/test-ci-shards.mjs | tail -1
 
 echo "== game.js split: every games/hub/*.js part loaded after game.js, same token, precached; game.js only shrinks (audit A-18)"
 node tools/qa-hub-split.mjs
@@ -106,6 +107,16 @@ echo "== shared mastery settles a child near 75 % right, per child (PRD-10)"
 node tools/qa-mastery.mjs
 node tools/qa-error-kinds.mjs
 
+# PRD-63 E6: the browser gates can be split over parallel CI jobs. CI_SHARD=k/n runs every n-th gate starting at k
+# (unset = all of them). CI_DRY=1 prints the gates of the shard without running them (tools/test-ci-shards.mjs).
+gate_n=0
+run() {
+  local sh=${CI_SHARD:-0/1}; local k=${sh%%/*} n=${sh##*/}
+  gate_n=$((gate_n + 1))
+  if [ -n "${CI_SHARD:-}" ] && [ $(( (gate_n - 1) % n )) -ne "$k" ]; then return 0; fi
+  if [ "${CI_DRY:-}" = "1" ]; then echo "DRY $*"; return 0; fi
+  "$@"
+}
 if [ "${CI_SMOKE:-}" = "1" ]; then
   echo "== smoke: every page loads, renders, 0 errors, no 390px overflow"
   port=${CI_PORT:-8197}
@@ -114,100 +125,100 @@ if [ "${CI_SMOKE:-}" = "1" ]; then
   trap 'kill $srv 2>/dev/null || true' EXIT
   for i in $(seq 1 20); do python3 -c "import urllib.request;urllib.request.urlopen('http://127.0.0.1:$port/index.html')" 2>/dev/null && break; sleep 0.5; done
   # blippi frames the separate game1 repo, which is not in this checkout
-  QA_BASE="http://127.0.0.1:$port/" QA_ONLY='^(?!games/blippi\.html)' node tools/qa-app-sweep.mjs
+  run env QA_BASE="http://127.0.0.1:$port/" QA_ONLY='^(?!games/blippi\.html)' node tools/qa-app-sweep.mjs
   echo "== learning log: answers recorded per child from real taps (kuis, Timmy quiz, Ayo Berhitung)"
-  QA_BASE="http://127.0.0.1:$port/" node tools/qa-learning-log.mjs
+  run env QA_BASE="http://127.0.0.1:$port/" node tools/qa-learning-log.mjs
   echo "== the parent dashboard shows this child's learning"
-  QA_BASE="http://127.0.0.1:$port/" node tools/qa-dash-learning.mjs
+  run env QA_BASE="http://127.0.0.1:$port/" node tools/qa-dash-learning.mjs
   echo "== Cek Kemampuan: 6 islands by real taps, Perkiraan IQ, Papan Juara Otak (PRD-53)"
-  QA_BASE="http://127.0.0.1:$port/" QA_SIZES=390x844 QA_CEPAT=0 node tools/qa-prd53-cek.mjs
+  run env QA_BASE="http://127.0.0.1:$port/" QA_SIZES=390x844 QA_CEPAT=0 node tools/qa-prd53-cek.mjs
   echo "== Cek Kemampuan: Normal / Cepat mode, who plays (child or guest) inside the page, fixed items (PRD-56)"
-  QA_BASE="http://127.0.0.1:$port/" node tools/qa-prd56-cek-mode.mjs
+  run env QA_BASE="http://127.0.0.1:$port/" node tools/qa-prd56-cek-mode.mjs
   echo "== the beranda card points at a game for the weakest skill, not played today (PRD-20)"
-  QA_BASE="http://127.0.0.1:$port" node tools/qa-prd20-next.mjs
+  run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd20-next.mjs
   echo "== G7 Tebak Gambar: sprite bank, decoys from one group, listen rounds only with an id-ID voice (PRD-50)"
-  QA_BASE="http://127.0.0.1:$port" node tools/qa-prd50-g7.mjs
+  run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd50-g7.mjs
   echo "== G4 Hitung Binatang: count / flash / compare rounds, number hint after 2 wrong (PRD-51)"
-  QA_BASE="http://127.0.0.1:$port" node tools/qa-prd51-g4.mjs
+  run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd51-g4.mjs
   echo "== no machine-read speech, mute button on every hub game header (PRD-55)"
-  QA_BASE="http://127.0.0.1:$port" node tools/qa-prd55-mute.mjs
+  run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd55-mute.mjs
   echo "== film games: sound button always on screen, the game obeys the sound setting (PRD-61)"
-  QA_BASE="http://127.0.0.1:$port" node tools/qa-prd61-film-mute.mjs
+  run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd61-film-mute.mjs
   echo "== game pages: a sound button on every screen (PRD-61 stage 2)"
-  QA_BASE="http://127.0.0.1:$port" node tools/qa-prd61-page-mute.mjs
+  run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd61-page-mute.mjs
   echo "== G9 Jejak Huruf: picture word, a note per stroke, stroke-order arrows, landscape fit (PRD-52)"
-  QA_BASE="http://127.0.0.1:$port" node tools/qa-prd52-g9.mjs
+  run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd52-g9.mjs
   echo "== one Buku Koleksi per child across games: hub, train, Timmy; old train lists moved (PRD-22)"
-  QA_BASE="http://127.0.0.1:$port" node tools/qa-prd22-book.mjs
+  run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd22-book.mjs
   echo "== play-time limit: card after level:end, rest screen only the parent gate opens (PRD-21)"
-  QA_BASE="http://127.0.0.1:$port" node tools/qa-prd21-rhythm.mjs
+  run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd21-rhythm.mjs
   echo "== after a level not won: three faces, once a day per game, own Dasbor row (PRD-16C)"
-  QA_BASE="http://127.0.0.1:$port" node tools/qa-prd16c-feel.mjs
+  run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd16c-feel.mjs
   echo "== device health: jank, stall, errors recorded locally; buffer <= 200 / 30 KB; Dasbor panel (PRD-07)"
-  QA_BASE="http://127.0.0.1:$port" node tools/qa-prd07-telemetry.mjs
+  run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd07-telemetry.mjs
   echo "== offline: per-game manifest fresh; badge per game; Unduh semua; badged games open offline (PRD-23)"
-  node tools/build-offline-manifest.mjs --check
-  node tools/qa-prd23-offline.mjs
-  node tools/qa-prd60-offline.mjs
+  run node tools/build-offline-manifest.mjs --check
+  run node tools/qa-prd23-offline.mjs
+  run node tools/qa-prd60-offline.mjs
   echo "== the freeze card shows a child who cannot read a picture and one replay button"
-  QA_BASE="http://127.0.0.1:$port" node tools/qa-freeze-card.mjs
+  run env QA_BASE="http://127.0.0.1:$port" node tools/qa-freeze-card.mjs
   echo "== daily feeling check-in, once a day per child"
-  QA_BASE="http://127.0.0.1:$port/" node tools/qa-feeling-checkin.mjs
+  run env QA_BASE="http://127.0.0.1:$port/" node tools/qa-feeling-checkin.mjs
   echo "== napas bersama: timing, offers at calm moments only, motion"
-  QA_BASE="http://127.0.0.1:$port/" node tools/qa-breathe.mjs
+  run env QA_BASE="http://127.0.0.1:$port/" node tools/qa-breathe.mjs
   echo "== Ayo Berhitung keeps each child's book"
-  QA_URL="http://127.0.0.1:$port/games/ayo-berhitung.html" node tools/qa-ayo-per-child.mjs
+  run env QA_URL="http://127.0.0.1:$port/games/ayo-berhitung.html" node tools/qa-ayo-per-child.mjs
   echo "== the age band on the name screen is the one saved, and every game page can read it"
-  BASE="http://127.0.0.1:$port/" node tools/qa-profile-age.mjs
+  run env BASE="http://127.0.0.1:$port/" node tools/qa-profile-age.mjs
   echo "== the parent's vibration setting holds in every game"
-  BASE="http://127.0.0.1:$port/" node tools/qa-vibrate.mjs
+  run env BASE="http://127.0.0.1:$port/" node tools/qa-vibrate.mjs
   echo "== no long instruction text without a picture or a voice beside it (ratchet, tools/instruction-baseline.json)"
-  QA_BASE="http://127.0.0.1:$port/" node tools/qa-instruction-companion.mjs
+  run env QA_BASE="http://127.0.0.1:$port/" node tools/qa-instruction-companion.mjs
   echo "== big enough buttons and readable text on every game page (primary buttons >= 48 px; ratchet tools/a11y-baseline.json)"
-  QA_BASE="http://127.0.0.1:$port/" node tools/qa-game-a11y.mjs
+  run env QA_BASE="http://127.0.0.1:$port/" node tools/qa-game-a11y.mjs
   echo "== after a hard moment the next maths question is one tier easier, once (PRD-17b)"
-  QA_BASE="http://127.0.0.1:$port" node tools/qa-soften.mjs
+  run env QA_BASE="http://127.0.0.1:$port" node tools/qa-soften.mjs
   echo "== a missed maths question comes back on later days in another game (PRD-11)"
-  QA_BASE="http://127.0.0.1:$port" node tools/qa-review.mjs
+  run env QA_BASE="http://127.0.0.1:$port" node tools/qa-review.mjs
   echo "== a wrong maths answer gets the hint for its kind of mistake, fully on screen (PRD-13)"
-  QA_BASE="http://127.0.0.1:$port" node tools/qa-error-kinds.mjs
+  run env QA_BASE="http://127.0.0.1:$port" node tools/qa-error-kinds.mjs
   echo "== sound, vibration and maths level are each child's own (PRD-18)"
-  QA_BASE="http://127.0.0.1:$port" node tools/qa-profile-settings.mjs
+  run env QA_BASE="http://127.0.0.1:$port" node tools/qa-profile-settings.mjs
   echo "== nothing asks another host; fonts and PixiJS come from this origin (audit 2026-11-14)"
-  QA_BASE="http://127.0.0.1:$port" node tools/qa-no-third-party.mjs
+  run env QA_BASE="http://127.0.0.1:$port" node tools/qa-no-third-party.mjs
   echo "== the side race keeps each child's own train (audit A-14)"
-  QA_BASE="http://127.0.0.1:$port" node tools/qa-side-train-per-child.mjs
+  run env QA_BASE="http://127.0.0.1:$port" node tools/qa-side-train-per-child.mjs
   echo "== always-on timers rest while the tab is hidden (audit A-15)"
-  QA_BASE="http://127.0.0.1:$port" node tools/qa-hidden-timers.mjs
+  run env QA_BASE="http://127.0.0.1:$port" node tools/qa-hidden-timers.mjs
   echo "== phone on its side: G3/G4/G7 answers and the G3 clue on screen without scrolling at easy and hard, G7 at its longest label (PRD-57, 58A)"
-  node tools/qa-landscape-choices.mjs after
+  run node tools/qa-landscape-choices.mjs after
   echo "== the achievement toast is readable on its purple (PRD-57)"
-  QA_BASE="http://127.0.0.1:$port" node tools/qa-prd57-toast.mjs
+  run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd57-toast.mjs
   echo "== levels: every 20-level game reaches hard, G9 all 26 letters + word mode at 15, G10 inside its level limits (PRD-58A)"
-  QA_BASE="http://127.0.0.1:$port" node tools/qa-prd58a-levels.mjs
+  run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd58a-levels.mjs
   echo "== feel: a wrong answer shakes the screen, a won level gets the win moment (hub + 5 arcade pages), reduced motion stops shakes and particles (PRD-58B)"
-  QA_BASE="http://127.0.0.1:$port" node tools/qa-prd58b-feel.mjs
+  run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd58b-feel.mjs
   echo "== Relocation to UAE: home link, documents saved/backed up/printed, mock exam, signs, licence steps (PRD-59)"
-  QA_BASE="http://127.0.0.1:$port" node tools/qa-prd59-uae.mjs
+  run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd59-uae.mjs
   echo "== Relocation to UAE audit: every control tapped, damaged saved data, backup/restore, child delete, exam submit (PRD-59 8.15)"
-  AUDIT_FAST=1 QA_BASE="http://127.0.0.1:$port" node tools/qa-prd59-audit.mjs
-  QA_BASE="http://127.0.0.1:$port" node tools/qa-prd59-ux.mjs
-  QA_BASE="http://127.0.0.1:$port" node tools/qa-prd59-koper-who.mjs
-  QA_BASE="http://127.0.0.1:$port" node tools/qa-prd59-ban.mjs
+  run env AUDIT_FAST=1 QA_BASE="http://127.0.0.1:$port" node tools/qa-prd59-audit.mjs
+  run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd59-ux.mjs
+  run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd59-koper-who.mjs
+  run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd59-ban.mjs
   echo "== the result card is not left under the \"Ganti Pokemon\" sheet (PRD-58G)"
-  QA_BASE="http://127.0.0.1:$port" node tools/qa-prd58g-result-sheet.mjs
-  QA_BASE="http://127.0.0.1:$port" node tools/qa-g18-floaters.mjs
+  run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd58g-result-sheet.mjs
+  run env QA_BASE="http://127.0.0.1:$port" node tools/qa-g18-floaters.mjs
   echo "== English Adventure played by taps: three modes, three help levels, three sizes (PRD-60B)"
-  QA_BASE="http://127.0.0.1:$port" node tools/qa-prd60-english.mjs
-  QA_BASE="http://127.0.0.1:$port" node tools/qa-prd60-kosakata.mjs
-  QA_BASE="http://127.0.0.1:$port" node tools/qa-prd63c-kelas1.mjs
-  QA_BASE="http://127.0.0.1:$port" node tools/qa-prd63d-review-hub.mjs
+  run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd60-english.mjs
+  run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd60-kosakata.mjs
+  run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd63c-kelas1.mjs
+  run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd63d-review-hub.mjs
   # PRD-62 section 10: Bengkel Balok touch strokes, motion, faces (8 old laws + 10 new)
-  QA_BASE="http://127.0.0.1:$port" node tools/qa-prd62-bengkel.mjs
+  run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd62-bengkel.mjs
   echo "== play feel: G8 wrong tile shakes, G18 quiz reports answers, screens fade in, pictures breathe (PRD-63 A)"
-  QA_BASE="http://127.0.0.1:$port" node tools/qa-prd63a-feel.mjs
-  QA_BASE="http://127.0.0.1:$port" node tools/qa-prd63b-smoke.mjs
+  run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd63a-feel.mjs
+  run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd63b-smoke.mjs
   echo "== no emoji left on screen: hub, parent dashboard, every game page (strict pages none at all)"
-  node tools/audit-no-emoji.mjs
+  run node tools/audit-no-emoji.mjs
 fi
 echo "== ci-verify: all gates passed"
