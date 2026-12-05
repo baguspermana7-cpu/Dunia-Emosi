@@ -544,11 +544,40 @@ dan antivibecode dan bener2 bagus dan intuitive. dan juga ada gambarnya jangan p
 - S3 kata kunci bergambar: gambar dimuat (naturalWidth > 0) di soal susun huruf.
 - S4 tombol Dengar ada sebelum menjawab, 48 px, memutar klip saat diketuk; suara mati: tidak ada.
 - S5 sesudah jawaban salah: kotak berisi kata yang benar, bank huruf kosong.
-- U1 di 390x844, 844x390 dan 1280x800: tombol jawaban pertama terlihat tanpa menggulir, sasaran ketuk minimal 48 px,
-  0 galat halaman, lencana topik dimuat. Di 1280x800 ubin huruf minimal 64 px.
+- U1 di 390x844, 844x390 dan 1000x657 (tablet owner, diukur dari foto 2000x1314 pada DPR 2): tombol jawaban pertama terlihat tanpa menggulir, sasaran ketuk minimal 48 px,
+  0 galat halaman, lencana topik dimuat. Di 1000x657 ubin huruf minimal 64 px.
 - Foto tiga ukuran dilihat sebelum rilis.
 
 ### 24.4 Batas
 
 - 219 kata kunci tanpa gambar tetap tanpa gambar; soal itu memakai makna, suara dan kotak huruf.
 - Lencana topik adalah hiasan, bukan jawaban.
+
+### 24.5 Tambahan sesudah dua foto owner berikutnya (2026-12-05)
+
+Owner: "Hello, Rina. My ___ is Andi." (pilihan name, morning, medan, friend) "saya aja pasti ngiranya name"; dan
+"My name is Dewi. What is your name, Tono?" "sekali sudah tahu namanya Tono kenapa tanya namanya".
+
+1. Arti kalimat selalu tampil juga di soal isi rumpang dan susun kata, di semua tingkat bantuan. "Bantuan" pada soal
+   huruf memberi huruf pertama.
+2. Nama orang dan kota di pilihan jawaban ditulis dengan huruf besar ("Medan", bukan "medan").
+3. Semua 692 kerangka kalimat dibaca. Yang diperbaiki di `tools/english-corpus/`:
+   - "What is your name, {P}?" tanpa nama; "My friend is {M}" menjadi "This is my friend, {M}".
+   - "Excuse me, {P}. Are you {M}?" tanpa {P}; "{T}, {P}! Please sit down, {M}." tanpa {M}.
+   - "This is my {n}. {S} is {A}." menjadi "This is my {n}. My {n} is {A}." (dulu: "This is my mother. Andi is funny.")
+   - Cuaca diberi tag (panas, hujan, dingin, angin, sejuk); kegiatan dan barang bawaan hanya dipasangkan dengan cuaca
+     bertag sama (dulu: "When it is stormy, I go to the beach.", "It will be stormy tomorrow. Take a hat.").
+   - Perkenalan diri memakai kolam `greetings.new` tanpa Mom, Dad, friend (dulu: "Good afternoon, Mom. Nice to meet
+     you. I am Budi."). Rutinitas anak memakai nama anak (dulu: "Mom does homework at four o'clock.").
+   - Kalimat kedua diawali huruf besar (dulu: "Look! he is nervous.").
+   Korpus: 20.191 kalimat. Kalimat yang berubah kehilangan catatan ulangannya (id = hash teks).
+4. HP mendatar (tinggi di bawah 480 px): soal di kiri, jawaban di kanan, supaya ubin pertama terlihat.
+
+Hukum: `tools/test-english-engine.mjs` cek "corpus: sentences make sense" (8 cacat yang pernah ada, 20.191 kalimat,
+mutasi "What is your name, Tono?" memerahkan). S1-S5 dan U1 di `tools/qa-prd60-english.mjs`.
+
+Hasil: kode lama 40 lulus 12 gagal (semua S dan U); kode baru 52 lulus 0 gagal. Mesin 16/16, mutasi 16/16 merah.
+
+Batas: cek kalimat adalah daftar cacat yang sudah ditemukan, bukan pemeriksa makna. Dari 170 kalimat acak yang dibaca
+sesudah perbaikan masih ada yang kaku tetapi tidak salah ("My face hurts at home.", "The bike is twenty thousand
+rupiah."). Jawaban umum petugas ("You can do that at the front desk.") masih dipakai lintas unit.

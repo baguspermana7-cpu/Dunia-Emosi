@@ -74,7 +74,7 @@ try {
       kinds[c.kind] = (kinds[c.kind] || 0) + 1; n++
       if (!/ ok$/.test(f.cls) || !f.text.includes(c.en.slice(0, 12)) || !f.text.includes(c.id.slice(0, 10))) bad = bad || `q${c.i} ${c.kind} "${c.en}" -> ${f.cls} "${f.text.slice(0, 60)}"`
       if (c.kind === 'order' || c.kind === 'spell') {   // the answer the child built stays on screen beside the verdict
-        const kept = await p.evaluate(() => [...document.querySelectorAll('#en-line button')].filter(e => getComputedStyle(e).visibility !== 'hidden' && e.getBoundingClientRect().height > 0).length)
+        const kept = await p.evaluate(() => [...document.querySelectorAll('#en-line button, #en-line .en-slot')].filter(e => getComputedStyle(e).visibility !== 'hidden' && e.getBoundingClientRect().height > 0).length)
         if (kept !== c.answer.length) bad = bad || `q${c.i} ${c.kind}: ${kept} of ${c.answer.length} built tiles still visible after the answer`
       }
       if (v.sw > w) wide++
@@ -249,20 +249,80 @@ try {
     await p.close()
   }
 
-  // L4: help. Medium level hides the translation until "Bantuan"; three per lesson
+  // PRD-60 section 24 (owner 2026-12-05: a letter question nobody can answer; plain screen). Every question kind met
+  // in two lessons per size is measured before it is answered.
+  console.log('== section 24: the meaning is always there, one box per letter, a picture, a listen button')
+  for (const [w, h, mode, diff] of [[390, 844, 'sd', 'sedang'], [844, 390, 'sd', 'sulit'], [1000, 657, 'dewasa', 'sulit']]) {
+    const { p, errs } = await open(w, h)
+    const seen = {}, bad = []
+    let spell = null, wrong = null, listen = null
+    for (let run = 0; run < 3 && !(spell && wrong && listen && seen.cloze + seen.order + seen.typed > 0); run++) {
+      if (run) { await p.goto(URL, { waitUntil: 'load' }); await p.waitForFunction(() => window.__english, { timeout: 15000 }) }
+      await pick(p, mode, diff); await p.click('#en-go'); await p.waitForFunction(() => window.__english.lesson() && !document.getElementById('scr-lesson').hidden, { timeout: 15000 })
+      for (let k = 0; k < 14; k++) {
+        if (await p.evaluate(() => document.getElementById('scr-lesson').hidden)) break
+        const c = await cur(p); if (!c) break
+        const m = await p.evaluate(() => {
+          const box = e => { if (!e) return null; const r = e.getBoundingClientRect(); return { w: Math.round(r.width), h: Math.round(r.height), top: Math.round(r.top), bottom: Math.round(r.bottom), on: r.width > 0 && r.height > 0 } }
+          const tr = document.getElementById('en-tr'), L = window.__english.lesson(), row = L.list[L.i].row
+          const first = document.querySelector('#en-answer [data-opt], #en-answer [data-tile], #en-type'), img = [...document.querySelectorAll('#en-prompt img')]
+          return { tr: !!tr && !tr.hidden && tr.textContent.trim() === row.id, slots: document.querySelectorAll('#en-line .en-slot').length, img: img.length, imgOk: img.every(i => i.complete && i.naturalWidth > 0),
+            hasPic: !!(window.EnglishPics || {})[row.kw], hasClip: !!(window.EnglishAudio || {})[String(row.kw).toLowerCase()], listen: box(document.getElementById('en-listen')), first: box(first), vh: innerHeight,
+            tile: box(document.querySelector('#en-bank.en-letters [data-tile]')), small: [...document.querySelectorAll('#scr-lesson button, #scr-lesson input')].filter(e => { const r = e.getBoundingClientRect(); return r.width > 0 && (r.height < 48 || r.width < 48) }).map(e => (e.id || e.className).slice(0, 24)) }
+        })
+        seen[c.kind] = (seen[c.kind] || 0) + 1
+        const at = `${c.kind} "${c.en}"`
+        if (c.kind !== 'reply' && c.kind !== 'choose' && !m.tr) bad.push('no meaning: ' + at)
+        if (!m.img || !m.imgOk) bad.push('no picture or badge: ' + at)
+        if (!m.first || m.first.bottom > m.vh) bad.push('first answer below the fold (' + (m.first && m.first.bottom) + ' > ' + m.vh + '): ' + at)
+        if (m.small.length) bad.push('small target ' + m.small[0] + ': ' + at)
+        if (c.kind === 'spell') {
+          if (m.slots !== c.answer.length) bad.push(m.slots + ' boxes for ' + c.answer.length + ' letters: ' + at)
+          if (w >= 900 && m.tile && m.tile.w < 64) bad.push('letter tile ' + m.tile.w + ' px on a tablet')
+          if (m.hasPic && m.img < 1) bad.push('word has a picture, none shown: ' + at)
+          if (m.hasClip && !listen) {   // S4: the listen button plays the word before the answer
+            await p.evaluate(() => { window.__plays = []; const o = HTMLMediaElement.prototype.play; if (!o.__spy) { const f = function () { window.__plays.push(this.src.split('/').pop().split('?')[0]); return Promise.resolve() }; f.__spy = 1; HTMLMediaElement.prototype.play = f } })
+            if (m.listen && m.listen.on) { await p.click('#en-listen'); await sleep(120) }
+            listen = { box: m.listen, plays: await p.evaluate(() => window.__plays.slice()), kw: c.answer }
+          }
+          if (!spell) {   // S2: tap the letters of the answer in order: the boxes read the word
+            const letters = c.answer.split(''), used = new Set()
+            for (const ch of letters) { const idx = c.tiles.findIndex((t, n) => t === ch && !used.has(n)); used.add(idx); await p.click(`#en-bank [data-tile="${idx}"]`) }
+            const read = await p.evaluate(() => [...document.querySelectorAll('#en-line .en-slot')].map(e => e.textContent).join(''))
+            spell = { want: c.answer, read }
+            await p.click('#en-check'); await sleep(250)
+          } else if (!wrong) {   // S5: a wrong word: the boxes end on the right word, no loose letters
+            const order = c.tiles.map((t, n) => n).reverse().slice(0, c.answer.length)
+            for (const n of order) await p.click(`#en-bank [data-tile="${n}"]`)
+            const typed = await p.evaluate(() => [...document.querySelectorAll('#en-line .en-slot')].map(e => e.textContent).join(''))
+            await p.click('#en-check'); await sleep(250)
+            if (typed !== c.answer) wrong = await p.evaluate(want => ({ want, read: [...document.querySelectorAll('#en-line .en-slot')].map(e => e.textContent).join(''), bank: !document.getElementById('en-bank').hidden, fix: document.querySelectorAll('#en-line .en-slot.fix').length }), c.answer)
+          } else { await reply(p, true); await sleep(200) }
+        } else { await reply(p, true); await sleep(200) }
+        if (await p.evaluate(() => { const n = document.getElementById('en-next'); return !n.hidden })) { await p.click('#en-next'); await sleep(150) } else { await reply(p, true).catch(() => {}); await sleep(200); await p.click('#en-next').catch(() => {}); await sleep(150) }
+      }
+    }
+    ok(bad.length === 0 && errs.length === 0, `S1/S3/U1 ${w}x${h} ${mode} ${diff}: kinds met ${Object.entries(seen).map(([k, v]) => k + ' ' + v).join(', ')}; ${bad.length} defects ${bad.slice(0, 2).join(' | ')}; errors ${errs.length} ${errs[0] || ''}`)
+    ok(!!spell && spell.read === spell.want, `S2 ${w}x${h} boxes: ${spell ? '"' + spell.read + '" for "' + spell.want + '"' : 'no letter question met'}`)
+    ok(!!wrong && wrong.read === wrong.want && !wrong.bank && wrong.fix === wrong.want.length, `S5 ${w}x${h} after a wrong word: ${wrong ? 'boxes read "' + wrong.read + '" (answer "' + wrong.want + '"), letter bank ' + (wrong.bank ? 'STILL SHOWN' : 'gone') : 'no second letter question met'}`)
+    ok(!!listen && listen.box && listen.box.on && listen.box.h >= 48 && listen.plays.length === 1, `S4 ${w}x${h} listen before answering: ${listen ? 'button ' + (listen.box && listen.box.on ? listen.box.w + 'x' + listen.box.h : 'MISSING') + ', played [' + listen.plays.join() + '] for "' + listen.kw + '"' : 'no letter question with a clip met'}`)
+    await p.close()
+  }
+
+  // L4: help. The meaning is always shown (section 24); for a word to spell, "Bantuan" gives its first letter; three per lesson
   {
     const { p, errs } = await open(390, 844)
     await pick(p, 'sd', 'sedang'); await p.click('#en-go'); await p.waitForFunction(() => window.__english.lesson(), { timeout: 20000 })
-    for (let k = 0; k < 8; k++) { const c = await cur(p); if (c.kind !== 'order') break; await reply(p, true); await p.click('#en-next'); await sleep(60) }
+    for (let k = 0; k < 9; k++) { const c = await cur(p); if (c.kind === 'spell') break; await reply(p, true); await p.click('#en-next'); await sleep(60) }
     const c = await cur(p)
-    const before = await p.evaluate(() => ({ tr: document.getElementById('en-tr').hidden, b: document.getElementById('en-help').textContent }))
+    const before = await p.evaluate(() => ({ first: !!document.getElementById('en-first'), on: !document.getElementById('en-help').hidden, b: document.getElementById('en-help').textContent }))
     await p.click('#en-help'); await sleep(50)
-    const after = await p.evaluate(() => ({ tr: document.getElementById('en-tr').hidden, text: document.getElementById('en-tr').textContent, b: document.getElementById('en-help').hidden }))
+    const after = await p.evaluate(() => ({ text: (document.getElementById('en-first') || {}).textContent || '', b: document.getElementById('en-help').hidden }))
     await reply(p, true); const it = await p.evaluate(sid => window.__english.state().items[sid], c.sid)
     await p.click('#en-next'); await sleep(60)
     const left = await p.evaluate(() => document.getElementById('en-help').textContent)
-    ok(before.tr && before.b === 'Bantuan (3)' && !after.tr && after.text === c.id && after.b && it.box === 1 && left === 'Bantuan (2)' && errs.length === 0,
-      `L4 help at medium: translation hidden ${before.tr}, button "${before.b}"; after a tap it shows "${after.text}"; the answer counts as helped (box ${it.box}); next question says "${left}"`)
+    ok(c.kind === 'spell' && !before.first && before.on && before.b === 'Bantuan (3)' && after.text === 'Huruf pertama: ' + c.answer.charAt(0) && after.b && it.box === 1 && left === 'Bantuan (2)' && errs.length === 0,
+      `L4 help on a ${c.kind} question at medium: first letter shown before ${before.first}, button "${before.b}"; after a tap it shows "${after.text}" (answer "${c.answer}"); the answer counts as helped (box ${it.box}); next question says "${left}"`)
     await p.close()
   }
 

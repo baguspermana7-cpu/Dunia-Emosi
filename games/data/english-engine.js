@@ -152,7 +152,7 @@
   /* ── corpus index ────────────────────────────────────────────────────── */
   /* corpus = { units: { <unit>: { kecil: [rows], sd: [rows], dewasa: [rows] } } } */
   function indexCorpus (corpus) {
-    var idx = { rows: [], bySid: {}, byLevel: {}, byUnitMode: {}, sentences: {}, left: {}, count: 0 }
+    var idx = { rows: [], bySid: {}, byLevel: {}, byUnitMode: {}, sentences: {}, left: {}, proper: {}, count: 0 }
     MODES.forEach(function (m) { idx.byLevel[m] = []; for (var l = 0; l <= MAX_LEVEL; l++) idx.byLevel[m][l] = []; idx.byUnitMode[m] = {} })
     var units = (corpus && corpus.units) || {}
     Object.keys(units).sort().forEach(function (unit) {
@@ -167,6 +167,7 @@
           // the word that stands before the key word, in every sentence of every mode: two key words that share one
           // (the ___, is ___, to the ___) fit the same gap, so one is never offered as the wrong answer for the other
           var ki = kwIndex(row)
+          if (ki > 0 && /^[A-Z]/.test(stripPunct(tokenize(row.en)[ki])) && !/[.!?]$/.test(tokenize(row.en)[ki - 1])) idx.proper[row.kw] = 1   // a name or a city: shown with its capital
           if (ki >= 0) { var tk = tokenize(row.en), left = ki === 0 ? '^' : leftKind(stripPunct(tk[ki - 1]).toLowerCase()); (idx.left[row.kw] = idx.left[row.kw] || {})[left] = 1 }
         })
       })
@@ -367,7 +368,7 @@
       ex.typed = cfg.typed && row.mode !== 'kecil'
       if (!ex.typed) {
         var bad = distractorWords(idx, row, nOpt - 1, rnd, function (w) { return !idx.sentences[row.mode + '|' + normalize(substitute(row, w))] })
-        ex.options = shuffle([core].concat(bad), rnd)
+        ex.options = shuffle([core].concat(bad.map(function (w) { return idx.proper[w] ? w.charAt(0).toUpperCase() + w.slice(1) : w })), rnd)
       }
     } else if (type === 'spell') {
       var letters = row.kw.split(''), decoys = diff === 'sulit' ? 'etaoinsrhl'.split('').filter(function (c) { return letters.indexOf(c) < 0 }).slice(0, 2) : []

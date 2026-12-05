@@ -212,6 +212,23 @@ const CHECKS = {
     return 'case, tiles, close, order, apostrophe and reply grading hold'
   },
 
+  // PRD-60 section 24 (owner: "sekali sudah tahu namanya Tono kenapa tanya namanya"): sentences that contradict
+  // themselves or the world. Each line is a defect that WAS in the corpus.
+  'corpus: sentences make sense': ({ idx }) => {
+    const BAD = [
+      [/What is your name, [A-Z]/, 'asks the name of someone it has just named'],
+      [/[.!?] [a-z]/, 'a new sentence starts with a small letter'],
+      [/\b(Mom|Dad)[.,!] .*(Nice to meet you|My name is|I am [A-Z][a-z]+[.,])/, 'introduces itself to Mom or Dad'],
+      [/When it is (stormy|rainy|wet|freezing|snowy|cold|chilly|foggy|misty), I (go to the beach|drink cold water|wear a hat|play outside)/, 'activity does not fit the weather'],
+      [/It will be (hot|sunny|dry|humid|sticky|warm) tomorrow\. Take an? (coat|scarf|raincoat|jacket)|It will be (stormy|rainy|wet) tomorrow\. Take a hat/, 'thing to take does not fit the weather'],
+      [/^This is my \w+\. (He|She|[A-Z][a-z]+) (is|are) /, 'second sentence is about someone else'],
+      [/^(Good \w+|Hello|Hi), [A-Z]\w+! Please sit down, [A-Z]/, 'greets one person and seats another'],
+      [/\b(Mom|Dad) (does homework|walks to school|goes to school)/, 'a parent does the child routine']
+    ]
+    let n = 0
+    for (const r of idx.rows) for (const [re, why] of BAD) { n++; need(!re.test(r.en), `${why}: ${r.mode} L${r.level} "${r.en}"`) }
+    return `${idx.rows.length} sentences x ${BAD.length} known defects, none found`
+  },
   // a gap in a sentence: a wrong word that the corpus itself uses after the same word ("is ___": shy, cute) also
   // fits, and the child is marked wrong for good English
   'engine: gap distractors do not fit': ({ E, idx }) => {
@@ -300,6 +317,7 @@ const MUTATIONS = [
   { name: 'unlock needs zero stars', target: 'engine: level unlock', engine: ['starsOf(state, mode, level - 1) >= 1', 'starsOf(state, mode, level - 1) >= 0'] },
   { name: 'grading becomes case sensitive', target: 'engine: grading', engine: ['.toLowerCase()\n      .replace(/[.,!?;:"()]/g', '\n      .replace(/[.,!?;:"()]/g'] },
   { name: 'distractors may share the answer class', target: 'engine: distractors', engine: ['c.cls === row.cls) continue', 'false) continue'] },
+  { name: 'add "What is your name, Tono?"', target: 'corpus: sentences make sense', corpus (u) { const { unit, mode, r } = rowWith(u, () => true); u[unit][mode].push(['My name is Dewi. What is your name, Tono?', 'Nama saya Dewi. Siapa namamu, Tono?', r[2], 'name', r[4], r[5]]) } },
   { name: 'a wrong word may fit the gap', target: 'engine: gap distractors do not fit', engine: ['if (check && sameGap(idx, row.kw, c.kw)) continue', ''] },
   { name: 'shuffle uses Math.random', target: 'engine: pure', engine: ['rnd() * (i + 1)', 'Math.random() * (i + 1)'] }
 ]

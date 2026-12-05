@@ -69,6 +69,7 @@
     E.MODES.forEach(function (m) { for (var l = 1; l <= 30; l++) { var inf = E.levelInfo(m, l); (inf ? inf.units : []).forEach(function (u) { if (!seen[u]) { seen[u] = 1; urls.push('data/english-corpus/' + u + '.js' + q) } }) } })
     Object.keys(PICS).forEach(function (k) { var u = '../' + PICS[k][0] + q; if (!seen[u]) { seen[u] = 1; urls.push(u) } })
     Object.keys(AUD).forEach(function (k) { var u = '../' + AUD[k] + q; if (!seen[u]) { seen[u] = 1; urls.push(u) } })
+    Object.keys(TOPIC_PIC).forEach(function (k) { var v = TOPIC_PIC[k], u = '../' + v + q; if (v.indexOf('/') >= 0 && !seen[u]) { seen[u] = 1; urls.push(u) } })
     warmed.total = urls.length
     var i = 0
     function next () { if (i >= urls.length) return; var u = urls[i++]; fetch(u).then(function (r) { if (!r.ok) warmed.failed++ }, function () { warmed.failed++ }).then(function () { warmed.done++; next() }) }
@@ -179,20 +180,44 @@
     var t = E.tokenize(row.en), i = E.kwIndex(row), core = E.stripPunct(t[i])
     return t.map(function (w, k) { return k === i ? esc(w.slice(0, w.indexOf(core))) + '<span class="en-gap">&nbsp;</span>' + esc(w.slice(w.indexOf(core) + core.length)) : esc(w) }).join(' ')
   }
+  /* PRD-60 section 24: a badge per topic, for a question whose word has no picture of its own. A key word's picture
+     where the topic has one, else a named library picture. Decoration: the caption says "Topik". */
+  var TOPIC_PIC = { greetings: 'teacher', family: 'grandmother', feelings: 'happy', school: 'book', food: 'banana', home: 'house', shopping: 'shirt',
+    health: 'medicine', transport: 'bus', time: 'assets/db/lib/things/alarm-clock.webp', weather: 'sunny', supermarket: 'bread', taxi: 'taxi', doctor: 'doctor',
+    schooloffice: 'school', landlord: 'assets/db/lib/things/key-gold.webp', bank: 'assets/db/lib/mojo-prop/coin.webp', government: 'officer' }
+  var TOPIC_NAME = { greetings: 'Salam', family: 'Keluarga', feelings: 'Perasaan', school: 'Sekolah', food: 'Makan', home: 'Rumah', shopping: 'Belanja', health: 'Sehat',
+    transport: 'Perjalanan', time: 'Waktu', weather: 'Cuaca', supermarket: 'Supermarket', taxi: 'Taksi', doctor: 'Dokter', schooloffice: 'Kantor sekolah',
+    landlord: 'Pemilik rumah', bank: 'Bank', government: 'Kantor pemerintah' }
+  function topicOf (row) {
+    var v = TOPIC_PIC[row.unit] || ''
+    return { name: TOPIC_NAME[row.unit] || '', src: v.indexOf('/') >= 0 ? v : (PICS[v] ? PICS[v][0] : '') }
+  }
   function ask () {
     var q = L.list[L.i], ex = q.ex, kind = ex.type === 'cloze' && ex.typed ? 'typed' : ex.type
     L.q = { kind: kind, tries: 0, helped: false, close: false, done: false, built: [] }
     $('en-count').textContent = (L.i + 1) + ' / ' + L.list.length
     $('en-bar').firstElementChild.style.setProperty('--p', L.i / L.list.length)
     $('en-kind').textContent = KIND[kind]
-    var always = !L.placement && (ex.help.showId === 'always' || L.mode === 'kecil')   // a small child always sees the translation
+    // PRD-60 section 24: a gap, a word to spell or type, words to put in order: without the meaning nobody can know
+    // which word or sentence is wanted, so the Indonesian sentence is always there. Only a reply question (the
+    // prompt is a whole English sentence) keeps its translation as a help.
+    var meaning = kind === 'spell' || kind === 'typed' || kind === 'cloze' || kind === 'order'
+    var always = meaning || (!L.placement && (ex.help.showId === 'always' || L.mode === 'kecil'))
     var pic = kind === 'choose' ? PICS[q.row.kw] : null
+    var wordPic = pic || ((kind === 'spell' || kind === 'typed') ? PICS[q.row.kw] : null)
+    var kwLow = String(q.row.kw || '').toLowerCase()
+    var listen = (kind === 'spell' || kind === 'typed') && AUD[kwLow] && soundOn() ? '<button type="button" class="u-btn en-hear en-listen" id="en-listen" data-hear="' + esc(kwLow) + '">' + EAR + '<span>Dengar katanya</span></button>' : ''
     var en = pic ? '' : kind === 'reply' ? esc(ex.prompt.en) : kind === 'order' ? '' : gapText(q.row)
     var first = kind === 'spell' && ex.help.firstLetter ? '<div class="en-id" id="en-first">Huruf pertama: <b>' + esc(ex.answer.charAt(0)) + '</b></div>' : ''
     // the picture has no alt text: the alt would be the answer. The Indonesian meaning of the word is the help.
-    $('en-prompt').innerHTML = (pic ? '<div class="en-pics' + (pic[2] ? ' en-pics-n' : '') + '">' + new Array((pic[2] || 1) + 1).join('<img class="en-pic" src="../' + esc(pic[0]) + (TOKEN ? '?v=' + TOKEN : '') + '" alt="" width="160" height="160" decoding="async">') + '</div>' : '') + (en ? '<div class="en-en" lang="en">' + en + '</div>' : '') +
-      '<div class="en-id" id="en-tr"' + (always || (!en && !pic) ? '' : ' hidden') + '>' + esc(pic ? pic[1] : q.row.id) + '</div>' + first
-    if (!en && !pic && !always) { $('en-tr').textContent = 'Susun kata-kata di bawah menjadi satu kalimat.'; $('en-tr').dataset.hint = '1' }
+    // the left panel: the picture of the word when it has one, else the badge of the topic (decoration, named as such)
+    var tp = topicOf(q.row), q2 = TOKEN ? '?v=' + TOKEN : ''
+    var art = wordPic
+      ? '<div class="en-art"><div class="en-pics' + (wordPic[2] ? ' en-pics-n' : '') + '">' + new Array((wordPic[2] || 1) + 1).join('<img class="en-pic" src="../' + esc(wordPic[0]) + q2 + '" alt="" width="160" height="160" decoding="async">') + '</div></div>'
+      : tp.src ? '<div class="en-art en-art-topic"><img class="en-pic en-topic" src="../' + esc(tp.src) + q2 + '" alt="" width="96" height="96" decoding="async"><span class="en-art-cap">Topik: ' + esc(tp.name) + '</span></div>' : ''
+    $('en-prompt').innerHTML = art + '<div class="en-say">' + (en ? '<div class="en-en" lang="en">' + en + '</div>' : '') +
+      '<div class="en-id" id="en-tr"' + (always ? '' : ' hidden') + '>' + esc(pic ? pic[1] : q.row.id) + '</div>' + first + listen + '</div>'
+    $('en-prompt').classList.toggle('en-noart', !art)
     var a = $('en-answer')
     if (kind === 'cloze' || kind === 'reply' || kind === 'choose') {
       a.innerHTML = '<div class="en-opts">' + ex.options.map(function (o, k) { return '<button type="button" class="u-btn en-opt" lang="en" data-opt="' + k + '">' + esc(o) + '</button>' }).join('') + '</div>'
@@ -200,8 +225,10 @@
       a.innerHTML = '<input class="en-type" id="en-type" type="text" lang="en" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="Kata yang hilang">'
     } else {
       var tiles = kind === 'spell' ? ex.letters : ex.tiles
-      a.innerHTML = '<div class="en-line" id="en-line" aria-label="Jawabanmu"></div><div class="en-bank" id="en-bank">' +
+      a.innerHTML = '<div class="' + (kind === 'spell' ? 'en-slots' : 'en-line') + '" id="en-line" aria-label="Jawabanmu"></div><div class="en-bank' + (kind === 'spell' ? ' en-letters' : '') + '" id="en-bank">' +
         tiles.map(function (t, k) { return '<button type="button" class="u-btn en-tile" lang="en" data-tile="' + k + '">' + esc(t) + '</button>' }).join('') + '</div>'
+      a.style.setProperty('--en-n', kind === 'spell' ? ex.answer.length : 1)
+      drawLine()
     }
     var needsCheck = kind !== 'cloze' && kind !== 'reply' && kind !== 'choose'
     $('en-check').hidden = !needsCheck; $('en-check').disabled = needsCheck
@@ -224,7 +251,7 @@
     if (!canHelp() || L.helpLeft < 1) return
     var q = L.list[L.i], tr = $('en-tr'), k = L.q.kind
     L.helpLeft--; L.q.helped = true
-    tr.hidden = false; tr.textContent = q.row.id; delete tr.dataset.hint
+    tr.hidden = false
     if ((k === 'typed' || k === 'spell') && !$('en-first')) tr.insertAdjacentHTML('afterend', '<div class="en-id" id="en-first">Huruf pertama: <b>' + esc(q.ex.answer.charAt(0)) + '</b></div>')
     helpButton()
   }
@@ -300,6 +327,11 @@
     var id = ex.type === 'reply' ? q.row.id + ' ' + (ex.answerId || '') : q.row.id
     say(ok, ok ? 'Benar' : 'Jawaban yang benar', en, id)
     offerHear(q.row)
+    if (L.q.kind === 'spell') {   // the boxes end on the right word; no loose letters are left lying about
+      $('en-line').innerHTML = ex.answer.split('').map(function (c) { return '<span class="en-slot on ' + (ok ? 'good' : 'fix') + '" lang="en">' + esc(c) + '</span>' }).join('')
+      $('en-bank').hidden = true
+    }
+    var lb = $('en-listen'); if (lb) lb.remove()
     $('en-answer').querySelectorAll('button, input').forEach(function (b) { b.disabled = true })
     $('en-check').hidden = true; $('en-help').hidden = true
     var n = $('en-next')
@@ -327,6 +359,13 @@
 
   /* ── tiles: tap a tile to put it on the line, tap it on the line to take it back ── */
   function drawLine () {
+    if (L.q.kind === 'spell') {   // one box per letter of the word: its length is part of the question
+      var n = L.list[L.i].ex.answer.length, h = ''
+      for (var k = 0; k < n; k++) { var b = L.q.built[k]; h += b ? '<button type="button" class="en-slot on" lang="en" data-back="' + k + '" aria-label="Kembalikan huruf ' + esc(b.text) + '">' + esc(b.text) + '</button>' : '<span class="en-slot" aria-hidden="true"></span>' }
+      $('en-line').innerHTML = h
+      $('en-check').disabled = L.q.built.length < n
+      return
+    }
     $('en-line').innerHTML = L.q.built.map(function (b, k) { return '<button type="button" class="u-btn en-tile" lang="en" data-back="' + k + '">' + esc(b.text) + '</button>' }).join('')
     $('en-check').disabled = !L.q.built.length
   }
@@ -342,6 +381,7 @@
     if (!L || L.q.done) return
     var o = e.target.closest('[data-opt]'), t = e.target.closest('[data-tile]'), back = e.target.closest('[data-back]')
     if (o && !o.disabled) return answer(L.list[L.i].ex.options[+o.dataset.opt], o)
+    if (t && !t.disabled && L.q.kind === 'spell' && L.q.built.length >= L.list[L.i].ex.answer.length) return   // every box is full
     if (t && !t.disabled) { t.disabled = true; L.q.built = L.q.built.concat([{ text: t.textContent, tile: t.dataset.tile }]); drawLine() }
     if (back) {
       var b = L.q.built[+back.dataset.back]
@@ -354,7 +394,8 @@
   $('en-answer').addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.id === 'en-type' && e.target.value.trim()) answer(response()) })
   $('en-check').addEventListener('click', function () { answer(response()) })
   $('en-fb').addEventListener('click', function (e) { var b = e.target.closest('[data-hear]'); if (b) hear(b.dataset.hear) })
-  $('en-snd').addEventListener('click', function () { put({ sound: !soundOn() }); if (!soundOn()) { stopClip(); var hb = $('en-hear'); if (hb) hb.remove() } drawSound() })
+  $('en-prompt').addEventListener('click', function (e) { var b = e.target.closest('[data-hear]'); if (b) hear(b.dataset.hear) })
+  $('en-snd').addEventListener('click', function () { put({ sound: !soundOn() }); if (!soundOn()) { stopClip(); ['en-hear', 'en-listen'].forEach(function (i) { var hb = $(i); if (hb) hb.remove() }) } drawSound() })
   $('en-help').addEventListener('click', help)
   $('en-next').addEventListener('click', function () { if (!L) return; stopClip(); L.i++; if (L.i < L.list.length && !L.stop) { ask(); window.scrollTo(0, 0) } else done() })
   $('en-done-next').addEventListener('click', function () { start(+$('en-done-next').dataset.level) })

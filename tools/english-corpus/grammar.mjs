@@ -56,10 +56,10 @@ const flagsOf = (f = '') => ({ k: f.includes('k'), a: f.includes('a'), m: f.incl
 export function N (s) {
   const [en, id, cl, f, pl] = parts(s)
   const fl = flagsOf(f)
-  return { kind: 'n', en, id, cl: cl || (fl.m ? '' : 'buah'), mass: fl.m, pl: pl || null, k: fl.k, a: fl.a, c: fl.c }
+  return { kind: 'n', en, id, cl: cl || (fl.m ? '' : 'buah'), mass: fl.m, pl: pl || null, k: fl.k, a: fl.a, c: fl.c, tg: fl.tg }
 }
 /* adjective 'red|merah|k' */
-export function A (s) { const [en, id, f] = parts(s); const fl = flagsOf(f); return { kind: 'a', en, id, k: fl.k, a: fl.a, c: fl.c } }
+export function A (s) { const [en, id, f] = parts(s); const fl = flagsOf(f); return { kind: 'a', en, id, k: fl.k, a: fl.a, c: fl.c, tg: fl.tg } }
 /* verb 'eat|ate|makan|k|eating' — past empty = regular */
 const IRREGULAR = new Set(('be begin bring build buy catch choose come cut do draw drink drive eat fall feel find fly forget get give go have hear hit hold keep know leave lend lose make meet pay put read ride run say see sell send shake show shut sing sit sleep speak spend stand sweep swim take teach tell think throw understand wake wear win write').split(' '))
 export function V (s) {
@@ -173,6 +173,7 @@ export function render (tpl, vals, lang) {
 }
 export function tidy (s) {
   return s.replace(/\s+/g, ' ').replace(/\s+([.,!?;:])/g, '$1').trim().replace(/^./, (c) => c.toUpperCase())
+    .replace(/([.!?] )([a-z])/g, (m, a, c) => a + c.toUpperCase())   // a new sentence starts with a capital ("Look! he is" was built)
 }
 
 /* the word a slot contributes to the English sentence, for the key word */
