@@ -113,7 +113,7 @@ D2 (lima game mulai dari tingkat penguasaan), D3 (huruf dan kata masuk antrean u
 | Gelombang | Rilis | Merah lalu hijau | Status |
 |---|---|---|---|
 | 63A | v65.56 | `qa-prd63a-feel`: kode v65.55 3 lulus 6 gagal (A1, A2, A4 di kedua keadaan gerak); kode baru 9 lulus 0 gagal | A1, A2, A4 selesai; A3 sudah ada; A5 belum |
-| 63B | | | belum |
+| 63B | | B1 sudah benar sebelum PRD ini: `game.js` `g7State.mode`, tingkat mudah memberi `word2img` di setiap ronde ketiga (33 %), commit `1b623f9c` | B1 ditutup; B2-B6 belum |
 | 63C | | | belum |
 | 63D | | | belum |
 | 63E | v65.56 (E4 saja) | `test-important-ratchet`: satu aturan tambahan = exit 1; baseline 1708 tanpa komentar | E4 selesai; E1, E2, E3, E5-E8 belum |
