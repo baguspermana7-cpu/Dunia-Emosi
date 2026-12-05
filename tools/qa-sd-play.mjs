@@ -95,6 +95,7 @@ try {
           // a scene target's hit box includes its 16px ::after ring (pseudo-elements take the element's clicks)
           small: ctl.filter(e => { const r = R(e), pad = e.classList.contains('target') ? 32 : 0; return r.width + pad < 48 || r.height + pad < 48 }).length,
           scrollAns: document.getElementById('answers').scrollHeight > document.getElementById('answers').clientHeight + 2,
+          dims: `answers ${document.getElementById('answers').scrollHeight} in ${document.getElementById('answers').clientHeight} px, stage ${document.getElementById('stage').offsetHeight}, story ${document.getElementById('story').offsetHeight}, panel children ${[...document.getElementById('panel').children].filter(e => e.offsetHeight).map(e => (e.id || e.className) + ' ' + e.offsetHeight).join(' ')}`,
           off: ctl.concat([document.getElementById('btn-check'), document.getElementById('btn-hint')]).filter(e => { const r = R(e); return r.left < -1 || r.top < -1 || r.right > vw + 1 || r.bottom > vh + 1 }).length,
           overlap: ansCtl.filter(e => hit(R(e), story) || hit(R(e), tools) || hit(R(e), q)).length,
           qOn: document.getElementById('q').classList.contains('on'),
@@ -105,7 +106,10 @@ try {
       check(lay.small === 0, `${id}: ${lay.small} answer controls smaller than 48px`)
       check(lay.off === 0, `${id}: ${lay.off} controls off screen`)
       check(lay.overlap === 0, `${id}: ${lay.overlap} answers overlap the story/question/tools`)
-      check(!lay.scrollAns, `${id}: all answers fit without scrolling`)
+      // an entrance animation can make the answers box 6 px taller than itself for a moment (seen: 175 in 169 px with
+      // 179 px of free room): measure once more after it has settled before calling it a scroll
+      if (lay.scrollAns) { await sleep(400); lay.scrollAns = await p.evaluate(() => document.getElementById('answers').scrollHeight > document.getElementById('answers').clientHeight + 2) }
+      check(!lay.scrollAns, `${id}: all answers fit without scrolling (${lay.dims})`)
       check(!lay.scroll, `${id}: no horizontal scroll`)
       check(!(await st(p)).check, `${id}: Periksa disabled before an answer`)
       await answer(p, card, true)
