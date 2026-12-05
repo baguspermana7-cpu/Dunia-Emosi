@@ -3206,7 +3206,7 @@ function g8TapLetter(letter,idx,btn){
   } else {
     const slot=document.getElementById(`g8-slot-${pos}`)
     if(slot){slot.classList.add('wrong-flash');setTimeout(()=>slot.classList.remove('wrong-flash'),400)}
-    g8State.wrongs=(g8State.wrongs||0)+1
+    g8State.wrongs=(g8State.wrongs||0)+1; spawnWrongShake(btn) // PRD-63 A1: the tapped tile shakes too
     playWrong()
     // Show specific feedback: which letter is expected
     const hint=document.getElementById('g8-hint-text')

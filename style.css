@@ -8518,3 +8518,13 @@ button:disabled, [aria-disabled="true"] {
 .home-parent-tag { font-size: 12px; font-weight: 800; background: rgba(255, 255, 255, 0.16); border-radius: 6px; padding: 2px 8px; }
 .home-parent-text { flex: 1; font-size: 15px; font-weight: 800; }
 .home-parent-chev { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+
+/* PRD-63 A4: the question picture breathes (2.4 s) so the screen is not frozen while the child thinks.
+   The children of the picture frame move, so the frame's own entrance and answer animations stay as they are.
+   Reduced motion: the rule at the top of this file stops it. */
+@keyframes picBreath { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.04); } }
+/* only a picture: the listen button and a word shown as text stay still */
+#g7-display > img, #g8-hint-img > span { display: inline-block; animation: picBreath 2.4s ease-in-out infinite; transform-origin: 50% 60%; }
+/* G3's animal already floats (g3AnimalHover, 3 s). Its shorthand is !important on an id selector, so the rule at the
+   top of this file did not stop it for a child who asked for less motion. */
+@media (prefers-reduced-motion: reduce) { #screen-game3 .g3-animal { animation: none !important; } }

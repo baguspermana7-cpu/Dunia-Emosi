@@ -22,6 +22,8 @@ node tools/qa-local-refs.mjs
 echo "== every page loads the Sakuga core + button module, both precached (PRD-46)"
 node tools/qa-sakuga-wired.mjs
 node tools/test-bengkel-core.mjs
+echo "== style.css: the number of !important may only fall (PRD-63 E4)"
+node tools/test-important-ratchet.mjs
 echo "== English Adventure engine: levels, repeats, exercises, grading, corpus laws (PRD-60)"
 node tools/test-english-engine.mjs | tail -3
 echo "== English Adventure pictures: the generated map of key words with a picture is current (PRD-60D)"
@@ -182,6 +184,8 @@ if [ "${CI_SMOKE:-}" = "1" ]; then
   QA_BASE="http://127.0.0.1:$port" node tools/qa-prd60-english.mjs
   # PRD-62 section 10: Bengkel Balok touch strokes, motion, faces (8 old laws + 10 new)
   QA_BASE="http://127.0.0.1:$port" node tools/qa-prd62-bengkel.mjs
+  echo "== play feel: G8 wrong tile shakes, G18 quiz reports answers, screens fade in, pictures breathe (PRD-63 A)"
+  QA_BASE="http://127.0.0.1:$port" node tools/qa-prd63a-feel.mjs
   echo "== no emoji left on screen: hub, parent dashboard, every game page (strict pages none at all)"
   node tools/audit-no-emoji.mjs
 fi

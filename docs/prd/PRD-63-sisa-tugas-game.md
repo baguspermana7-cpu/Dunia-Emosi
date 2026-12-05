@@ -112,9 +112,27 @@ D2 (lima game mulai dari tingkat penguasaan), D3 (huruf dan kata masuk antrean u
 
 | Gelombang | Rilis | Merah lalu hijau | Status |
 |---|---|---|---|
-| 63A | | | belum |
+| 63A | v65.56 | `qa-prd63a-feel`: kode v65.55 3 lulus 6 gagal (A1, A2, A4 di kedua keadaan gerak); kode baru 9 lulus 0 gagal | A1, A2, A4 selesai; A3 sudah ada; A5 belum |
 | 63B | | | belum |
 | 63C | | | belum |
 | 63D | | | belum |
-| 63E | | | belum |
+| 63E | v65.56 (E4 saja) | `test-important-ratchet`: satu aturan tambahan = exit 1; baseline 1708 tanpa komentar | E4 selesai; E1, E2, E3, E5-E8 belum |
 | 63F | | | belum |
+
+### 5.1 Catatan 63A (2026-12-05)
+
+- A1: ubin huruf G8 yang salah memakai `spawnWrongShake` (animasi `wrongShakeAnim`); gerak dikurangi = diam.
+- A2: `g18AnswerQuestion` mengirim `duniaReport('g18','pengetahuan','kereta', soal, benar)`; gate menerima tepat 2
+  kejadian untuk 2 jawaban (satu benar, satu salah).
+- A3: layar baru SUDAH masuk dengan `screenIn` (opacity 0 ke 1, 250 ms di layar game). Silang-pudar penuh (layar
+  lama ikut memudar) tidak dibuat: perlu dua layar tertata bersamaan di 30 lebih layar, risikonya lebih besar dari
+  gunanya. Hukum A3 menjaga yang ada dan membaca animasinya sendiri (`getAnimations`, lalu menunggu `finished`):
+  versi pertama menunggu 700 ms jam dinding dan gagal 2 dari 4 run, karena halaman headless yang sibuk menggambar
+  sedikit bingkai. A3 bukan bukti merah; ia sudah benar sebelum gelombang ini.
+- A4: gambar soal G7 (`#g7-display > img`) dan G8 (`#g8-hint-img > span`) bernapas 2,4 detik, skala 1 ke 1,04. Tombol
+  dengar dan kata tertulis tidak. G3 sudah melayang (`g3AnimalHover`); yang ditemukan: animasi itu TIDAK berhenti
+  saat gerak dikurangi (singkatan `!important` mengalahkan aturan umum), kini berhenti. G4 sengaja tidak: benda yang
+  dihitung harus diam.
+- A5 (tema sinema) belum: perlu foto lapisan sinema di layar game dulu.
+- E4: angka 1.267 di tabel 1 salah hitung saya; hitungan tanpa komentar adalah 1.707 di v65.55.
+

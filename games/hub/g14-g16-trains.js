@@ -3344,6 +3344,8 @@ function g18AnswerQuestion(picked, correct, btn) {
   const opts = document.getElementById('g18-q-options')
   opts.querySelectorAll('.g18-quiz-option').forEach(b => b.style.pointerEvents = 'none')
   const q = G18_QUIZ_SESSION[g18State.quizIdx]
+  // PRD-63 A2: the museum quiz reports to the learning log like every other question game
+  try { if (typeof duniaReport === 'function') duniaReport('g18', 'pengetahuan', 'kereta', String((q && q.q) || '').slice(0, 60), picked === correct) } catch (_) {}
   if (picked === correct) {
     btn.classList.add('correct')
     spawnCorrectCardJuice(btn)
