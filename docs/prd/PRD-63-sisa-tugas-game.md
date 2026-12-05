@@ -183,3 +183,7 @@ D2 (lima game mulai dari tingkat penguasaan), D3 (huruf dan kata masuk antrean u
 - **E6 terukur sebagian.** Run `794f04da`: tiga pecahan jalan sejajar; pecahan 2 selesai dalam 10 menit 23 detik dan
   gagal sah di `qa-game-a11y` (Kosakata belum punya entri ratchet; 3 teks kontras rendah). Diperbaiki: lightness
   per rona topik, 0 teks kontras rendah, entri ditambahkan.
+- **58A-2 A2 selesai.** `diffRow()` di `game.js`: paruh atas satu tingkat main 2 ronde lebih (mudah: 4 pilihan).
+  `test-prd58a-levels` 5 hukum, mutasi exit 1. Browser: G3 level 1 = 6 ronde dan 3 pilihan, level 7 = 8 dan 4;
+  G8 6 lawan 8; G7 level 7 = 8 (level 1 tidak terbaca dalam 0,9 detik, belum diperiksa kenapa). A4 (ronde tanpa suara
+  untuk G3 dan G8) belum.

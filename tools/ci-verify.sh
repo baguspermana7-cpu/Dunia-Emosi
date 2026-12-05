@@ -47,6 +47,7 @@ node tools/test-prd63e-saves.mjs | tail -1
 node tools/test-prd63d-mastery-start.mjs | tail -1
 node tools/test-prd63b-g3.mjs | tail -1
 node tools/test-ci-shards.mjs | tail -1
+node tools/test-prd58a-levels.mjs | tail -1
 
 echo "== game.js split: every games/hub/*.js part loaded after game.js, same token, precached; game.js only shrinks (audit A-18)"
 node tools/qa-hub-split.mjs

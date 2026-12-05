@@ -12,7 +12,7 @@ const DIFF = {
   // PRD-58 A1: reachable since v64.93 (levels 15-20); 12 rounds / 15 s keep one session short enough for a 6-7 year
   // old (15 traced letters or a 10 s count was written when nobody could reach it)
   hard:   { rounds: 12, timer: 15, choices: 6 }
-}
+}; function diffRow(k){ const b=DIFF[k]||DIFF.medium; try{ const a=Math.ceil(levelCount(state.currentGame)/3), pos=((state.selectedLevelNum||1)-1)%a; return pos<Math.floor(a/2)?b:{rounds:Math.min(12,b.rounds+2),timer:b.timer,choices:k==='easy'?4:b.choices} }catch(e){ return b } } // PRD-58 A2: the upper half of a tier plays 2 more rounds (easy: 4 choices), so level 1 and level 7 differ
 
 // ================================================================
 // DATA
@@ -2689,7 +2689,7 @@ function duniaReport(game,domain,skill,item,ok){ try{ if(window.DuniaAnswer) Dun
 let g3State={}
 function initGame3(){
   initJungleWorld()
-  const diff=DIFF[(window.DuniaMastery&&DuniaMastery.startLevel?DuniaMastery.startLevel('bahasa',state.selectedLevel):state.selectedLevel)]
+  const diff=diffRow((window.DuniaMastery&&DuniaMastery.startLevel?DuniaMastery.startLevel('bahasa',state.selectedLevel):state.selectedLevel))
   const tier=state.players[state.currentPlayer].ageTier||'tumbuh'
   const letters=getAgeLetters(tier)
   g3State={round:0,maxRound:diff.rounds,choices:diff.choices,correct:0,answered:false,shuffled:[...letters].sort(()=>Math.random()-0.5)}
@@ -3005,7 +3005,7 @@ function g7BuildPool(){
 function initGame7() {
   if(!window.TKQuestions&&!g7State.tkTried&&window.DuniaLoad){ g7State={tkTried:true}; DuniaLoad('tk-questions.js',initGame7); return }
   const diff = (window.DuniaMastery&&DuniaMastery.startLevel?DuniaMastery.startLevel('bahasa',state.selectedLevel):state.selectedLevel)||'medium'
-  g7State = {tkTried:true,round:0,maxRound:DIFF[diff].rounds,mode:'img2word',answered:false,shuffled:g7BuildPool().sort(()=>Math.random()-0.5),usedIds:new Set()}
+  g7State = {tkTried:true,round:0,maxRound:diffRow(diff).rounds,mode:'img2word',answered:false,shuffled:g7BuildPool().sort(()=>Math.random()-0.5),usedIds:new Set()}
   state.currentPlayer = 0; updateGameStarDisplay(); nextG7Round()
 }
 function g7Pic(src,h){ return `<img src="${src}" alt="" decoding="async" style="height:${h};max-width:100%;object-fit:contain;filter:drop-shadow(0 6px 10px rgba(0,0,0,.22))">` }
@@ -3126,7 +3126,7 @@ function initGame8(){
   if(diff==='easy')   bank=bank.filter(w=>w.tier==='easy'||(w.tier==null&&w.word.length<=4))
   if(diff==='hard')   bank=[...WORD_BUILD_BANK] // all tiers for hard
   if(bank.length===0) bank=[...WORD_BUILD_BANK]
-  g8State={round:0,maxRound:DIFF[diff].rounds,answered:false,currentWord:'',userInput:[],shuffled:bank.sort(()=>Math.random()-0.5),availableLetters:[]}
+  g8State={round:0,maxRound:diffRow(diff).rounds,answered:false,currentWord:'',userInput:[],shuffled:bank.sort(()=>Math.random()-0.5),availableLetters:[]}
   state.currentPlayer=0; updateGameStarDisplay(); nextG8Round()
 }
 function nextG8Round(){
