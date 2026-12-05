@@ -84,7 +84,27 @@ async function inOwnBrowser (name, body) {
   const quiet = s => s.has && s.master === 0 && s.audioMuted === true && s.gains.every(g => g === 0) && s.media.every(m => m === true)
   const loud = s => s.has && s.master === 1 && s.audioMuted === false && s.gains.every(g => g === 1)
 
-  for (const [slug, w, h] of [['thomas-track-repair', 390, 844], ['thomas-lift-load-haul', 844, 390], ['batwheels-breakdown', 390, 844]]) await inOwnBrowser(slug, async (b, ok) => {
+  // PRD-61 stage 2: FILM_ALL=1 runs every film game (not in CI: 17 browsers), FILM_SHOTS=<dir> keeps a picture of each.
+  // M6: the sound button does not lie over a control of the game (a DOM element that takes a tap, read in the game frame).
+  const fs = await import('node:fs'), ALL = !!process.env.FILM_ALL, SHOTS = process.env.FILM_SHOTS || ''
+  const three = [['thomas-track-repair', 390, 844], ['thomas-lift-load-haul', 844, 390], ['batwheels-breakdown', 390, 844]]
+  const every = fs.readdirSync(new URL('../games/film/', import.meta.url)).filter(d => fs.existsSync(new URL('../games/film/' + d + '/index.html', import.meta.url))).sort().map((d, i) => [d, i % 2 ? 844 : 390, i % 2 ? 390 : 844])
+  const under = async (p, fr) => {
+    const box = await p.evaluate(() => { const r = document.getElementById('snd').getBoundingClientRect(), f = [...document.querySelectorAll('iframe')].map(e => e.getBoundingClientRect())[0]; return f ? { x: r.left - f.left, y: r.top - f.top, w: r.width, h: r.height } : null })
+    if (!box) return { hit: [], canvas: false }
+    return soon(() => fr.evaluate(b => {
+      const hit = new Set(); let canvas = false
+      for (const [dx, dy] of [[0.5, 0.5], [0.15, 0.15], [0.85, 0.15], [0.15, 0.85], [0.85, 0.85]]) for (const e of document.elementsFromPoint(b.x + b.w * dx, b.y + b.h * dy)) {
+        if (e.id === 'dunia-film-mute' || e === document.body || e === document.documentElement) continue
+        if (e.tagName === 'CANVAS') { canvas = true; continue }
+        const s = getComputedStyle(e)
+        if (s.visibility === 'hidden' || s.pointerEvents === 'none' || +s.opacity === 0) continue
+        if (/^(BUTTON|A|INPUT|SELECT)$/.test(e.tagName) || e.onclick || e.getAttribute('role') === 'button' || s.cursor === 'pointer') hit.add((e.id || e.className || e.tagName).toString().slice(0, 30))
+      }
+      return { hit: [...hit], canvas }
+    }, box), { hit: ['no answer'], canvas: false })
+  }
+  for (const [slug, w, h] of (ALL ? every : three)) await inOwnBrowser(slug, async (b, ok) => {
     const p = await b.newPage(); const errs = []; p.on('pageerror', e => errs.push(String(e).slice(0, 100)))
     await p.setViewport({ width: w, height: h, isMobile: true, hasTouch: true })
     await p.evaluateOnNewDocument(k => { try { if (!sessionStorage.getItem('qa-kept')) { localStorage.removeItem(k); sessionStorage.setItem('qa-kept', '1') } } catch (e) {} }, KEY)
@@ -101,6 +121,13 @@ async function inOwnBrowser (name, body) {
     const playing = await button(p)
     ok(good(playing) && playing.pressed === 'false', `M2 ${slug} while playing: ${show(playing)}, pressed ${playing && playing.pressed}`)
     await p.evaluate(() => document.body.classList.add('dim')); await sleep(400)
+    const u = await under(p, fr)
+    ok(u.hit.length === 0, `M6 ${slug} ${w}x${h}: game controls under the sound button: ${u.hit.join(', ') || 'none'}${u.canvas ? ' (a canvas lies under it: read on the picture, not by this check)' : ''}`)
+    // M7: on a phone on its side the game fills the height and its own buttons sit in the top corners (Rail Muddle's
+    // "i" lay half under the word "Beranda"), so the way back is the icon alone there; upright it keeps its word
+    const bk = await p.evaluate(() => { const e = document.getElementById('back'), r = e.getBoundingClientRect(), sp = e.querySelector('span'); return { w: Math.round(r.width), h: Math.round(r.height), word: !!sp && sp.getClientRects().length > 0, label: e.getAttribute('aria-label') || '' } })
+    ok(h < 480 ? bk.w <= 56 && bk.h >= 48 && !bk.word && bk.label.length > 5 : bk.h >= 48 && bk.word, `M7 ${slug} ${w}x${h}: the way back is ${bk.w}x${bk.h}, its word ${bk.word ? 'shown' : 'hidden'}, label "${bk.label}"`)
+    if (SHOTS) await p.screenshot({ path: `${SHOTS}/${slug}.png` }).catch(() => {})
     const dim = await button(p)
     ok(good(dim), `M2 ${slug} after the idle dim: ${show(dim)}`)
     const s0 = await probe(fr)
@@ -135,7 +162,7 @@ async function inOwnBrowser (name, body) {
       await p.evaluate(k => localStorage.removeItem(k), KEY)
     }
   })
-  ok(measured >= (CI ? 1 : 4), `M2-M5 measured in full on ${measured} of 4 pages${notMeasured.length ? ' (not measured: ' + notMeasured.join(', ') + ')' : ''}`)
+  ok(measured >= (CI ? 1 : ALL ? every.length + 1 : 4), `M2-M6 measured in full on ${measured} of ${(ALL ? every.length : 3) + 1} pages${notMeasured.length ? ' (not measured: ' + notMeasured.join(', ') + ')' : ''}`)
 }
 console.log(`qa-prd61-film-mute: ${pass} passed, ${fail} failed`)
 process.exit(fail ? 1 : 0)

@@ -1,7 +1,7 @@
 # PRD-61: di mana ada suara bicara, tombol mute / unmute selalu terlihat
 
 - **Sumber:** owner 2026-11-28, "jika ada sound tts itu selalu ada visible button utk mute/unmute suara".
-- **Status:** tahap 1 selesai (v65.05). Tahap 2 belum dikerjakan.
+- **Status:** tahap 1 selesai (v65.05). Tahap 2 selesai (v65.46), dengan dua batas di bawah.
 
 ## Keadaan sebelum (diukur 2026-11-28, 48 halaman: 31 `games/*.html` + 17 film)
 - Suara mesin (TTS) mati di seluruh aplikasi sejak PRD-55 (`SPEECH_OFF` di `games/data/speak.js`); `speechSynthesis.speak`
@@ -60,3 +60,26 @@ atas; bila sudut itu sudah dipakai kontrol layar, salinan turun ke bawahnya.
 
 Batas jujur 2a: layar dibuat aktif oleh gate (bukan lewat alur main), jadi isi dinamis (misalnya kartu saat bertarung)
 belum ikut diukur.
+
+## Tahap 2 (v65.46): semua 17 game film di browser, tombol tidak menutupi kontrol game
+
+- **M6** tombol suara tidak berada di atas kontrol game (elemen DOM yang menerima ketukan, dibaca di bingkai game).
+- **M7** HP mendatar (tinggi < 480 px): tombol kembali hanya ikon, 52x52. HP tegak: tetap dengan kata "Beranda", tinggi 48 px.
+- `FILM_ALL=1 node tools/qa-prd61-film-mute.mjs` menjalankan ke-17 game (bergantian tegak dan mendatar);
+  `FILM_SHOTS=<dir>` menyimpan foto tiap game. Tidak di CI (17 browser); CI tetap 3 game + halaman film sendiri.
+
+**Hasil sapuan 17 game (2026-12-05):** 169 lulus, 3 gagal.
+- M2, M3, M4 (tombol terlihat, bisu, bertahan setelah reload) lulus di 16 game.
+- M6: tidak ada kontrol DOM game di bawah tombol suara, di 17 game.
+- **Temuan dari foto, bukan dari gate:** di HP mendatar tombol "Beranda" (114 px) menutupi separuh tombol "i" milik
+  game di Rail Muddle dan menyentuh tombol "i" Batwheels Jigsaw. Tingginya juga 44 px. Diperbaiki oleh M7 (merah dulu:
+  114x44); foto Rail Muddle sesudahnya dilihat, tombol "i" dan pengeras game bebas.
+
+**Batas jujur tahap 2:**
+- `batwheels-pranking-prank`: halaman tidak menjawab dalam 150 detik setelah langkah "suara nyala"; bisu dan reload
+  di game itu belum terbukti. Sebab belum dicari.
+- `thomas-jigsaw`: 2 galat halaman "EncodingError: Unable to decode audio data" di browser uji. Bisu tetap lulus.
+  Belum diperiksa apakah galat itu juga muncul di HP (bisa jadi kodek browser uji).
+- Game berbasis kanvas (8 dari 9 yang diuji mendatar): kontrol di dalam kanvas tidak terbaca oleh M6. Foto diambil
+  di layar muat atau judul, belum di tengah permainan; 9 game lain hanya difoto tegak.
+- Bunyi nyata di pengeras tetap tidak didengar.

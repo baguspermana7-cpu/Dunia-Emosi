@@ -23,7 +23,7 @@
   /* Always-visible HOME button — clear claymorphism pill (icon + label), top-left safe-area,
      ABOVE the game (z-index high). Never dims below .72 so a kid can always leave the game. */
   #back{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);left:calc(env(safe-area-inset-left,0px) + 10px);z-index:2147483000;
-    display:flex;align-items:center;gap:7px;min-height:44px;padding:8px 15px 8px 11px;border:0;cursor:pointer;
+    display:flex;align-items:center;gap:7px;min-height:48px;padding:8px 15px 8px 11px;border:0;cursor:pointer;
     font-family:'Fredoka One','Baloo 2',system-ui,sans-serif;font-size:15px;font-weight:800;color:#3a2b12;
     background:linear-gradient(180deg,#fff2c2,#ffd968);border-radius:16px;
     box-shadow:0 4px 0 #d9a92e,0 8px 18px rgba(0,0,0,.5),inset 0 2px 5px rgba(255,255,255,.85);
@@ -32,6 +32,8 @@
   #back svg{width:20px;height:20px;flex-shrink:0}
   /* dim only slightly when idle — still clearly visible */
   body.dim #back{opacity:.72}
+  /* PRD-61 M7: a phone on its side: the icon alone, so the game's own corner buttons stay clear */
+  @media(max-height:480px){#back{width:52px;height:52px;padding:0;justify-content:center}#back span{display:none}}
   /* PRD-61: sound on / off, always on screen (the games have recorded voice-over and no switch of their own) */
   #snd{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);right:calc(env(safe-area-inset-right,0px) + 10px);z-index:2147483000;
     width:52px;height:52px;display:flex;align-items:center;justify-content:center;padding:0;border:0;cursor:pointer;color:#3a2b12;
@@ -226,7 +228,7 @@
     #pick .pgrid{grid-template-columns:repeat(3,1fr)}
   }
 </style>
-<link rel="stylesheet" href="../assets/fonts/fonts.css?v=v65.45-20261205f">
+<link rel="stylesheet" href="../assets/fonts/fonts.css?v=v65.46-20261205g">
 </head>
 <body>
   <button id="back" onclick="goHome()" aria-label="Kembali ke Film Anak">
@@ -289,7 +291,7 @@
   </div>
 <!-- Mesin cat: dipakai untuk pratinjau DAN untuk tekstur yang benar-benar
      dipakai balapan, jadi yang dilihat anak persis yang dia dapat. -->
-<script src="film/gg-paint.js?v=v65.45-20261205f"></script>
+<script src="film/gg-paint.js?v=v65.46-20261205g"></script>
 <script>
   // Whitelist — only these slugs may be framed (no arbitrary iframe injection).
   var GAMES = {
@@ -650,7 +652,7 @@
 </script>
 <!-- The film pages were the only two the child can reach that had no freeze
      watchdog, so a hang here left no evidence at all. -->
-<script src="data/speak.js?v=v65.45-20261205f"></script>
+<script src="data/speak.js?v=v65.46-20261205g"></script>
 <script>
   // PRD-61: the sound button. It writes the one sound setting; film-mute.js inside the game applies it.
   (function(){
@@ -673,9 +675,9 @@
     draw();
   })();
 </script>
-<script src="data/freeze-watchdog.js?v=v65.45-20261205f"></script>
-<script src="sw-reload.js?v=v65.45-20261205f"></script>
-<script src="vendor/sakuga/core.js?v=v65.45-20261205f" defer></script>
-<script src="data/dunia-sakuga.js?v=v65.45-20261205f" defer></script>
+<script src="data/freeze-watchdog.js?v=v65.46-20261205g"></script>
+<script src="sw-reload.js?v=v65.46-20261205g"></script>
+<script src="vendor/sakuga/core.js?v=v65.46-20261205g" defer></script>
+<script src="data/dunia-sakuga.js?v=v65.46-20261205g" defer></script>
 </body>
 </html>
