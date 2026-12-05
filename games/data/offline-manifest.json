@@ -1,6 +1,6 @@
 {
  "about": "PRD-23: files each beranda game needs offline. Built by tools/build-offline-manifest.mjs; do not edit.",
- "bytes": 192414252,
+ "bytes": 192415339,
  "games": {
   "3": {
    "page": "index.html",

@@ -217,3 +217,4 @@ D2 (lima game mulai dari tingkat penguasaan), D3 (huruf dan kata masuk antrean u
   dijalankan: 90 terpaku ke `localhost:8081` (port proyek lain) sehingga tidak bisa menguji tree ini. Tiga yang
   gagal: `qa-asset-index` (1 berkas `face-chip.webp` di luar indeks, dipakai lewat path), `qa-train-sprites`
   (butuh artefak build), `qa-g27-pics` (92 gambar di bawah 128 px, hutang gambar lama).
+- **Kosakata: contoh kalimat lengkap.** 22 kata tanpa contoh (tidak muncul di korpus) diberi contoh tulisan tangan di `tools/build-english-vocab.mjs` (`EXTRA`); 649 dari 649 kini punya contoh dua bahasa yang memuat katanya. Hukum baru di `test-english-vocab` (9 cek, mutasi 4/4); data lama gagal 22.

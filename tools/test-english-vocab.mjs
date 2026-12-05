@@ -27,6 +27,10 @@ check('bank: no empty field, no word twice, no emoji, meaning differs from the w
   assert.ok(v.words.length >= 600, 'only ' + v.words.length + ' words')
 }, v => { v.words[5][1] = v.words[5][0] })
 
+check('examples: every word has an example sentence in both languages, and the English one contains the word', v => {
+  const bad = v.words.filter(w => !w[5] || !w[6] || !w[5].toLowerCase().includes(w[0].toLowerCase())).map(w => w[0])
+  if (bad.length) throw new Error(bad.length + ' words without a usable example: ' + bad.slice(0, 6).join(', '))
+}, v => { v.words[3][5] = '' })
 check('audience: small children get only picture words, adults get everything', v => {
   const k = E.index(v, 'kecil'), s = E.index(v, 'sd'), d = E.index(v, 'dewasa')
   assert.ok(k.words.every(w => w.aud === 'k')); assert.ok(s.words.every(w => w.aud !== 'a')); assert.equal(d.words.length, v.words.length)

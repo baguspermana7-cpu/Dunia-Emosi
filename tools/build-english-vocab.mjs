@@ -30,6 +30,21 @@ for (const mode of ['kecil', 'sd', 'dewasa']) for (const u of Object.values(w.En
   if (!has || (has.mode === mode && r[0].length < has.en.length)) example[kw] = { en: r[0], id: r[1], mode }
 }
 
+// 22 words appear in no corpus sentence at all: a hand-written example each (2026-12-06), used only when the corpus has none
+const EXTRA = Object.fromEntries([
+  ['boy', 'The boy is my friend.', 'Anak laki-laki itu teman saya.'], ['girl', 'The girl is happy.', 'Anak perempuan itu senang.'],
+  ['baby', 'The baby is sleeping.', 'Bayi itu sedang tidur.'], ['student', 'I am a student.', 'Saya seorang murid.'],
+  ['man', 'The man is tall.', 'Pria itu tinggi.'], ['woman', 'The woman is kind.', 'Wanita itu baik hati.'],
+  ['forty dirhams', 'It costs forty dirhams.', 'Harganya empat puluh dirham.'], ['under the bed', 'The ball is under the bed.', 'Bolanya ada di bawah tempat tidur.'],
+  ['exam', 'I have an exam tomorrow.', 'Saya ada ujian besok.'], ['five dirhams', 'The bread is five dirhams.', 'Rotinya lima dirham.'],
+  ['eight dirhams', 'The milk is eight dirhams.', 'Susunya delapan dirham.'], ['packet', 'I need a packet of rice.', 'Saya perlu sebungkus beras.'],
+  ['organic', 'Do you have organic vegetables?', 'Apakah ada sayuran organik?'], ['twelve dirhams', 'The eggs are twelve dirhams.', 'Telurnya dua belas dirham.'],
+  ['cucumber', 'I want one cucumber.', 'Saya mau satu timun.'], ['seat belt', 'Please wear your seat belt.', 'Tolong pakai sabuk pengaman.'],
+  ['registration', 'Where is the registration desk?', 'Di mana meja pendaftaran?'], ['furniture', 'Does the flat have furniture?', 'Apakah apartemennya ada perabot?'],
+  ['currency', 'The currency here is the dirham.', 'Mata uang di sini adalah dirham.'], ['three hundred dirhams', 'The fee is three hundred dirhams.', 'Biayanya tiga ratus dirham.'],
+  ['queue', 'Please wait in the queue.', 'Tolong tunggu di antrean.'], ['document', 'I need this document.', 'Saya perlu dokumen ini.']
+].map(r => [r[0], { en: r[1], id: r[2], mode: 'extra' }]))
+
 // a word that is never a key word still gets an example: the shortest sentence that contains it as a whole word
 const all = []
 for (const mode of ['kecil', 'sd', 'dewasa']) for (const u of Object.values(w.EnglishCorpus.units)) for (const r of u[mode] || []) all.push({ en: r[0], id: r[1], mode, low: ' ' + r[0].toLowerCase().replace(/[^a-z' -]/g, ' ').replace(/\s+/g, ' ') + ' ' })
@@ -50,7 +65,7 @@ for (const [pool, list] of Object.entries(POOLS)) {
     const aud = e.a || ADULT.has(topic) ? 'a' : e.k ? 'k' : 's'
     const old = seen.get(key)
     if (old) { if ('ksa'.indexOf(aud) < 'ksa'.indexOf(old.aud)) old.aud = aud; return }   // first pool wins, the widest audience is kept
-    seen.set(key, { en, id, kind: e.kind || 'x', topic: NUMBER.test(id) ? 'numbers' : topic, aud, rank, ex: example[key] || anyExample(key) })
+    seen.set(key, { en, id, kind: e.kind || 'x', topic: NUMBER.test(id) ? 'numbers' : topic, aud, rank, ex: example[key] || anyExample(key) || EXTRA[key] })
   })
 }
 const rows = [...seen.values()].sort((a, b) => TOPICS.findIndex(t => t[0] === a.topic) - TOPICS.findIndex(t => t[0] === b.topic) || 'ksa'.indexOf(a.aud) - 'ksa'.indexOf(b.aud) || a.rank - b.rank || a.en.localeCompare(b.en))
