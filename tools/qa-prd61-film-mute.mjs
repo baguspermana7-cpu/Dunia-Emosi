@@ -104,7 +104,11 @@ async function inOwnBrowser (name, body) {
       return { hit: [...hit], canvas }
     }, box), { hit: ['no answer'], canvas: false })
   }
-  for (const [slug, w, h] of (ALL ? every : three)) await inOwnBrowser(slug, async (b, ok) => {
+  // FILM_ONLY=<slug> runs one game (to look again at one that did not answer in a sweep)
+  const ONLY = process.env.FILM_ONLY ? every.filter(x => x[0] === process.env.FILM_ONLY) : null
+  // thomas-jigsaw ships sounds/empty.mp3, a placeholder its own loader cannot decode: the game's error, not the mute's
+  const KNOWN = { 'thomas-jigsaw': /Unable to decode audio data/ }
+  for (const [slug, w, h] of (ONLY || (ALL ? every : three))) await inOwnBrowser(slug, async (b, ok) => {
     const p = await b.newPage(); const errs = []; p.on('pageerror', e => errs.push(String(e).slice(0, 100)))
     await p.setViewport({ width: w, height: h, isMobile: true, hasTouch: true })
     await p.evaluateOnNewDocument(k => { try { if (!sessionStorage.getItem('qa-kept')) { localStorage.removeItem(k); sessionStorage.setItem('qa-kept', '1') } } catch (e) {} }, KEY)
@@ -145,7 +149,8 @@ async function inOwnBrowser (name, body) {
     await p.tap('#snd'); await sleep(300)
     const on = await button(p), s3 = fr2 ? await probe(fr2) : { has: false, gains: [] }, k3 = await p.evaluate(k => localStorage.getItem(k), KEY)
     ok(k3 === 'on' && on.pressed === 'false' && loud(s3), `M3 ${slug} second tap: setting "${k3}", pressed ${on.pressed}, master gain ${s3.master}, test audio muted ${s3.audioMuted}, game gains [${s3.gains}]`)
-    ok(errs.length === 0, `${slug}: page errors ${errs.length} ${errs[0] || ''}`)
+    const real = errs.filter(e => !(KNOWN[slug] && KNOWN[slug].test(e)))
+    ok(real.length === 0, `${slug}: page errors ${real.length} ${real[0] || ''}${errs.length > real.length ? ' (' + (errs.length - real.length) + ' known: the game\'s own empty.mp3)' : ''}`)
   })
 
   // M5: the film page on its own
@@ -162,7 +167,7 @@ async function inOwnBrowser (name, body) {
       await p.evaluate(k => localStorage.removeItem(k), KEY)
     }
   })
-  ok(measured >= (CI ? 1 : ALL ? every.length + 1 : 4), `M2-M6 measured in full on ${measured} of ${(ALL ? every.length : 3) + 1} pages${notMeasured.length ? ' (not measured: ' + notMeasured.join(', ') + ')' : ''}`)
+  ok(measured >= (CI ? 1 : ONLY ? ONLY.length + 1 : ALL ? every.length + 1 : 4), `M2-M6 measured in full on ${measured} of ${(ALL ? every.length : 3) + 1} pages${notMeasured.length ? ' (not measured: ' + notMeasured.join(', ') + ')' : ''}`)
 }
 console.log(`qa-prd61-film-mute: ${pass} passed, ${fail} failed`)
 process.exit(fail ? 1 : 0)

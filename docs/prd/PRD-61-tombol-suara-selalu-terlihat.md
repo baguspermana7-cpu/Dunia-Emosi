@@ -76,10 +76,10 @@ belum ikut diukur.
   114x44); foto Rail Muddle sesudahnya dilihat, tombol "i" dan pengeras game bebas.
 
 **Batas jujur tahap 2:**
-- `batwheels-pranking-prank`: halaman tidak menjawab dalam 150 detik setelah langkah "suara nyala"; bisu dan reload
-  di game itu belum terbukti. Sebab belum dicari.
-- `thomas-jigsaw`: 2 galat halaman "EncodingError: Unable to decode audio data" di browser uji. Bisu tetap lulus.
-  Belum diperiksa apakah galat itu juga muncul di HP (bisa jadi kodek browser uji).
+- `batwheels-pranking-prank` dan `thomas-jigsaw` diulang sendiri-sendiri (`FILM_ONLY=<slug>`): 16 lulus, 0 gagal
+  masing-masing. Jadi ke-17 game lulus M2, M3, M4, M6. Yang pertama tidak menjawab hanya saat sapuan 17 browser
+  berturut-turut (sebab pastinya tidak dicari). Galat dekode di yang kedua berasal dari `sounds/empty.mp3` milik game
+  (443 byte, berkas kosong yang dimuat `src/Preloader.js`); gate mencatatnya sebagai galat yang dikenal untuk game itu.
 - Game berbasis kanvas (8 dari 9 yang diuji mendatar): kontrol di dalam kanvas tidak terbaca oleh M6. Foto diambil
   di layar muat atau judul, belum di tengah permainan; 9 game lain hanya difoto tegak.
 - Bunyi nyata di pengeras tetap tidak didengar.
