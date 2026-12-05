@@ -23,7 +23,7 @@ jobs:
     # PRD-63 E6: one job took 75+ min, so the browser gates run as three parallel shards (every third gate each;
     # the static gates run in each shard). tools/test-ci-shards.mjs proves the shards cover every gate once.
     strategy:
-      fail-fast: true
+      fail-fast: false   # each shard reports its own failures; deploy still needs all three
       matrix:
         shard: [0, 1, 2]
     timeout-minutes: 60

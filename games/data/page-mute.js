@@ -99,7 +99,8 @@
     })
     D.body.appendChild(btn)
     if (nat) new W.MutationObserver(copy).observe(nat, { attributes: true, childList: true, subtree: true })
-    W.setInterval(tick, 300); W.addEventListener('resize', tick); tick()
+    // PRD-63 E2: no work in a hidden tab (the tick read the page up to 180 times a second while hidden)
+    W.setInterval(function () { if (!D.hidden) tick() }, 300); D.addEventListener('visibilitychange', function () { if (!D.hidden) tick() }); W.addEventListener('resize', tick); tick()
   }
   if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', boot); else boot()
   W.DuniaPageMute = { tick: tick }

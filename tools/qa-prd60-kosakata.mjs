@@ -53,11 +53,11 @@ try {
     await p.waitForFunction(() => window.__kosakata && document.querySelectorAll('.kv-node').length > 10, { timeout: 15000 })
     const tag = `${w}x${h}`
     const m = await p.evaluate(() => ({ nodes: document.querySelectorAll('.kv-node').length, open: document.querySelectorAll('.kv-node:not([disabled])').length, cur: (document.querySelector('.kv-cur') || {}).dataset?.level, bubble: (document.querySelector('.kv-bubble') || {}).textContent,
-      units: document.querySelectorAll('.kv-unit').length, emoji: /\p{Extended_Pictographic}/u.test(document.body.innerText), sx: document.documentElement.scrollWidth - innerWidth,
+      units: document.querySelectorAll('.kv-unit').length, sndRight: Math.round(innerWidth - document.getElementById('kv-snd').getBoundingClientRect().right), tabsTop: Math.round(document.getElementById('kv-modes').getBoundingClientRect().top - document.querySelector('.u-top').getBoundingClientRect().bottom), emoji: /\p{Extended_Pictographic}/u.test(document.body.innerText), sx: document.documentElement.scrollWidth - innerWidth,
       xs: [...document.querySelectorAll('.kv-row')].slice(0, 8).map(e => Math.round(e.getBoundingClientRect().left + e.getBoundingClientRect().width / 2)) }))
     const s0 = await st(p)
-    ok(m.nodes === s0.levels && m.open === 1 && m.cur === '1' && m.bubble === 'Mulai' && m.units >= 10 && !m.emoji && m.sx <= 0 && new Set(m.xs).size >= 4,
-      `K1 ${tag}: ${m.nodes} nodes for ${s0.levels} levels in ${m.units} topics, ${m.open} open, current ${m.cur} "${m.bubble}", path x positions ${m.xs.slice(0, 5).join(' ')}, emoji ${m.emoji}, horizontal scroll ${m.sx}`)
+    ok(m.nodes === s0.levels && m.open === 1 && m.cur === '1' && m.bubble === 'Mulai' && m.units >= 10 && !m.emoji && m.sx <= 0 && new Set(m.xs).size >= 4 && m.sndRight <= Math.max(24, (w - 880) / 2 + 24) && m.tabsTop >= 0,
+      `K1 ${tag}: ${m.nodes} nodes for ${s0.levels} levels in ${m.units} topics, ${m.open} open, current ${m.cur} "${m.bubble}", path x positions ${m.xs.slice(0, 5).join(' ')}, emoji ${m.emoji}, horizontal scroll ${m.sx}; sound button ${m.sndRight} px from the right edge, learner tabs ${m.tabsTop} px below the top bar`)
     if (SHOTS) await p.screenshot({ path: `${SHOTS}/kv-map-${tag}.png` })
 
     // K2: level 1, all right

@@ -10,7 +10,7 @@
   var KEY = 'english-kosakata-v1'
   var TOKEN = ((document.currentScript && document.currentScript.src.match(/[?&]v=([^&]+)/)) || [])[1] || ''
   var Q = TOKEN ? '?v=' + TOKEN : ''
-  var HUES = [262, 199, 152, 28, 340, 45, 174, 12, 222, 290]                 // one colour per topic, in topic order
+  var HUES = [262, 199, 152, 28, 340, 45, 174, 12, 222, 290], LIGHT = [46, 38, 30, 38, 44, 30, 30, 44, 46, 44]   // lightness per hue: white text keeps 4.5:1 (green, yellow and teal need a darker tone)                 // one colour per topic, in topic order
   var KIND = { meet: 'Kata baru', en2id: 'Apa artinya?', id2en: 'Pilih kata Inggrisnya', listen: 'Dengar, lalu pilih artinya', cloze: 'Lengkapi kalimat', spell: 'Susun hurufnya', typed: 'Ketik kata Inggrisnya', match: 'Pasangkan kata dan artinya', kilat: 'Kilat: benar atau salah?' }
   var ICON = {
     lock: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none"/></svg>',
@@ -32,7 +32,7 @@
   function today () { var d = new Date(); return Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 86400000) }
   function streak () { var n = 0, t = today(); if (meta.days.indexOf(t) < 0) t--; while (meta.days.indexOf(t) >= 0) { n++; t-- } return n }
   function esc (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c] }) }
-  function hueOf (topic) { var i = V.topics.findIndex(function (t) { return t[0] === topic }); return HUES[(i < 0 ? 0 : i) % HUES.length] }
+  function hueOf (topic) { var i = V.topics.findIndex(function (t) { return t[0] === topic }), k = (i < 0 ? 0 : i) % HUES.length; return HUES[k] + ';--l:' + LIGHT[k] + '%' }   // goes into style="--h:…"
 
   /* the picture of a word: its photo, else a drawn actor (weather, feeling, person, colour, day), else a letter tile */
   function art (w) {
@@ -86,7 +86,7 @@
     })
     $('kv-path').innerHTML = html
     chips(); show('kv-map')
-    var node = document.querySelector('.kv-cur'); if (node && node.scrollIntoView) node.scrollIntoView({ block: 'center' })
+    var node = document.querySelector('.kv-cur'); if (cur > 2 && node && node.scrollIntoView) node.scrollIntoView({ block: 'center' })   // the first levels sit under the learner tabs: stay at the top
   }
   function sheet (n) {
     var l = idx.levels[n - 1], st = E.STAGES[l.stage]

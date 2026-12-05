@@ -176,3 +176,10 @@ D2 (lima game mulai dari tingkat penguasaan), D3 (huruf dan kata masuk antrean u
   (stiker dan lencana kereta), Timmy Kapal, Mojo, Lokomotif, Balapan Kereta. Tambahan: Kosakata memberi satu lencana
   per topik yang semua levelnya berbintang (sumber `kosakata`). Hukum K7 di `qa-prd60-kosakata`: 0 lencana sebelum,
   1 sesudah level terakhir topik, lulus kedua tidak menambah. Game lain belum ditambah.
+- **E2 selesai.** `qa-hidden-timers-all`: 35 halaman dari `readdirSync`, kerja DOM dari `setInterval`/`setTimeout`
+  saat tab tersembunyi dihitung 3 detik. Merah: 6 halaman di atas 30 unit, semuanya dari `page-mute.js` (sampai 540
+  unit di Selamatkan Kereta). Sesudah timer itu berhenti saat tersembunyi: 0 dari 35. Daftar ratchet kosong.
+  Batas: rAF tidak dihitung (browser asli menghentikannya sendiri; `hidden` paksaan tidak).
+- **E6 terukur sebagian.** Run `794f04da`: tiga pecahan jalan sejajar; pecahan 2 selesai dalam 10 menit 23 detik dan
+  gagal sah di `qa-game-a11y` (Kosakata belum punya entri ratchet; 3 teks kontras rendah). Diperbaiki: lightness
+  per rona topik, 0 teks kontras rendah, entri ditambahkan.

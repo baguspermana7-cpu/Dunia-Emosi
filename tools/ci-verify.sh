@@ -218,6 +218,8 @@ if [ "${CI_SMOKE:-}" = "1" ]; then
   echo "== play feel: G8 wrong tile shakes, G18 quiz reports answers, screens fade in, pictures breathe (PRD-63 A)"
   run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd63a-feel.mjs
   run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd63b-smoke.mjs
+  echo "== no timer work in a hidden tab on every game page (PRD-63 E2; ratchet tools/hidden-timers-baseline.json)"
+  run env QA_BASE="http://127.0.0.1:$port" node tools/qa-hidden-timers-all.mjs
   echo "== no emoji left on screen: hub, parent dashboard, every game page (strict pages none at all)"
   run node tools/audit-no-emoji.mjs
 fi
