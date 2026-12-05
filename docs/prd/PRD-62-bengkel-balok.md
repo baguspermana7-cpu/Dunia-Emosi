@@ -270,3 +270,20 @@ Anak tetap bebas memilih warna apa pun untuk angka apa pun.
 - H-d kursor jauh di kiri lalu jauh di kanan: gambar wajah berbeda.
 - H-e lima corak: balok bercorak berbeda dari balok polos sewarna; `pattern` tersimpan dan bertahan sesudah muat ulang.
 - H-f inti: stempel tanpa `pattern` sah; `pattern` 7 atau "x" ditolak (karya dianggap rusak, halaman tetap terbuka).
+
+## 12. Wajah lebih menarik, warna lebih hidup (owner 2026-12-05)
+
+Owner: "balok2 itu wajahnya kurang menarik dan warnanya kurang vibrant dan yang bagus seperti number block".
+Batas bagian 11.1 tetap: mutu yang dituju setara, rupa tetap buatan sendiri.
+
+| Perubahan | Sebelum | Sesudah |
+|---|---|---|
+| Warna balok | `hsl(h 69% 55%)` | `hsl(h 92% 54%)`; 8 pot: merah, jingga, kuning, hijau, toska, biru, ungu, merah muda |
+| Mata | jari-jari 0,11 kotak | 0,155 (lebar 0,175), pupil 60 % mata, dua kilau |
+| Mulut | lebar 0,40 | lebar 0,50, gigi dan lidah di raut riang dan geli |
+| Pipi | merah pudar | merah muda terang |
+| Kilap balok | pita persegi | pita membulat |
+| Tangan tokoh | warna stempel wajah (salah: bisa hijau di badan merah muda) | warna badan |
+
+Hukum H-f (`qa-prd62-bengkel`): saturasi warna badan tokoh di layar minimal 85 %; tangan tokoh berwarna sama
+dengan badannya (selisih rona di bawah 12 derajat). Ukuran mata dan mulut dinilai dari tangkapan layar, bukan hukum.

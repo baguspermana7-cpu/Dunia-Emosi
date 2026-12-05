@@ -58,7 +58,7 @@
   }
 
   const clamp = (n, min, max) => Math.min(max, Math.max(min, n))
-  const color = (h, b) => 'hsl(' + Math.round(h * 3.59) + ' 69% ' + clamp(55 + b * .7, 20, 90) + '%)'
+  const color = (h, b) => 'hsl(' + Math.round(h * 3.59) + ' 92% ' + clamp(54 + b * .7, 18, 92) + '%)'   // PRD-62 section 12: saturated, toy-bright
   const cellAt = (p, view = camera) => ({
     x: Math.floor((p.x - view.x) / view.zoom),
     y: Math.floor((p.y - view.y) / view.zoom)
@@ -96,28 +96,29 @@
     const f = FACES[variant % FACES.length], look = drawFace.look || f.look || [0, 0]
     g.lineCap = g.lineJoin = 'round'
     if (f.cheeks) {
-      g.fillStyle = 'rgba(214, 72, 72, ' + (f.blush || .4) + ')'
-      for (const x of [.17, .83]) { g.beginPath(); g.ellipse(x, .6, .09, .06, 0, 0, Math.PI * 2); g.fill() }
+      g.fillStyle = 'rgba(255, 92, 120, ' + (f.blush || .55) + ')'
+      for (const x of [.13, .87]) { g.beginPath(); g.ellipse(x, .64, .1, .065, 0, 0, Math.PI * 2); g.fill() }
     }
     for (const side of [-1, 1]) {
-      const x = .5 + side * .19, y = .4, r = f.eye === 'wide' ? .135 : f.eye === 'uneven' ? (side < 0 ? .13 : .085) : .11
+      const x = .5 + side * .2, y = .38, r = f.eye === 'wide' ? .175 : f.eye === 'uneven' ? (side < 0 ? .165 : .115) : .155
       const closed = shut || f.eye === 'arc' || f.eye === 'squeeze' || (f.eye === 'wink' && side > 0)
       g.strokeStyle = INK
-      g.lineWidth = .045
+      g.lineWidth = .05
       if (closed) {
         g.beginPath()
-        if (f.eye === 'squeeze' && !shut) { g.moveTo(x - side * .09, y - .07); g.lineTo(x + side * .07, y); g.lineTo(x - side * .09, y + .07) }
-        else if (f.eye === 'arc' && !shut) g.arc(x, y + .05, .09, Math.PI * 1.1, Math.PI * 1.9)
-        else g.arc(x, y - .05, .09, Math.PI * .15, Math.PI * .85)
+        if (f.eye === 'squeeze' && !shut) { g.moveTo(x - side * .12, y - .1); g.lineTo(x + side * .1, y); g.lineTo(x - side * .12, y + .1) }
+        else if (f.eye === 'arc' && !shut) g.arc(x, y + .07, .13, Math.PI * 1.1, Math.PI * 1.9)
+        else g.arc(x, y - .07, .13, Math.PI * .15, Math.PI * .85)
         g.stroke()
       } else {
         g.fillStyle = WHITE
         g.beginPath(); g.ellipse(x, y, r, r * 1.12, 0, 0, Math.PI * 2); g.fill(); g.stroke()
-        const pr = f.eye === 'wide' ? r * .34 : r * .52, px = x + look[0] * (r - pr), py = y + look[1] * (r - pr) + (f.eye === 'lid' ? r * .25 : 0)
+        const pr = f.eye === 'wide' ? r * .42 : r * .6, px = x + look[0] * (r - pr), py = y + look[1] * (r - pr) + (f.eye === 'lid' ? r * .25 : 0)
         g.fillStyle = INK
         g.beginPath(); g.arc(px, py, pr, 0, Math.PI * 2); g.fill()
         g.fillStyle = WHITE
-        g.beginPath(); g.arc(px - pr * .35, py - pr * .35, pr * .32, 0, Math.PI * 2); g.fill()
+        g.beginPath(); g.arc(px - pr * .36, py - pr * .38, pr * .36, 0, Math.PI * 2); g.fill()
+        g.beginPath(); g.arc(px + pr * .38, py + pr * .34, pr * .16, 0, Math.PI * 2); g.fill()   // second, small sparkle
         if (f.eye === 'lid') {   // a heavy upper lid
           const drop = f.low ? r * .38 : 0
           g.save()
@@ -132,33 +133,37 @@
       }
       if (f.glasses) {
         g.strokeStyle = INK; g.lineWidth = .04
-        g.beginPath(); g.arc(x, y, .155, 0, Math.PI * 2); g.stroke()
+        g.beginPath(); g.arc(x, y, .19, 0, Math.PI * 2); g.stroke()
         if (side < 0) { g.beginPath(); g.moveTo(.5 - .04, y); g.lineTo(.5 + .04, y); g.stroke() }
       }
       if (f.brow) {
-        const lean = f.brow[side < 0 ? 0 : 1] * side * .09, by = y - r * 1.12 - .075
+        const lean = f.brow[side < 0 ? 0 : 1] * side * .09, by = Math.max(.07, y - r * 1.12 - .06)
         g.strokeStyle = INK; g.lineWidth = .05
         g.beginPath(); g.moveTo(x - .09, by + lean); g.lineTo(x + .09, by - lean); g.stroke()
       }
     }
     g.strokeStyle = INK
     g.lineWidth = .05
-    const my = .7, m = f.mouth
+    const my = .74, m = f.mouth
     g.beginPath()
     if (m === 'grin' || m === 'laugh') {
-      g.moveTo(.3, my - .04); g.quadraticCurveTo(.5, my + (m === 'laugh' ? .3 : .24), .7, my - .04); g.closePath()
-      g.fillStyle = '#7a2424'; g.fill(); g.stroke()
-      g.fillStyle = '#ee7b7b'
-      g.beginPath(); g.ellipse(.5, my + (m === 'laugh' ? .1 : .075), .09, .045, 0, 0, Math.PI * 2); g.fill()
+      const deep = m === 'laugh' ? .3 : .25
+      g.moveTo(.25, my - .06); g.quadraticCurveTo(.5, my + deep, .75, my - .06); g.closePath()
+      g.fillStyle = '#7a1730'; g.fill()
+      g.save(); g.clip()
+      g.fillStyle = WHITE; g.fillRect(.25, my - .07, .5, .055)                                     // teeth
+      g.fillStyle = '#ff7d94'; g.beginPath(); g.ellipse(.5, my + deep * .5, .12, .07, 0, 0, Math.PI * 2); g.fill()   // tongue
+      g.restore()
+      g.beginPath(); g.moveTo(.25, my - .06); g.quadraticCurveTo(.5, my + deep, .75, my - .06); g.closePath(); g.stroke()
       return
     }
     if (m === 'o' || m === 'o-small' || m === 'yawn') {
       const rx = m === 'o' ? .085 : m === 'yawn' ? .075 : .05, ry = m === 'o' ? .11 : m === 'yawn' ? .1 : .055
       g.ellipse(.5, my + .03, rx, ry, 0, 0, Math.PI * 2)
-      g.fillStyle = '#7a2424'; g.fill(); g.stroke()
+      g.fillStyle = '#7a1730'; g.fill(); g.stroke()
       return
     }
-    if (m === 'smile') { g.moveTo(.34 + (f.tilt || 0), my - .02); g.quadraticCurveTo(.5 + (f.tilt || 0), my + .13, .66 + (f.tilt || 0), my - .02 - (f.tilt || 0)) }
+    if (m === 'smile') { g.moveTo(.3 + (f.tilt || 0), my - .04); g.quadraticCurveTo(.5 + (f.tilt || 0), my + .15, .7 + (f.tilt || 0), my - .04 - (f.tilt || 0)) }
     else if (m === 'flat') { g.moveTo(.38, my + .03); g.quadraticCurveTo(.5, my + .06, .62, my + .03) }
     else if (m === 'firm') { g.moveTo(.37, my + .02); g.quadraticCurveTo(.5, my + .09, .63, my + .02) }
     else if (m === 'smirk') { g.moveTo(.34, my + .04); g.quadraticCurveTo(.52, my + .12, .68, my - .05) }
@@ -251,8 +256,8 @@
         g.fillStyle = color(stamp.hue, stamp.brightness + 24)
         for (const [dx, dy] of [[.27, .3], [.73, .3], [.5, .56], [.27, .8], [.73, .8]]) { g.beginPath(); g.arc(px + dx * z, py + dy * z, z * .075, 0, Math.PI * 2); g.fill() }
       }
-      g.fillStyle = '#ffffff66'
-      g.fillRect(px + z * .16, py + z * .12, z * .68, Math.max(1.5, z * .11))
+      g.fillStyle = '#ffffff70'
+      g.beginPath(); g.roundRect(px + z * .13, py + z * .1, z * .74, Math.max(1.5, z * .12), z * .06); g.fill()
       g.fillStyle = '#00000018'
       g.fillRect(px, py + z * .84, z, z * .16)
     }
@@ -311,7 +316,7 @@
     const lift = (calmly ? 0 : beat * z * .03) - (hop < 420 ? Math.abs(Math.sin(hop / 420 * Math.PI * 2)) * z * .28 * (1 - hop / 420) : 0)
     const cx = camera.x + (body.x0 + body.x1) / 2 * z, foot = camera.y + body.y1 * z, left = camera.x + body.x0 * z, right = camera.x + body.x1 * z
     const face = body.faces[0], armY = camera.y + Math.min(face.y + 1.1, body.y1 - .35) * z, swing = calmly ? .2 : Math.sin(now / 380 + body.x0) * .35
-    const skin = color(body.hue, body.brightness - 8)
+    const skin = color(body.hue, body.brightness + 4)
     ctx.save()
     ctx.translate(0, lift)
     ctx.lineCap = 'round'; ctx.strokeStyle = INK; ctx.lineWidth = Math.max(2, z * .09)
@@ -504,7 +509,7 @@
       if (!mine.length) continue
       const stamps = state.stamps.filter(stamp => stamp.vector === 'block' ? keys.has((stamp.x + stamp.cells[0][0]) + ',' + (stamp.y + stamp.cells[0][1])) : on(stamp))
       const xs = cells.map(cell => cell.x), ys = cells.map(cell => cell.y)
-      const body = { stamps, faces: mine, cells, keys, x0: Math.min(...xs), x1: Math.max(...xs) + 1, y0: Math.min(...ys), y1: Math.max(...ys) + 1, hue: cells[0].stamp.hue, brightness: cells[0].stamp.brightness }
+      const body = { stamps, faces: mine, cells, keys, x0: Math.min(...xs), x1: Math.max(...xs) + 1, y0: Math.min(...ys), y1: Math.max(...ys) + 1, hue: (cells.find(cell => cell.stamp.vector === 'block') || cells[0]).stamp.hue, brightness: (cells.find(cell => cell.stamp.vector === 'block') || cells[0]).stamp.brightness }
       living.push(body)
       for (const stamp of stamps) alive.add(stamp)
     }
@@ -716,7 +721,7 @@
   }
 
   // paint pots: seven fixed colours; the fine sliders can still mix any other
-  const POTS = [[3, 'Merah bata'], [12, 'Kuning'], [27, 'Hijau'], [47, 'Toska'], [62, 'Biru'], [76, 'Ungu'], [92, 'Merah muda']]
+  const POTS = [[0, 'Merah'], [8, 'Jingga'], [14, 'Kuning'], [30, 'Hijau'], [50, 'Toska'], [60, 'Biru'], [76, 'Ungu'], [90, 'Merah muda']]
   function pots() {
     $('pots').replaceChildren(...POTS.map(([h, name]) => {
       const button = document.createElement('button')

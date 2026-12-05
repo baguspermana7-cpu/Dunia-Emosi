@@ -320,6 +320,19 @@ try {
   const body = { alive: (await state()).alive, arm: (await region(-0.45, 0.6, -0.08, 1.6)).ink }
   f('H-a', lone.alive === 0 && body.alive === 1, 'a three-block tower is ' + lone.alive + ' character; with a face on it ' + body.alive)
   f('H-b', lone.arm === 0 && body.arm > 20, 'beside the tower, outside its squares: ' + lone.arm + ' drawn pixels before the face, ' + body.arm + ' after (an arm)')
+  { // H-f (section 12): vivid body colour, hands in the body's colour
+    const hsl = await page.evaluate(() => {
+      const s = JSON.parse(render_game_to_text()), c = document.getElementById('world'), k = c.width / c.getBoundingClientRect().width, z = s.camera.zoom, g = c.getContext('2d')
+      const toHsl = (r, g, b) => { r /= 255; g /= 255; b /= 255; const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn; if (!d) return [0, 0, l]; const sat = d / (1 - Math.abs(2 * l - 1)); let h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; return [(h * 60 + 360) % 360, sat, l] }
+      const at = (cx, cy) => g.getImageData(Math.round((s.camera.x + cx * z) * k), Math.round((s.camera.y + cy * z) * k), 1, 1).data
+      const body = toHsl(...at(.5, 1.55))
+      const d = g.getImageData(Math.round((s.camera.x - .45 * z) * k), Math.round((s.camera.y + .6 * z) * k), Math.round(.37 * z * k), Math.round(z * k)).data
+      let n = 0, sx = 0, sy = 0
+      for (let i = 0; i < d.length; i += 4) { const [h, sat, l] = toHsl(d[i], d[i + 1], d[i + 2]); if (sat > .6 && l > .3 && l < .8) { n++; sx += Math.cos(h * Math.PI / 180); sy += Math.sin(h * Math.PI / 180) } }
+      return { body, hand: n ? (Math.atan2(sy, sx) * 180 / Math.PI + 360) % 360 : null, n }
+    })
+    const gap = hsl.hand === null ? 999 : Math.min(Math.abs(hsl.hand - hsl.body[0]), 360 - Math.abs(hsl.hand - hsl.body[0]))
+    f('H-f', hsl.body[1] >= .85 && gap < 12, 'body colour saturation ' + Math.round(hsl.body[1] * 100) + ' % (need 85); hand hue ' + (hsl.hand === null ? 'none' : Math.round(hsl.hand)) + ' vs body hue ' + Math.round(hsl.body[0]) + ' over ' + hsl.n + ' hand pixels') }
   { const r = await rect(), s = await state()
     await page.mouse.move(r.left + 10, r.top + s.camera.y + .4 * s.camera.zoom); await sleep(120)
     const lookL = (await region(0, 0, 1, 1)).h
@@ -346,7 +359,7 @@ try {
 
   assert.deepEqual(errors, [])
   assert.deepEqual(F.filter(x => !x[1]).map(x => x[0]), [])
-  console.log('PASS PRD-62 Bengkel Balok — 8/8 browser laws, 10/10 play and face laws, 5/5 living laws')
+  console.log('PASS PRD-62 Bengkel Balok — 8/8 browser laws, 10/10 play and face laws, 6/6 living laws')
 } finally {
   await browser.close()
 }
