@@ -18,6 +18,11 @@ for (const f of fs.readdirSync(dir).filter(f => f.endsWith('.js')).sort()) {
 }
 const out = {}
 for (const x of sd.WORDS) { const k = x.w.toLowerCase(), p = sd.picPath(x); if (words.has(k) && fs.existsSync(path.join(root, p))) out[k] = [p, x.id] }
+// stage 2b: new pictures, and words that share a G27 picture (tools/english-pics-extra.json)
+const extra = JSON.parse(fs.readFileSync(path.join(root, 'tools/english-pics-extra.json'), 'utf8'))
+for (const [k, v] of Object.entries(extra.new)) { const p = 'assets/english/pics/' + k + '.webp'; if (words.has(k) && !out[k] && fs.existsSync(path.join(root, p))) out[k] = [p, v[1]] }
+for (const [k, v] of Object.entries(extra.same)) { const x = sd.find(v[0]); if (words.has(k) && !out[k] && x && fs.existsSync(path.join(root, sd.picPath(x)))) out[k] = [sd.picPath(x), v[1]] }
+for (const [k, v] of Object.entries(extra.many)) { const x = sd.find(v[0]); if (words.has(k) && !out[k] && x && fs.existsSync(path.join(root, sd.picPath(x)))) out[k] = [sd.picPath(x), v[1], 3] }
 // stage 2a: a plural noun ("apples") is drawn as its singular picture three times. Only key words used as a countable
 // noun in every sentence (class ending .n, .cn or .need), so the verb "drinks" never gets three drinks.
 const single = k => [k.replace(/ies$/, 'y'), k.replace(/es$/, ''), k.replace(/s$/, '')].filter(x => x !== k)

@@ -408,3 +408,18 @@ tanpa suara belum cocok untuk anak yang belum bisa membaca.
 - Hukum (merah dulu): peta memuat >= 40 kata jamak, "apples" memakai gambar "apple", tidak ada kata kerja; soal jamak
   menampilkan 3 gambar termuat, tidak keluar layar. `qa-prd60-english` 29 lulus. Layar tegak dan mendatar dilihat.
 - Masih tanpa gambar: 282 kata. Level 1, 3, 11, 21, 23 tetap nol. Itu tahap 2b (gambar baru, Fluent Emoji MIT).
+
+## 18. Hasil 60D tahap 2b (v65.45): 27 gambar baru dan 6 kata berbagi gambar
+
+- 27 gambar baru dari Fluent Emoji 3D (MIT, lisensi di `assets/english/pics/FLUENT-EMOJI-LICENSE.txt`), 228 KB, dibuat
+  `tools/english_fluent_pics.py` dengan perlakuan yang sama seperti G27 (garis tepi gelap, 192 px, webp).
+- Daftar tunggal `tools/english-pics-extra.json` dibaca kedua alat: `new` (gambar baru), `same` (tv, bike, sunny,
+  cloudy, rainy memakai gambar G27), `many` (teeth = tiga gigi).
+- 30 kandidat dilihat di lembar kontak; 3 ditolak: foggy (kotak putih kosong), station (trem dengan tanda halte),
+  tram (terbaca sebagai kereta).
+- Cakupan: 180 menjadi 222 dari 462 kata kunci; 3046 menjadi 3953 dari 7271 kalimat (54%). Level tanpa gambar
+  tinggal 11 dan 21.
+- Hukum (merah dulu): >= 215 kata, >= 25 gambar baru, setiap berkas di peta menjawab 200, kata yang ditolak tidak ada.
+  `qa-prd60-english` 30 lulus.
+- Masih tanpa gambar: 240 kata. Sebagian besar tidak bisa digambar dengan akurat (nama orang dan kota, salam, kata
+  kerja, bulan, sifat abstrak); kata itu tetap kalimat rumpang. Yang masih bisa: anggota keluarga, pekerjaan, ruangan.

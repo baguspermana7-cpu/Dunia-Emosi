@@ -1,0 +1,141 @@
+{
+ "about": "PRD-60D stage 2b. new: word -> [Fluent Emoji name, Indonesian meaning], drawn by tools/english_fluent_pics.py into assets/english/pics. same: word -> [G27 word whose picture it shares, Indonesian meaning]. many: irregular plural -> [singular, Indonesian meaning], drawn three times. Rejected after looking at the picture: foggy (a blank white square), station (a tram with a stop sign), tram (reads as a train).",
+ "new": {
+  "tea": [
+   "Teacup without handle",
+   "teh"
+  ],
+  "salt": [
+   "Salt",
+   "garam"
+  ],
+  "sandwich": [
+   "Sandwich",
+   "roti lapis"
+  ],
+  "bird": [
+   "Bird",
+   "burung"
+  ],
+  "house": [
+   "House",
+   "rumah"
+  ],
+  "happy": [
+   "Grinning face with smiling eyes",
+   "senang"
+  ],
+  "sad": [
+   "Crying face",
+   "sedih"
+  ],
+  "angry": [
+   "Angry face",
+   "marah"
+  ],
+  "sleepy": [
+   "Sleeping face",
+   "mengantuk"
+  ],
+  "scared": [
+   "Fearful face",
+   "takut"
+  ],
+  "leg": [
+   "Leg",
+   "kaki"
+  ],
+  "mouth": [
+   "Mouth",
+   "mulut"
+  ],
+  "bandage": [
+   "Adhesive bandage",
+   "plester"
+  ],
+  "thermometer": [
+   "Thermometer",
+   "termometer"
+  ],
+  "medicine": [
+   "Pill",
+   "obat"
+  ],
+  "coat": [
+   "Coat",
+   "mantel"
+  ],
+  "dress": [
+   "Dress",
+   "gaun"
+  ],
+  "watch": [
+   "Watch",
+   "jam tangan"
+  ],
+  "motorbike": [
+   "Motorcycle",
+   "sepeda motor"
+  ],
+  "scooter": [
+   "Kick scooter",
+   "skuter"
+  ],
+  "hospital": [
+   "Hospital",
+   "rumah sakit"
+  ],
+  "school": [
+   "School",
+   "sekolah"
+  ],
+  "snow": [
+   "Snowflake",
+   "salju"
+  ],
+  "stormy": [
+   "Cloud with lightning and rain",
+   "badai"
+  ],
+  "night": [
+   "Night with stars",
+   "malam"
+  ],
+  "music": [
+   "Musical notes",
+   "musik"
+  ],
+  "art": [
+   "Artist palette",
+   "seni"
+  ]
+ },
+ "same": {
+  "tv": [
+   "television",
+   "televisi"
+  ],
+  "bike": [
+   "bicycle",
+   "sepeda"
+  ],
+  "sunny": [
+   "sun",
+   "cerah"
+  ],
+  "cloudy": [
+   "cloud",
+   "berawan"
+  ],
+  "rainy": [
+   "rain",
+   "hujan"
+  ]
+ },
+ "many": {
+  "teeth": [
+   "tooth",
+   "banyak gigi"
+  ]
+ }
+}

@@ -154,6 +154,17 @@ try {
     await p.close()
   }
 
+  // 60D stage 2b: new pictures (Fluent Emoji, MIT) and words that share a G27 picture; every listed file answers 200
+  {
+    const { p, errs } = await open(390, 844)
+    const m = await p.evaluate(async () => { const P = window.EnglishPics || {}, keys = Object.keys(P), paths = [...new Set(keys.map(k => P[k][0]))]
+      const bad = []; for (const u of paths) { const r = await fetch('../' + u, { method: 'HEAD' }).catch(() => null); if (!r || r.status !== 200) bad.push(u) }
+      return { n: keys.length, files: paths.length, bad, own: keys.filter(k => /^assets\/english\/pics\//.test(P[k][0]) && !P[k][2]).length, happy: P.happy || null, tv: P.tv || null, tele: P.television || null, teeth: P.teeth || null, out: ['foggy', 'station', 'tram', 'phone'].filter(k => P[k]) } })
+    ok(m.n >= 215 && m.own >= 25 && m.bad.length === 0 && m.happy && /assets\/english\/pics\/happy\.webp$/.test(m.happy[0]) && m.tv && /television\.webp$/.test(m.tv[0]) && m.teeth && m.teeth[2] === 3 && m.out.length === 0 && errs.length === 0,
+      `60D new pictures: ${m.n} key words, ${m.own} with a new picture, ${m.files} files of which ${m.bad.length} do not answer 200 ${m.bad[0] || ''}; "tv" shares the television picture (${m.tv && m.tv[0]}); "teeth" drawn ${m.teeth && m.teeth[2]} times; rejected words present: ${m.out.join(',') || 'none'}; errors ${errs.length}`)
+    await p.close()
+  }
+
   // L4: help. Medium level hides the translation until "Bantuan"; three per lesson
   {
     const { p, errs } = await open(390, 844)
