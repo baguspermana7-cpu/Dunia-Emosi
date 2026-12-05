@@ -6008,7 +6008,7 @@ body { background: #0a0a1a !important; }
 /* Tablet portrait (768px+) — scale containers up, raise base scale slightly */
 @media (min-width: 768px) {
   :root { --rz-scale: clamp(0.95, calc(0.7 + 0.175vw), 1.1); }
-  .card, .game-header, .page-header, .landing-card { max-width: 640px; }
+  .card, .page-header, .landing-card { max-width: 640px; } /* PRD-63: .game-header left the list, a full-bleed bar capped at 640 px sat left on a 1000 px tablet */
   .g4-animals-grid, .g6-road, .g8-slots, .g8-letters { max-width: 580px; }
 }
 
@@ -8103,7 +8103,7 @@ button:disabled, [aria-disabled="true"] {
   font-weight:800 !important; text-shadow:none !important;
 }
 #screen-game7 .g7-display{
-  width:min(360px,86vw) !important; height:min(300px,72vw) !important;
+  width:min(360px,86vw) !important; height:min(300px,72vw,36vh) !important; flex-shrink:0; /* PRD-63: on a 657 px tablet the 300 px box was squeezed to 132 px and cut the 190 px picture */
   margin:2px auto 14px !important; align-self:center !important;
   border-radius:30px !important;
   background:
@@ -8125,7 +8125,7 @@ button:disabled, [aria-disabled="true"] {
   background:linear-gradient(180deg, rgba(255,255,255,.7), rgba(255,255,255,0)) !important;
 }
 #screen-game7 .g7-display img{
-  height:min(30vh,190px) !important; max-width:82% !important; object-fit:contain !important;
+  height:min(28vh,190px) !important; max-width:82% !important; object-fit:contain !important;
   position:relative; z-index:1;
   filter:drop-shadow(0 10px 14px rgba(0,0,0,.3)) !important;
 }
