@@ -22,7 +22,8 @@ const hash = (o) => createHash('sha1').update(JSON.stringify(o)).digest('hex')
 const enemies = (l) => l.goombas.length + l.mushrooms.length
 
 const cur = load(readFileSync(FILE, 'utf8'))
-const base = load(execFileSync('git', ['show', `${BASE}:games/mario-pokemon.html`], { encoding: 'utf8', maxBuffer: 1 << 26 }))
+// the page as it was at BASE, kept as a file: CI checks out without history, so `git show` of an old commit fails there
+const base = load(readFileSync(new URL(`./fixtures/mario-pokemon.${BASE}.html.txt`, import.meta.url), 'utf8'))
 const T = cur.TILE
 const results = { a: [], b: [], c: [], d: [], e: [] }
 for (let n = 1; n <= 10; n++) {

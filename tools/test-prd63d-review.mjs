@@ -99,13 +99,9 @@ law1(SRC, '')
 }
 
 // ---- L3
+// the module before letters and words were added (commit b259c428), kept as a file: CI checks out without history
 function gitOld () {
-  const log = execFileSync('git', ['log', '--format=%H', '--', FILE], { cwd: ROOT, encoding: 'utf8' }).split('\n').filter(Boolean)
-  for (const h of log) {
-    const s = execFileSync('git', ['show', `${h}:${FILE}`], { cwd: ROOT, encoding: 'utf8' })
-    if (!s.includes('nextItem')) return { h, s }
-  }
-  return null
+  return { h: 'b259c428', s: fs.readFileSync(new URL('./fixtures/review-queue.b259c428.js.txt', import.meta.url), 'utf8') }
 }
 {
   const old = gitOld()

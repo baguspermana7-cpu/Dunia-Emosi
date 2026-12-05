@@ -1,0 +1,2750 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<link rel="manifest" href="../manifest.json">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../assets/icon-192.png">
+<title>Mario Pokemon ⚡</title>
+<link rel="stylesheet" href="../assets/fonts/fonts.css?v=v65.58-20261205s">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;height:100%;height:100svh;overflow:hidden;background:linear-gradient(180deg,var(--g21-sky-top,#5C94FC) 0%,var(--g21-sky-mid,#6BB6FF) 60%,var(--g21-sky-bot,#8B6F47) 100%);font-family:'Fredoka One',sans-serif;touch-action:none;-webkit-user-select:none;user-select:none;transition:background 0.4s ease}
+/* Hotfix #112 — bottom margin so canvas doesn't reach edge of screen.
+ * Hotfix #142 — landscape uses a tiny margin (controls overlay over bottom of
+ * game) so canvas height stays close to the world's 12-tile height (768px).
+ * Without this, landscape on phones (~480px tall) cuts the player off-screen. */
+:root { --g21-bottom-margin: 96px }
+@media (orientation: portrait) { :root { --g21-bottom-margin: 80px } }
+@media (orientation: landscape) { :root { --g21-bottom-margin: 60px } }
+body.theme-cave{--g21-sky-top:#1f2937;--g21-sky-mid:#374151;--g21-sky-bot:#1c1917}
+body.theme-sky{--g21-sky-top:#7dd3fc;--g21-sky-mid:#bae6fd;--g21-sky-bot:#7dd3fc}
+body.theme-castle{--g21-sky-top:#4b1a72;--g21-sky-mid:#7c3aed;--g21-sky-bot:#1e1b4b}
+body.theme-desert{--g21-sky-top:#fbbf24;--g21-sky-mid:#fde68a;--g21-sky-bot:#a16207}
+body.theme-ice{--g21-sky-top:#bfdbfe;--g21-sky-mid:#dbeafe;--g21-sky-bot:#93c5fd}
+body.theme-lava{--g21-sky-top:#7f1d1d;--g21-sky-mid:#dc2626;--g21-sky-bot:#451a03}
+body.theme-final{--g21-sky-top:#1e1b4b;--g21-sky-mid:#312e81;--g21-sky-bot:#000000}
+#pixi-canvas{position:fixed;left:0;right:0;top:0;width:100vw;height:calc(100svh - var(--g21-bottom-margin,96px));display:block;image-rendering:auto;background:transparent}
+
+/* ── HUD Top ── */
+#hud-top{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;align-items:center;gap:clamp(4px,1.5vw,10px);padding:max(12px,env(safe-area-inset-top)) clamp(12px,3vw,18px) 6px;background:linear-gradient(180deg,rgba(0,0,0,0.55) 0%,transparent 100%);pointer-events:none}
+.hud-btn{background:rgba(255,255,255,0.14);border:1.5px solid rgba(255,255,255,0.28);border-radius:12px;color:#fff;padding:6px 11px;font-size:14px;cursor:pointer;font-family:inherit;pointer-events:all;flex-shrink:0;-webkit-tap-highlight-color:transparent;transition:transform .08s;min-width:44px;min-height:44px}
+.hud-btn:active{transform:scale(0.92)}
+#game-badge{background:rgba(0,0,0,0.55);border:1.5px solid rgba(251,191,36,0.55);border-radius:10px;padding:5px 10px;color:#fde68a;font-size:clamp(10px,3vw,13px);font-weight:700;flex-shrink:0;white-space:nowrap}
+#hud-center{flex:1;text-align:center;min-width:0}
+#level-text{font-size:11px;color:#fde68a;font-weight:700;letter-spacing:1.5px}
+#status-text{font-size:clamp(12px,3.5vw,16px);font-weight:900;color:#fff;text-shadow:0 2px 4px rgba(0,0,0,0.45)}
+#hud-stats{display:flex;gap:8px;align-items:center;flex-shrink:0}
+.hud-stat{background:rgba(0,0,0,0.5);border:1.5px solid rgba(255,255,255,0.25);border-radius:10px;padding:5px 9px;color:#fff;font-size:clamp(11px,3vw,14px);font-weight:900;display:flex;gap:4px;align-items:center;white-space:nowrap}
+.hud-stat-coins{border-color:rgba(251,191,36,0.55)}
+.hud-stat-lives{border-color:rgba(239,68,68,0.55)}
+#lives-hearts{display:flex;gap:2px;align-items:center}
+.life-heart{font-size:14px;line-height:1;transition:opacity .25s,transform .25s}
+.life-heart.empty{opacity:0.25}
+.life-heart.half{opacity:0.65;filter:hue-rotate(-30deg)}
+@keyframes heartPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.4)}}
+.life-heart.pulse{animation:heartPulse 0.4s ease}
+
+/* ── Mobile Controls (transparent overlay) ── */
+#mobile-controls{position:fixed;left:0;right:0;bottom:max(8px,env(safe-area-inset-bottom));z-index:100;display:flex;justify-content:space-between;align-items:center;padding:0 clamp(10px,3vw,20px);pointer-events:none;height:var(--g21-bottom-margin,100px);background:linear-gradient(180deg,rgba(0,0,0,0) 0%,rgba(0,0,0,0.55) 50%)}
+.mc-cluster{display:flex;gap:clamp(10px,2.5vw,18px);align-items:flex-end;pointer-events:none}
+/* Square pastel buttons */
+.mc-btn{pointer-events:auto;width:clamp(72px,14vmin,106px);height:clamp(60px,11vmin,88px);border-radius:14px;border:2.5px solid rgba(255,255,255,0.45);color:#fff;font-size:clamp(22px,5.5vmin,32px);font-weight:900;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;display:flex;align-items:center;justify-content:center;text-shadow:0 2px 6px rgba(0,0,0,0.6);box-shadow:0 4px 14px rgba(0,0,0,0.3),0 2px 0 rgba(0,0,0,0.25);transition:transform .08s,background .12s;touch-action:manipulation}
+.mc-btn:active,.mc-btn.held{transform:scale(0.91) translateY(3px);box-shadow:0 1px 6px rgba(0,0,0,0.2)}
+/* Pastel periwinkle for Left */
+#btn-left{background:rgba(147,197,253,0.85);border-color:rgba(147,197,253,1)}
+#btn-left:active,#btn-left.held{background:rgba(147,197,253,0.5)}
+/* Pastel mint for Right */
+#btn-right{background:rgba(134,239,172,0.85);border-color:rgba(134,239,172,1)}
+#btn-right:active,#btn-right.held{background:rgba(134,239,172,0.5)}
+/* Pastel peach for Jump */
+.mc-jump{width:clamp(84px,16vmin,124px);height:clamp(72px,14vmin,110px);border-radius:18px;background:rgba(252,165,165,0.9);border-color:rgba(252,165,165,1);font-size:clamp(26px,6.5vmin,40px);box-shadow:0 4px 14px rgba(0,0,0,0.3),0 3px 0 rgba(180,0,0,0.25)}
+.mc-jump:active,.mc-jump.held{background:rgba(252,165,165,0.55);transform:scale(0.91) translateY(3px)}
+.mc-bolt{background:rgba(251,191,36,0.4);border-color:rgba(253,224,71,0.8);font-size:clamp(22px,5vmin,32px);animation:boltPulse 0.8s ease-in-out infinite}
+.mc-bolt:active,.mc-bolt.held{background:rgba(251,191,36,0.6)}
+@keyframes boltPulse{0%,100%{box-shadow:0 4px 12px rgba(0,0,0,0.25)}50%{box-shadow:0 4px 12px rgba(0,0,0,0.25),0 0 24px 6px rgba(253,224,71,0.6)}}
+@keyframes pikaAuraPulse{0%,100%{transform:scale(0.95);opacity:0.45}50%{transform:scale(1.18);opacity:0.85}}
+@media (pointer:fine) and (hover:hover){#mobile-controls{display:none}}
+
+/* ── Math Quiz Modal ── */
+#math-quiz{position:fixed;inset:0;z-index:400;display:none;align-items:center;justify-content:center;background:rgba(10,5,25,0.85);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);padding:20px}
+#math-quiz.show{display:flex;animation:mqFadeIn .25s ease}
+@keyframes mqFadeIn{from{opacity:0}to{opacity:1}}
+#math-card{background:linear-gradient(145deg,#1e1b4b,#312e81);border:3px solid #818cf8;border-radius:24px;padding:clamp(18px,4vw,28px) clamp(16px,4vw,24px);max-width:380px;width:100%;text-align:center;animation:mqPopIn .35s cubic-bezier(.34,1.56,.64,1);box-shadow:0 0 60px rgba(129,140,248,0.45),0 20px 40px rgba(0,0,0,.6)}
+@keyframes mqPopIn{from{transform:scale(0.7);opacity:0}to{transform:scale(1);opacity:1}}
+#mq-title{font-size:11px;color:#fbbf24;font-weight:900;letter-spacing:3px;margin-bottom:4px}
+#mq-progress{display:flex;gap:8px;justify-content:center;margin-bottom:14px}
+.mq-dot{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,0.18);transition:transform .25s, opacity .25s, box-shadow .25s, background-color .25s, border-color .25s, color .25s, filter .25s}
+.mq-dot.active{background:#fbbf24;box-shadow:0 0 10px #fbbf24}
+.mq-dot.done{background:#4ade80;box-shadow:0 0 8px #4ade80}
+.mq-dot.fail{background:#ef4444;box-shadow:0 0 8px #ef4444}
+#mq-question{font-size:clamp(28px,7vw,40px);font-weight:900;color:#e0e7ff;margin-bottom:18px;text-shadow:0 0 20px rgba(129,140,248,0.5)}
+#mq-choices{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mq-btn{padding:14px 8px;border-radius:14px;border:2px solid;color:#fff;font-size:clamp(20px,5vw,26px);font-weight:900;cursor:pointer;font-family:inherit;-webkit-tap-highlight-color:transparent;transition:transform .08s;line-height:1.1}
+.mq-btn:nth-child(1){background:linear-gradient(160deg,#7C3AED,#6D28D9);border-color:#a78bfa}
+.mq-btn:nth-child(2){background:linear-gradient(160deg,#0369A1,#075985);border-color:#7dd3fc}
+.mq-btn:nth-child(3){background:linear-gradient(160deg,#15803D,#166534);border-color:#86efac}
+.mq-btn:nth-child(4){background:linear-gradient(160deg,#B45309,#92400E);border-color:#fcd34d}
+.mq-btn:active{transform:scale(0.94)}
+.mq-btn.correct{background:linear-gradient(160deg,#4ade80,#22c55e)!important;border-color:#86efac!important;animation:mqCorrect .4s ease}
+.mq-btn.wrong{background:linear-gradient(160deg,#ef4444,#dc2626)!important;border-color:#fca5a5!important;animation:mqWrong .35s ease}
+@keyframes mqCorrect{0%{transform:scale(1)}50%{transform:scale(1.18)}100%{transform:scale(1)}}
+@keyframes mqWrong{0%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}100%{transform:translateX(0)}}
+
+/* ── Milestone text (big celebratory overlay) ── */
+.milestone{position:fixed;top:30%;left:50%;transform:translate(-50%,-50%) scale(0.5);z-index:200;pointer-events:none;font-size:clamp(36px,8vw,64px);font-weight:900;font-family:'Fredoka One',sans-serif;color:#fff;text-shadow:0 0 20px var(--ms-color,#fbbf24),0 0 40px var(--ms-color,#fbbf24),0 6px 0 rgba(0,0,0,0.5);letter-spacing:2px;animation:msPop 1.2s cubic-bezier(.34,1.56,.64,1) forwards;text-align:center;white-space:nowrap}
+@keyframes msPop{0%{transform:translate(-50%,-50%) scale(0.3) rotate(-8deg);opacity:0}30%{transform:translate(-50%,-50%) scale(1.25) rotate(2deg);opacity:1}60%{transform:translate(-50%,-50%) scale(1.0) rotate(-1deg);opacity:1}100%{transform:translate(-50%,-180%) scale(0.6);opacity:0}}
+
+/* ── Toast ── */
+#toast{position:fixed;top:90px;left:50%;transform:translateX(-50%) translateY(-12px);z-index:500;background:rgba(0,0,0,0.85);color:#fff;padding:11px 22px;border-radius:14px;font-size:14px;font-weight:900;border:2px solid rgba(255,255,255,0.25);box-shadow:0 10px 30px rgba(0,0,0,0.4);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;text-align:center;max-width:80vw}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ── Pause overlay (lite) ── */
+#pause-overlay{position:fixed;inset:0;z-index:350;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,0.7);backdrop-filter:blur(8px)}
+#pause-overlay.show{display:flex}
+#pause-card{background:linear-gradient(145deg,#1e1b4b,#312e81);border:3px solid #818cf8;border-radius:22px;padding:24px 28px;text-align:center;max-width:320px;width:90%;box-shadow:0 20px 50px rgba(0,0,0,0.6)}
+#pause-card h2{color:#fff;font-size:24px;margin-bottom:18px}
+.pause-btn{display:block;width:100%;margin:8px 0;padding:13px 16px;border-radius:14px;border:2.5px solid;font-size:16px;font-weight:900;cursor:pointer;font-family:inherit;color:#fff;-webkit-tap-highlight-color:transparent;transition:transform .08s}
+.pause-btn:active{transform:scale(0.96)}
+.pause-btn-resume{background:linear-gradient(160deg,#22c55e,#16a34a);border-color:#86efac;box-shadow:0 4px 0 #14532d}
+.pause-btn-retry{background:linear-gradient(160deg,#7C3AED,#6D28D9);border-color:#a78bfa;box-shadow:0 4px 0 #4C1D95}
+.pause-btn-home{background:linear-gradient(160deg,#475569,#334155);border-color:#94a3b8;box-shadow:0 4px 0 #1e293b}
+.diff-chip{padding:6px 12px;border-radius:18px;border:2px solid rgba(255,255,255,0.3);background:rgba(255,255,255,0.08);color:#fff;font-size:12px;font-weight:900;cursor:pointer;font-family:inherit;-webkit-tap-highlight-color:transparent;transition:transform .12s, opacity .12s, box-shadow .12s, background-color .12s, border-color .12s, color .12s, filter .12s}
+.diff-chip.active{background:linear-gradient(160deg,#fbbf24,#d97706);border-color:#fde68a;color:#1f2937;box-shadow:0 3px 0 #92400e}
+
+/* ── Score popup (floating +N) ── */
+.score-popup{position:fixed;color:#fbbf24;font-weight:900;font-size:18px;pointer-events:none;z-index:120;text-shadow:0 2px 4px rgba(0,0,0,0.7);animation:scorePopFloat 0.9s ease-out forwards}
+.score-popup.heal{color:#4ade80}
+.score-popup.coin{color:#fbbf24}
+@keyframes scorePopFloat{0%{transform:translateY(0) scale(1);opacity:1}100%{transform:translateY(-60px) scale(1.4);opacity:0}}
+
+/* ── Particle bursts ── */
+.fx-particle{position:fixed;pointer-events:none;z-index:115;font-size:14px;line-height:1;text-shadow:0 1px 3px rgba(0,0,0,0.5)}
+.fx-dust{animation:fxDustPop .55s ease-out forwards}
+.fx-spark{animation:fxSparkPop .7s ease-out forwards}
+.fx-squish{animation:fxSquishPop .6s ease-out forwards}
+@keyframes fxDustPop{0%{transform:translate(0,0) scale(0.4);opacity:0.9}100%{transform:translate(var(--dx,0),var(--dy,0)) scale(1.2);opacity:0}}
+@keyframes fxSparkPop{0%{transform:translate(0,0) scale(0.3) rotate(0);opacity:1}100%{transform:translate(var(--dx,0),var(--dy,0)) scale(1.4) rotate(360deg);opacity:0}}
+@keyframes fxSquishPop{0%{transform:translate(0,0) scale(0.5);opacity:1}55%{transform:translate(calc(var(--dx,0)/2),calc(var(--dy,0)/2)) scale(1.3);opacity:0.9}100%{transform:translate(var(--dx,0),var(--dy,0)) scale(0.6);opacity:0}}
+
+/* ── Screen shake ── */
+@keyframes screenShake{0%,100%{transform:translate(0,0)}10%{transform:translate(-4px,-2px)}20%{transform:translate(5px,1px)}30%{transform:translate(-3px,3px)}40%{transform:translate(4px,-2px)}50%{transform:translate(-3px,2px)}60%{transform:translate(2px,-3px)}70%{transform:translate(-4px,1px)}80%{transform:translate(3px,2px)}90%{transform:translate(-2px,-1px)}}
+body.shake{animation:screenShake .35s ease}
+
+/* ── Loading splash ── */
+#loading{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,#5C94FC 0%,#3B82F6 100%);color:#fff;font-size:20px;font-weight:900;letter-spacing:1.5px;flex-direction:column;gap:14px}
+#loading.hide{opacity:0;pointer-events:none;transition:opacity .4s}
+.loading-spinner{width:48px;height:48px;border:5px solid rgba(255,255,255,0.25);border-top-color:#fbbf24;border-radius:50%;animation:spin 0.85s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+
+<canvas id="pixi-canvas"></canvas>
+
+<!-- Pikachu rendered as HTML <img> overlay (preserves GIF animation natively;
+     Pixi 8 doesn't decode multi-frame GIFs without extra libs). Position is
+     synced from S.x / S.y - S.camX every frame. -->
+<div id="pikachu-wrap" style="position:fixed;left:0;top:0;z-index:30;pointer-events:none;width:60px;height:84px;will-change:transform">
+  <div id="pikachu-aura" style="position:absolute;inset:-12px;border-radius:50%;background:radial-gradient(circle,rgba(251,191,36,0.55) 0%,rgba(253,224,71,0.25) 50%,rgba(0,0,0,0) 70%);opacity:0;transition:opacity 0.3s;animation:pikaAuraPulse 1.1s ease-in-out infinite"></div>
+  <img id="pikachu-sprite" src="../assets/mario-pokemon/sprites/pikachu-idle.gif" alt="Pikachu" style="position:absolute;inset:0;width:100%;height:100%;image-rendering:auto;transform-origin:50% 100%;filter:drop-shadow(0 4px 6px rgba(0,0,0,0.4))">
+</div>
+
+<!-- HUD Top -->
+<div id="hud-top">
+  <button class="hud-btn" id="btn-back" onclick="goBack()">← Kembali</button>
+  <button class="hud-btn" id="btn-pause" onclick="togglePause()">⏸</button>
+  <div id="hud-center">
+    <div id="level-text">LEVEL 1</div>
+    <div id="status-text">Mario Pokemon ⚡</div>
+  </div>
+  <div id="hud-stats">
+    <div class="hud-stat" style="border-color:rgba(167,139,250,0.55)"><span>🏆</span><span id="score-count">0</span></div>
+    <div class="hud-stat hud-stat-coins"><span data-uisprite="eco:coin">🪙</span><span id="coin-count">0</span></div>
+    <div class="hud-stat hud-stat-lives"><span id="lives-hearts">❤️❤️❤️</span></div>
+  </div>
+</div>
+
+<!-- Mobile controls (auto-hidden on PC via @media) -->
+<div id="mobile-controls">
+  <div class="mc-cluster">
+    <button class="mc-btn" id="btn-left" aria-label="Kiri" oncontextmenu="return false">◀</button>
+    <button class="mc-btn" id="btn-right" aria-label="Kanan" oncontextmenu="return false">▶</button>
+  </div>
+  <div class="mc-cluster">
+    <button class="mc-btn mc-bolt" id="btn-bolt" aria-label="Listrik" style="display:none" oncontextmenu="return false">⚡</button>
+    <button class="mc-btn mc-jump" id="btn-jump" aria-label="Lompat" oncontextmenu="return false">▲</button>
+  </div>
+</div>
+
+<!-- Math quiz modal -->
+<div id="math-quiz">
+  <div id="math-card">
+    <div id="mq-title">⚡ JAWAB UNTUK PERTAHAN ⚡</div>
+    <div id="mq-progress"></div>
+    <div id="mq-question">2 + 3 = ?</div>
+    <div id="mq-choices"></div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toast"></div>
+
+<!-- Pause overlay -->
+<div id="pause-overlay">
+  <div id="pause-card">
+    <h2>Pause ⏸</h2>
+    <div style="margin:10px 0 14px;display:flex;gap:6px;justify-content:center;flex-wrap:wrap">
+      <button class="diff-chip" data-diff="easy" onclick="setDifficulty('easy')">😊 Mudah</button>
+      <button class="diff-chip" data-diff="medium" onclick="setDifficulty('medium')">⚡ Sedang</button>
+      <button class="diff-chip" data-diff="hard" onclick="setDifficulty('hard')">🔥 Sulit</button>
+    </div>
+    <button class="pause-btn pause-btn-resume" onclick="togglePause()">Lanjut ▶</button>
+    <button class="pause-btn pause-btn-retry" onclick="restartLevel()">Ulang 🔄</button>
+    <button class="pause-btn pause-btn-home" onclick="goBack()">Beranda 🏠</button>
+  </div>
+</div>
+
+<!-- Loading -->
+<div id="loading">
+  <div class="loading-spinner"></div>
+  <div>Memuat Mario Pokemon...</div>
+</div>
+
+<!-- Audio elements (preload) -->
+<audio id="sfx-jump" src="../assets/mario-pokemon/audio/smb_jumpsmall.ogg" preload="auto"></audio>
+<audio id="sfx-coin" src="../assets/mario-pokemon/audio/smb_coin.ogg" preload="auto"></audio>
+<audio id="sfx-stomp" src="../assets/mario-pokemon/audio/smb_squish.ogg" preload="auto"></audio>
+<audio id="sfx-powerup" src="../assets/mario-pokemon/audio/smb_powerup.ogg" preload="auto"></audio>
+<audio id="sfx-damage" src="../assets/mario-pokemon/audio/smb_takedamage.ogg" preload="auto"></audio>
+<audio id="sfx-1up" src="../assets/mario-pokemon/audio/smb_1up.ogg" preload="auto"></audio>
+<audio id="sfx-flag" src="../assets/mario-pokemon/audio/smb_flagpole.ogg" preload="auto"></audio>
+<audio id="sfx-bump" src="../assets/mario-pokemon/audio/smb_bump.ogg" preload="auto"></audio>
+
+<!-- Pixi.js 8 -->
+<script src="lib/pixi.min.js?v=8"></script>
+<script src="vfx-engine.js?v=v65.58-20261205s"></script><!-- A-355 unified shared VFX (electric bolt muzzle/hit) -->
+<script src="data/win-moment.js?v=v65.58-20261205s"></script><!-- PRD-58 B4: level-win moment (VFX.Moment) -->
+<!-- Shared modules -->
+<script src="data/speak.js?v=v65.58-20261205s"></script>
+<script src="data/freeze-watchdog.js?v=v65.58-20261205s"></script>
+<script src="data/math-rules.js?v=v65.58-20261205s"></script>
+<script src="data/save-engine.js?v=v65.58-20261205s"></script><script src="data/hit-feel.js?v=v65.58-20261205s"></script><!-- PRD-37: hit-stop on a stomp -->
+<script src="data/emoji-map.js?v=v65.58-20261205s"></script><script src="data/ui-sprites.js?v=v65.58-20261205s"></script><!-- eco HUD sprites -->
+<script src="game-modal.js?v=v65.58-20261205s"></script>
+<!-- Hotfix #120: sprite fix + picker fix (v=20260502b) -->
+
+<script>
+// ═══════════════════════════════════════════════════════════════════
+//  MARIO POKEMON (G21) — Pixi 8 platformer for Dunia Emosi
+//  Plan: ~/.claude/plans/purring-brewing-flurry.md
+// ═══════════════════════════════════════════════════════════════════
+
+// ── Config from sessionStorage (level passed by main app) ──
+let cfg = { level: 1, difficulty: 'easy' }
+try { const raw = sessionStorage.getItem('g21Config'); if (raw) cfg = Object.assign(cfg, JSON.parse(raw)) } catch (_) {}
+
+// ── World constants ──
+const TILE = 64                  // px (rendering)
+const WORLD_W = 100 * TILE       // 100 tiles wide per level
+const WORLD_H = 12 * TILE        // 12 tiles tall (canvas-relative)
+const GRAVITY = 0.55
+const RUN_SPEED = 5.2
+const STAR_SPEED = 6.6
+const JUMP_FORCE = -11.5
+const STAR_JUMP = -13
+const JUMP_HOLD_FRAMES = 14
+const BASE_W = 1024              // logical canvas (16:9)
+const BASE_H = 576
+const MAX_LIVES = 3
+
+// ── State ──
+const S = {
+  // Player
+  x: 100, y: 0, vx: 0, vy: 0,
+  facing: 1, onGround: false, jumpFrames: 0,
+  pikachuState: 'small',       // small | big | fire
+  invincible: 0,                // frames remaining
+  starMode: 0,                  // frames remaining
+  hitFrames: 0,                 // damage iframe
+  // Game
+  lives: MAX_LIVES,
+  coins: 0,
+  score: 0,
+  startTime: 0,
+  level: cfg.level,
+  difficulty: cfg.difficulty,
+  running: false,
+  paused: false,
+  gameOver: false,
+  won: false,
+  pendingMath: false,
+  // Camera
+  camX: 0,
+  // Input
+  input: { left:false, right:false, jump:false, jumpPressed:false },
+  // Entities — array refs to Pixi sprites for collision/cleanup.
+  // Hotfix #106: renamed `coins:[]` → `coinList:[]` to avoid shadowing the
+  // counter `coins:0` above (duplicate key made `S.coins` an array, breaking
+  // ++ math and HUD render — was showing "[object Object]").
+  goombas: [],
+  coinList: [],
+  mushrooms: [],
+  stars: [],
+  spikes: [],
+  qBlocks: [],
+  bolts: [],
+  // Electric mode (star pickup → 10s mode)
+  electricMode: 0,
+  // Math quiz tracking
+  goombaHitsThisLevel: 0,
+  perfectMath: 0,
+  // Animation timer
+  walkFrame: 0, walkT: 0,
+  // Hotfix #109: combo + growth state
+  comboCount: 0,
+  comboTimer: 0,
+}
+
+// ── Pixi app ──
+let app, world, bgLayer, parallaxFar, parallaxMid, parallaxNear, fgLayer, hudParticles
+let solidTiles = []
+let textures = {}
+let levelData = null
+let cleanedUp = false
+
+// ── Audio helpers ──
+function sfx(id){ try { const a = document.getElementById(id); if (!a) return; a.currentTime = 0; a.volume = 0.55; a.play().catch(()=>{}) } catch(_){} }
+
+// Procedural chiptune BGM via Web Audio API (no asset file needed).
+// 8-bar major-key loop with bass + lead. Auto-restarts on level change.
+let _bgmCtx = null, _bgmTimer = null, _bgmGain = null, _bgmStarted = false
+const BGM_NOTES = [
+  // [step, lead-freq, bass-freq, dur-beats]  (beat = 0.18s ~ 130 bpm-ish)
+  [0,659,165,1],[1,659,165,1],[2,0,165,1],[3,659,165,1],
+  [4,0,165,1],[5,523,196,1],[6,659,196,2],[7,784,247,2],
+  [8,0,247,1],[9,392,247,1],[10,0,165,2],[11,330,165,1],
+  [12,0,196,1],[13,294,196,2],[14,330,247,1],[15,0,247,1],
+  [16,349,165,2],[17,440,165,1],[18,494,165,1],[19,440,196,2],
+  [20,392,196,1],[21,659,196,1],[22,659,165,2],[23,587,165,1],
+  [24,523,165,2],[25,494,165,2],[26,440,165,2],[27,0,165,2],
+]
+function startBGM() {
+  if (_bgmStarted) return
+  try {
+    _bgmCtx = new (window.AudioContext || window.webkitAudioContext)()
+    _bgmGain = _bgmCtx.createGain()
+    _bgmGain.gain.value = 0.06
+    _bgmGain.connect(_bgmCtx.destination)
+    _bgmStarted = true
+    _scheduleBGMLoop()
+  } catch (_) {}
+}
+function _scheduleBGMLoop() {
+  if (!_bgmCtx) return
+  const beat = 0.18
+  const start = _bgmCtx.currentTime + 0.05
+  let t = start
+  for (const note of BGM_NOTES) {
+    if (note[1] > 0) _scheduleNote(note[1], t, beat * note[3], 'square', 0.04)
+    if (note[2] > 0) _scheduleNote(note[2], t, beat * note[3], 'triangle', 0.03)
+    t += beat * note[3]
+  }
+  _bgmTimer = setTimeout(_scheduleBGMLoop, (t - start) * 1000)
+}
+function _scheduleNote(freq, when, dur, type, gain) {
+  if (!_bgmCtx || !_bgmGain) return
+  const osc = _bgmCtx.createOscillator()
+  const g = _bgmCtx.createGain()
+  osc.type = type
+  osc.frequency.setValueAtTime(freq, when)
+  g.gain.setValueAtTime(0, when)
+  g.gain.linearRampToValueAtTime(gain || 0.04, when + 0.01)
+  g.gain.exponentialRampToValueAtTime(0.001, when + dur * 0.95)
+  osc.connect(g); g.connect(_bgmGain)
+  osc.start(when)
+  osc.stop(when + dur)
+}
+function stopBGM() {
+  if (_bgmTimer) { clearTimeout(_bgmTimer); _bgmTimer = null }
+  try { if (_bgmCtx) _bgmCtx.close(); _bgmCtx = null } catch (_) {}
+  _bgmStarted = false
+}
+// Pause BGM on tab hide; resume on visible.
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') {
+    if (_bgmGain) _bgmGain.gain.value = 0
+  } else {
+    if (_bgmGain) _bgmGain.gain.value = 0.06
+  }
+})
+// Big celebratory text — flies in, scales, fades up.
+function showMilestone(text, color) {
+  const el = document.createElement('div')
+  el.className = 'milestone'
+  el.textContent = text
+  if (color) el.style.setProperty('--ms-color', color)
+  document.body.appendChild(el)
+  setTimeout(() => el.remove(), 1300)
+}
+
+function showToast(msg, durMs){
+  const t = document.getElementById('toast'); if (!t) return
+  t.textContent = msg
+  t.classList.add('show')
+  clearTimeout(window._toastT)
+  window._toastT = setTimeout(()=>t.classList.remove('show'), durMs || 1600)
+}
+
+// ═══════════════════════════════════════════════════════════════════
+//  LEVEL DATA — 5 starter levels (hand-crafted, kid-friendly)
+// ═══════════════════════════════════════════════════════════════════
+const LEVELS = [
+  // Level 1 — gentle intro: 3 goombas, 8 coins, 1 mushroom
+  {
+    width: 50,
+    spawn: { x: 2*TILE, y: 8*TILE },
+    goal: { x: 47*TILE, y: 9*TILE },
+    ground: [{x:0,len:50}],   // continuous ground
+    platforms: [
+      {x:8,y:8,len:3}, {x:14,y:7,len:2}, {x:20,y:6,len:3},
+      {x:28,y:7,len:2}, {x:35,y:8,len:4},
+    ],
+    coins:    [[8,7],[9,7],[10,7],[14,6],[15,6],[20,5],[21,5],[22,5],[35,7],[36,7]],
+    goombas:  [[12,9],[24,9],[38,9]],
+    mushrooms:[[15,5]],
+    stars:    [[30,5]],
+    spikes:   [[26,9]],
+    qBlocks:  [[6,7,'coin'],[18,5,'mushroom']],
+    pits:     [[42,2]],     // [startX, len] gap in ground
+  },
+  // Level 2 — more verticality, 4 goombas
+  {
+    width: 60,
+    spawn: { x: 2*TILE, y: 8*TILE },
+    goal: { x: 57*TILE, y: 9*TILE },
+    ground: [{x:0,len:60}],
+    platforms: [
+      {x:6,y:8,len:2},{x:10,y:6,len:2},{x:14,y:8,len:2},{x:18,y:5,len:3},
+      {x:25,y:7,len:3},{x:32,y:6,len:2},{x:36,y:8,len:2},{x:42,y:5,len:4},{x:50,y:7,len:3},
+    ],
+    coins:    [[6,7],[10,5],[14,7],[18,4],[19,4],[20,4],[25,6],[26,6],[32,5],[42,4],[43,4],[50,6],[51,6]],
+    goombas:  [[8,9],[22,9],[35,9],[48,9]],
+    mushrooms:[[18,3]],
+    stars:    [[42,3]],
+    spikes:   [[16,9],[40,9]],
+    qBlocks:  [[12,5,'coin'],[28,5,'mushroom'],[45,4,'coin']],
+    pits:     [[30,2],[54,2]],
+  },
+  // Level 3 — cave theme (darker bg), 5 goombas, math-heavy
+  {
+    width: 65,
+    spawn: { x: 2*TILE, y: 8*TILE },
+    goal: { x: 62*TILE, y: 9*TILE },
+    theme: 'cave',
+    ground: [{x:0,len:65}],
+    platforms: [
+      {x:5,y:7,len:2},{x:10,y:6,len:2},{x:15,y:5,len:2},{x:20,y:4,len:3},
+      {x:28,y:6,len:2},{x:34,y:8,len:2},{x:40,y:5,len:3},{x:48,y:7,len:2},{x:54,y:5,len:4},
+    ],
+    coins:    [[5,6],[10,5],[15,4],[20,3],[21,3],[22,3],[28,5],[34,7],[40,4],[48,6],[54,4],[55,4],[56,4]],
+    goombas:  [[8,9],[18,9],[27,9],[37,9],[46,9],[58,9]],
+    mushrooms:[[20,2]],
+    stars:    [[54,3]],
+    spikes:   [[12,9],[25,9],[44,9]],
+    qBlocks:  [[7,5,'mushroom'],[33,5,'coin'],[42,3,'coin']],
+    pits:     [[31,2],[51,2]],
+  },
+  // Level 4 — sky theme, more verticality, 6 goombas
+  {
+    width: 70,
+    spawn: { x: 2*TILE, y: 8*TILE },
+    goal: { x: 67*TILE, y: 9*TILE },
+    theme: 'sky',
+    ground: [{x:0,len:70}],
+    platforms: [
+      {x:5,y:8,len:2},{x:9,y:6,len:2},{x:13,y:4,len:2},{x:17,y:6,len:2},{x:21,y:8,len:2},
+      {x:26,y:5,len:3},{x:32,y:7,len:2},{x:37,y:5,len:2},{x:42,y:3,len:3},{x:48,y:6,len:2},
+      {x:54,y:8,len:2},{x:58,y:5,len:3},{x:64,y:7,len:2},
+    ],
+    coins:    [[9,5],[13,3],[17,5],[21,7],[26,4],[27,4],[28,4],[32,6],[37,4],[42,2],[43,2],[44,2],[48,5],[58,4],[59,4]],
+    goombas:  [[7,9],[19,9],[24,9],[35,9],[45,9],[52,9],[61,9]],
+    mushrooms:[[26,4]],
+    stars:    [[42,2]],
+    spikes:   [[15,9],[30,9],[40,9],[56,9]],
+    qBlocks:  [[11,5,'coin'],[20,5,'mushroom'],[50,5,'coin']],
+    pits:     [[22,2],[55,2],[62,2]],
+  },
+  // Level 5 — boss-like challenge, 7 goombas, lots of spikes
+  {
+    width: 80,
+    spawn: { x: 2*TILE, y: 8*TILE },
+    goal: { x: 77*TILE, y: 9*TILE },
+    theme: 'castle',
+    ground: [{x:0,len:80}],
+    platforms: [
+      {x:5,y:7,len:2},{x:10,y:5,len:2},{x:14,y:7,len:2},{x:19,y:4,len:3},{x:25,y:6,len:2},
+      {x:30,y:8,len:2},{x:34,y:5,len:3},{x:40,y:7,len:2},{x:45,y:4,len:3},{x:52,y:6,len:2},
+      {x:57,y:8,len:2},{x:61,y:5,len:3},{x:67,y:7,len:2},{x:72,y:5,len:3},
+    ],
+    coins:    [[5,6],[10,4],[14,6],[19,3],[20,3],[25,5],[34,4],[35,4],[40,6],[45,3],[46,3],[52,5],[61,4],[62,4],[72,4],[73,4],[74,4]],
+    goombas:  [[8,9],[16,9],[22,9],[28,9],[37,9],[42,9],[50,9],[55,9],[64,9],[70,9]],
+    mushrooms:[[19,3],[45,3]],
+    stars:    [[34,4],[72,4]],
+    spikes:   [[12,9],[24,9],[32,9],[38,9],[48,9],[60,9],[66,9]],
+    qBlocks:  [[7,5,'mushroom'],[27,6,'coin'],[44,3,'coin']],
+    pits:     [[17,2],[43,2],[58,2],[68,2]],
+  },
+  // Level 6 — desert run, wide gaps, 7 goombas
+  {
+    width: 70,
+    spawn: { x: 2*TILE, y: 8*TILE },
+    goal: { x: 67*TILE, y: 9*TILE },
+    theme: 'desert',
+    bgColor: 0xfbbf24,
+    ground: [{x:0,len:70}],
+    platforms: [
+      {x:5,y:7,len:3},{x:11,y:5,len:2},{x:16,y:7,len:2},{x:22,y:4,len:3},{x:28,y:6,len:2},
+      {x:34,y:8,len:2},{x:40,y:5,len:3},{x:48,y:7,len:2},{x:54,y:4,len:3},{x:62,y:6,len:3},
+    ],
+    coins:    [[5,6],[6,6],[7,6],[11,4],[16,6],[22,3],[23,3],[24,3],[28,5],[34,7],[40,4],[41,4],[42,4],[48,6],[54,3],[55,3],[62,5],[63,5],[64,5]],
+    goombas:  [[9,9],[15,9],[26,9],[36,9],[46,9],[56,9],[65,9]],
+    mushrooms:[[22,3]],
+    stars:    [[40,4]],
+    spikes:   [[13,9],[31,9],[51,9],[60,9]],
+    qBlocks:  [[8,5,'coin'],[26,4,'mushroom'],[58,5,'coin']],
+    pits:     [[19,3],[45,2],[58,3]],
+  },
+  // Level 7 — ice palace, slippery feel via fast goombas, 8 goombas
+  {
+    width: 75,
+    spawn: { x: 2*TILE, y: 8*TILE },
+    goal: { x: 72*TILE, y: 9*TILE },
+    theme: 'ice',
+    bgColor: 0x93c5fd,
+    ground: [{x:0,len:75}],
+    platforms: [
+      {x:5,y:7,len:2},{x:10,y:5,len:2},{x:15,y:3,len:2},{x:20,y:5,len:2},{x:25,y:7,len:2},
+      {x:30,y:5,len:3},{x:36,y:3,len:3},{x:42,y:6,len:2},{x:48,y:4,len:3},{x:55,y:7,len:2},
+      {x:60,y:5,len:3},{x:66,y:7,len:2},
+    ],
+    coins:    [[5,6],[10,4],[15,2],[16,2],[20,4],[25,6],[30,4],[31,4],[32,4],[36,2],[37,2],[38,2],[42,5],[48,3],[49,3],[55,6],[60,4],[61,4],[66,6]],
+    goombas:  [[8,9],[14,9],[19,9],[27,9],[34,9],[40,9],[46,9],[53,9],[58,9],[64,9],[70,9]],
+    mushrooms:[[15,2]],
+    stars:    [[36,2],[60,4]],
+    spikes:   [[12,9],[22,9],[33,9],[44,9],[57,9],[68,9]],
+    qBlocks:  [[7,5,'coin'],[28,5,'mushroom'],[50,4,'coin']],
+    pits:     [[24,2],[51,3],[63,2]],
+  },
+  // Level 8 — sky temple (parallax-friendly), 9 goombas
+  {
+    width: 85,
+    spawn: { x: 2*TILE, y: 8*TILE },
+    goal: { x: 82*TILE, y: 9*TILE },
+    theme: 'sky',
+    bgColor: 0x7dd3fc,
+    ground: [{x:0,len:85}],
+    platforms: [
+      {x:5,y:8,len:2},{x:9,y:6,len:2},{x:13,y:4,len:2},{x:17,y:2,len:2},{x:21,y:4,len:2},
+      {x:25,y:6,len:2},{x:29,y:8,len:2},{x:33,y:5,len:3},{x:39,y:3,len:3},{x:45,y:5,len:2},
+      {x:50,y:7,len:2},{x:54,y:4,len:3},{x:60,y:6,len:2},{x:65,y:3,len:3},{x:71,y:5,len:2},
+      {x:76,y:7,len:3},
+    ],
+    coins:    [[5,7],[9,5],[13,3],[17,1],[18,1],[21,3],[25,5],[33,4],[34,4],[39,2],[40,2],[45,4],[50,6],[54,3],[55,3],[60,5],[65,2],[66,2],[71,4],[76,6]],
+    goombas:  [[7,9],[15,9],[23,9],[31,9],[37,9],[43,9],[48,9],[58,9],[63,9],[69,9],[74,9],[79,9]],
+    mushrooms:[[17,1],[54,3]],
+    stars:    [[39,2],[65,2]],
+    spikes:   [[19,9],[27,9],[35,9],[42,9],[52,9],[62,9],[68,9],[78,9]],
+    qBlocks:  [[11,5,'coin'],[27,5,'mushroom'],[47,4,'coin'],[58,5,'coin']],
+    pits:     [[20,2],[46,2],[57,2],[72,3]],
+  },
+  // Level 9 — lava cave (red theme), 11 goombas, lots of spikes
+  {
+    width: 90,
+    spawn: { x: 2*TILE, y: 8*TILE },
+    goal: { x: 87*TILE, y: 9*TILE },
+    theme: 'lava',
+    bgColor: 0xb91c1c,
+    ground: [{x:0,len:90}],
+    platforms: [
+      {x:5,y:6,len:2},{x:10,y:4,len:2},{x:15,y:6,len:2},{x:20,y:3,len:3},{x:26,y:5,len:2},
+      {x:31,y:7,len:2},{x:36,y:4,len:3},{x:42,y:6,len:2},{x:47,y:3,len:3},{x:54,y:5,len:2},
+      {x:59,y:7,len:2},{x:64,y:4,len:3},{x:70,y:6,len:2},{x:75,y:3,len:3},{x:81,y:5,len:3},
+    ],
+    coins:    [[5,5],[10,3],[15,5],[20,2],[21,2],[22,2],[26,4],[31,6],[36,3],[37,3],[42,5],[47,2],[48,2],[49,2],[54,4],[59,6],[64,3],[65,3],[70,5],[75,2],[76,2],[81,4],[82,4],[83,4]],
+    goombas:  [[7,9],[13,9],[18,9],[24,9],[29,9],[34,9],[40,9],[45,9],[51,9],[57,9],[62,9],[68,9],[73,9],[79,9],[85,9]],
+    mushrooms:[[20,2],[47,2]],
+    stars:    [[36,3],[75,2]],
+    spikes:   [[8,9],[17,9],[25,9],[33,9],[41,9],[50,9],[56,9],[66,9],[72,9],[80,9],[86,9]],
+    qBlocks:  [[12,3,'mushroom'],[39,3,'coin'],[67,5,'coin']],
+    pits:     [[27,2],[46,2],[60,2],[74,2]],
+  },
+  // Level 10 — final boss arena, 13 goombas, balanced challenge
+  {
+    width: 100,
+    spawn: { x: 2*TILE, y: 8*TILE },
+    goal: { x: 97*TILE, y: 9*TILE },
+    theme: 'final',
+    bgColor: 0x1e1b4b,
+    ground: [{x:0,len:100}],
+    platforms: [
+      {x:5,y:7,len:2},{x:9,y:5,len:2},{x:13,y:3,len:2},{x:18,y:5,len:2},{x:22,y:7,len:2},
+      {x:27,y:4,len:3},{x:33,y:6,len:2},{x:38,y:3,len:3},{x:44,y:5,len:2},{x:48,y:7,len:2},
+      {x:52,y:4,len:3},{x:58,y:6,len:2},{x:63,y:3,len:3},{x:69,y:5,len:2},{x:73,y:7,len:2},
+      {x:78,y:4,len:3},{x:84,y:6,len:2},{x:89,y:3,len:3},{x:95,y:5,len:2},
+    ],
+    coins:    [[5,6],[9,4],[13,2],[18,4],[22,6],[27,3],[28,3],[33,5],[38,2],[39,2],[44,4],[48,6],[52,3],[53,3],[58,5],[63,2],[64,2],[69,4],[73,6],[78,3],[79,3],[84,5],[89,2],[90,2],[95,4]],
+    goombas:  [[7,9],[12,9],[16,9],[20,9],[25,9],[31,9],[36,9],[41,9],[46,9],[50,9],[55,9],[61,9],[66,9],[71,9],[76,9],[82,9],[87,9],[92,9]],
+    mushrooms:[[13,2],[38,2],[63,2]],
+    stars:    [[27,3],[52,3],[78,3],[89,2]],
+    spikes:   [[10,9],[15,9],[24,9],[32,9],[42,9],[49,9],[60,9],[67,9],[75,9],[83,9],[91,9]],
+    qBlocks:  [[8,5,'mushroom'],[31,4,'coin'],[57,4,'mushroom'],[80,4,'coin']],
+    pits:     [[14,2],[26,2],[47,2],[59,2],[74,2],[88,2]],
+  },
+]
+
+// ═══════════════════════════════════════════════════════════════════
+//  ASSET LOADING (Pixi 8) — LINEAR scale mode for HD Pikachu sprite
+//  Hotfix #118: Added authentic SMB1 ref-* sprites from
+//  /Bagus_Apps/Supermario/web/game-easy/images/
+// ═══════════════════════════════════════════════════════════════════
+
+// Global cache for Mario NES sprites — keyed by short name.
+// Populated by loadAssets(); fallback is PIXI.Texture.WHITE.
+let MARIO_TEXTURES = {}
+
+async function loadAssets() {
+  const PIXI = window.PIXI
+  if (!PIXI) throw new Error('Pixi.js failed to load')
+
+  // Pixi 8: Assets API
+  const baseUrl = '../assets/mario-pokemon/sprites/'
+  const _v = '?v=59.16-20260712a'
+  const manifest = {
+    // Pikachu overlays (DOM <img> but loaded so browser pre-caches)
+    pikachu_small: baseUrl + 'pikachu-small-cropped.webp' + _v,
+    pikachu_big:   baseUrl + 'pikachu-big-cropped.webp' + _v,
+    pikachu_fire:  baseUrl + 'pikachu-fire.webp' + _v,
+    // ── Hotfix #120: Regenerated SMB1 sprites (proper pixel art) ──
+    // Tiles
+    ref_block:    baseUrl + 'ref-block.webp' + _v,
+    ref_ground:   baseUrl + 'ref-ground.webp' + _v,
+    ref_brick:    baseUrl + 'ref-brick.webp' + _v,
+    ref_qblock:   baseUrl + 'ref-qblock.webp' + _v,
+    ref_qblock0:  baseUrl + 'ref-qblock-anim0.webp' + _v,
+    ref_qblock1:  baseUrl + 'ref-qblock-anim1.webp' + _v,
+    // Enemies
+    ref_goomba0:  baseUrl + 'ref-goomba0.webp' + _v,
+    ref_goomba1:  baseUrl + 'ref-goomba1.webp' + _v,
+    // Items
+    ref_coin0:    baseUrl + 'ref-coin0.webp' + _v,
+    ref_coin1:    baseUrl + 'ref-coin1.webp' + _v,
+    ref_coin2:    baseUrl + 'ref-coin2.webp' + _v,
+    ref_mushroom: baseUrl + 'ref-mushroom.webp' + _v,
+    ref_starman:  baseUrl + 'ref-starman.webp' + _v,
+    ref_1up:      baseUrl + 'ref-1up.webp' + _v,
+    ref_fireflower: baseUrl + 'ref-fireflower.webp' + _v,
+    // Props
+    ref_pipe:     baseUrl + 'ref-pipe.webp' + _v,
+    ref_bush:     baseUrl + 'ref-bush.webp' + _v,
+    ref_cloud:    baseUrl + 'ref-cloud.webp' + _v,
+    ref_hill:     baseUrl + 'ref-hill.webp' + _v,
+    ref_flagpole: baseUrl + 'ref-flagpole.webp' + _v,
+    // Castle
+    ref_castlewall:  baseUrl + 'ref-castlewall.webp' + _v,
+    ref_castlebrick: baseUrl + 'ref-castlebrick.webp' + _v,
+    ref_castledoor:  baseUrl + 'ref-castledoor.webp' + _v,
+    // Legacy fallbacks (existing files, kept for compat)
+    goomba: baseUrl + 'goomba.webp' + _v,
+    coin:   baseUrl + 'coin.webp' + _v,
+    mushroom: baseUrl + 'mushroom.webp' + _v,
+    star:   baseUrl + 'star.webp' + _v,
+    brick:  baseUrl + 'brick.webp' + _v,
+    block:  baseUrl + 'block.webp' + _v,
+    qblock: baseUrl + 'qblock.webp' + _v,
+    cloud:  baseUrl + 'cloud.webp' + _v,
+    bush:   baseUrl + 'bush.webp' + _v,
+  }
+  const out = {}
+  // Load in ONE parallel batch, not 33 sequential awaits. On a 200ms-RTT mobile
+  // link the old loop was 33 serialised round trips (~6.6s) before #loading hid.
+  // Each entry keeps its own catch so one bad sprite still degrades to the
+  // hand-drawn Graphics fallback instead of failing the batch.
+  const entries = Object.entries(manifest)
+  const loaded = await Promise.all(entries.map(([key, url]) =>
+    PIXI.Assets.load(url).then(tex => {
+      // Pixi 8: source.scaleMode. These are 16x16 NES sprites upscaled to 64px,
+      // so 'nearest' is correct (the old comment claiming LINEAR was stale).
+      if (tex && tex.source) tex.source.scaleMode = 'nearest'
+      return tex
+    }).catch(e => { console.warn('[g21] sprite load fail:', key, e); return null })
+  ))
+  entries.forEach(([key], i) => { out[key] = loaded[i] })
+
+  // ── Sheet-bleed trim (2026-08-09, MEASURED) ────────────────────────────────
+  // Three of these WebPs were cut from the sprite sheet with the wrong frame, so
+  // they carry the sheet's OPAQUE BLACK background inside the file. Counted by
+  // rasterising every ref-*.webp and classifying each pixel:
+  //
+  //   ref-brick.webp   32x32, 69% opaque black — the real tile is the top-left
+  //                    16x16 (a perfect SMB1 four-course brick); columns 16-31
+  //                    and rows 16-31 are sheet background.
+  //   ref-qblock.webp  32x32, 74% opaque black — the real '?' block is the
+  //                    top-left 16x16. (ref-qblock-anim0/1 are 11% black and
+  //                    correct, which is why only the STATIC block looked wrong.)
+  //   ref-hill.webp    128x128 — the hill occupies x 0-79, y 0-63; x 80-127 on
+  //                    rows 48-63 is a solid black bar, and rows 64-127 are
+  //                    empty, which also made every hill float half a sprite
+  //                    above the ground because the sprite is bottom-anchored.
+  //
+  // On screen that drew a black slab under every '?' block, black bands through
+  // every brick platform and a black bar beside every hill — the child cannot
+  // tell painted scenery from a solid tile. The .webp files are shared assets
+  // and are not this page's to rewrite, so re-frame the texture instead: a Pixi
+  // sub-frame over the same GPU source, no extra bytes, no extra requests.
+  // Everything else measured clean (castledoor is 95% black because the doorway
+  // IS black in SMB1 — that one is correct art, left alone).
+  const _reframe = (tex, w, h) => {
+    try {
+      if (!tex || !tex.source) return tex
+      if (tex.frame && (tex.frame.width < w || tex.frame.height < h)) return tex
+      return new PIXI.Texture({ source: tex.source, frame: new PIXI.Rectangle(0, 0, w, h) })
+    } catch (_) { return tex }
+  }
+  out.ref_brick  = _reframe(out.ref_brick, 16, 16)
+  out.ref_qblock = _reframe(out.ref_qblock, 16, 16)
+  out.ref_hill   = _reframe(out.ref_hill, 80, 64)
+
+  // Alias MARIO_TEXTURES for convenience in placeTile / entity renderers
+  MARIO_TEXTURES = out
+  return out
+}
+
+// ═══════════════════════════════════════════════════════════════════
+//  PIXI INIT
+// ═══════════════════════════════════════════════════════════════════
+// Hotfix #112: canvas height uses bottom-margin CSS var (96px footer for
+// mobile controls). _gameH() reads it from document and falls back to 96.
+function _gameMarginPx() {
+  try {
+    const v = getComputedStyle(document.documentElement).getPropertyValue('--g21-bottom-margin').trim()
+    const n = parseInt(v, 10)
+    return Number.isFinite(n) ? n : 96
+  } catch (_) { return 96 }
+}
+function _gameH() { return Math.max(120, window.innerHeight - _gameMarginPx()) }
+
+async function initPixi() {
+  const PIXI = window.PIXI
+  app = new PIXI.Application()
+  await app.init({
+    canvas: document.getElementById('pixi-canvas'),
+    width: window.innerWidth,
+    height: _gameH(),
+    backgroundAlpha: 0,
+    antialias: true,
+    resolution: window.devicePixelRatio || 1,
+    autoDensity: true,
+  })
+  window._g21App = app
+
+  textures = await loadAssets()
+
+  // Layer setup
+  bgLayer = new PIXI.Container()
+  parallaxFar = new PIXI.Container()
+  parallaxMid = new PIXI.Container()
+  parallaxNear = new PIXI.Container()    // near foreground band — 0.8× camera
+  world = new PIXI.Container()
+  fgLayer = new PIXI.Container()
+  hudParticles = new PIXI.Container()
+  app.stage.addChild(bgLayer, parallaxFar, parallaxMid, parallaxNear, world, fgLayer, hudParticles)
+
+  buildBackground()
+  loadLevel(S.level)
+  attachInput()
+  fitWorldToCanvas()   // Apply Y-offset/scale so world bottom-aligns with canvas
+
+  document.getElementById('loading').classList.add('hide')
+
+  // Ticker
+  app.ticker.add(gameLoop)
+  S.running = true
+  S.startTime = performance.now()
+
+  window.addEventListener('resize', onResize)
+  window.addEventListener('orientationchange', onResize)
+
+  // Start BGM on first user interaction (autoplay policy)
+  const startMusic = () => {
+    startBGM()
+    document.removeEventListener('pointerdown', startMusic)
+    document.removeEventListener('keydown', startMusic)
+  }
+  document.addEventListener('pointerdown', startMusic, { once: false })
+  document.addEventListener('keydown', startMusic, { once: false })
+}
+
+// ═══════════════════════════════════════════════════════════════════
+//  BACKGROUND (parallax: sky gradient via DOM, clouds via Pixi)
+// ═══════════════════════════════════════════════════════════════════
+function buildBackground() {
+  // Hotfix #109: theme-specific parallax (cave/sky/castle/desert/ice/lava/final).
+  const PIXI = window.PIXI
+  parallaxFar.removeChildren()
+  parallaxMid.removeChildren()
+  if (parallaxNear) parallaxNear.removeChildren()
+  _g21NearPool.length = 0
+  const theme = (levelData && levelData.theme) || 'default'
+  buildFarLayer(theme, PIXI)
+  buildMidLayer(theme, PIXI)
+  buildNearLayer(theme, PIXI)  // new: 0.8× camera ground-level band
+}
+
+function buildFarLayer(theme, PIXI) {
+  // Far layer = atmospheric (clouds/stalactites/lanterns/etc).
+  if (theme === 'cave') {
+    // Stalactites hanging from top
+    for (let i = 0; i < 16; i++) {
+      const s = new PIXI.Graphics()
+      const len = 40 + (i % 4) * 30
+      s.poly([0, 0, 24, 0, 12, len]).fill(0x4B5563).stroke({ width: 2, color: 0x1F2937 })
+      s.poly([2, 0, 22, 0, 12, len*0.85]).fill(0x6B7280).alpha = 0.6
+      s.x = i * 130 + 50; s.y = 0
+      parallaxFar.addChild(s)
+    }
+  } else if (theme === 'lava') {
+    // Falling embers / flame puffs
+    for (let i = 0; i < 18; i++) {
+      const f = new PIXI.Graphics()
+      f.circle(0, 0, 18 + (i % 3) * 8).fill(0xF97316).alpha = 0.5
+      f.circle(-3, -3, 10).fill(0xFCD34D)
+      f.x = i * 160 + 80; f.y = 80 + (i % 5) * 60
+      parallaxFar.addChild(f)
+    }
+  } else if (theme === 'ice') {
+    // Snowflakes
+    for (let i = 0; i < 24; i++) {
+      const s = new PIXI.Graphics()
+      const r = 6 + (i % 3) * 3
+      for (let a = 0; a < 6; a++) {
+        const ang = (a * Math.PI) / 3
+        s.moveTo(0, 0).lineTo(Math.cos(ang) * r, Math.sin(ang) * r)
+      }
+      s.stroke({ width: 2, color: 0xFFFFFF })
+      s.x = i * 90 + 30; s.y = 60 + (i % 6) * 50
+      s.alpha = 0.85
+      parallaxFar.addChild(s)
+    }
+  } else if (theme === 'desert') {
+    // Sun + heat haze
+    const sun = new PIXI.Graphics()
+    sun.circle(0, 0, 60).fill(0xFCD34D).stroke({ width: 4, color: 0xF59E0B })
+    for (let r = 70; r <= 120; r += 12) {
+      sun.circle(0, 0, r).stroke({ width: 2, color: 0xFCD34D })
+    }
+    sun.x = 200; sun.y = 120; sun.alpha = 0.7
+    parallaxFar.addChild(sun)
+    // Pyramid silhouettes
+    for (let i = 0; i < 8; i++) {
+      const p = new PIXI.Graphics()
+      p.poly([-80, 0, 80, 0, 0, -100]).fill(0xB45309).stroke({ width: 3, color: 0x78350F })
+      p.x = i * 280 + 350; p.y = 220
+      parallaxFar.addChild(p)
+    }
+  } else if (theme === 'castle') {
+    // Castle tower silhouettes
+    for (let i = 0; i < 6; i++) {
+      const t = new PIXI.Graphics()
+      t.rect(-30, -180, 60, 180).fill(0x1F2937).stroke({ width: 2, color: 0x4B5563 })
+      // Battlements
+      for (let b = -28; b < 30; b += 14) {
+        t.rect(b, -200, 8, 20).fill(0x1F2937).stroke({ width: 2, color: 0x4B5563 })
+      }
+      // Window
+      t.rect(-8, -120, 16, 24).fill(0xFCD34D).alpha = 0.8
+      t.x = i * 260 + 100; t.y = 280
+      parallaxFar.addChild(t)
+    }
+  } else if (theme === 'sky') {
+    // Floating islands + extra clouds
+    for (let i = 0; i < 8; i++) {
+      const isl = new PIXI.Graphics()
+      isl.ellipse(0, 0, 70, 22).fill(0x16A34A).stroke({ width: 3, color: 0x166534 })
+      isl.ellipse(0, 6, 60, 14).fill(0x854D0E)
+      isl.x = i * 320 + 150; isl.y = 100 + (i % 3) * 80
+      parallaxFar.addChild(isl)
+    }
+    drawClouds(PIXI, 18, 0xFFFFFF, 0xDBEAFE)
+  } else if (theme === 'final') {
+    // Stars + nebula
+    for (let i = 0; i < 40; i++) {
+      const s = new PIXI.Graphics()
+      s.circle(0, 0, 1 + Math.random() * 2).fill(0xFFFFFF)
+      s.x = Math.random() * 4000; s.y = Math.random() * 400
+      s.alpha = 0.5 + Math.random() * 0.5
+      parallaxFar.addChild(s)
+    }
+    // Nebula clouds (purple/pink)
+    for (let i = 0; i < 6; i++) {
+      const n = new PIXI.Graphics()
+      n.circle(0, 0, 60).fill(0x7C3AED).alpha = 0.3
+      n.circle(-30, 0, 50).fill(0xBE185D).alpha = 0.25
+      n.x = i * 500 + 200; n.y = 100 + (i % 3) * 60
+      parallaxFar.addChild(n)
+    }
+  } else {
+    // Default — clouds
+    drawClouds(PIXI, 14, 0xFFFFFF, 0xDBEAFE)
+  }
+}
+
+function drawClouds(PIXI, count, fill, stroke) {
+  // Hotfix #118: use SMB1 ref-cloud sprite if available, fall back to Graphics
+  const cloudTex = MARIO_TEXTURES && MARIO_TEXTURES.ref_cloud
+  for (let i = 0; i < count; i++) {
+    if (cloudTex) {
+      const c = new PIXI.Sprite(cloudTex)
+      // ref-cloud.png is 48×24 native → scale up for parallax bg
+      const scale = 3 + (i % 3)
+      c.width = 48 * scale; c.height = 24 * scale
+      c.x = i * 220 + 80; c.y = 35 + (i % 4) * 55
+      c.alpha = 0.92
+      parallaxFar.addChild(c)
+    } else {
+      const c = new PIXI.Graphics()
+      c.circle(0, 0, 28).fill(fill).stroke({ width: 2, color: stroke })
+      c.circle(-22, 6, 22).fill(fill).stroke({ width: 2, color: stroke })
+      c.circle(22, 6, 22).fill(fill).stroke({ width: 2, color: stroke })
+      c.circle(-12, -12, 18).fill(fill)
+      c.circle(12, -12, 18).fill(fill)
+      c.x = i * 220 + 80; c.y = 50 + (i % 4) * 60
+      c.alpha = 0.92
+      parallaxFar.addChild(c)
+    }
+  }
+}
+
+function buildMidLayer(theme, PIXI) {
+  // Mid layer = ground silhouettes (hills/dunes/snow piles/lava pools).
+  // Hotfix #126: use actual game ground row (10*TILE=640) not screen height.
+  // _gameH()-30 drifted with screen size, causing hills to float above or
+  // below the tile ground depending on device.
+  const groundY = 10 * TILE
+  if (theme === 'lava') {
+    for (let i = 0; i < 10; i++) {
+      const lv = new PIXI.Graphics()
+      const w = 180 + (i % 3) * 60
+      lv.ellipse(0, 0, w, 50).fill(0xDC2626).stroke({ width: 3, color: 0x7F1D1D })
+      lv.ellipse(-w*0.2, -10, w*0.4, 18).fill(0xFCD34D)
+      lv.x = i * 380 + 150; lv.y = groundY
+      parallaxMid.addChild(lv)
+    }
+  } else if (theme === 'ice') {
+    for (let i = 0; i < 10; i++) {
+      const sn = new PIXI.Graphics()
+      const w = 180 + (i % 3) * 60
+      sn.ellipse(0, 0, w, 70).fill(0xE0F2FE).stroke({ width: 3, color: 0x7DD3FC })
+      sn.ellipse(-w*0.25, -20, w*0.4, 30).fill(0xFFFFFF)
+      sn.x = i * 380 + 150; sn.y = groundY
+      parallaxMid.addChild(sn)
+    }
+  } else if (theme === 'desert') {
+    for (let i = 0; i < 10; i++) {
+      const d = new PIXI.Graphics()
+      const w = 200 + (i % 3) * 80
+      d.ellipse(0, 0, w, 60).fill(0xFBBF24).stroke({ width: 3, color: 0x92400E })
+      d.ellipse(-w*0.3, -10, w*0.4, 22).fill(0xFEF3C7)
+      d.x = i * 400 + 150; d.y = groundY
+      parallaxMid.addChild(d)
+      // Cactus
+      if (i % 2 === 0) {
+        const cact = new PIXI.Graphics()
+        cact.rect(-6, -60, 12, 60).fill(0x16A34A).stroke({ width: 2, color: 0x166534 })
+        cact.rect(-18, -40, 12, 22).fill(0x16A34A).stroke({ width: 2, color: 0x166534 })
+        cact.rect(6, -50, 12, 22).fill(0x16A34A).stroke({ width: 2, color: 0x166534 })
+        cact.x = i * 400 + 220; cact.y = groundY - 20
+        parallaxMid.addChild(cact)
+      }
+    }
+  } else if (theme === 'cave') {
+    for (let i = 0; i < 10; i++) {
+      const r = new PIXI.Graphics()
+      const w = 160 + (i % 3) * 50
+      r.ellipse(0, 0, w, 70).fill(0x44403C).stroke({ width: 3, color: 0x1C1917 })
+      r.ellipse(-w*0.2, -15, w*0.35, 20).fill(0x57534E)
+      r.x = i * 360 + 150; r.y = groundY
+      parallaxMid.addChild(r)
+    }
+  } else if (theme === 'castle' || theme === 'final') {
+    for (let i = 0; i < 8; i++) {
+      const r = new PIXI.Graphics()
+      const w = 200 + (i % 3) * 60
+      r.rect(-w/2, -50, w, 50).fill(0x1F2937).stroke({ width: 3, color: 0x111827 })
+      // Battlements top
+      for (let b = -w/2; b < w/2 - 10; b += 30) {
+        r.rect(b, -65, 16, 18).fill(0x1F2937)
+      }
+      r.x = i * 460 + 150; r.y = groundY
+      parallaxMid.addChild(r)
+    }
+  } else {
+    // Default — Hotfix #118: use SMB1 hill sprite if available, else Graphics
+    const hillTex = MARIO_TEXTURES && MARIO_TEXTURES.ref_hill
+    for (let i = 0; i < 10; i++) {
+      if (hillTex) {
+        const h = new PIXI.Sprite(hillTex)
+        // The texture is re-framed to the hill's real 80x64 content in
+        // loadAssets() (the rest of the 128x128 file is a black bar plus empty
+        // rows). Keep the same on-screen size — the hill drew 80x64 of a
+        // 128*sc box before — but scale per axis so it is not stretched square,
+        // and it now actually meets the ground it is bottom-anchored to.
+        const sc = 2 + (i % 2)
+        h.width = 80 * sc; h.height = 64 * sc
+        h.anchor.set(0.5, 1)
+        h.x = i * 380 + 150; h.y = groundY
+        parallaxMid.addChild(h)
+      } else {
+        const b = new PIXI.Graphics()
+        const w = 180 + (i % 3) * 60
+        const h = 70 + (i % 4) * 25
+        b.ellipse(0, 0, w, h).fill(0x16A34A).stroke({ width: 3, color: 0x166534 })
+        b.ellipse(-w*0.3, -h*0.3, w*0.5, h*0.4).fill(0x22C55E)
+        b.x = i * 380 + 150; b.y = groundY
+        parallaxMid.addChild(b)
+      }
+    }
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════════
+//  PARALLAX NEAR LAYER (0.8× camera) — ground-level decorative band
+//  Sits between parallaxMid (0.45×) and the gameplay world (1×).
+//  30 elements × 220px = 6600px coverage — no wrapping needed since
+//  the near layer only scrolls 0.8× as far as the world (max ~4800px
+//  on a 100-tile level). Built ONCE per level load; container.x drives
+//  all movement so there are ZERO per-frame allocations here.
+//  prefers-reduced-motion: camera-following is gameplay, not decorative —
+//  the layer always follows the camera. No independent idle drift added.
+// ═══════════════════════════════════════════════════════════════════
+var _g21NearPool = []   // pool of near-layer Graphics objects
+var _g21NearTileW = 220 // spacing between elements (px, world coords)
+
+function buildNearLayer(theme, PIXI) {
+  if (!parallaxNear) return
+  parallaxNear.removeChildren()
+  _g21NearPool.length = 0
+  var tileW = 220
+  var count = 30   // 30 × 220 = 6600px — covers all levels at 0.8× factor
+  var groundY = 10 * TILE   // top of ground tile row (world coords)
+  for (var i = 0; i < count; i++) {
+    var elem = _g21MakeNearElem(theme, PIXI, i, groundY)
+    elem.x = i * tileW
+    parallaxNear.addChild(elem)
+    _g21NearPool.push(elem)
+  }
+  _g21NearTileW = tileW
+}
+
+// Build one near-layer element, themed to match the level's parallax palette.
+// Elements are ground-anchored silhouettes, semi-transparent so the CSS sky
+// gradient (body background) reads through the transparent canvas.
+function _g21MakeNearElem(theme, PIXI, seed, groundY) {
+  var g = new PIXI.Graphics()
+  var r = (seed * 7 + 3) & 3   // 0..3, deterministic variety per seed index
+  if (theme === 'cave') {
+    // Stalactites rising from the ground floor (mirrored from ceiling ones)
+    var h = 38 + r * 18
+    g.poly([-12, 0, 12, 0, 0, -h]).fill({ color: 0x374151, alpha: 0.72 })
+    g.poly([-5, 0, 5, 0, 0, -h * 0.6]).fill({ color: 0x9CA3AF, alpha: 0.4 })
+  } else if (theme === 'lava') {
+    // Lava puddle with bright core
+    var fw = 52 + r * 22
+    g.ellipse(0, -8, fw, 18).fill({ color: 0xDC2626, alpha: 0.78 })
+    g.ellipse(-fw * 0.25, -12, fw * 0.32, 10).fill({ color: 0xFBBF24, alpha: 0.62 })
+  } else if (theme === 'ice') {
+    // Ice crystal shard
+    var ic = 44 + r * 20
+    g.poly([-9, 0, 9, 0, 6, -ic * 0.55, 0, -ic, -6, -ic * 0.55]).fill({ color: 0xBAE6FD, alpha: 0.72 })
+    g.poly([-3, 0, 3, 0, 0, -ic * 0.7]).fill({ color: 0xFFFFFF, alpha: 0.42 })
+  } else if (theme === 'desert') {
+    // Sand dune mound
+    var dw = 74 + r * 26
+    g.ellipse(0, -10, dw, 22).fill({ color: 0xFDE68A, alpha: 0.68 })
+    g.ellipse(-dw * 0.22, -14, dw * 0.35, 12).fill({ color: 0xFEF9C3, alpha: 0.52 })
+  } else if (theme === 'castle' || theme === 'final') {
+    // Stone slab parapet
+    var sw = 50 + r * 16
+    g.rect(-sw / 2, -22, sw, 22).fill({ color: 0x374151, alpha: 0.72 })
+    g.rect(-sw / 2 + 2, -20, sw - 4, 6).fill({ color: 0x6B7280, alpha: 0.48 })
+  } else if (theme === 'sky') {
+    // Fluffy ground-level cloud puff
+    var cr = 18 + r * 6
+    g.circle(0, -cr, cr).fill({ color: 0xFFFFFF, alpha: 0.62 })
+    g.circle(-cr * 0.55, -cr * 0.62, cr * 0.72).fill({ color: 0xE0F2FE, alpha: 0.52 })
+    g.circle(cr * 0.55, -cr * 0.62, cr * 0.72).fill({ color: 0xE0F2FE, alpha: 0.52 })
+  } else {
+    // Default — 3-blade grass tuft (SMB1 style ground detail)
+    for (var b = -1; b <= 1; b++) {
+      var bh = 14 + ((seed * 3 + b + 7) & 3) * 5
+      var bx = b * 8
+      g.poly([bx - 4, 0, bx + 4, 0, bx, -bh]).fill({ color: 0x22C55E, alpha: 0.68 })
+    }
+  }
+  g.y = groundY
+  return g
+}
+
+// ═══════════════════════════════════════════════════════════════════
+//  LEVEL LOADER
+// ═══════════════════════════════════════════════════════════════════
+function loadLevel(lvNum) {
+  const PIXI = window.PIXI
+  const idx = Math.max(0, Math.min(LEVELS.length - 1, lvNum - 1))
+  levelData = LEVELS[idx]
+  S.level = lvNum
+
+  // Reset state (keep lives/coins for momentum)
+  S.x = levelData.spawn.x
+  S.y = levelData.spawn.y
+  S.vx = 0; S.vy = 0
+  S.facing = 1; S.onGround = false; S.jumpFrames = 0
+  S.invincible = 0; S.starMode = 0; S.hitFrames = 0
+  S.camX = 0; S.gameOver = false; S.won = false; S.paused = false
+  S.goombaHitsThisLevel = 0; S.perfectMath = 0
+  S.walkFrame = 0; S.walkT = 0
+
+  // Clear world
+  world.removeChildren()
+  solidTiles.length = 0
+  S.goombas.length = 0; S.coinList.length = 0; S.mushrooms.length = 0; S.bolts.length = 0
+  S.stars.length = 0; S.spikes.length = 0; S.qBlocks.length = 0
+
+  // Ground tiles + pit edge warnings (Hotfix #112)
+  const _pits = levelData.pits || []
+  const _isPitCol = (tx) => _pits.some(p => tx >= p[0] && tx < p[0] + p[1])
+  const _isPitEdge = (tx) => !_isPitCol(tx) && (_isPitCol(tx-1) || _isPitCol(tx+1))
+  for (const seg of levelData.ground) {
+    for (let i = 0; i < seg.len; i++) {
+      const tx = seg.x + i
+      if (_isPitCol(tx)) continue
+      const kind = _isPitEdge(tx) ? 'block-edge' : 'block'
+      placeTile(kind, tx, 10)
+      placeTile('block', tx, 11)
+    }
+  }
+  // Pit overlay graphics — red gradient warning visible from afar so player
+  // doesn't "tiba-tiba jatuh". Pixi Graphics, GPU rendered, no per-frame cost.
+  const PIXI_ = window.PIXI
+  for (const p of _pits) {
+    const startTx = p[0], len = p[1]
+    const ov = new PIXI_.Graphics()
+    const w = len * TILE
+    // Red gradient stripes — from ground level down (Hotfix #126: was 0→_gameH()
+    // creating a full-sky red column; now ground-level only so sky stays clear).
+    ov.rect(0, 10*TILE - 4, w, 4 + TILE*2).fill({ color: 0x991b1b, alpha: 0.22 })
+    // Top edge danger band — anchored at actual ground tile top
+    ov.rect(0, 10*TILE - 6, w, 6).fill({ color: 0xef4444, alpha: 0.90 })
+    // Diagonal hash lines below ground level. Loop bounds: start at 24 (avoid negative x at left),
+    // cap at w+TILE*2-12 so right vertex (i+12) stays within overlay (avoid right-tile bleed).
+    const _hashMax = w + TILE*2 - 12
+    for (let i = 24; i < _hashMax; i += 28) {
+      ov.poly([i, 10*TILE, i+12, 10*TILE, i-12, 10*TILE+TILE*2, i-24, 10*TILE+TILE*2]).fill({ color: 0x7f1d1d, alpha: 0.22 })
+    }
+    ov.x = startTx * TILE; ov.y = 0
+    world.addChild(ov)
+  }
+  // Platforms (suspended)
+  for (const p of levelData.platforms) {
+    for (let i = 0; i < p.len; i++) placeTile('brick', p.x + i, p.y)
+  }
+  // Q-blocks
+  for (const q of levelData.qBlocks) {
+    const sp = placeTile('qblock', q[0], q[1])
+    sp._g21Type = 'qblock'
+    sp._g21Reward = q[2]
+    sp._g21Hit = false
+    S.qBlocks.push(sp)
+  }
+  // ── Coins (Hotfix #118: SMB1 ref-coin sprite; Graphics fallback) ──
+  const _coinTex = MARIO_TEXTURES.ref_coin0 || MARIO_TEXTURES.coin
+  for (const c of levelData.coins) {
+    let g
+    if (_coinTex) {
+      g = new PIXI.Sprite(_coinTex)
+      g.width = TILE * 0.55; g.height = TILE * 0.55
+      g.anchor.set(0.5, 0.5)
+    } else {
+      g = new PIXI.Graphics()
+      g.circle(0, 0, 18).fill(0xFCD34D).stroke({ width: 3, color: 0xB45309 })
+      g.circle(-4, -4, 4).fill(0xFEF3C7)
+      g.rect(-2, -10, 4, 20).fill(0xB45309)
+    }
+    g.x = c[0] * TILE + TILE/2; g.y = c[1] * TILE + TILE/2
+    g._g21Bob = Math.random() * 6.28
+    g._g21CoinFrames = [
+      MARIO_TEXTURES.ref_coin0, MARIO_TEXTURES.ref_coin1, MARIO_TEXTURES.ref_coin2,
+    ].filter(Boolean)
+    g._g21CoinFrameT = 0
+    world.addChild(g)
+    S.coinList.push(g)
+  }
+  // ── Goombas (Hotfix #118: SMB1 ref-goomba sprite; Graphics fallback) ──
+  const _goomTex0 = MARIO_TEXTURES.ref_goomba0
+  const _goomTex1 = MARIO_TEXTURES.ref_goomba1
+  for (const goom of levelData.goombas) {
+    let g
+    if (_goomTex0) {
+      g = new PIXI.Sprite(_goomTex0)
+      g.width = TILE; g.height = TILE
+      g.anchor.set(0.5, 1)
+      g._g21GoomFrames = [_goomTex0, _goomTex1 || _goomTex0]
+      g._g21GoomFrameT = 0
+    } else {
+      g = new PIXI.Graphics()
+      g.ellipse(0, -14, 24, 16).fill(0x8B4513).stroke({ width: 2, color: 0x4A2C0F })
+      g.ellipse(0, -4, 22, 14).fill(0xC68442).stroke({ width: 2, color: 0x4A2C0F })
+      g.ellipse(-12, 4, 8, 5).fill(0x2D1A0A)
+      g.ellipse(12, 4, 8, 5).fill(0x2D1A0A)
+      g.circle(-7, -16, 4).fill(0xFFFFFF)
+      g.circle(7, -16, 4).fill(0xFFFFFF)
+      g.circle(-7, -15, 2).fill(0x000000)
+      g.circle(7, -15, 2).fill(0x000000)
+      g.poly([-12,-22, -2,-19, -12,-19]).fill(0x2D1A0A)
+      g.poly([12,-22, 2,-19, 12,-19]).fill(0x2D1A0A)
+    }
+    g.x = goom[0] * TILE + TILE/2; g.y = goom[1] * TILE + TILE
+    g._g21Vx = (Math.random() > 0.5 ? 1 : -1) * (1.2 + Math.random() * 0.6)
+    g._g21Alive = true
+    g._g21BaseY = g.y
+    g._g21WalkT = Math.random() * Math.PI * 2
+    world.addChild(g)
+    S.goombas.push(g)
+  }
+  // ── Mushrooms (Hotfix #128: level mushrooms are patrolling enemies.
+  //    Timer-based direction flip — no ground detection needed since mushrooms
+  //    are placed at platform/mid-air positions, not ground level.) ──
+  const _mushroomTex = MARIO_TEXTURES.ref_mushroom || MARIO_TEXTURES.mushroom
+  // From level 4 on, 12 of the level-data mushrooms sit on the EXACT tile of a
+  // coin (L4 [26,4]; L5 [19,3],[45,3]; L6 [22,3]; L7 [15,2]; L8 [17,1],[54,3];
+  // L9 [20,2],[47,2]; L10 [13,2],[38,2],[63,2]). A mushroom is bottom-anchored
+  // and TILE*0.75 tall, so it is drawn straight over the coin: the reward is
+  // hidden inside the hazard, and reaching for it costs half a life. Slide the
+  // enemy one tile along its own patrol axis — it still guards the same spot,
+  // but the child can now see both objects and tell them apart.
+  const _coinTiles = new Set(levelData.coins.map(c => c[0] + ',' + c[1]))
+  for (const m of levelData.mushrooms) {
+    let g
+    let _mtx = m[0]
+    if (_coinTiles.has(_mtx + ',' + m[1])) {
+      _mtx = _coinTiles.has((_mtx + 2) + ',' + m[1]) ? _mtx - 2 : _mtx + 2
+    }
+    const _spawnX = _mtx * TILE + TILE/2
+    const _spawnY = m[1] * TILE + TILE
+    const _mvx = (Math.random() > 0.5 ? 1 : -1) * (0.7 + Math.random() * 0.5)
+    if (_mushroomTex) {
+      g = new PIXI.Sprite(_mushroomTex)
+      g.width = TILE * 0.75; g.height = TILE * 0.75
+      g.anchor.set(0.5, 1)
+    } else {
+      g = new PIXI.Graphics()
+      g.ellipse(0, -16, 22, 14).fill(0xDC2626).stroke({ width: 2, color: 0x7F1D1D })
+      g.circle(-10, -16, 4).fill(0xFFFFFF)
+      g.circle(10, -16, 4).fill(0xFFFFFF)
+      g.circle(0, -20, 4).fill(0xFFFFFF)
+      g.rect(-8, -8, 16, 14).fill(0xFEF3C7).stroke({ width: 2, color: 0x92400E })
+      g.circle(-3, -2, 2).fill(0x000000)
+      g.circle(3, -2, 2).fill(0x000000)
+    }
+    g.x = _spawnX; g.y = _spawnY
+    g._g21Bob = Math.random() * 6.28
+    g._g21Vx = _mvx
+    g._g21BaseX = _spawnX   // patrol anchor — never drift more than ±TILE*1.5
+    g._g21MoveT = Math.floor(Math.random() * 90)   // stagger initial flip
+    g._g21Alive = true
+    world.addChild(g)
+    S.mushrooms.push(g)
+  }
+  // ── Stars (Hotfix #118: SMB1 starman sprite; Graphics fallback) ──
+  const _starTex = MARIO_TEXTURES.ref_starman || MARIO_TEXTURES.star
+  for (const st of levelData.stars) {
+    let g
+    if (_starTex) {
+      g = new PIXI.Sprite(_starTex)
+      g.width = TILE * 0.85; g.height = TILE * 0.85
+      g.anchor.set(0.5, 1)
+    } else {
+      g = new PIXI.Graphics()
+      const pts = []
+      for (let i = 0; i < 10; i++) {
+        const r = i % 2 === 0 ? 22 : 10
+        const a = (i * Math.PI) / 5 - Math.PI/2
+        pts.push(Math.cos(a) * r, Math.sin(a) * r - 14)
+      }
+      g.poly(pts).fill(0xFCD34D).stroke({ width: 3, color: 0xD97706 })
+      g.circle(-6, -16, 3).fill(0x000000)
+      g.circle(6, -16, 3).fill(0x000000)
+      g.circle(-5, -17, 1).fill(0xFFFFFF)
+      g.circle(7, -17, 1).fill(0xFFFFFF)
+    }
+    g.x = st[0] * TILE + TILE/2; g.y = st[1] * TILE + TILE
+    g._g21Bob = Math.random() * 6.28
+    world.addChild(g)
+    S.stars.push(g)
+  }
+  // Spikes (drawn as red triangles via Graphics)
+  for (const sp of levelData.spikes) {
+    const g = new PIXI.Graphics()
+    // Multiple spikes in a row
+    for (let i = 0; i < 3; i++) {
+      const x = i * 22 + 8
+      g.poly([x-10,0, x+10,0, x,-26])
+      g.fill(0xEF4444)
+      g.stroke({ width: 2, color: 0x7F1D1D })
+    }
+    // Base bar
+    g.rect(0, -2, TILE, 6).fill(0x4B5563).stroke({ width: 2, color: 0x1F2937 })
+    g.x = sp[0] * TILE; g.y = sp[1] * TILE + TILE
+    world.addChild(g)
+    S.spikes.push(g)
+  }
+  // Goal flag — animated checkered banner with pole
+  const flag = new PIXI.Graphics()
+  // Pole (gradient brown → light brown)
+  flag.rect(-6, -TILE*3.5, 12, TILE*3.5).fill(0x6B7280).stroke({ width: 2, color: 0x374151 })
+  flag.rect(-6, -TILE*3.5, 4, TILE*3.5).fill(0xD1D5DB) // highlight
+  // Top ball
+  flag.circle(0, -TILE*3.5, 9).fill(0xFCD34D).stroke({ width: 2, color: 0x92400E })
+  // Banner — checkered pattern
+  flag.poly([6,-TILE*3.4, 76,-TILE*3.15, 76,-TILE*2.45, 6,-TILE*2.7]).fill(0xFEF3C7).stroke({width:2,color:0x92400E})
+  // Checker squares
+  for (let i = 0; i < 4; i++) {
+    for (let j = 0; j < 2; j++) {
+      if ((i+j) % 2 === 0) {
+        flag.rect(10 + i*16, -TILE*3.35 + j*16, 14, 14).fill(0x4ade80)
+      }
+    }
+  }
+  // Trophy emoji on banner
+  flag.poly([28,-TILE*3.2, 56,-TILE*3.2, 56,-TILE*2.8, 42,-TILE*2.7, 28,-TILE*2.8]).fill(0xFCD34D).alpha = 0.7
+  flag.x = levelData.goal.x; flag.y = levelData.goal.y
+  flag._g21IsGoal = true
+  world.addChild(flag)
+  S._goalFlag = flag
+
+  // Player rendered as DOM <img> overlay (id=pikachu-sprite) — preserves
+  // GIF animation natively. We DON'T add to world; we sync its CSS
+  // left/top each frame in syncPikachuSprite().
+  // Hotfix #106: removed buggy Pixi sprite-sheet slicing that caused
+  // "termutilasi" (mutilated body parts) when the assumed grid layout
+  // didn't match the actual sprite sheet.
+  setPikachuAnim('idle')
+
+  // Apply theme background — body gradient + Pixi parallax both swap
+  document.body.className = ''
+  if (levelData.theme) document.body.classList.add('theme-' + levelData.theme)
+  buildBackground()  // rebuild Pixi parallax for new theme
+  // Hotfix #112-#9: world-level decorations (non-collision props in world layer)
+  // for that "extra Mario detail" — bushes, signs, torches, etc.
+  try { buildWorldDecorations(levelData.theme || 'default') } catch (e) { console.warn('[g21] decorations:', e) }
+  document.getElementById('level-text').textContent = `LEVEL ${lvNum} • ${(S.difficulty||'easy').toUpperCase()}`
+  document.getElementById('status-text').textContent = 'Ayo lompat! ⚡'
+  _rebuildSolidTiles()
+  updateHUD()
+}
+function _rebuildSolidTiles() {
+  solidTiles.length = 0
+  for (const c of world.children) { if (c._g21Solid) solidTiles.push(c) }
+}
+
+// Hotfix #112-#9: theme-aware world decorations (non-collision Pixi
+// Graphics props placed on the GROUND row — bushes, flowers, signposts,
+// torches, etc). Adds Mario-feel without affecting gameplay.
+const _g21Decorations = []
+function buildWorldDecorations(theme) {
+  const PIXI = window.PIXI
+  // Clear previous decorations
+  for (const d of _g21Decorations) { try { world.removeChild(d) } catch (_) {} }
+  _g21Decorations.length = 0
+  if (!levelData) return
+  const groundTopY = 10 * TILE  // top of ground tile row
+  const widthTiles = levelData.width
+  const isPit = (tx) => (levelData.pits || []).some(p => tx >= p[0] && tx < p[0] + p[1])
+  // Place 1 decoration roughly every 4-7 tiles, skip pits + spawn area + goal
+  for (let tx = 4; tx < widthTiles - 3; tx += 4 + Math.floor(Math.random() * 3)) {
+    if (isPit(tx)) continue
+    const x = tx * TILE + TILE / 2
+    const y = groundTopY  // top of ground = decoration baseline
+    const d = makeDecoration(theme, PIXI, x, y, tx)
+    if (d) {
+      world.addChild(d)
+      _g21Decorations.push(d)
+    }
+  }
+}
+
+function makeDecoration(theme, PIXI, x, y, seed) {
+  const g = new PIXI.Graphics()
+  g.x = x; g.y = y
+  if (theme === 'cave') {
+    // Glowing crystal cluster
+    const c = (seed % 3 === 0) ? 0x60a5fa : (seed % 3 === 1) ? 0xa78bfa : 0x34d399
+    g.poly([0,-12, 6,-4, 4,8, -4,8, -6,-4]).fill(c).stroke({ width: 2, color: 0x1e293b })
+    g.poly([10,-8, 14,-2, 12,6, 6,4, 6,-4]).fill({ color: c, alpha: 0.7 })
+  } else if (theme === 'lava') {
+    // Glowing crack with embers
+    g.ellipse(0, -2, 14, 4).fill(0xfb923c).alpha = 0.7
+    g.circle(0, -2, 3).fill(0xfde047)
+    for (let i = 0; i < 3; i++) {
+      g.circle((i-1)*4, -10 - i*3, 1.5).fill(0xfca5a5)
+    }
+  } else if (theme === 'ice') {
+    // Snowman or pine tree
+    if (seed % 2 === 0) {
+      // Pine tree
+      g.poly([0,-40, 10,-20, -10,-20]).fill(0x166534).stroke({ width: 2, color: 0x14532d })
+      g.poly([0,-26, 12,-6, -12,-6]).fill(0x16a34a).stroke({ width: 2, color: 0x14532d })
+      g.rect(-3, -6, 6, 8).fill(0x6b3410)
+    } else {
+      // Snowman
+      g.circle(0, -8, 8).fill(0xffffff).stroke({ width: 1, color: 0x93c5fd })
+      g.circle(0, -22, 6).fill(0xffffff).stroke({ width: 1, color: 0x93c5fd })
+      g.circle(-2, -23, 1).fill(0x000)
+      g.circle(2, -23, 1).fill(0x000)
+      g.poly([0,-21, 4,-19, 0,-18]).fill(0xf97316)
+    }
+  } else if (theme === 'desert') {
+    // Small cactus or rock pile
+    if (seed % 2 === 0) {
+      g.rect(-3, -22, 6, 22).fill(0x16a34a).stroke({ width: 2, color: 0x166534 })
+      g.rect(-9, -16, 6, 10).fill(0x16a34a).stroke({ width: 2, color: 0x166534 })
+      // Spikes (white dots)
+      for (let i = 0; i < 4; i++) g.circle(0, -4 - i*5, 0.8).fill(0xfef3c7)
+    } else {
+      g.ellipse(0, -3, 12, 6).fill(0x78350f).stroke({ width: 2, color: 0x451a03 })
+      g.ellipse(-6, -7, 6, 4).fill(0x92400e)
+    }
+  } else if (theme === 'castle' || theme === 'final') {
+    // Wall torch with animated flame
+    g.rect(-2, -16, 4, 16).fill(0x4b5563).stroke({ width: 1, color: 0x1f2937 })  // bracket
+    const flame = new PIXI.Graphics()
+    flame.poly([0,-30, 6,-22, 4,-14, -4,-14, -6,-22]).fill(0xfbbf24)
+    flame.poly([0,-26, 3,-22, 2,-16, -2,-16, -3,-22]).fill(0xf97316)
+    flame.poly([0,-22, 1,-18, -1,-18]).fill(0xfef3c7)
+    g.addChild(flame)
+    g._g21Flame = flame  // for animation
+    g._g21Anim = 'torch'
+  } else if (theme === 'sky') {
+    // Cloud puff (small, sits on platform)
+    g.circle(0, -8, 8).fill(0xffffff)
+    g.circle(-6, -6, 6).fill(0xffffff)
+    g.circle(6, -6, 6).fill(0xffffff)
+  } else {
+    // Default theme — Hotfix #118: use SMB1 ref-bush sprite for even tiles,
+    // Pixi Graphics flower for odd tiles (no bush sprite for flowers).
+    const bushTex = MARIO_TEXTURES && MARIO_TEXTURES.ref_bush
+    if (seed % 2 === 0 && bushTex) {
+      // SMB1 bush sprite — ref-bush.png is 48×16 native
+      const bs = new PIXI.Sprite(bushTex)
+      bs.width = 96; bs.height = 32   // 2× native for in-world visibility
+      bs.anchor.set(0.5, 1)
+      bs.x = x; bs.y = y
+      return bs
+    } else if (seed % 2 === 0) {
+      // Bush fallback Graphics
+      g.circle(0, -6, 8).fill(0x16a34a).stroke({ width: 2, color: 0x14532d })
+      g.circle(-7, -4, 6).fill(0x16a34a).stroke({ width: 2, color: 0x14532d })
+      g.circle(7, -4, 6).fill(0x16a34a).stroke({ width: 2, color: 0x14532d })
+      g.circle(-3, -10, 5).fill(0x22c55e)
+      g.circle(3, -10, 5).fill(0x22c55e)
+    } else {
+      // Flower (red petals + yellow center) — no SMB1 equivalent, keep Graphics
+      const stemH = 16
+      g.rect(-1, -stemH, 2, stemH).fill(0x16a34a)
+      g.circle(-4, -stemH-2, 3).fill(0xef4444)
+      g.circle(4, -stemH-2, 3).fill(0xef4444)
+      g.circle(-4, -stemH+4, 3).fill(0xef4444)
+      g.circle(4, -stemH+4, 3).fill(0xef4444)
+      g.circle(0, -stemH-6, 3).fill(0xef4444)
+      g.circle(0, -stemH+1, 3).fill(0xfbbf24)
+      g.ellipse(-4, -8, 4, 2).fill(0x22c55e)
+    }
+  }
+  return g
+}
+
+// Animate torches — flame flicker each frame
+function _g21AnimateDecorations() {
+  for (const d of _g21Decorations) {
+    if (d._g21Anim === 'torch' && d._g21Flame) {
+      d._g21Flame.scale.y = 1 + Math.sin(performance.now() * 0.012 + d.x * 0.01) * 0.15
+      d._g21Flame.scale.x = 1 + Math.cos(performance.now() * 0.014 + d.x * 0.013) * 0.08
+    }
+  }
+}
+
+// Hotfix #118: placeTile uses authentic SMB1 sprites from MARIO_TEXTURES
+// when available. Falls back to Pixi Graphics if texture is null (graceful
+// degradation so game never breaks). Sprites are scaled to TILE×TILE (64px).
+function placeTile(kind, tx, ty) {
+  const PIXI = window.PIXI
+  let node = null
+
+  if (kind === 'block' || kind === 'block-edge') {
+    const tex = MARIO_TEXTURES.ref_ground || MARIO_TEXTURES.ref_block
+    if (tex) {
+      // Ground: tile ref_ground.png (16×16 native → scaled to TILE×TILE)
+      // For ty===10 (top ground row) use ground sprite; ty===11 use block sprite
+      const t = (ty === 11) ? (MARIO_TEXTURES.ref_block || tex) : tex
+      if (ty === 10) {
+        // Top ground tile — use TilingSprite for perfect repeat
+        const ts = new PIXI.TilingSprite({ texture: t, width: TILE, height: TILE })
+        ts.x = tx * TILE; ts.y = ty * TILE
+        ts._g21Tx = tx; ts._g21Ty = ty
+        ts._g21Solid = true
+        ts._g21Type = kind
+        world.addChild(ts)
+        // Pit-edge visual overlay on top
+        if (kind === 'block-edge') {
+          const ov = new PIXI.Graphics()
+          ov.rect(0, 0, TILE, 8).fill({ color: 0xef4444, alpha: 0.85 })
+          ov.x = tx * TILE; ov.y = ty * TILE
+          world.addChild(ov)
+        }
+        return ts
+      } else {
+        const sp = new PIXI.Sprite(t)
+        sp.width = TILE; sp.height = TILE
+        sp.x = tx * TILE; sp.y = ty * TILE
+        sp._g21Tx = tx; sp._g21Ty = ty
+        sp._g21Solid = true
+        sp._g21Type = kind
+        world.addChild(sp)
+        return sp
+      }
+    }
+    // Fallback: legacy Graphics block
+    node = _placeTileLegacy(kind, tx, ty, PIXI)
+    world.addChild(node)
+    return node
+
+  } else if (kind === 'brick') {
+    const tex = MARIO_TEXTURES.ref_brick
+    if (tex) {
+      const sp = new PIXI.Sprite(tex)
+      sp.width = TILE; sp.height = TILE
+      sp.x = tx * TILE; sp.y = ty * TILE
+      sp._g21Tx = tx; sp._g21Ty = ty
+      sp._g21Solid = true
+      sp._g21Type = kind
+      world.addChild(sp)
+      return sp
+    }
+    node = _placeTileLegacy(kind, tx, ty, PIXI)
+    world.addChild(node)
+    return node
+
+  } else if (kind === 'qblock') {
+    const tex = MARIO_TEXTURES.ref_qblock
+    if (tex) {
+      const sp = new PIXI.Sprite(tex)
+      sp.width = TILE; sp.height = TILE
+      sp.x = tx * TILE; sp.y = ty * TILE
+      sp._g21Tx = tx; sp._g21Ty = ty
+      sp._g21Solid = true
+      sp._g21Type = kind
+      world.addChild(sp)
+      return sp
+    }
+    node = _placeTileLegacy(kind, tx, ty, PIXI)
+    world.addChild(node)
+    return node
+  }
+
+  // Unknown kind — legacy
+  node = _placeTileLegacy(kind, tx, ty, PIXI)
+  world.addChild(node)
+  return node
+}
+
+// Legacy Pixi Graphics tile renderer (Hotfix #107 original code).
+// Used as fallback when MARIO_TEXTURES are not loaded.
+function _placeTileLegacy(kind, tx, ty, PIXI) {
+  const g = new PIXI.Graphics()
+  if (kind === 'block' || kind === 'block-edge') {
+    g.rect(0, 0, TILE, TILE).fill(0x8B6F47)
+    g.rect(0, 0, TILE, 5).fill(0xA8835C)
+    g.rect(0, TILE-5, TILE, 5).fill(0x5C4A33)
+    g.rect(0, 0, TILE, TILE).stroke({ width: 2, color: 0x5C4A33 })
+    if (ty === 10) {
+      g.rect(0, 0, TILE, 10).fill(0x4ade80).stroke({ width: 1, color: 0x166534 })
+      for (let tx2 = 8; tx2 < TILE - 8; tx2 += 16) {
+        g.circle(tx2, 4, 3).fill(0x166534)
+        g.rect(tx2 - 1, 1, 2, 4).fill(0x16A34A)
+      }
+    }
+    g.rect(8, 18, TILE-16, 3).fill(0x6E5638).alpha = 0.6
+    g.rect(8, 38, TILE-16, 3).fill(0x6E5638).alpha = 0.6
+    if (kind === 'block-edge') {
+      g.rect(0, 0, TILE, 8).fill(0xef4444)
+      for (let s = -TILE; s < TILE * 2; s += 12) {
+        g.poly([s, 0, s+8, 0, s-TILE+8, TILE, s-TILE, TILE]).fill({ color: 0x991b1b, alpha: 0.4 })
+      }
+    }
+  } else if (kind === 'brick') {
+    g.rect(0, 0, TILE, TILE).fill(0xC53030)
+    g.stroke({ width: 2, color: 0x7B2D2D })
+    g.rect(0, 0, TILE, TILE/2).stroke({ width: 2, color: 0x7B2D2D })
+    g.rect(TILE/2, TILE/2, TILE/2, TILE/2).stroke({ width: 2, color: 0x7B2D2D })
+    g.rect(0, TILE/2, TILE/2, TILE/2).stroke({ width: 2, color: 0x7B2D2D })
+    g.rect(2, 2, 8, TILE-4).fill(0xE8676B).alpha = 0.4
+  } else if (kind === 'qblock') {
+    g.rect(0, 0, TILE, TILE).fill(0xF59E0B).stroke({ width: 3, color: 0x92400E })
+    g.rect(4, 4, TILE-8, TILE-8).stroke({ width: 2, color: 0xFCD34D })
+    const cx = TILE/2, cy = TILE/2
+    g.circle(cx, cy-8, 9).stroke({ width: 4, color: 0xFFFFFF })
+    g.rect(cx-3, cy-2, 6, 10).fill(0xFFFFFF)
+    g.circle(cx, cy+14, 4).fill(0xFFFFFF)
+  }
+  g.x = tx * TILE; g.y = ty * TILE
+  g._g21Tx = tx; g._g21Ty = ty
+  g._g21Solid = (kind === 'block' || kind === 'brick' || kind === 'qblock')
+  g._g21Type = kind
+  return g
+}
+
+// Hotfix #106: Pikachu rendered as DOM <img> with animated GIF.
+// 4 anim states map to 4 GIF files in assets/mario-pokemon/sprites/.
+const PIKA_ANIMS = {
+  idle:    '../assets/mario-pokemon/sprites/pikachu-idle.gif',
+  running: '../assets/mario-pokemon/sprites/pikachu-running.gif',
+  jump:    '../assets/mario-pokemon/sprites/pikachu-jump.gif',
+  happy:   '../assets/mario-pokemon/sprites/pikachu-happy.gif',
+}
+let _pikaCurrentAnim = null
+function setPikachuAnim(name) {
+  if (_pikaCurrentAnim === name) return
+  const el = document.getElementById('pikachu-sprite')
+  if (!el) return
+  const src = PIKA_ANIMS[name] || PIKA_ANIMS.idle
+  // Only swap src if changed (force GIF reload only on transition)
+  if (!el.src.endsWith(src.split('/').pop())) el.src = src
+  _pikaCurrentAnim = name
+}
+
+function syncPikachuSprite() {
+  const wrap = document.getElementById('pikachu-wrap')
+  const el = document.getElementById('pikachu-sprite')
+  const aura = document.getElementById('pikachu-aura')
+  if (!wrap || !el) return
+  // Owner: "saat landscape atau portrait karakternya tidak pas di tanah/base, seperti
+  // kesan terbang". On short viewports (landscape), fitWorldToCanvas() scales the Pixi
+  // stage by `ch/worldH`, but the DOM Pikachu wrapper is positioned in raw world coords
+  // → he floats above the scaled ground. Apply the same scale to the DOM transform so
+  // his feet stay on the Pixi ground. L84 documented but never propagated to the overlay.
+  const ch = (typeof _gameH === 'function') ? _gameH() : (window.innerHeight || 768)
+  const worldH = 12 * TILE
+  const stageScale = ch < worldH ? ch / worldH : 1
+  const screenX = (S.x - S.camX)
+  const screenY = S.y
+  // Hotfix #112: state-aware anchor — big mode wrap is 118×118 (was hardcoded
+  // -84 → big sprite floated 34px into the platform). Match collision body.
+  const wrapH = S.pikachuState === 'big' ? 118 : 84
+  const wrapW = S.pikachuState === 'big' ? 80 : 60
+  // Hotfix #118: haloFudge compensates for remaining glow/padding in GIF files.
+  const _pikaGIFStates = ['idle', 'running', 'jump', 'happy']
+  const haloFudge = _pikaGIFStates.includes(_pikaCurrentAnim) ? 4 : 0
+  // Apply stage scale to BOTH position and sprite size so DOM matches the Pixi-scaled world.
+  const flip = S.facing >= 0 ? 1 : -1
+  const tx = (screenX - wrapW/2) * stageScale
+  const ty = (screenY - wrapH + haloFudge) * stageScale
+  wrap.style.transformOrigin = '0 0'
+  wrap.style.transform = `translate3d(${tx}px, ${ty}px, 0) scale(${stageScale})`
+  const glow = S.electricMode > 0 ? 'drop-shadow(0 0 14px #fbbf24) drop-shadow(0 0 22px #fde047)' : 'drop-shadow(0 4px 6px rgba(0,0,0,0.4))'
+  el.style.filter = glow + (S.hitFrames > 0 && Math.floor(S.hitFrames/4)%2 === 0 ? ' brightness(2.3)' : '')
+  el.style.transform = `scaleX(${flip})`
+  el.style.opacity = (S.hitFrames > 0 && Math.floor(S.hitFrames/4)%2===0) ? '0.45' : '1'
+  if (aura) aura.style.opacity = S.electricMode > 0 ? '1' : '0'
+}
+
+// ═══════════════════════════════════════════════════════════════════
+//  INPUT
+// ═══════════════════════════════════════════════════════════════════
+function attachInput() {
+  // Keyboard
+  window.addEventListener('keydown', e => {
+    if (S.gameOver || S.paused || S.pendingMath) return
+    if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') S.input.left = true
+    if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') S.input.right = true
+    if (e.key === ' ' || e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') {
+      if (!S.input.jump) S.input.jumpPressed = true
+      S.input.jump = true
+    }
+    if (e.key === 'p' || e.key === 'P' || e.key === 'Escape') togglePause()
+    if (e.key === 'x' || e.key === 'X' || e.key === 'j' || e.key === 'J') tryFireBolt()
+  })
+  window.addEventListener('keyup', e => {
+    if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') S.input.left = false
+    if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') S.input.right = false
+    if (e.key === ' ' || e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') S.input.jump = false
+  })
+  // Touch buttons
+  const wireBtn = (id, key) => {
+    const el = document.getElementById(id); if (!el) return
+    const press = e => { e.preventDefault(); el.classList.add('held'); if (key === 'jump' && !S.input.jump) S.input.jumpPressed = true; S.input[key] = true }
+    const release = e => { e.preventDefault(); el.classList.remove('held'); S.input[key] = false }
+    el.addEventListener('pointerdown', press)
+    el.addEventListener('pointerup', release)
+    el.addEventListener('pointercancel', release)
+    el.addEventListener('pointerleave', release)
+  }
+  wireBtn('btn-left', 'left')
+  wireBtn('btn-right', 'right')
+  wireBtn('btn-jump', 'jump')
+  // Tap-anywhere to jump (outside buttons/HUD)
+  const skipJumpTap = e => e.target.closest('#mobile-controls,#hud-top,#math-quiz,.mc-btn,#btn-bolt,button')
+  document.addEventListener('pointerdown', e => {
+    if (skipJumpTap(e)) return
+    if (!S.input.jump) S.input.jumpPressed = true
+    S.input.jump = true
+  })
+  document.addEventListener('pointerup', e => {
+    if (skipJumpTap(e)) return
+    S.input.jump = false
+  })
+  // Bolt button (electric mode)
+  const boltEl = document.getElementById('btn-bolt')
+  if (boltEl) {
+    boltEl.addEventListener('pointerdown', e => { e.preventDefault(); tryFireBolt() })
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════════
+//  GAME LOOP
+// ═══════════════════════════════════════════════════════════════════
+function gameLoop() {
+  if (!S.running || S.paused || S.pendingMath) return
+  if (S.gameOver) return
+  if (window.HitFeel && HitFeel.frozen()) return   // PRD-37: hit-stop, the world holds for a beat after a stomp
+
+  // Horizontal velocity from input
+  const speed = S.starMode > 0 ? STAR_SPEED : RUN_SPEED
+  if (S.input.left) { S.vx = -speed; S.facing = -1 }
+  else if (S.input.right) { S.vx = speed; S.facing = 1 }
+  else S.vx *= 0.78
+
+  // Jump
+  if (S.input.jumpPressed && S.onGround) {
+    S.vy = S.starMode > 0 ? STAR_JUMP : JUMP_FORCE
+    S.onGround = false
+    S.jumpFrames = JUMP_HOLD_FRAMES
+    sfx('sfx-jump')
+    spawnParticles(S.x, S.y, 'dust', 4)
+  }
+  S.input.jumpPressed = false
+  if (S.input.jump && S.jumpFrames > 0 && S.vy < 0) {
+    S.vy -= 0.7
+    S.jumpFrames--
+  } else {
+    S.jumpFrames = 0
+  }
+
+  // Gravity
+  S.vy += GRAVITY
+  if (S.vy > 18) S.vy = 18
+
+  // Apply movement w/ collision (axis-separated AABB)
+  movePlayer(S.vx, 0)
+  movePlayer(0, S.vy)
+
+  // Pit fall
+  if (S.y > WORLD_H + 200) {
+    onDeath('pit')
+  }
+
+  // Update entities
+  updateGoombas()
+  updateCoins()
+  updateMushrooms()
+  updateStars()
+  updateQBlockBounce()
+  checkSpikes()
+  checkGoal()
+
+  // Counters
+  if (S.invincible > 0) S.invincible--
+  if (S.starMode > 0) S.starMode--
+  if (S.hitFrames > 0) S.hitFrames--
+
+  // Animation state — drive DOM <img> GIF via setPikachuAnim()
+  if (!S.onGround) setPikachuAnim('jump')
+  else if (Math.abs(S.vx) > 0.5) setPikachuAnim('running')
+  else setPikachuAnim('idle')
+  if (S.electricMode > 0) {
+    S.electricMode--
+    if (S.electricMode === 0) {
+      const b = document.getElementById('btn-bolt'); if (b) b.style.display = 'none'
+    }
+  }
+  // Combo timer countdown — reset chain if no stomp within window
+  if (S.comboTimer > 0) {
+    S.comboTimer--
+    if (S.comboTimer === 0) S.comboCount = 0
+  }
+
+  // Camera with lookahead — Hotfix #112: see pits earlier, snappier lerp.
+  // Lookahead bias 100px to facing direction so player sees jurang ahead.
+  const lookAhead = S.facing * 100
+  const targetCamX = Math.max(0, Math.min(levelData.width * TILE - window.innerWidth, S.x - window.innerWidth/2 + lookAhead))
+  S.camX += (targetCamX - S.camX) * 0.20
+  world.x = -S.camX
+  parallaxMid.x = -S.camX * 0.45
+  parallaxFar.x = -S.camX * 0.18
+  // Near layer: 0.8× camera — closer than mid but behind gameplay world.
+  // Camera-driven (gameplay), not idle drift → always active regardless of
+  // prefers-reduced-motion (per spec). No per-frame allocations.
+  if (parallaxNear) parallaxNear.x = -S.camX * 0.8
+
+  // Sync DOM Pikachu position
+  syncPikachuSprite()
+
+  // Update bolts (electric projectiles)
+  updateBolts()
+
+  // Animate torch flames (Hotfix #112-#9)
+  if (typeof _g21AnimateDecorations === 'function') _g21AnimateDecorations()
+}
+
+// ═══════════════════════════════════════════════════════════════════
+//  COLLISION (axis-separated AABB)
+// ═══════════════════════════════════════════════════════════════════
+function movePlayer(dx, dy) {
+  // Hotfix #112: hBig 110 → 118 to match visual wrap height (was 8px
+  // discrepancy causing big Pikachu to clip through platform top).
+  const w = 52, hSmall = 80, hBig = 118
+  const h = S.pikachuState === 'small' ? hSmall : hBig
+  // Record pre-step Y so we can detect fast vertical crossings — owner reported
+  // "ada pijakan setelah lompat itu tidak bisa menaiki object" — that bug is the
+  // single-frame overshoot where current-frame AABB rejects the platform.
+  const prevBottom = S.y
+  S.x += dx
+  S.y += dy
+  // Clamp horizontal
+  S.x = Math.max(w/2, Math.min(levelData.width * TILE - w/2, S.x))
+  // Build player AABB (anchor 0.5, 1 → x = center, y = bottom)
+  const px = S.x - w/2, py = S.y - h, pw = w, ph = h
+  // Check tile collisions
+  for (const c of solidTiles) {
+    if (px + pw <= c.x || px >= c.x + TILE) continue
+    // Crossed-from-above check (catches single-frame overshoot during fast falls).
+    // If we WERE above this tile's top last frame and are now AT or BELOW it, treat as landing.
+    const crossedFromAbove = (dy > 0) && (prevBottom <= c.y) && (S.y >= c.y)
+    if (!crossedFromAbove && (py + ph <= c.y || py >= c.y + TILE)) continue
+    // Skip elevated platform bricks for lateral collision — player walks under them
+    if (dy === 0 && (c._g21Type === 'brick' || c._g21Type === 'qblock') && (c.y + TILE) <= S.y + 2) continue
+    // Resolve based on movement axis
+    if (dy > 0) { // falling — land on top
+      S.y = c.y; S.vy = 0; S.onGround = true
+    } else if (dy < 0) { // rising — bonk head
+      S.y = c.y + TILE + ph; S.vy = 0
+      // Q-block hit — bounce + reward
+      if (c._g21Type === 'qblock' && !c._g21Hit) {
+        c._g21Hit = true
+        c._g21Bounce = 1 // start bounce animation
+        sfx('sfx-bump')
+        if (c._g21Reward === 'coin') {
+          S.coins++ ; S.score += 10
+          spawnScorePopup(c.x + TILE/2, c.y - 30, '+10', 'coin')
+          spawnParticles(c.x + TILE/2, c.y, 'spark', 6)
+          checkLifeFromCoins()
+        } else if (c._g21Reward === 'mushroom') {
+          // Spawn mushroom rising from Q-block (Hotfix #118: sprite or Graphics fallback)
+          const PIXI = window.PIXI
+          const _mTex = MARIO_TEXTURES.ref_mushroom || MARIO_TEXTURES.mushroom
+          let m
+          if (_mTex) {
+            m = new PIXI.Sprite(_mTex)
+            m.width = TILE * 0.75; m.height = TILE * 0.75
+            m.anchor.set(0.5, 1)
+          } else {
+            m = new PIXI.Graphics()
+            m.ellipse(0, -16, 22, 14).fill(0xDC2626).stroke({ width: 2, color: 0x7F1D1D })
+            m.circle(-10, -16, 4).fill(0xFFFFFF)
+            m.circle(10, -16, 4).fill(0xFFFFFF)
+            m.circle(0, -20, 4).fill(0xFFFFFF)
+            m.rect(-8, -8, 16, 14).fill(0xFEF3C7).stroke({ width: 2, color: 0x92400E })
+            m.circle(-3, -2, 2).fill(0x000000)
+            m.circle(3, -2, 2).fill(0x000000)
+          }
+          m.x = c.x + TILE/2; m.y = c.y - 4
+          m._g21Bob = 0; m._g21FromBlock = true; m._g21Alive = true
+          m._g21Vx = 1   // unused for collection, but death anim reads sign for scale.x
+          world.addChild(m)
+          S.mushrooms.push(m)
+          sfx('sfx-powerup')
+          showMilestone('POWER UP! 🍄', '#fbbf24')
+        }
+      }
+    } else if (dx > 0) {
+      S.x = c.x - w/2
+    } else if (dx < 0) {
+      S.x = c.x + TILE + w/2
+    }
+  }
+  if (dy === 0) return
+  if (dy > 0 && S.vy === 0) S.onGround = true
+}
+
+// ═══════════════════════════════════════════════════════════════════
+//  ENTITIES UPDATE
+// ═══════════════════════════════════════════════════════════════════
+function updateGoombas() {
+  for (const g of S.goombas) {
+    if (!g._g21Alive) {
+      // Squish death — flatten + fade
+      g.scale.y *= 0.85
+      g.scale.x *= 1.04
+      g.alpha -= 0.04
+      g.y += 1.2
+      if (g.alpha <= 0) { world.removeChild(g); g._g21Removed = true }
+      continue
+    }
+    g.x += g._g21Vx
+    g.scale.x = g._g21Vx > 0 ? -1 : 1
+    g._g21WalkT = (g._g21WalkT || 0) + 0.18
+    g.rotation = Math.sin(g._g21WalkT) * 0.08
+    g.scale.y = 1 + Math.abs(Math.sin(g._g21WalkT)) * 0.06
+    // Sprite walk animation — alternate frames every ~10 ticks
+    if (g._g21GoomFrames && g._g21GoomFrames.length > 1) {
+      g._g21GoomFrameT = (g._g21GoomFrameT || 0) + 1
+      if (g._g21GoomFrameT % 10 === 0) {
+        const fi = Math.floor(g._g21GoomFrameT / 10) % g._g21GoomFrames.length
+        g.texture = g._g21GoomFrames[fi]
+      }
+    }
+    // Edge turn — reverse at pit edges and walls
+    const dir = Math.sign(g._g21Vx)
+    const aheadX = Math.floor((g.x + dir * 30) / TILE)
+    const groundCheckY = Math.floor((g.y + 4) / TILE)
+    const wallCheckY = Math.floor((g.y - 16) / TILE)
+    let hasGroundAhead = false, wallAhead = false
+    for (const c of solidTiles) {
+      if (c._g21Tx === aheadX) {
+        if (c._g21Ty === groundCheckY) hasGroundAhead = true
+        if (c._g21Ty === wallCheckY) wallAhead = true
+      }
+    }
+    if (!hasGroundAhead || wallAhead) g._g21Vx *= -1
+    // Goomba-goomba separation — each goomba nudges only itself (no other.x mutation)
+    let pushX = 0
+    for (const other of S.goombas) {
+      if (other === g || !other._g21Alive) continue
+      const dx = g.x - other.x
+      if (Math.abs(dx) < TILE * 0.7 && Math.abs(g.y - other.y) < TILE) {
+        const half = (TILE * 0.7 - Math.abs(dx)) / 2
+        pushX += dx > 0 ? half : -half
+      }
+    }
+    if (pushX !== 0) g.x += pushX
+    // Player collision — only if the goomba is alive AND visibly mounted on the world.
+    // Defensive guard: owner reported "ada musuh yang tidak terlihat tiba2 kehilangan
+    // nyawa saja" — dying-fade or pre-mount sprites kept colliding while invisible.
+    if (g._g21Alive && g.parent && !g._g21Removed && collides(g, S, 28, 70)) onGoombaCollide(g)
+  }
+  S.goombas = S.goombas.filter(g => !g._g21Removed)
+}
+
+function updateCoins() {
+  for (let i = S.coinList.length - 1; i >= 0; i--) {
+    const c = S.coinList[i]
+    if (c._g21BaseY === undefined) c._g21BaseY = c.y
+    c._g21Bob = (c._g21Bob || 0) + 0.06
+    c.y = c._g21BaseY + Math.sin(c._g21Bob) * 3
+    // Sprite animation — rotate through coin frames for spin effect
+    if (c._g21CoinFrames && c._g21CoinFrames.length > 1) {
+      c._g21CoinFrameT = (c._g21CoinFrameT || 0) + 1
+      if (c._g21CoinFrameT % 7 === 0) {
+        const fi = Math.floor(c._g21CoinFrameT / 7) % c._g21CoinFrames.length
+        c.texture = c._g21CoinFrames[fi]
+      }
+    } else {
+      c.rotation = Math.sin(c._g21Bob * 0.5) * 0.6
+    }
+    // Coins are anchor(0.5,0.5) at the tile centre and TILE*0.55 across, so the
+    // drawn box is +-17.6px around c.y. The old collides(c,S,36,70) built its box
+    // UPWARD from c.y — [c.y-36, c.y] — which sat 18px high: the bottom half of
+    // every coin the child could see gave nothing, and empty air above it paid.
+    if (collidesCentered(c, S, TILE*0.275, TILE*0.275, 70, 4)) {
+      sfx('sfx-coin')
+      S.coins++; S.score += 10
+      spawnScorePopup(c.x, c.y, '+10', 'coin')
+      spawnParticles(c.x, c.y, 'spark', 5)
+      world.removeChild(c)
+      S.coinList.splice(i, 1)
+      checkLifeFromCoins()
+      updateHUD()
+    }
+  }
+}
+
+function updateMushrooms() {
+  for (let i = S.mushrooms.length - 1; i >= 0; i--) {
+    const m = S.mushrooms[i]
+
+    // ── Death animation ──
+    if (!m._g21Alive) {
+      m.scale.y = Math.max(0.05, m.scale.y * 0.85)
+      m.scale.x = (m._g21Vx >= 0 ? 1 : -1) * Math.min(2.5, Math.abs(m.scale.x) * 1.05)
+      m.alpha -= 0.06; m.y += 1.2
+      if (m.alpha <= 0) { world.removeChild(m); m._g21Removed = true }
+      continue
+    }
+
+    m._g21Bob = (m._g21Bob || 0) + 0.1
+
+    // ── Q-block mushroom: powerup collectible (rises from block then free-float) ──
+    if (m._g21FromBlock) {
+      if (m._g21Bob < 1.0) m.y -= 1.5
+      if (collides(m, S, 36, 70)) {
+        sfx('sfx-powerup')
+        if (S.pikachuState === 'small') {
+          S.pikachuState = 'big'
+          showMilestone('MEMBESAR! 🍄', '#dc2626')
+          spawnParticles(S.x, S.y - 50, 'spark', 12)
+          const wrap = document.getElementById('pikachu-wrap')
+          if (wrap) {
+            wrap.style.transition = 'transform 0.4s cubic-bezier(.34,1.56,.64,1)'
+            wrap.style.width = '118px'; wrap.style.height = '118px'
+            setTimeout(() => { if (wrap) wrap.style.transition = '' }, 450)
+          }
+        } else {
+          S.score += 1000
+          spawnScorePopup(m.x, m.y, '+1000', 'coin')
+        }
+        world.removeChild(m); S.mushrooms.splice(i, 1)
+        updateHUD()
+      }
+      continue
+    }
+
+    // ── Level mushroom enemy: timer-based patrol ──
+    // Works at any y-position (platform, mid-air) — no ground detection needed.
+    m._g21MoveT = (m._g21MoveT || 0) + 1
+    // Flip every 90-120 frames (~1.5-2s) and clamp to patrol range (±TILE*1.5)
+    // Use explicit undefined check for _g21BaseX (avoids falsy-0 bug)
+    const _bx = m._g21BaseX !== undefined ? m._g21BaseX : m.x
+    const _flip = m._g21MoveT > (90 + (_bx % 30))
+      || Math.abs(m.x - _bx) > TILE * 1.5
+    if (_flip) { m._g21Vx *= -1; m._g21MoveT = 0 }
+    m.x += m._g21Vx
+    // Mirror sprite horizontally (Sprite uses scale, Graphics inherits scale)
+    m.scale.x = m._g21Vx >= 0 ? 1 : -1
+
+    // ── Collision with player ── only when mushroom is alive, mounted, and not removed.
+    // Defensive guard for "invisible enemy damage" (owner #4) — pre-mount or fading.
+    if (!m._g21Alive || !m.parent || m._g21Removed) continue
+    if (!collides(m, S, 28, 60)) continue
+    // Stomp from above
+    if (S.vy > 1 && S.y < m.y - 8) {
+      m._g21Alive = false
+      S.vy = JUMP_FORCE * 0.55
+      S.score += 150; sfx('sfx-stomp')
+      spawnScorePopup(m.x, m.y - 30, '+150', 'coin')
+      spawnParticles(m.x, m.y - 20, 'spark', 6)
+      continue
+    }
+    // Star mode — instant kill from any direction
+    if (S.starMode > 0) {
+      m._g21Alive = false; S.score += 200; sfx('sfx-stomp')
+      spawnParticles(m.x, m.y - 20, 'spark', 6)
+      continue
+    }
+    // Side hit — skip if protected
+    if (S.invincible > 0 || S.pendingMath) continue
+    S.invincible = 80; S.hitFrames = 55
+    knockback(); sfx('sfx-damage'); screenShake()
+    if (S.pikachuState === 'big') {
+      S.pikachuState = 'small'
+      showMilestone('MENGECIL!', '#f59e0b')
+      const wrap = document.getElementById('pikachu-wrap')
+      if (wrap) {
+        wrap.style.transition = 'transform 0.4s ease, width 0.4s ease, height 0.4s ease'
+        wrap.style.width = '84px'; wrap.style.height = '84px'
+        setTimeout(() => { if (wrap) wrap.style.transition = '' }, 450)
+      }
+    } else if (S.difficulty === 'easy') {
+      S.lives -= 0.5; updateHUD()
+      if (S.lives <= 0) { onDeath('mushroom'); continue }
+      triggerMathQuiz()
+    } else {
+      S.lives -= 1; updateHUD()
+      if (S.lives <= 0) onDeath('mushroom')
+    }
+  }
+  S.mushrooms = S.mushrooms.filter(m => !m._g21Removed)
+}
+
+function updateStars() {
+  for (let i = S.stars.length - 1; i >= 0; i--) {
+    const st = S.stars[i]
+    st._g21Bob = (st._g21Bob || 0) + 0.15
+    st.rotation = st._g21Bob
+    st.y += Math.sin(st._g21Bob) * 0.6
+    // Owner: "ada bintang tidak bisa di ambil padahal sudah lurus dan loncat".
+    // The bobbing star ±0.6px/frame drifted just outside the static 36×36 box on
+    // some frames. Bump the box to 48×48 and accept loose vertical tolerance.
+    if (collides(st, S, 48, 70, true)) {
+      sfx('sfx-powerup')
+      S.starMode = 600     // 10s invincibility (existing)
+      S.electricMode = 600 // 10s ELECTRIC MODE — can fire bolts
+      S.score += 500
+      showMilestone('⚡ MODE LISTRIK! ⚡', '#fde047')
+      spawnScorePopup(st.x, st.y, '+500', 'heal')
+      spawnParticles(st.x, st.y, 'lightning', 14)
+      spawnParticles(st.x, st.y, 'spark', 8)
+      // Show bolt button on mobile
+      const boltBtn = document.getElementById('btn-bolt')
+      if (boltBtn) boltBtn.style.display = 'flex'
+      showToast('⚡ MODE LISTRIK 10 detik — tekan ⚡ untuk menembak!', 3500)
+      world.removeChild(st); S.stars.splice(i, 1)
+    }
+  }
+}
+
+// Q-block bounce animation — pop up briefly when hit, then darken to "used".
+function updateQBlockBounce() {
+  for (const q of S.qBlocks) {
+    if (!q._g21Bounce) continue
+    if (q._g21Bounce === 1) { q._g21BaseY = q._g21BaseY || q.y; q._g21Bounce = 2 }
+    q._g21BounceT = (q._g21BounceT || 0) + 0.3
+    const offset = Math.sin(q._g21BounceT) * 14
+    q.y = q._g21BaseY - Math.max(0, offset)
+    if (q._g21BounceT > Math.PI) {
+      q.y = q._g21BaseY
+      q._g21Bounce = 0
+      q.tint = 0x666666 // mark as used
+    }
+  }
+}
+
+function checkSpikes() {
+  if (S.invincible > 0 || S.starMode > 0) return
+  for (const s of S.spikes) {
+    if (collides(s, S, 28, 70, true)) {
+      // instant -1 life (not math)
+      S.lives -= 1
+      sfx('sfx-damage')
+      screenShake()
+      S.invincible = 90
+      S.hitFrames = 60
+      knockback()
+      if (S.lives <= 0) onDeath('spike')
+      updateHUD()
+    }
+  }
+}
+
+function checkGoal() {
+  if (!S._goalFlag) return
+  if (Math.abs(S._goalFlag.x - S.x) < 50 && Math.abs(S._goalFlag.y - S.y) < 100) onWin()
+}
+
+function collides(a, player, aw, ph, looseY) {
+  const ax = a.x - aw/2, ay = a.y - aw, awidth = aw, aheight = looseY ? aw * 1.4 : aw
+  const px = player.x - 18, py = player.y - ph, pw = 36, pheight = ph
+  return (ax + awidth > px && ax < px + pw && ay + aheight > py && ay < py + pheight)
+}
+// collides() assumes the thing is BOTTOM-anchored: it builds the box upward from
+// a.y. That is right for goombas / mushrooms / stars (anchor 0.5,1) and WRONG for
+// coins, which are anchor 0.5,0.5 at the tile centre. The coin box therefore sat
+// 18px above the coin: the lower half of every coin the child could see was not
+// collectible, and 18px of empty air above it was. Centre-anchored pickups use
+// this instead — the box is the drawn box, plus a small pad because a reward
+// should be forgiving.
+function collidesCentered(a, player, halfW, halfH, ph, pad) {
+  const p = pad || 0
+  const ax = a.x - halfW - p, ax2 = a.x + halfW + p
+  const ay = a.y - halfH - p, ay2 = a.y + halfH + p
+  const px = player.x - 18, px2 = player.x + 18
+  const py = player.y - ph, py2 = player.y
+  return (ax2 > px && ax < px2 && ay2 > py && ay < py2)
+}
+
+// ═══════════════════════════════════════════════════════════════════
+//  GOOMBA COLLISION — Math quiz on easy
+// ═══════════════════════════════════════════════════════════════════
+function onGoombaCollide(g) {
+  if (S.invincible > 0) return
+  // Stomp from above? player.vy > 0 and player.y near goomba.y - 30
+  if (S.vy > 1 && S.y < g.y - 8) {
+    g._g21Alive = false
+    S.vy = JUMP_FORCE * 0.6
+    // Combo system — chain stomps for bonus
+    S.comboCount++
+    S.comboTimer = 90  // 1.5s window @ 60fps
+    const bonus = 100 * S.comboCount
+    S.score += bonus
+    sfx('sfx-stomp')
+    try { if (window.HitFeel) HitFeel.stop(S.comboCount >= 3 ? 110 : 80) } catch (_) {}   // PRD-37
+    spawnScorePopup(g.x, g.y - 40, '+' + bonus, 'coin')
+    spawnParticles(g.x, g.y - 20, 'lightning', 6)
+    if (S.comboCount >= 3) showMilestone('BERUNTUN x' + S.comboCount + '! ⚡', '#fbbf24')
+    return
+  }
+  if (S.starMode > 0) {
+    g._g21Alive = false
+    S.score += 200
+    sfx('sfx-stomp')
+    spawnScorePopup(g.x, g.y - 40, '+200', 'heal')
+    spawnParticles(g.x, g.y - 20, 'lightning', 8)
+    return
+  }
+  // Side hit — damage
+  S.invincible = 90
+  S.hitFrames = 60
+  knockback()
+  sfx('sfx-damage')
+  screenShake()
+  S.goombaHitsThisLevel++
+  // Mushroom shield — Pikachu shrinks back to small instead of losing life
+  if (S.pikachuState === 'big') {
+    S.pikachuState = 'small'
+    showMilestone('MENGECIL!', '#f59e0b')
+    const wrap = document.getElementById('pikachu-wrap')
+    if (wrap) {
+      wrap.style.transition = 'transform 0.4s ease, width 0.4s ease, height 0.4s ease'
+      wrap.style.width = '84px'
+      wrap.style.height = '84px'
+      setTimeout(() => { if (wrap) wrap.style.transition = '' }, 450)
+    }
+    return
+  }
+  if (S.difficulty === 'easy') {
+    S.lives -= 0.5
+    updateHUD()
+    if (S.lives <= 0) { onDeath('goomba'); return }
+    triggerMathQuiz()
+  } else {
+    S.lives -= 1
+    updateHUD()
+    if (S.lives <= 0) onDeath('goomba')
+  }
+}
+
+function knockback() {
+  S.vy = -7
+  S.vx = -S.facing * 4
+}
+
+// ═══════════════════════════════════════════════════════════════════
+//  MATH QUIZ MODAL
+// ═══════════════════════════════════════════════════════════════════
+function makeMathQuestion(level) {
+  // Hotfix #112-H: delegate to shared math-rules.js which enforces
+  // difficulty + level constraints (no × in easy, max 5 for medium ×, etc).
+  // G21 has 10 levels max.
+  const G21_MAX_LEVEL = 30
+  if (typeof window.makeGameQuestion === 'function') {
+    return window.makeGameQuestion(level, G21_MAX_LEVEL, S.difficulty || 'easy')
+  }
+  // Fallback: simple +/− if shared module not loaded.
+  const max = level <= 2 ? 10 : 15
+  const a = 1 + Math.floor(Math.random() * max)
+  const b = 1 + Math.floor(Math.random() * max)
+  const op = (level >= 5 && Math.random() < 0.4) ? '-' : '+'
+  let q, ans
+  if (op === '-') {
+    const big = Math.max(a, b), small = Math.min(a, b)
+    q = `${big} - ${small} = ?`; ans = big - small
+  } else { q = `${a} + ${b} = ?`; ans = a + b }
+  const wrongs = new Set()
+  let safety = 0
+  while (wrongs.size < 3 && safety++ < 30) {
+    const off = (Math.floor(Math.random() * 6) - 3) || (Math.random() < 0.5 ? 1 : -1)
+    const w = Math.max(0, ans + off)
+    if (w !== ans) wrongs.add(w)
+  }
+  // Pad with sequential values (always advances). Same bug pattern as
+  // math-rules.js + g23-question-engine.js — Math.max(0, ans+off) collapses
+  // negatives to 0, so for small ans (esp. 0) random pool is too narrow.
+  let pad = 1
+  while (wrongs.size < 3 && pad < 100) {
+    const v = ans + pad
+    if (v !== ans && v >= 0) wrongs.add(v)
+    pad++
+  }
+  return { q, ans, choices: [...wrongs, ans].sort(() => Math.random() - 0.5) }
+}
+
+let _mqState = null
+function triggerMathQuiz() {
+  S.pendingMath = true
+  _mqState = { idx: 0, total: 2, correct: 0, dots: ['', ''] }
+  showMathQuestion()
+}
+
+function showMathQuestion() {
+  const overlay = document.getElementById('math-quiz')
+  const qEl = document.getElementById('mq-question')
+  const choicesEl = document.getElementById('mq-choices')
+  const progressEl = document.getElementById('mq-progress')
+  const q = makeMathQuestion(S.level)
+  // _mqState.currentAns removed — q.ans passed directly to onMathAnswer closure
+  qEl.textContent = q.q
+  // Progress dots
+  progressEl.innerHTML = ''
+  for (let i = 0; i < _mqState.total; i++) {
+    const d = document.createElement('span')
+    d.className = 'mq-dot' + (i === _mqState.idx ? ' active' : '') + (_mqState.dots[i] === 'done' ? ' done' : '') + (_mqState.dots[i] === 'fail' ? ' fail' : '')
+    progressEl.appendChild(d)
+  }
+  choicesEl.innerHTML = ''
+  q.choices.forEach(c => {
+    const b = document.createElement('button')
+    b.className = 'mq-btn'
+    b.textContent = c
+    b.onclick = () => onMathAnswer(b, c, q.ans)
+    choicesEl.appendChild(b)
+  })
+  overlay.classList.add('show')
+}
+
+function onMathAnswer(btn, picked, correct) {
+  if (btn.dataset.locked) return
+  btn.dataset.locked = '1'
+  Array.from(btn.parentElement.children).forEach(b => b.dataset.locked = '1')
+  const isCorrect = Number(picked) === Number(correct)
+  btn.classList.add(isCorrect ? 'correct' : 'wrong')
+  try { if (window.DuniaAnswerQ) DuniaAnswerQ((document.getElementById('mq-question') || {}).textContent, isCorrect) } catch (_) {}   // PRD-08c
+  if (isCorrect) {
+    _mqState.correct++
+    _mqState.dots[_mqState.idx] = 'done'
+  } else {
+    _mqState.dots[_mqState.idx] = 'fail'
+    // highlight correct
+    Array.from(btn.parentElement.children).forEach(b => {
+      if (parseInt(b.textContent) === correct) b.classList.add('correct')
+    })
+  }
+  setTimeout(() => {
+    _mqState.idx++
+    if (_mqState.idx >= _mqState.total) finishMathQuiz()
+    else showMathQuestion()
+  }, isCorrect ? 700 : 1100)
+}
+
+function finishMathQuiz() {
+  document.getElementById('math-quiz').classList.remove('show')
+  S.pendingMath = false
+  const c = _mqState.correct
+  if (c === 2) {
+    S.lives = Math.min(MAX_LIVES, S.lives + 0.5)
+    S.perfectMath++
+    showMilestone('SEMPURNA! ⚡', '#fbbf24')
+    spawnScorePopup(S.x, S.y - 100, '+0.5 ❤️', 'heal')
+  } else if (c === 1) {
+    showToast('Bagus! Lanjut!')
+  } else {
+    S.lives -= 0.5
+    showToast('Coba lagi! 💪')
+    if (S.lives <= 0) { onDeath('math'); return }
+  }
+  updateHUD()
+  _mqState = null
+}
+
+// ═══════════════════════════════════════════════════════════════════
+//  HUD + UI
+// ═══════════════════════════════════════════════════════════════════
+function updateHUD() {
+  document.getElementById('coin-count').textContent = S.coins
+  const scEl = document.getElementById('score-count')
+  if (scEl) scEl.textContent = S.score
+  const heartsEl = document.getElementById('lives-hearts')
+  const full = Math.floor(S.lives)
+  const half = (S.lives - full) >= 0.5
+  const mh = (n,e)=>(window.UISprites&&UISprites.imgHTML('eco',n,{style:'width:1em;height:1em;object-fit:contain;vertical-align:middle',emoji:e}))||e
+  let html = ''
+  for (let i = 0; i < MAX_LIVES; i++) {
+    if (i < full) html += '<span class="life-heart">'+mh('heart','❤️')+'</span>'
+    else if (i === full && half) html += '<span class="life-heart half">'+mh('heart-half','💔')+'</span>'
+    else html += '<span class="life-heart empty">'+mh('heart-empty','🖤')+'</span>'
+  }
+  heartsEl.innerHTML = html
+  // Update difficulty chip active state
+  document.querySelectorAll('.diff-chip').forEach(b => {
+    b.classList.toggle('active', b.dataset.diff === S.difficulty)
+  })
+}
+
+function setDifficulty(diff) {
+  if (!['easy','medium','hard'].includes(diff)) return
+  S.difficulty = diff
+  document.getElementById('level-text').textContent = `LEVEL ${S.level} • ${diff.toUpperCase()}`
+  updateHUD()
+  showToast(`Tingkat: ${diff === 'easy' ? '😊 Mudah' : diff === 'medium' ? '⚡ Sedang' : '🔥 Sulit'}`)
+}
+window.setDifficulty = setDifficulty
+
+function checkLifeFromCoins() {
+  if (S.coins >= 100) {
+    S.coins -= 100
+    S.lives = Math.min(MAX_LIVES, S.lives + 1)
+    sfx('sfx-1up')
+    showMilestone('1-UP! ❤️', '#4ade80')
+    spawnParticles(S.x, S.y - 60, 'heal', 10)
+  }
+}
+
+function spawnScorePopup(x, y, txt, kind) {
+  const p = document.createElement('div')
+  p.className = 'score-popup' + (kind ? ' ' + kind : '')
+  p.textContent = txt
+  // Convert world x to screen
+  const screenX = x - S.camX + (window.innerWidth - levelData.width*TILE > 0 ? 0 : 0)
+  p.style.left = (screenX) + 'px'
+  p.style.top = y + 'px'
+  document.body.appendChild(p)
+  setTimeout(() => p.remove(), 950)
+}
+
+// Particle bursts at world position. `kind`:
+//   'dust'   = jump landing / footstep (gray puffs)
+//   'spark'  = coin pickup (gold sparkles)
+//   'squish' = goomba stomp (red bits)
+function spawnParticles(x, y, kind, count) {
+  count = count || 5
+  const screenX = x - S.camX
+  const emojis = kind === 'dust' ? ['💨','💨','·']
+                : kind === 'spark' ? ['✨','⭐','✨']
+                : kind === 'squish' ? ['💥','✨','💢']
+                : kind === 'heal' ? ['💚','✨','💖']
+                : kind === 'lightning' ? ['⚡','✨','⚡','⚡']
+                : ['✨']
+  for (let i = 0; i < count; i++) {
+    const p = document.createElement('span')
+    p.className = 'fx-particle fx-' + (kind === 'heal' ? 'spark' : kind)
+    p.textContent = emojis[i % emojis.length]
+    p.style.left = screenX + 'px'
+    p.style.top = y + 'px'
+    const ang = (Math.random() * Math.PI * 2)
+    const dist = 24 + Math.random() * 36
+    p.style.setProperty('--dx', Math.cos(ang) * dist + 'px')
+    p.style.setProperty('--dy', (Math.sin(ang) * dist - 8) + 'px')
+    p.style.fontSize = (12 + Math.random() * 8) + 'px'
+    document.body.appendChild(p)
+    setTimeout(() => p.remove(), 750)
+  }
+}
+
+let _shakeT = 0
+function screenShake() {
+  if (_shakeT) return
+  // PRD-58 B6: no screen shake under reduced motion
+  try { if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return } catch (e) {}
+  _shakeT = 1
+  document.body.classList.add('shake')
+  setTimeout(() => { document.body.classList.remove('shake'); _shakeT = 0 }, 360)
+}
+
+// ═══════════════════════════════════════════════════════════════════
+//  ELECTRIC BOLT PROJECTILE (Hotfix #106 Phase 5)
+// ═══════════════════════════════════════════════════════════════════
+function spawnBolt(x, y, dir) {
+  const PIXI = window.PIXI
+  const g = new PIXI.Graphics()
+  // Yellow lightning ball with white core + outline
+  g.circle(0, 0, 14).fill(0xfde047)
+  g.circle(0, 0, 8).fill(0xffffff)
+  g.x = x; g.y = y
+  g._g21Vx = dir * 12
+  g._g21Vy = -2
+  g._g21TTL = 70
+  world.addChild(g)
+  S.bolts.push(g)
+  // A-355 — electric muzzle flash at the bolt origin + a brief aura on Pikachu
+  try { if (window.VFX){ VFX.burst(world, x, y, {fx:'electric-a', scale:0.6, additive:true}); VFX.burst(world, S.x, S.y-50, {fx:'electric-aura', scale:0.8, additive:true}) } } catch(_){}
+  sfx('sfx-jump')
+  // Trailing emoji label
+  const trail = document.createElement('span')
+  trail.textContent = '⚡'
+  trail.style.cssText = 'position:fixed;font-size:22px;z-index:118;pointer-events:none;animation:fxSparkPop 0.7s ease-out forwards'
+  trail.style.left = (x - S.camX) + 'px'
+  trail.style.top = y + 'px'
+  trail.style.setProperty('--dx', (dir * 30) + 'px')
+  trail.style.setProperty('--dy', '-10px')
+  document.body.appendChild(trail)
+  setTimeout(() => trail.remove(), 750)
+}
+
+function updateBolts() {
+  for (let i = S.bolts.length - 1; i >= 0; i--) {
+    const b = S.bolts[i]
+    b.x += b._g21Vx
+    b.y += b._g21Vy
+    b._g21Vy += 0.4
+    b._g21TTL--
+    b.rotation += 0.4
+    // Hit goomba?
+    let hit = false
+    for (const g of S.goombas) {
+      if (!g._g21Alive) continue
+      if (Math.abs(b.x - g.x) < 30 && Math.abs(b.y - g.y + 30) < 40) {
+        g._g21Alive = false
+        S.score += 200
+        sfx('sfx-stomp')
+        spawnScorePopup(g.x, g.y - 40, '+200', 'heal')
+        spawnParticles(g.x, g.y - 20, 'lightning', 8)
+        try { if (window.VFX) VFX.burst(world, g.x, g.y - 20, {fx:'sparks', scale:0.9, additive:true}) } catch(_){}
+        hit = true; break
+      }
+    }
+    if (hit || b._g21TTL <= 0) {
+      world.removeChild(b)
+      S.bolts.splice(i, 1)
+    }
+  }
+}
+
+// Allow X / J keys (PC) and dedicated mobile button later to fire bolt.
+function tryFireBolt() {
+  if (S.electricMode <= 0) return
+  if (!S.onGround) return
+  // Cooldown — 20-frame gate
+  if (S._lastBolt && (performance.now() - S._lastBolt) < 350) return
+  S._lastBolt = performance.now()
+  spawnBolt(S.x + S.facing * 30, S.y - 50, S.facing)
+}
+
+// ═══════════════════════════════════════════════════════════════════
+//  WIN / LOSE
+// ═══════════════════════════════════════════════════════════════════
+function onWin() {
+  if (S.won) return
+  S.won = true; S.running = false
+  try { if (window.DuniaWin) DuniaWin.celebrate() } catch (_) {}   // PRD-58 B4
+  sfx('sfx-flag')
+  setPikachuAnim('happy')
+  spawnParticles(S.x, S.y - 50, 'lightning', 18)
+  spawnParticles(S.x, S.y - 50, 'spark', 14)
+  showMilestone('LEVEL SELESAI! 🏆', '#10b981')
+  const elapsed = (performance.now() - S.startTime) / 1000
+  const totalCoinsInLevel = (levelData.coins || []).length
+  const stars = computeStars(totalCoinsInLevel, elapsed)
+  saveProgress(stars)
+  setTimeout(() => showWinModal(stars), 1500)
+}
+
+function computeStars(totalCoins, elapsed) {
+  const coinPct = totalCoins > 0 ? Math.min(1, S.coins / totalCoins) : 1
+  let stars = 1
+  if (coinPct >= 0.95 && S.goombaHitsThisLevel === 0) stars = 5
+  else if (coinPct >= 0.8 && S.goombaHitsThisLevel <= 1) stars = 4
+  else if (coinPct >= 0.6) stars = 3
+  else if (coinPct >= 0.3) stars = 2
+  // Bonus from perfect math
+  if (S.perfectMath >= 2 && stars < 5) stars = Math.min(5, stars + 1)
+  return stars
+}
+
+function showWinModal(stars) {
+  if (typeof GameModal !== 'undefined' && GameModal.show) {
+    const lv = S.level
+    const nextLv = lv < LEVELS.length ? () => {
+      try { sessionStorage.setItem('g21Config', JSON.stringify({ level: lv + 1, difficulty: S.difficulty })) } catch(_){}
+      cleanup(); setTimeout(() => location.reload(), 50)
+    } : null
+    GameModal.show({
+      emoji: stars >= 5 ? '🏆' : stars >= 4 ? '🌟' : stars >= 3 ? '⭐' : '💪',
+      title: stars >= 5 ? 'Sempurna!' : stars >= 4 ? 'Hebat!' : stars >= 3 ? 'Bagus!' : 'Selesai',
+      stars,
+      msg: stars >= 4 ? 'Hebat, kamu jagoannya!' : 'Lain kali kumpulkan lebih banyak koin ya.',
+      onNext: nextLv,
+      onAgain: () => restartLevel(),
+      onBack: () => goBack(),
+    })
+  } else {
+    showToast(`Selesai! ${stars}⭐`, 4000)
+    setTimeout(goBack, 4500)
+  }
+}
+
+function onDeath(reason) {
+  if (S.gameOver) return
+  S.gameOver = true; S.running = false
+  sfx('sfx-damage')
+  showMilestone('COBA LAGI YA 💔', '#ef4444')
+  const wrap = document.getElementById('pikachu-wrap')
+  if (wrap) {
+    const rect = wrap.getBoundingClientRect()
+    const fallY = window.innerHeight + 200
+    wrap.style.transition = 'transform 1.2s cubic-bezier(0.5,0,0.5,1)'
+    wrap.style.transform = `translate3d(${rect.left}px, ${fallY}px, 0) rotate(720deg)`
+  }
+  setTimeout(() => {
+    if (wrap) wrap.style.transition = ''
+    if (typeof GameModal !== 'undefined' && GameModal.show) {
+      GameModal.show({
+        emoji: '💔',
+        title: reason === 'pit' ? 'Jatuh ke jurang!' : 'Coba lagi ya',
+        stars: 0,
+        msg: 'Ayo coba lagi, kamu pasti bisa!',
+        onAgain: () => restartLevel(),
+        onBack: () => goBack(),
+      })
+    } else {
+      setTimeout(restartLevel, 1500)
+    }
+  }, 1300)
+}
+
+// ═══════════════════════════════════════════════════════════════════
+//  PROGRESS SAVE — Hotfix #115: prefer shared save-engine (avatar-keyed).
+// ═══════════════════════════════════════════════════════════════════
+function saveProgress(stars) {
+  if (typeof window.saveLevelProgress === 'function') {
+    window.saveLevelProgress('g21', S.level, stars)
+    return
+  }
+  try {
+    const aSlot = JSON.parse(localStorage.getItem('dunia-active-slot') || '[0,1]')
+    const slotIdx = Array.isArray(aSlot) ? parseInt(aSlot[0]) : 0
+    const slots = JSON.parse(localStorage.getItem('dunia-players') || '[]')
+    const animal = slots && slots[slotIdx] && slots[slotIdx].animal
+    const _SLUGS = {lion:'lion',rabbit:'rabbit',elephant:'elephant',fox:'fox',frog:'frog',tiger:'tiger',panda:'panda',koala:'koala'}
+    const av = animal ? (_SLUGS[animal] || String(animal)) : String(slotIdx)
+    const key = `dunia-avatar-${av}-progress`
+    const prog = JSON.parse(localStorage.getItem(key) || '{}')
+    if (!prog.g21) prog.g21 = { completed: [], stars: {} }
+    if (!prog.g21.completed.includes(S.level)) prog.g21.completed.push(S.level)
+    if ((prog.g21.stars[S.level] || 0) < stars) prog.g21.stars[S.level] = stars
+    localStorage.setItem(key, JSON.stringify(prog))
+  } catch (_) {}
+  // Propagate to main app via sessionStorage (pageshow handler picks this up)
+  try { sessionStorage.setItem('g21Result', JSON.stringify({ stars, level: S.level })) } catch (_) {}
+}
+
+// ═══════════════════════════════════════════════════════════════════
+//  CONTROLS — pause / restart / back
+// ═══════════════════════════════════════════════════════════════════
+function togglePause() {
+  if (S.gameOver || S.won || S.pendingMath) return
+  S.paused = !S.paused
+  document.getElementById('pause-overlay').classList.toggle('show', S.paused)
+  document.getElementById('btn-pause').textContent = S.paused ? '▶' : '⏸'
+}
+
+function restartLevel() {
+  document.getElementById('pause-overlay').classList.remove('show')
+  S.lives = MAX_LIVES; S.coins = 0; S.score = 0
+  S.pikachuState = 'small'
+  // Reset Pikachu wrap (clear death-fall transform + size)
+  const wrap = document.getElementById('pikachu-wrap')
+  if (wrap) {
+    wrap.style.transition = ''
+    wrap.style.transform = ''
+    wrap.style.top = '0'
+    wrap.style.width = '84px'
+    wrap.style.height = '84px'
+  }
+  S.comboCount = 0; S.comboTimer = 0
+  S.pendingMath = false; S.electricMode = 0; S.starMode = 0
+  document.getElementById('math-quiz').classList.remove('show')
+  const boltEl = document.getElementById('btn-bolt')
+  if (boltEl) boltEl.style.display = 'none'
+  const aura = document.getElementById('pikachu-aura')
+  if (aura) aura.style.opacity = '0'
+  loadLevel(S.level)
+  S.running = true
+  S.startTime = performance.now()
+  S.paused = false; S.gameOver = false; S.won = false
+  document.getElementById('btn-pause').textContent = '⏸'
+}
+window.restartLevel = restartLevel
+
+function cleanup() {
+  if (cleanedUp) return
+  cleanedUp = true
+  try { if (app && app.ticker) app.ticker.stop() } catch (_) {}
+  try { document.querySelectorAll('audio').forEach(a => { a.pause(); a.currentTime = 0 }) } catch(_) {}
+  stopBGM()
+}
+
+function goBack() {
+  cleanup()
+  setTimeout(() => history.back(), 30)
+}
+window.goBack = goBack
+window.togglePause = togglePause
+
+// ═══════════════════════════════════════════════════════════════════
+//  RESIZE — Hotfix #106: debounce 200ms + skip parallax rebuild
+//  (was rebuilding entire bg layer per resize event = main thread stall
+//  + memory pressure during orientation change → freeze).
+// ═══════════════════════════════════════════════════════════════════
+let _resizeT = 0
+function onResize() {
+  if (!app) return
+  clearTimeout(_resizeT)
+  _resizeT = setTimeout(() => {
+    try {
+      app.renderer.resize(window.innerWidth, _gameH())
+      fitWorldToCanvas()
+    } catch (e) { console.warn('[g21] resize:', e) }
+  }, 200)
+}
+
+// Hotfix #142 — only handle landscape: scale the entire Pixi stage down so
+// the 12-tile-tall world (768px) fits within the shorter canvas. Player was
+// cut off below visible area before. Portrait keeps stage at scale 1 — the
+// "dark gap" issue is solved separately by the canvas CSS background being
+// transparent so the body's sky gradient shows through.
+//
+// We DO NOT y-offset the Pixi world because the Pikachu sprite is a DOM
+// element positioned via translate3d at world coords — offsetting only the
+// Pixi world breaks the alignment between Pixi tiles and the DOM Pikachu.
+function fitWorldToCanvas() {
+  if (!app) return
+  const ch = _gameH()
+  const worldH = 12 * TILE   // 768
+  if (ch < worldH) {
+    // Landscape / short canvas: scale stage down so the world fits
+    const sc = ch / worldH
+    app.stage.scale.set(sc)
+  } else {
+    app.stage.scale.set(1)
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════════
+//  BOOT
+// ═══════════════════════════════════════════════════════════════════
+// A hung WebGL context request or a stalled sprite fetch NEVER settles — it
+// neither resolves nor rejects — so a bare initPixi() could leave the child on
+// "Memuat Mario Pokemon..." with a spinning spinner for ever and this .catch
+// would never run. Bound the whole boot so the failure UI below is always
+// reachable. 20s is far above a cold local load and far below a child's patience.
+Promise.race([
+  initPixi(),
+  new Promise((_, rej) => setTimeout(() => rej(new Error('Timeout memuat aset')), 20000))
+]).catch(e => {
+  console.error('[g21] init failed:', e)
+  const box = document.getElementById('loading')
+  if (!box) return
+  box.classList.remove('hide')
+  box.innerHTML = '<div style="color:#fbbf24;text-align:center">Gagal memuat game.<br><small>'+(e && e.message ? e.message : e)+'</small><br><button onclick="location.reload()" style="margin-top:14px;margin-right:8px;padding:10px 18px;border-radius:10px;border:none;background:#7C3AED;color:#fff;font-weight:900;cursor:pointer">Muat Ulang</button><button onclick="history.back()" style="margin-top:14px;padding:10px 18px;border-radius:10px;border:none;background:#475569;color:#fff;font-weight:900;cursor:pointer">Kembali</button></div>'
+})
+</script>
+
+<script src="dunia-icons.js?v=v65.58-20261205s"></script>
+<script src="dunia-cinema.js?v=v65.58-20261205s" defer></script>
+<script src="vendor/sakuga/core.js?v=v65.58-20261205s" defer></script>
+<script src="data/dunia-sakuga.js?v=v65.58-20261205s" defer></script>
+</body>
+</html>
