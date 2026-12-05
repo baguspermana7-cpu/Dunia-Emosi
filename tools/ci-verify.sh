@@ -27,6 +27,7 @@ node tools/test-important-ratchet.mjs
 echo "== English Adventure engine: levels, repeats, exercises, grading, corpus laws (PRD-60)"
 node tools/test-english-engine.mjs | tail -3
 echo "== English Adventure pictures: the generated map of key words with a picture is current (PRD-60D)"
+node tools/test-english-art.mjs | tail -2
 node tools/build-english-pics.mjs --check
 node tools/build-english-audio.mjs --check
 

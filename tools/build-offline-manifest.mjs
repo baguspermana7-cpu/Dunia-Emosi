@@ -131,6 +131,7 @@ while ((t = tileRe.exec(index))) {
   Object.values(load('games/data/english-pics.js', 'EnglishPics')).forEach(v => set.add(v[0] + q))
   if (fs.existsSync(path.join(ROOT, 'games/data/english-audio.js'))) Object.values(load('games/data/english-audio.js', 'EnglishAudio')).forEach(v => set.add(v + q))
   ;(read('games/english/english-page.js').match(/'assets\/[\w./-]+\.webp'/g) || []).forEach(s => set.add(s.slice(1, -1) + q))   // topic badges named in the page code
+  ;(read('games/english/english-art.js').match(/'assets\/[\w./-]+\.webp'/g) || []).forEach(s => set.add(s.slice(1, -1) + q))   // PRD-60 section 25: pictures named by the scene builder
   for (const f of set) if (!fs.existsSync(path.join(ROOT, f.split('?')[0]))) throw new Error('english: listed but not on disk: ' + f)
   games.english = { page, files: [...set].sort() }
 }

@@ -212,7 +212,9 @@
     // the picture has no alt text: the alt would be the answer. The Indonesian meaning of the word is the help.
     // the left panel: the picture of the word when it has one, else the badge of the topic (decoration, named as such)
     var tp = topicOf(q.row), q2 = TOKEN ? '?v=' + TOKEN : ''
-    var art = wordPic
+    // PRD-60 section 25: the picture is built from the sentence itself (english-art.js); the topic badge is the last resort
+    var actors = (kind !== 'choose' && window.EnglishArt) ? EnglishArt.plan(q.row.en, PICS) : []
+    var art = actors.length ? '<div class="en-art en-scene" data-actors="' + actors.map(function (a) { return a.t }).join(' ') + '">' + EnglishArt.html(actors, { base: '../', q: q2 }) + '</div>' : wordPic
       ? '<div class="en-art"><div class="en-pics' + (wordPic[2] ? ' en-pics-n' : '') + '">' + new Array((wordPic[2] || 1) + 1).join('<img class="en-pic" src="../' + esc(wordPic[0]) + q2 + '" alt="" width="160" height="160" decoding="async">') + '</div></div>'
       : tp.src ? '<div class="en-art en-art-topic"><img class="en-pic en-topic" src="../' + esc(tp.src) + q2 + '" alt="" width="96" height="96" decoding="async"><span class="en-art-cap">Topik: ' + esc(tp.name) + '</span></div>' : ''
     $('en-prompt').innerHTML = art + '<div class="en-say">' + (en ? '<div class="en-en" lang="en">' + en + '</div>' : '') +

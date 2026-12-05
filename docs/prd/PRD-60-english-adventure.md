@@ -581,3 +581,51 @@ Hasil: kode lama 40 lulus 12 gagal (semua S dan U); kode baru 52 lulus 0 gagal. 
 Batas: cek kalimat adalah daftar cacat yang sudah ditemukan, bukan pemeriksa makna. Dari 170 kalimat acak yang dibaca
 sesudah perbaikan masih ada yang kaku tetapi tidak salah ("My face hurts at home.", "The bike is twenty thousand
 rupiah."). Jawaban umum petugas ("You can do that at the front desk.") masih dipakai lintas unit.
+
+## 25. Gambar dibangun dari kalimatnya, dan bergerak (owner 2026-12-05)
+
+Owner: "Yg colourful seru full animated", "Bukan gambar static tetap gitu. Tapi relevan dengan soal atau kalimat
+accurat presisi".
+
+### 25.1 Ukuran sebelum
+
+Aturan lama: gambar hanya bila kata kunci punya foto; selain itu lencana topik yang sama untuk satu unit (guru untuk
+semua kalimat Salam). Dari 20.191 kalimat, 43,4 % punya foto kata kunci; 56,6 % melihat lencana yang sama terus.
+Pustaka gambar bernama hanya punya 38 berkas senama kata yang belum bergambar, kebanyakan salah arti ("walk" =
+kura-kura berjalan, "big" = kendaraan), jadi tidak dipakai.
+
+### 25.2 Perubahan (`games/english/english-art.js`)
+
+`EnglishArt.plan(kalimat)` memberi maksimal tiga "pelaku" menurut urutan kata:
+
+| Pelaku | Dari kata | Presisi |
+|---|---|---|
+| foto | setiap kata kalimat yang punya foto (bukan hanya kata kunci) | "six oranges" = enam jeruk, tanpa gambar angka kedua; "an orange" = buah, "is orange" = warna |
+| jam | "seven o'clock", "half past four", "a quarter to nine" | jarum menunjuk jam itu (4.30 = 135 dan 180 derajat) |
+| cuaca | sunny, rainy, stormy, windy, snowy, foggy dan sejenisnya | matahari berputar, hujan jatuh, petir, angin, salju, kabut |
+| langit | morning, afternoon, evening, night | matahari terbit, tinggi, terbenam; bulan dan bintang |
+| kalender | Monday sampai Sunday, today, tomorrow, yesterday | lembar bertulis Indonesia ("Besok") |
+| wajah | kata perasaan tanpa foto | 10 raut |
+| orang | sister, cousin, neighbor, nurse dan sejenisnya | sosok dengan nama peran Indonesia |
+| warna | red, green dan sejenisnya tanpa foto | gumpalan cat warna itu |
+| lambai | hello, hi, goodbye | tangan melambai |
+
+Semua pelaku masuk dengan lompatan dan terus bergerak; gerak dikurangi = diam. Tidak ada pelaku yang menulis kata
+Inggris, jadi gambar tidak mengeja jawaban. Kalimat tanpa pelaku tetap memakai lencana topik: tanpa gambar lebih baik
+daripada gambar yang salah.
+
+### 25.3 Hukum
+
+- `tools/test-english-art.mjs` (6 cek): jam tepat untuk lima kalimat; angka mengulang gambar; jeruk buah bukan warna;
+  tiap jenis pelaku; tidak ada kata Inggris kalimat yang tercetak; cakupan minimal 84 % (aturan lama 43,4 % gagal
+  di ambang itu).
+- `qa-prd60-english` S1 diperluas (R2): adegan di layar sama dengan rencana untuk kalimat itu, dan punya minimal satu
+  animasi tak berakhir; minimal 8 adegan per ukuran layar.
+
+### 25.4 Batas
+
+- 84,7 % kalimat mendapat gambar sendiri; 15,3 % (kebanyakan kalimat dewasa abstrak: "renew my insurance",
+  "open a savings account") masih lencana topik.
+- Sosok orang generik: "sepupu" dan "tetangga" dibedakan oleh tulisan, bukan oleh gambar.
+- Aturan buah/warna untuk "orange" memakai kata di depannya; bukan pemahaman kalimat.
+
