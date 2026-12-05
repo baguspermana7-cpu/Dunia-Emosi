@@ -36,6 +36,10 @@ try {
     const off = m.fab.filter(f => !f.on), hid = m.fab.filter(f => f.on && !f.top)
     ok(m.scr === 'screen-game18' && m.fab.length === 7 && off.length === 0 && hid.length === 0 && m.fab.every(f => f.s >= 48), `F1 ${w}x${h}: ${m.fab.length} round buttons, ${off.length} not whole on screen (top edges ${off.map(f => f.y).join(',') || 'none'}), ${hid.length} covered, smallest ${Math.min(...m.fab.map(f => f.s))} px`)
     ok(m.head >= 3 && m.under.length === 0, `F2 ${w}x${h}: the word pill at ${m.pill} lies over ${m.under.length} of ${m.head} top-bar buttons ${m.under.join(' | ')}`)
+    // F6 (PRD-63 63F): a card never lies under the column of round buttons, and the last top-bar chip is whole
+    const f6 = await p.evaluate(() => { const fab = [...document.querySelectorAll('#g18-extra-fab button')].map(e => e.getBoundingClientRect()); const hit = [...document.querySelectorAll('#g18-gallery .g18-card')].filter(c => { const r = c.getBoundingClientRect(); return fab.some(f => !(r.right <= f.left || r.left >= f.right || r.bottom <= f.top || r.top >= f.bottom)) }).length
+      const chips = [...document.querySelectorAll('#screen-game18 .game-header > *')].filter(e => e.offsetWidth); return { hit, cards: document.querySelectorAll('#g18-gallery .g18-card').length, chipRight: Math.round(Math.max(...chips.map(e => e.getBoundingClientRect().right))), vw: innerWidth } })
+    ok(f6.cards > 0 && f6.hit === 0 && f6.chipRight <= f6.vw, `F6 ${w}x${h}: ${f6.hit} of ${f6.cards} cards lie under a round button; the top bar ends at ${f6.chipRight} of ${f6.vw} px`)
     ok(!m.overFirst, `F4 ${w}x${h}: the word pill lies over the first block of the gallery (the station heading): ${m.overFirst}`)
     // F5: the cards sit below the fold on a phone on its side; a finger scrolls the gallery and a tapped card opens
     const g0 = await p.evaluate(() => { const g = document.getElementById('g18-gallery'), r = g.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height * 0.75, h: r.height, top: g.scrollTop } })

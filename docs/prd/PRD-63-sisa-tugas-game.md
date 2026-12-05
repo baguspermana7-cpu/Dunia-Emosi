@@ -168,3 +168,7 @@ D2 (lima game mulai dari tingkat penguasaan), D3 (huruf dan kata masuk antrean u
   ketiga. Workflow: tiga job `verify` sejajar, `deploy` menunggu ketiganya. `test-ci-shards`: 18 + 18 + 17 = 53,
   tidak ada yang hilang atau ganda; mutasi (satu gate melewati `run()`) exit 1. Belum terbukti: lama run di CI
   sesudah dipecah (diukur pada run pertama).
+- **63F museum potret.** Di 390x844 kartu koleksi kanan tertutup kolom tombol bulat dan cip "0 / 36" keluar layar.
+  Hukum F6 di `qa-g18-floaters`: merah di halaman lama (3 dari 36 kartu tertutup, bilah atas 392 dari 390 px), hijau
+  sekarang (0 kartu, 382 px). Sisa: judul "Museum Kereta Ambarawa" tidak tampil di bilah 390 px (tempatnya habis);
+  nama stasiun ada tepat di bawahnya.
