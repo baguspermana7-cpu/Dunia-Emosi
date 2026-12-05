@@ -1,33 +1,28 @@
 [
   {
-    "file": "tools/audit-image-formats.mjs",
-    "decision": "add-later",
-    "reason": "not reviewed"
-  },
-  {
     "file": "tools/qa-action-latency.mjs",
     "decision": "add-later",
-    "reason": "not reviewed"
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, reads QA_BASE"
   },
   {
     "file": "tools/qa-app-map-stars.mjs",
     "decision": "add-later",
-    "reason": "not reviewed"
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, reads QA_BASE"
   },
   {
     "file": "tools/qa-app-offline.mjs",
     "decision": "add-later",
-    "reason": "not reviewed"
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, starts its own server"
   },
   {
     "file": "tools/qa-app-save-persistence.mjs",
     "decision": "add-later",
-    "reason": "not reviewed"
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, reads QA_BASE"
   },
   {
     "file": "tools/qa-asset-index.mjs",
     "decision": "add-later",
-    "reason": "not reviewed"
+    "reason": "reviewed 2026-12-06: static, FAILS (1): assets/db/lib/train-char/defeatist/face-chip.webp is on disk and used by path in games/data/kereta-pack-levels-hellbent.js:293 but is not in the generated index; re-run the ingest, then wire"
   },
   {
     "file": "tools/qa-audit-games.mjs",
@@ -37,247 +32,242 @@
   {
     "file": "tools/qa-avatar-scoped-saves.mjs",
     "decision": "add-later",
-    "reason": "not reviewed"
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, reads QA_BASE"
   },
   {
     "file": "tools/qa-ayo-berhitung.mjs",
     "decision": "add-later",
-    "reason": "not reviewed"
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, fixed to localhost:8081 (another project's port): cannot test this tree until it reads QA_BASE"
   },
   {
     "file": "tools/qa-battle-anim.mjs",
-    "decision": "add-later",
-    "reason": "not reviewed"
+    "decision": "archive",
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, fixed to localhost:8081 (another project's port): cannot test this tree until it reads QA_BASE; no failing exit code found, a report or screenshot tool"
   },
   {
     "file": "tools/qa-battle-arena.mjs",
     "decision": "add-later",
-    "reason": "not reviewed"
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, reads QA_BASE"
   },
   {
     "file": "tools/qa-battle-feel.mjs",
     "decision": "add-later",
-    "reason": "not reviewed"
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, reads QA_BASE"
   },
   {
     "file": "tools/qa-bg-accuracy.mjs",
-    "decision": "add-later",
-    "reason": "not reviewed"
+    "decision": "archive",
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, fixed to localhost:8081 (another project's port): cannot test this tree until it reads QA_BASE; no failing exit code found, a report or screenshot tool"
   },
   {
     "file": "tools/qa-birds-parallax.mjs",
     "decision": "add-later",
-    "reason": "not reviewed"
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, fixed to localhost:8081 (another project's port): cannot test this tree until it reads QA_BASE"
   },
   {
     "file": "tools/qa-bus-coverage.mjs",
     "decision": "add-later",
-    "reason": "not reviewed"
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, reads QA_BASE"
   },
   {
     "file": "tools/qa-candy-parallax.mjs",
     "decision": "add-later",
-    "reason": "not reviewed"
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, fixed to localhost:8081 (another project's port): cannot test this tree until it reads QA_BASE"
   },
   {
     "file": "tools/qa-clay-diag.mjs",
-    "decision": "add-later",
-    "reason": "not reviewed"
+    "decision": "archive",
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, fixed to localhost:8081 (another project's port): cannot test this tree until it reads QA_BASE; no failing exit code found, a report or screenshot tool"
   },
   {
     "file": "tools/qa-clay-diag2.mjs",
-    "decision": "add-later",
-    "reason": "not reviewed"
+    "decision": "archive",
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, fixed to localhost:8081 (another project's port): cannot test this tree until it reads QA_BASE; no failing exit code found, a report or screenshot tool"
   },
   {
     "file": "tools/qa-clay-full.mjs",
-    "decision": "add-later",
-    "reason": "not reviewed"
+    "decision": "archive",
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, fixed to localhost:8081 (another project's port): cannot test this tree until it reads QA_BASE; no failing exit code found, a report or screenshot tool"
   },
   {
     "file": "tools/qa-clay-fullpage.mjs",
-    "decision": "add-later",
-    "reason": "not reviewed"
+    "decision": "archive",
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, fixed to localhost:8081 (another project's port): cannot test this tree until it reads QA_BASE; no failing exit code found, a report or screenshot tool"
   },
   {
     "file": "tools/qa-clay-levels.mjs",
-    "decision": "add-later",
-    "reason": "not reviewed"
+    "decision": "archive",
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, fixed to localhost:8081 (another project's port): cannot test this tree until it reads QA_BASE; no failing exit code found, a report or screenshot tool"
   },
   {
     "file": "tools/qa-clay-shot.mjs",
-    "decision": "add-later",
-    "reason": "not reviewed"
+    "decision": "archive",
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, fixed to localhost:8081 (another project's port): cannot test this tree until it reads QA_BASE; no failing exit code found, a report or screenshot tool"
   },
   {
     "file": "tools/qa-drawn-outline.mjs",
     "decision": "add-later",
-    "reason": "not reviewed"
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, reads QA_BASE"
   },
   {
     "file": "tools/qa-ducky-parallax.mjs",
     "decision": "add-later",
-    "reason": "not reviewed"
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, fixed to localhost:8081 (another project's port): cannot test this tree until it reads QA_BASE"
   },
   {
     "file": "tools/qa-dunia-cinema-input.mjs",
     "decision": "add-later",
-    "reason": "not reviewed"
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, reads QA_BASE"
   },
   {
     "file": "tools/qa-dunia-cinema.mjs",
     "decision": "add-later",
-    "reason": "not reviewed"
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, reads QA_BASE"
   },
   {
     "file": "tools/qa-film-games.mjs",
-    "decision": "add-later",
-    "reason": "not reviewed"
+    "decision": "archive",
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, starts its own server; no failing exit code found, a report or screenshot tool"
   },
   {
     "file": "tools/qa-film-no-network.mjs",
     "decision": "add-later",
-    "reason": "not reviewed"
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, reads QA_BASE"
   },
   {
     "file": "tools/qa-film-offline.mjs",
     "decision": "add-later",
-    "reason": "not reviewed"
-  },
-  {
-    "file": "tools/qa-film-shared-coverage.mjs",
-    "decision": "add-later",
-    "reason": "not reviewed"
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, starts its own server"
   },
   {
     "file": "tools/qa-freeze-armed.mjs",
     "decision": "add-later",
-    "reason": "not reviewed"
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, reads QA_BASE"
   },
   {
     "file": "tools/qa-g13-stars.mjs",
     "decision": "add-later",
-    "reason": "not reviewed"
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, reads QA_BASE"
   },
   {
     "file": "tools/qa-g13b-pause.mjs",
     "decision": "add-later",
-    "reason": "not reviewed"
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, fixed to localhost:8081 (another project's port): cannot test this tree until it reads QA_BASE"
   },
   {
     "file": "tools/qa-g14-dimensions.mjs",
     "decision": "add-later",
-    "reason": "not reviewed"
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, fixed to localhost:8081 (another project's port): cannot test this tree until it reads QA_BASE"
   },
   {
     "file": "tools/qa-g14-journey.mjs",
-    "decision": "add-later",
-    "reason": "not reviewed"
+    "decision": "archive",
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, fixed to localhost:8081 (another project's port): cannot test this tree until it reads QA_BASE; no failing exit code found, a report or screenshot tool"
   },
   {
     "file": "tools/qa-g14-layout.mjs",
     "decision": "add-later",
-    "reason": "not reviewed"
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, fixed to localhost:8081 (another project's port): cannot test this tree until it reads QA_BASE"
   },
   {
     "file": "tools/qa-g14-obstacle-quiz.mjs",
-    "decision": "add-later",
-    "reason": "not reviewed"
+    "decision": "archive",
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, fixed to localhost:8081 (another project's port): cannot test this tree until it reads QA_BASE; no failing exit code found, a report or screenshot tool"
   },
   {
     "file": "tools/qa-g14-pickups.mjs",
     "decision": "add-later",
-    "reason": "not reviewed"
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, fixed to localhost:8081 (another project's port): cannot test this tree until it reads QA_BASE"
   },
   {
     "file": "tools/qa-g14-pvp-fair.mjs",
     "decision": "add-later",
-    "reason": "not reviewed"
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, fixed to localhost:8081 (another project's port): cannot test this tree until it reads QA_BASE"
   },
   {
     "file": "tools/qa-g14-railalign.mjs",
     "decision": "add-later",
-    "reason": "not reviewed"
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, fixed to localhost:8081 (another project's port): cannot test this tree until it reads QA_BASE"
   },
   {
     "file": "tools/qa-g14-realrace.mjs",
-    "decision": "add-later",
-    "reason": "not reviewed"
+    "decision": "archive",
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, starts its own server; no failing exit code found, a report or screenshot tool"
   },
   {
     "file": "tools/qa-g14-shots.mjs",
-    "decision": "add-later",
-    "reason": "not reviewed"
+    "decision": "archive",
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, fixed to localhost:8081 (another project's port): cannot test this tree until it reads QA_BASE; no failing exit code found, a report or screenshot tool"
   },
   {
     "file": "tools/qa-g14-side-backdrop.mjs",
     "decision": "add-later",
-    "reason": "not reviewed"
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, fixed to localhost:8081 (another project's port): cannot test this tree until it reads QA_BASE"
   },
   {
     "file": "tools/qa-g14-versus-drive.mjs",
     "decision": "add-later",
-    "reason": "not reviewed"
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, fixed to localhost:8081 (another project's port): cannot test this tree until it reads QA_BASE"
   },
   {
     "file": "tools/qa-g15-backdrop.mjs",
     "decision": "add-later",
-    "reason": "not reviewed"
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, fixed to localhost:8081 (another project's port): cannot test this tree until it reads QA_BASE"
   },
   {
     "file": "tools/qa-g15-hitguide.mjs",
     "decision": "add-later",
-    "reason": "not reviewed"
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, reads QA_BASE"
   },
   {
     "file": "tools/qa-g15-hud-overlap.mjs",
     "decision": "add-later",
-    "reason": "not reviewed"
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, reads QA_BASE"
   },
   {
     "file": "tools/qa-g15-math-pause.mjs",
     "decision": "add-later",
-    "reason": "not reviewed"
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, fixed to localhost:8081 (another project's port): cannot test this tree until it reads QA_BASE"
   },
   {
     "file": "tools/qa-g25-result-truth.mjs",
     "decision": "add-later",
-    "reason": "not reviewed"
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, reads QA_BASE"
   },
   {
     "file": "tools/qa-g27-ask.mjs",
     "decision": "add-later",
-    "reason": "not reviewed"
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, fixed to localhost:8081 (another project's port): cannot test this tree until it reads QA_BASE"
   },
   {
     "file": "tools/qa-g27-header.mjs",
     "decision": "add-later",
-    "reason": "not reviewed"
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, fixed to localhost:8081 (another project's port): cannot test this tree until it reads QA_BASE"
   },
   {
     "file": "tools/qa-g27-motion.mjs",
     "decision": "add-later",
-    "reason": "not reviewed"
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, reads QA_BASE"
   },
   {
     "file": "tools/qa-g27-offline.mjs",
     "decision": "add-later",
-    "reason": "not reviewed"
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, starts its own server"
   },
   {
     "file": "tools/qa-g27-pics.mjs",
     "decision": "add-later",
-    "reason": "not reviewed"
+    "reason": "reviewed 2026-12-06: static, FAILS: 92 pictures under 128 px, 29 cut at an edge, 20 flat cuts; the known picture backlog (PRD-58 B-01, G-01, G-03), needs new art"
   },
   {
     "file": "tools/qa-g27-spelling.mjs",
     "decision": "add-later",
-    "reason": "not reviewed"
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, reads QA_BASE"
   },
   {
     "file": "tools/qa-g27-visual.mjs",
     "decision": "add-later",
-    "reason": "not reviewed"
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, reads QA_BASE"
   },
   {
     "file": "tools/qa-g3-shot.mjs",
@@ -286,8 +276,8 @@
   },
   {
     "file": "tools/qa-g9-trace.mjs",
-    "decision": "add-later",
-    "reason": "not reviewed"
+    "decision": "archive",
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, reads QA_BASE; no failing exit code found, a report or screenshot tool"
   },
   {
     "file": "tools/qa-gN-shot.mjs",
@@ -295,14 +285,9 @@
     "reason": "header: boots game N and takes a screenshot"
   },
   {
-    "file": "tools/qa-game-avatar-session.mjs",
-    "decision": "add-later",
-    "reason": "not reviewed"
-  },
-  {
     "file": "tools/qa-gameplay-enh.mjs",
     "decision": "add-later",
-    "reason": "not reviewed"
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, fixed to localhost:8081 (another project's port): cannot test this tree until it reads QA_BASE"
   },
   {
     "file": "tools/qa-games-pwa-server.mjs",
@@ -312,122 +297,122 @@
   {
     "file": "tools/qa-games-pwa.mjs",
     "decision": "add-later",
-    "reason": "not reviewed"
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, reads QA_BASE"
   },
   {
     "file": "tools/qa-gg-freeze.mjs",
     "decision": "add-later",
-    "reason": "not reviewed"
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, reads QA_BASE"
   },
   {
     "file": "tools/qa-gg-scene-probe.mjs",
-    "decision": "add-later",
-    "reason": "not reviewed"
+    "decision": "archive",
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, fixed to localhost:8081 (another project's port): cannot test this tree until it reads QA_BASE; no failing exit code found, a report or screenshot tool"
   },
   {
     "file": "tools/qa-gt-fx.mjs",
     "decision": "add-later",
-    "reason": "not reviewed"
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, fixed to localhost:8081 (another project's port): cannot test this tree until it reads QA_BASE"
   },
   {
     "file": "tools/qa-gt-motion.mjs",
     "decision": "add-later",
-    "reason": "not reviewed"
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, fixed to localhost:8081 (another project's port): cannot test this tree until it reads QA_BASE"
   },
   {
     "file": "tools/qa-gt-offline.mjs",
     "decision": "add-later",
-    "reason": "not reviewed"
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, starts its own server"
   },
   {
     "file": "tools/qa-gt-play.mjs",
     "decision": "add-later",
-    "reason": "not reviewed"
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, fixed to localhost:8081 (another project's port): cannot test this tree until it reads QA_BASE"
   },
   {
     "file": "tools/qa-gt-raid.mjs",
     "decision": "add-later",
-    "reason": "not reviewed"
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, reads QA_BASE"
   },
   {
     "file": "tools/qa-gt-rules.mjs",
     "decision": "add-later",
-    "reason": "not reviewed"
+    "reason": "reviewed 2026-12-06: static, exit 0 in 40 s (ALL PASS); too slow for the static block"
   },
   {
     "file": "tools/qa-gym-audio.mjs",
     "decision": "add-later",
-    "reason": "not reviewed"
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, fixed to localhost:8081 (another project's port): cannot test this tree until it reads QA_BASE"
   },
   {
     "file": "tools/qa-gym-drive.mjs",
-    "decision": "add-later",
-    "reason": "not reviewed"
+    "decision": "archive",
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, fixed to localhost:8081 (another project's port): cannot test this tree until it reads QA_BASE; no failing exit code found, a report or screenshot tool"
   },
   {
     "file": "tools/qa-gym-hijab.mjs",
     "decision": "add-later",
-    "reason": "not reviewed"
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, reads QA_BASE"
   },
   {
     "file": "tools/qa-gym-pvp-turns.mjs",
     "decision": "add-later",
-    "reason": "not reviewed"
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, reads QA_BASE"
   },
   {
     "file": "tools/qa-hub-boot.mjs",
     "decision": "add-later",
-    "reason": "not reviewed"
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, reads QA_BASE"
   },
   {
     "file": "tools/qa-hud-responsive.mjs",
     "decision": "add-later",
-    "reason": "not reviewed"
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, fixed to localhost:8081 (another project's port): cannot test this tree until it reads QA_BASE"
   },
   {
     "file": "tools/qa-index-contrast.mjs",
     "decision": "add-later",
-    "reason": "not reviewed"
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, reads QA_BASE"
   },
   {
     "file": "tools/qa-kereta-bgsound.mjs",
     "decision": "add-later",
-    "reason": "not reviewed"
+    "reason": "reviewed 2026-12-06: static, exit 0 in 15 s (527 passed, 0 failed); too slow for the static block"
   },
   {
     "file": "tools/qa-kereta-maze.mjs",
     "decision": "add-later",
-    "reason": "not reviewed"
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, starts its own server"
   },
   {
     "file": "tools/qa-kereta-pack.mjs",
     "decision": "add-later",
-    "reason": "not reviewed"
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, fixed to localhost:8081 (another project's port): cannot test this tree until it reads QA_BASE"
   },
   {
     "file": "tools/qa-kodok-slot7.mjs",
     "decision": "add-later",
-    "reason": "not reviewed"
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, reads QA_BASE"
   },
   {
     "file": "tools/qa-landscape-sanity.mjs",
-    "decision": "add-later",
-    "reason": "not reviewed"
+    "decision": "archive",
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, fixed to localhost:8081 (another project's port): cannot test this tree until it reads QA_BASE; no failing exit code found, a report or screenshot tool"
   },
   {
     "file": "tools/qa-leglabel.mjs",
     "decision": "add-later",
-    "reason": "not reviewed"
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, fixed to localhost:8081 (another project's port): cannot test this tree until it reads QA_BASE"
   },
   {
     "file": "tools/qa-mario-parallax.mjs",
     "decision": "add-later",
-    "reason": "not reviewed"
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, fixed to localhost:8081 (another project's port): cannot test this tree until it reads QA_BASE"
   },
   {
     "file": "tools/qa-math-adventure.mjs",
     "decision": "add-later",
-    "reason": "not reviewed"
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, starts its own server"
   },
   {
     "file": "tools/qa-math-pvp-shot.mjs",
@@ -436,163 +421,148 @@
   },
   {
     "file": "tools/qa-math-pvp.mjs",
-    "decision": "add-later",
-    "reason": "not reviewed"
+    "decision": "archive",
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, starts its own server; no failing exit code found, a report or screenshot tool"
   },
   {
     "file": "tools/qa-mighty-pack.mjs",
     "decision": "add-later",
-    "reason": "not reviewed"
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, reads QA_BASE"
   },
   {
     "file": "tools/qa-mobile-touch.mjs",
     "decision": "add-later",
-    "reason": "not reviewed"
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, reads QA_BASE"
   },
   {
     "file": "tools/qa-mojo-audit.mjs",
-    "decision": "add-later",
-    "reason": "not reviewed"
+    "decision": "archive",
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, fixed to localhost:8081 (another project's port): cannot test this tree until it reads QA_BASE; no failing exit code found, a report or screenshot tool"
   },
   {
     "file": "tools/qa-mojo-board-look.mjs",
     "decision": "add-later",
-    "reason": "not reviewed"
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, reads QA_BASE"
   },
   {
     "file": "tools/qa-mojo-bochip.mjs",
     "decision": "add-later",
-    "reason": "not reviewed"
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, fixed to localhost:8081 (another project's port): cannot test this tree until it reads QA_BASE"
   },
   {
     "file": "tools/qa-mojo-chase-atmos.mjs",
     "decision": "add-later",
-    "reason": "not reviewed"
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, reads QA_BASE"
   },
   {
     "file": "tools/qa-mojo-chase-ui.mjs",
     "decision": "add-later",
-    "reason": "not reviewed"
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, reads QA_BASE"
   },
   {
     "file": "tools/qa-mojo-chase.mjs",
     "decision": "add-later",
-    "reason": "not reviewed"
-  },
-  {
-    "file": "tools/qa-mojo-data.mjs",
-    "decision": "add-later",
-    "reason": "not reviewed"
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, reads QA_BASE"
   },
   {
     "file": "tools/qa-mojo-editor.mjs",
     "decision": "add-later",
-    "reason": "not reviewed"
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, fixed to localhost:8081 (another project's port): cannot test this tree until it reads QA_BASE"
   },
   {
     "file": "tools/qa-mojo-fx.mjs",
-    "decision": "add-later",
-    "reason": "not reviewed"
+    "decision": "archive",
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, fixed to localhost:8081 (another project's port): cannot test this tree until it reads QA_BASE; no failing exit code found, a report or screenshot tool"
   },
   {
     "file": "tools/qa-mojo-interactions.mjs",
-    "decision": "add-later",
-    "reason": "not reviewed"
+    "decision": "archive",
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, fixed to localhost:8081 (another project's port): cannot test this tree until it reads QA_BASE; no failing exit code found, a report or screenshot tool"
   },
   {
     "file": "tools/qa-mojo-jump.mjs",
     "decision": "add-later",
-    "reason": "not reviewed"
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, reads QA_BASE"
   },
   {
     "file": "tools/qa-mojo-learn.mjs",
     "decision": "add-later",
-    "reason": "not reviewed"
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, fixed to localhost:8081 (another project's port): cannot test this tree until it reads QA_BASE"
   },
   {
     "file": "tools/qa-mojo-lifecycle.mjs",
-    "decision": "add-later",
-    "reason": "not reviewed"
+    "decision": "archive",
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, fixed to localhost:8081 (another project's port): cannot test this tree until it reads QA_BASE; no failing exit code found, a report or screenshot tool"
   },
   {
     "file": "tools/qa-mojo-menu.mjs",
     "decision": "add-later",
-    "reason": "not reviewed"
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, fixed to localhost:8081 (another project's port): cannot test this tree until it reads QA_BASE"
   },
   {
     "file": "tools/qa-mojo-parent.mjs",
-    "decision": "add-later",
-    "reason": "not reviewed"
+    "decision": "archive",
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, fixed to localhost:8081 (another project's port): cannot test this tree until it reads QA_BASE; no failing exit code found, a report or screenshot tool"
   },
   {
     "file": "tools/qa-mojo-play.mjs",
     "decision": "add-later",
-    "reason": "not reviewed"
-  },
-  {
-    "file": "tools/qa-mojo-reset.mjs",
-    "decision": "add-later",
-    "reason": "not reviewed"
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, fixed to localhost:8081 (another project's port): cannot test this tree until it reads QA_BASE"
   },
   {
     "file": "tools/qa-mojo-save.mjs",
-    "decision": "add-later",
-    "reason": "not reviewed"
+    "decision": "archive",
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, fixed to localhost:8081 (another project's port): cannot test this tree until it reads QA_BASE; no failing exit code found, a report or screenshot tool"
   },
   {
     "file": "tools/qa-mojo-scene-life.mjs",
     "decision": "add-later",
-    "reason": "not reviewed"
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, reads QA_BASE"
   },
   {
     "file": "tools/qa-mojo-team.mjs",
     "decision": "add-later",
-    "reason": "not reviewed"
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, reads QA_BASE"
   },
   {
     "file": "tools/qa-mojo-touch.mjs",
     "decision": "add-later",
-    "reason": "not reviewed"
-  },
-  {
-    "file": "tools/qa-mojo-validation.mjs",
-    "decision": "add-later",
-    "reason": "not reviewed"
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, fixed to localhost:8081 (another project's port): cannot test this tree until it reads QA_BASE"
   },
   {
     "file": "tools/qa-monster-candy-drive.mjs",
-    "decision": "add-later",
-    "reason": "not reviewed"
+    "decision": "archive",
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, starts its own server; no failing exit code found, a report or screenshot tool"
   },
   {
     "file": "tools/qa-museum-art.mjs",
     "decision": "add-later",
-    "reason": "not reviewed"
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, fixed to localhost:8081 (another project's port): cannot test this tree until it reads QA_BASE"
   },
   {
     "file": "tools/qa-museum-drive.mjs",
     "decision": "add-later",
-    "reason": "not reviewed"
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, fixed to localhost:8081 (another project's port): cannot test this tree until it reads QA_BASE"
   },
   {
     "file": "tools/qa-museum-featured-shot.mjs",
-    "decision": "add-later",
-    "reason": "not reviewed"
+    "decision": "archive",
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, fixed to localhost:8081 (another project's port): cannot test this tree until it reads QA_BASE; no failing exit code found, a report or screenshot tool"
   },
   {
     "file": "tools/qa-music-on-start.mjs",
     "decision": "add-later",
-    "reason": "not reviewed"
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, starts its own server"
   },
   {
     "file": "tools/qa-name-escape.mjs",
     "decision": "add-later",
-    "reason": "not reviewed"
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, reads QA_BASE"
   },
   {
     "file": "tools/qa-no-orphans.mjs",
     "decision": "add-later",
-    "reason": "not reviewed"
+    "reason": "reviewed 2026-12-06: static, exit 0 in 11 s (qa-no-orphans: 0 orphan files under assets/ (0 B), baseline ); too slow for the static block"
   },
   {
     "file": "tools/qa-p6-clay-shots.mjs",
@@ -601,18 +571,18 @@
   },
   {
     "file": "tools/qa-parallax.mjs",
-    "decision": "add-later",
-    "reason": "not reviewed"
+    "decision": "archive",
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, fixed to localhost:8081 (another project's port): cannot test this tree until it reads QA_BASE; no failing exit code found, a report or screenshot tool"
   },
   {
     "file": "tools/qa-pause-leaks.mjs",
     "decision": "add-later",
-    "reason": "not reviewed"
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, fixed to localhost:8081 (another project's port): cannot test this tree until it reads QA_BASE"
   },
   {
     "file": "tools/qa-perf-budget.mjs",
     "decision": "add-later",
-    "reason": "not reviewed"
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, reads QA_BASE"
   },
   {
     "file": "tools/qa-perf-survey.mjs",
@@ -622,396 +592,341 @@
   {
     "file": "tools/qa-poke-battle-layout.mjs",
     "decision": "add-later",
-    "reason": "not reviewed"
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, reads QA_BASE"
   },
   {
     "file": "tools/qa-pokemon-gen9.mjs",
     "decision": "add-later",
-    "reason": "not reviewed"
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, fixed to localhost:8081 (another project's port): cannot test this tree until it reads QA_BASE"
   },
   {
     "file": "tools/qa-pokeparallax.mjs",
     "decision": "add-later",
-    "reason": "not reviewed"
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, fixed to localhost:8081 (another project's port): cannot test this tree until it reads QA_BASE"
   },
   {
     "file": "tools/qa-prd34-thumbs.mjs",
     "decision": "add-later",
-    "reason": "not reviewed"
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, starts its own server"
   },
   {
     "file": "tools/qa-prd35-dom.mjs",
     "decision": "add-later",
-    "reason": "not reviewed"
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, reads QA_BASE"
   },
   {
     "file": "tools/qa-prd38-depth.mjs",
     "decision": "add-later",
-    "reason": "not reviewed"
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, reads QA_BASE"
   },
   {
     "file": "tools/qa-prd40-boss.mjs",
     "decision": "add-later",
-    "reason": "not reviewed"
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, reads QA_BASE"
   },
   {
     "file": "tools/qa-prd41-ducky.mjs",
     "decision": "add-later",
-    "reason": "not reviewed"
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, reads QA_BASE"
   },
   {
     "file": "tools/qa-prd42-listen.mjs",
     "decision": "add-later",
-    "reason": "not reviewed"
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, reads QA_BASE"
   },
   {
     "file": "tools/qa-prd48-bus.mjs",
     "decision": "add-later",
-    "reason": "not reviewed"
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, reads QA_BASE"
   },
   {
     "file": "tools/qa-prd49-events.mjs",
     "decision": "add-later",
-    "reason": "not reviewed"
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, reads QA_BASE"
   },
   {
     "file": "tools/qa-prd58g-monkey-pages.mjs",
     "decision": "add-later",
-    "reason": "not reviewed"
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, reads QA_BASE"
   },
   {
     "file": "tools/qa-prd58g-monkey.mjs",
     "decision": "add-later",
-    "reason": "not reviewed"
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, reads QA_BASE"
   },
   {
     "file": "tools/qa-prog-grid.mjs",
     "decision": "add-later",
-    "reason": "not reviewed"
+    "reason": "reviewed 2026-12-06: static, exit 0 in 24 s (1225 passed, 0 failed); too slow for the static block"
   },
   {
     "file": "tools/qa-pvp-drive.mjs",
-    "decision": "add-later",
-    "reason": "not reviewed"
+    "decision": "archive",
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, fixed to localhost:8081 (another project's port): cannot test this tree until it reads QA_BASE; no failing exit code found, a report or screenshot tool"
   },
   {
     "file": "tools/qa-pvp-portrait-clip.mjs",
-    "decision": "add-later",
-    "reason": "not reviewed"
+    "decision": "archive",
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, starts its own server; no failing exit code found, a report or screenshot tool"
   },
   {
     "file": "tools/qa-quiz-smoke.mjs",
     "decision": "add-later",
-    "reason": "not reviewed"
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, fixed to localhost:8081 (another project's port): cannot test this tree until it reads QA_BASE"
   },
   {
     "file": "tools/qa-quiz-visual.mjs",
-    "decision": "add-later",
-    "reason": "not reviewed"
+    "decision": "archive",
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, fixed to localhost:8081 (another project's port): cannot test this tree until it reads QA_BASE; no failing exit code found, a report or screenshot tool"
   },
   {
     "file": "tools/qa-regression-sweep.mjs",
     "decision": "add-later",
-    "reason": "not reviewed"
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, starts its own server"
   },
   {
     "file": "tools/qa-relocation-export.mjs",
     "decision": "add-later",
-    "reason": "not reviewed"
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, starts its own server"
   },
   {
     "file": "tools/qa-retired-games.mjs",
     "decision": "add-later",
-    "reason": "not reviewed"
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, fixed to localhost:8081 (another project's port): cannot test this tree until it reads QA_BASE"
   },
   {
     "file": "tools/qa-run-parallax.mjs",
     "decision": "add-later",
-    "reason": "not reviewed"
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, fixed to localhost:8081 (another project's port): cannot test this tree until it reads QA_BASE"
   },
   {
     "file": "tools/qa-sakuga-buttons.mjs",
     "decision": "add-later",
-    "reason": "not reviewed"
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, reads QA_BASE"
   },
   {
     "file": "tools/qa-sakuga-look.mjs",
-    "decision": "add-later",
-    "reason": "not reviewed"
+    "decision": "archive",
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, reads QA_BASE; no failing exit code found, a report or screenshot tool"
   },
   {
     "file": "tools/qa-save-persistence.mjs",
     "decision": "add-later",
-    "reason": "not reviewed"
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, reads QA_BASE"
   },
   {
     "file": "tools/qa-sd-motion.mjs",
     "decision": "add-later",
-    "reason": "not reviewed"
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, fixed to localhost:8081 (another project's port): cannot test this tree until it reads QA_BASE"
   },
   {
     "file": "tools/qa-sd-mute.mjs",
     "decision": "add-later",
-    "reason": "not reviewed"
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, fixed to localhost:8081 (another project's port): cannot test this tree until it reads QA_BASE"
   },
   {
     "file": "tools/qa-sd-offline.mjs",
     "decision": "add-later",
-    "reason": "not reviewed"
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, starts its own server"
   },
   {
     "file": "tools/qa-sd-voice.mjs",
     "decision": "add-later",
-    "reason": "not reviewed"
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, fixed to localhost:8081 (another project's port): cannot test this tree until it reads QA_BASE"
   },
   {
     "file": "tools/qa-secondbrain.mjs",
     "decision": "add-later",
-    "reason": "not reviewed"
-  },
-  {
-    "file": "tools/qa-sfx-mute.mjs",
-    "decision": "add-later",
-    "reason": "not reviewed"
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, fixed to localhost:8081 (another project's port): cannot test this tree until it reads QA_BASE"
   },
   {
     "file": "tools/qa-shared-engines.mjs",
     "decision": "add-later",
-    "reason": "not reviewed"
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, starts its own server"
   },
   {
     "file": "tools/qa-shell-smoke.mjs",
     "decision": "add-later",
-    "reason": "not reviewed"
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, starts its own server"
   },
   {
     "file": "tools/qa-side-gap-jump.mjs",
     "decision": "add-later",
-    "reason": "not reviewed"
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, starts its own server"
   },
   {
     "file": "tools/qa-side-shots.mjs",
-    "decision": "add-later",
-    "reason": "not reviewed"
+    "decision": "archive",
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, fixed to localhost:8081 (another project's port): cannot test this tree until it reads QA_BASE; no failing exit code found, a report or screenshot tool"
   },
   {
     "file": "tools/qa-smooth-a315.mjs",
     "decision": "add-later",
-    "reason": "not reviewed"
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, fixed to localhost:8081 (another project's port): cannot test this tree until it reads QA_BASE"
   },
   {
     "file": "tools/qa-soal-engine.mjs",
     "decision": "add-later",
-    "reason": "not reviewed"
+    "reason": "reviewed 2026-12-06: static, exit 0 in 58 s (PASS qa-soal-engine: 81 checks passed); too slow for the static block"
   },
   {
     "file": "tools/qa-speak-mute.mjs",
     "decision": "add-later",
-    "reason": "not reviewed"
-  },
-  {
-    "file": "tools/qa-speedlines-fx.mjs",
-    "decision": "add-later",
-    "reason": "not reviewed"
-  },
-  {
-    "file": "tools/qa-spelling-assets.mjs",
-    "decision": "add-later",
-    "reason": "not reviewed"
-  },
-  {
-    "file": "tools/qa-sw-reload.mjs",
-    "decision": "add-later",
-    "reason": "not reviewed"
-  },
-  {
-    "file": "tools/qa-tk-active-time.mjs",
-    "decision": "add-later",
-    "reason": "not reviewed"
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, reads QA_BASE"
   },
   {
     "file": "tools/qa-tk-atlas.mjs",
     "decision": "add-later",
-    "reason": "not reviewed"
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, fixed to localhost:8081 (another project's port): cannot test this tree until it reads QA_BASE"
   },
   {
     "file": "tools/qa-tk-avatar-session.mjs",
-    "decision": "add-later",
-    "reason": "not reviewed"
+    "decision": "archive",
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, fixed to localhost:8081 (another project's port): cannot test this tree until it reads QA_BASE; no failing exit code found, a report or screenshot tool"
   },
   {
     "file": "tools/qa-tk-board-look.mjs",
     "decision": "add-later",
-    "reason": "not reviewed"
-  },
-  {
-    "file": "tools/qa-tk-chapter-hints.mjs",
-    "decision": "add-later",
-    "reason": "not reviewed"
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, reads QA_BASE"
   },
   {
     "file": "tools/qa-tk-cinema.mjs",
     "decision": "add-later",
-    "reason": "not reviewed"
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, fixed to localhost:8081 (another project's port): cannot test this tree until it reads QA_BASE"
   },
   {
     "file": "tools/qa-tk-fleet-copy.mjs",
-    "decision": "add-later",
-    "reason": "not reviewed"
+    "decision": "archive",
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, fixed to localhost:8081 (another project's port): cannot test this tree until it reads QA_BASE; no failing exit code found, a report or screenshot tool"
   },
   {
     "file": "tools/qa-tk-gallery.mjs",
     "decision": "add-later",
-    "reason": "not reviewed"
-  },
-  {
-    "file": "tools/qa-tk-grid-pause.mjs",
-    "decision": "add-later",
-    "reason": "not reviewed"
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, fixed to localhost:8081 (another project's port): cannot test this tree until it reads QA_BASE"
   },
   {
     "file": "tools/qa-tk-grid.mjs",
     "decision": "add-later",
-    "reason": "not reviewed"
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, fixed to localhost:8081 (another project's port): cannot test this tree until it reads QA_BASE"
   },
   {
     "file": "tools/qa-tk-home-art.mjs",
     "decision": "add-later",
-    "reason": "not reviewed"
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, fixed to localhost:8081 (another project's port): cannot test this tree until it reads QA_BASE"
   },
   {
     "file": "tools/qa-tk-lanes.mjs",
     "decision": "add-later",
-    "reason": "not reviewed"
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, fixed to localhost:8081 (another project's port): cannot test this tree until it reads QA_BASE"
   },
   {
     "file": "tools/qa-tk-legends.mjs",
     "decision": "add-later",
-    "reason": "not reviewed"
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, fixed to localhost:8081 (another project's port): cannot test this tree until it reads QA_BASE"
   },
   {
     "file": "tools/qa-tk-lifecycle.mjs",
-    "decision": "add-later",
-    "reason": "not reviewed"
+    "decision": "archive",
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, fixed to localhost:8081 (another project's port): cannot test this tree until it reads QA_BASE; no failing exit code found, a report or screenshot tool"
   },
   {
     "file": "tools/qa-tk-mix.mjs",
     "decision": "add-later",
-    "reason": "not reviewed"
+    "reason": "reviewed 2026-12-06: static, exit 0 in 29 s (PASS qa-tk-mix: 77 checks passed); too slow for the static block"
   },
   {
     "file": "tools/qa-tk-offline.mjs",
     "decision": "add-later",
-    "reason": "not reviewed"
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, starts its own server"
   },
   {
     "file": "tools/qa-tk-perf.mjs",
     "decision": "add-later",
-    "reason": "not reviewed"
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, fixed to localhost:8081 (another project's port): cannot test this tree until it reads QA_BASE"
   },
   {
     "file": "tools/qa-tk-play.mjs",
     "decision": "add-later",
-    "reason": "not reviewed"
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, fixed to localhost:8081 (another project's port): cannot test this tree until it reads QA_BASE"
   },
   {
     "file": "tools/qa-tk-polish.mjs",
     "decision": "add-later",
-    "reason": "not reviewed"
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, fixed to localhost:8081 (another project's port): cannot test this tree until it reads QA_BASE"
   },
   {
     "file": "tools/qa-tk-questions.mjs",
     "decision": "add-later",
-    "reason": "not reviewed"
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, fixed to localhost:8081 (another project's port): cannot test this tree until it reads QA_BASE"
   },
   {
     "file": "tools/qa-tk-quiz-fit.mjs",
     "decision": "add-later",
-    "reason": "not reviewed"
-  },
-  {
-    "file": "tools/qa-tk-sound-state.mjs",
-    "decision": "add-later",
-    "reason": "not reviewed"
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, fixed to localhost:8081 (another project's port): cannot test this tree until it reads QA_BASE"
   },
   {
     "file": "tools/qa-tk-steer.mjs",
     "decision": "add-later",
-    "reason": "not reviewed"
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, fixed to localhost:8081 (another project's port): cannot test this tree until it reads QA_BASE"
   },
   {
     "file": "tools/qa-tk-story-art.mjs",
     "decision": "add-later",
-    "reason": "not reviewed"
-  },
-  {
-    "file": "tools/qa-tk-transition-pause.mjs",
-    "decision": "add-later",
-    "reason": "not reviewed"
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, fixed to localhost:8081 (another project's port): cannot test this tree until it reads QA_BASE"
   },
   {
     "file": "tools/qa-tk-ui-audit.mjs",
     "decision": "add-later",
-    "reason": "not reviewed"
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, fixed to localhost:8081 (another project's port): cannot test this tree until it reads QA_BASE"
   },
   {
     "file": "tools/qa-tk-vessels.mjs",
     "decision": "add-later",
-    "reason": "not reviewed"
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, fixed to localhost:8081 (another project's port): cannot test this tree until it reads QA_BASE"
   },
   {
     "file": "tools/qa-tk-warm.mjs",
     "decision": "add-later",
-    "reason": "not reviewed"
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, starts its own server"
   },
   {
     "file": "tools/qa-tour-sanity.mjs",
-    "decision": "add-later",
-    "reason": "not reviewed"
+    "decision": "archive",
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, fixed to localhost:8081 (another project's port): cannot test this tree until it reads QA_BASE; no failing exit code found, a report or screenshot tool"
   },
   {
     "file": "tools/qa-train-sprites.mjs",
     "decision": "add-later",
-    "reason": "not reviewed"
+    "reason": "reviewed 2026-12-06: static, FAILS (4): it expects build artefacts (contact sheets, edge clean-up records) that are not in the repo; a builder check, not a ship gate"
   },
   {
     "file": "tools/qa-underwater-parallax.mjs",
     "decision": "add-later",
-    "reason": "not reviewed"
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, fixed to localhost:8081 (another project's port): cannot test this tree until it reads QA_BASE"
   },
   {
     "file": "tools/qa-vfx-db.mjs",
     "decision": "add-later",
-    "reason": "not reviewed"
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, reads QA_BASE"
   },
   {
     "file": "tools/qa-vfx-moments.mjs",
     "decision": "add-later",
-    "reason": "not reviewed"
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, reads QA_BASE"
   },
   {
     "file": "tools/qa-vfx-poke.mjs",
     "decision": "add-later",
-    "reason": "not reviewed"
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, reads QA_BASE"
   },
   {
     "file": "tools/qa-vfx-trains.mjs",
     "decision": "add-later",
-    "reason": "not reviewed"
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, reads QA_BASE"
   },
   {
     "file": "tools/qa-weather-alive.mjs",
     "decision": "add-later",
-    "reason": "not reviewed"
-  },
-  {
-    "file": "tools/test-berhitung-engine.mjs",
-    "decision": "add-later",
-    "reason": "not reviewed"
-  },
-  {
-    "file": "tools/test-super-quiz.mjs",
-    "decision": "add-later",
-    "reason": "not reviewed"
+    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, reads QA_BASE"
   }
 ]

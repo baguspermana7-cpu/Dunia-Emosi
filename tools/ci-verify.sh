@@ -28,6 +28,24 @@ echo "== image files over 1 MB: the count may only fall (PRD-63 E3)"
 node tools/test-heavy-image-ratchet.mjs
 echo "== every gate in tools/ is run by CI or listed in tools/orphan-gates.json (PRD-63 E5)"
 node tools/test-orphan-gates.mjs
+echo "== static gates that passed the 2026-12-06 orphan review (PRD-63 E5): 17 files, each under 3 s"
+node tools/audit-image-formats.mjs | tail -1
+node tools/qa-film-shared-coverage.mjs | tail -1
+node tools/qa-game-avatar-session.mjs | tail -1
+node tools/qa-mojo-data.mjs | tail -1
+node tools/qa-mojo-reset.mjs | tail -1
+node tools/qa-mojo-validation.mjs | tail -1
+node tools/qa-sfx-mute.mjs | tail -1
+node tools/qa-speedlines-fx.mjs | tail -1
+node tools/qa-spelling-assets.mjs | tail -1
+node tools/qa-sw-reload.mjs | tail -1
+node tools/qa-tk-active-time.mjs | tail -1
+node tools/qa-tk-chapter-hints.mjs | tail -1
+node tools/qa-tk-grid-pause.mjs | tail -1
+node tools/qa-tk-sound-state.mjs | tail -1
+node tools/qa-tk-transition-pause.mjs | tail -1
+node tools/test-berhitung-engine.mjs | tail -1
+node tools/test-super-quiz.mjs | tail -1
 echo "== English Adventure engine: levels, repeats, exercises, grading, corpus laws (PRD-60)"
 node tools/test-english-engine.mjs | tail -3
 echo "== English Adventure pictures: the generated map of key words with a picture is current (PRD-60D)"
@@ -48,6 +66,7 @@ node tools/test-prd63d-mastery-start.mjs | tail -1
 node tools/test-prd63b-g3.mjs | tail -1
 node tools/test-ci-shards.mjs | tail -1
 node tools/test-prd58a-levels.mjs | tail -1
+node tools/test-prd63b-stinky.mjs | tail -1
 node tools/test-prd58a-kinds.mjs | tail -1
 node tools/test-prd58a-kinds.mjs --mutate >/dev/null 2>&1 && { echo "test-prd58a-kinds: the mutation passed"; exit 1; } || true
 

@@ -388,9 +388,9 @@
     objective: 'Menyortir benda menurut warna (merah).',
     story: ['Detektif Dirty mengumpulkan bukti berwarna.', 'Hanya buah berwarna merah yang boleh masuk keranjang.'],
     beats: [{ t: 'show', id: 'dirty', s: 'g27:digger', x: 16, y: 74, h: 30, from: 'left' }, { t: 'say', i: 0 }, { t: 'say', i: 1 }],
-    q: 'Seret SEMUA buah merah ke keranjang.', target: { s: 'things/picnic-basket', l: 'Keranjang' }, options: [{ s: 'food/apple', l: 'Apel' }, { s: 'food/strawberry', l: 'Stroberi' }, { s: 'food/banana', l: 'Pisang' }, { s: 'food/orange', l: 'Jeruk' }], answer: [0, 1],
-    hintTarget: null, hints: ['Pilih buah yang warnanya seperti tomat.', 'Pisang kuning dan jeruk oranye. Biarkan di luar.'],
-    explain: 'Apel dan stroberi berwarna merah. Pisang kuning dan jeruk oranye.' })
+    q: 'Seret SEMUA buah merah ke keranjang.', target: { s: 'things/picnic-basket', l: 'Keranjang' }, options: [{ s: 'food/apple', l: 'Apel' }, { s: 'food/strawberry', l: 'Stroberi' }, { s: 'food/banana', l: 'Pisang' }], answer: [0, 1],
+    hintTarget: null, hints: ['Pilih buah yang warnanya seperti tomat.', 'Pisang berwarna kuning. Biarkan di luar.'],
+    explain: 'Apel dan stroberi berwarna merah. Pisang berwarna kuning.' })
 
   /* ── 6. DETECTIVE CITY · Observation ─ level 3 ──────────────────────────── */
   c3({ id: 'OBS-L3-01', world: 'observation', family: 'Menyingkirkan tempat', archetype: 'find', scene: 'g27:town',
@@ -600,7 +600,19 @@
     objective: 'Menyortir benda yang bisa dimakan.',
     story: ['Detektif Dirty merapikan bukti.', 'Hanya benda yang bisa dimakan boleh masuk keranjang.'],
     beats: [{ t: 'show', id: 'dirty', s: 'g27:digger', x: 16, y: 74, h: 30, from: 'left' }, { t: 'say', i: 0 }, { t: 'say', i: 1 }],
-    q: 'Seret SEMUA yang bisa dimakan ke keranjang.', target: { s: 'things/picnic-basket', l: 'Keranjang' }, options: [{ s: 'food/apple', l: 'Apel' }, { s: 'food/carrot', l: 'Wortel' }, { s: 'toys/soccer-ball', l: 'Bola' }, { s: 'vehicles/car-red', l: 'Mobil' }], answer: [0, 1],
-    hintTarget: null, hints: ['Pilih yang bisa dimakan, bukan dimainkan.', 'Bola dan mobil tidak bisa dimakan.'],
-    explain: 'Apel dan wortel bisa dimakan. Bola dan mobil tidak.' })
+    q: 'Seret SEMUA yang bisa dimakan ke keranjang.', target: { s: 'things/picnic-basket', l: 'Keranjang' }, options: [{ s: 'food/apple', l: 'Apel' }, { s: 'food/carrot', l: 'Wortel' }, { s: 'toys/soccer-ball', l: 'Bola' }], answer: [0, 1],
+    hintTarget: null, hints: ['Pilih yang bisa dimakan, bukan dimainkan.', 'Bola tidak bisa dimakan.'],
+    explain: 'Apel dan wortel bisa dimakan. Bola tidak.' })
+
+  /* The engine shows options in written order, and 17 of 22 level-2 choice cards were written with the right answer
+     first. Rotate each choice/image card by a number fixed by its id, so the right answer is spread over the places
+     and a card always looks the same. */
+  C.forEach(function (c) {
+    if (c.level < 2 || (c.archetype !== 'choice' && c.archetype !== 'image') || typeof c.answer !== 'number' || !Array.isArray(c.options)) return
+    var n = c.options.length, h = 0
+    for (var k = 0; k < c.id.length; k++) h = (h * 31 + c.id.charCodeAt(k)) % 9973
+    var r = h % n
+    c.options = c.options.slice(n - r).concat(c.options.slice(0, n - r))
+    c.answer = (c.answer + r) % n
+  })
 })()

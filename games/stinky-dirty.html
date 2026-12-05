@@ -332,6 +332,9 @@ html.rm *,html.rm *::before,html.rm *::after{animation:none!important;transition
    text is a card right under the answers, the buttons stay in the thumb zone at the bottom */
 #answers{flex:0 1 auto!important;align-items:flex-start!important}
 #tools{margin-top:auto}
+/* PRD-63 B2: a level 2-3 card has a longer story or a fourth answer. Upright, the picture gives way first (down to
+   18 % of the height) so every answer stays on the screen; the sprites are placed in % of the stage and scale with it. */
+@media (orientation:portrait){#stage{flex-shrink:1000;min-height:18%}#panel{flex-basis:auto}}   /* auto: the panel asks for its content, so the stage is what shrinks */
 #help{border-radius:16px;padding:0 4px}
 #help.help-hint{background:#FFF6DC;border:2px solid #F2D68A;padding:8px 12px;color:var(--ink);text-align:left}
 #panel.taught #help{background:#EAF7EC;border:2px solid #9FD6A8;padding:10px 12px 10px 48px;color:var(--ink);text-align:left;position:relative;font-weight:800}

@@ -194,3 +194,15 @@ D2 (lima game mulai dari tingkat penguasaan), D3 (huruf dan kata masuk antrean u
   tetap dua ragam (normal, pasangan); keterampilan "huruf akhir" dicatat di bawah label `awal`.
 - Garis progres dan titik ronde G3, G4, G7, G8 di tablet 1000 px: dari 220 px di kiri tengah menjadi 0.
 - **63F judul museum.** Di 390 px judul hanya dapat 9 px dari 198; kini baris sendiri di bawah tombol (374 px, bilah 82 px). Hukum F7 di `qa-g18-floaters`, merah lalu hijau.
+- **B2 selesai.** `games/data/sd-cards-l23.js`: 48 kartu level 2 dan 24 kartu level 3 (8 dan 4 per dunia), total 144.
+  Gerbang di `SDSession.build`: level N terbuka sesudah 75 % kartu level N-1 dunia itu benar, paling banyak 8 (8 dari
+  12, lalu 6 dari 8). `test-prd63b-stinky` (mutasi exit 1) dan `sd-validate-cards` lulus. Diperiksa tangan: 72 cerita,
+  soal dan jawaban dibaca satu per satu. Dua temuan sendiri: jawaban benar ada di tempat pertama pada 17 dari 22
+  kartu pilihan level 2 (mesin tidak mengacak), kini digeser tetap menurut id (10, 6, 6); `qa-sd-play` terpaku ke
+  `localhost:8081` sehingga tidak pernah menguji tree ini, kini memakai `QA_BASE`. Gate itu lalu menemukan 15 cacat
+  tata letak di 390x844 (jawaban keempat di bawah tombol); perbaikan: gambar panggung menyusut lebih dulu saat tegak
+  (31 % ke 18 %), dan dua kartu seret dipangkas ke 3 pilihan. Batas: kartu baru tanpa suara; peta dunia tetap
+  menghitung 12 kartu level 1; `qa-sd-play` terlalu lama untuk CI (144 kartu x 2 ukuran).
+- **E6 terukur.** Run `ac2c5fe5`: pecahan 0 = 21 menit 53 detik, pecahan 2 = 21 menit 44 detik, keduanya lulus;
+  pecahan 1 gagal di menit ke-12 pada ratchet `instruction-baseline.json` (Kosakata belum terdaftar, kini 0).
+  Target di bawah 25 menit tercapai pada 2 pecahan dari 1 run; belum 3 run.

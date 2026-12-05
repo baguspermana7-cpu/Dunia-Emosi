@@ -1,6 +1,6 @@
 {
  "about": "PRD-23: files each beranda game needs offline. Built by tools/build-offline-manifest.mjs; do not edit.",
- "bytes": 192336543,
+ "bytes": 192413364,
  "games": {
   "3": {
    "page": "index.html",
@@ -30672,6 +30672,7 @@
     "games/data/reward-book.js?v=v65.62-20261205w",
     "games/data/save-engine.js?v=v65.62-20261205w",
     "games/data/sd-audio.js?v=v65.62-20261205w",
+    "games/data/sd-cards-l23.js?v=v65.62-20261205w",
     "games/data/sd-cards.js?v=v65.62-20261205w",
     "games/data/session-rhythm.js?v=v65.62-20261205w",
     "games/data/speak.js?v=v65.62-20261205w",

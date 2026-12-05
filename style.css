@@ -8534,6 +8534,6 @@ button:disabled, [aria-disabled="true"] {
 /* PRD-63 63F: Museum top bar on a phone. Seven controls left the title 9 px; under 520 px the title takes its own
    centred row below them. */
 @media (max-width: 520px) {
-  #screen-game18 > .game-header { flex-wrap: wrap !important; overflow: visible !important; row-gap: 4px !important; }
-  #screen-game18 > .game-header > .gh-title { order: 20; flex: 0 0 100% !important; text-align: center; }
+  #screen-game18 > .game-header { flex-wrap: wrap; overflow: visible; row-gap: 4px; }
+  #screen-game18 > .game-header > .gh-title { order: 20; min-width: 100%; text-align: center; }   /* min-width: the inline flex:1 cannot be overridden without !important */
 }

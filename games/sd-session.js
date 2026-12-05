@@ -36,12 +36,12 @@
   // pure: how many cards of `level` in this world the child has answered right
   function unlocked (cards, worldKey, level, hist) {
     if (!level || level <= 1) return true
-    var n = 0
+    var n = 0, total = 0
     for (var i = 0; i < cards.length; i++) {
       var c = cards[i]
-      if (c.world === worldKey && (c.level || 1) === level - 1 && hist[c.id] && hist[c.id].right > 0) n++
+      if (c.world === worldKey && (c.level || 1) === level - 1) { total++; if (hist[c.id] && hist[c.id].right > 0) n++ }
     }
-    return n >= GATE
+    return n >= Math.min(GATE, Math.ceil(total * 0.75))   // 8 of the 12 level-1 cards, 6 of the 8 level-2 cards (8 of 8 left no room for one miss)
   }
 
   function build (cards, worldKey, opts) {
