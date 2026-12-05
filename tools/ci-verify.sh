@@ -24,6 +24,10 @@ node tools/qa-sakuga-wired.mjs
 node tools/test-bengkel-core.mjs
 echo "== style.css: the number of !important may only fall (PRD-63 E4)"
 node tools/test-important-ratchet.mjs
+echo "== image files over 1 MB: the count may only fall (PRD-63 E3)"
+node tools/test-heavy-image-ratchet.mjs
+echo "== every gate in tools/ is run by CI or listed in tools/orphan-gates.json (PRD-63 E5)"
+node tools/test-orphan-gates.mjs
 echo "== English Adventure engine: levels, repeats, exercises, grading, corpus laws (PRD-60)"
 node tools/test-english-engine.mjs | tail -3
 echo "== English Adventure pictures: the generated map of key words with a picture is current (PRD-60D)"
