@@ -135,4 +135,9 @@ D2 (lima game mulai dari tingkat penguasaan), D3 (huruf dan kata masuk antrean u
   dihitung harus diam.
 - A5 (tema sinema) belum: perlu foto lapisan sinema di layar game dulu.
 - E4: angka 1.267 di tabel 1 salah hitung saya; hitungan tanpa komentar adalah 1.707 di v65.55.
+- E1 (dikerjakan sesudah v65.56, ikut rilis berikutnya): yang dibuang dari artefak terbit adalah 7 draf akar
+  (`plan`, `plan-pokemon-parallax`, `planb`, `planb-3d`, `planb-true3d`, `pokemon-3d`, `svg-asset-engine`) dan
+  `proposals/`. `plb.html` dan `secondbrain.html` TIDAK dibuang: `games/kuis-matematika.html`, `math-cloud.js` dan
+  `index.html` memuatnya (daftar "7 berkas dev" di tabel 1 keliru untuk dua itu). Merah hari ini: ketiga URL contoh
+  menjawab 200 di live. Hijau baru bisa dibuktikan sesudah deploy berikutnya (harus 404, dan `plb.html` tetap 200).
 

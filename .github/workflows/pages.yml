@@ -92,6 +92,9 @@ jobs:
           set -euo pipefail
           before=$(du -sm --exclude=.git . | cut -f1)
           rm -rf "prompt" "Documents" "tools/qa-screenshots" "documentation and standarization" ".claude"
+          # PRD-63 E1: design drafts that no game, hub page or worker loads (checked by grep 2026-12-05).
+          # plb.html and secondbrain.html look like drafts and are NOT: kuis-matematika and the hub load them.
+          rm -rf plan.html plan-pokemon-parallax.html planb.html planb-3d.html planb-true3d.html pokemon-3d.html svg-asset-engine.html proposals
           after=$(du -sm --exclude=.git . | cut -f1)
           echo "published payload: ${before} MB -> ${after} MB"
           # Fail loudly rather than let a silent overflow freeze the site.
@@ -103,6 +106,8 @@ jobs:
           test -f games/film-anak.html
           test -f games/film/batwheels-by-you/index.html
           test -f Sounds/train-bgm.mp3
+          test -f plb.html
+          test -f secondbrain.html
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
