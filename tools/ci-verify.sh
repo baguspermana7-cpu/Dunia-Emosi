@@ -128,6 +128,7 @@ if [ "${CI_SMOKE:-}" = "1" ]; then
   echo "== offline: per-game manifest fresh; badge per game; Unduh semua; badged games open offline (PRD-23)"
   node tools/build-offline-manifest.mjs --check
   node tools/qa-prd23-offline.mjs
+  node tools/qa-prd60-offline.mjs
   echo "== the freeze card shows a child who cannot read a picture and one replay button"
   QA_BASE="http://127.0.0.1:$port" node tools/qa-freeze-card.mjs
   echo "== daily feeling check-in, once a day per child"

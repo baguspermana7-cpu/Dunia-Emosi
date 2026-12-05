@@ -423,3 +423,18 @@ tanpa suara belum cocok untuk anak yang belum bisa membaca.
   `qa-prd60-english` 30 lulus.
 - Masih tanpa gambar: 240 kata. Sebagian besar tidak bisa digambar dengan akurat (nama orang dan kota, salam, kata
   kerja, bulan, sifat abstrak); kata itu tetap kalimat rumpang. Yang masih bisa: anggota keluarga, pekerjaan, ruangan.
+
+## 19. Main tanpa internet (v65.49)
+
+- **Celah terukur:** dengan server dimatikan, halaman terbuka tetapi pelajaran tidak mulai (kotak galat) di keempat
+  percobaan, dan 145 dari 145 gambar tidak tampil. Service worker hanya menyimpan berkas yang pernah diminta, dan
+  berkas kalimat dimuat per level.
+- Uji pertama saya dengan saklar "offline" halaman memberi hasil lulus palsu: permintaan service worker tidak ikut
+  terputus. Gate memakai server sendiri yang dimatikan.
+- **Perbaikan:** saat halaman menganggur, halaman mengunduh semua berkas kalimat (18 berkas, 2,6 MB) dan semua gambar
+  (1141 KB), tiga sekaligus, supaya tersimpan oleh service worker. Dilewati bila peramban meminta hemat data.
+- **Hukum** (`tools/qa-prd60-offline.mjs`, masuk `tools/ci-verify.sh`), merah dulu (3 gagal), sekarang 5 lulus:
+  163 dari 163 berkas terunduh; server mati: halaman terbuka; pelajaran mulai di anak kecil level 4 dan 16, SD level 9,
+  dewasa level 12 (level yang tidak pernah dibuka saat daring); 0 dari 145 gambar gagal.
+- **Batas:** rilis baru mengosongkan simpanan, jadi halaman perlu dibuka sekali saat daring sesudah tiap rilis.
+  Belum diuji di HP sungguhan. Game ini belum ada di "Unduh semua game" milik orang tua (tidak punya ubin di peta).

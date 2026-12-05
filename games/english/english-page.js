@@ -56,6 +56,22 @@
     })
     return loading[u]
   }
+  /* ── no internet later: once the page is idle it fetches every sentence file and picture, so the service worker
+     keeps them and a lesson starts with the network gone (PRD-60, gate tools/qa-prd60-offline.mjs). Skipped when the
+     browser asks to save data. Three at a time; a file that fails is counted, not retried. */
+  var warmed = { done: 0, total: 0, failed: 0, on: false }
+  function warm () {
+    if (warmed.on || !window.fetch || !navigator.serviceWorker || !navigator.serviceWorker.controller) return
+    if (navigator.connection && navigator.connection.saveData) return
+    warmed.on = true
+    var q = TOKEN ? '?v=' + TOKEN : '', urls = [], seen = {}
+    E.MODES.forEach(function (m) { for (var l = 1; l <= 30; l++) { var inf = E.levelInfo(m, l); (inf ? inf.units : []).forEach(function (u) { if (!seen[u]) { seen[u] = 1; urls.push('data/english-corpus/' + u + '.js' + q) } }) } })
+    Object.keys(PICS).forEach(function (k) { var u = '../' + PICS[k][0] + q; if (!seen[u]) { seen[u] = 1; urls.push(u) } })
+    warmed.total = urls.length
+    var i = 0
+    function next () { if (i >= urls.length) return; var u = urls[i++]; fetch(u).then(function (r) { if (!r.ok) warmed.failed++ }, function () { warmed.failed++ }).then(function () { warmed.done++; next() }) }
+    next(); next(); next()
+  }
   function need (units) { return Promise.all(units.map(loadUnit)).then(function () { idx = E.indexCorpus(window.EnglishCorpus) }) }
   /* where[sid] = first letter of the mode + unit, so a repeat that is due can load its own file */
   function dueOf (mode, today) {
@@ -277,6 +293,8 @@
     try { from = new URL(document.referrer).origin } catch (e) { from = '' }
     if (from === location.origin && history.length > 1) history.back(); else location.href = '../index.html' })
 
-  window.__english = { state: function () { return state }, lesson: function () { return L } }
+  window.__english = { state: function () { return state }, lesson: function () { return L }, warm: function () { return warmed } }
+  if (window.requestIdleCallback) requestIdleCallback(warm, { timeout: 4000 }); else setTimeout(warm, 2500)
+  if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('controllerchange', function () { setTimeout(warm, 1500) })
   renderMode()
 })()
