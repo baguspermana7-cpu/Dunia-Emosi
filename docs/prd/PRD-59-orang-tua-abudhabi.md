@@ -978,3 +978,13 @@ Batched against the "one release each" plan: every push waits about 55 minutes i
 - **K14 ("titipan") not built.** It needs a second state per item (handed over) and its own design for the family
   view; left open.
 - Gate: K12, K13, K15, K16 red first, then `qa-prd59-koper-who` 17 passed; ux 36/0; data 1862/0.
+
+### 8.28 result, second batch (v65.42): K14 "titipan"
+- In Suami's suitcase the info box of a packable item has a button "Titipkan ke keberangkatan kedua". The item
+  leaves his list and his count (36 becomes 35) and his tick on it is dropped.
+- A panel "Titipan suami" sits under the groups. Suami sees the handed-over items with "Batal titip"; Istri and
+  "Istri dan anak" see them with their own tick boxes and a count ("0 dari 1"). A child's view has no panel.
+- The hand-over ticks are kept apart from the suitcase counts: Istri stays 42, the family view 57, so the landing
+  page and the tracker need no change.
+- Gate: K14 red first (button missing), then `qa-prd59-koper-who` 18 passed. First build drew the husband's row in
+  the tick-box grid (text one word wide, button over it); seen on the screenshot, row redrawn, panel moved up.

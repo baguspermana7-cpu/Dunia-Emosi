@@ -665,3 +665,8 @@ details.u-rl-part > .u-progress { display: block; margin-bottom: 10px; }
 .u-kp-kgrow input { width: 88px; }
 #kp-kg-t:not(:empty)::before { content: '\00b7'; margin: 0 6px; }
 #kp-kg-t b { display: inline; font-size: inherit; }
+
+/* PRD-59 8.28 K14: items handed over to the second trip */
+#kp-titip-b { margin: 0 8px 8px 0; }
+.u-kt-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--u-line); }
+.u-kt-row [data-untitip] { flex: none; min-height: 48px; }

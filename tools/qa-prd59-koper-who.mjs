@@ -110,6 +110,26 @@ try {
     ok(key === 'dunia-uae-family-meta-v1' && SCH.every(id => big.ids.includes(id)) && SCH.every(id => !small.ids.includes(id)) && small.ids.includes('kid-tops') && small.ids.length < big.ids.length, `K16 (meta key ${key}) school child has ${SCH.filter(id => big.ids.includes(id)).length} of 3 school items, the child not yet at school has ${SCH.filter(id => small.ids.includes(id)).length}; counts "${big.count}" / "${small.count}"`)
     await ctx.close()
   }
+  { // K14 the husband hands an item over to the second trip: it leaves his suitcase and waits, with its own tick, for the wife
+    const { p, errs, ctx } = await open(390, 844)
+    await who(p, 'suami'); const before = await list(p)
+    const hand = await p.evaluate(() => { document.querySelector('#groups [data-tip="warm"]').click(); const b = document.getElementById('kp-titip-b'); if (!b || b.hidden) return null; const h = Math.round(b.getBoundingClientRect().height); b.click(); return h }); await sleep(300)
+    const main = () => p.evaluate(() => ({ ids: [...document.querySelectorAll('#groups input[type=checkbox]')].map(e => e.dataset.id), count: document.getElementById('kp-done').textContent.trim() }))
+    const panel = () => p.evaluate(() => { const d = document.getElementById('kp-titip'); return !d || d.hidden ? null : { t: d.textContent.replace(/\s+/g, ' ').trim().slice(0, 120), boxes: [...d.querySelectorAll('input[type=checkbox]')].map(e => e.checked), undo: [...d.querySelectorAll('[data-untitip]')].map(e => Math.round(e.getBoundingClientRect().height)) } })
+    const su = await main(), suP = await panel()
+    await who(p, 'istri'); const is = await main(), isP = await panel()
+    await p.evaluate(() => document.querySelector('#kp-titip input[type=checkbox]').click()); await sleep(250)
+    await p.reload({ waitUntil: 'load' }); await sleep(900); const isP2 = await panel(), is2 = await main()
+    await who(p, 'anak1'); const kidP = await panel()
+    await who(p, 'keluarga'); const fam = await main(), famP = await panel()
+    await who(p, 'suami'); await p.evaluate(() => document.querySelector('#kp-titip [data-untitip]').click()); await sleep(250); const back = await main(), backP = await panel()
+    await who(p, 'anak1'); const kidTip = await p.evaluate(() => { document.querySelector('#groups [data-tip]').click(); const b = document.getElementById('kp-titip-b'); return !b || b.hidden })
+    ok(hand >= 48 && before.ids.includes('warm') && !su.ids.includes('warm') && su.count === '0 dari 35' && suP && suP.boxes.length === 0 && suP.undo.length === 1 && suP.undo[0] >= 48 &&
+      isP && isP.boxes.length === 1 && isP.boxes[0] === false && is.count === '0 dari 42' && isP2 && isP2.boxes[0] === true && is2.count === '0 dari 42' && kidP === null && famP && famP.boxes[0] === true && /dari 57$/.test(fam.count) &&
+      back.ids.includes('warm') && back.count === '0 dari 36' && backP === null && kidTip && errs.length === 0,
+      `K14 hand-over button ${hand} px; Suami after "${su.count}" (warm listed ${su.ids.includes('warm')}), his panel ${JSON.stringify(suP)}; Istri "${is.count}" panel boxes ${isP && JSON.stringify(isP.boxes)}, after a tick and reload ${isP2 && JSON.stringify(isP2.boxes)}; child sees panel ${kidP !== null}; family "${fam.count}" boxes ${famP && JSON.stringify(famP.boxes)}; undone "${back.count}" panel ${backP !== null}; child tip offers hand-over ${!kidTip}; errors ${errs.length}`)
+    await ctx.close()
+  }
   { // K5 old saved state
     const { p, errs, ctx } = await open(390, 844, { v: 1, got: { passport: 1, nikah: 1 }, loc: 'all' })
     const fam = await list(p); const per = {}

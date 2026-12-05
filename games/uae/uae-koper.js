@@ -7,7 +7,7 @@
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] }) }
   var INFO = '<svg aria-hidden="true" class="u-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>'
   var saved = UAEStore.read(KEY, {}); if (!saved || typeof saved !== 'object') saved = {}
-  saved = { v: 1, got: Object.assign({}, saved.got), gotp: saved.gotp && typeof saved.gotp === 'object' ? Object.assign({}, saved.gotp) : null, who: saved.who || 'keluarga', loc: saved.loc || 'all', shut: Object.assign({}, saved.shut), todo: !!saved.todo, dates: Object.assign({}, saved.dates), kg: Object.assign({}, saved.kg) }
+  saved = { v: 1, got: Object.assign({}, saved.got), gotp: saved.gotp && typeof saved.gotp === 'object' ? Object.assign({}, saved.gotp) : null, who: saved.who || 'keluarga', loc: saved.loc || 'all', shut: Object.assign({}, saved.shut), todo: !!saved.todo, dates: Object.assign({}, saved.dates), kg: Object.assign({}, saved.kg), titip: Object.assign({}, saved.titip), titipGot: Object.assign({}, saved.titipGot) }
   var meta = UAEStore.read(UAEStore.KEYS.familyMeta, {}), kids = Array.isArray(meta.kids) && meta.kids.length ? meta.kids : [{ name: 'Anak 1' }, { name: 'Anak 2' }]
   var all = []; K.groups.forEach(function (g) { g.items.forEach(function (it) { all.push(it) }) })
   var byId = {}; all.forEach(function (it) { byId[it.id] = it })
@@ -38,10 +38,12 @@
     (saved.who === 'keluarga' ? owners(it) : [{ id: saved.who }]).forEach(function (x) { if (on) saved.gotp[x.id + ':' + it.id] = 1; else delete saved.gotp[x.id + ':' + it.id] })
     if (hasAll(it)) saved.got[it.id] = 1; else delete saved.got[it.id]
   }
-  function mine(it) { return saved.who === 'keluarga' ? owners(it).length > 0 : applies(it, saved.who) }
+  // 8.28 K14: an item the husband hands over to the second trip leaves his suitcase; the wife ticks it in its own panel
+  function handed(it) { return !!saved.titip[it.id] }
+  function mine(it) { return saved.who === 'keluarga' ? owners(it).length > 0 : applies(it, saved.who) && !(saved.who === 'suami' && handed(it)) }
   // the count of one suitcase, whichever view is open (the chooser shows all of them)
   function tally(pid) {
-    var pk = all.filter(function (it) { return it.loc !== 'jangan' && (pid === 'keluarga' ? owners(it).length > 0 : applies(it, pid)) })
+    var pk = all.filter(function (it) { return it.loc !== 'jangan' && (pid === 'keluarga' ? owners(it).length > 0 : applies(it, pid) && !(pid === 'suami' && handed(it))) })
     return pk.filter(function (it) { return pid === 'keluarga' ? hasAll(it) : has(it, pid) }).length + '/' + pk.length
   }
   // two trips: the husband first, then wife and children together. The date is optional.
@@ -91,6 +93,15 @@
     if (wb) wb.innerHTML = [{ id: 'keluarga', name: 'Istri dan anak' }].concat(PEOPLE).map(function (x) {
       return '<button type="button" class="u-chip" data-who="' + x.id + '" aria-pressed="' + (saved.who === x.id) + '">' + esc(x.name) + ' <span class="u-chip-n">' + tally(x.id) + '</span></button>'
     }).join('')
+    var tp = $('kp-titip'), tl = all.filter(handed), carrier = saved.who === 'istri' || saved.who === 'keluarga'
+    if (tp) {
+      tp.hidden = !tl.length || !(carrier || saved.who === 'suami')
+      $('kp-titip-n').textContent = carrier ? tl.filter(function (it) { return saved.titipGot[it.id] }).length + ' dari ' + tl.length : String(tl.length)
+      $('kp-titip-l').innerHTML = tl.map(function (it) {
+        return carrier ? '<li class="u-kp"><input type="checkbox" id="kt-' + it.id + '" data-tid="' + it.id + '"' + (saved.titipGot[it.id] ? ' checked' : '') + '><label for="kt-' + it.id + '" class="u-kp-t"><span>' + esc(it.text) + '</span></label></li>'
+          : '<li class="u-kt-row"><span>' + esc(it.text) + '</span><button type="button" class="u-chip" data-untitip="' + it.id + '">Batal titip</button></li>'
+      }).join('')
+    }
     var ki = $('kp-kg'), one = saved.who !== 'keluarga'
     if (ki) {
       $('kp-kg-row').hidden = !one   // an allowance belongs to one ticket, so only a single traveller has the field
@@ -123,11 +134,15 @@
     $('u-tipbox-g').textContent = K.grades[it.grade] + ', dicek ' + K.checked
     $('u-tipbox-s').innerHTML = it.src.map(function (u, i) { return '<a href="' + esc(u) + '" target="_blank" rel="noopener">sumber ' + (i + 1) + '</a>' }).join(', ')
     if (box.showPopover) { try { box.showPopover() } catch (e) {} } else box.classList.add('show')
+    var hb = $('kp-titip-b'); if (hb) { hb.hidden = !(saved.who === 'suami' && it.loc !== 'jangan'); hb.dataset.titip = it.id }
     box._from = from; $('u-tipbox-x').focus({ preventScroll: true })
   }
+  function shutTip() { var bx = $('u-tipbox'); if (bx.hidePopover) { try { bx.hidePopover() } catch (e) {} } else bx.classList.remove('show') }
   document.addEventListener('change', function (e) {
     if (e.target.id === 'kp-kg') { var kv = e.target.value.replace(/\D/g, '').slice(0, 3); if (kv && saved.who !== 'keluarga') saved.kg[saved.who] = kv; else delete saved.kg[saved.who]; persist(); render(); return }
     if (e.target.id === 'kp-date') { if (daysTo(e.target.value) === null) delete saved.dates[trip()]; else saved.dates[trip()] = e.target.value; persist(); render(); return }
+    var tid = e.target.dataset && e.target.dataset.tid
+    if (tid && byId[tid]) { if (e.target.checked) saved.titipGot[tid] = 1; else delete saved.titipGot[tid]; persist(); render(); var te = $('kt-' + tid); if (te) te.focus({ preventScroll: true }); return }
     var id = e.target.dataset && e.target.dataset.id; if (!id || !byId[id]) return
     setGot(byId[id], e.target.checked)
     // PRD-59 8.26 C: a tick answers (what, how far, undo), and a group folds once when its last item is ticked
@@ -142,6 +157,8 @@
     if (go) { var gid = go.dataset.kgGo, chg = false; if (saved.shut[gid]) { saved.shut[gid] = false; chg = true } if (!$('kg-' + gid) && (saved.loc !== 'all' || saved.todo)) { saved.loc = 'all'; saved.todo = false; chg = true } if (chg) { persist(); render() } if (!$('kg-' + gid)) e.preventDefault() }
     var b = e.target.closest('button'); if (!b) return
     if (b.dataset.tip) showTip(byId[b.dataset.tip], b)
+    else if (b.id === 'kp-titip-b') { var hid = b.dataset.titip; if (byId[hid]) { saved.titip[hid] = 1; delete saved.gotp['suami:' + hid]; shutTip(); persist(); render(); toast('Dititipkan ke keberangkatan kedua') } }
+    else if (b.dataset.untitip) { delete saved.titip[b.dataset.untitip]; delete saved.titipGot[b.dataset.untitip]; persist(); render() }
     else if (b.dataset.locF) { saved.loc = b.dataset.locF; persist(); render() }
     else if (b.dataset.kg) { saved.shut[b.dataset.kg] = !saved.shut[b.dataset.kg]; persist(); render(); var hb = document.querySelector('[data-kg="' + b.dataset.kg + '"]'); if (hb) hb.focus({ preventScroll: true }) }
     else if (b.id === 'kp-date-b') { var wr = $('kp-when'); wr.hidden = !wr.hidden; b.setAttribute('aria-expanded', String(!wr.hidden)); if (!wr.hidden) $('kp-date').focus({ preventScroll: true }) }
