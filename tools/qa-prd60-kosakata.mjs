@@ -21,7 +21,7 @@ async function answer (p, right) {
   const s = await p.evaluate(() => window.__kosakata.step())
   if (s.t === 'meet') { await p.click('#kv-go'); return s.t }
   if (s.t === 'match') {
-    for (const pr of s.pairs) for (const side of ['en', 'id']) { const el = await p.$(`.kv-pair[data-side="${side}"][data-w="${pr.w}"]`); const box = await el.boundingBox(); if (!box || box.y < 0 || box.y + box.height > (await p.evaluate(() => innerHeight)) + 1) throw new Error('pair button off screen: ' + JSON.stringify(box)); await el.click() }
+    for (const pr of s.pairs) for (const side of ['en', 'id']) { const el = await p.$(`.kv-pair[data-side="${side}"][data-w="${pr.w}"]`); const box = await el.boundingBox(); if (!box || box.y < 0 || box.y + box.height > (await p.evaluate(() => innerHeight)) + 1) throw new Error('pair button off screen: ' + JSON.stringify(box)); const hit = await el.evaluate(e => { const r = e.getBoundingClientRect(); return [[r.left + 6, r.top + 6], [r.right - 6, r.bottom - 6]].every(([x, y]) => e.contains(document.elementFromPoint(x, y))) }); if (!hit) throw new Error('pair button covered by another element: ' + JSON.stringify(box)); await el.click() }
     await p.click('#kv-go'); return s.t
   }
   if (s.t === 'kilat') {
