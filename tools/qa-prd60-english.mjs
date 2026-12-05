@@ -29,7 +29,7 @@ const cur = p => p.evaluate(() => { const L = window.__english.lesson(); if (!L)
 // answer the question on screen with taps; right = false gives a wrong answer
 async function reply (p, right) {
   const c = await cur(p)
-  if (c.kind === 'cloze' || c.kind === 'reply') {
+  if (c.kind === 'cloze' || c.kind === 'reply' || c.kind === 'choose') {
     const want = right ? c.options.indexOf(c.answer) : c.options.findIndex(o => o !== c.answer)
     await p.click(`[data-opt="${want}"]:not([disabled])`)
   } else if (c.kind === 'typed') {
@@ -110,13 +110,30 @@ try {
   {
     const { p, errs } = await open(390, 844)
     await pick(p, 'kecil', 'mudah'); await p.click('#en-go'); await p.waitForFunction(() => window.__english.lesson(), { timeout: 20000 })
-    for (let k = 0; k < 8; k++) { const c = await cur(p); if (c.kind === 'cloze' || c.kind === 'reply') break; await reply(p, true); await p.click('#en-next'); await sleep(60) }
+    for (let k = 0; k < 8; k++) { const c = await cur(p); if (c.kind === 'cloze' || c.kind === 'reply' || c.kind === 'choose') break; await reply(p, true); await p.click('#en-next'); await sleep(60) }
     const c = await reply(p, false), f1 = await fb(p)
     const off = await p.evaluate(() => document.querySelectorAll('[data-opt][disabled]').length)
     await reply(p, true); const f2 = await fb(p)
     const it = await p.evaluate(sid => window.__english.state().items[sid], c.sid)
     ok(/ no$/.test(f1.cls) && !f1.next && off === 1 && / ok$/.test(f2.cls) && f2.next && it.box === 1 && it.right === 1 && it.wrong === 0, `L3 small child: first wrong tap says "${f1.text.replace(/\n/g, ' / ')}" and removes ${off} choice, no "Lanjut" yet (${!f1.next}); the second tap is right (${f2.cls.split(' ').pop()}), saved as helped: box ${it.box}, due tomorrow`)
     ok(errs.length === 0, `L3: page errors ${errs.length} ${errs[0] || ''}`)
+    await p.close()
+  }
+
+  // 60D: a small child is asked "which word is this picture" only for a key word that has a picture file
+  {
+    const { p, errs } = await open(390, 844)
+    // level 4 (food) is the first level whose key words mostly have a picture; a placement of 3 opens it
+    await pick(p, 'kecil', 'mudah'); await p.evaluate(() => { const st = window.__english.state(); st.placed = Object.assign({}, st.placed, { kecil: 3 }); document.getElementById('en-go').dataset.level = 4 }); await p.click('#en-go'); await p.waitForFunction(() => window.__english.lesson(), { timeout: 20000 })
+    const kinds = await p.evaluate(() => window.__english.lesson().list.map(q => ({ t: q.ex.type, pic: !!(window.EnglishPics || {})[q.row.kw] })))
+    const nPics = await p.evaluate(() => Object.keys(window.EnglishPics || {}).length)
+    let seen = null
+    for (let k = 0; k < 12 && !seen; k++) { const c = await cur(p); if (c.kind === 'choose') { seen = c; break } if (c.i >= c.n - 1) break; await reply(p, true); await p.click('#en-next'); await sleep(80) }
+    await sleep(500)
+    const img = seen ? await p.evaluate(() => { const i = document.querySelector('#en-prompt img'); if (!i) return null; const r = i.getBoundingClientRect(); return { ok: i.complete && i.naturalWidth > 0, alt: i.getAttribute('alt'), src: i.getAttribute('src').split('?')[0], w: Math.round(r.width), h: Math.round(r.height), inView: r.bottom <= innerHeight && r.top >= 0, text: document.getElementById('en-prompt').textContent, opts: [...document.querySelectorAll('[data-opt]')].map(e => Math.round(e.getBoundingClientRect().bottom)) } }) : null
+    ok(nPics >= 116 && kinds.some(k => k.t === 'choose') && kinds.every(k => k.t !== 'choose' || k.pic), `60D pictures for ${nPics} key words; lesson types ${kinds.map(k => k.t).join(',')}; a choose question without a picture: ${kinds.filter(k => k.t === 'choose' && !k.pic).length}`)
+    ok(seen && img && img.ok && img.alt === '' && /\.webp$/.test(img.src) && img.w >= 120 && img.inView && !new RegExp('\\b' + seen.answer + '\\b', 'i').test(img.text) && img.opts.every(b => b <= 844 - 60), `60D choose "${seen && seen.answer}": picture ${img ? img.src + ' loaded ' + img.ok + ', ' + img.w + 'x' + img.h + ', alt "' + img.alt + '", in view ' + img.inView + ', prompt text "' + img.text.trim().slice(0, 40) + '", lowest choice at ' + Math.max(...img.opts) : 'missing'}`)
+    if (seen) { await reply(p, false); const f1 = await fb(p); await reply(p, true); const f2 = await fb(p); ok(/ no$/.test(f1.cls) && / ok$/.test(f2.cls) && f2.text.includes(seen.en) && errs.length === 0, `60D choose answers: wrong "${f1.cls.split(' ').pop()}", right "${f2.cls.split(' ').pop()}", the sentence is shown after (${f2.text.includes(seen.en)}); errors ${errs.length} ${errs[0] || ''}`) } else ok(false, '60D choose answers: no choose question met')
     await p.close()
   }
 

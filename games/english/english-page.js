@@ -13,7 +13,8 @@
     sulit: ['Sulit', 'Ketik sendiri, arti sesudahnya, 12 soal.']
   }
   var USUAL = { kecil: 'mudah', sd: 'sedang', dewasa: 'sedang' }   // the help level a learner starts with; it can be changed after
-  var KIND = { cloze: 'Pilih kata yang hilang', typed: 'Ketik kata yang hilang', spell: 'Susun huruf kata yang hilang', order: 'Susun kata menjadi kalimat', reply: 'Pilih balasan yang cocok' }
+  var PICS = window.EnglishPics || {}
+  var KIND = { choose: 'Pilih kata untuk gambar ini', cloze: 'Pilih kata yang hilang', typed: 'Ketik kata yang hilang', spell: 'Susun huruf kata yang hilang', order: 'Susun kata menjadi kalimat', reply: 'Pilih balasan yang cocok' }
   var SCREENS = ['scr-mode', 'scr-path', 'scr-lesson', 'scr-done']
   var STAR = 'M12 2.5l2.9 6.2 6.6.8-4.9 4.6 1.3 6.6-5.9-3.3-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z'
 
@@ -116,8 +117,8 @@
       E.pickSession(idx, state, { mode: mode, level: level, diff: diff, today: today, seed: seed }).forEach(function (row) {
         var type = E.pickType(mode, diff, row, rnd), d = diff
         if (!type) return
-        // "choose" asks for a picture of the word; pictures come in 60D, so until then it is asked as a sentence with a gap
-        if (type === 'choose') { type = 'cloze'; if (d === 'sulit') d = 'sedang' }
+        // "choose" asks for the word of a picture (60D); a key word without a picture is asked as a sentence with a gap
+        if (type === 'choose' && !PICS[row.kw]) { type = 'cloze'; if (d === 'sulit') d = 'sedang' }
         list.push({ row: row, ex: E.makeExercise(idx, row, type, d, seed) })
       })
       if (!list.length) throw new Error('empty lesson')
@@ -136,13 +137,15 @@
     $('en-bar').firstElementChild.style.setProperty('--p', L.i / L.list.length)
     $('en-kind').textContent = KIND[kind]
     var always = ex.help.showId === 'always' || L.mode === 'kecil'   // a small child always sees the translation
-    var en = kind === 'reply' ? esc(ex.prompt.en) : kind === 'order' ? '' : gapText(q.row)
+    var pic = kind === 'choose' ? PICS[q.row.kw] : null
+    var en = pic ? '' : kind === 'reply' ? esc(ex.prompt.en) : kind === 'order' ? '' : gapText(q.row)
     var first = kind === 'spell' && ex.help.firstLetter ? '<div class="en-id" id="en-first">Huruf pertama: <b>' + esc(ex.answer.charAt(0)) + '</b></div>' : ''
-    $('en-prompt').innerHTML = (en ? '<div class="en-en" lang="en">' + en + '</div>' : '') +
-      '<div class="en-id" id="en-tr"' + (always || !en ? '' : ' hidden') + '>' + esc(q.row.id) + '</div>' + first
-    if (!en && !always) { $('en-tr').textContent = 'Susun kata-kata di bawah menjadi satu kalimat.'; $('en-tr').dataset.hint = '1' }
+    // the picture has no alt text: the alt would be the answer. The Indonesian meaning of the word is the help.
+    $('en-prompt').innerHTML = (pic ? '<img class="en-pic" src="../' + esc(pic[0]) + (TOKEN ? '?v=' + TOKEN : '') + '" alt="" width="160" height="160" decoding="async">' : '') + (en ? '<div class="en-en" lang="en">' + en + '</div>' : '') +
+      '<div class="en-id" id="en-tr"' + (always || (!en && !pic) ? '' : ' hidden') + '>' + esc(pic ? pic[1] : q.row.id) + '</div>' + first
+    if (!en && !pic && !always) { $('en-tr').textContent = 'Susun kata-kata di bawah menjadi satu kalimat.'; $('en-tr').dataset.hint = '1' }
     var a = $('en-answer')
-    if (kind === 'cloze' || kind === 'reply') {
+    if (kind === 'cloze' || kind === 'reply' || kind === 'choose') {
       a.innerHTML = '<div class="en-opts">' + ex.options.map(function (o, k) { return '<button type="button" class="u-btn en-opt" lang="en" data-opt="' + k + '">' + esc(o) + '</button>' }).join('') + '</div>'
     } else if (kind === 'typed') {
       a.innerHTML = '<input class="en-type" id="en-type" type="text" lang="en" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="Kata yang hilang">'
@@ -151,7 +154,7 @@
       a.innerHTML = '<div class="en-line" id="en-line" aria-label="Jawabanmu"></div><div class="en-bank" id="en-bank">' +
         tiles.map(function (t, k) { return '<button type="button" class="u-btn en-tile" lang="en" data-tile="' + k + '">' + esc(t) + '</button>' }).join('') + '</div>'
     }
-    var needsCheck = kind !== 'cloze' && kind !== 'reply'
+    var needsCheck = kind !== 'cloze' && kind !== 'reply' && kind !== 'choose'
     $('en-check').hidden = !needsCheck; $('en-check').disabled = needsCheck
     helpButton()
     $('en-fb').hidden = true; $('en-next').hidden = true

@@ -248,7 +248,7 @@ sumber terbuka yang alami:
 | **60A** | PRD, mesin murni, pembangkit korpus 10.000+, uji (hukum 1-13) | dikerjakan |
 | 60B | halaman awal (mode, tingkat), jalur, layar latihan, simpanan per anak, gate layar 390x844 / 844x390 / 800x1280 | selesai v65.31 (bagian 15) |
 | 60C | pra-render audio (Kokoro/Piper), kemasan per unit, gate luring | belum |
-| 60D | gambar akurat untuk `kw` anak kecil, gate cakupan gambar | belum |
+| 60D | gambar akurat untuk `kw` anak kecil, gate cakupan gambar | tahap 1 selesai v65.43 (bagian 16); tahap 2 belum |
 | 60E | tinjauan isi UAE oleh pemilik (istri) + perbaikan; tes penempatan dewasa | belum |
 
 Satu gelombang = satu rilis (token `?v=`, manifest luring, CI, cek live).
@@ -380,3 +380,21 @@ di-precache; korpus dimuat dari jaringan (kemasan luring per unit adalah bagian 
 
 Belum terbukti: HP asli; isi kalimat belum ditinjau manusia di luar 200 contoh 60A; mode anak kecil tanpa gambar dan
 tanpa suara belum cocok untuk anak yang belum bisa membaca.
+
+## 16. Hasil 60D tahap 1 (v65.43): latihan bergambar untuk kata yang sudah punya gambar
+
+- Latihan "Pilih kata untuk gambar ini" (`choose`) menyala untuk mode anak kecil. Sebelumnya selalu diganti kalimat rumpang.
+- Sumber gambar: daftar kata G27 (`games/data/spelling-data.js`). `tools/build-english-pics.mjs` membuat
+  `games/data/english-pics.js` (kata -> berkas gambar + arti Indonesia), hanya bila berkasnya ada. `--check` masuk
+  `tools/ci-verify.sh`, jadi peta yang basi menggagalkan CI.
+- Cakupan terukur: 116 dari 462 kata kunci anak kecil, 2710 dari 7271 kalimat (37%). Kata tanpa gambar tetap kalimat rumpang.
+- Gambar tanpa teks alt (alt = jawabannya). Bantuan menampilkan arti kata dalam bahasa Indonesia. Sesudah menjawab,
+  kalimat lengkapnya ditampilkan (jembatan kata ke kalimat).
+- Hukum (`tools/qa-prd60-english.mjs`, merah dulu): gambar termuat, 160 px, terlihat di layar, teks soal tidak memuat
+  jawaban, salah lalu benar berjalan, tidak ada soal `choose` tanpa gambar. 27 lulus.
+
+**Belum (tahap 2):**
+- 346 kata tanpa gambar. Per level: level 1, 3, 11, 21, 23 tidak punya gambar sama sekali (0 dari 290 kalimat di level 1),
+  jadi anak yang baru mulai belum melihat latihan bergambar. Level 4 adalah level pertama yang kaya gambar (228 dari 343).
+- Kata benda yang bisa digambar diambil dari Fluent Emoji (MIT) seperti G27; kata abstrak tidak mendapat `choose`.
+- Game ini belum punya ubin di peta beranda, sehingga tidak masuk manifest luring: main tanpa internet belum terbukti.

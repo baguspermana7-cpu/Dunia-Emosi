@@ -55,3 +55,7 @@
   .en-fb:not([hidden]) { animation: en-in 180ms cubic-bezier(.2, .8, .2, 1); }
   @keyframes en-in { from { opacity: 0; transform: translateY(6px); } }
 }
+
+/* PRD-60D: the picture of a "choose the word" question */
+.en-pic { display: block; width: 160px; height: 160px; margin: 0 auto; object-fit: contain; }
+@media (max-height: 480px) { .en-pic { width: 96px; height: 96px; } }

@@ -24,6 +24,8 @@ node tools/qa-sakuga-wired.mjs
 node tools/test-bengkel-core.mjs
 echo "== English Adventure engine: levels, repeats, exercises, grading, corpus laws (PRD-60)"
 node tools/test-english-engine.mjs | tail -3
+echo "== English Adventure pictures: the generated map of key words with a picture is current (PRD-60D)"
+node tools/build-english-pics.mjs --check
 
 echo "== game.js split: every games/hub/*.js part loaded after game.js, same token, precached; game.js only shrinks (audit A-18)"
 node tools/qa-hub-split.mjs
