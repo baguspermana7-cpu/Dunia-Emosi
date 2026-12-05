@@ -36,9 +36,24 @@
     var b = s === 'lingkaran' ? '<circle cx="50" cy="50" r="38"/>' : s === 'persegi' ? '<rect x="14" y="14" width="72" height="72" rx="4"/>' : s === 'segitiga' ? '<path d="M50 12L90 86H10z"/>' : '<rect x="6" y="26" width="88" height="48" rx="4"/>'
     return '<svg class="kq-shape" viewBox="0 0 100 100" aria-hidden="true">' + b + '</svg>'
   }
+  // rupiah as SVG: round coins (100, 200, 500) and a note (1000); the values are numbers from the pack, anything else is skipped
+  function coinsSvg (cs) {
+    var x = 0, g = ''
+    cs.forEach(function (v) {
+      v = +v
+      var fill = { 100: '#d9b27a', 200: '#c9ced6', 500: '#e8c24a', 1000: '#86c79a' }[v], note = v === 1000, w = note ? 112 : 56
+      if (!fill) return
+      g += note ? '<rect x="' + (x + 2) + '" y="10" width="' + (w - 4) + '" height="44" rx="5" fill="' + fill + '" stroke="#3a2a10" stroke-width="2.5"/>'
+        : '<circle cx="' + (x + 28) + '" cy="32" r="25" fill="' + fill + '" stroke="#3a2a10" stroke-width="2.5"/>'
+      g += '<text x="' + (x + w / 2) + '" y="39" text-anchor="middle" font-size="19" font-weight="700" fill="#3a2a10">' + (note ? '1.000' : v) + '</text>'
+      x += w
+    })
+    return '<svg class="kq-coins" viewBox="0 0 ' + x + ' 64" style="width:' + x + 'px;max-width:100%;height:auto" aria-hidden="true">' + g + '</svg>'
+  }
   function body (q) {
     var h = ''
-    if (q.shape) h += '<div class="kq-pic">' + shapeSvg(q.shape) + '</div>'
+    if (q.coins) h += '<div class="kq-pic">' + coinsSvg(q.coins) + '</div>'
+    else if (q.shape) h += '<div class="kq-pic">' + shapeSvg(q.shape) + '</div>'
     else if (q.picA && q.picB) h += '<div class="kq-pic kq-two"><div class="kq-grp">' + sprites(q.picA, q.nA, 'sm') + '</div><div class="kq-vs"></div><div class="kq-grp">' + sprites(q.picB, q.nB, 'sm') + '</div></div>'
     else if (q.pic && q.picCount) h += '<div class="kq-pic"><div class="kq-grp">' + sprites(q.pic, q.picCount, 'sm') + '</div></div>'
     else if (q.pic) h += '<div class="kq-pic">' + sprites(q.pic, 1, '') + '</div>'

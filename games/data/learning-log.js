@@ -95,11 +95,13 @@
     jejak: 'Menulis huruf', eja: 'Mengeja kata', hitung: 'Berhitung', // PRD-48
     besar: 'Huruf besar dan kecil', // PRD-58 C9: skill 'besar-kecil' (label() reads the part before '-')
     num100: 'Bilangan sampai 100', tensones: 'Nilai tempat', // PRD-58 C1/C2
-    suku: 'Suku kata', kalimat: 'Membaca kalimat' // PRD-63 63C C6/C7: skills 'suku-kata', 'kalimat'; emosi falls back to DOMAIN
+    suku: 'Suku kata', kalimat: 'Membaca kalimat', // PRD-63 63C C6/C7: skills 'suku-kata', 'kalimat'; emosi falls back to DOMAIN
+    uang: 'Menghitung uang', ukur: 'Mengukur dan membandingkan' // PRD-63 63C: C4 / C5 (kind 'uang-jumlah', 'ukur-berat' ...)
   }
   var DOMAIN = {
     matematika: 'Matematika', islam: 'Pengetahuan Islam', arab: 'Huruf Arab', umum: 'Pengetahuan umum',
-    logika: 'Logika', bahasa: 'Bahasa', inggris: 'Bahasa Inggris', bentuk: 'Bentuk', emosi: 'Mengenal perasaan'
+    logika: 'Logika', bahasa: 'Bahasa', inggris: 'Bahasa Inggris', bentuk: 'Bentuk', emosi: 'Mengenal perasaan',
+    uang: 'Uang', ukur: 'Pengukuran'
   }
   function label (skill, domain) {
     var head = String(skill || '').split('-')[0]
