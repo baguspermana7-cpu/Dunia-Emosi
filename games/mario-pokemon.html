@@ -609,6 +609,38 @@ const LEVELS = [
   },
 ]
 
+// PRD-63 B5: levels 11-20 = the same 10 maps, mirrored left-right, +50 % enemies.
+// Pure function of the map data: spawn stays left, goal stays right, only the
+// middle is mirrored. Items outside [0, width) in the source data are dropped.
+function remixLevel(map, n) {
+  const W = map.width
+  const pts = (a) => (a || []).filter(p => p[0] >= 0 && p[0] < W).map(p => [W - 1 - p[0], ...p.slice(1)])
+  const spans = (a) => (a || []).filter(o => o.x >= 0 && o.x + o.len <= W).map(o => ({ ...o, x: W - o.x - o.len }))
+  const sx = map.spawn.x / TILE, sy = map.spawn.y / TILE
+  const far = (p) => Math.max(Math.abs(p[0] - sx), Math.abs(p[1] - sy)) > 4
+  const out = { ...map, ground: spans(map.ground), platforms: spans(map.platforms),
+    pits: (map.pits || []).filter(p => p[0] + p[1] <= W).map(p => [W - p[0] - p[1], p[1]]),
+    coins: pts(map.coins), stars: pts(map.stars), spikes: pts(map.spikes), qBlocks: pts(map.qBlocks),
+    goombas: pts(map.goombas).filter(far), mushrooms: pts(map.mushrooms).filter(far) }
+  const n0 = map.goombas.length + map.mushrooms.length
+  const need = n0 + Math.max(1, n0 >> 1) - out.goombas.length - out.mushrooms.length
+  const inSet = (a, x) => a.some(p => p[0] === x)
+  const free = (x) => out.ground.some(g => x >= g.x && x < g.x + g.len)
+    && !out.pits.some(p => x >= p[0] && x < p[0] + p[1]) && !inSet(out.spikes, x)
+    && ![x - 1, x, x + 1].some(t => inSet(out.goombas, t) || inSet(out.mushrooms, t))
+  const cands = []
+  for (let x = Math.ceil(sx) + 6; x <= W - 6; x++) if (free(x)) cands.push(x)
+  const take = Math.min(need, cands.length)
+  const extra = []
+  for (let i = 0; i < take; i++) extra.push([cands[Math.floor((i + 0.5) * cands.length / take)], 9])
+  return { ...out, goombas: out.goombas.concat(extra) }
+}
+const LEVEL_COUNT = LEVELS.length * 2
+function levelFor(n) {
+  const k = Math.max(1, Math.min(LEVEL_COUNT, n))
+  return k <= LEVELS.length ? LEVELS[k - 1] : remixLevel(LEVELS[(k - 1) % LEVELS.length], k)
+}
+
 // ═══════════════════════════════════════════════════════════════════
 //  ASSET LOADING (Pixi 8) — LINEAR scale mode for HD Pikachu sprite
 //  Hotfix #118: Added authentic SMB1 ref-* sprites from
@@ -1106,8 +1138,7 @@ function _g21MakeNearElem(theme, PIXI, seed, groundY) {
 // ═══════════════════════════════════════════════════════════════════
 function loadLevel(lvNum) {
   const PIXI = window.PIXI
-  const idx = Math.max(0, Math.min(LEVELS.length - 1, lvNum - 1))
-  levelData = LEVELS[idx]
+  levelData = levelFor(lvNum)
   S.level = lvNum
 
   // Reset state (keep lives/coins for momentum)
@@ -2556,7 +2587,7 @@ function computeStars(totalCoins, elapsed) {
 function showWinModal(stars) {
   if (typeof GameModal !== 'undefined' && GameModal.show) {
     const lv = S.level
-    const nextLv = lv < LEVELS.length ? () => {
+    const nextLv = lv < LEVEL_COUNT ? () => {
       try { sessionStorage.setItem('g21Config', JSON.stringify({ level: lv + 1, difficulty: S.difficulty })) } catch(_){}
       cleanup(); setTimeout(() => location.reload(), 50)
     } : null
