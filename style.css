@@ -8530,3 +8530,10 @@ button:disabled, [aria-disabled="true"] {
 /* G3's animal already floats (g3AnimalHover, 3 s). Its shorthand is !important on an id selector, so the rule at the
    top of this file did not stop it for a child who asked for less motion. */
 @media (prefers-reduced-motion: reduce) { #screen-game3 .g3-animal { animation: none !important; } }
+
+/* PRD-63 63F: Museum top bar on a phone. Seven controls left the title 9 px; under 520 px the title takes its own
+   centred row below them. */
+@media (max-width: 520px) {
+  #screen-game18 > .game-header { flex-wrap: wrap !important; overflow: visible !important; row-gap: 4px !important; }
+  #screen-game18 > .game-header > .gh-title { order: 20; flex: 0 0 100% !important; text-align: center; }
+}

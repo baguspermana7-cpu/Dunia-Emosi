@@ -193,3 +193,4 @@ D2 (lima game mulai dari tingkat penguasaan), D3 (huruf dan kata masuk antrean u
   P G X. Tombol hapus disembunyikan dan gelembung berganti teks pada ronde huruf hilang. Batas: G3 sedang dan sulit
   tetap dua ragam (normal, pasangan); keterampilan "huruf akhir" dicatat di bawah label `awal`.
 - Garis progres dan titik ronde G3, G4, G7, G8 di tablet 1000 px: dari 220 px di kiri tengah menjadi 0.
+- **63F judul museum.** Di 390 px judul hanya dapat 9 px dari 198; kini baris sendiri di bawah tombol (374 px, bilah 82 px). Hukum F7 di `qa-g18-floaters`, merah lalu hijau.

@@ -40,6 +40,9 @@ try {
     const f6 = await p.evaluate(() => { const fab = [...document.querySelectorAll('#g18-extra-fab button')].map(e => e.getBoundingClientRect()); const hit = [...document.querySelectorAll('#g18-gallery .g18-card')].filter(c => { const r = c.getBoundingClientRect(); return fab.some(f => !(r.right <= f.left || r.left >= f.right || r.bottom <= f.top || r.top >= f.bottom)) }).length
       const chips = [...document.querySelectorAll('#screen-game18 .game-header > *')].filter(e => e.offsetWidth); return { hit, cards: document.querySelectorAll('#g18-gallery .g18-card').length, chipRight: Math.round(Math.max(...chips.map(e => e.getBoundingClientRect().right))), vw: innerWidth } })
     ok(f6.cards > 0 && f6.hit === 0 && f6.chipRight <= f6.vw, `F6 ${w}x${h}: ${f6.hit} of ${f6.cards} cards lie under a round button; the top bar ends at ${f6.chipRight} of ${f6.vw} px`)
+    // F7 (PRD-63 63F): the game's name is readable in the top bar (it had 9 px of room at 390 px)
+    const f7 = await p.evaluate(() => { const t = document.querySelector('#screen-game18 .gh-title'); return { w: t.offsetWidth, need: t.scrollWidth, h: document.querySelector('#screen-game18 .game-header').offsetHeight } })
+    ok(f7.w >= f7.need && f7.h <= 110, `F7 ${w}x${h}: title has ${f7.w} px for ${f7.need} px of text; top bar ${f7.h} px high`)
     ok(!m.overFirst, `F4 ${w}x${h}: the word pill lies over the first block of the gallery (the station heading): ${m.overFirst}`)
     // F5: the cards sit below the fold on a phone on its side; a finger scrolls the gallery and a tapped card opens
     const g0 = await p.evaluate(() => { const g = document.getElementById('g18-gallery'), r = g.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height * 0.75, h: r.height, top: g.scrollTop } })
