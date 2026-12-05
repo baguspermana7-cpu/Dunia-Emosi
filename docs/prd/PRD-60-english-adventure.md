@@ -249,7 +249,7 @@ sumber terbuka yang alami:
 | 60B | halaman awal (mode, tingkat), jalur, layar latihan, simpanan per anak, gate layar 390x844 / 844x390 / 800x1280 | selesai v65.31 (bagian 15) |
 | 60C | pra-render audio (Kokoro/Piper), kemasan per unit, gate luring | belum |
 | 60D | gambar akurat untuk `kw` anak kecil, gate cakupan gambar | tahap 1 selesai v65.43 (bagian 16); tahap 2 belum |
-| 60E | tinjauan isi UAE oleh pemilik (istri) + perbaikan; tes penempatan dewasa | belum |
+| 60E | tinjauan isi UAE oleh pemilik (istri) + perbaikan; tes penempatan dewasa | tes penempatan selesai v65.50 (bagian 20); tinjauan isi oleh istri owner belum |
 
 Satu gelombang = satu rilis (token `?v=`, manifest luring, CI, cek live).
 
@@ -438,3 +438,19 @@ tanpa suara belum cocok untuk anak yang belum bisa membaca.
   dewasa level 12 (level yang tidak pernah dibuka saat daring); 0 dari 145 gambar gagal.
 - **Batas:** rilis baru mengosongkan simpanan, jadi halaman perlu dibuka sekali saat daring sesudah tiap rilis.
   Belum diuji di HP sungguhan. Game ini belum ada di "Unduh semua game" milik orang tua (tidak punya ubin di peta).
+
+## 20. Hasil 60E bagian tes penempatan (v65.50)
+
+- Tombol "Tes penempatan (12 soal)" di halaman awal untuk Anak SD dan Dewasa. Anak kecil tidak diuji (tidak ada gagal).
+- 12 soal kalimat rumpang pilihan ganda, dua per level: 3, 6, 9, 12, 15, 18. Satu level dihitung bila kedua soalnya
+  benar. Level pertama yang tidak dihitung menghentikan tes. Tanpa bantuan, tanpa terjemahan, satu kali jawab.
+- Hasil: level 1 sampai level yang lulus dianggap dikuasai, tombol "Mulai level N". Tes kedua tidak pernah menurunkan
+  penempatan. Jawaban tes tidak masuk kotak pengulangan.
+- Hukum (`tools/qa-prd60-english.mjs`, merah dulu): P1 tombol 56 px untuk SD dan dewasa, tersembunyi untuk anak kecil;
+  P2 enam benar lalu salah = 8 soal di level 3,3,6,6,9,9,12,12, penempatan 9, tombol "Mulai level 10", kotak
+  pengulangan 0 tetap 0; P3 tombol hasil memulai level 10, tes kedua dengan jawaban pertama salah berhenti setelah
+  2 soal dan penempatan tetap 9. 33 lulus. Tiga layar dilihat di 390x844.
+- **Batas:** dua soal per level dengan empat pilihan; peluang lolos satu level dengan menebak 1 dari 16. Langkah tiga
+  level: hasil bisa terlalu rendah sampai dua level. Pengecoh dibangkitkan mesin; satu soal yang dilihat
+  ("I am not ___ this afternoon.") punya pengecoh yang juga terdengar wajar, jadi mutu pengecoh belum diperiksa orang.
+- Tinjauan isi UAE oleh istri owner tetap terbuka: itu pekerjaan manusia.

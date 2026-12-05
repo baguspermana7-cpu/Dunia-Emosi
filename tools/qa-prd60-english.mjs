@@ -165,6 +165,38 @@ try {
     await p.close()
   }
 
+  // 60E placement test: 12 questions, two per level (3, 6, 9, 12, 15, 18); the first level not fully right ends it
+  {
+    const { p, errs } = await open(390, 844)
+    const btn = async mode => { await p.click(`[data-mode="${mode}"]`); await sleep(80); return p.evaluate(() => { const e = document.getElementById('en-place'); return e && !e.hidden && e.getClientRects().length ? Math.round(e.getBoundingClientRect().height) : 0 }) }
+    const hK = await btn('kecil'), hS = await btn('sd'), hD = await btn('dewasa')
+    ok(hK === 0 && hS >= 48 && hD >= 48, `P1 placement button: small child ${hK ? 'shown' : 'hidden'}, school child ${hS} px, adult ${hD} px`)
+    const run = async wrongFrom => { // answers right until question number wrongFrom (1-based), then wrong
+      await p.click('#en-place'); await p.waitForFunction(() => window.__english.lesson() && window.__english.lesson().placement, { timeout: 20000 })
+      const items0 = await p.evaluate(() => Object.keys(window.__english.state().items).length)
+      let asked = 0, levels = [], help = false, kinds = new Set()
+      for (let k = 0; k < 14; k++) {
+        const c = await cur(p); if (!c) break
+        const lv = await p.evaluate(() => { const L = window.__english.lesson(); return L.list[L.i].row.level }); levels.push(lv); kinds.add(c.kind)
+        help = help || await p.evaluate(() => !document.getElementById('en-help').hidden)
+        asked++; await reply(p, asked < wrongFrom); await sleep(60)
+        await p.click('#en-next'); await sleep(120)
+        if (await p.evaluate(() => !document.getElementById('scr-done').hidden)) break
+      }
+      const d = await p.evaluate(() => { const st = window.__english.state(), n = document.getElementById('en-done-next'); return { h: document.getElementById('en-done-h').textContent, say: document.getElementById('en-done-say').textContent, placed: (st.placed || {}).dewasa || 0, go: n.hidden ? '' : n.textContent, lvl: +n.dataset.level, again: !document.getElementById('en-done-again').hidden, stars: !document.getElementById('en-stars').hidden, items: Object.keys(st.items).length } })
+      return { asked, levels, help, kinds: [...kinds], items0, d }
+    }
+    const a = await run(7)   // six right (levels 3, 6, 9), the seventh wrong
+    ok(a.asked === 8 && a.levels.join() === '3,3,6,6,9,9,12,12' && !a.help && a.kinds.join() === 'cloze' && a.d.placed === 9 && a.d.lvl === 10 && /level 10/i.test(a.d.say + a.d.go) && !a.d.again && !a.d.stars && a.d.items === a.items0,
+      `P2 six right then wrong: ${a.asked} questions at levels ${a.levels.join(',')}, kinds ${a.kinds.join(',')}, help offered ${a.help}; result "${a.d.h}" / "${a.d.say}" / button "${a.d.go}"; saved placement ${a.d.placed}; repeat-box entries ${a.items0} -> ${a.d.items}`)
+    await p.click('#en-done-next'); await p.waitForFunction(() => { const L = window.__english.lesson(); return L && !L.placement && L.level === 10 }, { timeout: 20000 }).catch(() => {})
+    const lv = await p.evaluate(() => { const L = window.__english.lesson(); return L ? L.level : 0 })
+    await p.click('#en-back'); await sleep(200)
+    const b = await run(1)   // the first answer wrong: stops after level 3, and an earlier placement is not lowered
+    ok(lv === 10 && b.asked === 2 && b.d.placed === 9 && b.d.lvl === 10 && /sebelumnya/.test(b.d.say) && !/dari awal/.test(b.d.say) && errs.length === 0, `P3 the result button starts level ${lv}; a second test with the first answer wrong stops after ${b.asked} questions and keeps placement ${b.d.placed}; "${b.d.say}"; errors ${errs.length} ${errs[0] || ''}`)
+    await p.close()
+  }
+
   // L4: help. Medium level hides the translation until "Bantuan"; three per lesson
   {
     const { p, errs } = await open(390, 844)
@@ -222,9 +254,12 @@ try {
     const v = await p.evaluate(sel => { const e = document.querySelector(sel), r = e.getBoundingClientRect(), t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return { h: Math.round(r.height), on: r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth, top: !!t && e.contains(t), text: e.textContent.trim() } }, sel)
     await Promise.all([p.waitForNavigation({ waitUntil: 'load' }), p.click(sel)]); await p.waitForFunction(() => window.__english, { timeout: 15000 })
     const there = await p.evaluate(() => location.pathname.split('/').pop())
-    await Promise.all([p.waitForNavigation({ waitUntil: 'load' }), p.click('#en-back')]); await sleep(300)
-    const back = await p.evaluate(() => location.pathname.split('/').pop())
-    ok(v.h >= 48 && v.on && v.top && there === 'english-adventure.html' && back === game + '.html' && errs.length === 0, `L6 ${game}: button "${v.text}" is ${v.h} px, on screen ${v.on}, not covered ${v.top}; a tap opens ${there}; the back button returns to ${back}; errors ${errs.length} ${errs[0] || ''}`)
+    // wait for the destination itself: a bare waitForNavigation also resolves on any other navigation of the page
+    const navs = []; p.on('framenavigated', f => { if (f === p.mainFrame()) navs.push(f.url().split('/').pop().split('?')[0]) })
+    await p.click('#en-back')
+    await p.waitForFunction(g => location.pathname.split('/').pop() === g, { timeout: 8000 }, game + '.html').catch(() => {})
+    const back = await p.evaluate(() => location.pathname.split('/').pop()).catch(() => 'unreadable') + (navs.length > 1 ? ' (navigations: ' + navs.join(' > ') + ')' : '')
+    ok(v.h >= 48 && v.on && v.top && there === 'english-adventure.html' && back.split(' ')[0] === game + '.html' && errs.length === 0, `L6 ${game}: button "${v.text}" is ${v.h} px, on screen ${v.on}, not covered ${v.top}; a tap opens ${there}; the back button returns to ${back}; errors ${errs.length} ${errs[0] || ''}`)
     await p.close()
   }
 } catch (e) { fail++; console.log('  ✗ gate crashed: ' + String(e && e.stack || e).slice(0, 400)) }

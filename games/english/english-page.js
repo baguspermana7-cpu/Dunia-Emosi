@@ -90,7 +90,7 @@
     SCREENS.forEach(function (s) { $(s).hidden = s !== id })
     var inLesson = id === 'scr-lesson'
     $('en-count').hidden = !inLesson; $('en-bar').hidden = !inLesson
-    $('en-title').textContent = inLesson && L ? 'Level ' + L.level + ', ' + E.levelInfo(L.mode, L.level).name : 'English Adventure'
+    $('en-title').textContent = inLesson && L ? (L.placement ? 'Tes penempatan' : 'Level ' + L.level + ', ' + E.levelInfo(L.mode, L.level).name) : 'English Adventure'
     window.scrollTo(0, 0)
   }
   function renderMode () {
@@ -104,6 +104,7 @@
     var lv = E.highestUnlocked(state, state.mode), due = dueOf(state.mode, E.dayNumber()).n
     $('en-go').textContent = 'Lanjut: level ' + lv + ', ' + E.levelInfo(state.mode, lv).name
     $('en-go').dataset.level = lv
+    var pl = $('en-place'); if (pl) pl.hidden = state.mode === 'kecil'   // a small child is never tested: no failing
     $('en-due').textContent = due ? due + ' kalimat menunggu diulang hari ini.' : ''
   }
   function renderPath () {
@@ -142,6 +143,36 @@
       show('scr-lesson'); ask()
     }).catch(function () { $('en-err').hidden = false; $('en-err').scrollIntoView({ block: 'center' }) })
   }
+  /* ── placement test (PRD-60 2.5, 60E): 12 questions, two per level; a level counts when both are right, and the
+     first level that does not count ends the test. Nothing goes into the repeat boxes; no help, one try. ── */
+  var PLACE_LEVELS = [3, 6, 9, 12, 15, 18]
+  function startPlacement () {
+    var mode = state.mode, units = []
+    PLACE_LEVELS.forEach(function (l) { E.levelInfo(mode, l).units.forEach(function (u) { if (units.indexOf(u) < 0) units.push(u) }) })
+    $('en-err').hidden = true
+    need(units).then(function () {
+      var seed = E.dayNumber() * 100 + ((state.placed && state.placed.tests) || 0), rnd = E.rng('place|' + seed), list = []
+      PLACE_LEVELS.forEach(function (l) {
+        var rows = E.shuffle((idx.byLevel[mode][l] || []).filter(function (r) { return E.kwIndex(r) >= 0 }), rnd).slice(0, 2)
+        rows.forEach(function (row) { var ex = E.makeExercise(idx, row, 'cloze', 'sedang', seed); ex.typed = false; if (!ex.options) ex = E.makeExercise(idx, row, 'cloze', 'mudah', seed); ex.help.showId = 'never'; list.push({ row: row, ex: ex }) })
+      })
+      if (list.length < 12) throw new Error('placement list')
+      L = { placement: true, answers: [], level: 0, mode: mode, diff: 'sedang', today: E.dayNumber(), list: list, i: 0, right: 0, hints: 0, helpLeft: 0 }
+      show('scr-lesson'); ask()
+    }).catch(function () { $('en-err').hidden = false; $('en-err').scrollIntoView({ block: 'center' }) })
+  }
+  function placementDone () {
+    var mode = L.mode, got = E.placement(L.answers), placed = Object.assign({}, state.placed)
+    placed[mode] = Math.max(placed[mode] || 0, got); placed.tests = (placed.tests || 0) + 1
+    put({ placed: placed })
+    var startAt = Math.min(E.MAX_LEVEL, (placed[mode] || 0) + 1)
+    $('en-done-h').textContent = 'Tes penempatan selesai'
+    $('en-stars').hidden = true
+    $('en-done-say').textContent = 'Benar ' + L.right + ' dari ' + L.answers.length + ' soal. ' + (got >= placed[mode] && got ? 'Level 1 sampai ' + got + ' dianggap sudah dikuasai.' : placed[mode] ? 'Hasil tes sebelumnya tetap dipakai: level 1 sampai ' + placed[mode] + '.' : 'Mulai dari awal supaya dasarnya kuat.')
+    $('en-done-next').hidden = false; $('en-done-next').textContent = 'Mulai level ' + startAt; $('en-done-next').dataset.level = startAt
+    $('en-done-again').hidden = true
+    show('scr-done'); $('en-done-next').focus({ preventScroll: true })
+  }
   function gapText (row) {
     var t = E.tokenize(row.en), i = E.kwIndex(row), core = E.stripPunct(t[i])
     return t.map(function (w, k) { return k === i ? esc(w.slice(0, w.indexOf(core))) + '<span class="en-gap">&nbsp;</span>' + esc(w.slice(w.indexOf(core) + core.length)) : esc(w) }).join(' ')
@@ -152,7 +183,7 @@
     $('en-count').textContent = (L.i + 1) + ' / ' + L.list.length
     $('en-bar').firstElementChild.style.setProperty('--p', L.i / L.list.length)
     $('en-kind').textContent = KIND[kind]
-    var always = ex.help.showId === 'always' || L.mode === 'kecil'   // a small child always sees the translation
+    var always = !L.placement && (ex.help.showId === 'always' || L.mode === 'kecil')   // a small child always sees the translation
     var pic = kind === 'choose' ? PICS[q.row.kw] : null
     var en = pic ? '' : kind === 'reply' ? esc(ex.prompt.en) : kind === 'order' ? '' : gapText(q.row)
     var first = kind === 'spell' && ex.help.firstLetter ? '<div class="en-id" id="en-first">Huruf pertama: <b>' + esc(ex.answer.charAt(0)) + '</b></div>' : ''
@@ -182,7 +213,7 @@
     return !L.q.helped && !L.q.done && ((tr && (tr.hidden || tr.dataset.hint)) || ((k === 'typed' || k === 'spell') && !$('en-first')))
   }
   function helpButton () {
-    var b = $('en-help'), on = canHelp()
+    var b = $('en-help'), on = !L.placement && canHelp()
     b.hidden = !on
     b.disabled = L.helpLeft < 1
     b.textContent = L.helpLeft > 50 ? 'Bantuan' : 'Bantuan (' + L.helpLeft + ')'
@@ -223,6 +254,16 @@
     var q = L.list[L.i], ex = q.ex, ok = outcome !== 'wrong', where = {}
     L.q.done = true
     if (ok) L.right++
+    if (L.placement) {
+      L.answers.push({ level: q.row.level, correct: outcome === 'right' })
+      var same = L.answers.filter(function (a) { return a.level === q.row.level })
+      L.stop = same.length >= 2 && !same.every(function (a) { return a.correct })   // this level does not count: the test ends
+      say(ok, ok ? 'Benar' : 'Jawaban yang benar', q.row.en, q.row.id)
+      $('en-answer').querySelectorAll('button, input').forEach(function (b) { b.disabled = true })
+      $('en-check').hidden = true; $('en-help').hidden = true
+      var pn = $('en-next'); pn.textContent = L.stop || L.i + 1 >= L.list.length ? 'Lihat hasil' : 'Lanjut'; pn.hidden = false; pn.focus({ preventScroll: true }); pn.scrollIntoView({ block: 'nearest' })
+      return
+    }
     if (outcome === 'hint') L.hints++
     Object.keys(state.where).forEach(function (k) { where[k] = state.where[k] })
     where[q.row.sid] = L.mode.charAt(0) + q.row.unit
@@ -240,6 +281,8 @@
     n.scrollIntoView({ block: 'nearest' })
   }
   function done () {
+    if (L.placement) return placementDone()
+    $('en-stars').hidden = false; $('en-done-again').hidden = false
     var total = L.list.length, res = { correct: L.right, total: total, hints: L.hints }, s = E.starsFor(res.correct, res.total, res.hints)
     put({ levels: E.levelResult(state, L.mode, L.level, res).levels })
     var nextOpen = L.level < E.MAX_LEVEL && E.isUnlocked(state, L.mode, L.level + 1)
@@ -265,6 +308,7 @@
   $('en-modes').addEventListener('click', function (e) { var b = e.target.closest('[data-mode]'); if (b) { put({ mode: b.dataset.mode, diff: USUAL[b.dataset.mode] }); renderMode(); $('en-modes').querySelector('[aria-pressed="true"]').focus() } })
   $('en-diffs').addEventListener('click', function (e) { var b = e.target.closest('[data-diff]'); if (b) { put({ diff: b.dataset.diff }); renderMode(); $('en-diffs').querySelector('[aria-pressed="true"]').focus() } })
   $('en-go').addEventListener('click', function () { start(+$('en-go').dataset.level) })
+  if ($('en-place')) $('en-place').addEventListener('click', startPlacement)
   $('en-map').addEventListener('click', function () { renderPath(); show('scr-path') })
   $('en-path').addEventListener('click', function (e) { var b = e.target.closest('[data-level]'); if (b && !b.disabled) start(+b.dataset.level) })
   $('en-answer').addEventListener('click', function (e) {
@@ -283,7 +327,7 @@
   $('en-answer').addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.id === 'en-type' && e.target.value.trim()) answer(response()) })
   $('en-check').addEventListener('click', function () { answer(response()) })
   $('en-help').addEventListener('click', help)
-  $('en-next').addEventListener('click', function () { if (!L) return; L.i++; if (L.i < L.list.length) { ask(); window.scrollTo(0, 0) } else done() })
+  $('en-next').addEventListener('click', function () { if (!L) return; L.i++; if (L.i < L.list.length && !L.stop) { ask(); window.scrollTo(0, 0) } else done() })
   $('en-done-next').addEventListener('click', function () { start(+$('en-done-next').dataset.level) })
   $('en-done-again').addEventListener('click', function () { start(+$('en-done-again').dataset.level) })
   $('en-done-map').addEventListener('click', function () { L = null; renderPath(); show('scr-path') })
