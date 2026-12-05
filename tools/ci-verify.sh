@@ -175,6 +175,7 @@ if [ "${CI_SMOKE:-}" = "1" ]; then
   QA_BASE="http://127.0.0.1:$port" node tools/qa-prd59-ban.mjs
   echo "== the result card is not left under the \"Ganti Pokemon\" sheet (PRD-58G)"
   QA_BASE="http://127.0.0.1:$port" node tools/qa-prd58g-result-sheet.mjs
+  QA_BASE="http://127.0.0.1:$port" node tools/qa-g18-floaters.mjs
   echo "== English Adventure played by taps: three modes, three help levels, three sizes (PRD-60B)"
   QA_BASE="http://127.0.0.1:$port" node tools/qa-prd60-english.mjs
   echo "== no emoji left on screen: hub, parent dashboard, every game page (strict pages none at all)"

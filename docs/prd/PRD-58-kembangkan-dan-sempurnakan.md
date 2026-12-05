@@ -495,6 +495,18 @@ frame-by-frame bintang/emoji dilihat. Semua: game tetap lolos gate main (qa-prd5
       tombol jawaban dan tombol "EVOLUSI SEKARANG" sampai kartu hasil dalam 33 s di 844x390 (16 ketukan, 0 tombol
       tertutup, 0 di luar layar) dan 35 s di 390x844. Bot acak mengetuk tombol bar atas dan membuka pemilih keluarga.
     - G18 844x390 masih "stall 1" (20 dan 25 ketukan). Belum diperiksa lebih jauh.
+  - **G18 diperiksa 2026-12-05 (v65.48).** "Macet" adalah batas bot: bot tidak menggulir, dan di 844x390 kartu
+    koleksi ada di bawah lipatan. Terbukti dengan jari sungguhan di `tools/qa-g18-floaters.mjs` F5: galeri tergulir
+    (0 ke 147 px), kartu diketuk, kartu info terbuka. Foto bot memperlihatkan tiga cacat nyata, diperbaiki:
+    - Pil "Kata Hari Ini" menutupi 2 dari 4 tombol bilah atas di 844x390 dan 3 dari 4 di 390x844 (jeda, suara,
+      kembali). Sebab: `TrainShared` mengambil `.game-header` pertama di dokumen, milik layar tersembunyi (tinggi 0).
+      Kini memakai bilah yang terlihat (`games/train-shared.js` `_hud`).
+    - Kolom 7 tombol bulat setinggi 398 px di layar 390 px: tombol teratas terpotong (tepi atas -26). Kini membungkus
+      jadi dua kolom.
+    - Setelah pil turun, pil menutupi judul stasiun; galeri kini mulai di bawah pil.
+    - Gate F1, F2, F4 merah dulu (5 gagal), sekarang 10 lulus; masuk `tools/ci-verify.sh`.
+    - Masih terlihat di foto, tidak diubah: di 390x844 judul "Museum Kereta Ambarawa" tidak muat di bilah atas, kolom
+      tombol bulat menutupi tepi kanan kartu, dan balon misi menutupi tombol bulat terbawah.
   - Bot belum masuk CI; aturannya masuk setelah 3 kali hijau.
 
 ## Audit gambar, objek dan ikon (owner 2026-11-28)

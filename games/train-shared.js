@@ -400,9 +400,15 @@
        44x34px of overlap each. It is shared, so that landed on every train
        game at once. It is also purely informational (its click handler is
        nulled below), so it must never eat a tap either. */
+    // the bar the pill sits under: the one on screen. The hub has one .game-header per game screen, and the first
+    // in the document belongs to a hidden screen (height 0), which left the pill over the museum's own buttons.
+    _hud() {
+      const all = [...document.querySelectorAll('#hud-top, #g14-hud, #hud, .game-header')]
+      return all.find(e => e.getBoundingClientRect().height > 4) || all[0] || null
+    },
     _placeBanner(banner) {
       try {
-        const hud = document.querySelector('#hud-top, #g14-hud, #hud, .game-header')
+        const hud = this._hud()
         const safe = 'max(8px, env(safe-area-inset-top))'
         if (!hud) { banner.style.top = safe; return }
         const b = hud.getBoundingClientRect()
@@ -424,7 +430,7 @@
       banner.style.pointerEvents = 'none'   // informational; never steals a tap
       this._placeBanner(banner)
       try {
-        const hud = document.querySelector('#hud-top, #g14-hud, #hud, .game-header')
+        const hud = this._hud()
         if (hud && !banner._ro && typeof ResizeObserver === 'function') {
           banner._ro = new ResizeObserver(() => this._placeBanner(banner))
           banner._ro.observe(hud)   // the HUD grows when its rows wrap

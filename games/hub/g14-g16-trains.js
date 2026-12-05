@@ -2608,6 +2608,8 @@ function initGame18() {
   g18Missed = []
   // v54.24 G13 + G8: cross-cutting word-of-the-day + greeting
   try { if (window.TrainShared) { TrainShared.wordOfDay.showBanner(); TrainShared.greeting.onEnterGame('g18') } } catch(_){}
+  // the word pill floats just under the top bar: the gallery starts below it, so the station heading is not covered
+  try { const wod = document.getElementById('ts-wod'), gal = document.getElementById('g18-gallery'); if (wod && gal && getComputedStyle(wod).display !== 'none') gal.style.paddingTop = (wod.offsetHeight + 16) + 'px' } catch(_){}
   // v54.23 hooks: collapsible sections, hero banner, cerita glow, gamelan ambient,
   // long-press whistle, conductor avatar greet, timeline/map FAB buttons.
   try { g18MakeSectionsCollapsible() } catch(_){}
@@ -2622,7 +2624,7 @@ function initGame18() {
     if (!fab) {
       fab = document.createElement('div')
       fab.id = 'g18-extra-fab'
-      fab.style.cssText = 'position:fixed;right:14px;bottom:18px;z-index:60;display:flex;flex-direction:column;gap:8px'
+      fab.style.cssText = 'position:fixed;right:14px;bottom:18px;z-index:60;display:flex;flex-direction:column;flex-wrap:wrap-reverse;align-content:flex-start;gap:8px;max-height:calc(100dvh - 78px)'   // a phone on its side: the column of 7 (398 px) wraps into two instead of losing its top button
       fab.innerHTML = `
         <button onclick="g18ShowTimeline()" style="width:50px;height:50px;border-radius:50%;border:0;background:linear-gradient(135deg,#fde047,#f59e0b);color:#451a03;font-size:20px;font-weight:900;cursor:pointer;box-shadow:0 6px 16px rgba(0,0,0,0.4)" title="Timeline">📅</button>
         <button onclick="g18ShowJavaMap()" style="width:50px;height:50px;border-radius:50%;border:0;background:linear-gradient(135deg,#06b6d4,#0891b2);color:#fff;font-size:20px;font-weight:900;cursor:pointer;box-shadow:0 6px 16px rgba(0,0,0,0.4)" title="Peta">🗺️</button>
