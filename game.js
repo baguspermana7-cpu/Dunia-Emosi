@@ -2677,7 +2677,7 @@ function startAmbient(type){
 // ================================================================
 const LISTEN_SVG='<svg viewBox="0 0 24 24" width="52" height="52" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>'
 function duniaCanListen(){ return false }   // PRD-55: nothing is spoken, so no listen rounds or listen buttons
-function duniaSayLine(text){ try{ return !!(window.DuniaSpeak&&DuniaSpeak.say(text,{lang:'id-ID',rate:0.8})) }catch(e){return false} }
+function duniaSayLine(text){ try{ return !!(window.DuniaSpeak&&DuniaSpeak.say(text,{lang:'id-ID',rate:0.8})) }catch(e){return false} } function duniaRevPick(kind,pool,match){ duniaRevPick.last=null; try{ const R=window.DuniaReview; if(!R||!R.nextItem||!pool||!pool.length) return null; const it=R.nextItem(kind,r=>pool.some(x=>match(x,r.item))); if(!it) return null; duniaRevPick.last=it.item; return pool.find(x=>match(x,it.item))||null }catch(e){ return null } } // PRD-63 63D: a due missed letter/word that fits THIS round's pool, else null
 function listenButtonHTML(id){
   return `<button type="button" class="dunia-listen-btn" id="${id}" aria-label="Dengar lagi" style="width:96px;height:96px;border-radius:50%;border:0;display:inline-flex;align-items:center;justify-content:center;background:linear-gradient(180deg,#38bdf8,#0284c7);color:#fff;box-shadow:0 6px 0 #075985,0 10px 22px rgba(0,0,0,.25);cursor:pointer;touch-action:manipulation">${LISTEN_SVG}</button>`
 }
@@ -2701,7 +2701,7 @@ function nextG3Round(){
   if(state.mode==='duo'&&g3State.round===g3State.maxRound){state.currentPlayer=1;g3State.correct=0;g3State.shuffled=[...ANIMAL_LETTERS].sort(()=>Math.random()-0.5);updateGameStarDisplay();showFeedback(true,0,`Giliran ${state.players[1].name}! 🎮`,nextG3Round);return}
   g3State.answered=false; const roundInSet=g3State.round%g3State.maxRound; buildDots('g3-dots',g3State.maxRound,roundInSet)
   const isLetterMode=(roundInSet/g3State.maxRound)<0.6
-  const item=pickBag('g3',g3State.shuffled)||g3State.shuffled[roundInSet%g3State.shuffled.length],numChoices=g3State.choices
+  const _rx=isLetterMode&&roundInSet%3===0?(duniaRevPick('huruf',g3State.shuffled,(x,L)=>state.selectedLevel==='easy'?x.word[0]===L:x.word.indexOf(L)>=0)||duniaRevPick('kata',g3State.shuffled,(x,K)=>x.word===K)):null,_rl=_rx&&duniaRevPick.last,_rv=(g3State.revLetter=_rl&&_rl.length===1?_rl:null),item=_rx||pickBag('g3',g3State.shuffled)||g3State.shuffled[roundInSet%g3State.shuffled.length],numChoices=g3State.choices
   // PRD-42: every third round of the letter part is a listen round (only with an Indonesian voice, see duniaCanListen)
   const isListen=isLetterMode&&roundInSet%3===2&&duniaCanListen(), isPair=isLetterMode&&roundInSet%3===1&&state.selectedLevel!=='easy'&&typeof g3PairRound==='function' // PRD-58 C9: B <-> b
   g3State.currentItem=item; g3State.isLetterMode=isLetterMode; g3State.isListen=isListen; g3State.isPair=isPair
@@ -2723,7 +2723,7 @@ function nextG3Round(){
     // Blank a RANDOM position (was always the first letter → trivially predictable).
     // Easy stays position 0 for the youngest; medium/hard blank anywhere. Words are
     // ALL-CAPS so the blanked char already matches the uppercase choice buttons.
-    const _bp=(state.selectedLevel==='easy')?0:Math.floor(Math.random()*item.word.length)
+    const _bp=g3State.revLetter&&item.word.indexOf(g3State.revLetter)>=0?item.word.indexOf(g3State.revLetter):(state.selectedLevel==='easy')?0:Math.floor(Math.random()*item.word.length)
     g3State.blankPos=_bp; const _ans=item.word[_bp]
     document.getElementById('g3-word').innerHTML=item.word.split('').map((ch,i)=>i===_bp?`<span class="g3-letter g3-blank" id="g3-ltr-${i}">_</span>`:`<span class="g3-letter" id="g3-ltr-${i}">${ch}</span>`).join('')
     document.getElementById('g3-hint').textContent=`💡 ${item.hint}`
@@ -3024,7 +3024,7 @@ function nextG7Round() {
   // Pick an item not asked in this session (the bank is far larger than a session; reset only if it ran out)
   let pool = g7State.shuffled.filter(w => !g7State.usedIds.has(w.id))
   if (!pool.length) { g7State.usedIds = new Set(); pool = [...g7State.shuffled] }
-  const correct = pool[0]; g7State.usedIds.add(correct.id)
+  const correct = duniaRevPick('kata',pool,(w,K)=>String(w.word).toUpperCase()===K)||pool[0]; g7State.usedIds.add(correct.id)
   const head=w=>w.split(' ')[0]
   let decoyPool=g7State.shuffled.filter(w=>w.group===correct.group&&w.id!==correct.id&&head(w.word)!==head(correct.word))
   if(decoyPool.length<3) decoyPool=g7State.shuffled.filter(w=>w.group===correct.group&&w.id!==correct.id)
@@ -3137,7 +3137,7 @@ function nextG8Round(){
   }
   g8State.answered=false
   const roundInSet=g8State.round%g8State.shuffled.length
-  const item=pickBag('g8',g8State.shuffled)||g8State.shuffled[roundInSet%g8State.shuffled.length]
+  const item=duniaRevPick('kata',g8State.shuffled,(w,K)=>String(w.word).toUpperCase()===K)||pickBag('g8',g8State.shuffled)||g8State.shuffled[roundInSet%g8State.shuffled.length]
   g8State.currentWord=item.word; g8State.userInput=[]; g8State.wrongs=0
   document.getElementById('g8-progress-bar').style.width=((roundInSet/g8State.maxRound)*100)+'%'
   // PRD-42: every third word is heard instead of seen (only with an Indonesian voice, see duniaCanListen)
@@ -3323,7 +3323,7 @@ function initGame9(){
 }
 function nextG9Round(){
   if(g9State.round>=g9State.maxRound){const _u=g9State.wordMode?'kata':(g9State.mode==='angka'?'angka':'huruf');showResult('✍️','Jejak Huruf Selesai!',`Kamu berhasil menulis ${g9State.round} ${_u}! ✍️`);return}
-  const _item=g9State.sequence[g9State.round]
+  const _sq=g9State.sequence,_cur=_sq[g9State.round],_rp=!g9State.wordMode&&g9State.mode==='huruf'?duniaRevPick('huruf',(_cur===_cur.toLowerCase()&&typeof LETTER_SEQ_KECIL!=='undefined'?LETTER_SEQ_KECIL:LETTER_SEQ_PINTAR),(c,L)=>c.toUpperCase()===L):null,_item=_rp||_cur; if(_rp){ const _j=_sq.indexOf(_rp,g9State.round+1); if(_j>0) _sq[_j]=_cur; _sq[g9State.round]=_rp } // PRD-63 63D
   g9State.currentLetter=_item; g9UserPath=[]
   // A-339 P5 — word mode: build the per-letter slot layout for this word
   if(g9State.wordMode){ g9State.word=_item; g9State.layout=g9BuildWordLayout(_item) }
