@@ -24,6 +24,21 @@ for (let i = 0; i < 105; i++) history = core.place(history, stamp, i * 3, 0, 20,
 for (let i = 0; i < 100; i++) history = core.undo(history)
 assert.equal(history.stamps.length, 5)
 assert.equal(core.undo(history), history)
+
+// PRD-62 section 10: a finger stroke of several placements is one undo step
+{
+  const unit = { key: 'unit', vector: 'block', cells: [[0, 0]] }
+  const start = core.place(core.create(), unit, 0, 0, 12, 0)
+  let stroke = start
+  for (let x = 1; x <= 5; x++) stroke = core.place(stroke, unit, x, 0, 12, 0)
+  const merged = core.merge(start, stroke)
+  assert.equal(merged.stamps.length, 6)
+  assert.equal(merged.history.length, start.history.length + 1)
+  assert.equal(core.undo(merged).stamps, start.stamps)
+  assert.throws(() => assert.equal(core.undo(stroke).stamps, start.stamps), { code: 'ERR_ASSERTION' })   // red: without merge, undo removes one block only
+  assert.equal(core.merge(start, start), start)
+  console.log('RED/GREEN stroke — five placements undo as one step only after merge')
+}
 const source = readFileSync(new URL('../games/data/bengkel-balok-core.js', import.meta.url), 'utf8')
 function rejectMutation(law, original, replacement, verify) {
   assert.ok(source.includes(original))

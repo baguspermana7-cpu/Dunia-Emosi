@@ -6,7 +6,7 @@
 - **Isi:** semua butir PRD-58 (58A-2, 58B-2, 58C … 58G) dan audit gambar yang BELUM terbukti selesai. PRD-58 tetap
   menjadi sumber rincian tiap butir; PRD ini adalah daftar kerja dan catatan hasilnya.
 - **Di luar PRD ini:** relokasi UAE (PRD-59), English Adventure (PRD-60), tombol suara (PRD-61). Bengkel Balok
-  (PRD-62) dibatalkan owner.
+  (PRD-62) dihidupkan lagi owner 2026-12-05; lihat PRD-62 bagian 10.
 
 ## 0. Aturan
 

@@ -176,3 +176,68 @@ Mockup FigCraft: `docs/prd/mockups/prd62-bengkel-phone.png` (pembuatnya `prd62-b
 Bukti: `qa-prd62-bengkel` 8/8 (termasuk 48 px dan 4 ukuran layar), tangkapan layar 390x844 dan 844x390 dilihat.
 Tetap: semua gambar asli; tidak ada karakter, wajah, nama atau tampilan dari app rujukan, dan tidak ada berkas
 dari app itu yang diunduh atau disalin.
+
+## 10. Enak dimainkan dan wajah (owner 2026-12-05)
+
+Owner, dengan foto tablet: "game balok itu sempurnakan agar smooth dan enak dimainkan dan wajah2nya buatkan juga.
+rancang detail prd dan selesaikan semuanya".
+
+### 10.1 Yang diukur hari ini (kode v65.54, foto 1000x657 dan 390x844 dilihat)
+
+| # | Temuan | Bukti |
+|---|---|---|
+| T1 | Kotak kisi 20 px di tablet: balok sekecil kuku, wajah tidak terbaca | `INITIAL_ZOOM = 20`; foto |
+| T2 | Jari yang bergeser lebih dari 5 px tidak memasang apa-apa | `gesture.moved` di `pointermove`, `tap()` hanya bila tidak bergerak |
+| T3 | Tidak bisa menyeret untuk memasang atau menghapus berderet | sama |
+| T4 | Balok muncul dan hilang tanpa gerak; zoom tombol melompat 5 langkah seketika | `render()` tanpa waktu; `zoomTo` |
+| T5 | Cubit melompat per piksel bulat (10 sampai 40) | `Math.round(zoom)` |
+| T6 | Kertas kerja hanya 371 dari 657 px tinggi di tablet; pot cat dan tombol arah memakai dua baris | foto |
+| T7 | Wajah = dua titik dan satu garis; 12 raut hampir sama; tersebar di map 0 sampai 11; hanya 1 kotak | `drawFace` |
+
+### 10.2 Perubahan
+
+| # | Perubahan |
+|---|---|
+| P1 | Zoom awal mengikuti layar: sisi pendek kertas dibagi 9, dibatasi 26 sampai 52 px. Rentang zoom 12 sampai 72, pecahan saat mencubit |
+| P2 | Alat Cap: balok terpasang saat jari menyentuh (bukan saat diangkat). Menyeret memasang di setiap kotak baru yang tidak menimpa pasangan dalam goresan yang sama. Satu goresan = satu langkah urung. Jari kedua dalam 250 ms membatalkan pasangan pertama (itu cubitan) |
+| P3 | Alat Hapus: menyeret menghapus setiap stempel yang dilewati; satu goresan = satu langkah urung |
+| P4 | Gerak: balok baru membesar dari 0,6 ke 1 dalam 160 ms; balok terhapus mengecil dan memudar 140 ms; tombol zoom, Tengah dan tombol arah menggeser kamera 180 ms. Reduced motion: semua seketika |
+| P5 | Tablet (lebar 900 px ke atas): pot cat, tombol arah, Atur halus, Hapus semua dan Simpan dalam satu baris; kertas kerja bertambah tinggi |
+| P6 | Wajah baru, digambar di kode, buatan sendiri: mata dengan putih, pupil dan kilau, alis, mulut, pipi. 12 raut berbeda sesuai namanya (riang, teduh, penasaran, kaget, jeli, malu, kantuk, bangga, geli, santai, bingung, sigap). Mata berkedip tiap beberapa detik, tidak serempak |
+| P7 | Map baru "Wajah" paling atas di katalog: 12 raut ukuran 1 kotak dan 12 raut besar 2x2. Kunci lama `face-0` sampai `face-11` tetap, karya tersimpan tetap terbuka |
+| P8 | Di katalog, map "Wajah" tampil pertama dengan gambar wajah. Tombol tersendiri di rel alat tidak dibuat: rel HP mendatar (326 px) hanya muat lima tombol 48 px. Gambar kecil wajah di katalog dan rak digambar di atas balok berwarna aktif |
+
+Tetap dari bagian 0 dan 9: tidak ada tokoh, wajah, nama atau gambar dari aplikasi atau serial rujukan.
+
+### 10.3 Hukum (`tools/qa-prd62-bengkel.mjs`, merah di v65.54)
+
+- F1 kotak kisi awal minimal 26 px di 390x844, 844x390 dan 1000x657.
+- F2 satu sentuhan yang bergeser 9 px tetap memasang 1 balok.
+- F3 seret melintasi 5 kotak memasang 5 balok; satu Urungkan menghapus kelimanya.
+- F4 seret Hapus melintasi 5 balok menghapus 5; satu Urungkan mengembalikan.
+- F5 saat balok dilaporkan sedang membesar, sisi kirinya digambar minimal 1 px di dalam kotaknya; 400 ms sesudahnya
+  0 px. Reduced motion: tidak ada balok yang membesar.
+- F6 tombol Besar: 60 ms sesudah ketuk zoom berada di antara nilai lama dan baru.
+- F7 di 1000x657 kertas kerja minimal 420 px tinggi; semua sasaran tetap 48 px.
+- F8 map "Wajah" berisi 24 stempel; 12 raut 1 kotak saling berbeda (gambar tiap pasang berbeda lebih dari 2 % piksel).
+- F9 wajah terpasang berkedip: piksel di tengah mata, diamati 5,2 detik, punya minimal dua warna; reduced motion: satu
+  warna. (Versi pertama cek ini membandingkan ekor data gambar dan lulus kebetulan; diganti.)
+- F10 karya lama dengan `face-3` tetap termuat. Hukum lama (8) tetap hijau.
+
+### 10.4 Batas
+
+- Diuji di emulasi sentuh; tablet asli belum.
+- "Enak dimainkan" diukur dari hukum di atas dan foto, bukan dari anak yang bermain.
+
+### 10.5 Hasil (v65.55)
+
+- Kode lama (v65.54) terhadap gate baru: L1 sampai L8 lulus; F1 (20 px), F7 (371 px), F2 (0 balok), F3 (0), F4 (0),
+  F5, F6 gagal; F8 berhenti di "Catalogue button missing: Wajah".
+- Kode baru: 8/8 hukum lama dan 10/10 hukum baru. Kotak awal 29 px (390x844), 36 px (844x390), 49 px (1000x657);
+  kertas tablet 421 px; dua wajah kecil yang paling mirip berbeda 4,1 % piksel.
+- Inti: `tools/test-bengkel-core.mjs` cek goresan (lima pasangan = satu urung; tanpa `merge` merah).
+- Foto dilihat: lembar 24 wajah, 1000x657 dan 390x844 sesudah menara, wajah besar dan seret lima balok.
+- Hukum lama 1 sampai 8 dijalankan dengan gerak dikurangi supaya kamera terbaca tepat sesudah tombol; zoom terkecil
+  di hukum 1 menjadi 12 (dulu 10).
+- Catatan jujur: versi pertama F5 (satu piksel tepi) dan F9 (ekor data gambar) goyah: F5 gagal 4 dari 6 run, F9 2 dari
+  5. Keduanya salah ukur, bukan salah game: F5 kini mengukur jarak sisi balok dari tepi kotak, F9 mengamati piksel mata.

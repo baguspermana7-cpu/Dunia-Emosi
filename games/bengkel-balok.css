@@ -65,7 +65,7 @@ dialog::backdrop { background: #211611c9; }
 .dialog-bar { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 8px 10px; position: sticky; top: 0; background: var(--strip); border-bottom: 2px solid var(--ink); z-index: 1; }
 #catalog-items, .save-options { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 10px; padding: 12px; }
 #catalog-items button { display: grid; justify-items: center; align-content: center; gap: 4px; min-height: 56px; }
-#catalog-items canvas { width: 60px; height: 46px; }
+#catalog-items canvas { width: 84px; height: 64px; }
 .save-options label { grid-column: 1 / -1; }
 @media (max-width: 520px) { #shelf-items button:nth-child(1), #shelf-items button:nth-child(5) { display: none; } }
 /* sideways phone: the tray moves beside the bench */
@@ -81,3 +81,12 @@ dialog::backdrop { background: #211611c9; }
   .shelf { padding: 10px 8px 8px; }
 }
 @media (prefers-reduced-motion: reduce) { button:active, #shelf-items button[aria-pressed="true"] { transform: none; } }
+/* PRD-62 section 10: on a tablet the paint pots share one line with the arrows, so the paper is taller */
+@media (min-width: 900px) and (min-height: 521px) {
+  .tray { grid-template-columns: auto minmax(0, 1fr); align-items: center; }
+  .tray > .row { grid-column: 1; grid-row: 1; flex-wrap: nowrap; position: static; }
+  .tray > .pots { grid-column: 2; grid-row: 1; justify-content: flex-end; gap: 10px; padding: 4px 6px 6px; }
+  .tray > .shelf { grid-column: 1 / -1; }
+  .tray { position: relative; }
+  .row #clear { margin-left: 6px; }
+}

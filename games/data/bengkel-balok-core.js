@@ -31,6 +31,9 @@
     return index < 0 ? state : edit(state, state.stamps.filter((_, i) => i !== index))
   }
 
+  // one finger stroke (many placements or erasures) becomes one undo step
+  const merge = (before, after) => before.stamps === after.stamps ? before : edit(before, after.stamps)
+
   const clear = state => state.stamps.length ? edit(state, []) : state
   const undo = state => state.history.length ? {
     stamps: state.history.at(-1), history: state.history.slice(0, -1)
@@ -91,7 +94,7 @@
     return create()
   }
 
-  return { create, place, hit, erase, clear, undo, occupied, groups,
+  return { create, place, hit, erase, clear, undo, merge, occupied, groups,
     count: state => occupied(state).size,
     serialise: state => JSON.stringify({ v: 1, stamps: state.stamps }), restore }
 })

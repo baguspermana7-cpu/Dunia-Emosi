@@ -9,16 +9,20 @@
   const saveDialog = $('save-dialog')
   const SAVE_KEY = 'bengkel-balok-v1'
   const SLOT_COUNT = 3
-  const INITIAL_ZOOM = 20
+  const ZOOM_MIN = 12, ZOOM_MAX = 72
+  const POP_MS = 160, FADE_MS = 140, GLIDE_MS = 180, BLINK_EVERY = 4200, BLINK_MS = 140
+  const calm = matchMedia('(prefers-reduced-motion: reduce)')
+  const born = new WeakMap()   // stamp -> time it was placed (for the pop)
   const drawAssets = new Map()
-  const camera = { x: 0, y: 0, zoom: INITIAL_ZOOM }
+  const camera = { x: 0, y: 0, zoom: 20 }
   const pointers = new Map()
   const toolNames = { erase: 'Penghapus', dropper: 'Penetes', pan: 'Penggeser bidang' }
   let state = core.create(), entries = [], active = 0, rotation = 0
   let tool = 'stamp', hue = 12, brightness = 0, grid = true, night = false
   let pointer = null, hovering = false, gesture = null, clearTimer, noticeTimer, audio
   let slot = 0, slots = Array(SLOT_COUNT).fill(null), groups = []
-  let width = 0, height = 0
+  let width = 0, height = 0, fitted = false
+  let gone = [], glide = null, animUntil = 0, raf = 0, blinkKey = ''
 
   const icons = {
     home: 'M3 11l9-7 9 7M6 10v10h12V10m-8 10v-6h4v6',
@@ -68,22 +72,102 @@
     return { ...entry, cells }
   }
 
-  function drawFace(g, variant) {
-    g.fillStyle = ['#302536', '#213b3c', '#532d27'][variant % 3]
-    for (const x of [.3, .7]) {
-      g.beginPath()
-      g.ellipse(x, .38 + (x > .5 ? (variant % 3 - 1) * .06 : 0),
-        .055 + variant % 4 * .009, .09 - variant % 5 * .012, 0, 0, Math.PI * 2)
-      g.fill()
+  // PRD-62 section 10: twelve original faces drawn in a 1x1 box. Each row: eyes, where they look, brows, mouth, cheeks.
+  const FACES = [
+    { eye: 'round', mouth: 'grin', cheeks: true },                                  // riang
+    { eye: 'lid', mouth: 'smile' },                                                 // teduh
+    { eye: 'round', look: [.25, -.3], brow: [-.5, .1], mouth: 'o-small' },          // penasaran
+    { eye: 'wide', brow: [-.25, -.25], mouth: 'o' },                                // kaget
+    { eye: 'round', look: [.35, 0], glasses: true, mouth: 'flat' },                 // jeli
+    { eye: 'round', look: [-.1, .4], mouth: 'wavy', cheeks: true, blush: .75 },     // malu
+    { eye: 'lid', low: true, mouth: 'yawn' },                                       // kantuk
+    { eye: 'arc', brow: [.1, .1], mouth: 'smirk' },                                 // bangga
+    { eye: 'squeeze', mouth: 'laugh', cheeks: true },                               // geli
+    { eye: 'wink', mouth: 'smile', tilt: .12 },                                     // santai
+    { eye: 'uneven', brow: [-.35, .35], mouth: 'wavy' },                            // bingung
+    { eye: 'round', brow: [.4, .4], mouth: 'firm' }                                 // sigap
+  ]
+  const INK = '#2b1d14', WHITE = '#fffaf0'
+
+  function drawFace(g, variant, shut) {
+    const f = FACES[variant % FACES.length], look = f.look || [0, 0]
+    g.lineCap = g.lineJoin = 'round'
+    if (f.cheeks) {
+      g.fillStyle = 'rgba(214, 72, 72, ' + (f.blush || .4) + ')'
+      for (const x of [.17, .83]) { g.beginPath(); g.ellipse(x, .6, .09, .06, 0, 0, Math.PI * 2); g.fill() }
     }
-    g.strokeStyle = g.fillStyle
-    g.lineWidth = .055
-    g.lineCap = 'round'
+    for (const side of [-1, 1]) {
+      const x = .5 + side * .19, y = .4, r = f.eye === 'wide' ? .135 : f.eye === 'uneven' ? (side < 0 ? .13 : .085) : .11
+      const closed = shut || f.eye === 'arc' || f.eye === 'squeeze' || (f.eye === 'wink' && side > 0)
+      g.strokeStyle = INK
+      g.lineWidth = .045
+      if (closed) {
+        g.beginPath()
+        if (f.eye === 'squeeze' && !shut) { g.moveTo(x - side * .09, y - .07); g.lineTo(x + side * .07, y); g.lineTo(x - side * .09, y + .07) }
+        else if (f.eye === 'arc' && !shut) g.arc(x, y + .05, .09, Math.PI * 1.1, Math.PI * 1.9)
+        else g.arc(x, y - .05, .09, Math.PI * .15, Math.PI * .85)
+        g.stroke()
+      } else {
+        g.fillStyle = WHITE
+        g.beginPath(); g.ellipse(x, y, r, r * 1.12, 0, 0, Math.PI * 2); g.fill(); g.stroke()
+        const pr = f.eye === 'wide' ? r * .34 : r * .52, px = x + look[0] * (r - pr), py = y + look[1] * (r - pr) + (f.eye === 'lid' ? r * .25 : 0)
+        g.fillStyle = INK
+        g.beginPath(); g.arc(px, py, pr, 0, Math.PI * 2); g.fill()
+        g.fillStyle = WHITE
+        g.beginPath(); g.arc(px - pr * .35, py - pr * .35, pr * .32, 0, Math.PI * 2); g.fill()
+        if (f.eye === 'lid') {   // a heavy upper lid
+          const drop = f.low ? r * .38 : 0
+          g.save()
+          g.beginPath(); g.ellipse(x, y, r, r * 1.12, 0, 0, Math.PI * 2); g.clip()
+          g.fillStyle = '#e3cfa8'
+          g.fillRect(x - r, y - r * 1.2, r * 2, r * 1.2 + drop)
+          g.restore()
+          g.strokeStyle = INK; g.lineWidth = .04
+          g.beginPath(); g.moveTo(x - r, y + drop); g.lineTo(x + r, y + drop); g.stroke()
+          g.beginPath(); g.ellipse(x, y, r, r * 1.12, 0, 0, Math.PI * 2); g.stroke()
+        }
+      }
+      if (f.glasses) {
+        g.strokeStyle = INK; g.lineWidth = .04
+        g.beginPath(); g.arc(x, y, .155, 0, Math.PI * 2); g.stroke()
+        if (side < 0) { g.beginPath(); g.moveTo(.5 - .04, y); g.lineTo(.5 + .04, y); g.stroke() }
+      }
+      if (f.brow) {
+        const lean = f.brow[side < 0 ? 0 : 1] * side * .09, by = y - r * 1.12 - .075
+        g.strokeStyle = INK; g.lineWidth = .05
+        g.beginPath(); g.moveTo(x - .09, by + lean); g.lineTo(x + .09, by - lean); g.stroke()
+      }
+    }
+    g.strokeStyle = INK
+    g.lineWidth = .05
+    const my = .7, m = f.mouth
     g.beginPath()
-    g.moveTo(.32, .65)
-    g.quadraticCurveTo(.5, .43 + (variant % 6) * .094, .68, .65)
+    if (m === 'grin' || m === 'laugh') {
+      g.moveTo(.3, my - .04); g.quadraticCurveTo(.5, my + (m === 'laugh' ? .3 : .24), .7, my - .04); g.closePath()
+      g.fillStyle = '#7a2424'; g.fill(); g.stroke()
+      g.fillStyle = '#ee7b7b'
+      g.beginPath(); g.ellipse(.5, my + (m === 'laugh' ? .1 : .075), .09, .045, 0, 0, Math.PI * 2); g.fill()
+      return
+    }
+    if (m === 'o' || m === 'o-small' || m === 'yawn') {
+      const rx = m === 'o' ? .085 : m === 'yawn' ? .075 : .05, ry = m === 'o' ? .11 : m === 'yawn' ? .1 : .055
+      g.ellipse(.5, my + .03, rx, ry, 0, 0, Math.PI * 2)
+      g.fillStyle = '#7a2424'; g.fill(); g.stroke()
+      return
+    }
+    if (m === 'smile') { g.moveTo(.34 + (f.tilt || 0), my - .02); g.quadraticCurveTo(.5 + (f.tilt || 0), my + .13, .66 + (f.tilt || 0), my - .02 - (f.tilt || 0)) }
+    else if (m === 'flat') { g.moveTo(.38, my + .03); g.quadraticCurveTo(.5, my + .06, .62, my + .03) }
+    else if (m === 'firm') { g.moveTo(.37, my + .02); g.quadraticCurveTo(.5, my + .09, .63, my + .02) }
+    else if (m === 'smirk') { g.moveTo(.34, my + .04); g.quadraticCurveTo(.52, my + .12, .68, my - .05) }
+    else { g.moveTo(.33, my + .04); g.bezierCurveTo(.41, my - .05, .45, my + .11, .5, my + .03); g.bezierCurveTo(.55, my - .05, .6, my + .11, .67, my + .02) }
     g.stroke()
   }
+
+  const reduced = () => calm.matches
+  const faceNo = stamp => stamp.vector.startsWith('face-') ? Number(stamp.vector.slice(5)) : -1
+  // each face blinks on its own beat (offset from where it stands), never while motion is reduced
+  const shutNow = (stamp, now = performance.now()) => !reduced() && Number.isInteger(stamp.x) &&
+    (now + ((stamp.x * 7 + stamp.y * 13) % 17 + 17) % 17 * 240) % BLINK_EVERY < BLINK_MS
 
   function drawTrim(g, variant) {
     const sides = 3 + variant % 7
@@ -105,9 +189,9 @@
     g.fill()
   }
 
-  function drawMark(g, vector) {
+  function drawMark(g, vector, shut) {
     const glyphs = { plus: '+', minus: '−', times: '×', divide: '÷', equals: '=' }
-    if (vector.startsWith('face-')) drawFace(g, Number(vector.slice(5)))
+    if (vector.startsWith('face-')) drawFace(g, Number(vector.slice(5)), shut)
     else if (vector.startsWith('trim-')) drawTrim(g, Number(vector.slice(5)))
     else {
       g.fillStyle = '#573328'
@@ -127,7 +211,14 @@
       const w = Math.max(...stamp.cells.map(cell => cell[0])) + 1
       const h = Math.max(...stamp.cells.map(cell => cell[1])) + 1
       g.drawImage(asset, 0, 0, w, h)
-    } else drawMark(g, stamp.vector)
+    } else {
+      if (faceNo(stamp) >= 0) {   // a face fills the largest square of its stamp, centred
+        const w = Math.max(...stamp.cells.map(cell => cell[0])) + 1, h = Math.max(...stamp.cells.map(cell => cell[1])) + 1, side = Math.min(w, h)
+        g.translate((w - side) / 2, (h - side) / 2)
+        g.scale(side, side)
+      }
+      drawMark(g, stamp.vector, shutNow(stamp))
+    }
     g.restore()
   }
 
@@ -196,12 +287,45 @@
       ? { ...shape(entry), ...cursor(), hue, brightness } : null
   }
 
+  const ease = k => 1 - Math.pow(1 - k, 3)
+  function drawScaled(stamp, scale, alpha) {
+    const z = camera.zoom, w = Math.max(...stamp.cells.map(cell => cell[0])) + 1, h = Math.max(...stamp.cells.map(cell => cell[1])) + 1
+    const cx = camera.x + (stamp.x + w / 2) * z, cy = camera.y + (stamp.y + h / 2) * z
+    ctx.save()
+    ctx.globalAlpha = alpha
+    ctx.translate(cx, cy); ctx.scale(scale, scale); ctx.translate(-cx, -cy)
+    drawStamps(ctx, [stamp], camera)
+    ctx.restore()
+  }
+
+  // keep drawing frames until the last running motion (pop, fade, camera glide) has ended
+  function kick(ms) {
+    animUntil = Math.max(animUntil, performance.now() + ms + 34)
+    if (!raf) raf = requestAnimationFrame(frame)
+  }
+  function frame() {
+    raf = 0
+    render()
+    if (performance.now() < animUntil) raf = requestAnimationFrame(frame)
+  }
+
   function render() {
+    const now = performance.now()
+    if (glide) {
+      const k = Math.min(1, (now - glide.t) / GLIDE_MS), e = ease(k)
+      for (const key of ['x', 'y', 'zoom']) camera[key] = glide.from[key] + (glide.to[key] - glide.from[key]) * e
+      if (k >= 1) glide = null
+      $('zoom').value = $('zoom-value').value = Math.round(camera.zoom)
+    }
     const point = cursor()
     ctx.fillStyle = night ? '#211c1b' : '#fbf1dc'
     ctx.fillRect(0, 0, width, height)
     if (grid) drawGrid()
-    drawStamps(ctx, state.stamps, camera)
+    const popping = state.stamps.filter(stamp => now - (born.get(stamp) ?? -1e9) < POP_MS)
+    drawStamps(ctx, popping.length ? state.stamps.filter(stamp => !popping.includes(stamp)) : state.stamps, camera)
+    for (const stamp of popping) drawScaled(stamp, .6 + .4 * ease((now - born.get(stamp)) / POP_MS), 1)
+    gone = gone.filter(item => now - item.t < FADE_MS)
+    for (const item of gone) { const k = (now - item.t) / FADE_MS; drawScaled(item.stamp, 1 - .35 * k, 1 - k) }
     const ghost = preview()
     if (ghost) {
       ctx.globalAlpha = .54
@@ -214,12 +338,24 @@
     $('stamp-name').textContent = toolNames[tool] || chosen()?.name || 'Memuat katalog'
   }
 
+  // faces blink: redraw only when some face opens or shuts its eyes
+  setInterval(() => {
+    if (document.hidden || reduced()) return
+    const key = state.stamps.filter(stamp => faceNo(stamp) >= 0 && shutNow(stamp)).map(stamp => stamp.x + ',' + stamp.y).join(' ')
+    if (key !== blinkKey) { blinkKey = key; render() }
+  }, 60)
+
   function resize() {
     const rect = canvas.getBoundingClientRect()
     camera.x += (rect.width - width) / 2
     camera.y += (rect.height - height) / 2
     width = rect.width
     height = rect.height
+    if (!fitted && width > 0 && height > 0) {   // first layout: a grid square a finger can hit, on any screen
+      fitted = true
+      camera.zoom = clamp(Math.round(Math.min(width, height) / 9), 26, 52)
+      $('zoom').value = $('zoom-value').value = camera.zoom
+    }
     const ratio = devicePixelRatio || 1
     canvas.width = Math.round(width * ratio)
     canvas.height = Math.round(height * ratio)
@@ -228,12 +364,25 @@
   }
 
   function zoomTo(zoom, anchor, target = anchor, before = { ...camera }) {
-    camera.zoom = clamp(Math.round(zoom), 10, 40)
+    glide = null
+    camera.zoom = clamp(zoom, ZOOM_MIN, ZOOM_MAX)   // fractions while pinching: no jumps
     camera.x = target.x - (anchor.x - before.x) * camera.zoom / before.zoom
     camera.y = target.y - (anchor.y - before.y) * camera.zoom / before.zoom
-    $('zoom').value = camera.zoom
-    $('zoom-value').value = camera.zoom
+    $('zoom').value = $('zoom-value').value = Math.round(camera.zoom)
     render()
+  }
+
+  // buttons move the camera over GLIDE_MS instead of jumping
+  function glideTo(to) {
+    const from = glide ? glide.to : { ...camera }
+    const next = { x: to.x ?? from.x, y: to.y ?? from.y, zoom: to.zoom ?? from.zoom }
+    if (reduced()) { glide = null; Object.assign(camera, next); $('zoom').value = $('zoom-value').value = Math.round(camera.zoom); return render() }
+    glide = { from: { ...camera }, to: next, t: performance.now() }
+    kick(GLIDE_MS)
+  }
+  function zoomStep(factor) {
+    const from = glide ? glide.to : camera, zoom = clamp(Math.round(from.zoom * factor), ZOOM_MIN, ZOOM_MAX), c = { x: width / 2, y: height / 2 }
+    glideTo({ zoom, x: c.x - (c.x - from.x) * zoom / from.zoom, y: c.y - (c.y - from.y) * zoom / from.zoom })
   }
 
   function setTool(next) {
@@ -343,30 +492,52 @@
     note.stop(t + .12)
   }
 
-  function tap() {
+  function pickUp() {
     const { x, y } = cursor()
-    if (tool === 'stamp' && chosen()) {
-      change(core.place(state, shape(chosen()), x, y, hue, brightness))
-      tone(392)
+    const stamp = state.stamps[core.hit(state, x, y)]
+    if (!stamp) return
+    const index = entries.findIndex(entry => entry.key === stamp.key)
+    if (index >= 0) select(index)
+    const source = chosen()
+    if (source?.key === stamp.key) {
+      for (let turn = 0; turn < 4; turn++) {
+        rotation = turn
+        if (JSON.stringify(shape(source).cells) === JSON.stringify(stamp.cells)) break
+      }
     }
-    if (tool === 'erase' && core.hit(state, x, y) >= 0) {
+    ink(stamp.hue, stamp.brightness)
+  }
+
+  // one step of a finger stroke at a canvas point: place the stamp (Cap) or remove what is there (Hapus)
+  function strokeAt(point) {
+    const { x, y } = cellAt(point), key = x + ',' + y
+    if (gesture.cell === key) return
+    gesture.cell = key
+    if (tool === 'stamp' && chosen()) {
+      const piece = shape(chosen()), cells = piece.cells.map(([dx, dy]) => (x + dx) + ',' + (y + dy))
+      if (cells.some(cell => gesture.cells.has(cell))) return   // never stack a stroke on itself
+      for (const cell of cells) gesture.cells.add(cell)
+      change(core.place(state, piece, x, y, hue, brightness))
+      if (!reduced()) { born.set(state.stamps.at(-1), performance.now()); kick(POP_MS) }
+      tone(392)
+    } else if (tool === 'erase') {
+      const index = core.hit(state, x, y)
+      if (index < 0) return
+      if (!reduced()) { gone.push({ stamp: state.stamps[index], t: performance.now() }); kick(FADE_MS) }
       change(core.erase(state, x, y))
       tone(196)
     }
-    if (tool === 'dropper') {
-      const stamp = state.stamps[core.hit(state, x, y)]
-      if (!stamp) return
-      const index = entries.findIndex(entry => entry.key === stamp.key)
-      if (index >= 0) select(index)
-      const source = chosen()
-      if (source?.key === stamp.key) {
-        for (let turn = 0; turn < 4; turn++) {
-          rotation = turn
-          if (JSON.stringify(shape(source).cells) === JSON.stringify(stamp.cells)) break
-        }
-      }
-      ink(stamp.hue, stamp.brightness)
-    }
+  }
+  function strokeTo(point) {
+    const from = gesture.last, steps = Math.max(1, Math.ceil(Math.hypot(point.x - from.x, point.y - from.y) / (camera.zoom / 2)))
+    for (let i = 1; i <= steps; i++) strokeAt({ x: from.x + (point.x - from.x) * i / steps, y: from.y + (point.y - from.y) * i / steps })
+  }
+  const stroking = () => gesture?.base && (tool === 'stamp' || tool === 'erase')
+  function endStroke(cancel) {
+    if (!gesture?.base) return
+    const base = gesture.base
+    gesture.base = null
+    if (cancel) { gone = []; change(base) } else if (state.stamps !== base.stamps) change(core.merge(base, state))
   }
 
   function position(event) {
@@ -385,8 +556,15 @@
     hovering = true
     pointers.set(event.pointerId, pointer)
     canvas.setPointerCapture(event.pointerId)
-    if (pointers.size === 1) gesture = { start: pointer, last: pointer, moved: false }
-    if (pointers.size === 2) gesture = { pinch: pinch(), camera: { ...camera }, moved: true }
+    if (pointers.size === 1) {
+      gesture = { start: pointer, last: pointer, moved: false, t: performance.now(), base: state, cells: new Set(), cell: '' }
+      if (stroking()) strokeAt(pointer)
+    }
+    if (pointers.size === 2) {   // a second finger soon after the first: that was a pinch, not a placement
+      endStroke(performance.now() - (gesture?.t ?? 0) < 250)
+      glide = null
+      gesture = { pinch: pinch(), camera: { ...camera }, moved: true }
+    }
     render()
   })
 
@@ -398,7 +576,8 @@
       const next = pinch()
       zoomTo(gesture.camera.zoom * next.size / gesture.pinch.size, gesture.pinch.anchor, next.anchor, gesture.camera)
     } else if (gesture?.start) {
-      if (Math.hypot(pointer.x - gesture.start.x, pointer.y - gesture.start.y) > 5) gesture.moved = true
+      if (Math.hypot(pointer.x - gesture.start.x, pointer.y - gesture.start.y) > 12) gesture.moved = true
+      if (stroking()) strokeTo(pointer)
       if (tool === 'pan') {
         camera.x += pointer.x - gesture.last.x
         camera.y += pointer.y - gesture.last.y
@@ -412,7 +591,8 @@
     if (!pointers.delete(event.pointerId)) return
     pointer = position(event)
     if (!pointers.size) {
-      if (event.type === 'pointerup' && !gesture?.moved && tool !== 'pan') tap()
+      if (event.type === 'pointerup' && !gesture?.moved && tool === 'dropper') pickUp()
+      endStroke(false)
       gesture = null
     }
     if (event.pointerType !== 'mouse') hovering = false
@@ -433,8 +613,9 @@
     thumb.width = 120
     thumb.height = 92
     thumb.setAttribute('aria-hidden', 'true')
-    const zoom = Math.min(62 / entry.width, 62 / entry.height)
-    drawStamps(thumb.getContext('2d'), [{ ...entry, x: 0, y: 0, hue, brightness }],
+    const face = entry.vector.startsWith('face-'), zoom = Math.min((face ? 78 : 62) / entry.width, (face ? 78 : 62) / entry.height)
+    // a face is shown on a block of the current colour, as it will look once placed
+    drawStamps(thumb.getContext('2d'), [...(face ? [{ ...entry, key: 'unit', vector: 'block', x: 0, y: 0, hue, brightness }] : []), { ...entry, x: 0, y: 0, hue, brightness }],
       { zoom, x: (120 - entry.width * zoom) / 2, y: (86 - entry.height * zoom) / 2 })
     return thumb
   }
@@ -483,9 +664,13 @@
     $('catalog-title').textContent = folder === null ? 'Katalog stempel' : 'Map ' + folder
     $('folders').disabled = folder === null
     const items = $('catalog-items')
-    const folders = ['0', ...Array.from({ length: 19 }, (_, i) => String(i + 1)),
+    const folders = ['Wajah', '0', ...Array.from({ length: 19 }, (_, i) => String(i + 1)),
       'Puluhan', 'Tanda hitung', 'Lain-lain', 'Kustom']
-    const buttons = folder === null ? folders.map(name => itemButton(name, () => openFolder(name))) :
+    const buttons = folder === null ? folders.map(name => {
+      const button = itemButton(name, () => openFolder(name)), first = name === 'Wajah' && entries.find(entry => entry.folder === name)
+      if (first) button.prepend(thumbnail(first))
+      return button
+    }) :
       entries.filter(entry => entry.folder === folder).map(entry => {
         const button = itemButton(entry.name, () => { select(entries.indexOf(entry)); catalogue.close() })
         button.prepend(thumbnail(entry))
@@ -542,9 +727,8 @@
   }
 
   function pan(dx, dy) {
-    camera.x -= dx * camera.zoom
-    camera.y -= dy * camera.zoom
-    render()
+    const from = glide ? glide.to : camera
+    glideTo({ x: from.x - dx * from.zoom, y: from.y - dy * from.zoom })
   }
 
   function confirmClear() {
@@ -574,9 +758,9 @@
     for (const [id, x, y] of [['left', -1, 0], ['right', 1, 0], ['up', 0, -1], ['down', 0, 1]]) {
       $(id).onclick = () => pan(x, y)
     }
-    for (const [id, step] of [['zoom-in', 5], ['zoom-out', -5]]) $(id).onclick = () => zoomTo(camera.zoom + step, { x: width / 2, y: height / 2 })
+    for (const [id, factor] of [['zoom-in', 1.25], ['zoom-out', .8]]) $(id).onclick = () => zoomStep(factor)
     pots()
-    $('centre').onclick = () => { camera.x = width / 2; camera.y = height / 2; render() }
+    $('centre').onclick = () => glideTo({ x: width / 2, y: height / 2 })
     $('grid').onclick = () => { grid = !grid; $('grid').setAttribute('aria-pressed', grid); render() }
     $('night').onclick = () => {
       night = !night
@@ -630,7 +814,8 @@
 
   globalThis.render_game_to_text = () => JSON.stringify({
     camera, cursor: cursor(), ghost: preview(), stamps: state.stamps, active: chosen()?.key,
-    name: chosen()?.name, tool, grid, night, slot, count: groups.reduce((n, group) => n + group.length, 0)
+    name: chosen()?.name, tool, grid, night, slot, gliding: !!glide, shut: state.stamps.filter(stamp => faceNo(stamp) >= 0 && shutNow(stamp)).length,
+    undo: state.history.length, popping: state.stamps.filter(stamp => performance.now() - (born.get(stamp) ?? -1e9) < POP_MS).length, count: groups.reduce((n, group) => n + group.length, 0)
   })
 
   lockGameAvatarSession()
