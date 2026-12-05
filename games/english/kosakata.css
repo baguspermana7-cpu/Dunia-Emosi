@@ -26,6 +26,7 @@ body.kv > main.u-wrap { flex: 1 1 auto; display: flex; flex-direction: column; w
 .kv-meter { position: relative; display: block; height: 12px; border-radius: 99px; background: var(--u-surface-2); overflow: hidden; }
 .kv-meter > i { position: absolute; inset: 0; border-radius: 99px; background: #9bd3f7; transform-origin: left; transform: scaleX(var(--p, 0)); }
 .kv-meter > i.kv-strong { background: #1f9d55; }
+.kv-review { width: 100%; min-height: 54px; margin-top: 10px; justify-content: center; font-weight: 800; font-size: 17px; background: #ddf4ff; border: 2px solid #1cb0f6; color: #1076a8; box-shadow: 0 3px 0 #1cb0f6; }
 .kv-path { display: flex; flex-direction: column; align-items: center; padding: 6px 0 96px; }
 .kv-unit { align-self: stretch; display: flex; flex-direction: column; gap: 2px; margin: 18px 0 10px; padding: 14px 18px; border-radius: 18px; color: #fff; background: hsl(var(--h) 72% 46%); box-shadow: 0 5px 0 hsl(var(--h) 72% 34%); }
 .kv-unit b { font: 400 22px var(--u-display); }

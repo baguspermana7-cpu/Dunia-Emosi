@@ -103,6 +103,21 @@
     return steps
   }
 
+  /* ── review: the words whose box date has come, weakest first (PRD-60 section 27.4) ──────────────────────── */
+  function due (idx, state, today) {
+    return idx.words.filter(function (w) { var s = state.words[w.en]; return s && s.seen && s.due <= today })
+      .sort(function (a, b) { var x = wordOf(state, a.en), y = wordOf(state, b.en); return x.box - y.box || x.due - y.due })
+  }
+  // up to 10 due words; a word in a higher box gets a harder kind of question. Under 3 due words: no session.
+  function review (idx, state, today, seed, has) {
+    var rnd = rng(seed || 1), words = due(idx, state, today).slice(0, 10), steps = [], top = idx.mode === 'kecil' ? 3 : 4
+    if (words.length < 3) return steps
+    shuffle(words, rnd).forEach(function (w) { var st = STAGES[Math.min(top, Math.max(2, wordOf(state, w.en).box))], s = ask(idx, w, st.b, st, rnd, has); s.old = true; steps.push(s) })
+    var ids = {}, pairs = shuffle(words, rnd).filter(function (w) { if (ids[w.id]) return false; ids[w.id] = 1; return true }).slice(0, 6)
+    if (pairs.length >= 3) steps.push({ t: 'match', pairs: pairs.map(function (w) { return { w: w.i, en: w.en, id: w.id } }) })
+    return steps
+  }
+
   function norm (s) { return String(s == null ? '' : s).trim().toLowerCase().replace(/\s+/g, ' ') }
   function grade (step, response) { return norm(response) === norm(step.answer) }
 
@@ -119,10 +134,11 @@
       next.words[en] = { box: box, due: today + GAP[box], seen: w.seen + 1, right: w.right + per[en].filter(Boolean).length, wrong: w.wrong + per[en].filter(function (x) { return !x }).length }
     })
     var total = log.length, share = total ? right / total : 0, stars = share >= 0.9 ? 3 : share >= 0.75 ? 2 : share >= 0.5 ? 1 : 0
+    if (!n) return { stars: stars, right: right, total: total, state: next }   // a review session belongs to no level
     var key = idx.mode + ':' + n, old = next.levels[key]
     next.levels[key] = { stars: Math.max(stars, old ? old.stars : 0), best: Math.max(right, old ? old.best : 0), tries: (old ? old.tries : 0) + 1 }
     return { stars: stars, right: right, total: total, state: next }
   }
 
-  return { index: index, session: session, grade: grade, finish: finish, newState: newState, starsOf: starsOf, unlocked: unlocked, stats: stats, stageOf: stageOf, blank: blank, STAGES: STAGES, PER_LEVEL: PER_LEVEL, rng: rng, shuffle: shuffle }
+  return { index: index, session: session, grade: grade, finish: finish, newState: newState, starsOf: starsOf, unlocked: unlocked, stats: stats, due: due, review: review, stageOf: stageOf, blank: blank, STAGES: STAGES, PER_LEVEL: PER_LEVEL, rng: rng, shuffle: shuffle }
 })

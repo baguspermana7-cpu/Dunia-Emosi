@@ -95,6 +95,18 @@ check('progress: a pass opens the next level, boxes move, a failed word comes ba
   assert.equal(E.starsOf(E.finish(idx, good.state, 1, words.map(en => ({ en, ok: false })), 102).state, 'sd', 1), good.stars, 'a worse try lowered the stars')
 })
 
+check('review: due words come back on their date, weakest first, in a session that can be answered and touches no level', v => {
+  const idx = E.index(v, 'sd'), words = idx.levels[0].words.map(i => idx.words[i].en)
+  const st = E.finish(idx, E.newState(), 1, words.map((en, i) => ({ en, ok: i !== 0 })), 100).state
+  assert.equal(E.due(idx, st, 100).length, 0, 'due on the day it was learned'); assert.equal(E.review(idx, st, 100, 1, { sound: () => true }).length, 0)
+  const d = E.due(idx, st, 101); assert.equal(d.length, 6); assert.equal(d[0].en, words[0], 'the missed word is not first')
+  const steps = E.review(idx, st, 101, 7, { sound: () => true }), asked = steps.filter(s => s.t !== 'match')
+  assert.equal(asked.length, 6); assert.ok(asked.every(s => s.old && E.grade(s, s.answer) && !E.grade(s, s.answer + 'x'))); assert.equal(steps[steps.length - 1].t, 'match')
+  const after = E.finish(idx, st, 0, asked.map(s => ({ en: s.en, ok: true })), 101)
+  assert.deepEqual(Object.keys(after.state.levels), Object.keys(st.levels), 'a review wrote a level'); assert.equal(E.due(idx, after.state, 101).length, 0)
+  assert.ok(after.state.words[words[1]].due > st.words[words[1]].due)
+}, v => { v.words.splice(0, 0, ...[]); const E0 = E.due; E.due = () => [] ; setTimeout(() => { E.due = E0 }) })
+
 const mutate = process.argv.includes('--mutate')
 let bad = 0
 for (const c of checks) {

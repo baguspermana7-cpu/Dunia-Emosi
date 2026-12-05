@@ -6,6 +6,7 @@
 //   K3 a wrong answer: the bottom sheet turns red and names the right answer; the level then gives fewer than 3 stars
 //   K4 progress survives a reload; switching the learner changes the number of levels
 //   K5 a late level (stage 3 or 4) asks to spell or type and runs a speed round that ends by itself
+//   K6 due words come back two days later as one review session that changes no level
 // at 390x844, 1000x657 and 844x390
 import puppeteer from 'puppeteer'
 const BASE = (process.env.QA_BASE || 'http://127.0.0.1:8089').replace(/\/$/, '')
@@ -40,7 +41,7 @@ async function answer (p, right) {
 const geometry = p => p.evaluate(() => {
   const go = document.getElementById('kv-go').getBoundingClientRect(), stage = document.getElementById('kv-stage').getBoundingClientRect()
   return { goBottom: Math.round(go.bottom), goH: Math.round(go.height), vh: innerHeight, scrollX: document.documentElement.scrollWidth - innerWidth, scrollY: document.documentElement.scrollHeight - innerHeight, stageH: Math.round(stage.height),
-    small: [...document.querySelectorAll('#kv-lesson button:not([hidden])')].filter(e => e.offsetParent && (e.getBoundingClientRect().height < 47.5 || e.getBoundingClientRect().width < 47.5)).map(e => e.className).slice(0, 3) }
+    small: [...document.querySelectorAll('#kv-lesson button:not([hidden])')].filter(e => e.offsetParent && (e.offsetHeight < 48 || e.offsetWidth < 48)   /* layout size: the entrance animation scales the box */).map(e => e.className).slice(0, 3) }
 })
 
 try {
@@ -112,6 +113,21 @@ try {
       await p.click('.kv-mode[data-mode="kecil"]'); await sleep(200); const kid = (await st(p)).levels
       await p.click('.kv-mode[data-mode="sd"]'); await sleep(200)
       ok(back.xp === xp && keep[0] === 3 && keep[1] === stars2 && adult > back.levels && kid < back.levels, `K4: after a reload points ${back.xp} (was ${xp}), stars ${keep.join('/')}; levels: small child ${kid}, school ${back.levels}, adult ${adult}`)
+      // K6: no review on the day of learning; two days later the due words come back as "Ulangan hari ini"
+      const sameDay = await p.evaluate(() => ({ btn: !!document.getElementById('kv-review'), due: window.__kosakata.state().due }))
+      await p.evaluate(() => { const R = Date, shift = 2 * 864e5; window.Date = class extends R { constructor (...a) { if (a.length) super(...a); else super(R.now() + shift) } static now () { return R.now() + shift } } })
+      await p.click('.kv-mode[data-mode="sd"]'); await sleep(250)
+      const later = await p.evaluate(() => ({ btn: (document.getElementById('kv-review') || {}).textContent || '', due: window.__kosakata.state().due }))
+      if (SHOTS) await p.screenshot({ path: `${SHOTS}/kv-review-${tag}.png` })
+      let revKinds = {}, revEnd = null
+      if (later.btn) {
+        await p.click('#kv-review'); await p.waitForFunction(() => window.__kosakata.state().lesson)
+        for (let guard = 0; guard < 40; guard++) { const s = await st(p); if (s.screen !== 'kv-lesson') break; revKinds[s.lesson.kind] = (revKinds[s.lesson.kind] || 0) + 1; const t = await answer(p, true); if (t !== 'meet' && t !== 'match' && t !== 'kilat') await p.click('#kv-go') }
+        revEnd = await p.evaluate(() => ({ h: document.getElementById('kv-done-h').textContent, again: document.getElementById('kv-again').hidden, due: window.__kosakata.state().due, s1: window.__kosakata.stars(1) }))
+        await p.click('#kv-tomap'); await sleep(200)
+      }
+      ok(!sameDay.btn && sameDay.due === 0 && /Ulangan hari ini: 10 kata/.test(later.btn) && later.due === 12 && revEnd && revEnd.h === 'Ulangan selesai' && revEnd.again && revEnd.due === 2 && revEnd.s1 === 3 && !revKinds.meet,
+        `K6: on the day of learning due ${sameDay.due}, button ${sameDay.btn}; two days later "${later.btn}" (due ${later.due}); session kinds ${Object.entries(revKinds).map(([k, v]) => k + ' ' + v).join(', ')}; ended "${revEnd && revEnd.h}", due left ${revEnd && revEnd.due}, level 1 stars still ${revEnd && revEnd.s1}`)
       // K5: a late level
       const late = back.levels
       await p.evaluate(n => window.__kosakata.start(n, 5), late); await sleep(200)

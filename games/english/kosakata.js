@@ -68,6 +68,8 @@
     while (cur < idx.levels.length && E.starsOf(meta.core, mode, cur) >= 1) cur++
     $('kv-title').textContent = 'Kosakata'; $('kv-bar').hidden = true; $('kv-combo').hidden = true; $('kv-streak').hidden = false; $('kv-xp').hidden = false
     $('kv-sum').innerHTML = '<div class="kv-sum-n"><b>' + s.seen + '</b> dari ' + s.total + ' kata sudah dikenal, <b>' + s.strong + '</b> sudah kuat</div><span class="kv-meter"><i style="--p:' + (s.seen / s.total).toFixed(3) + '"></i><i class="kv-strong" style="--p:' + (s.strong / s.total).toFixed(3) + '"></i></span>'
+    var nd = E.due(idx, meta.core, today()).length
+    if (nd >= 3) $('kv-sum').insertAdjacentHTML('beforeend', '<button type="button" class="u-btn kv-review" id="kv-review">Ulangan hari ini: ' + Math.min(10, nd) + ' kata' + (nd > 10 ? ' (dari ' + nd + ')' : '') + '</button>')
     var html = '', topic = ''
     idx.levels.forEach(function (l, i) {
       if (l.topic !== topic) {
@@ -97,9 +99,10 @@
   /* ── lesson ────────────────────────────────────────────────────────────── */
   function start (n, seed) {
     $('kv-sheet').hidden = true
-    var steps = E.session(idx, n, meta.core, seed || ((Date.now() & 0x7fffffff) || 1), { sound: hasSound })
+    var sd = seed || ((Date.now() & 0x7fffffff) || 1), steps = n ? E.session(idx, n, meta.core, sd, { sound: hasSound }) : E.review(idx, meta.core, today(), sd, { sound: hasSound })   // n 0 = today's review
+    if (!steps.length) return map()
     les = { n: n, steps: steps, i: 0, log: [], combo: 0, best: 0, t0: Date.now(), pick: null, done: false }
-    $('kv-title').textContent = idx.levels[n - 1].name; $('kv-bar').hidden = false; $('kv-streak').hidden = true; $('kv-xp').hidden = true
+    $('kv-title').textContent = n ? idx.levels[n - 1].name : 'Ulangan'; $('kv-bar').hidden = false; $('kv-streak').hidden = true; $('kv-xp').hidden = true
     show('kv-lesson'); step()
   }
   function record (en, ok) {
@@ -202,8 +205,9 @@
     meta.core = res.state; meta.xp += gain
     if (res.stars && meta.days.indexOf(t) < 0) meta.days = meta.days.concat(t).slice(-60)
     save()
-    var l = idx.levels[les.n - 1], secs = Math.round((Date.now() - les.t0) / 1000), next = idx.levels[les.n]
-    $('kv-done-h').textContent = res.stars ? 'Level ' + les.n + ' selesai' : 'Belum lulus, coba lagi'
+    var l = les.n ? idx.levels[les.n - 1] : { words: idx.words.filter(function (w) { return les.log.some(function (e) { return e.en === w.en }) }).map(function (w) { return w.i }) }, secs = Math.round((Date.now() - les.t0) / 1000), next = les.n ? idx.levels[les.n] : null
+    $('kv-done-h').textContent = !les.n ? 'Ulangan selesai' : res.stars ? 'Level ' + les.n + ' selesai' : 'Belum lulus, coba lagi'
+    $('kv-again').hidden = !les.n
     $('kv-stars').setAttribute('aria-label', res.stars + ' dari 3 bintang')
     $('kv-stars').innerHTML = [1, 2, 3].map(function (k) { return '<i class="' + (res.stars >= k ? 'on' : '') + '" style="--i:' + k + '">' + ICON.star + '</i>' }).join('')
     $('kv-tiles').innerHTML = '<div><b>' + Math.round(100 * res.right / Math.max(1, res.total)) + ' %</b><span>tepat</span></div><div><b>+' + gain + '</b><span>poin</span></div><div><b>' + les.best + '</b><span>beruntun</span></div><div><b>' + Math.floor(secs / 60) + ':' + ('0' + secs % 60).slice(-2) + '</b><span>waktu</span></div>'
@@ -219,6 +223,7 @@
     if (t.dataset.say) return say(t.dataset.say)
     if (t.dataset.mode) { mode = meta.mode = t.dataset.mode; save(); return map() }
     if (t.dataset.level) return sheet(+t.dataset.level)
+    if (t.id === 'kv-review') return start(0)
     if (t.id === 'kv-start') return start(+$('kv-sheet').dataset.level)
     if (t.id === 'kv-go') return check()
     if (t.id === 'kv-next') return start(les.n + 1)
@@ -247,7 +252,7 @@
   $('kv-snd').setAttribute('aria-pressed', String(sound))
   map()
   window.__kosakata = {
-    state: function () { return { mode: mode, screen: document.body.dataset.scr, xp: meta.xp, streak: streak(), levels: idx.levels.length, words: idx.words.length, lesson: les ? { n: les.n, i: les.i, steps: les.steps.length, kind: les.steps[les.i] && les.steps[les.i].t, done: les.done, combo: les.combo, log: les.log.length } : null } },
+    state: function () { return { due: E.due(idx, meta.core, today()).length, mode: mode, screen: document.body.dataset.scr, xp: meta.xp, streak: streak(), levels: idx.levels.length, words: idx.words.length, lesson: les ? { n: les.n, i: les.i, steps: les.steps.length, kind: les.steps[les.i] && les.steps[les.i].t, done: les.done, combo: les.combo, log: les.log.length } : null } },
     step: function () { return les ? les.steps[les.i] : null },
     start: start,
     stars: function (n) { return E.starsOf(meta.core, mode, n) },

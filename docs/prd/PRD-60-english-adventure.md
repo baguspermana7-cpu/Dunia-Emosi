@@ -687,6 +687,12 @@ Kotak Leitner 0-5 per kata, jarak ulang 0, 1, 2, 4, 8, 16 hari. Kata yang salah 
 Bintang: 3 pada 90 %, 2 pada 75 %, 1 pada 50 %. Satu bintang membuka level berikutnya; percobaan lebih buruk tidak
 menurunkan bintang. Simpanan per anak (`avatarScopedGet/Set`, kunci `english-kosakata-v1`).
 
+**Ulangan hari ini (v65.61).** Peta menampilkan tombol "Ulangan hari ini: N kata" bila minimal 3 kata sudah jatuh
+tempo. Satu sesi paling banyak 10 kata, yang terlemah dulu; kata di kotak lebih tinggi mendapat jenis soal lebih
+sulit; ditutup permainan pasangan. Ulangan tidak mengubah bintang level. Hukum K6 (browser): hari belajar 0 kata
+jatuh tempo dan tombol tidak ada; dua hari kemudian "10 kata (dari 12)", selesai "Ulangan selesai", sisa 2, bintang
+level 1 tetap 3. Hukum node ke-8 di `test-english-vocab` (mutasi 3/3).
+
 ### 27.5 Pola antarmuka yang diadopsi
 Dari aplikasi belajar bahasa kelas atas diambil POLANYA saja: jalur level berkelok per topik dengan bintang dan
 gembok, gelembung "Mulai" di level saat ini, satu tugas per layar, garis kemajuan di atas, satu tombol besar di tepi
