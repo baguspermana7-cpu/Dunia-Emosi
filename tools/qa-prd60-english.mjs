@@ -245,7 +245,7 @@ try {
   {
     const { p } = await open(390, 844)
     const m = await p.evaluate(async () => { const A = window.EnglishAudio || {}, keys = Object.keys(A), bad = []; for (const k of keys) { const r = await fetch('../' + A[k], { method: 'HEAD' }).catch(() => null); if (!r || r.status !== 200) bad.push(k) } return { n: keys.length, bad } })
-    ok(m.n >= 600 && m.bad.length === 0, `A4 spoken key words: ${m.n} clips listed, ${m.bad.length} do not answer 200 ${m.bad.slice(0, 3).join(',')}`)
+    ok(m.n >= 700 && m.bad.length === 0, `A4 spoken key words: ${m.n} clips listed, ${m.bad.length} do not answer 200 ${m.bad.slice(0, 3).join(',')}`)
     await p.close()
   }
 

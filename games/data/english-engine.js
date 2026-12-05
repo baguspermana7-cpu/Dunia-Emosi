@@ -152,7 +152,7 @@
   /* ── corpus index ────────────────────────────────────────────────────── */
   /* corpus = { units: { <unit>: { kecil: [rows], sd: [rows], dewasa: [rows] } } } */
   function indexCorpus (corpus) {
-    var idx = { rows: [], bySid: {}, byLevel: {}, byUnitMode: {}, sentences: {}, count: 0 }
+    var idx = { rows: [], bySid: {}, byLevel: {}, byUnitMode: {}, sentences: {}, left: {}, count: 0 }
     MODES.forEach(function (m) { idx.byLevel[m] = []; for (var l = 0; l <= MAX_LEVEL; l++) idx.byLevel[m][l] = []; idx.byUnitMode[m] = {} })
     var units = (corpus && corpus.units) || {}
     Object.keys(units).sort().forEach(function (unit) {
@@ -164,6 +164,10 @@
           if (row.level >= 1 && row.level <= MAX_LEVEL) idx.byLevel[mode][row.level].push(row)
           ;(idx.byUnitMode[mode][unit] = idx.byUnitMode[mode][unit] || []).push(row)
           idx.sentences[mode + '|' + normalize(row.en)] = 1
+          // the word that stands before the key word, in every sentence of every mode: two key words that share one
+          // (the ___, is ___, to the ___) fit the same gap, so one is never offered as the wrong answer for the other
+          var ki = kwIndex(row)
+          if (ki >= 0) { var tk = tokenize(row.en), left = ki === 0 ? '^' : leftKind(stripPunct(tk[ki - 1]).toLowerCase()); (idx.left[row.kw] = idx.left[row.kw] || {})[left] = 1 }
         })
       })
     })
@@ -308,7 +312,19 @@
     for (var i = 0; i < types.length; i++) { r -= w[types[i]]; if (r < 0) return types[i] }
     return types[types.length - 1]
   }
-  /* wrong kw candidates: other class, other word; never makes a sentence that exists in the corpus */
+  /* words that open the same kind of gap count as one: after any of the first group comes a thing, after any of the
+     second a state */
+  var LEFT_KIND = {}
+  'a an the my your his her our their this that these those some any no one two three four five six seven eight nine ten many'.split(' ').forEach(function (w) { LEFT_KIND[w] = 'DET' })
+  'is are am was were be been feel feels felt feeling look looks seem seems get gets getting got become becomes not very so too really quite more less'.split(' ').forEach(function (w) { LEFT_KIND[w] = 'BE' })
+  function leftKind (w) { return LEFT_KIND[w] || w }
+  function sameGap (idx, a, b) {
+    var x = idx.left[a] || {}, y = idx.left[b] || {}
+    for (var k in x) if (y[k]) return true
+    return false
+  }
+  /* wrong kw candidates: other class, other word, a word that never stands after the same word as the answer (so it
+     does not also fit the gap); never makes a sentence that exists in the corpus */
   function distractorWords (idx, row, n, rnd, check) {
     var pool = shuffle((idx.byUnitMode[row.mode][row.unit] || []), rnd).concat(shuffle(idx.byLevel[row.mode][row.level] || [], rnd))
     var out = [], seen = {}
@@ -316,13 +332,15 @@
     for (var i = 0; i < pool.length && out.length < n; i++) {
       var c = pool[i]
       if (!c.kw || seen[c.kw] || c.cls === row.cls) continue
+      if (check && sameGap(idx, row.kw, c.kw)) continue                                 // a gap in a sentence: the wrong word must not fit it
       if ((c.kw.slice(-1) === 's') !== (row.kw.slice(-1) === 's')) continue          // same number shape
       if (check && !check(c.kw)) continue
       seen[c.kw] = 1; out.push(c.kw)
     }
+    var off = Math.floor(rnd() * idx.rows.length)                                      // not the same few words every time
     for (var j = 0; j < idx.rows.length && out.length < n; j += 7) {                   // wider net when a unit is small
-      var d = idx.rows[(j * 31 + 5) % idx.rows.length]
-      if (d.mode === row.mode && d.kw && !seen[d.kw] && d.cls !== row.cls && (!check || check(d.kw))) { seen[d.kw] = 1; out.push(d.kw) }
+      var d = idx.rows[(off + j * 31) % idx.rows.length]
+      if (d.mode === row.mode && d.kw && !seen[d.kw] && d.cls !== row.cls && (!check || (!sameGap(idx, row.kw, d.kw) && check(d.kw)))) { seen[d.kw] = 1; out.push(d.kw) }
     }
     return out
   }

@@ -1,0 +1,120 @@
+# PRD-63: Sisa tugas semua game, satu daftar, sampai habis
+
+- **Status:** rancangan 2026-12-05; dikerjakan per gelombang (63A … 63F), satu gelombang = satu rilis.
+- **Sumber:** owner 2026-12-05 "selesaikan semua game task2 lainnya juga, create prd". Sebelumnya: "Rancang prd dan
+  sempurnakan. Kerjakan", "continue and improve more".
+- **Isi:** semua butir PRD-58 (58A-2, 58B-2, 58C … 58G) dan audit gambar yang BELUM terbukti selesai. PRD-58 tetap
+  menjadi sumber rincian tiap butir; PRD ini adalah daftar kerja dan catatan hasilnya.
+- **Di luar PRD ini:** relokasi UAE (PRD-59), English Adventure (PRD-60), tombol suara (PRD-61). Bengkel Balok
+  (PRD-62) dibatalkan owner.
+
+## 0. Aturan
+
+1. Status diambil dari kode hari ini, bukan dari catatan lama (lihat tabel 1, kolom "Ukuran hari ini").
+2. Setiap butir punya hukum yang bisa dicek perintah. Cek baru harus merah di keadaan sekarang atau di mutasi.
+3. Yang terlihat anak difoto dan fotonya dilihat, 390x844 dan 844x390.
+4. Butir yang ternyata sudah benar ditutup dengan buktinya, tidak dikerjakan ulang.
+5. Butir yang tidak bisa dikerjakan jujur (perlu gambar baru, perlu tablet asli) ditulis sebagai batas, bukan dibuat
+   asal jadi.
+6. Aturan pustaka tetap: pustaka bernama (`assets/db/lib`) tidak dipakai di halaman Pokemon.
+
+## 1. Ukuran hari ini (2026-12-05, perintah di pohon `feat/dunia-cinema`)
+
+| Butir | Ukuran | Arti |
+|---|---|---|
+| B3 tema sinema per layar | `grep -c DuniaCinema.set game.js` = 0 | belum |
+| B5 gambar bernapas | 1 aturan di `style.css` | sebagian, perlu dicek per game |
+| B7 G8 ubin salah bergoyang | `wrongShakeAnim` 0 di `game.js` | belum |
+| B7 G18 kirim `DuniaAnswer` | 0 di `g14-g16-trains.js` | belum |
+| B7 partikel `.sparkle` tanpa emoji | 0 emoji | selesai |
+| B8 silang-pudar pindah layar | 0 aturan di `style.css` | belum |
+| C3-C8 kurikulum | `tools/test-prd58c-curriculum.mjs` tidak ada | belum (C1, C2, C9 selesai v64.97-98) |
+| D2 game membaca penguasaan | 4 berkas | sebagian |
+| D3 ulang terjadwal huruf/kata | 0 di `review-queue.js` | belum |
+| D5 dasbor tren | 0 | belum |
+| E3 Monster Candy lewat `SoalArcade` | 0 | belum |
+| E10 Stinky kartu level 2-3 | 0 | belum |
+| F4 timer tersembunyi semua halaman | `readdirSync` 0 | belum |
+| F7 gambar di atas 1 MB | 65 berkas; PNG 38 | belum (PNG turun dari 873) |
+| F8 `!important` | 1.267 (dulu 1.669) | ratchet belum ada |
+| F9 halaman dev ikut terbit | 7 berkas di akar, 0 di langkah prune | belum |
+| F10 CI | satu job, sekitar 55 menit; 2 run gagal karena gate goyah (v65.49, v65.51) | belum |
+| Gate | 281 berkas, 81 baris `node tools/` di `ci-verify.sh` | F3 belum |
+
+## 2. Gelombang
+
+### 63A Rasa main yang tertinggal [ANAK]
+
+| Butir | Perubahan | Hukum |
+|---|---|---|
+| A1 (B7) G8 | ubin huruf yang salah bergoyang | sesudah ketukan salah, ubin itu punya animasi goyang dalam 100 ms; reduced motion: tidak ada |
+| A2 (B7) G18 | jawaban kuis kereta mengirim `DuniaAnswer` | spy menerima 1 event per jawaban, benar dan salah |
+| A3 (B8) pindah layar | silang-pudar 180 ms, satu deklarasi `screenIn` | 90 ms sesudah `showScreen` layar lama punya opacity di antara 0 dan 1; reduced motion: langsung |
+| A4 (B5) napas | pembungkus gambar soal G3/G4/G7/G8 bernapas 2,4 s | dua bingkai berjarak 500 ms berbeda; reduced motion: sama |
+| A5 (B3) tema sinema | hanya bila foto membuktikan lapisan sinema terlihat di layar game | foto dulu; bila tidak terlihat, butir ditutup "tidak berguna" dengan fotonya |
+
+Gate: `tools/qa-prd63a-feel.mjs`.
+
+### 63B Isi yang tipis [ANAK]
+
+| Butir | Perubahan | Hukum |
+|---|---|---|
+| B1 (E2) G7 mudah | 30 % soal `word2img` di level 1-7 | kedua jenis muncul dalam 200 soal level 1-7 |
+| B2 (E10) Stinky | kartu level 2 dan 3 | minimal 24 kartu per level; setiap kartu punya gambar yang ada |
+| B3 (E3, E4) Monster Candy, Selamatkan | soal lewat `SoalArcade` bertingkat | minimal 100 soal berbeda dalam 10 x 20 seed; level 1 tidak pernah soal kelas 3 |
+| B4 (E1) G3 | isi per tingkat ditambah dari gambar berlabel | minimal 60 butir per tingkat, setiap butir punya gambar yang ada |
+| B5 (E5) Mario 11-20 | tata letak remix, bos di 10 dan 20 | hash level 11 berbeda dari level 10 |
+| B6 (E7) buku koleksi | hadiah level selesai di lebih banyak game | diukur dulu: 11 berkas sudah mengirim `reward` |
+
+### 63C Kurikulum kelas 1 (C3 … C8) [ANAK]
+
+Seperti PRD-58 tabel 58C: bangun datar, uang fase A, pengukuran, suku kata, kalimat pendek, emosi bergambar.
+Gate `tools/test-prd58c-curriculum.mjs`. Butir tanpa gambar yang tepat tidak dibuat; jumlahnya dilaporkan.
+
+### 63D Penguasaan dan dasbor
+
+D2 (lima game mulai dari tingkat penguasaan), D3 (huruf dan kata masuk antrean ulang), D5 (dasbor: tren 4 minggu,
+10 salah terakhir, ulangan jatuh tempo, keterampilan yang belum dilatih). Gate `tools/qa-prd58d-mastery.mjs`.
+
+### 63E Mesin dan CI
+
+| Butir | Perubahan | Hukum |
+|---|---|---|
+| E1 (F9) halaman dev | 7 berkas akar + `proposals/` masuk langkah prune deploy | URL live menjawab 404 |
+| E2 (F4) timer tersembunyi | daftar halaman dari `readdirSync` | minimal 28 halaman diperiksa |
+| E3 (F7) gambar berat | laporan dulu; konversi hanya yang tidak dipakai sebagai lembar animasi | 0 berkas baru di atas 1 MB (ratchet) |
+| E4 (F8) ratchet | `!important` hanya boleh turun dari 1.267 | cek statis |
+| E5 (F3) gate yatim | daftar tertulis: masuk CI atau diarsip, dengan alasan | daftar di disk sama dengan daftar tertulis |
+| E6 (F10) waktu CI | shard browser paralel | dinding verify di bawah 25 menit pada 3 run |
+| E7 (F5) simpanan global | empat kunci global lewat helper per anak + migrasi | `qa-avatar-scoped-saves` di CI |
+| E8 (F6) muatan hub | diukur dulu | angka JS awal dilaporkan; target ditetapkan sesudah ukuran |
+
+### 63F Temuan bot dan audit gambar yang terbuka
+
+- G18 844x390 "stall 1" dari bot monyet (PRD-58 bagian 6.8): direproduksi dulu.
+- Lembar "Ganti Pokemon" tertinggal terbuka saat permainan selesai: sudah punya cek di `qa-g18-floaters`; butir lain
+  dari 6.8 direproduksi satu per satu.
+- Audit gambar G-02, B-03, G-04, G-05, G-06, E-01: perlu gambar baru. Dikerjakan hanya bila pustaka punya gambar
+  yang tepat; sisanya dicatat sebagai batas.
+- 58A-2 (A2, A4: variasi ronde G3 dan G8).
+
+## 3. Urutan
+
+63E-E1/E2/E4 (kecil, tanpa risiko untuk anak) bersama 63A; lalu 63B, 63C, 63D, sisa 63E, 63F.
+
+## 4. Batas jujur
+
+- Daftar ini besar: enam gelombang, tidak selesai dalam satu rilis. Kemajuan dicatat di bagian 5.
+- Uji tetap di emulasi; HP dan tablet asli belum.
+- Kurikulum diukur dari jumlah dan sebaran soal, bukan dari hasil belajar anak.
+
+## 5. Hasil (diisi per gelombang)
+
+| Gelombang | Rilis | Merah lalu hijau | Status |
+|---|---|---|---|
+| 63A | | | belum |
+| 63B | | | belum |
+| 63C | | | belum |
+| 63D | | | belum |
+| 63E | | | belum |
+| 63F | | | belum |

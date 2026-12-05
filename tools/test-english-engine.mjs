@@ -212,6 +212,27 @@ const CHECKS = {
     return 'case, tiles, close, order, apostrophe and reply grading hold'
   },
 
+  // a gap in a sentence: a wrong word that the corpus itself uses after the same word ("is ___": shy, cute) also
+  // fits, and the child is marked wrong for good English
+  'engine: gap distractors do not fit': ({ E, idx }) => {
+    const after = new Map()   // word before a key word -> the key words seen after it
+    const prevOf = (r) => { const t = r.en.split(/\s+/).filter(Boolean), i = t.findIndex((x) => x.replace(/^[^A-Za-z0-9']+|[^A-Za-z0-9']+$/g, '').toLowerCase() === r.kw); return i < 0 ? null : i === 0 ? '^' : t[i - 1].replace(/^[^A-Za-z0-9']+|[^A-Za-z0-9']+$/g, '').toLowerCase() }
+    for (const r of idx.rows) { const p = prevOf(r); if (p === null) continue; if (!after.has(p)) after.set(p, new Set()); after.get(p).add(r.kw) }
+    let made = 0, short = 0
+    const words = new Set()
+    for (const row of sample(idx.rows, 900)) {
+      const ex = E.makeExercise(idx, row, 'cloze', 'mudah', 7)
+      if (!ex.options) continue
+      made++
+      if (ex.options.length < E.DIFF_CFG.mudah.options) short++
+      const p = prevOf(row)
+      for (const o of ex.options) { if (E.normalize(o) === E.normalize(ex.answer)) continue; words.add(o); need(!(after.get(p) || new Set()).has(o), `"${o}" also stands after "${p}" in the corpus: ${row.mode} L${row.level} "${ex.text}" (answer ${ex.answer})`) }
+    }
+    need(made >= 500, `only ${made} gap exercises made`)
+    need(short === 0, `${short} of ${made} gap exercises have fewer options than asked`)
+    need(words.size >= 150, `only ${words.size} different wrong words over ${made} exercises`)
+    return `${made} gap exercises, ${words.size} different wrong words, none stands after the same word as the answer`
+  },
   'engine: distractors': ({ E, idx }) => {
     const clsOfKw = new Map()
     for (const r of idx.rows) { if (!clsOfKw.has(r.kw)) clsOfKw.set(r.kw, new Set()); clsOfKw.get(r.kw).add(r.cls) }
@@ -279,6 +300,7 @@ const MUTATIONS = [
   { name: 'unlock needs zero stars', target: 'engine: level unlock', engine: ['starsOf(state, mode, level - 1) >= 1', 'starsOf(state, mode, level - 1) >= 0'] },
   { name: 'grading becomes case sensitive', target: 'engine: grading', engine: ['.toLowerCase()\n      .replace(/[.,!?;:"()]/g', '\n      .replace(/[.,!?;:"()]/g'] },
   { name: 'distractors may share the answer class', target: 'engine: distractors', engine: ['c.cls === row.cls) continue', 'false) continue'] },
+  { name: 'a wrong word may fit the gap', target: 'engine: gap distractors do not fit', engine: ['if (check && sameGap(idx, row.kw, c.kw)) continue', ''] },
   { name: 'shuffle uses Math.random', target: 'engine: pure', engine: ['rnd() * (i + 1)', 'Math.random() * (i + 1)'] }
 ]
 

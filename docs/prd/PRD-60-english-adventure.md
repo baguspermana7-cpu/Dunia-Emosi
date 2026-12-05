@@ -486,3 +486,69 @@ tanpa suara belum cocok untuk anak yang belum bisa membaca.
   pengenal ucapan, belum didengar orang. Kata yang ditolak pengenal antara lain nama Indonesia (Budi, Dewi, Sari,
   Bali, Medan), "niece" (terdengar "nice"), "bought", "sings", "sinks", "earache", "halal": tanpa tombol.
   Sisa kata masih dirender; hasilnya masuk rilis berikut.
+
+## 23. Pengecoh soal rumpang (v65.53)
+
+- **Cacat yang ditemukan:** pengecoh soal rumpang dipilih hanya dari "kelas lain". 30 soal contoh dilihat: banyak
+  pengecoh yang juga benar ("Budi is ___." jawaban shy, pengecoh cute dan nice; "The ___ is white." jawaban
+  motorbike, pengecoh hospital dan station). Anak disalahkan untuk bahasa Inggris yang benar. Berlaku di semua
+  pelajaran dan di tes penempatan.
+- **Perbaikan** (`games/data/english-engine.js`): indeks mencatat kata yang berdiri tepat sebelum setiap kata kunci di
+  seluruh korpus. Dua kata kunci yang pernah berdiri sesudah kata yang sama (atau sesudah kata sejenis: kata sandang
+  dan bilangan satu kelompok, is/are/feel/very satu kelompok) dianggap mengisi rumpang yang sama, dan tidak dipakai
+  sebagai pengecoh satu sama lain. Jaring cadangan kini mulai dari tempat acak, bukan selalu kata yang sama.
+- **Hukum** (`tools/test-english-engine.mjs`, "engine: gap distractors do not fit", mutasi merah): dari 900 soal
+  rumpang, tidak ada pengecoh yang di korpus berdiri sesudah kata yang sama dengan jawaban; jumlah pilihan tetap
+  penuh; 379 kata pengecoh berbeda.
+- **Batas:** ini aturan tetangga kiri, bukan pemeriksa tata bahasa. Dari 15 soal yang dilihat sesudah perbaikan,
+  masih ada pengecoh yang bisa diterima: "I want a delicious ___." (egg) dengan breakfast dan dinner; "to the ___"
+  dengan stop. Soal bergambar (pilih kata dari gambar) tidak diubah.
+- **Suara, lanjutan (v65.53):** render selesai. 715 dari 734 kata kunci punya klip. Homofon sejati, ejaan lain dan
+  angka kini diterima pengenal (aunt/ant, cheque/check, flour/flower, sell/cell, favorite/favourite, "forty-five"
+  ditulis 45). 19 kata tetap tanpa klip karena tidak dikenali: andi, bali, bayu, budi, dewi, lina, medan, rina, sari,
+  wati (nama Indonesia), books, bought, earache, halal, niece, sings, sinks, toy, wants. Hukum A4 naik ke 700 klip.
+
+## 24. Soal susun huruf tidak bisa dijawab, tampilan polos (owner 2026-12-05)
+
+Owner, dengan foto tablet (Level 1 Salam, "Please sit down, ___." dan lima huruf lepas): "ini tolol sih mana orang
+tahu kata apa yang dimaksud. perbaiki game dan rancang prdnya dan ini tampilan uiuxnya alignkan dengan dunia emosi
+dan antivibecode dan bener2 bagus dan intuitive. dan juga ada gambarnya jangan plain gini".
+
+### 24.1 Sebab (dibaca di kode)
+
+- `games/english/english-page.js` `ask()`: terjemahan Indonesia hanya tampil bila mode anak kecil atau tingkat mudah.
+  Di sedang dan sulit, soal "susun huruf" dan "ketik kata" hanya menampilkan kalimat rumpang. Kata yang hilang bisa
+  apa saja; tidak ada petunjuk makna. Soal itu memang tidak bisa dijawab.
+- Gambar hanya dipakai jenis "pilih kata untuk gambar". Soal lain tanpa gambar walau kata kuncinya punya gambar
+  (243 kata) dan klip suara (715 kata).
+- Jalur jawaban satu kotak kosong: jumlah huruf tidak terlihat. Sesudah salah, huruf sisa tetap berserakan.
+- Layar pelajaran memakai gaya halaman relokasi (kolom teks krem). Di tablet mendatar setengah layar kosong.
+
+### 24.2 Perubahan
+
+1. **Makna selalu ada** di soal susun huruf dan ketik kata, semua mode dan tingkat: kalimat Indonesia tampil di bawah
+   kalimat Inggris. Tombol Bantuan untuk dua jenis ini tinggal memberi huruf pertama.
+2. **Gambar** kata kunci tampil di soal susun huruf dan ketik kata bila kata itu punya gambar.
+3. **Dengar dulu:** tombol "Dengar" ada di soal susun huruf dan ketik kata sebelum menjawab (bila klip ada dan suara
+   menyala). Mengeja dari suara adalah latihan yang sah.
+4. **Kotak per huruf:** satu kotak untuk setiap huruf jawaban. Ketuk huruf mengisi kotak kosong pertama; ketuk kotak
+   mengembalikan hurufnya. Sesudah salah, kotak diisi kata yang benar.
+5. **Tampilan Dunia Emosi:** kartu soal dengan gambar di kiri (atau di atas pada layar tegak), huruf sebagai ubin
+   tebal seperti G27, lencana gambar topik di kepala pelajaran untuk 18 topik, lebar isi mengikuti layar tablet.
+   Tidak ada emoji, tidak ada gradien hias, tidak ada kartu kaca.
+
+### 24.3 Hukum (`tools/qa-prd60-english.mjs`, merah dulu)
+
+- S1 soal susun huruf dan ketik kata di sedang dan sulit, mode SD dan dewasa: terjemahan terlihat sebelum menjawab.
+- S2 soal susun huruf: jumlah kotak = jumlah huruf jawaban; sesudah semua ubin benar diketuk, kotak membaca jawabannya.
+- S3 kata kunci bergambar: gambar dimuat (naturalWidth > 0) di soal susun huruf.
+- S4 tombol Dengar ada sebelum menjawab, 48 px, memutar klip saat diketuk; suara mati: tidak ada.
+- S5 sesudah jawaban salah: kotak berisi kata yang benar, bank huruf kosong.
+- U1 di 390x844, 844x390 dan 1280x800: tombol jawaban pertama terlihat tanpa menggulir, sasaran ketuk minimal 48 px,
+  0 galat halaman, lencana topik dimuat. Di 1280x800 ubin huruf minimal 64 px.
+- Foto tiga ukuran dilihat sebelum rilis.
+
+### 24.4 Batas
+
+- 219 kata kunci tanpa gambar tetap tanpa gambar; soal itu memakai makna, suara dan kotak huruf.
+- Lencana topik adalah hiasan, bukan jawaban.

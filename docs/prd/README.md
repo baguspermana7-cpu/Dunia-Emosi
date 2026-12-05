@@ -111,6 +111,7 @@ Owner minta PRD untuk SEMUA sisanya, supaya tiap ide dikerjakan sampai tuntas â€
 | [PRD-61](PRD-61-tombol-suara-selalu-terlihat.md) | Di mana ada suara bicara, tombol mute / unmute selalu terlihat (film: 17 game) | owner 2026-11-28 | tahap 1 selesai v65.05 |
 | [PRD-62](PRD-62-bengkel-balok.md) | Bengkel Balok: sandbox susun balok angka di sebelah Stinky & Dirty (mekanik dari video acuan, isi buatan sendiri) | owner 2026-11-29 | rancangan v0, belum ada kode |
 | [PRD-60](PRD-60-english-adventure.md) | English Adventure: korpus 10.000+ kalimat percakapan sehari-hari, 30 level x 3 mode (kecil, SD, dewasa), pengulangan berjarak, mudah/sedang/sulit (60A-60E) [ANAK] [DEWASA] | owner 2026-11-28 | 60A selesai (mesin + korpus); 60B dikerjakan |
+| [PRD-63](PRD-63-sisa-tugas-game.md) | Sisa tugas semua game dalam satu daftar: butir PRD-58 yang belum terbukti selesai, status diukur dari kode, enam gelombang (63A-63F) | owner 2026-12-05 | rancangan; 63A dan 63E dikerjakan dulu |
 
 ## Urutan & perkiraan
 | Gelombang | Isi | Perkiraan |
