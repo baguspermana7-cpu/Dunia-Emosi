@@ -187,3 +187,9 @@ D2 (lima game mulai dari tingkat penguasaan), D3 (huruf dan kata masuk antrean u
   `test-prd58a-levels` 5 hukum, mutasi exit 1. Browser: G3 level 1 = 6 ronde dan 3 pilihan, level 7 = 8 dan 4;
   G8 6 lawan 8; G7 level 7 = 8 (level 1 tidak terbaca dalam 0,9 detik, belum diperiksa kenapa). A4 (ronde tanpa suara
   untuk G3 dan G8) belum.
+- **58A-2 A4 selesai.** `games/hub/round-kinds.js`: slot ketiga tanpa suara. G8 "huruf hilang" (kata lengkap kecuali
+  satu huruf, 4 ubin, satu ketuk selesai lewat jalur biasa); G3 mudah "huruf akhir". `test-prd58a-kinds` (mutasi 8
+  gagal). Browser 390x844: G8 ronde 3 `RU_A`, ketuk S, bintang 4 ke 6, ronde 4 normal; G3 ronde 3 `KUCIN_`, pilihan
+  P G X. Tombol hapus disembunyikan dan gelembung berganti teks pada ronde huruf hilang. Batas: G3 sedang dan sulit
+  tetap dua ragam (normal, pasangan); keterampilan "huruf akhir" dicatat di bawah label `awal`.
+- Garis progres dan titik ronde G3, G4, G7, G8 di tablet 1000 px: dari 220 px di kiri tengah menjadi 0.

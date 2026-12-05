@@ -48,6 +48,8 @@ node tools/test-prd63d-mastery-start.mjs | tail -1
 node tools/test-prd63b-g3.mjs | tail -1
 node tools/test-ci-shards.mjs | tail -1
 node tools/test-prd58a-levels.mjs | tail -1
+node tools/test-prd58a-kinds.mjs | tail -1
+node tools/test-prd58a-kinds.mjs --mutate >/dev/null 2>&1 && { echo "test-prd58a-kinds: the mutation passed"; exit 1; } || true
 
 echo "== game.js split: every games/hub/*.js part loaded after game.js, same token, precached; game.js only shrinks (audit A-18)"
 node tools/qa-hub-split.mjs

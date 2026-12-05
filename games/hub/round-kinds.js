@@ -57,6 +57,12 @@
   // tap, which then completes the word through the normal path). Any other kind just clears the fields.
   function g8Apply (st) {
     st.tail = null; st.gap = -1; st.missingTray = null
+    // the eraser has nothing to erase on a 'missing' round, and the bubble names the task of this round
+    try {
+      var miss = st.kind === 'missing', bk = document.querySelector('#screen-game8 .g8-backspace-btn'), mg = document.getElementById('g8-mg')
+      if (bk) bk.style.visibility = miss ? 'hidden' : ''
+      if (mg) { if (!mg.dataset.base) mg.dataset.base = mg.innerHTML; if (miss) mg.textContent = 'Satu huruf hilang! Ketuk huruf yang tepat.'; else mg.innerHTML = mg.dataset.base }
+    } catch (e) { /* a test without a page: the round state below is what matters */ }
     if (st.kind !== 'missing') return
     var m = g8Missing(st.currentWord, Math.random)
     st.gap = m.pos; st.userInput = st.currentWord.slice(0, m.pos).split(''); st.tail = st.currentWord.slice(m.pos + 1).split('')
