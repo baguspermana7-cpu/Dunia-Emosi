@@ -622,14 +622,23 @@
 
   // ── v54.75: localStorage list helpers (stickers, badges, horn unlocks) ─────
 
+  // PRD-63 E7: stickers and badges are per child (avatar-scoped, lazy-migrated from the old global key); horn unlocks stay global.
+  const _PER_CHILD_LISTS = { 'train-stickers': 1, 'train-badges': 1 }
+  function _listGet(key) {
+    return _PER_CHILD_LISTS[key] && global.avatarScopedGet ? global.avatarScopedGet(key) : localStorage.getItem(key)
+  }
+  function _listSet(key, value) {
+    if (_PER_CHILD_LISTS[key] && global.avatarScopedSet) global.avatarScopedSet(key, value)
+    else localStorage.setItem(key, value)
+  }
   function _addToStorageList(key, item) {
     try {
-      const raw = localStorage.getItem(key) || '[]'
+      const raw = _listGet(key) || '[]'
       const list = JSON.parse(raw)
       if (!Array.isArray(list)) return
       if (!list.includes(item)) {
         list.push(item)
-        localStorage.setItem(key, JSON.stringify(list))
+        _listSet(key, JSON.stringify(list))
         // PRD-49: a new sticker / badge / horn goes on DuniaBus (the Buku Koleksi of PRD-22 reads it)
         try { if (global.DuniaEmit) global.DuniaEmit('reward', { id: String(item), kind: key.replace(/^train-|s$|-unlocks$/g, ''), src: 'obstacle' }) } catch (_) {}
       }
@@ -638,7 +647,7 @@
   // v54.78: check membership without mutation (for earn-toast dedup)
   function _storageListContains(key, item) {
     try {
-      const raw = localStorage.getItem(key) || '[]'
+      const raw = _listGet(key) || '[]'
       const list = JSON.parse(raw)
       return Array.isArray(list) && list.includes(item)
     } catch { return false }
@@ -646,8 +655,8 @@
   // Exposed as public helper so route runners can write rewards via the engine
   // instead of duplicating the JSON-list logic. v54.76.
 
-  function getStickers()    { try { return JSON.parse(localStorage.getItem('train-stickers')    || '[]') } catch { return [] } }
-  function getBadges()      { try { return JSON.parse(localStorage.getItem('train-badges')      || '[]') } catch { return [] } }
+  function getStickers()    { try { return JSON.parse((global.avatarScopedGet ? global.avatarScopedGet('train-stickers') : localStorage.getItem('train-stickers')) || '[]') } catch { return [] } }
+  function getBadges()      { try { return JSON.parse((global.avatarScopedGet ? global.avatarScopedGet('train-badges') : localStorage.getItem('train-badges')) || '[]') } catch { return [] } }
   function getHornUnlocks() { try { return JSON.parse(localStorage.getItem('train-horn-unlocks')|| '[]') } catch { return [] } }
 
   // ── Voice prompt (Web Speech, silent fallback) ─────────────────────────────

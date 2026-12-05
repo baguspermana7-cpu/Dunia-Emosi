@@ -1604,9 +1604,9 @@ function tzEndRound(){
 function closeTournament(){ if(tourn){ if(tourn.iv)clearInterval(tourn.iv); tourn=null; } closeModal(); }
 /* Leaderboard (player + seeded bots) */
 var BOTS=['Andi','Bima','Citra','Dewi','Eka','Fajar','Gita','Hana','Ivan'];
-function postLeaderboard(score){ try{ var b=+localStorage.getItem('mp_best')||0; if(score>b) localStorage.setItem('mp_best',score); }catch(e){}
+function postLeaderboard(score){ try{ var b=+(window.avatarScopedGet ? window.avatarScopedGet('mp_best') : localStorage.getItem('mp_best'))||0; if(score>b){ if(window.avatarScopedSet) window.avatarScopedSet('mp_best',score); else localStorage.setItem('mp_best',score); } }catch(e){}
   try{ if(window.DuniaCloud&&DuniaCloud.isEnabled()) DuniaCloud.submitScore('trophies',econ.trophies||0,econ.name); }catch(e){} }
-function myBest(){ try{ return +localStorage.getItem('mp_best')||0; }catch(e){ return 0; } }
+function myBest(){ try{ return +(window.avatarScopedGet ? window.avatarScopedGet('mp_best') : localStorage.getItem('mp_best'))||0; }catch(e){ return 0; } }
 function _rankSeeded(){
   var seed=(econ.trophies*7+13);
   var rows=BOTS.map(function(nm,i){ var sc=8+((seed+i*17)%22)+i*2; return {n:nm,s:sc}; });

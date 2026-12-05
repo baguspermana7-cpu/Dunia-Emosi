@@ -44,7 +44,7 @@
     try {
       if (localStorage.getItem(MIGRATED) || !(W._activeAvatarSlug && W._activeAvatarSlug())) return
       ;[['train-stickers', 'sticker'], ['train-badges', 'badge'], ['train-horn-unlocks', 'horn']].forEach(function (k) {
-        var l = []; try { l = JSON.parse(localStorage.getItem(k[0]) || '[]') } catch (e) {}
+        var l = []; try { l = JSON.parse((k[0] !== 'train-horn-unlocks' && W.avatarScopedGet ? W.avatarScopedGet(k[0]) : localStorage.getItem(k[0])) || '[]') } catch (e) {}
         ;(Array.isArray(l) ? l : []).forEach(function (id) { add({ id: id, kind: k[1], src: 'obstacle' }) })
       })
       localStorage.setItem(MIGRATED, '1')

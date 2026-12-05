@@ -5400,7 +5400,7 @@ function g14WireObstacleEngine(){
             // Fallback for missing helper
             if (!window.ObstacleEngine._addToStorageList) {
               try {
-                const w = (k,v) => { const a = JSON.parse(localStorage.getItem(k)||'[]'); if (!a.includes(v)) { a.push(v); localStorage.setItem(k, JSON.stringify(a)) } }
+                const w = (k,v) => { const sc = (k === 'train-stickers' || k === 'train-badges'), a = JSON.parse((sc && window.avatarScopedGet ? window.avatarScopedGet(k) : localStorage.getItem(k))||'[]'); if (!a.includes(v)) { a.push(v); if (sc && window.avatarScopedSet) window.avatarScopedSet(k, JSON.stringify(a)); else localStorage.setItem(k, JSON.stringify(a)) } }
                 if (r.sticker)    w('train-stickers', r.sticker)
                 if (r.badge)      w('train-badges',   r.badge)
                 if (r.hornUnlock) w('train-horn-unlocks', r.hornUnlock)
@@ -5427,7 +5427,7 @@ function g14WireObstacleEngine(){
             if (overrideReward) {
               try {
                 if (overrideReward.coins) { S.coins = (S.coins||0) + overrideReward.coins; try{updateHUD()}catch(_){} }
-                const w = (k,v) => { const a = JSON.parse(localStorage.getItem(k)||'[]'); if (!a.includes(v)) { a.push(v); localStorage.setItem(k, JSON.stringify(a)) } }
+                const w = (k,v) => { const sc = (k === 'train-stickers' || k === 'train-badges'), a = JSON.parse((sc && window.avatarScopedGet ? window.avatarScopedGet(k) : localStorage.getItem(k))||'[]'); if (!a.includes(v)) { a.push(v); if (sc && window.avatarScopedSet) window.avatarScopedSet(k, JSON.stringify(a)); else localStorage.setItem(k, JSON.stringify(a)) } }
                 if (overrideReward.sticker)    w('train-stickers', overrideReward.sticker)
                 if (overrideReward.badge)      w('train-badges',   overrideReward.badge)
                 if (overrideReward.hornUnlock) w('train-horn-unlocks', overrideReward.hornUnlock)

@@ -5403,7 +5403,7 @@
       sfxChampion();
       // v53.2 polish #2: tournament complete → clear the resume save so the
       // next boot starts fresh instead of offering to "lanjutkan" a finished run.
-      try { localStorage.removeItem('dunia-tour-save-v1'); } catch (e) {}
+      try { window.avatarScopedRemove ? window.avatarScopedRemove('dunia-tour-save-v1') : localStorage.removeItem('dunia-tour-save-v1'); } catch (e) {}
       // Collect defeated player names from the bracket
       const defeated = players.filter(p => p !== champP).map(p => p.name);
       // Team grid showcase — champion's picked team with sprites
@@ -5514,12 +5514,12 @@
           playerCount, players, teamSize, bracket, currentMatch,
           savedAt: Date.now()
         };
-        localStorage.setItem('dunia-tour-save-v1', JSON.stringify(data));
+        window.avatarScopedSet ? window.avatarScopedSet('dunia-tour-save-v1', JSON.stringify(data)) : localStorage.setItem('dunia-tour-save-v1', JSON.stringify(data));
       } catch (e) {}
     }
     function loadSave () {
       try {
-        const raw = localStorage.getItem('dunia-tour-save-v1');
+        const raw = window.avatarScopedGet ? window.avatarScopedGet('dunia-tour-save-v1') : localStorage.getItem('dunia-tour-save-v1');
         if (!raw) return null;
         const j = JSON.parse(raw);
         if (!j || j.v !== 1 || !Array.isArray(j.players) || !j.bracket) return null;
@@ -5564,7 +5564,7 @@
       const restartBtn = root.querySelector('#bm-tour-restart');
       if (resumeBtn) resumeBtn.addEventListener('click', () => restoreFromSave(data));
       if (restartBtn) restartBtn.addEventListener('click', () => {
-        try { localStorage.removeItem('dunia-tour-save-v1'); } catch (e) {}
+        try { window.avatarScopedRemove ? window.avatarScopedRemove('dunia-tour-save-v1') : localStorage.removeItem('dunia-tour-save-v1'); } catch (e) {}
         renderCount();
       });
     }

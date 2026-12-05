@@ -24,8 +24,8 @@
 
   let _root = null
 
-  function _getStickers()    { try { return JSON.parse(localStorage.getItem('train-stickers')     || '[]') } catch { return [] } }
-  function _getBadges()      { try { return JSON.parse(localStorage.getItem('train-badges')       || '[]') } catch { return [] } }
+  function _getStickers()    { try { return JSON.parse((global.avatarScopedGet ? global.avatarScopedGet('train-stickers') : localStorage.getItem('train-stickers')) || '[]') } catch { return [] } }
+  function _getBadges()      { try { return JSON.parse((global.avatarScopedGet ? global.avatarScopedGet('train-badges') : localStorage.getItem('train-badges')) || '[]') } catch { return [] } }
   function _getHornUnlocks() { try { return JSON.parse(localStorage.getItem('train-horn-unlocks') || '[]') } catch { return [] } }
 
   function _injectStyles() {
