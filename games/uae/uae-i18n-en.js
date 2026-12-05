@@ -116,6 +116,7 @@
     "Akta kelahiran asli tiap anak yang sudah disahkan": "Original birth certificate of each child, legalised",
     "Akta kelahiran disahkan Kedutaan UAE": "Birth certificate attested by the UAE Embassy",
     "Akta kelahiran disahkan Kedutaan UAE (Anak {0})": "Birth certificate attested by the UAE Embassy (Child {0})",
+    "Akta kelahiran elektronik (bertanda tangan elektronik, dicetak sendiri di kertas biasa): belum ada sumber resmi apakah AHU melegalisasinya tanpa pengesahan Dukcapil lebih dulu. Tanyakan Dukcapil penerbit dan AHU sebelum mengajukan.": "Electronic birth certificate (electronically signed, printed at home on plain paper): no official source says whether AHU legalises it without Dukcapil certifying it first. Ask the issuing Dukcapil and AHU before applying.",
     "Akta kelahiran setiap anak yang sudah dilegalisasi": "Birth certificate of each child, legalised",
     "Akta kelahiran, ijazah atau buku nikah dengan nama dan tanggal lahir yang sama": "Birth certificate (akta kelahiran), diploma or marriage book (buku nikah) with the same name and date of birth",
     "Akun UAE Pass (akun dasar)": "UAE Pass account (basic account)",

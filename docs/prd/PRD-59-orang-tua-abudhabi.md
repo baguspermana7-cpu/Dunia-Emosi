@@ -988,3 +988,12 @@ Batched against the "one release each" plan: every push waits about 55 minutes i
   page and the tracker need no change.
 - Gate: K14 red first (button missing), then `qa-prd59-koper-who` 18 passed. First build drew the husband's row in
   the tick-box grid (text one word wide, button over it); seen on the screenshot, row redrawn, panel moved up.
+
+### 8.29 (v65.47) Electronic birth certificate on the to-confirm list
+- Source: the family's real papers were scanned in another session (2026-12-05). One child's birth certificate is an
+  electronic one (electronically signed, printed on plain paper). No official source read so far says whether AHU
+  legalises such a print without Dukcapil certifying it first.
+- Added to "Perlu dikonfirmasi" on Visa Keluarga, with whom to ask (the issuing Dukcapil and AHU). No names, dates
+  or document numbers are in the app: both sites are public.
+- The KUA step already reads "KUA kecamatan tempat menikah", which matches the family's case; no change.
+- Law L19b in `tools/test-uae-data.mjs`, red first; data 1863 passed.

@@ -287,6 +287,7 @@
       'Terjemahan Arab buku nikah: MoFA menerima Inggris; sumber sekunder menyebut Arab. Tanyakan JakartaCVO@mofa.gov.ae.',
       'Siapa membayar asuransi tanggungan: DoH 2016 (karyawan 50 persen) vs DoH 2021 / u.ae (pemberi kerja dan sponsor).',
       
+      "Akta kelahiran elektronik (bertanda tangan elektronik, dicetak sendiri di kertas biasa): belum ada sumber resmi apakah AHU melegalisasinya tanpa pengesahan Dukcapil lebih dulu. Tanyakan Dukcapil penerbit dan AHU sebelum mengajukan.",
       'Paspor anak saat ayah di luar negeri: aturan tertulis tidak membahas; tanyakan kantor Imigrasi.',
       "Pengesahan rapor dan surat pindah: ADEK menulis \"disahkan bila berlaku untuk negara asal\" tanpa daftar negara; satu sekolah Abu Dhabi mewajibkannya untuk Asia. Minta jawaban tertulis sekolah tujuan.",
       "Dinas Pendidikan atau kementerian pusat sebagai \"Ministry of Education\": belum ada sumber resmi; tanyakan sekolah tujuan dan Kedutaan UAE Jakarta.",

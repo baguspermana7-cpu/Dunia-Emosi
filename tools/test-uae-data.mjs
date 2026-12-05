@@ -198,6 +198,7 @@ const seenP = new Set()
   const EN = require('../games/uae/uae-i18n-en.js'); globalThis.UAEI18N_EN = EN
   const T = require('../games/uae/uae-i18n.js')
   const FMd = require('../games/uae/uae-family-data.js'), KPd = require('../games/uae/uae-koper-data.js')
+  ok(FMd.conflicts.some(c => /Akta kelahiran elektronik/.test(c) && /AHU/.test(c) && /Dukcapil/.test(c)), 'L19b: an electronically signed birth certificate printed on plain paper is on the to-confirm list (whom to ask: Dukcapil and AHU)')
   const SKIP = /^(id|sources|src|asOf|checked|cur|url|needs|phase|who|land|loc|grade|payer|per|sign|map|tel|href|code|stage)$/
   const texts = new Set()
   const walk = o => { if (o == null) return; if (typeof o === 'string') { const t = o.trim().replace(/\s+/g, ' '); if (t.length > 1 && /[A-Za-z]{2}/.test(t) && !/^https?:/.test(t) && !/^\d{4}-\d\d/.test(t) && !/^[a-z0-9-]+$/.test(t)) texts.add(t); return } if (Array.isArray(o)) return o.forEach(walk); if (typeof o === 'object') for (const k in o) if (!SKIP.test(k)) walk(o[k]) }
