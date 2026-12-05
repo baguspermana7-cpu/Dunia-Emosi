@@ -63,3 +63,10 @@
 .en-pics .en-pic { margin: 0; }
 .en-pics-n .en-pic { width: 96px; height: 96px; }
 @media (max-height: 480px) { .en-pics-n .en-pic { width: 80px; height: 80px; } }
+
+/* PRD-60C stage 1: sound button in the top bar, listen button in the answer box */
+.en-count + .en-snd { margin-left: 8px; }
+.en-count[hidden] + .en-snd { margin-left: auto; }
+.en-snd[aria-pressed="true"] .en-snd-off, .en-snd[aria-pressed="false"] .en-snd-on { display: none; }
+.en-hear { margin-top: 10px; min-height: 48px; display: inline-flex; align-items: center; gap: 8px; }
+.en-hear-w { font-weight: 800; }

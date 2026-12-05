@@ -148,7 +148,8 @@ for (const g of GAMES.filter(x => !ONLY.length || ONLY.includes(x.n))) {
       await page.evaluate((g) => { document.querySelectorAll('#' + g.screen + ' ' + g.worst.sel).forEach(el => { if (el.childElementCount === 0) el.textContent = g.worst.text }) }, g)
       await new Promise(r => setTimeout(r, 150))
     }
-    const assert = await page.evaluate((g) => {
+    await page.evaluate(() => document.fonts && document.fonts.ready).catch(() => {})
+    const measure = () => page.evaluate((g) => {
       const scr = document.getElementById(g.screen);
       const sr = scr.getBoundingClientRect();
       // The clipping boundary: the .screen is overflow-y auto but the app freezes body scroll
@@ -211,6 +212,10 @@ for (const g of GAMES.filter(x => !ONLY.length || ONLY.includes(x.n))) {
         overflowBy: Math.max(0, maxBottom - Math.round(fold)),
       };
     }, g);
+    // a row that fails is measured once more after the layout has had a second to settle (CI v65.49: one row of 30
+    // failed on a slow runner and passed on every other run); an overflow that is real is still there
+    let assert = await measure(), settled = false
+    if (!assert.directlyInView) { await new Promise(r => setTimeout(r, 1200)); const again = await measure(); settled = again.directlyInView; if (!settled) console.error(`FAIL G${g.n} ${vp.w}x${vp.h} ${vp.lvl}: first ${JSON.stringify(assert)} then ${JSON.stringify(again)}`); assert = again }
 
     const tag = (vp.portrait ? 'portrait' : `${vp.w}x${vp.h}`) + '-' + vp.lvl;
     const fname = vp.portrait
@@ -219,7 +224,7 @@ for (const g of GAMES.filter(x => !ONLY.length || ONLY.includes(x.n))) {
     await page.screenshot({ path: path.join(OUT, fname) });
 
     if (errs.length) bootErrors.push({ game: g.n, vp: tag, errs: errs.slice(0, 3) });
-    results.push({ game: g.n, vp: tag, portrait: !!vp.portrait, init: info, ...assert, shot: fname });
+    results.push({ game: g.n, vp: tag, portrait: !!vp.portrait, init: info, ...assert, settled, shot: fname });
     console.error(`G${g.n} ${tag} count ${assert.count} overflowBy ${assert.overflowBy}`);
     await page.close();
    } catch (e) {

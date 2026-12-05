@@ -1,0 +1,2482 @@
+{
+ "absent": {
+  "sha1": "a1e73e26ece35e2ec40502cb3dd61337a3522df6",
+  "heard": "Absent",
+  "carrier": "Here is the next word."
+ },
+ "account": {
+  "sha1": "f0bc85742581da6574445be8380a4a2536e909ad",
+  "heard": "Account",
+  "carrier": "Here is the next word."
+ },
+ "ache": {
+  "sha1": "606c4782b24c6433dc0997520f6e12fa4d3b3456",
+  "heard": "ache",
+  "carrier": "Here is the next word."
+ },
+ "address": {
+  "sha1": "0834bcebaa7fc6252c6444643e45194e164db6a0",
+  "heard": "Address",
+  "carrier": "Here is the next word."
+ },
+ "afternoon": {
+  "sha1": "44899b5de13fcf4d7a22cd6a37aea9f749b0673a",
+  "heard": "Afternoon",
+  "carrier": "Here is the next word."
+ },
+ "again": {
+  "sha1": "9b22650bbb5d90754539114b1e6f529f6c26786f",
+  "heard": "Again.",
+  "carrier": "Here is the next word."
+ },
+ "agus": {
+  "sha1": "6d3e9d8c09b16b3db73a9f7a3b6a278e20b56e8c",
+  "heard": "Agus",
+  "carrier": "Here is the next word."
+ },
+ "airport": {
+  "sha1": "3dbe4ad5e4513ed758d0ca30e36ae01c5de585b9",
+  "heard": "airport",
+  "carrier": "Here is the next word."
+ },
+ "allergies": {
+  "sha1": "1d8e641d060ff114104543149d174d13557f66ee",
+  "heard": "Allergies",
+  "carrier": "Here is the next word."
+ },
+ "angry": {
+  "sha1": "f1c1f0d425532117a7ddd4d76c47b9fa775a1323",
+  "heard": "Angry.",
+  "carrier": "Here is the next word."
+ },
+ "answer": {
+  "sha1": "da38250e82db29c967aacc9f9174cb82b8d27431",
+  "heard": "Answer",
+  "carrier": "Here is the next word."
+ },
+ "apartment": {
+  "sha1": "0e5cd600d7d0b2a85e30ab491ec504c988332082",
+  "heard": "Apartment",
+  "carrier": "Here is the next word."
+ },
+ "apples": {
+  "sha1": "38e2cd14233c73ec9ef773a9d1777d7de33e97d8",
+  "heard": "Apples",
+  "carrier": "Here is the next word."
+ },
+ "application": {
+  "sha1": "8bf3f34479d38ccc5d2249fb58de39f4c6687daa",
+  "heard": "application",
+  "carrier": "Here is the next word."
+ },
+ "appointment": {
+  "sha1": "eaddde88ecaa357b1520e3d22bef21613136d596",
+  "heard": "Appointment",
+  "carrier": "Here is the next word."
+ },
+ "april": {
+  "sha1": "4d5e61177c5919e6ac246ce83ea3db8ef65033aa",
+  "heard": "April",
+  "carrier": "Here is the next word."
+ },
+ "arabic": {
+  "sha1": "d7b9b180e85568d454dcf7932f9f8fae14d77712",
+  "heard": "Arabic",
+  "carrier": "Here is the next word."
+ },
+ "arrived": {
+  "sha1": "ecdf5375920f715a27eb8fe26771c061fabc7dcd",
+  "heard": "Arrived",
+  "carrier": "Here is the next word."
+ },
+ "art": {
+  "sha1": "b50c0df57576e8ad88594cec138f059ae71284a0",
+  "heard": "Art.",
+  "carrier": "Here is the next word."
+ },
+ "ate": {
+  "sha1": "bdd232b2aa9b72cdd7e6e8b9d4eff773ca79469c",
+  "heard": "8.",
+  "carrier": "Here is the next word."
+ },
+ "atm": {
+  "sha1": "6e3e8210ce64412190b739ee2c22f917d5cc1460",
+  "heard": "ATM",
+  "carrier": "Here is the next word."
+ },
+ "august": {
+  "sha1": "79f7e93d2b526da2cf3cf4c4b4dad015ca44fbac",
+  "heard": "August",
+  "carrier": "Here is the next word."
+ },
+ "back": {
+  "sha1": "b9d6e13bd6bb97d8b9a74f92aab21cb0e04e6be3",
+  "heard": "back",
+  "carrier": "Here is the next word."
+ },
+ "backpacks": {
+  "sha1": "ee42afb0b8278145f6afbbe4fbd1e9c23474c1bf",
+  "heard": "Backpacks",
+  "carrier": "Here is the next word."
+ },
+ "bags": {
+  "sha1": "e58a3e61ee93f303c99606c66ce7bc488a6185c7",
+  "heard": "bags",
+  "carrier": "Here is the next word."
+ },
+ "balance": {
+  "sha1": "6fa94a9dcd1ce1050c59baf2d63240f42a275407",
+  "heard": "Balance",
+  "carrier": "Here is the next word."
+ },
+ "balcony": {
+  "sha1": "69a62e1cc4b40ff90ef2904593da1318351a2e6a",
+  "heard": "Balcony",
+  "carrier": "Here is the next word."
+ },
+ "balls": {
+  "sha1": "ef434d1a0b29e5723f5f5f3fcce7096f4e6b2b91",
+  "heard": "Balls",
+  "carrier": "Here is the next word."
+ },
+ "bananas": {
+  "sha1": "41ad148cf31fe2f59a09359d0229ae0c75a2ed02",
+  "heard": "bananas",
+  "carrier": "Here is the next word."
+ },
+ "bandage": {
+  "sha1": "39195372485373820bfa1432bbda6444eb51ffa5",
+  "heard": "Bandage",
+  "carrier": "Here is the next word."
+ },
+ "bandages": {
+  "sha1": "a897a9ffed73b4077ec70b9db53134d3b1ff31b9",
+  "heard": "bandages",
+  "carrier": "Here is the next word."
+ },
+ "bandung": {
+  "sha1": "e553789269eca02be318af91dd1c179333e449b7",
+  "heard": "Bandung",
+  "carrier": "Here is the next word."
+ },
+ "bank": {
+  "sha1": "a14810b44837dbc0174a9c141455ebdad7b972f1",
+  "heard": "Bank",
+  "carrier": "Here is the next word."
+ },
+ "bath": {
+  "sha1": "4be3844a25a612248639f30d782201be3ac8a2f5",
+  "heard": "bath",
+  "carrier": "Here is the next word."
+ },
+ "bathroom": {
+  "sha1": "8c2ecf21f2ff19f99a71d9bce0865d42607219bf",
+  "heard": "Bathroom",
+  "carrier": "Here is the next word."
+ },
+ "baths": {
+  "sha1": "a875589970480a64bf0f854a8095ecdc8b93346b",
+  "heard": "Baths",
+  "carrier": "Here is the next word."
+ },
+ "beach": {
+  "sha1": "7a53de66d9e43a3bb63e918b56176d300e49e304",
+  "heard": "beach.",
+  "carrier": "Here is the next word."
+ },
+ "bedroom": {
+  "sha1": "5aa7b5fae8f300ddf6eb1cf3a4cc713079d22c9a",
+  "heard": "Bedroom",
+  "carrier": "Here is the next word."
+ },
+ "beds": {
+  "sha1": "5ab1f4d0fea4d4a8ff7f94aa9d4d9e10f66aa73a",
+  "heard": "beds",
+  "carrier": "Here is the next word."
+ },
+ "beef": {
+  "sha1": "1d8d0986583626f0bc67b19371330b0bc914df58",
+  "heard": "beef",
+  "carrier": "Here is the next word."
+ },
+ "before": {
+  "sha1": "5ebb4c8d423e645550efbd449cd43a4d7fe743ec",
+  "heard": "Before",
+  "carrier": "Here is the next word."
+ },
+ "big": {
+  "sha1": "bd673bd00840bc15c054f9b3e199f878882e3cb1",
+  "heard": "big",
+  "carrier": "Here is the next word."
+ },
+ "bike": {
+  "sha1": "cb5e79d350bb5275ac271764cf83a85c9db83c60",
+  "heard": "bike",
+  "carrier": "Here is the next word."
+ },
+ "bikes": {
+  "sha1": "ad647073fb6041b13b2c6928c79595c8830d02f8",
+  "heard": "Bikes.",
+  "carrier": "Here is the next word."
+ },
+ "bill": {
+  "sha1": "1ff7a5bd2791fab55a40cb3c5bb629f0d74c6e57",
+  "heard": "Bill",
+  "carrier": "Here is the next word."
+ },
+ "bird": {
+  "sha1": "ca4ad8cf771477d447687d660d1c7cdd1f2767ac",
+  "heard": "bird",
+  "carrier": "Here is the next word."
+ },
+ "birthday": {
+  "sha1": "f176250cad389f81dc231720a99a57a9fa7b5de3",
+  "heard": "Birthday.",
+  "carrier": "Here is the next word."
+ },
+ "blanket": {
+  "sha1": "472235e68f327ef4e7a48e20955ef9e744f1c88b",
+  "heard": "Blanket",
+  "carrier": "Here is the next word."
+ },
+ "blankets": {
+  "sha1": "c27e2b1df5400d00c92eee576a5865564c9406a8",
+  "heard": "blankets",
+  "carrier": "Here is the next word."
+ },
+ "boards": {
+  "sha1": "d65ba931aab1e16e3db2d33a663dfff49a1e51a6",
+  "heard": "Boards",
+  "carrier": "Here is the next word."
+ },
+ "boats": {
+  "sha1": "4f465d36cf9594776a9c3866068e33f199272241",
+  "heard": "Boats",
+  "carrier": "Here is the next word."
+ },
+ "booked": {
+  "sha1": "59a5b1c45b8eee6aaeac3277a1af67638968661d",
+  "heard": "booked",
+  "carrier": "Here is the next word."
+ },
+ "bored": {
+  "sha1": "5f70239cf881e8402686d11d9b777b8cf75b2475",
+  "heard": "Bored",
+  "carrier": "Here is the next word."
+ },
+ "bottles": {
+  "sha1": "a2203846dc0beff4bd27109e082df33d47de6089",
+  "heard": "Bottles",
+  "carrier": "Here is the next word."
+ },
+ "box": {
+  "sha1": "805f56c72f239ce94647ff698d6e59c9f910ebb2",
+  "heard": "Box",
+  "carrier": "Here is the next word."
+ },
+ "boxes": {
+  "sha1": "038874c2d6c1e302f1f9afa236ce0715efd9fb82",
+  "heard": "Boxes",
+  "carrier": "Here is the next word."
+ },
+ "branch": {
+  "sha1": "6b52dd97069e3ad99cf3fb58207b641c00b58e2d",
+  "heard": "branch",
+  "carrier": "Here is the next word."
+ },
+ "breakfast": {
+  "sha1": "c7610752b9fdc63dd8986b9df02c828ecb9d02d1",
+  "heard": "breakfast",
+  "carrier": "Here is the next word."
+ },
+ "broken": {
+  "sha1": "952a3883e00e67fa20f389effe053791a675b2b9",
+  "heard": "broken",
+  "carrier": "Here is the next word."
+ },
+ "brooms": {
+  "sha1": "bb7b04143b89221ee3493f6bb6819c2e2702ea8a",
+  "heard": "brooms",
+  "carrier": "Here is the next word."
+ },
+ "brother": {
+  "sha1": "4b8e69cf3cdb39be0c4d75abaca8900bb60acf62",
+  "heard": "Brother",
+  "carrier": "Here is the next word."
+ },
+ "buckets": {
+  "sha1": "6c2ea2d26ef4380ffd91fb687816bacdabae891f",
+  "heard": "buckets",
+  "carrier": "Here is the next word."
+ },
+ "buses": {
+  "sha1": "0435acc7df16fee5578fc1c9a914156708576207",
+  "heard": "Buses",
+  "carrier": "Here is the next word."
+ },
+ "butter": {
+  "sha1": "749ec3585bcb1dd654139143f49320f1a58c5dcf",
+  "heard": "butter",
+  "carrier": "Here is the next word."
+ },
+ "buy": {
+  "sha1": "816499e95f466ae8e78717979046d81e341e0dc6",
+  "heard": "Bye.",
+  "carrier": "Here is the next word."
+ },
+ "buys": {
+  "sha1": "66f3cf96f80563f0c39f3dc62115c6da222fe0c6",
+  "heard": "buys.",
+  "carrier": "Here is the next word."
+ },
+ "cakes": {
+  "sha1": "ee031a814308b9abe327ae6bcc209cb59c7ec421",
+  "heard": "cakes.",
+  "carrier": "Here is the next word."
+ },
+ "calculators": {
+  "sha1": "54ff67f09d65e5a4cde6fabbaa46444a943becc5",
+  "heard": "Calculators",
+  "carrier": "Here is the next word."
+ },
+ "call": {
+  "sha1": "753c55927fe0e6012ef320ee146dd5b8e5ff0b79",
+  "heard": "call",
+  "carrier": "Here is the next word."
+ },
+ "calm": {
+  "sha1": "02e21456504a9c3539db98a277959b2ac65f62d4",
+  "heard": "calm",
+  "carrier": "Here is the next word."
+ },
+ "caps": {
+  "sha1": "2c1d9aab944753928c221cfd1fd726c9e003f844",
+  "heard": "caps",
+  "carrier": "Here is the next word."
+ },
+ "card": {
+  "sha1": "f95695044e40bc1673133bf10aca4e478981a9de",
+  "heard": "card",
+  "carrier": "Here is the next word."
+ },
+ "carpet": {
+  "sha1": "b5fd74536f481ba4d181db5b6694f056ac99d2f7",
+  "heard": "carpet",
+  "carrier": "Here is the next word."
+ },
+ "carpets": {
+  "sha1": "1b731e8c9deaa0369eb8ffe9ee3dc5d5e91af6ba",
+  "heard": "carpets",
+  "carrier": "Here is the next word."
+ },
+ "carrots": {
+  "sha1": "a433cf117e39cd81ba2efaff44110c4509edaea6",
+  "heard": "carrots",
+  "carrier": "Here is the next word."
+ },
+ "cars": {
+  "sha1": "6f45bbfc32896c9938628408069691765790bf6d",
+  "heard": "cars",
+  "carrier": "Here is the next word."
+ },
+ "cash": {
+  "sha1": "35040780ef288ebb29cabdb62baac1b32562dfaa",
+  "heard": "Cash",
+  "carrier": "Here is the next word."
+ },
+ "cashier": {
+  "sha1": "752fd9b85c823fb28946371636db8fea3d286dec",
+  "heard": "cashier",
+  "carrier": "Here is the next word."
+ },
+ "certificate": {
+  "sha1": "b21d168b5c9f1caac5c657dc17b13d392048343f",
+  "heard": "certificate.",
+  "carrier": "Here is the next word."
+ },
+ "chairs": {
+  "sha1": "3022b29e65dbd6bc26dbae1fd62b0d8924c83028",
+  "heard": "chairs",
+  "carrier": "Here is the next word."
+ },
+ "change": {
+  "sha1": "5893765c8a6e1d31a83033b3e08a0b0d96eab48e",
+  "heard": "Change",
+  "carrier": "Here is the next word."
+ },
+ "chest": {
+  "sha1": "55e08b096b6172b5e6705b01a43e471b03daebb4",
+  "heard": "chest",
+  "carrier": "Here is the next word."
+ },
+ "child": {
+  "sha1": "438ba4d4a190c3797dd26354595ecc33b00a388e",
+  "heard": "Child",
+  "carrier": "Here is the next word."
+ },
+ "children": {
+  "sha1": "cdd8cb7322fea4aee75cbb800d7c46dc31aaabd0",
+  "heard": "Children",
+  "carrier": "Here is the next word."
+ },
+ "chilly": {
+  "sha1": "d3c652d85026389d91ec72e0cb53d1335d404387",
+  "heard": "Chilly",
+  "carrier": "Here is the next word."
+ },
+ "choose": {
+  "sha1": "41b3ff1d91ddd36f101dfb4e7429185ba5ba3796",
+  "heard": "Choose",
+  "carrier": "Here is the next word."
+ },
+ "chooses": {
+  "sha1": "7c67cff20823cffa5c6627ebe136aa8ca4f77711",
+  "heard": "chooses.",
+  "carrier": "Here is the next word."
+ },
+ "class": {
+  "sha1": "b8cbffa88c1ebd7156134839870867fe9209ab65",
+  "heard": "Class",
+  "carrier": "Here is the next word."
+ },
+ "classmate": {
+  "sha1": "625c5b8e003cfe487d6257ebdab73660485058cb",
+  "heard": "Classmate",
+  "carrier": "Here is the next word."
+ },
+ "clear": {
+  "sha1": "6c4ad0b0b723f90b74d8cc6bce41cefb39289411",
+  "heard": "clear",
+  "carrier": "Here is the next word."
+ },
+ "clinic": {
+  "sha1": "7cae36f52b18d87dc5f1928b89d910222aef7145",
+  "heard": "clinic",
+  "carrier": "Here is the next word."
+ },
+ "clocks": {
+  "sha1": "d0a5625a9e1e2fd3d5e37425e08df3c1d2e0fae0",
+  "heard": "clocks",
+  "carrier": "Here is the next word."
+ },
+ "clouds": {
+  "sha1": "c92bf2762641a1b9cc7cba7fdd6432b8fc65494c",
+  "heard": "Clouds",
+  "carrier": "Here is the next word."
+ },
+ "cloudy": {
+  "sha1": "a2f13501b196390239ee2e95f177ca2e610e63ab",
+  "heard": "Cloudy.",
+  "carrier": "Here is the next word."
+ },
+ "coat": {
+  "sha1": "1f245ab77918927708434ebb1d849a285608a41b",
+  "heard": "coat",
+  "carrier": "Here is the next word."
+ },
+ "coats": {
+  "sha1": "c67b92514b7c2ceeca89b515c98590a92514757a",
+  "heard": "coats.",
+  "carrier": "Here is the next word."
+ },
+ "coffee": {
+  "sha1": "3b79502b1c49cf539f0052aa17b6d4ad86edc6fa",
+  "heard": "coffee",
+  "carrier": "Here is the next word."
+ },
+ "cold": {
+  "sha1": "5e5de567ace2f598e67675f81769b1c53c09f32d",
+  "heard": "cold",
+  "carrier": "Here is the next word."
+ },
+ "come": {
+  "sha1": "4edb15549c081d55c9026ab0eada2ecbd10e9f7f",
+  "heard": "Come!",
+  "carrier": "Here is the next word."
+ },
+ "computers": {
+  "sha1": "c39d4a4086cb395c2ae2087e4c04d45c869274dd",
+  "heard": "computers",
+  "carrier": "Here is the next word."
+ },
+ "conditioner": {
+  "sha1": "303e45e3dac2281f2071258d3c98864d088e0b10",
+  "heard": "conditioner.",
+  "carrier": "Here is the next word."
+ },
+ "confident": {
+  "sha1": "cd61a47fe99fc8d2593e8274bd2c60a006b7dc4e",
+  "heard": "Confident",
+  "carrier": "Here is the next word."
+ },
+ "contract": {
+  "sha1": "9885513d214c404383b03f705d93f27bf0aefdfa",
+  "heard": "Contract",
+  "carrier": "Here is the next word."
+ },
+ "cook": {
+  "sha1": "2aa23d7b369d62b88ff9bbb0214aa7d5e9fcc954",
+  "heard": "cook",
+  "carrier": "Here is the next word."
+ },
+ "cookies": {
+  "sha1": "34663fd699f59dd8e54b4eca4ec0a358fca2f043",
+  "heard": "cookies",
+  "carrier": "Here is the next word."
+ },
+ "cool": {
+  "sha1": "3495f1bb95ccaf0b888098d58fe628e19096d18a",
+  "heard": "cool",
+  "carrier": "Here is the next word."
+ },
+ "copy": {
+  "sha1": "9a59e085a4de93523a90ec856da0f73db29dae77",
+  "heard": "copy",
+  "carrier": "Here is the next word."
+ },
+ "cough": {
+  "sha1": "4f95eef979bc0a929ce3aa0012b4c1920945af1b",
+  "heard": "cough",
+  "carrier": "Here is the next word."
+ },
+ "count": {
+  "sha1": "6c4841821db2cfded66fa4184cb1d06bb48e260a",
+  "heard": "Count.",
+  "carrier": "Here is the next word."
+ },
+ "counter": {
+  "sha1": "17b6accfb7032a2010fcdd37419fc81abac68486",
+  "heard": "counter",
+  "carrier": "Here is the next word."
+ },
+ "counts": {
+  "sha1": "cc24680ff47b68531f89d23246f331f3f4f5bdf7",
+  "heard": "Counts",
+  "carrier": "Here is the next word."
+ },
+ "cousin": {
+  "sha1": "e6b37a61ffe9ec548a0ebf3a27d990be6b4a05df",
+  "heard": "cousin",
+  "carrier": "Here is the next word."
+ },
+ "crayons": {
+  "sha1": "49ef7979dc6000c87b68bf8aae2157643708f7dc",
+  "heard": "crayons",
+  "carrier": "Here is the next word."
+ },
+ "cream": {
+  "sha1": "1594b501c17b39fc8cdcba2ffd1fd490bec531d3",
+  "heard": "cream",
+  "carrier": "Here is the next word."
+ },
+ "cucumbers": {
+  "sha1": "4e94593db13d9581b30b8db6dd591b26693c1a79",
+  "heard": "Cucumbers",
+  "carrier": "Here is the next word."
+ },
+ "cups": {
+  "sha1": "e2e94d2d26954c69fee35fd4bee630b8c8ed6f3a",
+  "heard": "cups",
+  "carrier": "Here is the next word."
+ },
+ "curtain": {
+  "sha1": "6c723c7d06730ee6c26efa3dce957706b7ccf1b6",
+  "heard": "curtain",
+  "carrier": "Here is the next word."
+ },
+ "cute": {
+  "sha1": "02ce343a3c7a34da763e572edfa68b0cf54327b5",
+  "heard": "cute",
+  "carrier": "Here is the next word."
+ },
+ "dad": {
+  "sha1": "637940b03ecd3e4e82d39dafcd9e763b89179563",
+  "heard": "Dad",
+  "carrier": "Here is the next word."
+ },
+ "dates": {
+  "sha1": "2780bc246cc101a9a5063bd79605fb38887bb438",
+  "heard": "dates",
+  "carrier": "Here is the next word."
+ },
+ "daughter": {
+  "sha1": "b9743c46b494ce775e821c5510c21b8b642844ef",
+  "heard": "daughter",
+  "carrier": "Here is the next word."
+ },
+ "day": {
+  "sha1": "4bac93fd927560ae2b61da7e7659a040bad9067b",
+  "heard": "Day",
+  "carrier": "Here is the next word."
+ },
+ "days": {
+  "sha1": "13f64c5d4b72808835b4a21438596fbbf92287d8",
+  "heard": "days",
+  "carrier": "Here is the next word."
+ },
+ "december": {
+  "sha1": "a8d5e294ddd4d4e0ed9c02fd0141bc66979edebf",
+  "heard": "December.",
+  "carrier": "Here is the next word."
+ },
+ "dentist": {
+  "sha1": "6b8969e85345497c950b66e0e3bf82ca1c8af0a3",
+  "heard": "dentist",
+  "carrier": "Here is the next word."
+ },
+ "deposit": {
+  "sha1": "a78d8d9c00d99c0cc823872a9195928b4e708e9d",
+  "heard": "deposit",
+  "carrier": "Here is the next word."
+ },
+ "desks": {
+  "sha1": "0eab2cb03251ea46e331a237ce2494127858d59f",
+  "heard": "Desks",
+  "carrier": "Here is the next word."
+ },
+ "dessert": {
+  "sha1": "d5805d96b21cf5950f80a52ca4c465305c1b7f5d",
+  "heard": "dessert",
+  "carrier": "Here is the next word."
+ },
+ "destination": {
+  "sha1": "b56df8f447773cc30d59813ef0552e8596272511",
+  "heard": "Destination",
+  "carrier": "Here is the next word."
+ },
+ "dina": {
+  "sha1": "5a8be0e328ef922be5b786f3b5f74dfde12c30f4",
+  "heard": "Dina",
+  "carrier": "Here is the next word."
+ },
+ "dinner": {
+  "sha1": "9e613523e7869b6bec1f37874ef2448264256fb9",
+  "heard": "dinner",
+  "carrier": "Here is the next word."
+ },
+ "discount": {
+  "sha1": "11c84fb16b30d195408144fdaa8310e911e6e9d9",
+  "heard": "Discount",
+  "carrier": "Here is the next word."
+ },
+ "dish": {
+  "sha1": "162b71bdf0fd25708279f8ccc856f6ef09a0f663",
+  "heard": "dish.",
+  "carrier": "Here is the next word."
+ },
+ "dishes": {
+  "sha1": "f0ba2a684e20e1df75032d8926c111abb0cf95ff",
+  "heard": "dishes.",
+  "carrier": "Here is the next word."
+ },
+ "documents": {
+  "sha1": "5c97a2c950312469cf6636ff1196c4b721592b62",
+  "heard": "Documents",
+  "carrier": "Here is the next word."
+ },
+ "dolls": {
+  "sha1": "5f676765f5636c4b682f51beb3e2e41430ee01ca",
+  "heard": "dolls",
+  "carrier": "Here is the next word."
+ },
+ "doors": {
+  "sha1": "e377f117dea7ac26c927ba40d768e11fddb76158",
+  "heard": "Doors",
+  "carrier": "Here is the next word."
+ },
+ "down": {
+  "sha1": "8857541f0bdf1368976963a00c0f3de9b1196e0e",
+  "heard": "Down",
+  "carrier": "Here is the next word."
+ },
+ "draw": {
+  "sha1": "d08c1964a1ba0e64fc815ccaded5ce4bbcefe595",
+  "heard": "Draw.",
+  "carrier": "Here is the next word."
+ },
+ "draws": {
+  "sha1": "854e19eb095ec0c8dc7e37af0f9384c966db3da1",
+  "heard": "Draws",
+  "carrier": "Here is the next word."
+ },
+ "dress": {
+  "sha1": "bdfc3b97242728e2d98aeb65aff643f905ca756a",
+  "heard": "dress",
+  "carrier": "Here is the next word."
+ },
+ "dresses": {
+  "sha1": "918371726022d2cde3d40ffc2ad0cc2d674850bd",
+  "heard": "dresses",
+  "carrier": "Here is the next word."
+ },
+ "drink": {
+  "sha1": "10e05b4e9e8b91ad458671a46cc653b8c2235680",
+  "heard": "Drink.",
+  "carrier": "Here is the next word."
+ },
+ "drinks": {
+  "sha1": "ebc3cb2e85e9a756e0d5bcd246856a68c1b27cda",
+  "heard": "Drinks",
+  "carrier": "Here is the next word."
+ },
+ "drive": {
+  "sha1": "0be43e95da26df999e4e84684669dfff1b080043",
+  "heard": "Drive",
+  "carrier": "Here is the next word."
+ },
+ "driver": {
+  "sha1": "448c5c675e9460d69fccaae63950612f4281f211",
+  "heard": "driver",
+  "carrier": "Here is the next word."
+ },
+ "dry": {
+  "sha1": "0364f510572fb2e8d4759a5040d7a0e95a1002c1",
+  "heard": "dry",
+  "carrier": "Here is the next word."
+ },
+ "early": {
+  "sha1": "727106dc49470348ee4ad62f6f4485fb28c832d7",
+  "heard": "Early.",
+  "carrier": "Here is the next word."
+ },
+ "eat": {
+  "sha1": "ddf725d71d0d3f66564404699fcab0c9b76c31fd",
+  "heard": "eat.",
+  "carrier": "Here is the next word."
+ },
+ "eats": {
+  "sha1": "d5a2915b3e084fb47c107be3f3b54d8ccb620568",
+  "heard": "eats.",
+  "carrier": "Here is the next word."
+ },
+ "eggs": {
+  "sha1": "fbc3065eb6fe5524676d4bda7e30c2b8c4f75072",
+  "heard": "eggs.",
+  "carrier": "Here is the next word."
+ },
+ "egypt": {
+  "sha1": "33ab9281ac1aef39a624f4c3f9571cd62da09f1a",
+  "heard": "Egypt",
+  "carrier": "Here is the next word."
+ },
+ "elbow": {
+  "sha1": "7b13335e3ee89ac60004125b89bd1844036b42bf",
+  "heard": "Elbow",
+  "carrier": "Here is the next word."
+ },
+ "eleven": {
+  "sha1": "90f1ec08ae53a3c46af0ce886c704fb0f81d2dd9",
+  "heard": "11.",
+  "carrier": "Here is the next word."
+ },
+ "engineer": {
+  "sha1": "1b09b1c4fe733fba9308ff26495991faec8e9e77",
+  "heard": "engineer.",
+  "carrier": "Here is the next word."
+ },
+ "english": {
+  "sha1": "724af65bb40004e287f1c4ef7ff2a751c20456fe",
+  "heard": "English",
+  "carrier": "Here is the next word."
+ },
+ "erasers": {
+  "sha1": "71652cd9d8739882c02238f6ed2dd213e9f5b2fc",
+  "heard": "Erasers",
+  "carrier": "Here is the next word."
+ },
+ "evening": {
+  "sha1": "9db8fbdb7647b8a58f8a0edce87a9f35c93dfea3",
+  "heard": "Evening",
+  "carrier": "Here is the next word."
+ },
+ "excited": {
+  "sha1": "a12b34a8a1e4ad5b837ca04c815570f24353533c",
+  "heard": "Excited",
+  "carrier": "Here is the next word."
+ },
+ "excuse": {
+  "sha1": "2f116bff28467bd3102e431fd44931fe6b1e6d46",
+  "heard": "excuse",
+  "carrier": "Here is the next word."
+ },
+ "face": {
+  "sha1": "88473ad00fce4669c855b8b60b2d37b417525c33",
+  "heard": "Face.",
+  "carrier": "Here is the next word."
+ },
+ "fan": {
+  "sha1": "3ad1df9320172b6b527b830a47fe39833d512f85",
+  "heard": "fan.",
+  "carrier": "Here is the next word."
+ },
+ "fans": {
+  "sha1": "f1a091a0f0b26c3728393c265539b07cfac2ac69",
+  "heard": "fans.",
+  "carrier": "Here is the next word."
+ },
+ "far": {
+  "sha1": "6e96194a63c271741bf9e100c42f2a535691fa3c",
+  "heard": "far",
+  "carrier": "Here is the next word."
+ },
+ "father": {
+  "sha1": "d2087c871d3dabd43ba0d4800ac3c41ad29773ce",
+  "heard": "Father",
+  "carrier": "Here is the next word."
+ },
+ "fatima": {
+  "sha1": "469a97fa596e5ab040c22b884beee717ed674636",
+  "heard": "Fatima",
+  "carrier": "Here is the next word."
+ },
+ "february": {
+  "sha1": "bda98da6f933a416e8686c9e3890ca9b738d5556",
+  "heard": "February.",
+  "carrier": "Here is the next word."
+ },
+ "fee": {
+  "sha1": "f19e8971e48d63bd9de0b66af4ffbefbd713de64",
+  "heard": "Fee",
+  "carrier": "Here is the next word."
+ },
+ "feel": {
+  "sha1": "faae220d2948717f6afa4269d48e58b5e70adc29",
+  "heard": "feel",
+  "carrier": "Here is the next word."
+ },
+ "fever": {
+  "sha1": "ccf0a0219cbabc75ac92294eb472f4207a903df4",
+  "heard": "Fever",
+  "carrier": "Here is the next word."
+ },
+ "finger": {
+  "sha1": "1e11fe4149c495b2f44cc97a2ca6e9265de1132e",
+  "heard": "FINGER",
+  "carrier": "Here is the next word."
+ },
+ "finish": {
+  "sha1": "7fb0fe3bcdb2c4a196e59541fbc6cfd02f1ccb5e",
+  "heard": "Finish.",
+  "carrier": "Here is the next word."
+ },
+ "floor": {
+  "sha1": "4c430c1a60ccf38fbb2f5558cc1955171903d26f",
+  "heard": "Floor",
+  "carrier": "Here is the next word."
+ },
+ "flu": {
+  "sha1": "f7cb7c01ada9ed20947fb66564c3fa7e1c408a85",
+  "heard": "flu.",
+  "carrier": "Here is the next word."
+ },
+ "foggy": {
+  "sha1": "dc16d8f2f44100f24f597feebd6c7c37e85664d6",
+  "heard": "foggy",
+  "carrier": "Here is the next word."
+ },
+ "fork": {
+  "sha1": "6b57a115042402fa7aaaf0b4b7c949110fe20f0b",
+  "heard": "fork.",
+  "carrier": "Here is the next word."
+ },
+ "form": {
+  "sha1": "43f3a78b3a7bd0d7c5bd31da617d37c8de20b5af",
+  "heard": "form",
+  "carrier": "Here is the next word."
+ },
+ "freezing": {
+  "sha1": "917ec5a6704a4bce56331ebcf1b090478092b51c",
+  "heard": "freezing.",
+  "carrier": "Here is the next word."
+ },
+ "friday": {
+  "sha1": "29d9f0e170268bd93fe1973030c5e97b299db936",
+  "heard": "Friday",
+  "carrier": "Here is the next word."
+ },
+ "fridges": {
+  "sha1": "f8d3fe269f621a75dafa24428c9555469118a6ba",
+  "heard": "fridges",
+  "carrier": "Here is the next word."
+ },
+ "friend": {
+  "sha1": "4e4f7bf0fb5155cf877e0b9f66dda5c70d598a07",
+  "heard": "friend",
+  "carrier": "Here is the next word."
+ },
+ "friends": {
+  "sha1": "321c13ea451515890531681e5c55a39f27881f69",
+  "heard": "Friends",
+  "carrier": "Here is the next word."
+ },
+ "frozen": {
+  "sha1": "a34ee058868bdc885b7cdaff260898550f2d4507",
+  "heard": "Frozen",
+  "carrier": "Here is the next word."
+ },
+ "fruit": {
+  "sha1": "d5f5f47abf8f83c1e0df08bf4547a757f0722726",
+  "heard": "fruit.",
+  "carrier": "Here is the next word."
+ },
+ "game": {
+  "sha1": "dd246c9c7e72d1e256f0fd4105157f6c596b4b59",
+  "heard": "Game.",
+  "carrier": "Here is the next word."
+ },
+ "garage": {
+  "sha1": "da0f89a83047639472d809f2a6c302619e1498f1",
+  "heard": "garage",
+  "carrier": "Here is the next word."
+ },
+ "garden": {
+  "sha1": "b8c7497ea1f0fa9f7d1378b5c1722cb1661560fb",
+  "heard": "Garden",
+  "carrier": "Here is the next word."
+ },
+ "geography": {
+  "sha1": "44bbadfba5bc4fd4ba4118ef1ee6f9ccaba01883",
+  "heard": "Geography",
+  "carrier": "Here is the next word."
+ },
+ "get": {
+  "sha1": "ea3ba7eabc914af264666177cc2e09dfe6a59cb8",
+  "heard": "get",
+  "carrier": "Here is the next word."
+ },
+ "gets": {
+  "sha1": "78561f1a2d30d1818d71b9932a64812072f62359",
+  "heard": "Gets",
+  "carrier": "Now spell this word."
+ },
+ "goes": {
+  "sha1": "3129d26fb8c103a72b8184593474ce97008a3444",
+  "heard": "goes",
+  "carrier": "Here is the next word."
+ },
+ "good": {
+  "sha1": "1c92fcc20d5f8e46ec6837caac6c56777e7b963c",
+  "heard": "Good.",
+  "carrier": "Here is the next word."
+ },
+ "goodbye": {
+  "sha1": "2b9061eb6b8a18d8d30271bd183a80335486d6ef",
+  "heard": "Goodbye.",
+  "carrier": "Here is the next word."
+ },
+ "got": {
+  "sha1": "f0df1fe648da37e700e5002e297795df32810667",
+  "heard": "Got",
+  "carrier": "Here is the next word."
+ },
+ "grade": {
+  "sha1": "1c291e0d7928ea663489eda9a67c47942a7d697a",
+  "heard": "grade",
+  "carrier": "Here is the next word."
+ },
+ "grandfather": {
+  "sha1": "dec359357a12dc8efb2dff23370186b177214dfd",
+  "heard": "grandfather",
+  "carrier": "Here is the next word."
+ },
+ "grandmother": {
+  "sha1": "edf5ab0f27705a69e4c786ad749759ff6a4475cc",
+  "heard": "Grandmother",
+  "carrier": "Here is the next word."
+ },
+ "grape": {
+  "sha1": "868f17c484a06f551840629e5954c3d18edc4c01",
+  "heard": "Grape",
+  "carrier": "Here is the next word."
+ },
+ "half": {
+  "sha1": "00359da90e3945104d329caec4cfea058c1b409e",
+  "heard": "Half.",
+  "carrier": "Here is the next word."
+ },
+ "hands": {
+  "sha1": "ad55d584a7bebf33492bcdd4637d73c2aabe2ac9",
+  "heard": "Hands",
+  "carrier": "Here is the next word."
+ },
+ "happy": {
+  "sha1": "a659818e2d0982ce054c4c01a7a55695adad6847",
+  "heard": "happy",
+  "carrier": "Here is the next word."
+ },
+ "hard": {
+  "sha1": "f539a05d1309d2a5fda173b8b39b94e5b0239eca",
+  "heard": "hard",
+  "carrier": "Here is the next word."
+ },
+ "hat": {
+  "sha1": "9f744480dfe64d6b06f76ee691b273f336d00631",
+  "heard": "hat",
+  "carrier": "Here is the next word."
+ },
+ "hats": {
+  "sha1": "fb3a6d36be2021d4204dc2df3f93f4f9f7c95a3d",
+  "heard": "HATS",
+  "carrier": "Here is the next word."
+ },
+ "head": {
+  "sha1": "4db7bfe21a22bb3e49ea8eb36dd2fad4e56ae78a",
+  "heard": "Head",
+  "carrier": "Here is the next word."
+ },
+ "headache": {
+  "sha1": "a7af20f4ab4254f2eac6574c2404d5ada88181e7",
+  "heard": "headache",
+  "carrier": "Here is the next word."
+ },
+ "heater": {
+  "sha1": "e3e51f1716f37f7bdba45ccc18254df3367bf4b3",
+  "heard": "Heater",
+  "carrier": "Here is the next word."
+ },
+ "helicopters": {
+  "sha1": "885cf55f2c88c64efe20ee625477f910ccf29cfa",
+  "heard": "helicopters.",
+  "carrier": "Here is the next word."
+ },
+ "hello": {
+  "sha1": "8ca507424f38186688dba169c30c7a63eae24087",
+  "heard": "Hello.",
+  "carrier": "Here is the next word."
+ },
+ "help": {
+  "sha1": "a7d6b872f1ec364a96dad8186da795595552d0a2",
+  "heard": "Help",
+  "carrier": "Here is the next word."
+ },
+ "helps": {
+  "sha1": "373f2c0c7d72c757c0f5ec0cf57d17f98dfaaca2",
+  "heard": "helps",
+  "carrier": "Here is the next word."
+ },
+ "hi": {
+  "sha1": "3f5c51df15b7be2ae53e89e6ad1d2d1dc1566d01",
+  "heard": "Hi!",
+  "carrier": "Here is the next word."
+ },
+ "history": {
+  "sha1": "a35a59405cc7f4ba3a13ec0f08146a335f391c8d",
+  "heard": "history.",
+  "carrier": "Here is the next word."
+ },
+ "home": {
+  "sha1": "acbd588d7cc408561b8271843dbb3b4e8db94ab1",
+  "heard": "home",
+  "carrier": "Here is the next word."
+ },
+ "homesick": {
+  "sha1": "a0aa8259fd2cc306897ccfee1d8ac0d1a0afcdfe",
+  "heard": "homesick",
+  "carrier": "Here is the next word."
+ },
+ "homework": {
+  "sha1": "a68fe159c65d53614df77abc5924dffa795476a7",
+  "heard": "homework",
+  "carrier": "Here is the next word."
+ },
+ "honey": {
+  "sha1": "0b4f45ebdcde9a21be8ff2bfdc3a23497488b885",
+  "heard": "Honey.",
+  "carrier": "Here is the next word."
+ },
+ "hopeful": {
+  "sha1": "dafc090e62ecd140859a52cff9b41087c9a456c5",
+  "heard": "hopeful",
+  "carrier": "Here is the next word."
+ },
+ "hospital": {
+  "sha1": "00c1227db05a3b400c8f720f28ced1bbb50235c9",
+  "heard": "Hospital",
+  "carrier": "Here is the next word."
+ },
+ "hot": {
+  "sha1": "1e3240b2632cdcd9b379d4e1abd52acfeac22245",
+  "heard": "hot.",
+  "carrier": "Here is the next word."
+ },
+ "hour": {
+  "sha1": "c6c092701dab45c6089fcbc23c5bebb0dc05bb7d",
+  "heard": "hour.",
+  "carrier": "Here is the next word."
+ },
+ "hours": {
+  "sha1": "83635cf2c0e3043cdda45624bc9b9e28e1cc0bb3",
+  "heard": "Hours",
+  "carrier": "Here is the next word."
+ },
+ "house": {
+  "sha1": "761a3769ab8cf9b98ca3709d3f3ece1b3a59171f",
+  "heard": "house",
+  "carrier": "Here is the next word."
+ },
+ "how": {
+  "sha1": "c7b94d24a79aa52cea7bb5a44ede7842cacdd3a0",
+  "heard": "How?",
+  "carrier": "Here is the next word."
+ },
+ "hug": {
+  "sha1": "463821ca1a8fdc0adc8d0b3588dc86c619fea4cc",
+  "heard": "hug",
+  "carrier": "Here is the next word."
+ },
+ "humid": {
+  "sha1": "9a2539938c9086113ca3a82396a80b3565c4ca8a",
+  "heard": "Humid",
+  "carrier": "Here is the next word."
+ },
+ "hundred": {
+  "sha1": "3373639f1527237b797d94b7069fe1a98ce8b326",
+  "heard": "Hundred.",
+  "carrier": "Here is the next word."
+ },
+ "hungry": {
+  "sha1": "b447cda73fde8ed59cbae2a6864d504d48357b65",
+  "heard": "Hungry",
+  "carrier": "Here is the next word."
+ },
+ "hurt": {
+  "sha1": "4eaf6026bc50115068971f4a0247e75d8864216c",
+  "heard": "hurt",
+  "carrier": "Here is the next word."
+ },
+ "husband": {
+  "sha1": "f5849f25fc18f39e84f6167f1a4a09f99f23020c",
+  "heard": "Husband",
+  "carrier": "Here is the next word."
+ },
+ "id": {
+  "sha1": "7340be7cc3fb334047cf6831e82c09ea7a5e5541",
+  "heard": "ID",
+  "carrier": "Here is the next word."
+ },
+ "indonesia": {
+  "sha1": "b1d0c75c78cc2ddb1545ed3581b7d175697e9585",
+  "heard": "Indonesia",
+  "carrier": "Here is the next word."
+ },
+ "insurance": {
+  "sha1": "0d7008d17bde4af7d4d0e3769ce8b0eca3c0ce4d",
+  "heard": "Insurance",
+  "carrier": "Here is the next word."
+ },
+ "invite": {
+  "sha1": "12677e59524e4ac0ef256c6e90171278c39cb13f",
+  "heard": "Invite",
+  "carrier": "Here is the next word."
+ },
+ "item": {
+  "sha1": "240f2b7bab74d9a62ff86fdf1cc08acb451d51c3",
+  "heard": "Item",
+  "carrier": "Here is the next word."
+ },
+ "jackets": {
+  "sha1": "92b2bad6d8e7b4960b2417bceff53f65ffe6e8b7",
+  "heard": "Jackets",
+  "carrier": "Here is the next word."
+ },
+ "jakarta": {
+  "sha1": "11172182ade1292f05ac9487a8eb95fb7f0f682d",
+  "heard": "Jakarta",
+  "carrier": "Here is the next word."
+ },
+ "jam": {
+  "sha1": "f118256ecf5fa75b8d28f51d0e802f15da45116a",
+  "heard": "Jam",
+  "carrier": "Here is the next word."
+ },
+ "january": {
+  "sha1": "94de2b1087f0cba44b9ab4c0f98ef03cc455bf4d",
+  "heard": "January",
+  "carrier": "Here is the next word."
+ },
+ "japan": {
+  "sha1": "08a13a763efb772e74092ee73e1c4fe39fe4a1fe",
+  "heard": "Japan",
+  "carrier": "Here is the next word."
+ },
+ "joko": {
+  "sha1": "300bd368360a30eb818f13d4c388c84a4c8c37c0",
+  "heard": "JOKO",
+  "carrier": "Listen to this word."
+ },
+ "july": {
+  "sha1": "6ca69fafbe86b84be44fdf0a61e2fe48a47489b9",
+  "heard": "July",
+  "carrier": "Here is the next word."
+ },
+ "june": {
+  "sha1": "a63d18d86d03f5845508fc96360088cf1d5ffdc0",
+  "heard": "June",
+  "carrier": "Here is the next word."
+ },
+ "keys": {
+  "sha1": "acb92e25dc99ea5f5f2caac683865f415b3250a3",
+  "heard": "keys",
+  "carrier": "Here is the next word."
+ },
+ "kind": {
+  "sha1": "990ddf098df79281e01299ae42b4d6f2d5715a29",
+  "heard": "kind",
+  "carrier": "Here is the next word."
+ },
+ "kitchen": {
+  "sha1": "07b3c42f98f0194596da48aa86995c596eecb110",
+  "heard": "kitchen.",
+  "carrier": "Here is the next word."
+ },
+ "kites": {
+  "sha1": "cbfab8226d978782e2f04599b67aaf09ae51fc99",
+  "heard": "kites",
+  "carrier": "Here is the next word."
+ },
+ "knee": {
+  "sha1": "ce720214ff8e5dfa519146bd7c12289dda0e259f",
+  "heard": "knee",
+  "carrier": "Listen to this word."
+ },
+ "knife": {
+  "sha1": "fe9ac01f2049cd1513c10c41e699c9ec0c6d8856",
+  "heard": "knife",
+  "carrier": "Here is the next word."
+ },
+ "laboratory": {
+  "sha1": "402a939b8632535e9f5ed33731dcf9beaaf26d9c",
+  "heard": "laboratory.",
+  "carrier": "Here is the next word."
+ },
+ "lamb": {
+  "sha1": "98077365ca7f48a813178693c20a196c28fc75ca",
+  "heard": "lamb",
+  "carrier": "Here is the next word."
+ },
+ "lamps": {
+  "sha1": "74467d0e8f416404defdedfed2c916b68148f8ae",
+  "heard": "lamps",
+  "carrier": "Here is the next word."
+ },
+ "late": {
+  "sha1": "45899d651d4ffd3efd677d2b70ab78783e3561a1",
+  "heard": "late",
+  "carrier": "Here is the next word."
+ },
+ "leaking": {
+  "sha1": "7b30e7b97f9116bcc545cfa2e7f4d0fd22d9b789",
+  "heard": "leaking",
+  "carrier": "Here is the next word."
+ },
+ "learn": {
+  "sha1": "ad66504de8c7abc12b251ac9b7371264aaeb0a94",
+  "heard": "Learn.",
+  "carrier": "Here is the next word."
+ },
+ "learned": {
+  "sha1": "39844b299b666a0741fa90302afaff49fb01d0a5",
+  "heard": "Learned",
+  "carrier": "Here is the next word."
+ },
+ "learning": {
+  "sha1": "976a9ef61c4964992f237199c0da6875dd68280c",
+  "heard": "learning.",
+  "carrier": "Here is the next word."
+ },
+ "learns": {
+  "sha1": "22ed9ef49a17fe6ba007cffc93a9b9af243ec6a7",
+  "heard": "Learns",
+  "carrier": "Here is the next word."
+ },
+ "lease": {
+  "sha1": "feedfc51a967f701ee70039cacd2e1412d76f1f0",
+  "heard": "Lease",
+  "carrier": "Here is the next word."
+ },
+ "leave": {
+  "sha1": "88dcd6b240df8ac9f1a46671670a8cd0c6eecfe8",
+  "heard": "leave",
+  "carrier": "Here is the next word."
+ },
+ "left": {
+  "sha1": "9acda2bc4e72351f113ff72a6a934cbf8056501d",
+  "heard": "Left",
+  "carrier": "Here is the next word."
+ },
+ "leg": {
+  "sha1": "14450f94fa37de0bb61e7faea5994e4a4678ce94",
+  "heard": "leg",
+  "carrier": "Here is the next word."
+ },
+ "lemonade": {
+  "sha1": "e42f1293440bbf228f463207252ebc48bc2a687d",
+  "heard": "lemonade",
+  "carrier": "Here is the next word."
+ },
+ "lesson": {
+  "sha1": "e19c1498d7f5f3bc6fb1b03a03c759d80e022776",
+  "heard": "lesson",
+  "carrier": "Here is the next word."
+ },
+ "like": {
+  "sha1": "4e4196d171be8a03125856429eb3ef3a8cf753c1",
+  "heard": "like",
+  "carrier": "Here is the next word."
+ },
+ "liked": {
+  "sha1": "40fd4dc84bfaa7c3c23f7fd3fe47dca48c5c82a3",
+  "heard": "liked",
+  "carrier": "Here is the next word."
+ },
+ "likes": {
+  "sha1": "98c6db540a51632c14b821bcee1848d174f5313b",
+  "heard": "likes",
+  "carrier": "Here is the next word."
+ },
+ "listen": {
+  "sha1": "33d9bdbb1767cf6f54f611a02cfcdf9bacb0a127",
+  "heard": "Listen.",
+  "carrier": "Here is the next word."
+ },
+ "listens": {
+  "sha1": "470adac5841d3d46f5475987d539332f535689aa",
+  "heard": "listens",
+  "carrier": "Here is the next word."
+ },
+ "live": {
+  "sha1": "e6d58b05b8ce1ac3b7abdc9534eeed9b65bc3060",
+  "heard": "Live",
+  "carrier": "Here is the next word."
+ },
+ "lived": {
+  "sha1": "be53a6f3911afe5bc9e86422b5e8332b47a5f727",
+  "heard": "lived",
+  "carrier": "Here is the next word."
+ },
+ "lives": {
+  "sha1": "f12d3a1d99e830017bb484def109f12d4601fae9",
+  "heard": "LIVES",
+  "carrier": "Here is the next word."
+ },
+ "long": {
+  "sha1": "3efcfd543a9cd32339afafeccc6892a788cdc752",
+  "heard": "long",
+  "carrier": "Here is the next word."
+ },
+ "love": {
+  "sha1": "ab46815d5edd97055e32f9bd34d965fc54a634b5",
+  "heard": "love",
+  "carrier": "Here is the next word."
+ },
+ "loved": {
+  "sha1": "1309cc8d4c32f765cf7360ad424391af6a015ebb",
+  "heard": "loved",
+  "carrier": "Here is the next word."
+ },
+ "loves": {
+  "sha1": "288a207025fa321071d990b5c5b529b08748fcde",
+  "heard": "loves",
+  "carrier": "Here is the next word."
+ },
+ "loyalty": {
+  "sha1": "afb29d1a2e69c1a73839c49a9e42ee73bfda296b",
+  "heard": "loyalty.",
+  "carrier": "Now spell this word."
+ },
+ "lunch": {
+  "sha1": "922a9ac367457a59921833b417c27490a8134d0f",
+  "heard": "lunch",
+  "carrier": "Here is the next word."
+ },
+ "machine": {
+  "sha1": "3a08a0f78838664f6dbac3d0d61516c899d467bb",
+  "heard": "machine",
+  "carrier": "Here is the next word."
+ },
+ "malaysia": {
+  "sha1": "c8a060e326a263db22afce115619c41cd1ac83cd",
+  "heard": "Malaysia",
+  "carrier": "Here is the next word."
+ },
+ "mall": {
+  "sha1": "1d21b048ff59496df3b67f880ae69a43d0f7a2d1",
+  "heard": "mall",
+  "carrier": "Here is the next word."
+ },
+ "manager": {
+  "sha1": "5456ea48865a02e9b15721754685eea18716c242",
+  "heard": "Manager",
+  "carrier": "Here is the next word."
+ },
+ "mangoes": {
+  "sha1": "d91894512aa1689c83e71794a813fbbecd7fee90",
+  "heard": "Mangoes",
+  "carrier": "Here is the next word."
+ },
+ "maps": {
+  "sha1": "4c3f8564f0505ca8c69c98350f006f0f60b8cca7",
+  "heard": "Maps",
+  "carrier": "Here is the next word."
+ },
+ "march": {
+  "sha1": "7eaf9b3368c09724131f9e5d679a64c6a74a8b74",
+  "heard": "March",
+  "carrier": "Here is the next word."
+ },
+ "market": {
+  "sha1": "1297866a41e9cee8bc2bf632750a7bd5620985b5",
+  "heard": "market",
+  "carrier": "Here is the next word."
+ },
+ "mask": {
+  "sha1": "57234ee7b41637871ad19bffc3bc0f61b9e5dcb1",
+  "heard": "mask",
+  "carrier": "Here is the next word."
+ },
+ "masks": {
+  "sha1": "1c41a7401e53e83a323164ab46cf9e2ff2ea9bb5",
+  "heard": "masks",
+  "carrier": "Here is the next word."
+ },
+ "math": {
+  "sha1": "7c898884301028fde9f0273cdb2adb9faac03f9c",
+  "heard": "math",
+  "carrier": "Here is the next word."
+ },
+ "may": {
+  "sha1": "94074bc794ad8a6060c3ff765a0f95c9ed01eae0",
+  "heard": "May",
+  "carrier": "Here is the next word."
+ },
+ "maya": {
+  "sha1": "3915569357cc951e292dfafc375f5fc7389bedbd",
+  "heard": "Maya",
+  "carrier": "Here is the next word."
+ },
+ "meals": {
+  "sha1": "6cdf75e9cecad2bb75fe36e9f44ff027d09d6449",
+  "heard": "Meals",
+  "carrier": "Here is the next word."
+ },
+ "meat": {
+  "sha1": "1769946fe0140676702e896c99b88d871ed5137e",
+  "heard": "meat.",
+  "carrier": "Here is the next word."
+ },
+ "medicine": {
+  "sha1": "c57241c0cb009b73b09437b7eda9c0d5608e4b7c",
+  "heard": "medicine",
+  "carrier": "Here is the next word."
+ },
+ "meet": {
+  "sha1": "7f0f5ff259e34c6128789b6ce91d0e9354f4c69d",
+  "heard": "meat.",
+  "carrier": "Here is the next word."
+ },
+ "meeting": {
+  "sha1": "21dd62706e74ee365cee58d0b73be56ffe55e37c",
+  "heard": "Meeting",
+  "carrier": "Here is the next word."
+ },
+ "menu": {
+  "sha1": "6318a14884d2faaa6f54482e1bdf44f673f4b7a0",
+  "heard": "menu",
+  "carrier": "Here is the next word."
+ },
+ "meter": {
+  "sha1": "b6cf57f1db2d05abe10badbb88013b62bc166090",
+  "heard": "meter",
+  "carrier": "Listen to this word."
+ },
+ "minutes": {
+  "sha1": "312e3a88c073608e64fab3096e8bc8dccc405cc5",
+  "heard": "Minutes",
+  "carrier": "Here is the next word."
+ },
+ "mirrors": {
+  "sha1": "8b6e22e5b36d38883063d8e7a3122d4b2eabd137",
+  "heard": "mirrors",
+  "carrier": "Here is the next word."
+ },
+ "miss": {
+  "sha1": "4d70cdc80d0e4fc3555f4fcb364c2c47357ecb52",
+  "heard": "miss",
+  "carrier": "Now spell this word."
+ },
+ "mistake": {
+  "sha1": "8724c331bb55923c1962726f3aff9ed897ef45e5",
+  "heard": "mistake",
+  "carrier": "Here is the next word."
+ },
+ "misty": {
+  "sha1": "4a23ba573707917223f0ee4ecea9920e6f4fd1ee",
+  "heard": "Misty",
+  "carrier": "Here is the next word."
+ },
+ "mom": {
+  "sha1": "0c04fe1572f2ffc5e6178a7e1394c7a5b5408146",
+  "heard": "Mom",
+  "carrier": "Here is the next word."
+ },
+ "monday": {
+  "sha1": "04505c8a8585e75384853623d57c9fc84207e2c8",
+  "heard": "Monday",
+  "carrier": "Here is the next word."
+ },
+ "money": {
+  "sha1": "1b136b995d30302b16c3dbd28e323f84f9e46aa1",
+  "heard": "Money.",
+  "carrier": "Here is the next word."
+ },
+ "morning": {
+  "sha1": "36f3c3669369401a0b11433874a6f60962872e2b",
+  "heard": "Morning.",
+  "carrier": "Here is the next word."
+ },
+ "mother": {
+  "sha1": "74950d4734a553f85b41d9a8e9c491e7193f89d6",
+  "heard": "Mother",
+  "carrier": "Here is the next word."
+ },
+ "mother-in-law": {
+  "sha1": "b16e1520c076cfb678dbb4e8f3c3335516d77095",
+  "heard": "Mother in law.",
+  "carrier": "Here is the next word."
+ },
+ "motorbike": {
+  "sha1": "fb17555e80b376feae283d46e4255e547f429a6b",
+  "heard": "motorbike",
+  "carrier": "Here is the next word."
+ },
+ "motorbikes": {
+  "sha1": "f135f1bff108d9d1b8393903e39b1a17c2141960",
+  "heard": "motorbikes",
+  "carrier": "Here is the next word."
+ },
+ "mouth": {
+  "sha1": "f3333ff93ce36dabd7cec8b02c380234d325868b",
+  "heard": "mouth",
+  "carrier": "Here is the next word."
+ },
+ "moved": {
+  "sha1": "c5e114ab6be7cf7d46bdb2efa852065309525140",
+  "heard": "Moved",
+  "carrier": "Here is the next word."
+ },
+ "moving": {
+  "sha1": "6d45d9498934572eed234c74de08f1b0e92a0038",
+  "heard": "Moving",
+  "carrier": "Here is the next word."
+ },
+ "much": {
+  "sha1": "ce465a6bef3927ddc24a0a1b1beba7494c954bcc",
+  "heard": "Much",
+  "carrier": "Here is the next word."
+ },
+ "music": {
+  "sha1": "eda8381d273ca196870b3c1e6f835484092086cb",
+  "heard": "Music",
+  "carrier": "Here is the next word."
+ },
+ "name": {
+  "sha1": "1540784ce81de6b6d15dfaf9f44306b5d1dc6253",
+  "heard": "Name",
+  "carrier": "Here is the next word."
+ },
+ "need": {
+  "sha1": "96b84d2df29a7342cc9db5e15fa897d7059cdda0",
+  "heard": "need",
+  "carrier": "Here is the next word."
+ },
+ "needed": {
+  "sha1": "8a7c287076ef236c5dcc2d6dd4ac8aad1c43b9f7",
+  "heard": "needed",
+  "carrier": "Here is the next word."
+ },
+ "needs": {
+  "sha1": "4ebc891b69894617b922445abd44e380405a8ffe",
+  "heard": "Needs",
+  "carrier": "Here is the next word."
+ },
+ "neighbor": {
+  "sha1": "c07d816921f2646e9e53ebc5fd9112d81e256f38",
+  "heard": "neighbor",
+  "carrier": "Here is the next word."
+ },
+ "nephew": {
+  "sha1": "9c297d1ea445ef29e2ef6d9e062199e211dad20e",
+  "heard": "nephew",
+  "carrier": "Here is the next word."
+ },
+ "nervous": {
+  "sha1": "60b2a75073649a0526ce8672645f1389b0fbfae4",
+  "heard": "Nervous",
+  "carrier": "Here is the next word."
+ },
+ "nice": {
+  "sha1": "fe35c380ce69255af9f9ff6e2f3f8564eafb3cd7",
+  "heard": "Nice!",
+  "carrier": "Here is the next word."
+ },
+ "night": {
+  "sha1": "56dee99658cdf01578f4ab1fd22f4cf76db78dae",
+  "heard": "night",
+  "carrier": "Here is the next word."
+ },
+ "nina": {
+  "sha1": "35aa1e5c06d3c6527b3ca0013357bc7f45b9424d",
+  "heard": "Nina",
+  "carrier": "Here is the next word."
+ },
+ "normal": {
+  "sha1": "9af434a85698c4b58a5a3fa6dab3c9ae746414ac",
+  "heard": "Normal",
+  "carrier": "Here is the next word."
+ },
+ "notebooks": {
+  "sha1": "324966069c750b597b537f186a085239e32257e9",
+  "heard": "notebooks",
+  "carrier": "Here is the next word."
+ },
+ "november": {
+  "sha1": "1b77e414458287f78b10eb738f82b8435115bc4e",
+  "heard": "November",
+  "carrier": "Here is the next word."
+ },
+ "now": {
+  "sha1": "e4c113774348f80747f2e1021df7c71c9bd154be",
+  "heard": "Now",
+  "carrier": "Here is the next word."
+ },
+ "number": {
+  "sha1": "d79e4a41a657c58877fa9b4e42d43fac473520b6",
+  "heard": "Number",
+  "carrier": "Here is the next word."
+ },
+ "nurse": {
+  "sha1": "6eb9ea701b8b853a3acef487b0fac9b2d9ea1efc",
+  "heard": "nurse",
+  "carrier": "Here is the next word."
+ },
+ "october": {
+  "sha1": "5bce757f85f847fb10b4a5b21568f6ea71d4ed2a",
+  "heard": "October",
+  "carrier": "Here is the next word."
+ },
+ "offer": {
+  "sha1": "83ca762b9049f78fb86b4146cb26355bd210231a",
+  "heard": "Offer",
+  "carrier": "Here is the next word."
+ },
+ "officer": {
+  "sha1": "3d41eb6dbc99317ba89b96f42a2b423d16ec2f55",
+  "heard": "Officer",
+  "carrier": "Here is the next word."
+ },
+ "oil": {
+  "sha1": "e5c6fa3806171b399ef37a9afd6717a8a295e9af",
+  "heard": "Oil.",
+  "carrier": "Here is the next word."
+ },
+ "old": {
+  "sha1": "7d61f61b3d1aefa5928358eaa8db9c104c5addef",
+  "heard": "old",
+  "carrier": "Here is the next word."
+ },
+ "onions": {
+  "sha1": "9cff0e1019d30ce2d6369fa8484e7ac227876493",
+  "heard": "onions",
+  "carrier": "Here is the next word."
+ },
+ "online": {
+  "sha1": "d04dc00ab26d4cb7a0a2e270bf654dbb7fe639fd",
+  "heard": "online.",
+  "carrier": "Here is the next word."
+ },
+ "oranges": {
+  "sha1": "5391b79a886495e4190fd0cb1da13659dce8ac66",
+  "heard": "Oranges",
+  "carrier": "Here is the next word."
+ },
+ "order": {
+  "sha1": "0cbda794b8c1abbd653f696e4d843d9d0e88d9ec",
+  "heard": "Order",
+  "carrier": "Here is the next word."
+ },
+ "out": {
+  "sha1": "eb2c8ec7ecd077d47502244400aab0b8a38e72f6",
+  "heard": "out.",
+  "carrier": "Here is the next word."
+ },
+ "oven": {
+  "sha1": "7b4ac5e101e50b9598bc8d723155d5c954122219",
+  "heard": "oven",
+  "carrier": "Here is the next word."
+ },
+ "over": {
+  "sha1": "1c3e4a6cdf382c5df29dbbe9a73f6ef0539e348e",
+  "heard": "over",
+  "carrier": "Here is the next word."
+ },
+ "pain": {
+  "sha1": "3ccf54b0dac4de45c58c7ffe5580578cdb06378b",
+  "heard": "Pain",
+  "carrier": "Here is the next word."
+ },
+ "pancake": {
+  "sha1": "a4ebcfe6915bb94d0e2477862c954a11c5efa6e1",
+  "heard": "pancake",
+  "carrier": "Here is the next word."
+ },
+ "park": {
+  "sha1": "4d0850c5ddb7205e0956e52c3ab9787edfab7498",
+  "heard": "park",
+  "carrier": "Here is the next word."
+ },
+ "parking": {
+  "sha1": "8f4bc02b186817610be580600b1d2f5ab059fbce",
+  "heard": "Parking",
+  "carrier": "Here is the next word."
+ },
+ "passport": {
+  "sha1": "06e0d1935ee751ee9c5166e804f3c3692bf7e95c",
+  "heard": "Passport",
+  "carrier": "Here is the next word."
+ },
+ "password": {
+  "sha1": "d02e6f098ba0720fa8bd8abc66aa3886cf19381f",
+  "heard": "Password",
+  "carrier": "Here is the next word."
+ },
+ "pasta": {
+  "sha1": "0f3a5199de9ee339d349d7901d4ed6fbe5664518",
+  "heard": "pasta",
+  "carrier": "Here is the next word."
+ },
+ "payment": {
+  "sha1": "92b0eb16ec0182d8d29b30719666314704d961d0",
+  "heard": "payment",
+  "carrier": "Here is the next word."
+ },
+ "payments": {
+  "sha1": "9e995032a4c182bd817a47da7c80b72eaa5fd6ac",
+  "heard": "Payments",
+  "carrier": "Here is the next word."
+ },
+ "pencils": {
+  "sha1": "5a83c73d3eadb86f990e533d96b3818b983667b9",
+  "heard": "Pencils",
+  "carrier": "Here is the next word."
+ },
+ "pens": {
+  "sha1": "917edc9626a4d3ecfa2fb937bdaa5ff58e1f6e34",
+  "heard": "pens",
+  "carrier": "Here is the next word."
+ },
+ "perfect": {
+  "sha1": "4c6e214e369a321f100c03737fa02a3b0bdb00b6",
+  "heard": "perfect",
+  "carrier": "Here is the next word."
+ },
+ "permit": {
+  "sha1": "6245f5486ddf4e1f82ba7fa7930c5eed8f4a0d8f",
+  "heard": "permit",
+  "carrier": "Here is the next word."
+ },
+ "pets": {
+  "sha1": "58669fd9b07c8e0c40b22e6d8f216c80d38c58a9",
+  "heard": "pets",
+  "carrier": "Here is the next word."
+ },
+ "pharmacy": {
+  "sha1": "2251d8b483dae2f591740f09b77ebc718489e95c",
+  "heard": "pharmacy.",
+  "carrier": "Here is the next word."
+ },
+ "phone": {
+  "sha1": "5324c76f4bfbcaf6ceaa7c8e21dd76fe0f19fff7",
+  "heard": "phone",
+  "carrier": "Here is the next word."
+ },
+ "phones": {
+  "sha1": "0f7709014555689e40782b922cffc0920ac49b7d",
+  "heard": "phones",
+  "carrier": "Here is the next word."
+ },
+ "photo": {
+  "sha1": "c36e1ebfc36da1da40eeb717588502e5c5538579",
+  "heard": "photo",
+  "carrier": "Here is the next word."
+ },
+ "pillows": {
+  "sha1": "2808fd6aeffcffd89a37dce1663b45514293ff89",
+  "heard": "pillows",
+  "carrier": "Here is the next word."
+ },
+ "pin": {
+  "sha1": "d9614ed10b7b03a2c422574d3c5d756f85ef4c08",
+  "heard": "pin.",
+  "carrier": "Here is the next word."
+ },
+ "pizzas": {
+  "sha1": "369f57a2dcbefb5f411184a481e3cf9a2b77ee30",
+  "heard": "pizzas",
+  "carrier": "Here is the next word."
+ },
+ "planes": {
+  "sha1": "c736e96d3b82961bbead343727829639f02705af",
+  "heard": "planes",
+  "carrier": "Here is the next word."
+ },
+ "planning": {
+  "sha1": "929d0b0d8f3887b197d0d51b347fb339806d4787",
+  "heard": "Planning",
+  "carrier": "Here is the next word."
+ },
+ "play": {
+  "sha1": "2c74ed68f7fe4f15f61b9fc5ceec2b2bb5c293bf",
+  "heard": "Play",
+  "carrier": "Here is the next word."
+ },
+ "played": {
+  "sha1": "8420b13d23f7c1e31dd8f1bab7cb111a880e6b46",
+  "heard": "played",
+  "carrier": "Here is the next word."
+ },
+ "plays": {
+  "sha1": "6b93423530a91bddacb287b878897e13f44b7c30",
+  "heard": "Plays",
+  "carrier": "Here is the next word."
+ },
+ "pleasant": {
+  "sha1": "6808f67782caff16902cfccf91a73a69ab83f689",
+  "heard": "Pleasant",
+  "carrier": "Here is the next word."
+ },
+ "pleasure": {
+  "sha1": "048d2d99300ff2fb5bc510d9fc61d1e5624ea4cf",
+  "heard": "Pleasure",
+  "carrier": "Here is the next word."
+ },
+ "pool": {
+  "sha1": "f8b00ffe70fce692afc2bd237165daa3b6926561",
+  "heard": "pool",
+  "carrier": "Here is the next word."
+ },
+ "port": {
+  "sha1": "8e2b7936e9b6b354b3ca76c08afc092072b99dad",
+  "heard": "port",
+  "carrier": "Here is the next word."
+ },
+ "potatoes": {
+  "sha1": "67f691bd9a9ca7beb42ba69ce5b004aa9515b410",
+  "heard": "potatoes",
+  "carrier": "Here is the next word."
+ },
+ "prescription": {
+  "sha1": "22146066302b7df5bb9c7b1f86afabeea260e34c",
+  "heard": "Prescription",
+  "carrier": "Here is the next word."
+ },
+ "pressure": {
+  "sha1": "c1665ccfc8a6ee7ec37e3af5249af5fe97b40a5a",
+  "heard": "Pressure",
+  "carrier": "Here is the next word."
+ },
+ "price": {
+  "sha1": "c9f218ccd8269354642de16e7692d7014bf57d42",
+  "heard": "price",
+  "carrier": "Here is the next word."
+ },
+ "problem": {
+  "sha1": "1b77a91075dd87657fb76a67890eaade1ffa601b",
+  "heard": "problem",
+  "carrier": "Here is the next word."
+ },
+ "project": {
+  "sha1": "a20e08ec35ef4a915c2e8cda12122585f3698105",
+  "heard": "Project",
+  "carrier": "Here is the next word."
+ },
+ "proud": {
+  "sha1": "d2d14caf34eb3a43fe3f40068516b9396c4f406b",
+  "heard": "proud",
+  "carrier": "Here is the next word."
+ },
+ "puppy": {
+  "sha1": "248eddd6b417e66ff8bcc9dcd21e3030204be3e6",
+  "heard": "puppy",
+  "carrier": "Here is the next word."
+ },
+ "quarter": {
+  "sha1": "39fd1e40c54e13313857cd2551386a38f51b18f3",
+  "heard": "quarter",
+  "carrier": "Here is the next word."
+ },
+ "question": {
+  "sha1": "83e28f68977a59eaa366b929c37bbdcc3f926c07",
+  "heard": "Question",
+  "carrier": "Here is the next word."
+ },
+ "raincoat": {
+  "sha1": "a08ed4ac5ab864ca9e82905feec571291fe1f059",
+  "heard": "raincoat",
+  "carrier": "Here is the next word."
+ },
+ "raining": {
+  "sha1": "b69035908a74f4968c55751e3124db57ded1629b",
+  "heard": "Raining",
+  "carrier": "Here is the next word."
+ },
+ "rainy": {
+  "sha1": "73d99f97580a48bbda9265abe282b220d09e4225",
+  "heard": "Rainy.",
+  "carrier": "Here is the next word."
+ },
+ "rash": {
+  "sha1": "105b160394347db8a82e6856598ce98e6ea52519",
+  "heard": "rash",
+  "carrier": "Here is the next word."
+ },
+ "read": {
+  "sha1": "a39495ae6c2b0feb008cb715ad6fcc118858e01a",
+  "heard": "read",
+  "carrier": "Here is the next word."
+ },
+ "reads": {
+  "sha1": "87b4279d6c048f0d4210b11f939bc5470feb2fe6",
+  "heard": "reads",
+  "carrier": "Here is the next word."
+ },
+ "receipt": {
+  "sha1": "1301cc690e5e3158237a0a22e5a64688e55335aa",
+  "heard": "receipt",
+  "carrier": "Here is the next word."
+ },
+ "receptionist": {
+  "sha1": "e68bf41687fc4148d7b19e6df9bf38d712879eb8",
+  "heard": "Receptionist",
+  "carrier": "Here is the next word."
+ },
+ "record": {
+  "sha1": "415981d7ffbe8f5879986474c398252a7e72a376",
+  "heard": "record",
+  "carrier": "Here is the next word."
+ },
+ "refund": {
+  "sha1": "3eacff2fa69ef0beb22209fa9f3e2b2cabf8ce4b",
+  "heard": "Refund",
+  "carrier": "Here is the next word."
+ },
+ "rent": {
+  "sha1": "2006aa00bd398347fdca7a047795170ed72d5f20",
+  "heard": "rent",
+  "carrier": "Here is the next word."
+ },
+ "repeat": {
+  "sha1": "8877b4f70ae90142e1da85a7a5f39c64dc16b2bd",
+  "heard": "Repeat.",
+  "carrier": "Here is the next word."
+ },
+ "report": {
+  "sha1": "47773b4c0069d6c9afef0feac3d5ecc75ee6b71f",
+  "heard": "Report",
+  "carrier": "Here is the next word."
+ },
+ "respect": {
+  "sha1": "785ee30ba6d3ad6e648de1cd366e2affea76078c",
+  "heard": "Respect.",
+  "carrier": "Here is the next word."
+ },
+ "rest": {
+  "sha1": "93c2334707edb270ebc00bb99b2cd2c8a432d0d2",
+  "heard": "Rest",
+  "carrier": "Here is the next word."
+ },
+ "results": {
+  "sha1": "117456afcc6d21f0b499133a143e889b0abab152",
+  "heard": "Results",
+  "carrier": "Here is the next word."
+ },
+ "right": {
+  "sha1": "576ca0d6dd564798396c216ecbd802bf2e09fff2",
+  "heard": "Right!",
+  "carrier": "Here is the next word."
+ },
+ "room": {
+  "sha1": "edebae94acff27fd33ec00fb1bb69cef60500a17",
+  "heard": "room",
+  "carrier": "Here is the next word."
+ },
+ "rulers": {
+  "sha1": "e3ef554bf664920feb9958cd5a6f2417ef000fc6",
+  "heard": "Rulers",
+  "carrier": "Here is the next word."
+ },
+ "sad": {
+  "sha1": "8bf3068e61f0b4691b6649e0489a29d979ce855b",
+  "heard": "sad",
+  "carrier": "Here is the next word."
+ },
+ "salary": {
+  "sha1": "f7ffb73113f68b1da463fe61270c32fb45cb09cc",
+  "heard": "salary.",
+  "carrier": "Here is the next word."
+ },
+ "salt": {
+  "sha1": "6a925ab889ed79a61ff3aad05e6d5f808dc751ad",
+  "heard": "Salt",
+  "carrier": "Here is the next word."
+ },
+ "sandwich": {
+  "sha1": "422bee9f275b7a1749bbf04cf4d6cfddbf13c6a2",
+  "heard": "sandwich",
+  "carrier": "Here is the next word."
+ },
+ "sandwiches": {
+  "sha1": "6402b45fea542be844c74aa7175674e8819a818c",
+  "heard": "sandwiches",
+  "carrier": "Here is the next word."
+ },
+ "saturday": {
+  "sha1": "3bcb0a746a3f9b3ae1a6826b4448db47be891152",
+  "heard": "Saturday",
+  "carrier": "Here is the next word."
+ },
+ "sausage": {
+  "sha1": "cc8ec35d4799cff4a8300c7762aa941153d742a8",
+  "heard": "Sausage",
+  "carrier": "Here is the next word."
+ },
+ "sausages": {
+  "sha1": "8cf14fcfd49fc29b2451ef98df883db34901d20f",
+  "heard": "Sausages",
+  "carrier": "Here is the next word."
+ },
+ "scared": {
+  "sha1": "196bd97731e4b9dd2d01fcc255e0a6e76100b37b",
+  "heard": "scared",
+  "carrier": "Here is the next word."
+ },
+ "scarfs": {
+  "sha1": "809fcb4142558c679b2a6a5d703c3f5a96de8963",
+  "heard": "Scarfs.",
+  "carrier": "Here is the next word."
+ },
+ "school": {
+  "sha1": "b3c32cbf768be96a98f6c9092cb60678efcb117b",
+  "heard": "school",
+  "carrier": "Here is the next word."
+ },
+ "science": {
+  "sha1": "8e2f5c8afc9cce38d6b409198261b2cf81a38254",
+  "heard": "Science",
+  "carrier": "Here is the next word."
+ },
+ "scooter": {
+  "sha1": "14f2fc31863efe6742f28d2485d729ae9a94fdc9",
+  "heard": "scooter",
+  "carrier": "Here is the next word."
+ },
+ "scooters": {
+  "sha1": "8670cd70799b76fa7ec6bd3e17d9be18ee94d466",
+  "heard": "Scooters",
+  "carrier": "Here is the next word."
+ },
+ "sea": {
+  "sha1": "6af801b046924e1189ebd473a99b829e6fc1ff09",
+  "heard": "C.",
+  "carrier": "Here is the next word."
+ },
+ "section": {
+  "sha1": "3455907e29008b0867a3f85dbec997e0a359f389",
+  "heard": "Section",
+  "carrier": "Here is the next word."
+ },
+ "see": {
+  "sha1": "0926fb53d50ec791e2f7a6dc91c29d066f59fd96",
+  "heard": "C.",
+  "carrier": "Here is the next word."
+ },
+ "self-checkout": {
+  "sha1": "358773684044115b591ab0cee70818cbd093ea56",
+  "heard": "Self-Checkout",
+  "carrier": "Here is the next word."
+ },
+ "sentence": {
+  "sha1": "b963a643fee3519b6336fe0a4f421d68bab2e83c",
+  "heard": "sentence",
+  "carrier": "Here is the next word."
+ },
+ "september": {
+  "sha1": "be740b3350fa45e703469e57789a9a7efcc1cc7c",
+  "heard": "September",
+  "carrier": "Here is the next word."
+ },
+ "ships": {
+  "sha1": "37f115b875c78670ac978c3f061f154aefed1c84",
+  "heard": "ships.",
+  "carrier": "Here is the next word."
+ },
+ "shirts": {
+  "sha1": "acc0ca74f00c4fa26e6d7e051f532010f564749e",
+  "heard": "Shirts",
+  "carrier": "Here is the next word."
+ },
+ "shop": {
+  "sha1": "519d3f69e971316132289c37efd07ce85f4150f3",
+  "heard": "shop",
+  "carrier": "Here is the next word."
+ },
+ "shoulder": {
+  "sha1": "e807da3e58aab4daf1e288f670b40453f0cef5cd",
+  "heard": "Shoulder",
+  "carrier": "Here is the next word."
+ },
+ "shy": {
+  "sha1": "47e07af168e09e2627994d1eccd81bb143405cd5",
+  "heard": "shy.",
+  "carrier": "Here is the next word."
+ },
+ "sing": {
+  "sha1": "cddbbcea463d0cccb1da5b581a75d32535c72b27",
+  "heard": "sing.",
+  "carrier": "Here is the next word."
+ },
+ "sink": {
+  "sha1": "f726539f9f8ff82876499e6dc9c40f4912b6996d",
+  "heard": "sink.",
+  "carrier": "Now spell this word."
+ },
+ "sister": {
+  "sha1": "15a01aa5eb61a3250f7ff62fea052ca4690e7994",
+  "heard": "sister",
+  "carrier": "Here is the next word."
+ },
+ "sister-in-law": {
+  "sha1": "fc051ca651bd1ceb1d57040ca11048aefeb45b72",
+  "heard": "Sister-in-law",
+  "carrier": "Here is the next word."
+ },
+ "size": {
+  "sha1": "f81bbd629068ce16931783b5e8ffc2c3735654ad",
+  "heard": "size.",
+  "carrier": "Here is the next word."
+ },
+ "sky": {
+  "sha1": "0b628817105a7f4f9e69c3ae2b9f0218ba0948ba",
+  "heard": "Sky",
+  "carrier": "Here is the next word."
+ },
+ "sleepy": {
+  "sha1": "f882e16d716f782f3a95b8b852d5d7a36349d1b5",
+  "heard": "Sleepy",
+  "carrier": "Here is the next word."
+ },
+ "slow": {
+  "sha1": "ee84b773da0deb17b795e46f56b7748d03cc3a33",
+  "heard": "slow",
+  "carrier": "Here is the next word."
+ },
+ "smile": {
+  "sha1": "2e7bc53ad63781b6ef71e007853735b032a96544",
+  "heard": "Smile",
+  "carrier": "Here is the next word."
+ },
+ "snack": {
+  "sha1": "6dbb66b3b5fd13eaa6db0bbcc189bb1874db5478",
+  "heard": "snack",
+  "carrier": "Here is the next word."
+ },
+ "snow": {
+  "sha1": "5c93ccca46a8881c2e83ec1b97b73de7dcc0b7b6",
+  "heard": "Snow",
+  "carrier": "Here is the next word."
+ },
+ "snowy": {
+  "sha1": "76825abe1f26628b4f3da255555deb990598caf7",
+  "heard": "Snowy",
+  "carrier": "Here is the next word."
+ },
+ "soaps": {
+  "sha1": "9dfd899b83122f7ea02d4f0e091f05034c6cc2d6",
+  "heard": "soaps",
+  "carrier": "Here is the next word."
+ },
+ "sofas": {
+  "sha1": "57b1ed351dfab8c27e22986ab6b13ccffc090151",
+  "heard": "sofas",
+  "carrier": "Here is the next word."
+ },
+ "son": {
+  "sha1": "a21c688577681d385b4c190375f0c1c31c006419",
+  "heard": "Sun.",
+  "carrier": "Here is the next word."
+ },
+ "song": {
+  "sha1": "806fe31efe95590ced35c0ca0abf5a629dcdaa56",
+  "heard": "song.",
+  "carrier": "Here is the next word."
+ },
+ "soon": {
+  "sha1": "fb66d4d95b54f39681c6f029df9cfa91a3e9904d",
+  "heard": "soon.",
+  "carrier": "Here is the next word."
+ },
+ "sorry": {
+  "sha1": "dd96dde7007cff4af9eb8c6f3cd2b182e027b0ad",
+  "heard": "Sorry.",
+  "carrier": "Here is the next word."
+ },
+ "space": {
+  "sha1": "57d56231c7a4c3e37a4730bb0144e10a59b859c1",
+  "heard": "space.",
+  "carrier": "Here is the next word."
+ },
+ "specialist": {
+  "sha1": "60c22b74a04b01929d4ecdfefc1798d19cc250de",
+  "heard": "Specialist",
+  "carrier": "Here is the next word."
+ },
+ "sport": {
+  "sha1": "0e51761050227e69f17fb5cf3c67c0b88600f594",
+  "heard": "sport",
+  "carrier": "Here is the next word."
+ },
+ "start": {
+  "sha1": "e969c38ce481eb545426827d8bfbe0630590bf47",
+  "heard": "Start.",
+  "carrier": "Here is the next word."
+ },
+ "statement": {
+  "sha1": "527c443a98bb9da829ebb048fa0724ec5f0ad518",
+  "heard": "Statement",
+  "carrier": "Here is the next word."
+ },
+ "station": {
+  "sha1": "18cef8f6b0429d0ddfa884436dec7985e816c2a8",
+  "heard": "station.",
+  "carrier": "Here is the next word."
+ },
+ "sticky": {
+  "sha1": "dfa89888f0fd837875b21d72efeaaa1a9123e52d",
+  "heard": "Sticky.",
+  "carrier": "Here is the next word."
+ },
+ "stomach": {
+  "sha1": "a470b5ac4d84e773deb1edb7cc1dc5c1a5b267a0",
+  "heard": "Stomach",
+  "carrier": "Here is the next word."
+ },
+ "stomachache": {
+  "sha1": "6cfccd7e57a2e81697ed8d243d11293c8c1c905b",
+  "heard": "Stomachache",
+  "carrier": "Here is the next word."
+ },
+ "stop": {
+  "sha1": "947690f68c7d1f9d446ea1fee452fc5ea5563a84",
+  "heard": "Stop.",
+  "carrier": "Here is the next word."
+ },
+ "store": {
+  "sha1": "0894c8513c0223c969120a058830868a981d93e6",
+  "heard": "store",
+  "carrier": "Here is the next word."
+ },
+ "stormy": {
+  "sha1": "1d5d0302855cf44e5ab7003b28a94ec88863c451",
+  "heard": "Stormy",
+  "carrier": "Here is the next word."
+ },
+ "story": {
+  "sha1": "1fc0bf0fc02433737a09c40db9f9d63dbca72431",
+  "heard": "Story",
+  "carrier": "Here is the next word."
+ },
+ "strawberries": {
+  "sha1": "e48ac7a39c8b8b4d3ad32815f60fa5d9dd1086a6",
+  "heard": "Strawberries",
+  "carrier": "Here is the next word."
+ },
+ "studied": {
+  "sha1": "f7d3c54455fdc2c7227edffe51e5560b1a4bb585",
+  "heard": "studied",
+  "carrier": "Here is the next word."
+ },
+ "studies": {
+  "sha1": "66d8eaf86badc8bb1ded7403d5f75a1035db83a1",
+  "heard": "Studies",
+  "carrier": "Here is the next word."
+ },
+ "study": {
+  "sha1": "606073d5d21d29153939a76f139e15440c303e2e",
+  "heard": "study",
+  "carrier": "Here is the next word."
+ },
+ "sugar": {
+  "sha1": "6cae707ca23fcc498cf20ae799d5c56fc901a70d",
+  "heard": "sugar.",
+  "carrier": "Here is the next word."
+ },
+ "summer": {
+  "sha1": "b6a304b4f91c1ac6bbf922d1c12e326e8dd43380",
+  "heard": "Summer",
+  "carrier": "Here is the next word."
+ },
+ "sunny": {
+  "sha1": "53254c19dfb6b8855d6da4ad575338ff3dfc705d",
+  "heard": "Sunny.",
+  "carrier": "Here is the next word."
+ },
+ "supermarket": {
+  "sha1": "cd81f8ef33d6167d303ebd855ebdbc06fd84b965",
+  "heard": "supermarket.",
+  "carrier": "Here is the next word."
+ },
+ "surabaya": {
+  "sha1": "c9ecd63ee88fa7c159d0a7567b568550e1301446",
+  "heard": "Surabaya",
+  "carrier": "Here is the next word."
+ },
+ "surprised": {
+  "sha1": "54ac45db72b71ba6f56df87dc5a477d7ad060833",
+  "heard": "surprised",
+  "carrier": "Here is the next word."
+ },
+ "sweater": {
+  "sha1": "c5d92d7ca3b827b6386c33ddf3bf13c9b0c921a2",
+  "heard": "Sweater",
+  "carrier": "Here is the next word."
+ },
+ "sweaters": {
+  "sha1": "e2159efba4c7a63c4f013298358e31bee1979ab3",
+  "heard": "sweaters",
+  "carrier": "Here is the next word."
+ },
+ "sweet": {
+  "sha1": "5ce6ff698483d4c0046ff85b60aca6edd7d802f4",
+  "heard": "Sweet!",
+  "carrier": "Here is the next word."
+ },
+ "tables": {
+  "sha1": "e731a209d5e449be377986e3c341fb37ab3b1efa",
+  "heard": "Tables",
+  "carrier": "Here is the next word."
+ },
+ "take": {
+  "sha1": "8fee22a41e01d21e2b783043a81ffb61ed1049ce",
+  "heard": "Take",
+  "carrier": "Here is the next word."
+ },
+ "takes": {
+  "sha1": "225d6930261cf23c88df9c426ea259e33ae5de7f",
+  "heard": "takes",
+  "carrier": "Here is the next word."
+ },
+ "taxis": {
+  "sha1": "6f1db39ce4bf6d8ac7aae05033777531b77864dc",
+  "heard": "Taxis",
+  "carrier": "Here is the next word."
+ },
+ "tea": {
+  "sha1": "e352e2a3fce52413da63bec916a3ea57c4af0c52",
+  "heard": "T",
+  "carrier": "Here is the next word."
+ },
+ "teacher": {
+  "sha1": "4edd126cc8fa5bd9dd95f31d45376c2e957198d3",
+  "heard": "Teacher",
+  "carrier": "Here is the next word."
+ },
+ "teeth": {
+  "sha1": "e2d8f2da51b683a4f08c012120648a9748b0cc60",
+  "heard": "Teeth",
+  "carrier": "Here is the next word."
+ },
+ "temperature": {
+  "sha1": "c1b057552341aa8bebd7d8c15d09615d6a2a1bac",
+  "heard": "Temperature",
+  "carrier": "Here is the next word."
+ },
+ "test": {
+  "sha1": "f0ba45a3f1605c51d65f4d5a089bb1997adce915",
+  "heard": "Test.",
+  "carrier": "Here is the next word."
+ },
+ "thank": {
+  "sha1": "2d52459c349fd66c76930000d3445d62d7960787",
+  "heard": "Thank.",
+  "carrier": "Here is the next word."
+ },
+ "thermometer": {
+  "sha1": "caa2b4b2128bbf8b8e267373c56af5370ea57fef",
+  "heard": "Thermometer",
+  "carrier": "Here is the next word."
+ },
+ "thirsty": {
+  "sha1": "91bea4b95e8dba8483b062a45ff1edbf702d5bcb",
+  "heard": "Thirsty.",
+  "carrier": "Here is the next word."
+ },
+ "thousand": {
+  "sha1": "3fed5056c4388c81bb793d87bd297f42cf8d1ed7",
+  "heard": "thousand",
+  "carrier": "Here is the next word."
+ },
+ "throat": {
+  "sha1": "68a656e96b66f579065098b029c8d3b4345a62f3",
+  "heard": "throat",
+  "carrier": "Here is the next word."
+ },
+ "thursday": {
+  "sha1": "cfa1b2e1ec04b5e495a95ef405dbce485f6e365e",
+  "heard": "Thursday.",
+  "carrier": "Here is the next word."
+ },
+ "ticket": {
+  "sha1": "a18caa0dcab4587cd14583d49b55e2555c158376",
+  "heard": "ticket",
+  "carrier": "Here is the next word."
+ },
+ "time": {
+  "sha1": "e937c808f639dfdcab7922220a890f4a1fa2d92e",
+  "heard": "Time",
+  "carrier": "Here is the next word."
+ },
+ "timetable": {
+  "sha1": "323f32c8067208de5a3980c7d41dec020e0cece3",
+  "heard": "timetable",
+  "carrier": "Here is the next word."
+ },
+ "tired": {
+  "sha1": "0f6dbb81a5f542b19421553c48987312de5972b3",
+  "heard": "tired",
+  "carrier": "Here is the next word."
+ },
+ "tissue": {
+  "sha1": "a19d1c1cb564f417a2f24eb22093fa6f29b9acb8",
+  "heard": "Tissue",
+  "carrier": "Here is the next word."
+ },
+ "tissues": {
+  "sha1": "ab44740085d5daaa4799aabb594108d36a38672a",
+  "heard": "Tissues",
+  "carrier": "Here is the next word."
+ },
+ "today": {
+  "sha1": "eedc2d34bb03ea1ee56268637ed4d17440b5e8ba",
+  "heard": "Today.",
+  "carrier": "Here is the next word."
+ },
+ "toilets": {
+  "sha1": "c6bd23587a02728d646860796c45910d4ffa1801",
+  "heard": "Toilets",
+  "carrier": "Here is the next word."
+ },
+ "x-ray": {
+  "sha1": "1a1da1ae636db8fa542165fdb88baf40926dc884",
+  "heard": "x-ray",
+  "carrier": "Here is the next word."
+ }
+}

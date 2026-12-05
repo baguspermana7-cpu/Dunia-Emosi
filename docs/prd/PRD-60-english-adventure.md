@@ -466,3 +466,23 @@ tanpa suara belum cocok untuk anak yang belum bisa membaca.
 - **Masih tanpa gambar (219):** kata kerja, kata sifat, nama orang dan kota, bulan, hari, dan kata yang tidak punya
   emoji yang tepat (mother, father, brother, sister, kitchen, garden, sweater, blanket). Kata itu tetap memakai soal
   kalimat rumpang.
+
+## 22. 60C tahap 1: suara kata kunci (v65.52)
+
+- Sesudah jawaban, kata kunci diucapkan sekali dan tombol "Dengar: <kata>" (48 px) muncul di kotak jawaban. Tombol
+  suara ada di bilah atas beranda, peta dan pelajaran; pilihan mati disimpan dan bertahan setelah muat ulang.
+- 616 dari 734 kata kunci punya klip: 127 dipakai ulang dari G27, 489 baru (`tools/english_tts.py`, suara, kecepatan
+  dan kalimat pembawa sama dengan G27). Setiap klip baru lulus pengenal ucapan (Whisper small) sebelum ditulis;
+  yang tidak dikenali sebagai katanya TIDAK ditulis dan kata itu tidak punya tombol.
+- Daftar `games/data/english-audio.js` dibangun `tools/build-english-audio.mjs` (hanya klip yang sha1-nya cocok dengan
+  catatan verifikasi); `--check` di `tools/ci-verify.sh`.
+- Hukum (`tools/qa-prd60-english.mjs`, merah dulu): A1 tombol suara 48 px di tiga layar, 390x844 dan 844x390;
+  A2 klip menjawab 200, diputar sekali sendiri, diputar lagi saat tombol diketuk; A3 suara mati = tidak ada tombol,
+  0 pemutaran, bertahan setelah muat ulang; A4 minimal 600 klip terdaftar dan semuanya menjawab 200.
+- Tanpa internet (`tools/qa-prd60-offline.mjs`): O6 tiga klip dimuat dengan server mati. O5: English Adventure masuk
+  `games/data/offline-manifest.json`, jadi "Unduh semua game" di Dasbor ikut mengambilnya (sebelumnya tidak,
+  karena game ini tidak punya ubin di beranda).
+- **Batas:** hanya kata, bukan kalimat (20.388 kalimat, sekitar 120 MB, tidak dikerjakan). Mutu klip diperiksa
+  pengenal ucapan, belum didengar orang. Kata yang ditolak pengenal antara lain nama Indonesia (Budi, Dewi, Sari,
+  Bali, Medan), "niece" (terdengar "nice"), "bought", "sings", "sinks", "earache", "halal": tanpa tombol.
+  Sisa kata masih dirender; hasilnya masuk rilis berikut.

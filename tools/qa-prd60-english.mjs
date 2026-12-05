@@ -197,6 +197,58 @@ try {
     await p.close()
   }
 
+  // 60C stage 1: the key word is spoken after an answer; one sound button on every screen
+  for (const [w, h] of [[390, 844], [844, 390]]) {
+    const { p, errs } = await open(w, h)
+    const spy = () => p.evaluate(() => { window.__plays = []; const o = HTMLMediaElement.prototype.play; HTMLMediaElement.prototype.play = function () { window.__plays.push(this.src.split('/').pop().split('?')[0]); return Promise.resolve() } })
+    await spy()
+    const btn = () => p.evaluate(() => { const e = document.getElementById('en-snd'); if (!e || !e.getClientRects().length) return null; const r = e.getBoundingClientRect(), t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return { w: Math.round(r.width), h: Math.round(r.height), in: r.left >= 0 && r.right <= innerWidth && r.top >= 0, top: !!t && e.contains(t), on: e.getAttribute('aria-pressed'), label: e.getAttribute('aria-label') } })
+    const seen = {}
+    seen.mode = await btn(); await p.click('#en-map'); await sleep(150); seen.path = await btn(); await p.click('#en-back'); await sleep(150)
+    await p.click('[data-mode="kecil"]'); await p.click('[data-diff="mudah"]')
+    await p.evaluate(() => { const st = window.__english.state(); st.placed = Object.assign({}, st.placed, { kecil: 3 }); document.getElementById('en-go').dataset.level = 4 })   // level 4: food words
+    await p.click('#en-go'); await p.waitForFunction(() => window.__english.lesson(), { timeout: 20000 }); await sleep(200)
+    seen.lesson = await btn()
+    // A2: answer until a row whose key word has a clip
+    let heard = null
+    for (let k = 0; k < 8 && !heard; k++) {
+      const c = await cur(p); if (!c) break
+      const word = await p.evaluate(() => { const L = window.__english.lesson(), r = L.list[L.i].row; return { kw: r.kw.toLowerCase(), clip: (window.EnglishAudio || {})[r.kw.toLowerCase()] || '' } })
+      await p.evaluate(() => { window.__plays = [] }); await reply(p, true); await sleep(250)
+      const st = await p.evaluate(() => { const e = document.getElementById('en-hear'); const v = !!e && e.getClientRects().length > 0; return { v, h: v ? Math.round(e.getBoundingClientRect().height) : 0, plays: window.__plays.slice() } })
+      if (word.clip) { await p.evaluate(() => { window.__plays = [] }); if (st.v) await p.click('#en-hear'); await sleep(150); heard = { word, st, tap: await p.evaluate(() => window.__plays.slice()), status: await p.evaluate(u => fetch('../' + u, { method: 'HEAD' }).then(r => r.status, () => 0), word.clip) } }
+      else if (st.v || st.plays.length) heard = { word, st, tap: [], status: -1 }   // a button for a word with no clip is a failure
+      if (!heard) { await p.click('#en-next'); await sleep(150) }
+    }
+    const file = heard ? heard.word.clip.split('/').pop() : ''
+    ok(heard && heard.status === 200 && heard.st.v && heard.st.h >= 48 && heard.st.plays.join() === file && heard.tap.join() === file,
+      `A2 ${w}x${h} after an answer with key word "${heard && heard.word.kw}": clip ${heard && heard.status}, listen button ${heard && heard.st.v ? heard.st.h + ' px' : 'missing'}, played by itself [${heard ? heard.st.plays.join() : ''}], on a tap [${heard ? heard.tap.join() : ''}]`)
+    // A3: sound off = nothing plays, no listen button; the choice survives a reload
+    await p.click('#en-snd'); await sleep(120); const off = await btn()
+    const gone = await p.evaluate(() => !document.getElementById('en-hear'))   // switching off takes the listen button away at once
+    if (await p.evaluate(() => !document.getElementById('en-next').hidden)) { await p.click('#en-next'); await sleep(200) }
+    let quiet = null
+    for (let k = 0; k < 8 && !quiet; k++) {
+      const c = await cur(p); if (!c) break
+      const has = await p.evaluate(() => { const L = window.__english.lesson(); return !!(window.EnglishAudio || {})[L.list[L.i].row.kw.toLowerCase()] })
+      await p.evaluate(() => { window.__plays = [] }); await reply(p, true); await sleep(250)
+      if (has) quiet = await p.evaluate(() => { const e = document.getElementById('en-hear'); return { v: !!e && e.getClientRects().length > 0, plays: window.__plays.length } })
+      else { await p.click('#en-next'); await sleep(150) }
+    }
+    await p.reload({ waitUntil: 'load' }); await p.waitForFunction(() => window.__english, { timeout: 15000 }); const after = await btn()
+    await p.click('#en-snd'); await sleep(120); const back = await btn()
+    ok(off && off.on === 'false' && gone && quiet && !quiet.v && quiet.plays === 0 && after && after.on === 'false' && back && back.on === 'true', `A3 ${w}x${h} sound off: button state ${off && off.on} ("${off && off.label}"), listen button ${quiet && quiet.v ? 'SHOWN' : 'hidden'}, clips played ${quiet ? quiet.plays : '?'}; after a reload ${after && after.on}; tapped again ${back && back.on}`)
+    const bad = Object.entries(seen).filter(([k, v]) => !v || v.w < 48 || v.h < 48 || !v.in || !v.top).map(([k, v]) => k + ' ' + JSON.stringify(v))
+    ok(bad.length === 0 && seen.mode.on === 'true' && errs.length === 0, `A1 ${w}x${h} sound button on the home, map and lesson screens: ${Object.entries(seen).map(([k, v]) => k + ' ' + (v ? v.w + 'x' + v.h : 'MISSING')).join(', ')}; ${bad.length} bad ${bad[0] || ''}; errors ${errs.length} ${errs[0] || ''}`)
+    await p.close()
+  }
+  {
+    const { p } = await open(390, 844)
+    const m = await p.evaluate(async () => { const A = window.EnglishAudio || {}, keys = Object.keys(A), bad = []; for (const k of keys) { const r = await fetch('../' + A[k], { method: 'HEAD' }).catch(() => null); if (!r || r.status !== 200) bad.push(k) } return { n: keys.length, bad } })
+    ok(m.n >= 600 && m.bad.length === 0, `A4 spoken key words: ${m.n} clips listed, ${m.bad.length} do not answer 200 ${m.bad.slice(0, 3).join(',')}`)
+    await p.close()
+  }
+
   // L4: help. Medium level hides the translation until "Bantuan"; three per lesson
   {
     const { p, errs } = await open(390, 844)

@@ -62,8 +62,9 @@ const note = await p.evaluate(() => document.querySelector('#dash-offline .doff-
 const after = await p.evaluate(() => DuniaOffline.refresh())
 await p.evaluate(() => showScreen('screen-menu')); await sleep(800)
 const badges = await p.evaluate(() => document.querySelectorAll('.wmap-node .wn-ready').length)
+const tiles = await p.evaluate(ids => ids.filter(id => document.getElementById('gtile-' + id)).length, ids)   // a game without a tile (english) is ready but has no badge to draw
 if (SH) await p.screenshot({ path: path.join(SH, 'map-badges-390x844.png') })
-ok(after.ready.length === ids.length && badges === ids.length && !/gagal/.test(note), `Unduh semua: "${note}"; badged ${after.ready.length} of ${ids.length}, badges drawn ${badges}`)
+ok(after.ready.length === ids.length && badges === tiles && tiles >= ids.length - 1 && !/gagal/.test(note), `Unduh semua: "${note}"; ready ${after.ready.length} of ${ids.length}, badges drawn ${badges} of ${tiles} tiles`)
 
 // L1: a file only one game uses
 const count = {}; ids.forEach(id => MAN[id].files.forEach(f => { count[f] = (count[f] || 0) + 1 }))

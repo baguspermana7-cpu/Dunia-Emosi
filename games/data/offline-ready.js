@@ -38,9 +38,10 @@
       })).then(function (ok) {
         var ready = []
         ids.forEach(function (id, i) {
+          if (ok[i]) ready.push(id)   // ready with or without a tile (English Adventure opens from G27/G28, no tile)
           var tile = D.getElementById('gtile-' + id); if (!tile) return
           var b = tile.querySelector('.wn-ready')
-          if (ok[i]) { ready.push(id); if (!b) { b = D.createElement('span'); b.className = 'wn-ready'; b.title = 'Siap tanpa internet'; b.innerHTML = ICON; tile.appendChild(b) } }
+          if (ok[i]) { if (!b) { b = D.createElement('span'); b.className = 'wn-ready'; b.title = 'Siap tanpa internet'; b.innerHTML = ICON; tile.appendChild(b) } }
           else if (b) b.remove()
         })
         return { ready: ready }

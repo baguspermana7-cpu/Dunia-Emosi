@@ -39,11 +39,14 @@ try {
     ok(!m.overFirst, `F4 ${w}x${h}: the word pill lies over the first block of the gallery (the station heading): ${m.overFirst}`)
     // F5: the cards sit below the fold on a phone on its side; a finger scrolls the gallery and a tapped card opens
     const g0 = await p.evaluate(() => { const g = document.getElementById('g18-gallery'), r = g.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height * 0.75, h: r.height, top: g.scrollTop } })
-    await p.touchscreen.touchStart(g0.x, g0.y); for (let k = 1; k <= 10; k++) await p.touchscreen.touchMove(g0.x, g0.y - g0.h * 0.6 * k / 10); await p.touchscreen.touchEnd(); await sleep(700)
+    await p.touchscreen.touchStart(g0.x, g0.y); for (let k = 1; k <= 10; k++) await p.touchscreen.touchMove(g0.x, g0.y - g0.h * 0.6 * k / 10); await p.touchscreen.touchEnd()
+    // the fling must have stopped: a tap on a moving list only stops it (CI: tap landed mid-fling, no card opened)
+    for (let k = 0, last = -1; k < 30; k++) { await sleep(150); const y = await p.evaluate(() => document.getElementById('g18-gallery').scrollTop); if (y === last) break; last = y }
+    await sleep(300)
     const card = await p.evaluate(() => { const g = document.getElementById('g18-gallery'), gr = g.getBoundingClientRect()
       for (const e of document.querySelectorAll('#g18-card-grid > *')) { const r = e.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2; if (y < gr.top + 10 || y > gr.bottom - 10) continue; const t = document.elementFromPoint(x, y); if (t && (t === e || e.contains(t))) return { x, y, top: g.scrollTop } }
       return { top: g.scrollTop } })
-    if (card.x) { await p.touchscreen.tap(card.x, card.y); await sleep(700) }
+    if (card.x) { await p.touchscreen.tap(card.x, card.y); await p.waitForFunction(() => (document.getElementById('g18-modal-name') || {}).textContent, { timeout: 4000 }).catch(() => {}); await sleep(300) }
     const modal = await p.evaluate(() => { const m = document.getElementById('g18-modal'); if (!m) return null; const r = m.getBoundingClientRect(), s = getComputedStyle(m); return { on: s.display !== 'none' && r.height > 50, name: (document.getElementById('g18-modal-name') || {}).textContent || '' } })
     ok(card.top > g0.top + 40 && !!card.x && modal && modal.on && modal.name.trim().length > 2, `F5 ${w}x${h}: a finger scrolls the gallery ${g0.top} -> ${card.top} px, a free card ${card.x ? 'is tapped' : 'is not found'}, the info card opens (${!!(modal && modal.on)}) "${modal ? modal.name.trim().slice(0, 30) : ''}"`)
     ok(errs.length === 0, `F3 ${w}x${h}: page errors ${errs.length} ${errs[0] || ''}`)

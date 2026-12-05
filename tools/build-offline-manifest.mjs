@@ -121,6 +121,18 @@ while ((t = tileRe.exec(index))) {
   })
   games[id] = { page, files: files.sort() }
 }
+// PRD-60: English Adventure has no beranda tile (it opens from G27 and G28), so no loop above reaches it. Listed here so
+// "Unduh semua game" takes it too: its page, every corpus unit, every picture and every spoken key word, with the
+// same ?v= token the page asks with (games/english/english-page.js warm()).
+{
+  const page = 'games/english-adventure.html', q = TOKEN ? '?v=' + TOKEN : '', set = new Set(refs(page))
+  fs.readdirSync(path.join(ROOT, 'games/data/english-corpus')).filter(n => n.endsWith('.js')).forEach(n => set.add('games/data/english-corpus/' + n + q))
+  const load = (f, name) => { const w = {}; w.window = w; new Function('window', 'globalThis', read(f))(w, w); return w[name] || {} }
+  Object.values(load('games/data/english-pics.js', 'EnglishPics')).forEach(v => set.add(v[0] + q))
+  if (fs.existsSync(path.join(ROOT, 'games/data/english-audio.js'))) Object.values(load('games/data/english-audio.js', 'EnglishAudio')).forEach(v => set.add(v + q))
+  for (const f of set) if (!fs.existsSync(path.join(ROOT, f.split('?')[0]))) throw new Error('english: listed but not on disk: ' + f)
+  games.english = { page, files: [...set].sort() }
+}
 const all = new Set(Object.values(games).flatMap(g => g.files.map(f => decodeURIComponent(f.split('?')[0]))))
 const bytes = [...all].reduce((n, f) => n + fs.statSync(path.join(ROOT, f)).size, 0)
 const json = JSON.stringify({ about: 'PRD-23: files each beranda game needs offline. Built by tools/build-offline-manifest.mjs; do not edit.', bytes, games }, null, 1) + '\n'

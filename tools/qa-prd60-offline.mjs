@@ -8,6 +8,7 @@
 // Serves the tree itself on a free port. Run: node tools/qa-prd60-offline.mjs
 import puppeteer from 'puppeteer'
 import net from 'node:net'
+import fs from 'node:fs'
 import path from 'node:path'
 import { spawn } from 'node:child_process'
 const ROOT = path.resolve(new URL('.', import.meta.url).pathname, '..')
@@ -31,6 +32,8 @@ try {
   // the page fetches its sentences and pictures ahead once it is idle; wait for it to say so
   const warm = await p.waitForFunction(() => { const w = window.__english.warm && window.__english.warm(); return w && w.done >= w.total ? w : null }, { timeout: 90000 }).then(h => h.jsonValue()).catch(() => null)
   ok(ctl && warm && warm.total >= 100 && warm.failed === 0, `O0 online visit: worker in control ${ctl}; fetched ahead ${warm ? warm.done + ' of ' + warm.total + ' files, ' + warm.failed + ' failed' : 'no signal from the page'}`)
+  const warmUrls = await p.evaluate(async base => { const out = []; for (const n of await caches.keys()) for (const r of await (await caches.open(n)).keys()) if (/english-corpus\/|assets\/english\/|assets\/spelling\/(obj|audio)\//.test(r.url)) out.push(r.url.replace(base, '')); return [...new Set(out)] }, `http://127.0.0.1:${port}/`)
+  console.log('  cached by kind: ' + JSON.stringify(warmUrls.reduce((o, u) => { const k = /corpus/.test(u) ? 'corpus' : /audio/.test(u) ? 'audio' : 'pics'; o[k] = (o[k] || 0) + 1; return o }, {})))
   srv.kill('SIGKILL'); await sleep(800)
   let dead = false; try { await fetch(U, { method: 'HEAD' }) } catch (e) { dead = true }
   let opened = false; try { await p.reload({ waitUntil: 'load', timeout: 30000 }); await p.waitForFunction(() => window.__english, { timeout: 10000 }); opened = true } catch (e) { /* stays false */ }
@@ -50,6 +53,17 @@ try {
     const P = window.EnglishPics || {}, paths = [...new Set(Object.keys(P).map(k => P[k][0]))]; let bad = 0; for (const u of paths) { const okk = await new Promise(r => { const i = new Image(); i.onload = () => r(true); i.onerror = () => r(false); i.src = '../' + u + q }); if (!okk) bad++ } return { n: paths.length, bad } }) : { n: 0, bad: -1 }
   const shown = res.filter(r => r.img !== null)
   ok(pic.n >= 100 && pic.bad === 0 && shown.every(r => r.img), `O3 pictures with the server dead: ${pic.bad} of ${pic.n} do not load; a picture question on screen in ${shown.length} of the lessons, loaded ${shown.filter(r => r.img).length}`)
+  // O6: a spoken key word plays with the server dead (an <audio> asks with a Range header; the worker must answer it from its copy)
+  const snd = opened ? await p.evaluate(async () => { const tk = ([...document.scripts].map(x => x.src).find(x => /english-page\.js/.test(x)) || '').split('?v=')[1], q = tk ? '?v=' + tk : ''
+    const A = window.EnglishAudio || {}, ks = Object.keys(A), pick = [ks[0], ks[ks.length >> 1], ks[ks.length - 1]]; let bad = []
+    for (const k of pick) { const sec = await new Promise(r => { const a = new Audio('../' + A[k] + q); a.muted = true; a.onloadedmetadata = () => r(a.duration); a.onerror = () => r(0); setTimeout(() => r(-1), 6000) }); if (!(sec > 0.15)) bad.push(k + ' ' + sec) }
+    return { n: ks.length, pick, bad } }) : { n: 0, pick: [], bad: ['page did not open'] }
+  ok(snd.n >= 100 && snd.bad.length === 0, `O6 spoken words with the server dead: ${snd.pick.join(', ')} of ${snd.n} tried, not playable: ${snd.bad.join('; ') || 'none'}`)
+  // O5: the parent's "Unduh semua game" takes this game too: the page's own fetch-ahead list (asked while online
+  // above, read here from the browser cache) is all in games/data/offline-manifest.json under "english"
+  const man = JSON.parse(fs.readFileSync(path.join(ROOT, 'games/data/offline-manifest.json'), 'utf8')).games.english
+  const listed = new Set(man ? man.files : []), miss = warmUrls.filter(u => !listed.has(u))
+  ok(!!man && warmUrls.length >= 100 && miss.length === 0, `O5 "Unduh semua game": ${man ? man.files.length : 0} files listed for English Adventure; of the ${warmUrls.length} the page fetches ahead, ${miss.length} are not listed ${miss.slice(0, 2).join(' ')}`)
   ok(errs.length === 0, `O4 page errors ${errs.length} ${errs[0] || ''}`)
 } catch (e) { fail++; console.log('  ✗ gate crashed: ' + String(e && e.stack || e).slice(0, 300)) }
 try { srv.kill('SIGKILL') } catch (e) { /* already dead */ }

@@ -14,6 +14,7 @@
   }
   var USUAL = { kecil: 'mudah', sd: 'sedang', dewasa: 'sedang' }   // the help level a learner starts with; it can be changed after
   var PICS = window.EnglishPics || {}
+  var AUD = window.EnglishAudio || {}   // key word -> spoken clip (PRD-60C stage 1), each one checked by ASR
   var KIND = { choose: 'Pilih kata untuk gambar ini', cloze: 'Pilih kata yang hilang', typed: 'Ketik kata yang hilang', spell: 'Susun huruf kata yang hilang', order: 'Susun kata menjadi kalimat', reply: 'Pilih balasan yang cocok' }
   var SCREENS = ['scr-mode', 'scr-path', 'scr-lesson', 'scr-done']
   var STAR = 'M12 2.5l2.9 6.2 6.6.8-4.9 4.6 1.3 6.6-5.9-3.3-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z'
@@ -67,6 +68,7 @@
     var q = TOKEN ? '?v=' + TOKEN : '', urls = [], seen = {}
     E.MODES.forEach(function (m) { for (var l = 1; l <= 30; l++) { var inf = E.levelInfo(m, l); (inf ? inf.units : []).forEach(function (u) { if (!seen[u]) { seen[u] = 1; urls.push('data/english-corpus/' + u + '.js' + q) } }) } })
     Object.keys(PICS).forEach(function (k) { var u = '../' + PICS[k][0] + q; if (!seen[u]) { seen[u] = 1; urls.push(u) } })
+    Object.keys(AUD).forEach(function (k) { var u = '../' + AUD[k] + q; if (!seen[u]) { seen[u] = 1; urls.push(u) } })
     warmed.total = urls.length
     var i = 0
     function next () { if (i >= urls.length) return; var u = urls[i++]; fetch(u).then(function (r) { if (!r.ok) warmed.failed++ }, function () { warmed.failed++ }).then(function () { warmed.done++; next() }) }
@@ -226,6 +228,29 @@
     if ((k === 'typed' || k === 'spell') && !$('en-first')) tr.insertAdjacentHTML('afterend', '<div class="en-id" id="en-first">Huruf pertama: <b>' + esc(q.ex.answer.charAt(0)) + '</b></div>')
     helpButton()
   }
+  /* ── sound (PRD-60C stage 1): the key word is spoken after an answer. One switch in the top bar; until it is
+     tapped it follows the app's sound setting. Off = nothing plays and no listen button is drawn. ── */
+  var player = null
+  function soundOn () {
+    if (typeof state.sound === 'boolean') return state.sound
+    try { return window.DuniaSpeak.soundOn() } catch (e) { return true }
+  }
+  function drawSound () { var b = $('en-snd'), on = soundOn(); b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-label', on ? 'Suara menyala' : 'Suara mati') }
+  function stopClip () { if (player) { try { player.pause() } catch (e) {} player = null } }
+  function hear (word) {
+    var u = AUD[word]
+    if (!u || !soundOn()) return
+    stopClip()
+    player = new Audio('../' + u + (TOKEN ? '?v=' + TOKEN : ''))
+    var pr = player.play(); if (pr && pr.catch) pr.catch(function () {})   // a missing or blocked clip is silence, never an error
+  }
+  var EAR = '<svg aria-hidden="true" class="u-icon" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 8.5a5 5 0 010 7"/></svg>'
+  function offerHear (row) {
+    var w = String(row.kw || '').toLowerCase()
+    if (!AUD[w] || !soundOn()) return
+    $('en-fb').insertAdjacentHTML('beforeend', '<button type="button" class="u-btn en-hear" id="en-hear" data-hear="' + esc(w) + '">' + EAR + '<span>Dengar: <span class="en-hear-w" lang="en">' + esc(w) + '</span></span></button>')
+    hear(w)
+  }
   function say (ok, title, en, id) {
     var f = $('en-fb')
     f.className = 'u-panel en-fb ' + (ok ? 'ok' : 'no')
@@ -259,6 +284,7 @@
       var same = L.answers.filter(function (a) { return a.level === q.row.level })
       L.stop = same.length >= 2 && !same.every(function (a) { return a.correct })   // this level does not count: the test ends
       say(ok, ok ? 'Benar' : 'Jawaban yang benar', q.row.en, q.row.id)
+      offerHear(q.row)
       $('en-answer').querySelectorAll('button, input').forEach(function (b) { b.disabled = true })
       $('en-check').hidden = true; $('en-help').hidden = true
       var pn = $('en-next'); pn.textContent = L.stop || L.i + 1 >= L.list.length ? 'Lihat hasil' : 'Lanjut'; pn.hidden = false; pn.focus({ preventScroll: true }); pn.scrollIntoView({ block: 'nearest' })
@@ -273,6 +299,7 @@
     var en = ex.type === 'reply' ? ex.prompt.en + ' ' + ex.answer : q.row.en
     var id = ex.type === 'reply' ? q.row.id + ' ' + (ex.answerId || '') : q.row.id
     say(ok, ok ? 'Benar' : 'Jawaban yang benar', en, id)
+    offerHear(q.row)
     $('en-answer').querySelectorAll('button, input').forEach(function (b) { b.disabled = true })
     $('en-check').hidden = true; $('en-help').hidden = true
     var n = $('en-next')
@@ -326,8 +353,10 @@
   $('en-answer').addEventListener('input', function (e) { if (e.target.id === 'en-type') $('en-check').disabled = !e.target.value.trim() })
   $('en-answer').addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.id === 'en-type' && e.target.value.trim()) answer(response()) })
   $('en-check').addEventListener('click', function () { answer(response()) })
+  $('en-fb').addEventListener('click', function (e) { var b = e.target.closest('[data-hear]'); if (b) hear(b.dataset.hear) })
+  $('en-snd').addEventListener('click', function () { put({ sound: !soundOn() }); if (!soundOn()) { stopClip(); var hb = $('en-hear'); if (hb) hb.remove() } drawSound() })
   $('en-help').addEventListener('click', help)
-  $('en-next').addEventListener('click', function () { if (!L) return; L.i++; if (L.i < L.list.length && !L.stop) { ask(); window.scrollTo(0, 0) } else done() })
+  $('en-next').addEventListener('click', function () { if (!L) return; stopClip(); L.i++; if (L.i < L.list.length && !L.stop) { ask(); window.scrollTo(0, 0) } else done() })
   $('en-done-next').addEventListener('click', function () { start(+$('en-done-next').dataset.level) })
   $('en-done-again').addEventListener('click', function () { start(+$('en-done-again').dataset.level) })
   $('en-done-map').addEventListener('click', function () { L = null; renderPath(); show('scr-path') })
@@ -340,5 +369,6 @@
   window.__english = { state: function () { return state }, lesson: function () { return L }, warm: function () { return warmed } }
   if (window.requestIdleCallback) requestIdleCallback(warm, { timeout: 4000 }); else setTimeout(warm, 2500)
   if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('controllerchange', function () { setTimeout(warm, 1500) })
+  drawSound()
   renderMode()
 })()
