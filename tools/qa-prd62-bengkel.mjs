@@ -302,9 +302,51 @@ try {
   const kept = (await state()).stamps.filter(s => s.key === 'face-3' && s.vector === 'face-3').length
   f('F10', kept === 1, 'after a reload the saved work still holds ' + kept + ' stamp with the old key face-3')
 
+
+  // PRD-62 section 11 (owner 2026-12-05): living characters and colour patterns
+  await fresh(1000, 657, true)
+  const region = (x0, y0, x1, y1) => page.evaluate((x0, y0, x1, y1) => {
+    const s = JSON.parse(render_game_to_text()), c = document.getElementById('world'), k = c.width / c.getBoundingClientRect().width, z = s.camera.zoom
+    const d = c.getContext('2d').getImageData(Math.round((s.camera.x + x0 * z) * k), Math.round((s.camera.y + y0 * z) * k), Math.round((x1 - x0) * z * k), Math.round((y1 - y0) * z * k)).data
+    let h = 0, ink = 0
+    for (let i = 0; i < d.length; i += 4) { h = (h * 31 + d[i] * 7 + d[i + 1] * 3 + d[i + 2]) | 0; if (Math.abs(d[i] - 251) + Math.abs(d[i + 1] - 241) + Math.abs(d[i + 2] - 220) > 100) ink++ }
+    return { h, ink }
+  }, x0, y0, x1, y1)
+  const tapCell = async (cx, cy) => { const p = await centre(cx, cy); await page.touchscreen.tap(p[0], p[1]) }
+  const face = async name => { await click('catalogue'); await pick('Wajah'); await sleep(120); await pick(name); await sleep(120) }
+  for (let y = 0; y <= 2; y++) await tapCell(0, y)
+  const lone = { alive: (await state()).alive, arm: (await region(-0.45, 0.6, -0.08, 1.6)).ink }
+  await face('Raut riang'); await tapCell(0, 0); await sleep(150)
+  const body = { alive: (await state()).alive, arm: (await region(-0.45, 0.6, -0.08, 1.6)).ink }
+  f('H-a', lone.alive === 0 && body.alive === 1, 'a three-block tower is ' + lone.alive + ' character; with a face on it ' + body.alive)
+  f('H-b', lone.arm === 0 && body.arm > 20, 'beside the tower, outside its squares: ' + lone.arm + ' drawn pixels before the face, ' + body.arm + ' after (an arm)')
+  { const r = await rect(), s = await state()
+    await page.mouse.move(r.left + 10, r.top + s.camera.y + .4 * s.camera.zoom); await sleep(120)
+    const lookL = (await region(0, 0, 1, 1)).h
+    await page.mouse.move(r.left + r.width - 10, r.top + s.camera.y + .4 * s.camera.zoom); await sleep(120)
+    const lookR = (await region(0, 0, 1, 1)).h
+    f('H-d', lookL !== lookR, 'the face with the cursor far left and far right: pictures ' + (lookL !== lookR ? 'differ (the eyes follow)' : 'ARE THE SAME')) }
+  const frames = async () => { const seen = new Set(); for (let k = 0; k < 8; k++) { seen.add((await region(-0.6, -0.2, 1.6, 3.5)).h); await sleep(90) } return seen.size }
+  const stillFrames = await frames()
+  await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'no-preference' }]); await sleep(300)
+  const liveFrames = await frames()
+  f('H-c', stillFrames === 1 && liveFrames >= 3, 'the character over 0.7 s: ' + liveFrames + ' different pictures with motion on, ' + stillFrames + ' with motion reduced')
+  await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]); await sleep(200)
+  for (let k = 0; k < 90 && (await state()).active !== 'unit'; k++) await click('prev')
+  const looks = []
+  for (let i = 0; i < 5; i++) {
+    await tapCell(2 + i, 2); await sleep(60)
+    looks.push({ name: (await state()).pattern, stored: (await state()).stamps.at(-1).pattern, h: (await region(2 + i + .1, 2.1, 2 + i + .9, 2.9)).h })
+    await click('corak')
+  }
+  await page.reload(); await ready()
+  const keptPat = (await state()).stamps.filter(s => s.vector === 'block').map(s => s.pattern).slice(-5)
+  f('H-e', new Set(looks.map(l => l.h)).size === 5 && JSON.stringify(looks.map(l => l.stored)) === JSON.stringify([undefined, 1, 2, 3, 4]) && JSON.stringify(keptPat) === JSON.stringify([null, 1, 2, 3, 4].map(v => v === null ? undefined : v)),
+    'five blocks of one colour (' + looks.map(l => l.name).join(', ') + '): ' + new Set(looks.map(l => l.h)).size + ' different pictures; stored patterns ' + JSON.stringify(looks.map(l => l.stored ?? 0)) + ', after a reload ' + JSON.stringify(keptPat.map(v => v ?? 0)))
+
   assert.deepEqual(errors, [])
   assert.deepEqual(F.filter(x => !x[1]).map(x => x[0]), [])
-  console.log('PASS PRD-62 Bengkel Balok — 8/8 browser laws, 10/10 play and face laws')
+  console.log('PASS PRD-62 Bengkel Balok — 8/8 browser laws, 10/10 play and face laws, 5/5 living laws')
 } finally {
   await browser.close()
 }

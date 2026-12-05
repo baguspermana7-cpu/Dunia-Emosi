@@ -241,3 +241,32 @@ Tetap dari bagian 0 dan 9: tidak ada tokoh, wajah, nama atau gambar dari aplikas
   di hukum 1 menjadi 12 (dulu 10).
 - Catatan jujur: versi pertama F5 (satu piksel tepi) dan F9 (ekor data gambar) goyah: F5 gagal 4 dari 6 run, F9 2 dari
   5. Keduanya salah ukur, bukan salah game: F5 kini mengukur jarak sisi balok dari tepi kotak, F9 mengamati piksel mata.
+
+## 11. Balok hidup: tokoh bergerak dan corak warna (owner 2026-12-05)
+
+Owner: "Buat wajah dan type2 warna animasi mirip kharakter number block", "Yg colourful seru full animated".
+
+### 11.1 Batas (tetap dari bagian 0)
+
+Tokoh, wajah, warna-per-angka dan gaya gambar serial Numberblocks milik pembuatnya; itu tidak ditiru. Yang dibuat:
+gagasan umum "balok yang hidup" dengan rupa sendiri: wajah bagian 10, tangan dan kaki garis, corak buatan sendiri.
+Anak tetap bebas memilih warna apa pun untuk angka apa pun.
+
+### 11.2 Perubahan
+
+| # | Perubahan |
+|---|---|
+| H1 | Tokoh: kelompok balok tersambung yang diberi wajah menjadi hidup. Ia bernapas (naik-turun dan sedikit memipih), punya dua tangan yang melambai dan dua kaki |
+| H2 | Mata tokoh mengikuti jari atau kursor |
+| H3 | Tokoh melompat senang saat balok baru menempel padanya |
+| H4 | Corak: tombol "Corak" memilih polos, garis, bintik, pelangi atau kilau untuk balok berikutnya. Kilau bergerak. Corak disimpan per stempel; karya lama (tanpa corak) tetap polos |
+| H5 | Gerak dikurangi: tokoh diam, kilau diam, mata tetap mengikuti jari (itu jawaban atas sentuhan, bukan hiasan) |
+
+### 11.3 Hukum (`tools/qa-prd62-bengkel.mjs`, merah di v65.57)
+
+- H-a menara berwajah dilaporkan sebagai 1 tokoh; tanpa wajah 0.
+- H-b di samping tokoh ada tangan: piksel di luar kotak balok, setinggi wajah, bukan kertas. Sebelum wajah dipasang: kertas.
+- H-c dua tangkapan tokoh berjarak 450 ms berbeda; gerak dikurangi: sama.
+- H-d kursor jauh di kiri lalu jauh di kanan: gambar wajah berbeda.
+- H-e lima corak: balok bercorak berbeda dari balok polos sewarna; `pattern` tersimpan dan bertahan sesudah muat ulang.
+- H-f inti: stempel tanpa `pattern` sah; `pattern` 7 atau "x" ditolak (karya dianggap rusak, halaman tetap terbuka).

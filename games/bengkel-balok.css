@@ -85,7 +85,9 @@ dialog::backdrop { background: #211611c9; }
 @media (min-width: 900px) and (min-height: 521px) {
   .tray { grid-template-columns: auto minmax(0, 1fr); align-items: center; }
   .tray > .row { grid-column: 1; grid-row: 1; flex-wrap: nowrap; position: static; }
-  .tray > .pots { grid-column: 2; grid-row: 1; justify-content: flex-end; gap: 10px; padding: 4px 6px 6px; }
+  .tray > .pots { grid-column: 2; grid-row: 1; justify-content: flex-end; gap: 4px; padding: 4px 4px 6px; }
+  .tray > .row { gap: 4px; }
+  .tray { column-gap: 4px; }
   .tray > .shelf { grid-column: 1 / -1; }
   .tray { position: relative; }
   .row #clear { margin-left: 6px; }

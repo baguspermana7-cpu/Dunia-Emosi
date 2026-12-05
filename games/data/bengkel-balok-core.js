@@ -13,10 +13,12 @@
     history: state.history.concat([state.stamps]).slice(-HISTORY_LIMIT)
   })
 
-  function place(state, stamp, x, y, hue, brightness) {
+  // pattern (PRD-62 section 11): 0 plain (not stored), 1 stripes, 2 dots, 3 rainbow, 4 shimmer
+  function place(state, stamp, x, y, hue, brightness, pattern) {
     if (state.stamps.length >= STAMP_LIMIT) return state
     return edit(state, state.stamps.concat({
       key: stamp.key, vector: stamp.vector, x, y, hue, brightness,
+      ...(integer(pattern, 1, 4) ? { pattern } : {}),
       cells: stamp.cells.map(([dx, dy]) => [dx, dy])
     }))
   }
@@ -76,6 +78,7 @@
       typeof stamp.vector === 'string' && /^[a-z0-9-]{1,64}$/.test(stamp.vector) &&
       integer(stamp.x, -1000000, 1000000) && integer(stamp.y, -1000000, 1000000) &&
       integer(stamp.hue, 0, 100) && integer(stamp.brightness, -50, 50) &&
+      (stamp.pattern === undefined || integer(stamp.pattern, 1, 4)) &&
       Array.isArray(stamp.cells) && stamp.cells.length > 0 && stamp.cells.length <= 100 &&
       stamp.cells.every(cell => Array.isArray(cell) && cell.length === 2 &&
         cell.every(n => integer(n, -100, 100)))

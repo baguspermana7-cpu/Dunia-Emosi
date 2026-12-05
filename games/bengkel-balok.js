@@ -23,6 +23,9 @@
   let slot = 0, slots = Array(SLOT_COUNT).fill(null), groups = []
   let width = 0, height = 0, fitted = false
   let gone = [], glide = null, animUntil = 0, raf = 0, blinkKey = ''
+  // PRD-62 section 11: pattern for the next block; living characters (a block group that carries a face)
+  const PATTERNS = ['polos', 'garis', 'bintik', 'pelangi', 'kilau']
+  let pattern = 0, living = [], alive = new Set(), hops = new WeakMap(), gaze = null, liveRaf = 0
 
   const icons = {
     home: 'M3 11l9-7 9 7M6 10v10h12V10m-8 10v-6h4v6',
@@ -90,7 +93,7 @@
   const INK = '#2b1d14', WHITE = '#fffaf0'
 
   function drawFace(g, variant, shut) {
-    const f = FACES[variant % FACES.length], look = f.look || [0, 0]
+    const f = FACES[variant % FACES.length], look = drawFace.look || f.look || [0, 0]
     g.lineCap = g.lineJoin = 'round'
     if (f.cheeks) {
       g.fillStyle = 'rgba(214, 72, 72, ' + (f.blush || .4) + ')'
@@ -232,8 +235,22 @@
     }
     for (const { x, y, stamp } of cells.values()) {
       const px = view.x + x * z, py = view.y + y * z
-      g.fillStyle = color(stamp.hue, stamp.brightness)
+      g.fillStyle = stamp.pattern === 3 ? color((stamp.hue + (x + y) * 9 + 1000) % 100, stamp.brightness) : color(stamp.hue, stamp.brightness)
       g.fillRect(px, py, z + .25, z + .25)
+      if (stamp.pattern === 1 || stamp.pattern === 4) {   // stripes; shimmer = one bright band that travels
+        g.save(); g.beginPath(); g.rect(px, py, z, z); g.clip()
+        g.strokeStyle = stamp.pattern === 1 ? color(stamp.hue, stamp.brightness + 22) : '#ffffffaa'
+        g.lineWidth = z * (stamp.pattern === 1 ? .13 : .2)
+        const shift = stamp.pattern === 4 ? ((reduced() ? .35 : (performance.now() / 1400 + (x + y) * .12) % 1) * 2.4 - .7) * z : 0
+        for (let k = stamp.pattern === 1 ? -1 : 0; k < (stamp.pattern === 1 ? 3 : 1); k++) {
+          const o = stamp.pattern === 1 ? k * z * .42 : shift
+          g.beginPath(); g.moveTo(px + o - z * .1, py + z * 1.1); g.lineTo(px + o + z * .7, py - z * .1); g.stroke()
+        }
+        g.restore()
+      } else if (stamp.pattern === 2) {
+        g.fillStyle = color(stamp.hue, stamp.brightness + 24)
+        for (const [dx, dy] of [[.27, .3], [.73, .3], [.5, .56], [.27, .8], [.73, .8]]) { g.beginPath(); g.arc(px + dx * z, py + dy * z, z * .075, 0, Math.PI * 2); g.fill() }
+      }
       g.fillStyle = '#ffffff66'
       g.fillRect(px + z * .16, py + z * .12, z * .68, Math.max(1.5, z * .11))
       g.fillStyle = '#00000018'
@@ -284,10 +301,45 @@
   function preview() {
     const entry = chosen()
     return hovering && tool === 'stamp' && entry && !gesture
-      ? { ...shape(entry), ...cursor(), hue, brightness } : null
+      ? { ...shape(entry), ...cursor(), hue, brightness, ...(pattern ? { pattern } : {}) } : null
   }
 
   const ease = k => 1 - Math.pow(1 - k, 3)
+  // a living character: breathes, hops when it grows, waves two arms, stands on two feet
+  function drawBody(body, now, popping) {
+    const z = camera.zoom, calmly = reduced(), beat = calmly ? 0 : Math.sin(now / 520 + body.x0), hop = now - (hops.get(body.faces[0]) ?? -1e9)
+    const lift = (calmly ? 0 : beat * z * .03) - (hop < 420 ? Math.abs(Math.sin(hop / 420 * Math.PI * 2)) * z * .28 * (1 - hop / 420) : 0)
+    const cx = camera.x + (body.x0 + body.x1) / 2 * z, foot = camera.y + body.y1 * z, left = camera.x + body.x0 * z, right = camera.x + body.x1 * z
+    const face = body.faces[0], armY = camera.y + Math.min(face.y + 1.1, body.y1 - .35) * z, swing = calmly ? .2 : Math.sin(now / 380 + body.x0) * .35
+    const skin = color(body.hue, body.brightness - 8)
+    ctx.save()
+    ctx.translate(0, lift)
+    ctx.lineCap = 'round'; ctx.strokeStyle = INK; ctx.lineWidth = Math.max(2, z * .09)
+    for (const side of [-1, 1]) {   // legs first, so the body covers their tops
+      const lx = cx + side * Math.min(z * .28, (right - left) * .28)
+      ctx.beginPath(); ctx.moveTo(lx, foot - z * .1); ctx.lineTo(lx, foot + z * .22 - lift); ctx.stroke()
+      ctx.fillStyle = INK; ctx.beginPath(); ctx.ellipse(lx + side * z * .07, foot + z * .25 - lift, z * .15, z * .08, 0, 0, Math.PI * 2); ctx.fill()
+      const sx = side < 0 ? left : right, hx = sx + side * z * .38, hy = armY - z * (.12 + (side < 0 ? swing : -swing) * .5)
+      ctx.beginPath(); ctx.moveTo(sx - side * z * .05, armY); ctx.quadraticCurveTo(sx + side * z * .2, armY + z * .1, hx, hy); ctx.stroke()
+      ctx.fillStyle = skin; ctx.beginPath(); ctx.arc(hx, hy, z * .1, 0, Math.PI * 2); ctx.fill(); ctx.stroke()
+    }
+    ctx.translate(cx, foot); ctx.scale(1 + (calmly ? 0 : beat * .012), 1 - (calmly ? 0 : beat * .012)); ctx.translate(-cx, -foot)
+    if (gaze) {   // the eyes turn to the finger
+      const fx = camera.x + (face.x + .5) * z, fy = camera.y + (face.y + .4) * z, d = Math.hypot(gaze.x - fx, gaze.y - fy) || 1
+      drawFace.look = [(gaze.x - fx) / d * Math.min(1, d / (z * 2)) * .8, (gaze.y - fy) / d * Math.min(1, d / (z * 2)) * .8]
+    }
+    drawStamps(ctx, body.stamps.filter(stamp => !popping.includes(stamp)), camera)
+    drawFace.look = null
+    ctx.restore()
+  }
+  // characters and shimmer blocks need frames all the time (about 30 a second), but only while they exist and are seen
+  function live() {
+    const need = !reduced() && !document.hidden && (living.length > 0 || state.stamps.some(stamp => stamp.pattern === 4))
+    if (need && !liveRaf) { let last = 0; const tick = time => { liveRaf = 0; if (time - last > 30) { last = time; if (!raf) render() } liveRaf = requestAnimationFrame(tick) }; liveRaf = requestAnimationFrame(tick) }
+    if (!need && liveRaf) { cancelAnimationFrame(liveRaf); liveRaf = 0 }
+  }
+  document.addEventListener('visibilitychange', () => live())
+  calm.addEventListener('change', () => { live(); render() })
   function drawScaled(stamp, scale, alpha) {
     const z = camera.zoom, w = Math.max(...stamp.cells.map(cell => cell[0])) + 1, h = Math.max(...stamp.cells.map(cell => cell[1])) + 1
     const cx = camera.x + (stamp.x + w / 2) * z, cy = camera.y + (stamp.y + h / 2) * z
@@ -322,7 +374,8 @@
     ctx.fillRect(0, 0, width, height)
     if (grid) drawGrid()
     const popping = state.stamps.filter(stamp => now - (born.get(stamp) ?? -1e9) < POP_MS)
-    drawStamps(ctx, popping.length ? state.stamps.filter(stamp => !popping.includes(stamp)) : state.stamps, camera)
+    drawStamps(ctx, popping.length || alive.size ? state.stamps.filter(stamp => !popping.includes(stamp) && !alive.has(stamp)) : state.stamps, camera)
+    for (const body of living) drawBody(body, now, popping)
     for (const stamp of popping) drawScaled(stamp, .6 + .4 * ease((now - born.get(stamp)) / POP_MS), 1)
     gone = gone.filter(item => now - item.t < FADE_MS)
     for (const item of gone) { const k = (now - item.t) / FADE_MS; drawScaled(item.stamp, 1 - .35 * k, 1 - k) }
@@ -431,6 +484,7 @@
     $('slot').value = slot
     state = core.restore(slots[slot])
     groups = core.groups(state)
+    census()
   }
 
   function save() {
@@ -438,10 +492,33 @@
     return avatarScopedSet(SAVE_KEY, JSON.stringify({ slot, slots }))
   }
 
+  // a character = a connected block group with at least one face on it; its stamps move together
+  function census() {
+    const faces = state.stamps.filter(stamp => faceNo(stamp) >= 0)
+    living = []; alive = new Set()
+    if (!faces.length) return
+    for (const cells of groups) {
+      const keys = new Set(cells.map(cell => cell.x + ',' + cell.y))
+      const on = stamp => stamp.cells.some(([dx, dy]) => keys.has((stamp.x + dx) + ',' + (stamp.y + dy)))
+      const mine = faces.filter(on)
+      if (!mine.length) continue
+      const stamps = state.stamps.filter(stamp => stamp.vector === 'block' ? keys.has((stamp.x + stamp.cells[0][0]) + ',' + (stamp.y + stamp.cells[0][1])) : on(stamp))
+      const xs = cells.map(cell => cell.x), ys = cells.map(cell => cell.y)
+      const body = { stamps, faces: mine, cells, keys, x0: Math.min(...xs), x1: Math.max(...xs) + 1, y0: Math.min(...ys), y1: Math.max(...ys) + 1, hue: cells[0].stamp.hue, brightness: cells[0].stamp.brightness }
+      living.push(body)
+      for (const stamp of stamps) alive.add(stamp)
+    }
+  }
+
   function change(next) {
     if (state === next) return
+    const before = living
     state = next
     groups = core.groups(state)
+    census()
+    // a character that just grew hops for joy
+    if (!reduced()) for (const body of living) { const old = before.find(b => b.faces.some(face => body.faces.includes(face))); if (old && body.cells.length > old.cells.length) hops.set(body.faces[0], performance.now()) }
+    live()
     if (!save()) notice('Penyimpanan perangkat tidak tersedia')
     render()
   }
@@ -517,7 +594,7 @@
       const piece = shape(chosen()), cells = piece.cells.map(([dx, dy]) => (x + dx) + ',' + (y + dy))
       if (cells.some(cell => gesture.cells.has(cell))) return   // never stack a stroke on itself
       for (const cell of cells) gesture.cells.add(cell)
-      change(core.place(state, piece, x, y, hue, brightness))
+      change(core.place(state, piece, x, y, hue, brightness, piece.vector === 'block' ? pattern : 0))
       if (!reduced()) { born.set(state.stamps.at(-1), performance.now()); kick(POP_MS) }
       tone(392)
     } else if (tool === 'erase') {
@@ -553,6 +630,7 @@
   canvas.addEventListener('pointerdown', event => {
     if (event.button !== 0) return
     pointer = position(event)
+    gaze = pointer
     hovering = true
     pointers.set(event.pointerId, pointer)
     canvas.setPointerCapture(event.pointerId)
@@ -570,6 +648,7 @@
 
   canvas.addEventListener('pointermove', event => {
     pointer = position(event)
+    gaze = pointer
     hovering = true
     if (pointers.has(event.pointerId)) pointers.set(event.pointerId, pointer)
     if (pointers.size >= 2 && gesture?.pinch?.size) {
@@ -615,7 +694,7 @@
     thumb.setAttribute('aria-hidden', 'true')
     const face = entry.vector.startsWith('face-'), zoom = Math.min((face ? 78 : 62) / entry.width, (face ? 78 : 62) / entry.height)
     // a face is shown on a block of the current colour, as it will look once placed
-    drawStamps(thumb.getContext('2d'), [...(face ? [{ ...entry, key: 'unit', vector: 'block', x: 0, y: 0, hue, brightness }] : []), { ...entry, x: 0, y: 0, hue, brightness }],
+    drawStamps(thumb.getContext('2d'), [...(face ? [{ ...entry, key: 'unit', vector: 'block', x: 0, y: 0, hue, brightness }] : []), { ...entry, x: 0, y: 0, hue, brightness, ...(pattern && entry.vector === 'block' ? { pattern } : {}) }],
       { zoom, x: (120 - entry.width * zoom) / 2, y: (86 - entry.height * zoom) / 2 })
     return thumb
   }
@@ -769,6 +848,7 @@
       render()
     }
     $('clear').onclick = confirmClear
+    $('corak').onclick = () => { pattern = (pattern + 1) % PATTERNS.length; $('corak').textContent = 'Corak: ' + PATTERNS[pattern]; shelf(); render() }
     $('zoom').oninput = () => zoomTo(Number($('zoom').value), { x: width / 2, y: height / 2 })
     $('hue').oninput = $('brightness').oninput = () => ink(Number($('hue').value), Number($('brightness').value))
     $('catalogue').onclick = () => { openFolder(null); catalogue.showModal(); DuniaPageMute.tick() }
@@ -786,6 +866,7 @@
       slot = Number($('slot').value)
       state = core.restore(slots[slot])
       groups = core.groups(state)
+      census(); live()
       if (!save()) notice('Penyimpanan perangkat tidak tersedia')
       render()
     }
@@ -815,7 +896,7 @@
   globalThis.render_game_to_text = () => JSON.stringify({
     camera, cursor: cursor(), ghost: preview(), stamps: state.stamps, active: chosen()?.key,
     name: chosen()?.name, tool, grid, night, slot, gliding: !!glide, shut: state.stamps.filter(stamp => faceNo(stamp) >= 0 && shutNow(stamp)).length,
-    undo: state.history.length, popping: state.stamps.filter(stamp => performance.now() - (born.get(stamp) ?? -1e9) < POP_MS).length, count: groups.reduce((n, group) => n + group.length, 0)
+    undo: state.history.length, alive: living.length, pattern: PATTERNS[pattern], popping: state.stamps.filter(stamp => performance.now() - (born.get(stamp) ?? -1e9) < POP_MS).length, count: groups.reduce((n, group) => n + group.length, 0)
   })
 
   lockGameAvatarSession()
@@ -823,5 +904,6 @@
   bindControls()
   setTool('stamp')
   new ResizeObserver(resize).observe(canvas)
+  live()
   loadCatalogue()
 })()

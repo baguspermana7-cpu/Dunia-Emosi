@@ -25,6 +25,18 @@ for (let i = 0; i < 100; i++) history = core.undo(history)
 assert.equal(history.stamps.length, 5)
 assert.equal(core.undo(history), history)
 
+// PRD-62 section 11: an optional pattern per stamp; old work without one stays valid, a bad one is refused
+{
+  const unit = { key: 'unit', vector: 'block', cells: [[0, 0]] }
+  const plain = core.place(core.create(), unit, 0, 0, 12, 0), dotted = core.place(plain, unit, 1, 0, 12, 0, 2)
+  assert.equal('pattern' in plain.stamps[0], false)
+  assert.equal(dotted.stamps[1].pattern, 2)
+  assert.equal(core.restore(core.serialise(dotted)).stamps.length, 2)
+  for (const bad of [7, 'x', 0, 1.5]) assert.equal(core.restore(JSON.stringify({ v: 1, stamps: [{ ...dotted.stamps[1], pattern: bad }] })).stamps.length, 0)
+  assert.equal(core.place(plain, unit, 2, 0, 12, 0, 9).stamps[1].pattern, undefined)
+  console.log('RED/GREEN pattern — 1 to 4 kept, none allowed, 7, "x", 0 and 1.5 refused')
+}
+
 // PRD-62 section 10: a finger stroke of several placements is one undo step
 {
   const unit = { key: 'unit', vector: 'block', cells: [[0, 0]] }
