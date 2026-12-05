@@ -620,7 +620,7 @@ function remixLevel(map, n) {
   const far = (p) => Math.max(Math.abs(p[0] - sx), Math.abs(p[1] - sy)) > 4
   const out = { ...map, ground: spans(map.ground), platforms: spans(map.platforms),
     pits: (map.pits || []).filter(p => p[0] + p[1] <= W).map(p => [W - p[0] - p[1], p[1]]),
-    coins: pts(map.coins), stars: pts(map.stars), spikes: pts(map.spikes), qBlocks: pts(map.qBlocks),
+    coins: pts(map.coins), stars: pts(map.stars), spikes: pts(map.spikes).filter(far), qBlocks: pts(map.qBlocks),
     goombas: pts(map.goombas).filter(far), mushrooms: pts(map.mushrooms).filter(far) }
   const n0 = map.goombas.length + map.mushrooms.length
   const need = n0 + Math.max(1, n0 >> 1) - out.goombas.length - out.mushrooms.length

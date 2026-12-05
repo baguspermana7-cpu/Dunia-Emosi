@@ -32,6 +32,8 @@ echo "== English Adventure engine: levels, repeats, exercises, grading, corpus l
 node tools/test-english-engine.mjs | tail -3
 echo "== English Adventure pictures: the generated map of key words with a picture is current (PRD-60D)"
 node tools/test-english-art.mjs | tail -2
+node tools/test-prd63b-mario.mjs | tail -5
+node tools/test-prd63b-arcade.mjs | tail -3
 node tools/build-english-pics.mjs --check
 node tools/build-english-audio.mjs --check
 
@@ -191,6 +193,7 @@ if [ "${CI_SMOKE:-}" = "1" ]; then
   QA_BASE="http://127.0.0.1:$port" node tools/qa-prd62-bengkel.mjs
   echo "== play feel: G8 wrong tile shakes, G18 quiz reports answers, screens fade in, pictures breathe (PRD-63 A)"
   QA_BASE="http://127.0.0.1:$port" node tools/qa-prd63a-feel.mjs
+  QA_BASE="http://127.0.0.1:$port" node tools/qa-prd63b-smoke.mjs
   echo "== no emoji left on screen: hub, parent dashboard, every game page (strict pages none at all)"
   node tools/audit-no-emoji.mjs
 fi
