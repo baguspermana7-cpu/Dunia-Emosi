@@ -151,6 +151,26 @@
     return Object.keys(out)
   }
 
-  W.LearningLog = { record: record, summary: summary, recent: recent, bySkill: bySkill, label: label, KEY: KEY, markPlayed: markPlayed, playedToday: playedToday }
+  /* PRD-63 63D: weeks(n) -> n 7-day buckets ending today, oldest first: [{ from: 'YYYY-MM-DD', answers, right, rate }]
+     (rate is right/answers, null when the week has no answers). skills() -> the catalog: [{ id, label }]. */
+  function weeks (n) {
+    n = Math.max(1, Math.floor(+n || 4))
+    var d = read(), now = Date.now(), out = []
+    for (var i = 0; i < n; i++) {
+      var from = dayOf(now - (7 * (n - i) - 1) * 864e5), to = dayOf(now - 7 * (n - 1 - i) * 864e5), a = 0, r = 0
+      Object.keys(d.days).forEach(function (day) {
+        if (day < from || day > to) return
+        var rows = d.days[day]
+        Object.keys(rows).forEach(function (k) { a += rows[k][0] || 0; r += rows[k][1] || 0 })
+      })
+      out.push({ from: from, answers: a, right: r, rate: a ? r / a : null })
+    }
+    return out
+  }
+  function skills () {
+    return Object.keys(SKILL).map(function (id) { return { id: id, label: SKILL[id] } })
+  }
+
+  W.LearningLog = { record: record, summary: summary, recent: recent, bySkill: bySkill, label: label, KEY: KEY, markPlayed: markPlayed, playedToday: playedToday, weeks: weeks, skills: skills }
   if (W.DuniaBus) { W.DuniaBus.on('answer', record); W.DuniaBus.on('level:start', markPlayed) }
 })()

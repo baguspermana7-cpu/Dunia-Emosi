@@ -3504,7 +3504,7 @@ function showDashboard(_pg) { if (!_pg && window.DuniaParentGate) return void Du
       </div>
       <div style="font-size:13px;margin-top:8px;opacity:0.85">${nextTier===tier?'Max level!':`${nextTier.min-xp} XP lagi ke ${nextTier.icon} ${nextTier.name}`}</div>
     </div>`
-  renderDashLearning()
+  renderDashLearning(); try{ if(window.DashInsight) DashInsight.render() }catch(e){} // PRD-63 63D
   // Achievements
   const unlocked=JSON.parse(localStorage.getItem(pkey('achievements'))||'{}')
   const BADGE_MAP={first_star:'badge-first-win.webp',hard_mode:'badge-perfect.webp',letter_master:'badge-reader.webp',word_master:'badge-reader.webp',streak3:'badge-streak-7.webp'}
