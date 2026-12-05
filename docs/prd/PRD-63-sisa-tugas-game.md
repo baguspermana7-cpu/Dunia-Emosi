@@ -140,4 +140,12 @@ D2 (lima game mulai dari tingkat penguasaan), D3 (huruf dan kata masuk antrean u
   `proposals/`. `plb.html` dan `secondbrain.html` TIDAK dibuang: `games/kuis-matematika.html`, `math-cloud.js` dan
   `index.html` memuatnya (daftar "7 berkas dev" di tabel 1 keliru untuk dua itu). Merah hari ini: ketiga URL contoh
   menjawab 200 di live. Hijau baru bisa dibuktikan sesudah deploy berikutnya (harus 404, dan `plb.html` tetap 200).
+- E2 diukur, hukumnya DIGANTI, gate baru tidak dibuat. Alat percobaan (semua 34 halaman dari `readdirSync`, hitung
+  detak `setInterval` dan bingkai `requestAnimationFrame` selama 3 detik dengan `document.hidden` dipaksa) memberi
+  25 halaman "gagal". Itu artefak alat, bukan temuan: (1) memaksa `document.hidden` tidak menghentikan rAF seperti tab
+  yang sungguh tersembunyi; (2) 180 bingkai per 3 detik di halaman diam (English Adventure, Film Anak) berasal dari
+  `freeze-watchdog.js`, detak jantung yang sengaja dibuat untuk mendeteksi layar beku. Jumlah detak bukan ukuran
+  kerja. Bentuk yang benar tetap `qa-hidden-timers.mjs` (kerja DOM per berkas); memperluasnya ke semua halaman perlu
+  daftar berkas per halaman, belum dikerjakan. 9 halaman tanpa pengatur waktu sama sekali: blippi, koper-uae,
+  larangan-uae, pindah-abudhabi, relokasi-uae, ujian-sim-abudhabi, visa-keluarga-uae, mojo-chase-embed, _shell-smoke.
 
