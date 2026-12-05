@@ -1,5 +1,5 @@
 {
- "about": "PRD-60D stage 2b. new: word -> [Fluent Emoji name, Indonesian meaning], drawn by tools/english_fluent_pics.py into assets/english/pics. same: word -> [G27 word whose picture it shares, Indonesian meaning]. many: irregular plural -> [singular, Indonesian meaning], drawn three times. Rejected after looking at the picture: foggy (a blank white square), station (a tram with a stop sign), tram (reads as a train).",
+ "about": "PRD-60D stage 2b. new: word -> [Fluent Emoji name, Indonesian meaning], drawn by tools/english_fluent_pics.py into assets/english/pics. same: word -> [G27 word whose picture it shares, Indonesian meaning]. many: irregular plural -> [singular, Indonesian meaning], drawn three times. Rejected after looking at the picture: foggy (a blank white square), station (a tram with a stop sign), tram (reads as a train). Stage 3 rejected: nurse (reads as a doctor, also a key word), birthday (a cake, also a key word), stop (the sign shows a bus, also a key word), windy (same thing as the key word wind), phone (reads as a tablet; rejected twice), hot (reads as scared or tired), park (reads as a mountain lake).",
  "new": {
   "tea": [
    "Teacup without handle",
@@ -108,6 +108,70 @@
   "art": [
    "Artist palette",
    "seni"
+  ],
+  "grandfather": [
+   "Old man",
+   "kakek"
+  ],
+  "grandmother": [
+   "Old woman",
+   "nenek"
+  ],
+  "teacher": [
+   "Teacher",
+   "guru"
+  ],
+  "cook": [
+   "Cook",
+   "juru masak"
+  ],
+  "officer": [
+   "Police officer",
+   "polisi"
+  ],
+  "game": [
+   "Video game",
+   "permainan"
+  ],
+  "grape": [
+   "Grapes",
+   "anggur"
+  ],
+  "pancake": [
+   "Pancakes",
+   "panekuk"
+  ],
+  "knife": [
+   "Kitchen knife",
+   "pisau"
+  ],
+  "mask": [
+   "Face with medical mask",
+   "masker"
+  ],
+  "bath": [
+   "Bathtub",
+   "bak mandi"
+  ],
+  "hat": [
+   "Top hat",
+   "topi"
+  ],
+  "toy": [
+   "Teddy bear",
+   "mainan"
+  ],
+  "van": [
+   "Minibus",
+   "mobil van"
+  ],
+  "wall": [
+   "Brick",
+   "dinding"
+  ],
+  "fever": [
+   "Face with thermometer",
+   "demam"
   ]
  },
  "same": {

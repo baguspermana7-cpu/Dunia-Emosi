@@ -454,3 +454,15 @@ tanpa suara belum cocok untuk anak yang belum bisa membaca.
   level: hasil bisa terlalu rendah sampai dua level. Pengecoh dibangkitkan mesin; satu soal yang dilihat
   ("I am not ___ this afternoon.") punya pengecoh yang juga terdengar wajar, jadi mutu pengecoh belum diperiksa orang.
 - Tinjauan isi UAE oleh istri owner tetap terbuka: itu pekerjaan manusia.
+
+## 21. 60D tahap 3: gambar keluarga, pekerjaan, benda (v65.51)
+
+- 16 gambar baru (Fluent Emoji 3D, lisensi MIT): grandfather, grandmother, teacher, cook, officer, game, grape, pancake,
+  knife, mask, bath, hat, toy, van, wall, fever. Dengan bentuk jamaknya: 243 dari 462 kata kunci bergambar
+  (sebelumnya 222).
+- 23 kandidat dilihat di lembar kontak; 7 ditolak: phone (terbaca tablet, sudah ditolak di tahap 2b; gate menangkapnya), nurse (terbaca dokter, dan "doctor" kata kunci), birthday (kue,
+  "cake" kata kunci), stop (rambu bergambar bus, "bus" kata kunci), windy (sama dengan "wind"), hot (terbaca takut
+  atau lelah), park (terbaca danau gunung).
+- **Masih tanpa gambar (219):** kata kerja, kata sifat, nama orang dan kota, bulan, hari, dan kata yang tidak punya
+  emoji yang tepat (mother, father, brother, sister, kitchen, garden, sweater, blanket). Kata itu tetap memakai soal
+  kalimat rumpang.
