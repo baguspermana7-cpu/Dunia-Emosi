@@ -1,5 +1,5 @@
 /* PRD-59D: what the wife packs for herself and the children, Jakarta (CGK) to Abu Dhabi (AUH). Research 2026-11-28.
-   item: { id, text, who: 'ibu'|'anak'|'semua'|'suami', qty (text, per person unless said), loc: 'kabin'|'bagasi'|'pakai'|'jangan',
+   item: { id, text, who: 'ibu'|'anak'|'semua'|'suami'|'dewasa' (husband and wife), qty (text, per person unless said), loc: 'kabin'|'bagasi'|'pakai'|'jangan',
            tip (the rule behind it, plain words), src: [https], grade: 'resmi'|'sekunder'|'belum' }
    grade 'resmi' = read on the official page; 'sekunder' = official page silent, other source; 'belum' = no source, a
    precaution. Conflicts between sources are listed in `conflicts`, never chosen silently. */
@@ -33,20 +33,20 @@
       i('sponsor', 'Salinan dokumen suami: paspor, izin tinggal, Emirates ID, kontrak sewa', 'ibu', '1 set', 'kabin', 'Bila ditanya petugas tentang sponsor. Tidak ada aturan resmi yang mewajibkan dibawa; ini cadangan.', [ICP_RES], 'belum'),
       i('school', 'Rapor dan surat pindah (Transfer Certificate) asli yang sudah disahkan sampai Kedutaan UAE', 'anak', 'asli + 2 salinan per anak', 'kabin', 'ADEK: kelas 2 ke atas, dan kelas 1 yang masuk tengah tahun, wajib laporan belajar dan Transfer Certificate, disahkan bila berlaku untuk negara asal. Pengesahan hanya bisa dikerjakan di Indonesia.', [ADEK], 'resmi'),
       i('vaccine', 'Buku KIA atau kartu imunisasi asli dan surat imunisasi berbahasa Inggris', 'anak', '1 asli + 1 salinan per anak', 'kabin', 'ADEK: perawat sekolah membuat berkas kesehatan murid dari luar UAE dari catatan ini.', [ADEK], 'resmi'),
-      i('sim-id', 'SIM Indonesia asli yang masih berlaku (suami dan istri)', 'ibu', '1 per pemegang SIM', 'kabin', 'Sekolah mengemudi Abu Dhabi: jalur singkat Golden Chance untuk pemegang SIM negara lain yang masih berlaku. SIM suami yang tertinggal di rumah ikut dibawa.', ['https://yda.ae/blog/golden-chance-abu-dhabi-explained'], 'sekunder'),
+      i('sim-id', 'SIM Indonesia asli yang masih berlaku (suami dan istri)', 'dewasa', '1 per pemegang SIM', 'kabin', 'Sekolah mengemudi Abu Dhabi: jalur singkat Golden Chance untuk pemegang SIM negara lain yang masih berlaku. SIM suami yang tertinggal di rumah ikut dibawa.', ['https://yda.ae/blog/golden-chance-abu-dhabi-explained'], 'sekunder'),
       i('kk', 'Kartu Keluarga dan KTP: asli dan fotokopi', 'ibu', '1 asli + 2 fotokopi', 'kabin', 'Untuk urusan di KBRI Abu Dhabi dan bank. Belum ada aturan yang mewajibkan; sulit diambil lagi setelah berangkat.', [], 'belum'),
       i('originals', 'Dokumen asli suami yang tertinggal di rumah: ijazah dan transkrip yang sudah disahkan, ijazah istri', 'ibu', 'semua asli', 'kabin', 'Verifikasi gelar dan lamaran kerja istri memakai dokumen asli. Belum ada aturan yang mewajibkan.', [], 'belum'),
       i('kuasa', 'Surat kuasa bermeterai untuk keluarga di Indonesia (rumah, bank, pajak), ditandatangani sebelum berangkat', 'ibu', '1 asli ditinggal + 1 salinan dibawa', 'kabin', 'Surat kuasa yang ditandatangani di luar negeri harus dilegalisasi KBRI (sumber sekunder); lebih mudah dibuat sebelum terbang.', ['https://www.hukumonline.com/klinik/a/dokumen-yg-ditandatangani-di-luar-negeri-cl2168/'], 'sekunder'),
       i('photo', 'Pas foto latar putih', 'semua', '6 lembar per orang', 'kabin', 'Untuk sekolah dan formulir. Jumlah 6 adalah perkiraan; sebagian besar layanan memakai foto digital.', [], 'belum'),
-      i('ticket', 'E-tiket dengan baris jatah bagasi tiap penumpang, dicetak', 'ibu', '1 set', 'kabin', 'Jatah bagasi Etihad tergantung tarif; tarif Basic tidak termasuk bagasi terdaftar. Baca angkanya di tiket sendiri.', [ETI_BAG], 'resmi'),
+      i('ticket', 'E-tiket dengan baris jatah bagasi tiap penumpang, dicetak', 'dewasa', '1 set', 'kabin', 'Jatah bagasi Etihad tergantung tarif; tarif Basic tidak termasuk bagasi terdaftar. Baca angkanya di tiket sendiri.', [ETI_BAG], 'resmi'),
       i('contacts', 'Kertas berisi nomor suami, penjemput, alamat tinggal di Abu Dhabi, Kedutaan UAE Jakarta +62 21 2598 5500', 'ibu', '1 lembar', 'kabin', 'Cadangan bila HP mati atau baterai habis.', [MOFA_JKT], 'resmi'),
-      i('folder', 'Map plastik tahan air dan 2 pulpen', 'ibu', '1 map, 2 pulpen', 'kabin', 'Melindungi dokumen asli; pulpen untuk formulir di perjalanan.', [], 'belum')
+      i('folder', 'Map plastik tahan air dan 2 pulpen', 'dewasa', '1 map, 2 pulpen', 'kabin', 'Melindungi dokumen asli; pulpen untuk formulir di perjalanan.', [], 'belum')
     ] },
     { id: 'money', title: 'Uang dan kartu', items: [
       i('aed', 'Uang tunai AED untuk 3 sampai 7 hari pertama', 'ibu', 'jauh di bawah AED 60.000', 'kabin', 'Wajib lapor bea cukai UAE bila membawa lebih dari AED 60.000 (orang dewasa). Uang yang dibawa anak di bawah 18 dihitung ke batas ibu.', [DXB_DUTY, DXB_ARR], 'resmi'),
-      i('idr', 'Rupiah tunai seperlunya', 'ibu', 'di bawah Rp 100 juta', 'kabin', 'Keluar Indonesia membawa Rp 100 juta atau lebih wajib lapor Bea Cukai (BC 3.2 dan formulir); rupiah sebesar itu juga butuh izin Bank Indonesia.', [BC_CASH], 'resmi'),
-      i('cards', 'Dua kartu debit/kredit internasional dari bank berbeda, disimpan terpisah', 'ibu', '2', 'kabin', 'Bila satu kartu terblokir, masih ada cadangan.', [], 'belum'),
-      i('hotline', 'Catatan nomor kartu dan hotline bank', 'ibu', '1 lembar', 'kabin', 'Untuk memblokir kartu bila hilang.', [], 'belum')
+      i('idr', 'Rupiah tunai seperlunya', 'dewasa', 'di bawah Rp 100 juta', 'kabin', 'Keluar Indonesia membawa Rp 100 juta atau lebih wajib lapor Bea Cukai (BC 3.2 dan formulir); rupiah sebesar itu juga butuh izin Bank Indonesia.', [BC_CASH], 'resmi'),
+      i('cards', 'Dua kartu debit/kredit internasional dari bank berbeda, disimpan terpisah', 'dewasa', '2', 'kabin', 'Bila satu kartu terblokir, masih ada cadangan.', [], 'belum'),
+      i('hotline', 'Catatan nomor kartu dan hotline bank', 'dewasa', '1 lembar', 'kabin', 'Untuk memblokir kartu bila hilang.', [], 'belum')
     ] },
     { id: 'meds', title: 'Obat dan kesehatan', intro: 'Obat terkontrol butuh izin Kementerian Kesehatan UAE sebelum terbang. Obat biasa tidak.', items: [
       i('rx', 'Obat rutin dalam kemasan asli, belum kedaluwarsa, dengan resep', 'semua', 'cukup 1 bulan (maks. 3 bulan untuk obat biasa)', 'kabin', 'Obat biasa boleh untuk pemakaian pribadi maksimal 3 bulan dengan resep asli. Obat dalam daftar terkontrol hanya untuk masa tinggal atau 1 bulan, mana yang lebih kecil.', [DXB_DUTY, MED_ANNEX], 'resmi'),
@@ -60,10 +60,10 @@
       i('records', 'Rekam medis, catatan gigi dan resep kacamata tiap orang', 'semua', '1 salinan per orang', 'kabin', 'Dokter baru di Abu Dhabi memakainya. Belum ada aturan yang mewajibkan.', [], 'belum')
     ] },
     { id: 'clothes', title: 'Pakaian (untuk 14 hari pertama, dicuci ulang)', intro: 'Bahan katun atau linen ringan. Di dalam ruangan AC dingin, bawa satu lapis hangat. Ke kantor pemerintah: bahu dan kaki tertutup.', items: [
-      i('tops', 'Kaos atau blus katun lengan pendek-sedang', 'ibu', '7', 'bagasi', 'Pakaian musim panas cocok hampir sepanjang tahun di Abu Dhabi.', [CLIMATE], 'resmi'),
-      i('bottoms', 'Celana panjang ringan atau rok panjang', 'ibu', '4', 'bagasi', 'Visit Abu Dhabi menyarankan bahu dan kaki tertutup saat ke kantor pemerintah, dan lebih tertutup saat Ramadan.', [CLIMATE], 'resmi'),
+      i('tops', 'Kaos atau blus katun lengan pendek-sedang', 'dewasa', '7', 'bagasi', 'Pakaian musim panas cocok hampir sepanjang tahun di Abu Dhabi.', [CLIMATE], 'resmi'),
+      i('bottoms', 'Celana panjang ringan atau rok panjang', 'dewasa', '4', 'bagasi', 'Visit Abu Dhabi menyarankan bahu dan kaki tertutup saat ke kantor pemerintah, dan lebih tertutup saat Ramadan.', [CLIMATE], 'resmi'),
       i('modest', 'Tunik atau abaya panjang (tidak wajib)', 'ibu', '2', 'bagasi', 'Untuk kantor atau tempat ibadah. Tidak diwajibkan oleh aturan.', [CLIMATE], 'resmi'),
-      i('warm', 'Kardigan atau pashmina tipis untuk AC', 'ibu', '2 (1 di kabin)', 'kabin', 'Hotel, mal dan bioskop ber-AC dingin; Visit Abu Dhabi menyarankan pashmina atau jaket.', [CLIMATE], 'resmi'),
+      i('warm', 'Kardigan atau pashmina tipis untuk AC', 'dewasa', '2 (1 di kabin)', 'kabin', 'Hotel, mal dan bioskop ber-AC dingin; Visit Abu Dhabi menyarankan pashmina atau jaket.', [CLIMATE], 'resmi'),
       i('kid-tops', 'Baju kasual lengan pendek', 'anak', '7 per anak', 'bagasi', 'Iklim panas sepanjang tahun.', [CLIMATE], 'resmi'),
       i('kid-bottoms', 'Celana selutut atau celana panjang ringan', 'anak', '5 per anak', 'bagasi', 'Pakaian sopan di tempat umum.', [CLIMATE], 'resmi'),
       i('kid-warm', 'Sweater atau jaket tipis', 'anak', '1 per anak', 'kabin', 'Pesawat dan ruangan ber-AC dingin.', [CLIMATE], 'resmi'),
@@ -90,18 +90,18 @@
       i('bike', 'Sepeda, drone, mainan remote control', 'anak', 'jangan dibawa', 'jangan', 'Bea Cukai Abu Dhabi: boneka, sepeda dan pesawat remote control termasuk barang terbatas yang butuh izin. Beli di Abu Dhabi.', [AD_CUST], 'resmi')
     ] },
     { id: 'tech', title: 'Elektronik', items: [
-      i('adapter', 'Adaptor colokan tipe G (tiga kaki, model Inggris) dan satu terminal', 'ibu', '3 adaptor + 1 terminal', 'kabin', 'UAE memakai 230 V 50 Hz colokan tipe G (sumber sekunder). Pengisi daya 100-240 V cukup diberi adaptor.', ['https://www.worldstandards.eu/electricity/plug-voltage-by-country/abu-dhabi/'], 'sekunder'),
+      i('adapter', 'Adaptor colokan tipe G (tiga kaki, model Inggris) dan satu terminal', 'dewasa', '3 adaptor + 1 terminal', 'kabin', 'UAE memakai 230 V 50 Hz colokan tipe G (sumber sekunder). Pengisi daya 100-240 V cukup diberi adaptor.', ['https://www.worldstandards.eu/electricity/plug-voltage-by-country/abu-dhabi/'], 'sekunder'),
       i('phones', 'HP, kabel dan pengisi daya', 'semua', '1 per orang', 'kabin', 'Semua perangkat berbaterai di kabin.', [IATA_BAT], 'resmi'),
-      i('otp', 'Nomor HP Indonesia tetap aktif (roaming atau pulsa terisi) untuk kode OTP bank', 'ibu', '1 kartu per rekening', 'kabin', 'Bank di Indonesia mengirim OTP ke nomor terdaftar. Belum ada aturan; tanpa nomor ini rekening sulit dipakai dari luar negeri.', [], 'belum'),
-      i('powerbank', 'Power bank berlabel Wh terbaca', 'ibu', '1 saja, maksimal 100 Wh', 'kabin', 'Etihad: satu power bank per penumpang, maks. 100 Wh, label Wh harus terbaca, tidak boleh dipakai di pesawat, tidak boleh di bagasi. 20.000 mAh x 3,7 V = 74 Wh.', [ETI_PROH], 'resmi'),
+      i('otp', 'Nomor HP Indonesia tetap aktif (roaming atau pulsa terisi) untuk kode OTP bank', 'dewasa', '1 kartu per rekening', 'kabin', 'Bank di Indonesia mengirim OTP ke nomor terdaftar. Belum ada aturan; tanpa nomor ini rekening sulit dipakai dari luar negeri.', [], 'belum'),
+      i('powerbank', 'Power bank berlabel Wh terbaca', 'dewasa', '1 saja, maksimal 100 Wh', 'kabin', 'Etihad: satu power bank per penumpang, maks. 100 Wh, label Wh harus terbaca, tidak boleh dipakai di pesawat, tidak boleh di bagasi. 20.000 mAh x 3,7 V = 74 Wh.', [ETI_PROH], 'resmi'),
       i('laptop', 'Laptop atau tablet ibu', 'ibu', '1', 'kabin', 'Perangkat litium di kabin.', [IATA_BAT], 'resmi'),
       i('radio', 'Walkie-talkie, telepon satelit, pelacak GPS radio, rokok elektrik', 'semua', 'jangan dibawa', 'jangan', 'Perangkat komunikasi radio dan rokok elektrik termasuk barang terbatas di Bea Cukai Abu Dhabi; Etihad melarang baterai rokok elektrik di bagasi.', [AD_CUST, ETI_BAG], 'resmi')
     ] },
     { id: 'food', title: 'Dapur dan makanan dari Indonesia', intro: 'Makanan kering, dalam kemasan, jumlah pribadi. Tidak ada batas gram resmi yang ditemukan.', items: [
-      i('dry', 'Bumbu sachet, kopi, teh, mi instan, sambal kering, kerupuk', 'ibu', 'untuk 2-4 minggu', 'bagasi', 'Makanan dalam jumlah dagang tidak boleh dibawa atas nama pribadi. Toko Asia ada di Abu Dhabi.', [DXB_ARR], 'resmi'),
-      i('jars', 'Kecap, sambal botol, minyak (botol kecil)', 'ibu', 'beberapa botol kecil', 'bagasi', 'Di kabin cairan maks. 100 ml per wadah; di bagasi boleh, bungkus rapat.', [ETI_FAQ], 'resmi'),
-      i('canned', 'Makanan kemasan tahan lama (rendang kaleng, abon)', 'ibu', '2-4', 'bagasi', 'Kemasan pabrik, jumlah pribadi.', [DXB_ARR], 'sekunder'),
-      i('fresh', 'Daging, ayam atau unggas beku, buah segar, biji atau tanaman dengan tanah', 'ibu', 'jangan dibawa', 'jangan', 'Unggas beku dilarang; bibit tanaman dengan tanah tidak boleh dibawa penumpang.', [DXB_ARR], 'resmi'),
+      i('dry', 'Bumbu sachet, kopi, teh, mi instan, sambal kering, kerupuk', 'dewasa', 'untuk 2-4 minggu', 'bagasi', 'Makanan dalam jumlah dagang tidak boleh dibawa atas nama pribadi. Toko Asia ada di Abu Dhabi.', [DXB_ARR], 'resmi'),
+      i('jars', 'Kecap, sambal botol, minyak (botol kecil)', 'dewasa', 'beberapa botol kecil', 'bagasi', 'Di kabin cairan maks. 100 ml per wadah; di bagasi boleh, bungkus rapat.', [ETI_FAQ], 'resmi'),
+      i('canned', 'Makanan kemasan tahan lama (rendang kaleng, abon)', 'dewasa', '2-4', 'bagasi', 'Kemasan pabrik, jumlah pribadi.', [DXB_ARR], 'sekunder'),
+      i('fresh', 'Daging, ayam atau unggas beku, buah segar, biji atau tanaman dengan tanah', 'dewasa', 'jangan dibawa', 'jangan', 'Unggas beku dilarang; bibit tanaman dengan tanah tidak boleh dibawa penumpang.', [DXB_ARR], 'resmi'),
       i('betel', 'Daun sirih (paan), naswar, laser pointer merah, alat judi', 'semua', 'jangan dibawa', 'jangan', 'Termasuk barang dilarang Bea Cukai Abu Dhabi.', [AD_CUST], 'resmi')
     ] },
     // PRD-59 8.25: the husband flies first and alone. These three come from Kelengkapan Dokumen, step "Tiket, uang awal,
@@ -125,6 +125,8 @@
       'Tegangan listrik: kebanyakan sumber 230 V, satu menyebut 220 V. Tidak berpengaruh untuk pengisi daya 100-240 V.'
     ]
   }
+  // PRD-59 8.28 K16: school items are not for a child who is not yet at school (stage 'pre' in Visa Keluarga)
+  api.groups.forEach(function (g) { g.items.forEach(function (it) { if (['school', 'uniform', 'school-shoes', 'stationery'].indexOf(it.id) >= 0) it.school = true }) })
   root.UAEKoper = api
   if (typeof module !== 'undefined' && module.exports) module.exports = api
 })(typeof window !== 'undefined' ? window : globalThis)

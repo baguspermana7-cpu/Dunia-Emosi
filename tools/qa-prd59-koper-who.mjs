@@ -42,7 +42,7 @@ try {
     const bad = (l, allowed) => l.ids.filter(id => !allowed.includes(T[id]))
     const own = su.ids.filter(id => T[id] === 'suami'), famNow = await (async () => { await who(p, 'keluarga'); const f = await list(p); await who(p, 'anak1'); return f })()
     ok(own.length >= 3 && famNow.ids.every(id => T[id] !== 'suami') && is.ids.every(id => T[id] !== 'suami') && /dari 57$/.test(famNow.count), `K3b Suami has ${own.length} items of his own (${own.join(', ')}); the family view holds ${famNow.ids.filter(id => T[id] === 'suami').length} of them and counts "${famNow.count}"`)
-    ok(su.ids.length > 5 && bad(su, ['semua', 'suami']).length === 0 && bad(is, ['semua', 'ibu']).length === 0 && is.ids.some(id => T[id] === 'ibu') && bad(a1, ['semua', 'anak']).length === 0 && a1.ids.some(id => T[id] === 'anak'), `K3 Suami ${su.ids.length} items (foreign ${bad(su, ['semua', 'suami']).length}), Istri ${is.ids.length} (foreign ${bad(is, ['semua', 'ibu']).length}), Anak 1 ${a1.ids.length} (foreign ${bad(a1, ['semua', 'anak']).length}); counts "${su.count}" / "${is.count}" / "${a1.count}"`)
+    ok(su.ids.length > 5 && bad(su, ['semua', 'suami', 'dewasa']).length === 0 && bad(is, ['semua', 'ibu', 'dewasa']).length === 0 && is.ids.some(id => T[id] === 'ibu') && bad(a1, ['semua', 'anak']).length === 0 && a1.ids.some(id => T[id] === 'anak'), `K3 Suami ${su.ids.length} items (foreign ${bad(su, ['semua', 'suami', 'dewasa']).length}), Istri ${is.ids.length} (foreign ${bad(is, ['semua', 'ibu', 'dewasa']).length}), Anak 1 ${a1.ids.length} (foreign ${bad(a1, ['semua', 'anak']).length}); counts "${su.count}" / "${is.count}" / "${a1.count}"`)
     // K2
     const kid = a1.ids.find(id => T[id] === 'anak')
     await p.evaluate(id => document.getElementById('kp-' + id).click(), kid); await sleep(250)
@@ -67,7 +67,7 @@ try {
     const { p, errs, ctx } = await open(390, 844)
     await who(p, 'suami'); await p.evaluate(() => document.getElementById('kp-passport').click()); await sleep(250)
     const chips = await p.evaluate(() => Object.fromEntries([...document.querySelectorAll('[data-who]')].map(e => [e.dataset.who, (e.querySelector('.u-chip-n') || {}).textContent || ''])))
-    ok(chips.suami === '1/21' && chips.keluarga === '0/57' && /^0\/\d+$/.test(chips.istri) && /^0\/\d+$/.test(chips.anak1), `K9 chooser counts after one tick for Suami: ${JSON.stringify(chips)}`)
+    ok(chips.suami === '1/36' && chips.keluarga === '0/57' && /^0\/\d+$/.test(chips.istri) && /^0\/\d+$/.test(chips.anak1), `K9 chooser counts after one tick for Suami: ${JSON.stringify(chips)}`)
     const day = n => { const d = new Date(Date.now() + n * 864e5); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') }
     const setDate = v => p.evaluate(v => { const e = document.getElementById('kp-date'); if (!e) return false; e.value = v; e.dispatchEvent(new Event('change', { bubbles: true })); return true }, v).then(async r => { await sleep(250); return r })
     const when = () => p.evaluate(() => { const w = document.getElementById('kp-when'); if (w) w.hidden = false; const e = document.getElementById('kp-date'), t = document.getElementById('kp-date-t'), l = document.querySelector('label[for="kp-date"]'); return e ? { v: e.value, t: t.textContent.replace(/\s+/g, ' ').trim(), l: l ? l.textContent.trim() : '', h: Math.round(e.getBoundingClientRect().height), fs: parseFloat(getComputedStyle(e).fontSize) } : null })
@@ -80,6 +80,34 @@ try {
     const fam = await when(); await who(p, 'istri'); const is = await when(); await who(p, 'suami'); const su2 = await when()
     await setDate(day(-3)); const gone = await when(); await setDate(''); const cleared = await when()
     ok(had && empty && empty.v === '' && empty.t === 'Atur tanggal' && empty.h >= 48 && empty.fs >= 16 && /suami/i.test(empty.l) && su.t === '12 hari lagi' && famEmpty.v === '' && /istri dan anak/i.test(famEmpty.l) && fam.t === '40 hari lagi' && is.v === fam.v && su2.t === '12 hari lagi' && gone.t === 'Sudah berangkat' && cleared.t === 'Atur tanggal' && errs.length === 0, `K10 departure date: empty "${empty && empty.t}" (${empty && empty.h} px, ${empty && empty.fs} px text, "${empty && empty.l}"); Suami "${su && su.t}", family "${fam && fam.t}" after a reload ("${famEmpty && famEmpty.l}"), Istri shares the family date ${is && fam && is.v === fam.v}, Suami kept "${su2 && su2.t}", past "${gone && gone.t}", cleared "${cleared && cleared.t}"; errors ${errs.length}`)
+    await ctx.close()
+  }
+  { // K13 the husband's suitcase holds the adult items (clothes, cards, adapter); K15 optional baggage allowance; K12 "buy there" note
+    const { p, errs, ctx } = await open(390, 844)
+    await who(p, 'suami'); const su = await list(p)
+    const need = ['tops', 'bottoms', 'cards', 'adapter', 'powerbank', 'ticket'], miss = need.filter(id => !su.ids.includes(id)), wifeOnly = ['modest', 'nikah', 'laptop'].filter(id => su.ids.includes(id))
+    await who(p, 'anak1'); const a1 = await list(p); await who(p, 'keluarga'); const fam = await list(p)
+    ok(miss.length === 0 && wifeOnly.length === 0 && !a1.ids.includes('tops') && /dari 57$/.test(fam.count), `K13 Suami's suitcase: adult items missing ${miss.length} (${miss.join(', ')}), wife-only items present ${wifeOnly.length}; a child holds adult clothes ${a1.ids.includes('tops')}; family view "${fam.count}"; Suami "${su.count}"`)
+    await who(p, 'suami')
+    const kg = v => p.evaluate(v => { const w = document.getElementById('kp-when'); if (w) w.hidden = false; const e = document.getElementById('kp-kg'); if (!e) return null; e.value = v; e.dispatchEvent(new Event('change', { bubbles: true })); return true }, v).then(async r => { await sleep(250); return r })
+    const kgT = () => p.evaluate(() => { const e = document.getElementById('kp-kg'), t = document.getElementById('kp-kg-t'); return e ? { v: e.value, t: t ? t.textContent.replace(/\s+/g, ' ').trim() : null, h: Math.round(e.getBoundingClientRect().height) } : null })
+    await p.evaluate(() => { document.getElementById('kp-when').hidden = false }); const k0 = await kgT(); const set = await kg('30'); const k1 = await kgT()
+    await p.reload({ waitUntil: 'load' }); await sleep(900); await p.evaluate(() => { document.getElementById('kp-when').hidden = false }); const k2 = await kgT()
+    await who(p, 'istri'); await p.evaluate(() => { document.getElementById('kp-when').hidden = false }); const k3 = await kgT()
+    ok(set && k0 && k0.v === '' && k0.t === '' && k0.h >= 48 && k1.t === '30 kg' && k2.v === '30' && k2.t === '30 kg' && k3.v === '' && k3.t === '', `K15 baggage allowance: empty shows "${k0 && k0.t}" (${k0 && k0.h} px), typed 30 shows "${k1 && k1.t}", after a reload "${k2 && k2.t}", Istri's own field "${k3 && k3.v}"`)
+    const buy = await p.evaluate(() => { const d = document.getElementById('kp-buy'); return d ? { n: d.querySelectorAll('li').length, boxes: d.querySelectorAll('input').length, t: d.textContent.replace(/\s+/g, ' ').trim().slice(0, 90) } : null })
+    ok(buy && buy.n >= 2 && buy.boxes === 0 && /Seragam/.test(buy.t) && errs.length === 0, `K12 "buy there" note: ${buy ? buy.n + ' lines, ' + buy.boxes + ' tick boxes, "' + buy.t + '"' : 'missing'}; errors ${errs.length}`)
+    await ctx.close()
+  }
+  { // K16 a child not yet at school has no school items; the other child keeps them
+    const ctx = await b.createBrowserContext(), p = await ctx.newPage()
+    await p.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true })
+    await p.evaluateOnNewDocument(() => { if (!sessionStorage.__s) { localStorage.setItem('dunia-uae-family-meta-v1', JSON.stringify({ kids: [{ name: 'Kakak', stage: 'g2' }, { name: 'Adik', stage: 'pre' }] })); sessionStorage.__s = 1 } })
+    await p.goto(BASE, { waitUntil: 'load', timeout: 60000 }); await sleep(900)
+    const key = await p.evaluate(() => UAEStore.KEYS.familyMeta)
+    await who(p, 'anak1'); const big = await list(p); await who(p, 'anak2'); const small = await list(p)
+    const SCH = ['school', 'school-shoes', 'stationery']
+    ok(key === 'dunia-uae-family-meta-v1' && SCH.every(id => big.ids.includes(id)) && SCH.every(id => !small.ids.includes(id)) && small.ids.includes('kid-tops') && small.ids.length < big.ids.length, `K16 (meta key ${key}) school child has ${SCH.filter(id => big.ids.includes(id)).length} of 3 school items, the child not yet at school has ${SCH.filter(id => small.ids.includes(id)).length}; counts "${big.count}" / "${small.count}"`)
     await ctx.close()
   }
   { // K5 old saved state

@@ -7,18 +7,26 @@
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] }) }
   var INFO = '<svg aria-hidden="true" class="u-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>'
   var saved = UAEStore.read(KEY, {}); if (!saved || typeof saved !== 'object') saved = {}
-  saved = { v: 1, got: Object.assign({}, saved.got), gotp: saved.gotp && typeof saved.gotp === 'object' ? Object.assign({}, saved.gotp) : null, who: saved.who || 'keluarga', loc: saved.loc || 'all', shut: Object.assign({}, saved.shut), todo: !!saved.todo, dates: Object.assign({}, saved.dates) }
+  saved = { v: 1, got: Object.assign({}, saved.got), gotp: saved.gotp && typeof saved.gotp === 'object' ? Object.assign({}, saved.gotp) : null, who: saved.who || 'keluarga', loc: saved.loc || 'all', shut: Object.assign({}, saved.shut), todo: !!saved.todo, dates: Object.assign({}, saved.dates), kg: Object.assign({}, saved.kg) }
   var meta = UAEStore.read(UAEStore.KEYS.familyMeta, {}), kids = Array.isArray(meta.kids) && meta.kids.length ? meta.kids : [{ name: 'Anak 1' }, { name: 'Anak 2' }]
   var all = []; K.groups.forEach(function (g) { g.items.forEach(function (it) { all.push(it) }) })
   var byId = {}; all.forEach(function (it) { byId[it.id] = it })
-  var WHO = { ibu: 'Ibu', anak: 'Tiap anak', semua: 'Semua orang', suami: 'Suami' }
+  var WHO = { ibu: 'Ibu', anak: 'Tiap anak', semua: 'Semua orang', suami: 'Suami', dewasa: 'Suami dan istri' }
   var packable = function (it) { return it.loc !== 'jangan' }
   // PRD-59 8.25: one suitcase per traveller. The husband flies first, so his ticks are his own; the family view
   // (wife and children, the old list) ticks an item for all of them at once. Saved: gotp['<person>:<item>'] = 1.
   // saved.got[item] stays as "every traveller of the family trip has it": the landing page and the tracker read it.
   var PEOPLE = [{ id: 'suami', name: 'Suami' }, { id: 'istri', name: 'Istri' }].concat(kids.map(function (k, i) { return { id: 'anak' + (i + 1), name: k.name || k } }))
   var FAM = PEOPLE.filter(function (x) { return x.id !== 'suami' })
-  function applies(it, pid) { return it.who === 'semua' || (it.who === 'suami' ? pid === 'suami' : it.who === 'ibu' ? pid === 'istri' : pid.indexOf('anak') === 0) }
+  function applies(it, pid) {
+    if (it.who === 'semua') return true
+    if (it.who === 'suami') return pid === 'suami'
+    if (it.who === 'dewasa') return pid === 'suami' || pid === 'istri'   // 8.28 K13: the husband packs his own clothes, cards, adapter
+    if (it.who === 'ibu') return pid === 'istri'
+    if (pid.indexOf('anak') !== 0) return false
+    var kid = kids[+pid.slice(4) - 1]
+    return !(it.school && kid && kid.stage === 'pre')   // K16
+  }
   function owners(it) { return FAM.filter(function (x) { return applies(it, x.id) }) }
   if (!saved.gotp) { saved.gotp = {}; all.forEach(function (it) { if (saved.got[it.id]) owners(it).forEach(function (x) { saved.gotp[x.id + ':' + it.id] = 1 }) }) }   // ticks of the old version
   if (saved.who !== 'keluarga' && !PEOPLE.some(function (x) { return x.id === saved.who })) saved.who = 'keluarga'
@@ -83,6 +91,12 @@
     if (wb) wb.innerHTML = [{ id: 'keluarga', name: 'Istri dan anak' }].concat(PEOPLE).map(function (x) {
       return '<button type="button" class="u-chip" data-who="' + x.id + '" aria-pressed="' + (saved.who === x.id) + '">' + esc(x.name) + ' <span class="u-chip-n">' + tally(x.id) + '</span></button>'
     }).join('')
+    var ki = $('kp-kg'), one = saved.who !== 'keluarga'
+    if (ki) {
+      $('kp-kg-row').hidden = !one   // an allowance belongs to one ticket, so only a single traveller has the field
+      if (ki.value !== (one && saved.kg[saved.who] || '')) ki.value = one && saved.kg[saved.who] || ''
+      $('kp-kg-t').innerHTML = one && saved.kg[saved.who] ? '<b>' + esc(saved.kg[saved.who]) + '</b> <span>kg</span>' : ''
+    }
     var dl = $('kp-date-l'), di = $('kp-date')
     if (di) {
       dl.textContent = trip() === 'suami' ? 'Tanggal berangkat suami' : 'Tanggal berangkat istri dan anak'
@@ -112,6 +126,7 @@
     box._from = from; $('u-tipbox-x').focus({ preventScroll: true })
   }
   document.addEventListener('change', function (e) {
+    if (e.target.id === 'kp-kg') { var kv = e.target.value.replace(/\D/g, '').slice(0, 3); if (kv && saved.who !== 'keluarga') saved.kg[saved.who] = kv; else delete saved.kg[saved.who]; persist(); render(); return }
     if (e.target.id === 'kp-date') { if (daysTo(e.target.value) === null) delete saved.dates[trip()]; else saved.dates[trip()] = e.target.value; persist(); render(); return }
     var id = e.target.dataset && e.target.dataset.id; if (!id || !byId[id]) return
     setGot(byId[id], e.target.checked)
@@ -137,6 +152,7 @@
     else if (b.dataset.who) { saved.who = b.dataset.who; hideAnswer(); persist(); render(); var wn = document.querySelector('[data-who="' + saved.who + '"]'); if (wn) wn.focus({ preventScroll: true }) }
   })
   $('btn-print').addEventListener('click', function () { window.print() })
+  var buy = $('kp-buy'); if (buy) buy.innerHTML = all.filter(function (it) { return it.loc === 'jangan' && /[Bb]eli/.test(it.tip) }).map(function (it) { return '<li>' + esc(it.text) + '</li>' }).join('')
   $('conf').innerHTML = K.conflicts.map(function (t) { return '<li>' + esc(t) + '</li>' }).join('')
   $('checked').textContent = K.checked
   render()

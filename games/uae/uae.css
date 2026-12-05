@@ -658,3 +658,10 @@ details.u-rl-part > .u-progress { display: block; margin-bottom: 10px; }
 @media (max-width: 420px) { nav.u-tabs { gap: 0; } .u-tabs a { padding: 4px 0; font-weight: 700; letter-spacing: -.5px; } .u-tabs a .u-icon { width: 22px; height: 22px; } }
 .u-bn-more > summary { min-height: 48px; }
 @media print { #bn-cash { display: none; } }
+
+/* PRD-59 8.28: baggage allowance of one traveller, beside the departure date */
+.u-kp-kgrow { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+.u-kp-kgrow[hidden] { display: none; }
+.u-kp-kgrow input { width: 88px; }
+#kp-kg-t:not(:empty)::before { content: '\00b7'; margin: 0 6px; }
+#kp-kg-t b { display: inline; font-size: inherit; }

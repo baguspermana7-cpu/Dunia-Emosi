@@ -960,3 +960,21 @@ Order of work: 8.27 first (new page), then K11 to K16 one release each.
   `.u-tabs` rule was removed on phones.
 - Bold number inside the rule (design point 2) was dropped: the dictionary translates whole text nodes. The rule
   line is bold as a whole.
+
+### 8.28 result, first batch (v65.41): K12, K13, K15, K16 in one release
+Batched against the "one release each" plan: every push waits about 55 minutes in the CI queue.
+- **K13 found a real gap.** Suami's suitcase held only the 18 "everyone" items and his 3 papers: no clothes, no
+  cards, no adapter, no power bank, no ticket. 16 items tagged for the wife are for both adults; they are now tagged
+  `who: 'dewasa'` (husband and wife). Suami has 36 items; the family view still counts 57.
+- **K15** one optional field per traveller, "Jatah bagasi di e-tiket (kg)", in the row the date button opens; the
+  button then reads "12 hari lagi · 30 kg". Not offered in the family view (an allowance belongs to one ticket).
+- **K12** a panel "Lebih baik dibeli di Abu Dhabi" lists the do-not-bring rows whose reason says to buy there (school
+  uniform; bicycle, drone, remote-control toys). No tick boxes, no count.
+- **K16** school items (school report, uniform, school shoes, stationery) are hidden for a child whose stage in Visa
+  Keluarga is "belum sekolah": 30 items instead of 33. Age in months was not used: the app stores a school stage,
+  not a birth date.
+- **K11** needs no new code: an item kept once for the family is tagged for the wife and never shows in a child's
+  suitcase (law K3).
+- **K14 ("titipan") not built.** It needs a second state per item (handed over) and its own design for the family
+  view; left open.
+- Gate: K12, K13, K15, K16 red first, then `qa-prd59-koper-who` 17 passed; ux 36/0; data 1862/0.

@@ -9,9 +9,9 @@
 <meta name="description" content="Daftar isi koper istri dan anak dari Jakarta ke Abu Dhabi: tas kabin, bagasi, obat, uang, pakaian, dan barang yang dilarang masuk UAE. Tersimpan di perangkat.">
 <meta name="theme-color" content="#fef9e7">
 <title>Isi Koper, pindah ke Abu Dhabi</title>
-<link rel="stylesheet" href="../assets/fonts/fonts.css?v=v65.40-20261205a">
-<link rel="stylesheet" href="du-buttons.css?v=v65.40-20261205a">
-<link rel="stylesheet" href="uae/uae.css?v=v65.40-20261205a">
+<link rel="stylesheet" href="../assets/fonts/fonts.css?v=v65.41-20261205b">
+<link rel="stylesheet" href="du-buttons.css?v=v65.41-20261205b">
+<link rel="stylesheet" href="uae/uae.css?v=v65.41-20261205b">
 </head>
 <body>
 <header class="u-top">
@@ -28,10 +28,10 @@
   </section>
   <div class="u-row u-noprint" id="kp-who" role="group" aria-label="Koper siapa"></div>
   <section class="u-summary" id="kp-sum" aria-label="Ringkasan">
-    <div class="u-panel"><span class="u-muted">Barang siap</span><b id="kp-done">0</b><button type="button" class="u-kp-dateb u-noprint" id="kp-date-b" aria-expanded="false" aria-controls="kp-when"><span id="kp-date-t">Atur tanggal</span></button><span class="u-progress"><i id="kp-bar"></i></span></div>
+    <div class="u-panel"><span class="u-muted">Barang siap</span><b id="kp-done">0</b><button type="button" class="u-kp-dateb u-noprint" id="kp-date-b" aria-expanded="false" aria-controls="kp-when"><span id="kp-date-t">Atur tanggal</span><span id="kp-kg-t"></span></button><span class="u-progress"><i id="kp-bar"></i></span></div>
     <div class="u-panel"><span class="u-muted">Anak yang ikut</span><b id="kp-kids">-</b><a class="u-small u-kp-kidlink" href="visa-keluarga-uae.html#kids">ubah di Visa Keluarga</a></div>
   </section>
-  <p class="u-kp-when u-noprint" id="kp-when" hidden><label for="kp-date" id="kp-date-l">Tanggal berangkat</label><input type="date" id="kp-date"></p>
+  <p class="u-kp-when u-noprint" id="kp-when" hidden><label for="kp-date" id="kp-date-l">Tanggal berangkat</label><input type="date" id="kp-date"><span class="u-kp-kgrow" id="kp-kg-row" hidden><label for="kp-kg">Jatah bagasi di e-tiket (kg)</label><input type="text" inputmode="numeric" maxlength="3" id="kp-kg" autocomplete="off"></span></p>
   <section class="u-panel u-stack u-sec" id="kp-tips">
     <details class="u-more"><summary>Lima hal yang paling sering salah</summary>
     <ol class="u-conf">
@@ -58,19 +58,23 @@
     <details class="u-more"><summary>Lihat daftar</summary>
     <ul class="u-conf" id="conf"></ul></details>
   </section>
+  <section class="u-sec u-panel u-stack" aria-labelledby="buy-h">
+    <h2 id="buy-h">Lebih baik dibeli di Abu Dhabi</h2>
+    <ul class="u-conf" id="kp-buy"></ul>
+  </section>
   <div class="u-row u-sec u-noprint"><a class="u-btn" href="larangan-uae.html">Daftar lengkap yang dilarang</a><button type="button" class="u-btn" id="kp-reset">Kosongkan centang</button></div>
   <p class="u-muted u-sec">Data dicek <span id="checked"></span>. Cek tautan sumber sebelum berangkat.</p>
 </main>
 <div class="u-tipbox" id="u-tipbox" popover role="dialog" aria-labelledby="u-tipbox-h"><strong id="u-tipbox-h"></strong><p id="u-tipbox-p"></p><p class="u-muted u-small"><span id="u-tipbox-g"></span>. <span id="u-tipbox-s"></span></p><button type="button" class="u-btn" id="u-tipbox-x">Tutup</button></div>
 <div class="u-toast" id="toast" role="status" aria-live="polite"></div>
 <div class="u-tr-undo u-noprint" id="kp-undo" role="status" hidden><p><span>Siap:</span> <b id="kp-undo-t"></b>. <span id="kp-undo-n"></span></p><button type="button" class="u-btn" id="kp-undo-b">Urungkan</button></div>
-<script src="uae/uae-store.js?v=v65.40-20261205a"></script>
-<script src="uae/uae-koper-data.js?v=v65.40-20261205a"></script>
-<script src="uae/uae-koper.js?v=v65.40-20261205a"></script>
-<script src="uae/uae-find.js?v=v65.40-20261205a"></script>
-<script src="uae/uae-nav.js?v=v65.40-20261205a"></script>
-<script src="uae/uae-i18n-en.js?v=v65.40-20261205a"></script>
-<script src="uae/uae-i18n.js?v=v65.40-20261205a"></script>
-<script src="sw-reload.js?v=v65.40-20261205a"></script>
+<script src="uae/uae-store.js?v=v65.41-20261205b"></script>
+<script src="uae/uae-koper-data.js?v=v65.41-20261205b"></script>
+<script src="uae/uae-koper.js?v=v65.41-20261205b"></script>
+<script src="uae/uae-find.js?v=v65.41-20261205b"></script>
+<script src="uae/uae-nav.js?v=v65.41-20261205b"></script>
+<script src="uae/uae-i18n-en.js?v=v65.41-20261205b"></script>
+<script src="uae/uae-i18n.js?v=v65.41-20261205b"></script>
+<script src="sw-reload.js?v=v65.41-20261205b"></script>
 </body>
 </html>
