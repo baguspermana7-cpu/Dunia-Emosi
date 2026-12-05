@@ -44,7 +44,7 @@ try {
     for (let k = 0, last = -1; k < 30; k++) { await sleep(150); const y = await p.evaluate(() => document.getElementById('g18-gallery').scrollTop); if (y === last) break; last = y }
     await sleep(300)
     const card = await p.evaluate(() => { const g = document.getElementById('g18-gallery'), gr = g.getBoundingClientRect()
-      for (const e of document.querySelectorAll('#g18-card-grid > *')) { const r = e.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2; if (y < gr.top + 10 || y > gr.bottom - 10) continue; const t = document.elementFromPoint(x, y); if (t && (t === e || e.contains(t))) return { x, y, top: g.scrollTop } }
+      for (const e of document.querySelectorAll('#g18-card-grid > .g18-card')) { const r = e.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2; if (y < gr.top + 10 || y > gr.bottom - 10) continue; const t = document.elementFromPoint(x, y); if (t && (t === e || e.contains(t))) return { x, y, top: g.scrollTop } }
       return { top: g.scrollTop } })
     if (card.x) { await p.touchscreen.tap(card.x, card.y); await p.waitForFunction(() => (document.getElementById('g18-modal-name') || {}).textContent, { timeout: 4000 }).catch(() => {}); await sleep(300) }
     const modal = await p.evaluate(() => { const m = document.getElementById('g18-modal'); if (!m) return null; const r = m.getBoundingClientRect(), s = getComputedStyle(m); return { on: s.display !== 'none' && r.height > 50, name: (document.getElementById('g18-modal-name') || {}).textContent || '' } })
