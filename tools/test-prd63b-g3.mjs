@@ -14,7 +14,7 @@ const TIERS = ['cilik', 'tumbuh', 'pintar']
 const MIN = 60
 const GAME_JS_LINES = 10283
 // A legacy row whose emoji has no sprite and which is the ONLY row for its letter (U): kept so the letter survives.
-const KNOWN_GAP = new Set(['ULAT'])
+const KNOWN_GAP = new Set([])   // ULAT (no picture file) became UNTA
 let failed = 0
 const line = (ok, msg) => { if (!ok) failed++; console.log((ok ? 'PASS ' : 'FAIL ') + msg) }
 const rd = f => fs.readFileSync(path.join(ROOT, f), 'utf8')

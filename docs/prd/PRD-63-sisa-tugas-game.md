@@ -149,3 +149,18 @@ D2 (lima game mulai dari tingkat penguasaan), D3 (huruf dan kata masuk antrean u
   daftar berkas per halaman, belum dikerjakan. 9 halaman tanpa pengatur waktu sama sekali: blippi, koper-uae,
   larangan-uae, pindah-abudhabi, relokasi-uae, ujian-sim-abudhabi, visa-keluarga-uae, mojo-chase-embed, _shell-smoke.
 
+
+### 5.2 Catatan v65.60 (2026-12-05)
+- **A5 ditutup "tidak berguna".** Foto G7 di 1000x657 dengan dan tanpa `?nocine=1`: lapisan sinema ada di DOM
+  (`dcine dl` opasitas 0,85) tetapi kedua foto sama selain isi soal (3,6 % piksel beda, semuanya gambar dan pilihan
+  yang acak). Tema sinema per layar game tidak dibuat.
+- **B4 selesai.** `games/hub/g3-bank.js`: G3 dari 41 menjadi 116 butir bergambar; per tingkat cilik 64, tumbuh 108,
+  pintar 116 (`test-prd63b-g3`, mutasi exit 1). `getAgeLetters` kini menyaring panjang kata (5, 7, semua).
+  7 butir lama tanpa gambar atau bergambar ganda dibuang; ULAT (tanpa berkas gambar) diganti UNTA.
+  Browser: 130 ronde tingkat pintar, 30 ronde cilik dan tumbuh, 0 gambar rusak.
+- **D2 selesai.** `DuniaMastery.startLevel(domain, pilihan)`: setelah 10 jawaban, tingkat awal mengikuti penguasaan,
+  paling jauh satu langkah dari pilihan anak (`test-prd63d-mastery-start`, mutasi exit 1). Batas: belum ada bukti
+  browser khusus; `qa-prd63a-feel` (G3, G7, G8 dimainkan) tetap 9 lulus.
+- **Temuan dari foto, diperbaiki:** di tablet 1000x657 kotak gambar G7 diperas dari 300 px ke 132 px dan memotong
+  gambar 190 px atas dan bawah (30 px tiap sisi); bilah atas game dibatasi 640 px dan menempel kiri. Sesudah:
+  gambar utuh, bilah 1000 px. Kalimat G3 "nama hewannya" menjadi "nama gambarnya" (isi kini bukan hanya hewan).

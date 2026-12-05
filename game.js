@@ -58,7 +58,7 @@ const ANIMAL_LETTERS = [
   {animal:'🦌',word:'RUSA',      letter:'R',num:17,hint:'Hewan berkaki empat yang jantannya memiliki tanduk bercabang-cabang indah'},
   {animal:'🦁',word:'SINGA',     letter:'S',num:18,hint:'Hewan besar berbulu lebat di sekitar kepala yang dijuluki Raja Hutan'},
   {animal:'🐭',word:'TIKUS',     letter:'T',num:19,hint:'Hewan pengerat kecil berekor panjang yang gemar mencuri makanan'},
-  {animal:'🐛',word:'ULAT',      letter:'U',num:20,hint:'Hewan berbadan lunak yang kelak berubah menjadi kupu-kupu indah'},
+  {animal:'🐪',word:'UNTA',      letter:'U',num:20,hint:'Hewan gurun berpunuk yang tahan berhari-hari tanpa minum'},
   {animal:'🦓',word:'ZEBRA',     letter:'Z',num:23,hint:'Kuda bergaris hitam-putih yang berasal dari padang rumput Afrika'},
   {animal:'🦢',word:'ANGSA',     letter:'A',num:2, hint:'Unggas air berleher panjang dan berbulu putih yang berenang anggun di kolam'},
   {animal:'🦏',word:'BADAK',     letter:'B',num:1, hint:'Hewan besar berkulit tebal dengan cula runcing di ujung hidungnya'},
