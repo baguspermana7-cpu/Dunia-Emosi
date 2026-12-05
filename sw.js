@@ -156,6 +156,7 @@ const SHELL = [
   './games/data/win-moment.js?v=v65.62-20261205w',
   './games/sd-session.js?v=v65.62-20261205w',
   './games/data/sd-cards.js?v=v65.62-20261205w',
+  './games/data/sd-cards-l23.js?v=v65.62-20261205w',
   './games/data/sd-audio.js?v=v65.62-20261205w',
   './games/data/asset-index.js?v=v65.62-20261205w',
   './assets/db/lib/sd/logo.webp',

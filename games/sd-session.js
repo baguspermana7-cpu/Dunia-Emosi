@@ -6,13 +6,16 @@
  *   interaction archetypes in a row. Deterministic for a given seed (testable).
  *
  *   SDSession.build(cards, worldKey, { seed, history }) -> [card x5]
- *   history: { [cardId]: { seen: n, helped: n, last: timestamp } }
+ *   history: { [cardId]: { seen: n, right: n, helped: n, last: timestamp } }
+ *   Levels: a level-N card (N > 1) is eligible only when the child answered right at
+ *   least GATE (8) of that world's level N-1 cards (history[id].right > 0).
  * ==========================================================================*/
 (function () {
   'use strict'
   var W = (typeof window !== 'undefined' ? window : globalThis)
   var WARM = { image: 1, choice: 1 }
   var SIZE = 5
+  var GATE = 8
 
   function rng (seed) {
     var s = (seed >>> 0) || 1
@@ -30,11 +33,22 @@
     return true
   }
 
+  // pure: how many cards of `level` in this world the child has answered right
+  function unlocked (cards, worldKey, level, hist) {
+    if (!level || level <= 1) return true
+    var n = 0
+    for (var i = 0; i < cards.length; i++) {
+      var c = cards[i]
+      if (c.world === worldKey && (c.level || 1) === level - 1 && hist[c.id] && hist[c.id].right > 0) n++
+    }
+    return n >= GATE
+  }
+
   function build (cards, worldKey, opts) {
     opts = opts || {}
     var r = rng(opts.seed || Date.now())
     var hist = opts.history || {}
-    var pool = cards.filter(function (c) { return c.world === worldKey })
+    var pool = cards.filter(function (c) { return c.world === worldKey && unlocked(cards, worldKey, c.level || 1, hist) })
     var seen = function (c) { return (hist[c.id] && hist[c.id].seen) || 0 }
     // unseen first, then least-seen; random within equal counts
     var ordered = shuffle(pool, r).sort(function (a, b) { return seen(a) - seen(b) })
@@ -70,6 +84,6 @@
     return pick.slice(0, SIZE)
   }
 
-  W.SDSession = { build: build, SIZE: SIZE }
+  W.SDSession = { build: build, SIZE: SIZE, GATE: GATE, unlocked: unlocked }
   if (typeof module !== 'undefined' && module.exports) module.exports = W.SDSession
 })()

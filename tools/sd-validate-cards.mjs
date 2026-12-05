@@ -15,6 +15,7 @@ const fails = []
 const check = (ok, msg) => { if (!ok) fails.push(msg) }
 const ctx = { location: { pathname: '/Dunia-Emosi/games/stinky-dirty.html' } }; ctx.window = ctx
 vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'games/data/sd-cards.js'), 'utf8'), ctx)
+vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'games/data/sd-cards-l23.js'), 'utf8'), ctx)   // level 2 and 3 (PRD-63 B2)
 const { WORLDS, CARDS } = ctx.SDCards
 const idx = JSON.parse(fs.readFileSync(path.join(ROOT, 'assets/db/index.json'), 'utf8')).assets
 const ARCH = ['choice', 'image', 'multi', 'sequence', 'drag', 'match', 'find', 'count']
@@ -34,7 +35,7 @@ function sprites (c) {
 
 check(WORLDS.length === 6, `6 worlds (got ${WORLDS.length})`)
 for (const w of WORLDS) {
-  const cs = CARDS.filter(c => c.world === w.key)
+  const cs = CARDS.filter(c => c.world === w.key && c.level === 1)
   check(cs.length === 12, `${w.key}: 12 cards (got ${cs.length})`)
   const fam = new Set(cs.map(c => c.family))
   check(fam.size === 12, `${w.key}: 12 distinct skill families (got ${fam.size})`)
@@ -45,7 +46,7 @@ const ids = new Set()
 for (const c of CARDS) {
   const t = c.id
   check(!ids.has(t), `${t}: duplicate id`); ids.add(t)
-  check(c.level === 1, `${t}: level 1`)
+  check([1, 2, 3].includes(c.level), `${t}: level 1, 2 or 3`)
   check(ARCH.includes(c.archetype), `${t}: archetype ${c.archetype}`)
   for (const f of ['objective', 'q', 'explain']) check(typeof c[f] === 'string' && c[f].length > 3, `${t}: ${f}`)
   check(Array.isArray(c.story) && c.story.length >= 1 && c.story.every(s => s.length > 3), `${t}: visible story text`)
