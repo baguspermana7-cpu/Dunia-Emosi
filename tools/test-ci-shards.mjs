@@ -12,7 +12,7 @@ const fn = src.slice(src.indexOf('gate_n=0'), src.indexOf('\n}\n', src.indexOf('
 const body = src.slice(src.indexOf('if [ "${CI_SMOKE:-}" = "1" ]'))
 const gateLines = body.split('\n').filter(l => /node tools\//.test(l) && !/^\s*(#|echo)/.test(l))
 const wrapped = gateLines.filter(l => /^  run /.test(l))
-const dry = shard => execFileSync('bash', ['-c', 'set -euo pipefail\nport=1\n' + fn + wrapped.join('\n')], { env: { ...process.env, CI_DRY: '1', ...(shard === null ? {} : { CI_SHARD: shard + '/' + N }) }, encoding: 'utf8' }).split('\n').filter(l => l.startsWith('DRY ')).map(l => (l.match(/tools\/[\w.-]+/) || [l])[0] + ' ' + l.length)
+const dry = shard => execFileSync('bash', ['-c', 'set -euo pipefail\nport=1\n' + fn + wrapped.join('\n')], { env: { ...process.env, CI_DRY: '1', CI_SHARD: shard === null ? '' : shard + '/' + N }   /* '' on purpose: in CI the job's own CI_SHARD is in the environment */, encoding: 'utf8' }).split('\n').filter(l => l.startsWith('DRY ')).map(l => (l.match(/tools\/[\w.-]+/) || [l])[0] + ' ' + l.length)
 let bad = 0
 const law = (ok, m) => { if (!ok) bad++; console.log((ok ? 'PASS ' : 'FAIL ') + m) }
 law(wrapped.length === gateLines.length && wrapped.length >= 50, `1 every browser gate goes through run(): ${wrapped.length} of ${gateLines.length}` + (wrapped.length === gateLines.length ? '' : '; bypass: ' + gateLines.filter(l => !/^  run /.test(l))[0].trim().slice(0, 80)))
