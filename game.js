@@ -2689,7 +2689,7 @@ function duniaReport(game,domain,skill,item,ok){ try{ if(window.DuniaAnswer) Dun
 let g3State={}
 function initGame3(){
   initJungleWorld()
-  const diff=DIFF[state.selectedLevel]
+  const diff=DIFF[(window.DuniaMastery&&DuniaMastery.startLevel?DuniaMastery.startLevel('bahasa',state.selectedLevel):state.selectedLevel)]
   const tier=state.players[state.currentPlayer].ageTier||'tumbuh'
   const letters=getAgeLetters(tier)
   g3State={round:0,maxRound:diff.rounds,choices:diff.choices,correct:0,answered:false,shuffled:[...letters].sort(()=>Math.random()-0.5)}
@@ -3004,7 +3004,7 @@ function g7BuildPool(){
 }
 function initGame7() {
   if(!window.TKQuestions&&!g7State.tkTried&&window.DuniaLoad){ g7State={tkTried:true}; DuniaLoad('tk-questions.js',initGame7); return }
-  const diff = state.selectedLevel||'medium'
+  const diff = (window.DuniaMastery&&DuniaMastery.startLevel?DuniaMastery.startLevel('bahasa',state.selectedLevel):state.selectedLevel)||'medium'
   g7State = {tkTried:true,round:0,maxRound:DIFF[diff].rounds,mode:'img2word',answered:false,shuffled:g7BuildPool().sort(()=>Math.random()-0.5),usedIds:new Set()}
   state.currentPlayer = 0; updateGameStarDisplay(); nextG7Round()
 }
@@ -3116,7 +3116,7 @@ function answerG7(isCorrect,btn,correct){
 // ================================================================
 let g8State = {}
 function initGame8(){
-  const diff=state.selectedLevel||'medium'
+  const diff=(window.DuniaMastery&&DuniaMastery.startLevel?DuniaMastery.startLevel('bahasa',state.selectedLevel):state.selectedLevel)||'medium'
   const tier=state.players[state.currentPlayer].ageTier||'tumbuh'
   let bank=[...WORD_BUILD_BANK]
   // Filter by tier (age-based) — prefer tier property if present
@@ -3264,7 +3264,7 @@ function g9ShowPic(it,first){
 }
 function initGame9(){
   if(!window.TKQuestions&&!g9State.tkTried&&window.DuniaLoad){ g9State={tkTried:true}; DuniaLoad('tk-questions.js',initGame9); return }
-  const diff=state.selectedLevel||'medium'
+  const diff=(window.DuniaMastery&&DuniaMastery.startLevel?DuniaMastery.startLevel('bahasa',state.selectedLevel):state.selectedLevel)||'medium'
   const tier=state.players[state.currentPlayer].ageTier||'tumbuh'
   // A-339 P5 — WORD mode above level 20 (huruf only; angka stays single digits).
   // PRD-58 A3: from level 15 (the "hard" third of the 20-level map); "> 20" was never reached

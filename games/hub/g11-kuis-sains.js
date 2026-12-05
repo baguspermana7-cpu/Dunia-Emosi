@@ -148,7 +148,7 @@ function initGame11(){
   const p=state.players[state.currentPlayer]
   document.getElementById('g11-player-icon').textContent=p.animal
   document.getElementById('g11-stars').textContent='⭐ 0'
-  const lvl=state.selectedLevel
+  const lvl=(window.DuniaMastery&&DuniaMastery.startLevel?DuniaMastery.startLevel('umum',state.selectedLevel):state.selectedLevel)
   // Map level number to question tier (level 1-5 = TK, 6-10 = cilik, 11-15 = tumbuh, 16-20 = pintar)
   const lvlNum = state.selectedLevelNum || 10
   let mapped

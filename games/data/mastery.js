@@ -9,6 +9,9 @@
  *   DuniaMastery.update(m, ok, n)     -> the rule itself, pure (for the gate's simulated children)
  *   DuniaMastery.cap(domain, mx, {1: 5}) -> a game's number range capped by the tier now (PRD-10)
  *   DuniaMastery.soften(domain)       -> next question one tier easier, once per session (PRD-17b)
+ *   DuniaMastery.count(domain)        -> answers recorded in the domain (0 when unknown)
+ *   DuniaMastery.startLevel(domain, chosen) -> 'easy'|'medium'|'hard' a game starts at: the chosen level until 10
+ *                                        answers, then the tier's level, one step from chosen at most (PRD-63 63D D2)
  *
  * The rule: right on the first try +K, otherwise -3K. Expected change is zero where the child answers 75 % right on
  * the first try, so a child settles on the level where three in four come out right (TKQuiz's +5 / -3 settles near 35 %).
@@ -90,8 +93,18 @@
   // a game's own number range, capped by the child's tier now: table = { tier: largest number }, missing tier = no cap
   function cap (domain, mx, table) { var c = table && table[tierNow(domain)]; return c ? Math.min(mx, c) : mx }
 
+  function count (domain) { var r = read().d[String(domain)]; return r ? (+r[1] || 0) : 0 }
+  var LEVELS = ['easy', 'medium', 'hard']
+  function startLevel (domain, chosen) {
+    var ci = LEVELS.indexOf(chosen)
+    if (ci < 0 || count(domain) < 10) return chosen
+    var t = tier(score(domain)), want = t <= 1 ? 0 : t === 2 ? 1 : 2
+    var lo = Math.max(0, ci - 1), hi = Math.min(2, ci + 1)
+    return LEVELS[Math.max(lo, Math.min(hi, want))]
+  }
+
   W.DuniaMastery = { score: score, tier: function (dom) { return tier(score(dom)) }, scores: scores, seed: seed, record: record,
     update: update, tierOf: tier, START: START, KEY: KEY,
-    soften: soften, soft: soft, scoreNow: scoreNow, tierNow: tierNow, cap: cap }
+    soften: soften, soft: soft, scoreNow: scoreNow, tierNow: tierNow, cap: cap, count: count, startLevel: startLevel }
   if (W.DuniaBus) W.DuniaBus.on('answer', record)
 })()
