@@ -884,8 +884,8 @@ function setAge(playerIdx, tier, btn) {
   playClick()
 }
 function getAgeLetters(tier) {
-  if (tier==='cilik')  return ANIMAL_LETTERS.slice(0,6)
-  if (tier==='tumbuh') return ANIMAL_LETTERS.slice(0,14)
+  if (tier==='cilik')  return ANIMAL_LETTERS.filter(x=>x.word.length<=5)
+  if (tier==='tumbuh') return ANIMAL_LETTERS.filter(x=>x.word.length<=7)
   return ANIMAL_LETTERS
 }
 

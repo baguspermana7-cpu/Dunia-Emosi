@@ -83,6 +83,7 @@ const SHELL = [
   './games/hub/g10-weather.js?v=v65.59-20261205t',
   './games/hub/huruf-kecil.js?v=v65.59-20261205t',
   './games/hub/dash-insight.js?v=v65.59-20261205t',
+  './games/hub/g3-bank.js?v=v65.59-20261205t',
   './style.css',
   './manifest.json',
   './assets/icon-192.png',
