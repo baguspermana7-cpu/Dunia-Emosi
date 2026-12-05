@@ -141,7 +141,7 @@
     var en = pic ? '' : kind === 'reply' ? esc(ex.prompt.en) : kind === 'order' ? '' : gapText(q.row)
     var first = kind === 'spell' && ex.help.firstLetter ? '<div class="en-id" id="en-first">Huruf pertama: <b>' + esc(ex.answer.charAt(0)) + '</b></div>' : ''
     // the picture has no alt text: the alt would be the answer. The Indonesian meaning of the word is the help.
-    $('en-prompt').innerHTML = (pic ? '<img class="en-pic" src="../' + esc(pic[0]) + (TOKEN ? '?v=' + TOKEN : '') + '" alt="" width="160" height="160" decoding="async">' : '') + (en ? '<div class="en-en" lang="en">' + en + '</div>' : '') +
+    $('en-prompt').innerHTML = (pic ? '<div class="en-pics' + (pic[2] ? ' en-pics-n' : '') + '">' + new Array((pic[2] || 1) + 1).join('<img class="en-pic" src="../' + esc(pic[0]) + (TOKEN ? '?v=' + TOKEN : '') + '" alt="" width="160" height="160" decoding="async">') + '</div>' : '') + (en ? '<div class="en-en" lang="en">' + en + '</div>' : '') +
       '<div class="en-id" id="en-tr"' + (always || (!en && !pic) ? '' : ' hidden') + '>' + esc(pic ? pic[1] : q.row.id) + '</div>' + first
     if (!en && !pic && !always) { $('en-tr').textContent = 'Susun kata-kata di bawah menjadi satu kalimat.'; $('en-tr').dataset.hint = '1' }
     var a = $('en-answer')

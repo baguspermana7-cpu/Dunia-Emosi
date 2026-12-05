@@ -398,3 +398,13 @@ tanpa suara belum cocok untuk anak yang belum bisa membaca.
   jadi anak yang baru mulai belum melihat latihan bergambar. Level 4 adalah level pertama yang kaya gambar (228 dari 343).
 - Kata benda yang bisa digambar diambil dari Fluent Emoji (MIT) seperti G27; kata abstrak tidak mendapat `choose`.
 - Game ini belum punya ubin di peta beranda, sehingga tidak masuk manifest luring: main tanpa internet belum terbukti.
+
+## 17. Hasil 60D tahap 2a (v65.44): kata jamak
+
+- Kata benda jamak ("apples", "beds") memakai gambar kata tunggalnya, digambar tiga kali; bantuannya "banyak apel".
+- Hanya kata yang di semua kalimatnya berkelas kata benda (`.n`, `.cn`, `.need`), supaya kata kerja "drinks" tidak
+  mendapat tiga gelas. Dibuat oleh `tools/build-english-pics.mjs`, tanpa berkas gambar baru.
+- Cakupan: 116 menjadi 180 dari 462 kata kunci (64 jamak); 2710 menjadi 3046 dari 7271 kalimat (42%).
+- Hukum (merah dulu): peta memuat >= 40 kata jamak, "apples" memakai gambar "apple", tidak ada kata kerja; soal jamak
+  menampilkan 3 gambar termuat, tidak keluar layar. `qa-prd60-english` 29 lulus. Layar tegak dan mendatar dilihat.
+- Masih tanpa gambar: 282 kata. Level 1, 3, 11, 21, 23 tetap nol. Itu tahap 2b (gambar baru, Fluent Emoji MIT).

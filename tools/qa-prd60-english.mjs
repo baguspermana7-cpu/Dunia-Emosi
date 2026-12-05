@@ -137,6 +137,23 @@ try {
     await p.close()
   }
 
+  // 60D stage 2a: a plural key word ("apples") shows its picture three times, a singular one once
+  {
+    const { p, errs } = await open(390, 844)
+    const m = await p.evaluate(() => { const P = window.EnglishPics || {}; const pl = Object.keys(P).filter(k => P[k][2] === 3); return { n: Object.keys(P).length, pl: pl.length, apples: P.apples || null, apple: P.apple || null, verbs: ['drinks', 'eats', 'needs', 'helps'].filter(k => P[k]) } })
+    await pick(p, 'kecil', 'mudah'); await p.evaluate(() => { const st = window.__english.state(); st.placed = Object.assign({}, st.placed, { kecil: 15 }); document.getElementById('en-go').dataset.level = 16 }); await p.click('#en-go'); await p.waitForFunction(() => window.__english.lesson(), { timeout: 20000 })
+    let seen = null, shot = null
+    for (let lesson = 0; lesson < 10 && !shot; lesson++) {
+      for (let k = 0; k < 12; k++) { const c = await cur(p); const three = await p.evaluate(a => ((window.EnglishPics || {})[a] || [])[2] === 3, c.answer)
+        if (c.kind === 'choose' && three) { await sleep(500); seen = c; shot = await p.evaluate(() => { const im = [...document.querySelectorAll('#en-prompt img')]; return { n: im.length, ok: im.every(i => i.complete && i.naturalWidth > 0), w: im.map(i => Math.round(i.getBoundingClientRect().width)), right: Math.max(...im.map(i => i.getBoundingClientRect().right)), tr: document.getElementById('en-tr').textContent } }); break }
+        await reply(p, true); await p.click('#en-next'); await sleep(60); if (c.i >= c.n - 1) break }
+      if (!shot) { await p.waitForSelector('#en-done-again', { visible: true, timeout: 8000 }); await p.click('#en-done-again'); await sleep(300) }
+    }
+    ok(m.n >= 150 && m.pl >= 40 && m.apples && m.apple && m.apples[0] === m.apple[0] && m.verbs.length === 0, `60D plurals: ${m.n} key words with a picture, ${m.pl} of them plural; "apples" uses the picture of "apple" (${!!(m.apples && m.apple && m.apples[0] === m.apple[0])}); verbs given a plural picture: ${m.verbs.join(',') || 'none'}`)
+    ok(seen && shot && shot.n === 3 && shot.ok && shot.w.every(w => w >= 72) && shot.right <= 390 && /^banyak /.test(shot.tr) && errs.length === 0, `60D plural question "${seen && seen.answer}": ${shot ? shot.n + ' pictures, loaded ' + shot.ok + ', widths ' + shot.w.join('/') + ', right edge ' + Math.round(shot.right) + ', help "' + shot.tr + '"' : 'not met in 10 lessons'}; errors ${errs.length} ${errs[0] || ''}`)
+    await p.close()
+  }
+
   // L4: help. Medium level hides the translation until "Bantuan"; three per lesson
   {
     const { p, errs } = await open(390, 844)
