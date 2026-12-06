@@ -17,5 +17,18 @@ Meaning source B (and the blind second pass B2 for words without a source A) and
 were written for this project. A word ships only when two sources agree. The per-word record is
 `tools/vocab/provenance.json`. Words held back for a human check are listed in `tools/vocab/periksa-tangan.json`.
 
+## Stages
+
+| Stage | Levels | Words shipped | Note |
+|---|---|---|---|
+| B1 | 1-4 | 3,093 (L4 short: 1,093 of 1,500) | candidates ranked 1-3,700 |
+| B2 | 1-5 full, 6 partial | see `tools/vocab/provenance.json` `count` | candidates ranked 3,701 up; L4 filled to 1,500, L5 2,000 |
+
+Stage B2 re-ran the same pipeline with `VOCAB_MAX_LEVEL=6` (steps 01 and 02 unchanged: the candidate list and source A
+already covered every rank). New pass-B batches `work/B/b-010.txt` onward, blind second pass `work/B2/b2-002.txt`
+onward for words source A does not know. The B2 pass is meaning-only (its example fields are `-`); the shipped
+example always comes from pass B. Human-check sample: `tools/vocab/sample-b2.txt` (levels 5-6 only; the B1 sample
+is left as it was checked).
+
 Attribution required by CC BY-SA and CC BY: this file and the header of each level file. Under CC BY-SA, the
 derived word bank (frequency ranks, inverted Wiktionary glosses) is shared under CC BY-SA 4.0.

@@ -2,7 +2,7 @@
 //   games/data/vocab/level-NN.js   one file per level; each only calls EnglishBank.add(n, rows)
 //       row = [en, id, pos, ex, exId, aud, pic?]  (frequency order; pic only where step 07 found art)
 //   tools/vocab/provenance.json    per word: rank, level, the two agreeing sources, recorded inflections
-//   tools/vocab/sample-b1.txt      seeded random 200 rows for a human check (law B4; not self-graded)
+//   tools/vocab/sample-bN.txt      seeded random 200 rows per stage for a human check (law B4; not self-graded)
 // Reads $VOCAB_WORK/leveled.json, audience.json, art.json, candidates.json, meaning-b.json.
 import fs from 'node:fs'
 import path from 'node:path'
@@ -45,14 +45,22 @@ fs.writeFileSync(path.join(ROOT, 'tools/vocab/provenance.json'), JSON.stringify(
   words: prov
 }, null, 0).replace(/\},"/g, '},\n"') + '\n')
 
-// B4: seeded sample (mulberry32, seed 66) for a human reviewer
-let s = 66
-const rnd = () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296 }
-const idx = words.map((_, i) => i)
-for (let i = idx.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [idx[i], idx[j]] = [idx[j], idx[i]] }
-const sample = idx.slice(0, 200).sort((a, b) => a - b).map(i => { const w = words[i]; return [w.w, w.pos, w.m, w.ex, w.exId].join(' | ') })
-fs.writeFileSync(path.join(ROOT, 'tools/vocab/sample-b1.txt'),
-  '# PRD-66B law B4: seeded random sample (seed 66) of 200 shipped words for a HUMAN check. Not self-graded.\n' +
-  '# word | pos | meaning | example | terjemahan\n' + sample.join('\n') + '\n')
+// B4: seeded sample (mulberry32, seed 66) of 200 words per stage for a human reviewer. Each stage samples only its
+// own levels (B1 = 1-4, B2 = 5-6 ...). Only the CURRENT stage (the one holding VOCAB_MAX_LEVEL) is written: an earlier
+// stage's sample is the record of what a person already checked and is never rewritten.
+const STAGES = [['b1', 1, 4], ['b2', 5, 6], ['b3', 7, 8], ['b4', 9, 10]]
+for (const [stage, lo, hi] of STAGES) {
+  if (MAX_LEVEL < lo || MAX_LEVEL > hi) continue
+  const own = words.filter(w => w.level >= lo && w.level <= hi)
+  if (!own.length) continue
+  let s = 66
+  const rnd = () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296 }
+  const idx = own.map((_, i) => i)
+  for (let i = idx.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [idx[i], idx[j]] = [idx[j], idx[i]] }
+  const sample = idx.slice(0, 200).sort((a, b) => a - b).map(i => { const w = own[i]; return [w.w, w.pos, w.m, w.ex, w.exId].join(' | ') })
+  fs.writeFileSync(path.join(ROOT, 'tools/vocab/sample-' + stage + '.txt'),
+    '# PRD-66B law B4: seeded random sample (seed 66) of 200 shipped words' + (stage === 'b1' ? '' : ' from levels ' + lo + '-' + hi) + ' for a HUMAN check. Not self-graded.\n' +
+    '# word | pos | meaning | example | terjemahan\n' + sample.join('\n') + '\n')
+}
 
 console.log('packed', words.length, 'words; sizes', JSON.stringify(sizes))

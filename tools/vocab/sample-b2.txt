@@ -1,0 +1,202 @@
+# PRD-66B law B4: seeded random sample (seed 66) of 200 shipped words from levels 5-6 for a HUMAN check. Not self-graded.
+# word | pos | meaning | example | terjemahan
+artistic | adj | artistik, berseni | She is very artistic. | Dia sangat berjiwa seni.
+acceptable | adj | dapat diterima, pantas | Your answer is acceptable. | Jawabanmu dapat diterima.
+refrigerator | n | lemari es, kulkas | Put the milk in the refrigerator. | Taruh susu di lemari es.
+inquiry | n | penyelidikan, pertanyaan | They started an inquiry. | Mereka memulai penyelidikan.
+acre | n | ekar, hektar | The farm is ten acres. | Ladang itu luasnya sepuluh ekar.
+bedtime | n | waktu tidur, jam tidur | It is bedtime. | Sudah waktunya tidur.
+rail | n | rel, pagar, pegangan | Hold the rail on the stairs. | Pegang pegangan di tangga.
+cupboard | n | lemari | The plates are in the cupboard. | Piring-piring ada di lemari.
+hideous | adj | sangat jelek, mengerikan | That mask is hideous. | Topeng itu sangat jelek.
+peasant | n | petani, petani miskin | The peasant worked in the field. | Petani itu bekerja di sawah.
+carrier | n | pembawa, pengangkut, kapal induk | The carrier brought the parcel. | Pengangkut membawa paket itu.
+competitive | adj | kompetitif, bersaing | He is very competitive. | Dia sangat suka bersaing.
+regularly | adv | secara teratur, rutin | Exercise regularly. | Berolahragalah secara teratur.
+lens | n | lensa | Clean the camera lens. | Bersihkan lensa kamera.
+reminder | n | pengingat, peringatan | This note is a reminder. | Catatan ini sebuah pengingat.
+mold | n | jamur, cetakan | There is mold on the bread. | Ada jamur di roti itu.
+lemonade | n | limun, air jeruk | I drink cold lemonade. | Aku minum limun dingin.
+dusty | adj | berdebu | The old book is dusty. | Buku tua itu berdebu.
+quantum | n | kuantum | We learn quantum physics. | Kami belajar fisika kuantum.
+discharge | v | mengeluarkan, memulangkan, membuang | The hospital discharged him today. | Rumah sakit memulangkannya hari ini.
+devastate | v | menghancurkan, memporak-porandakan | The storm devastated the town. | Badai itu menghancurkan kota.
+deceive | v | menipu, memperdaya | Do not deceive your friends. | Jangan menipu teman-temanmu.
+strawberry | n | stroberi | I like strawberry jam. | Aku suka selai stroberi.
+disable | v | menonaktifkan, melumpuhkan | Disable the alarm. | Nonaktifkan alarmnya.
+donation | n | sumbangan, donasi | We gave a donation to the school. | Kami memberi sumbangan ke sekolah.
+fourteen | num | empat belas | My brother is fourteen. | Kakakku berumur empat belas tahun.
+psychiatric | adj | kejiwaan, psikiatri | She is a psychiatric nurse. | Dia perawat kejiwaan.
+poppy | n | bunga madat, bunga poppy | A red poppy grows in the field. | Bunga poppy merah tumbuh di ladang.
+decorate | v | menghias, mendekorasi | We decorate the room with flowers. | Kami menghias kamar dengan bunga.
+specially | adv | khusus, secara khusus | I made this specially for you. | Aku membuat ini khusus untukmu.
+cement | n | semen | The wall is made of cement. | Dinding itu terbuat dari semen.
+inventory | n | inventaris, daftar barang, persediaan | We checked the inventory. | Kami memeriksa daftar barang.
+waltz | n | dansa waltz, wals | They danced a waltz. | Mereka berdansa wals.
+impulse | n | dorongan hati, impuls | I bought it on impulse. | Aku membelinya karena dorongan hati.
+cartoon | n | kartun | Kids love cartoons. | Anak-anak suka kartun.
+bathtub | n | bak mandi | The baby sits in the bathtub. | Bayi itu duduk di bak mandi.
+batch | n | kelompok, angkatan, sekumpulan | She baked a batch of cookies. | Dia memanggang sekumpulan kue.
+bankrupt | adj | bangkrut, pailit | The company went bankrupt. | Perusahaan itu bangkrut.
+recruit | v | merekrut, menerima anggota baru | The team recruited new players. | Tim itu merekrut pemain baru.
+distribution | n | distribusi, pembagian, penyaluran | The distribution of food was fair. | Pembagian makanan itu adil.
+slipper | n | sandal, selop | Where is my slipper? | Di mana sandalku?
+kitten | n | anak kucing | The kitten is playing with a ball. | Anak kucing itu bermain dengan bola.
+informant | n | informan, pemberi informasi | The police have an informant. | Polisi punya seorang informan.
+disappointing | adj | mengecewakan | The result was disappointing. | Hasilnya mengecewakan.
+prophecy | n | ramalan, nubuat | The prophecy came true. | Ramalan itu menjadi kenyataan.
+intervention | n | campur tangan, intervensi | The teacher's intervention stopped the fight. | Campur tangan guru menghentikan perkelahian.
+translator | n | penerjemah | She works as a translator. | Dia bekerja sebagai penerjemah.
+violate | v | melanggar | Do not violate the rules. | Jangan melanggar aturan.
+considerable | adj | cukup besar, banyak | It costs a considerable amount. | Biayanya cukup besar.
+feminine | adj | feminin, kewanitaan | She likes feminine colors. | Dia suka warna-warna feminin.
+quiz | n | kuis, ujian singkat | We have a quiz today. | Kami ada kuis hari ini.
+sly | adj | licik, cerdik | The fox is sly. | Rubah itu licik.
+errand | n | tugas, suruhan | I have an errand to run. | Aku punya tugas yang harus dikerjakan.
+cathedral | n | katedral | The cathedral is very old. | Katedral itu sangat tua.
+pike | n | ikan pike, tombak | He caught a pike in the lake. | Dia menangkap ikan pike di danau.
+seventeen | num | tujuh belas | She is seventeen years old. | Dia berumur tujuh belas tahun.
+allowance | n | uang saku, tunjangan | I get a weekly allowance. | Aku mendapat uang saku mingguan.
+shriek | v | menjerit, memekik | The girls shrieked with joy. | Gadis-gadis itu menjerit gembira.
+runaway | n | pelarian, orang yang kabur | The runaway came home. | Anak yang kabur itu pulang.
+vintage | adj | antik, kuno, klasik | She has a vintage car. | Dia punya mobil antik.
+reactor | n | reaktor | The power plant has a reactor. | Pembangkit listrik itu punya reaktor.
+buckle | n | gesper, kancing ikat pinggang | My belt buckle is gold. | Gesper ikat pinggangku berwarna emas.
+packet | n | bungkus, paket, kemasan | Open a packet of biscuits. | Buka sebungkus biskuit.
+tummy | n | perut | My tummy hurts. | Perutku sakit.
+rover | n | kendaraan penjelajah, pengembara | The rover drove on Mars. | Kendaraan penjelajah itu melaju di Mars.
+colt | n | anak kuda jantan, anak kuda | The colt runs in the field. | Anak kuda itu berlari di padang.
+gutter | n | talang, selokan | Leaves block the gutter. | Daun-daun menyumbat talang.
+disk | n | cakram, piringan | Save the file on a disk. | Simpan berkas itu di disk.
+poorly | adv | dengan buruk, kurang baik | He did poorly on the test. | Dia mengerjakan ujian dengan buruk.
+bundle | n | bundel, berkas, ikatan | She carried a bundle of sticks. | Dia membawa seikat ranting.
+mop | n | kain pel, alat pel | Clean the floor with a mop. | Bersihkan lantai dengan alat pel.
+consume | v | mengonsumsi, menghabiskan, memakan | Cars consume a lot of fuel. | Mobil menghabiskan banyak bahan bakar.
+stool | n | bangku, dingklik | Sit on the stool. | Duduklah di bangku itu.
+spooky | adj | seram, menakutkan | The forest is spooky at night. | Hutan itu seram pada malam hari.
+maze | n | labirin, jalan berliku | We got lost in the maze. | Kami tersesat di labirin.
+vicar | n | pendeta, vikaris | The vicar visited us. | Pendeta itu mengunjungi kami.
+salty | adj | asin | The sea water is salty. | Air laut itu asin.
+arch | n | lengkungan, gapura | Walk under the arch. | Berjalanlah di bawah gapura.
+scanner | n | pemindai, alat pindai | Put the paper in the scanner. | Taruh kertas di pemindai.
+initially | adv | pada awalnya, mula-mula | Initially, I was scared. | Pada awalnya, aku takut.
+refresh | v | menyegarkan, memuat ulang | A cold drink will refresh you. | Minuman dingin akan menyegarkanmu.
+contagious | adj | menular | The flu is contagious. | Flu itu menular.
+sinner | n | pendosa, orang berdosa | We are all sinners. | Kita semua orang berdosa.
+shortcut | n | jalan pintas | Take the shortcut. | Ambil jalan pintas.
+lantern | n | lentera, lampion | Light the lantern. | Nyalakan lentera.
+deception | n | penipuan, tipu daya | It was a deception. | Itu tipu daya.
+cobra | n | ular kobra, kobra | The cobra raised its head. | Ular kobra itu mengangkat kepalanya.
+royalty | n | keluarga kerajaan, royalti | They treated us like royalty. | Mereka memperlakukan kami seperti keluarga kerajaan.
+fingernail | n | kuku jari, kuku | Cut your fingernails. | Potong kuku jarimu.
+faculty | n | fakultas, kemampuan | She studies at the faculty of law. | Dia belajar di fakultas hukum.
+worthwhile | adj | bermanfaat, berharga, layak | The trip was worthwhile. | Perjalanan itu bermanfaat.
+morale | n | semangat, moral | The team's morale is high. | Semangat tim itu tinggi.
+precision | n | ketepatan, presisi | This work needs precision. | Pekerjaan ini butuh ketepatan.
+oral | adj | lisan, mulut | We have an oral test. | Kami ada ujian lisan.
+apron | n | celemek | Wear an apron when you cook. | Pakai celemek saat memasak.
+stocking | n | kaus kaki panjang, stoking | She wears black stockings. | Dia memakai stoking hitam.
+dryer | n | pengering | Put the clothes in the dryer. | Masukkan pakaian ke pengering.
+orderly | adj | teratur, tertib, rapi | Walk in an orderly line. | Berjalanlah dalam barisan yang tertib.
+upright | adj | tegak, jujur | Sit upright. | Duduklah tegak.
+typewriter | n | mesin tik | Grandpa has an old typewriter. | Kakek punya mesin tik tua.
+dwell | v | tinggal, berdiam | Fish dwell in the sea. | Ikan tinggal di laut.
+squat | v | berjongkok | Squat down to pick it up. | Berjongkoklah untuk memungutnya.
+transaction | n | transaksi | The transaction is complete. | Transaksinya selesai.
+jeopardy | n | bahaya | Our plan is in jeopardy. | Rencana kami dalam bahaya.
+bandage | n | perban, pembalut | Put a bandage on the cut. | Pasang perban pada luka itu.
+charter | n | piagam, sewa | They signed the charter. | Mereka menandatangani piagam itu.
+workout | n | latihan, olahraga | I do a workout every day. | Aku berolahraga setiap hari.
+flare | n | suar, nyala api | They fired a flare. | Mereka menembakkan suar.
+madly | adv | dengan gila-gilaan, sangat | He ran madly to the bus. | Dia berlari seperti orang gila ke bus.
+valet | n | pelayan pribadi, petugas parkir | The valet parked the car. | Petugas parkir memarkir mobil itu.
+withdrawal | n | penarikan, pengunduran | He made a withdrawal from the bank. | Dia melakukan penarikan uang dari bank.
+clarify | v | menjelaskan, mengklarifikasi | Please clarify your question. | Tolong jelaskan pertanyaanmu.
+allegiance | n | kesetiaan | They swore allegiance to the king. | Mereka bersumpah setia kepada raja.
+awareness | n | kesadaran | We need more awareness about trash. | Kita butuh lebih banyak kesadaran tentang sampah.
+flexible | adj | lentur, fleksibel | Rubber is flexible. | Karet itu lentur.
+disconnect | v | memutuskan, memutus hubungan | Disconnect the cable. | Putuskan kabelnya.
+wormhole | n | lubang cacing | The ship flew into a wormhole. | Kapal itu terbang ke dalam lubang cacing.
+metallic | adj | metalik, dari logam | The car is metallic blue. | Mobil itu berwarna biru metalik.
+duct | n | saluran, pipa | Air flows through the duct. | Udara mengalir lewat saluran itu.
+composition | n | komposisi, karangan, susunan | She wrote a music composition. | Dia menulis komposisi musik.
+doorway | n | ambang pintu, pintu masuk | He stood in the doorway. | Dia berdiri di ambang pintu.
+default | n | bawaan, standar | The default color is blue. | Warna bawaannya biru.
+voyager | n | pelayar, penjelajah | The voyager crossed the sea. | Pelayar itu menyeberangi laut.
+transcript | n | transkrip, salinan | Read the transcript. | Baca transkripnya.
+sentiment | n | perasaan, sentimen | I share your sentiment. | Aku punya perasaan yang sama.
+irritate | v | menjengkelkan, mengiritasi | The soap irritates my skin. | Sabun itu mengiritasi kulitku.
+lunar | adj | bulan | We saw a lunar eclipse. | Kami melihat gerhana bulan.
+rightful | adj | sah, berhak | He is the rightful king. | Dia raja yang sah.
+bloodshed | n | pertumpahan darah | We want peace, not bloodshed. | Kami ingin damai, bukan pertumpahan darah.
+prohibit | v | melarang | Smoking is prohibited here. | Merokok dilarang di sini.
+eccentric | adj | eksentrik, aneh | He is an eccentric man. | Dia pria yang eksentrik.
+goldfish | n | ikan mas, ikan koki | I have a goldfish. | Aku punya ikan koki.
+leisure | n | waktu luang, waktu senggang | I read in my leisure time. | Aku membaca di waktu luangku.
+communion | n | komuni, persekutuan | They took communion. | Mereka menerima komuni.
+renaissance | n | kebangkitan kembali, renaisans | The town had a renaissance. | Kota itu mengalami kebangkitan kembali.
+logo | n | lambang | The shirt has a logo. | Kaus itu ada logonya.
+competent | adj | cakap, kompeten, mampu | She is a competent nurse. | Dia perawat yang cakap.
+everlasting | adj | abadi, kekal | They promised everlasting love. | Mereka berjanji cinta abadi.
+millennium | n | milenium, seribu tahun | A new millennium began. | Milenium baru dimulai.
+pollution | n | polusi, pencemaran | Air pollution is bad. | Polusi udara itu buruk.
+junction | n | persimpangan, simpang | Turn left at the junction. | Belok kiri di persimpangan.
+smug | adj | puas diri, sombong | He has a smug face. | Wajahnya tampak puas diri.
+creativity | n | kreativitas, daya cipta | Art needs creativity. | Seni butuh kreativitas.
+toothpaste | n | pasta gigi, odol | Put toothpaste on your brush. | Taruh pasta gigi di sikatmu.
+moth | n | ngengat, rama-rama | A moth flew to the lamp. | Seekor ngengat terbang ke lampu.
+index | n | indeks, daftar isi | Look in the index. | Lihat di indeks.
+motorbike | n | sepeda motor, motor | He rides a motorbike. | Dia mengendarai sepeda motor.
+agitate | v | menghasut, mengguncang, mengaduk | Do not agitate the crowd. | Jangan menghasut orang banyak.
+patriotic | adj | patriotik, cinta tanah air | They sang patriotic songs. | Mereka menyanyikan lagu-lagu cinta tanah air.
+badger | n | luak, musang | A badger lives in a hole. | Seekor luak tinggal di lubang.
+decay | v | membusuk, lapuk | The leaves decay on the ground. | Daun-daun membusuk di tanah.
+span | n | rentang, jangka | The bridge has a long span. | Jembatan itu punya rentang yang panjang.
+mystical | adj | mistis, gaib | The forest feels mystical. | Hutan itu terasa mistis.
+plantation | n | perkebunan | They work on a tea plantation. | Mereka bekerja di perkebunan teh.
+unexpectedly | adv | secara tak terduga, tiba-tiba | He arrived unexpectedly. | Dia datang secara tak terduga.
+transmit | v | mengirimkan, memancarkan, menularkan | Radios transmit signals. | Radio memancarkan sinyal.
+horrific | adj | mengerikan | It was a horrific crash. | Itu tabrakan yang mengerikan.
+fraction | n | pecahan, bagian kecil | Half is a fraction. | Setengah adalah pecahan.
+indoors | adv | di dalam ruangan, di dalam rumah | Stay indoors when it rains. | Tetaplah di dalam rumah saat hujan.
+consumer | n | konsumen, pemakai | The consumer has rights. | Konsumen punya hak.
+admiration | n | kekaguman, pujian | I have great admiration for her. | Aku sangat kagum padanya.
+extraction | n | pencabutan, ekstraksi, pengambilan | The tooth extraction was quick. | Pencabutan gigi itu cepat.
+encouragement | n | dorongan, semangat, dukungan | Thank you for your encouragement. | Terima kasih atas dukunganmu.
+isle | n | pulau | They live on a small isle. | Mereka tinggal di pulau kecil.
+rite | n | upacara, ritus | It is an old rite. | Itu upacara kuno.
+dictate | v | mendikte, memerintahkan | The teacher dictated a sentence. | Guru mendiktekan sebuah kalimat.
+pup | n | anak anjing, anak anjing laut | The pup is playing. | Anak anjing itu sedang bermain.
+genetically | adv | secara genetik | They are genetically similar. | Mereka mirip secara genetik.
+futile | adj | sia-sia | It is futile to argue. | Berdebat itu sia-sia.
+stuffy | adj | pengap, sesak | The room is stuffy. | Ruangan itu pengap.
+overrule | v | membatalkan, menolak | The judge overruled it. | Hakim menolaknya.
+canoe | n | kano, sampan | We paddled a canoe. | Kami mendayung kano.
+cucumber | n | mentimun, timun | Slice the cucumber. | Iris mentimun itu.
+coronation | n | penobatan, pemahkotaan | The coronation of the king. | Penobatan sang raja.
+segment | n | segmen, bagian, ruas | Cut the orange into segments. | Potong jeruk menjadi bagian-bagian.
+cavity | n | lubang, rongga, gigi berlubang | I have a cavity in my tooth. | Gigiku berlubang.
+opener | n | pembuka | Where is the can opener? | Di mana pembuka kaleng?
+hygiene | n | kebersihan, higiene | Good hygiene is important. | Kebersihan yang baik itu penting.
+infinity | n | ketakterhinggaan, tak terhingga | Numbers go on to infinity. | Bilangan terus berlanjut tak terhingga.
+resentment | n | kebencian, rasa kesal, dendam | He felt resentment. | Dia merasa kesal.
+postal | adj | pos | What is your postal code? | Berapa kode posmu?
+nauseous | adj | mual | I feel nauseous on boats. | Aku merasa mual di perahu.
+recital | n | resital, pertunjukan | She played at the piano recital. | Dia bermain di resital piano.
+vector | n | vektor | Draw a vector. | Gambar sebuah vektor.
+violently | adv | dengan keras, dengan kasar, hebat | The ship shook violently. | Kapal itu berguncang hebat.
+coalition | n | koalisi, persekutuan | The parties formed a coalition. | Partai-partai membentuk koalisi.
+dialect | n | dialek, logat | They speak a local dialect. | Mereka berbicara dengan dialek setempat.
+unreliable | adj | tidak dapat diandalkan, tidak bisa dipercaya | The old car is unreliable. | Mobil tua itu tidak dapat diandalkan.
+incense | n | dupa, kemenyan | They burn incense. | Mereka membakar dupa.
+aide | n | ajudan, pembantu, asisten | The aide followed the president. | Ajudan itu mengikuti presiden.
+suspense | n | ketegangan | The film is full of suspense. | Film itu penuh ketegangan.
+historian | n | sejarawan, ahli sejarah | The historian wrote a book. | Sejarawan itu menulis buku.
+colossal | adj | sangat besar, raksasa | It was a colossal mistake. | Itu kesalahan yang sangat besar.
+morally | adv | secara moral | It is morally wrong. | Itu salah secara moral.
+bitterness | n | kepahitan, kegetiran | There is bitterness in his voice. | Ada kepahitan dalam suaranya.
+registry | n | kantor catatan, register | They married at the registry. | Mereka menikah di kantor catatan sipil.
+unusually | adv | tidak biasanya, luar biasa | It is unusually cold today. | Hari ini dingin tidak seperti biasanya.
+camouflage | n | kamuflase, penyamaran | The lizard uses camouflage. | Kadal itu memakai kamuflase.
+emptiness | n | kekosongan, kehampaan | He felt emptiness inside. | Dia merasakan kehampaan di dalam hati.
+binoculars | n | teropong, keker | Look through the binoculars. | Lihat melalui teropong.

@@ -3,10 +3,12 @@
  * SoalEngine pack.
  *   node tools/test-prd66b-vocab.mjs            the laws on the shipped bank
  *   node tools/test-prd66b-vocab.mjs --mutate   also break copies on purpose; every break must turn its law red
- * B1 no duplicate word, no empty meaning, meaning != word; >= 3,000 words; exact count per level (500/500/1000, L4 <= 1500)
+ * B1 no duplicate word, no empty meaning, meaning != word; >= 5,500 words; exact count per level (every level below the
+ *    highest full: 500/500/1000/1500/2000; levels 1-5 always full; the highest level 1..its range, L6 <= 2500)
  * B2 every shipped word has two agreeing meaning sources in tools/vocab/provenance.json (one is the shipped meaning)
  * B3 the example holds the word or a recorded inflection, and has an Indonesian translation
- * B4 tools/vocab/sample-b1.txt: 200 seeded rows "word | pos | meaning | example | terjemahan" of shipped words (human check)
+ * B4 tools/vocab/sample-b1.txt and sample-b2.txt: 200 seeded rows "word | pos | meaning | example | terjemahan" each,
+ *    B2's rows from levels 5-6 only (human check)
  * B5 no banned word (tools/vocab/ban.txt), no proper name (a word the system dictionary knows only capitalised)
  * SZ every level file <= 250 kB
  * S1 SoalEngine.pick({game:'english-bank', topic:'inggris', count:50, avatar, seed}) gives 50 valid, distinct questions;
@@ -57,10 +59,15 @@ function checkB1 (ws) {
     else if (norm(w.id).split(/\s*[,;/]\s*/).includes(w.en.toLowerCase())) p.push('meaning = word ' + w.en)
   }
   const per = {}; for (const w of ws) per[w.level] = (per[w.level] || 0) + 1
-  const want = { 1: 500, 2: 500, 3: 1000 }
-  for (const l of Object.keys(want)) if (per[l] !== want[l]) p.push(`level ${l} has ${per[l]} words, not ${want[l]}`)
-  if (!(per[4] > 0 && per[4] <= 1500)) p.push(`level 4 has ${per[4]} words, not 1..1500`)
-  if (ws.length < 3000) p.push(`total ${ws.length} < 3000`)
+  // every shipped level below the highest is full (its whole rank range); the highest holds 1..its range;
+  // levels 1-5 are full since stage B2 (5,500 words)
+  const top = Math.max(...Object.keys(per).map(Number))
+  for (let l = 1; l <= top; l++) {
+    const room = EB.LEVELS[l].to - EB.LEVELS[l].from + 1
+    if (l < top || l <= 5) { if (per[l] !== room) p.push(`level ${l} has ${per[l]} words, not ${room}`) }
+    else if (!(per[l] > 0 && per[l] <= room)) p.push(`level ${l} has ${per[l]} words, not 1..${room}`)
+  }
+  if (ws.length < 5500) p.push(`total ${ws.length} < 5500`)
   return p
 }
 function checkB2 (ws, pv) {
@@ -131,9 +138,12 @@ const b2 = checkB2(rows, prov)
 law('B2 two agreeing sources per word', !b2.length, `words without two sources: ${b2.length}${b2.length ? '; ' + b2.slice(0, 3).join('; ') : ''}`)
 const b3 = checkB3(rows, prov)
 law('B3 example holds the word or a recorded inflection, with a translation', !b3.length, `${rows.length - b3.length}/${rows.length}${b3.length ? '; ' + b3.slice(0, 3).join('; ') : ''}`)
-const sample = fs.readFileSync(path.join(root, 'tools/vocab/sample-b1.txt'), 'utf8').split('\n').filter((l) => l && !l.startsWith('#'))
-const sampleBad = sample.filter((l) => { const f = l.split(' | '); return f.length !== 5 || !EB.lookup(f[0]) })
-law('B4 seeded sample of 200 for a human check (not self-graded)', sample.length === 200 && !sampleBad.length, `${sample.length} rows, ${sampleBad.length} malformed -> tools/vocab/sample-b1.txt`)
+// one sample per stage: B1 = any shipped word (levels 1-4), B2 = words of levels 5-6 only
+for (const [stage, lo, hi] of [['b1', 1, 4], ['b2', 5, 6]]) {
+  const sample = fs.readFileSync(path.join(root, 'tools/vocab/sample-' + stage + '.txt'), 'utf8').split('\n').filter((l) => l && !l.startsWith('#'))
+  const sampleBad = sample.filter((l) => { const f = l.split(' | '), w = EB.lookup(f[0]); return f.length !== 5 || !w || w.level < lo || w.level > hi })
+  law(`B4 ${stage.toUpperCase()} seeded sample of 200 (levels ${lo}-${hi}) for a human check (not self-graded)`, sample.length === 200 && !sampleBad.length, `${sample.length} rows, ${sampleBad.length} malformed or outside levels ${lo}-${hi} -> tools/vocab/sample-${stage}.txt`)
+}
 const b5 = checkB5(rows)
 law('B5 no banned word, no proper name', !b5.length, `banned ${b5.filter((x) => x.startsWith('banned')).length}, proper names ${b5.filter((x) => !x.startsWith('banned')).length}${lowerDict ? '' : ' (no system dictionary: name check by ban list only)'}`)
 const sizes = LEVEL_FILES.map((f) => [f, fs.statSync(path.join(DATA, 'vocab', f)).size])
@@ -199,6 +209,8 @@ if (MUTATE) {
   { const c = clone(rows); c.push(clone(c[10])); m.push(['B1 duplicate word', checkB1(c).length > 0]) }
   { const c = clone(rows); c[20].id = c[20].en; m.push(['B1 meaning = word', checkB1(c).length > 0]) }
   { const c = clone(rows); c.splice(0, 1); m.push(['B1 level 1 one short', checkB1(c).length > 0]) }
+  { const c = clone(rows), i = c.findIndex((w) => w.level === 5); c.splice(i, 1); m.push(['B1 level 5 one short', checkB1(c).length > 0]) }
+  { const c = clone(rows), w = c.find((x) => x.level === 5); m.push(['B2 a level-5 word without provenance', checkB2([w], {}).length > 0]) }
   { const pv = clone(prov); pv[rows[5].en].sources.pop(); m.push(['B2 one source dropped', checkB2(rows, pv).length > 0]) }
   { const c = clone(rows); c[30].ex = 'It is here.'; m.push(['B3 example without the word', checkB3(c, prov).length > 0]) }
   { const c = clone(rows); c[31].exId = ''; m.push(['B3 no translation', checkB3(c, prov).length > 0]) }
