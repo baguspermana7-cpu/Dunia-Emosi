@@ -368,6 +368,8 @@ for (const rel of PAGES.filter(r => !ONLY || ONLY.test(r))) {
   console.log(`${ok ? '✅' : '❌'} ${rel.padEnd(34)} mapped-left=${mappedN}  unmapped=${unmappedN}  canvas=${canvasN}  text=${r1.text}`)
   if (reach.length) console.log('     pass 2:', reach.join(' → '))
   if (!ok) console.log('     EMOJI ON SCREEN:', chars.map(([ch, e]) => `${ch}${e.mapped ? '(mapped)' : ''}×${e.n} @${[...e.where].join('/')}`).join('  '))
+  // CI keeps only annotations when the log is not readable: name the character and its place there too (CI 8f8694b2 said only unmapped=1)
+  if (!ok && process.env.CI) console.log(`::error::emoji on screen ${rel}: ` + chars.map(([ch, e]) => `U+${ch.codePointAt(0).toString(16).toUpperCase()} ${ch} x${e.n} @${[...e.where].join('/')}`).join('; '))
   await page.close()
 }
 
