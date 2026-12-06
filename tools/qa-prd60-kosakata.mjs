@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // PRD-60 section 27: Kosakata in a real browser. Run: QA_BASE=http://127.0.0.1:<port> node tools/qa-prd60-kosakata.mjs [shots dir]
-//   K1 map: a path of level nodes; level 1 open and marked "Mulai", level 2 locked; no emoji; 0 horizontal scroll
+//   K1 map: a path of level nodes (far locked word-bank levels counted, not drawn); topic level 1 open and marked
+//      "Mulai", level 2 locked, each word-bank unit open at its first level (PRD-66B); no emoji; 0 horizontal scroll
 //   K2 a whole level 1 played with right answers: every step kind renders, the button is on screen and >= 48 px,
 //      the lesson reaches the bottom of the screen (no empty lower half), 3 stars, level 2 opens, points rise
 //   K3 a wrong answer: the bottom sheet turns red and names the right answer; the level then gives fewer than 3 stars
@@ -51,13 +52,15 @@ try {
     await p.setViewport({ width: w, height: h, hasTouch: true, isMobile: w < 900 })
     await p.goto(BASE + '/games/english-kosakata.html', { waitUntil: 'load' })
     await p.waitForFunction(() => window.__kosakata && document.querySelectorAll('.kv-node').length > 10, { timeout: 15000 })
+    // PRD-66B: the word bank joins the map once its level files have loaded; measure the map after that
+    await p.waitForFunction(() => { const k = window.__kosakata, s = window.EnglishBankShipped; return !k.bank || !s || k.bank().loaded.length === s.levels.length }, { timeout: 30000 })
     const tag = `${w}x${h}`
-    const m = await p.evaluate(() => ({ nodes: document.querySelectorAll('.kv-node').length, open: document.querySelectorAll('.kv-node:not([disabled])').length, cur: (document.querySelector('.kv-cur') || {}).dataset?.level, bubble: (document.querySelector('.kv-bubble') || {}).textContent,
-      units: document.querySelectorAll('.kv-unit').length, sndRight: Math.round(innerWidth - document.getElementById('kv-snd').getBoundingClientRect().right), tabsTop: Math.round(document.getElementById('kv-modes').getBoundingClientRect().top - document.querySelector('.u-top').getBoundingClientRect().bottom), emoji: /\p{Extended_Pictographic}/u.test(document.body.innerText), sx: document.documentElement.scrollWidth - innerWidth,
+    const m = await p.evaluate(() => ({ nodes: document.querySelectorAll('.kv-node').length, open: [...document.querySelectorAll('.kv-node:not([disabled])')].filter(n => !/Kata umum \d+,/.test(n.getAttribute('aria-label'))).length, bankOpen: [...document.querySelectorAll('.kv-node:not([disabled])')].filter(n => /Kata umum \d+, bagian 1,/.test(n.getAttribute('aria-label'))).length, more: [...document.querySelectorAll('.kv-more')].reduce((a, e) => a + parseInt(e.textContent), 0), cur: (document.querySelector('.kv-cur') || {}).dataset?.level, bubble: (document.querySelector('.kv-bubble') || {}).textContent,
+      units: document.querySelectorAll('.kv-unit').length, bankUnits: [...document.querySelectorAll('.kv-unit b')].filter(e => /^Kata umum \d+$/.test(e.textContent)).length, sndRight: Math.round(innerWidth - document.getElementById('kv-snd').getBoundingClientRect().right), tabsTop: Math.round(document.getElementById('kv-modes').getBoundingClientRect().top - document.querySelector('.u-top').getBoundingClientRect().bottom), emoji: /\p{Extended_Pictographic}/u.test(document.body.innerText), sx: document.documentElement.scrollWidth - innerWidth,
       xs: [...document.querySelectorAll('.kv-row')].slice(0, 8).map(e => Math.round(e.getBoundingClientRect().left + e.getBoundingClientRect().width / 2)) }))
     const s0 = await st(p)
-    ok(m.nodes === s0.levels && m.open === 1 && m.cur === '1' && m.bubble === 'Mulai' && m.units >= 10 && !m.emoji && m.sx <= 0 && new Set(m.xs).size >= 4 && m.sndRight <= Math.max(24, (w - 880) / 2 + 24) && m.tabsTop >= 0,
-      `K1 ${tag}: ${m.nodes} nodes for ${s0.levels} levels in ${m.units} topics, ${m.open} open, current ${m.cur} "${m.bubble}", path x positions ${m.xs.slice(0, 5).join(' ')}, emoji ${m.emoji}, horizontal scroll ${m.sx}; sound button ${m.sndRight} px from the right edge, learner tabs ${m.tabsTop} px below the top bar`)
+    ok(m.nodes + m.more === s0.levels && m.open === 1 && m.bankOpen === m.bankUnits && m.bankUnits >= 1 && m.cur === '1' && m.bubble === 'Mulai' && m.units >= 10 && !m.emoji && m.sx <= 0 && new Set(m.xs).size >= 4 && m.sndRight <= Math.max(24, (w - 880) / 2 + 24) && m.tabsTop >= 0,
+      `K1 ${tag}: ${m.nodes} nodes + ${m.more} counted for ${s0.levels} levels in ${m.units} units, ${m.open} topic level open, ${m.bankOpen} bank units open at their first level, current ${m.cur} "${m.bubble}", path x positions ${m.xs.slice(0, 5).join(' ')}, emoji ${m.emoji}, horizontal scroll ${m.sx}; sound button ${m.sndRight} px from the right edge, learner tabs ${m.tabsTop} px below the top bar`)
     if (SHOTS) await p.screenshot({ path: `${SHOTS}/kv-map-${tag}.png` })
 
     // K2: level 1, all right
@@ -88,7 +91,7 @@ try {
       `K2 ${tag}: level 1 played right: kinds ${Object.entries(kinds).filter(([k]) => k !== 'fb').map(([k, v]) => k + ' ' + v).join(', ')}; ${stars1} stars, ${done.xp} points; ${geo.length} screens measured, ${badGeo.length} with a layout defect ${badGeo[0] ? JSON.stringify(badGeo[0]).slice(0, 160) : ''}; button bottom at ${Math.min(...geo.map(g => g.goBottom || 9e9))} to ${Math.max(...geo.map(g => g.goBottom || 0))} of ${h}; picture takes at least ${Math.round(Math.min(...arts) * 100)} % of the stage on ${arts.length} screens; page errors ${errs.length} ${errs[0] || ''}`)
     if (SHOTS) { await sleep(900); await p.screenshot({ path: `${SHOTS}/kv-done-${tag}.png` }) }
     await p.click('#kv-tomap'); await sleep(300)
-    const after = await p.evaluate(() => ({ open: document.querySelectorAll('.kv-node:not([disabled])').length, cur: document.querySelector('.kv-cur').dataset.level, done1: document.querySelector('.kv-node[data-level="1"]').classList.contains('kv-done') }))
+    const after = await p.evaluate(() => ({ open: [...document.querySelectorAll('.kv-node:not([disabled])')].filter(n => !/Kata umum \d+,/.test(n.getAttribute('aria-label'))).length, cur: document.querySelector('.kv-cur').dataset.level, done1: document.querySelector('.kv-node[data-level="1"]').classList.contains('kv-done') }))
     ok(after.open === 2 && after.cur === '2' && after.done1, `K2b ${tag}: after the pass ${after.open} levels are open, current is level ${after.cur}, level 1 shown as done ${after.done1}`)
 
     if (w === 390) {

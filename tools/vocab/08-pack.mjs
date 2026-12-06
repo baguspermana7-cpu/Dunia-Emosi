@@ -84,3 +84,5 @@ for (const [stage, lo, hi] of STAGES) for (const [suffix, seed] of SAMPLES) {
 }
 
 console.log('packed', words.length, 'words; sizes', JSON.stringify(sizes))
+// the per-level counts the pages read (09-shipped.mjs), rewritten from the files just packed
+fs.writeFileSync(path.join(outDir, 'shipped.js'), (await import('./09-shipped.mjs')).shippedBody())

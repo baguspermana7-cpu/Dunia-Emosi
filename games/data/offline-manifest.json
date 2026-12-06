@@ -1,6 +1,6 @@
 {
  "about": "PRD-23: files each beranda game needs offline. Built by tools/build-offline-manifest.mjs; do not edit.",
- "bytes": 193386888,
+ "bytes": 193401706,
  "games": {
   "3": {
    "page": "index.html",
@@ -44580,6 +44580,7 @@
     "games/data/dunia-sakuga.js?v=v65.69-20261206a",
     "games/data/dunia-voice.js?v=v65.69-20261206a",
     "games/data/english-audio.js?v=v65.69-20261206a",
+    "games/data/english-bank.js?v=v65.69-20261206a",
     "games/data/english-corpus/bank.js?v=v65.69-20261206a",
     "games/data/english-corpus/doctor.js?v=v65.69-20261206a",
     "games/data/english-corpus/family.js?v=v65.69-20261206a",
@@ -44612,6 +44613,7 @@
     "games/data/session-rhythm.js?v=v65.69-20261206a",
     "games/data/speak.js?v=v65.69-20261206a",
     "games/data/telemetry.js?v=v65.69-20261206a",
+    "games/data/vocab/shipped.js?v=v65.69-20261206a",
     "games/du-buttons.css?v=v65.69-20261206a",
     "games/dunia-palette.css?v=v65.69-20261206a",
     "games/english-adventure.html",

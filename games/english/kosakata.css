@@ -43,6 +43,7 @@ body:not([data-scr="kv-lesson"]) #kv-title { flex: 1 1 auto; }   /* no progress 
 .kv-bubble { position: absolute; top: -34px; padding: 5px 14px; border-radius: 12px; background: #fff; border: 2px solid var(--u-line); font: 800 14px var(--u-font); color: hsl(var(--h) 72% calc(var(--l, 40%) - 6%)); text-transform: uppercase; letter-spacing: .04em; animation: kv-bob 1.4s ease-in-out infinite; pointer-events: none; }
 .kv-bubble::after { content: ''; position: absolute; left: 50%; bottom: -7px; width: 10px; height: 10px; background: #fff; border-right: 2px solid var(--u-line); border-bottom: 2px solid var(--u-line); transform: translateX(-50%) rotate(45deg); }
 .kv-node-stars { display: flex; gap: 1px; margin-top: 10px; }
+.kv-more { margin: 4px auto 18px; max-width: 30ch; text-align: center; font-size: 14px; font-weight: 600; color: var(--dp-ink-2, #5F574D); }   /* PRD-66B: far locked bank levels, counted not drawn */
 .kv-node-stars i { width: 16px; height: 16px; color: #ddd3bd; }
 .kv-node-stars i.on { color: #f5b800; }
 .kv-node-stars svg { width: 100%; height: 100%; fill: currentColor; }

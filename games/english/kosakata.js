@@ -19,6 +19,24 @@
     flame: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-4-1-6 1-10z"/></svg>'
   }
   var meta, idx, mode, les = null, DV = window.DuniaVoice
+  /* the word bank (PRD-66B, owner 2026-12-06 "Kosakata kok masih 649 ... harus ada 15000-20000"): the curated topic
+     words come first; every shipped bank level joins as its own unit ("Kata umum 1".."6") once its file has loaded.
+     Each bank unit opens at its own first level, so a learner does not have to finish the topics first. */
+  var BANK = window.EnglishBank, SHIP = (window.EnglishBankShipped || {}).levels || [], VOC = V, WINDOW = 4
+  function isBank (topic) { return String(topic).indexOf('bank-') === 0 }
+  function withBank () {
+    var have = {}; V.words.forEach(function (r) { have[r[0].toLowerCase()] = 1 })
+    var b = BANK.asVocab(0)
+    return { topics: V.topics.concat(b.topics.map(function (t) { return [t[0], 'Kata umum ' + t[0].slice(5)] })),
+      words: V.words.concat(b.words.filter(function (r) { return !have[r[0].toLowerCase()] })) }
+  }
+  function loadBank () {
+    if (!BANK || !SHIP.length) return
+    var p = Promise.resolve()
+    SHIP.forEach(function (c, i) { p = p.then(function () { return BANK.load(i + 1) }) })   // in order: asVocab keeps the load order
+    p.then(function () { VOC = withBank(); if (!les && !$('kv-map').hidden) map() })
+      .catch(function () { /* offline before the bank was ever loaded: the topic words still work */ })
+  }
 
   function load () {
     var s = null
@@ -32,11 +50,12 @@
   function today () { var d = new Date(); return Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 86400000) }
   function streak () { var n = 0, t = today(); if (meta.days.indexOf(t) < 0) t--; while (meta.days.indexOf(t) >= 0) { n++; t-- } return n }
   function esc (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c] }) }
-  function hueOf (topic) { var i = V.topics.findIndex(function (t) { return t[0] === topic }), k = (i < 0 ? 0 : i) % HUES.length; return HUES[k] + ';--l:' + LIGHT[k] + '%' }   // goes into style="--h:…"
+  function hueOf (topic) { var i = VOC.topics.findIndex(function (t) { return t[0] === topic }), k = (i < 0 ? 0 : i) % HUES.length; return HUES[k] + ';--l:' + LIGHT[k] + '%' }   // goes into style="--h:…"
 
   /* the picture of a word: its photo, else a drawn actor (weather, feeling, person, colour, day), else a letter tile */
   function art (w) {
-    var p = PICS[w.en.toLowerCase()]
+    var p = PICS[w.en.toLowerCase()], bw = BANK && isBank(w.topic) ? BANK.lookup(w.en) : null
+    if (!p && bw && bw.pic) p = [bw.pic]
     if (p) return '<span class="kv-art"><img src="../' + p[0] + Q + '" alt="" decoding="async"></span>'
     var plan = ART ? ART.plan(w.en, {}) : []
     if (plan.length) return '<span class="kv-art en-scene">' + ART.html(plan.slice(0, 1), {}) + '</span>'
@@ -74,24 +93,39 @@
   }
   function map () {
     les = null
-    idx = E.index(V, mode)
+    idx = E.index(VOC, mode)
+    var first = {}, part = {}
+    idx.levels.forEach(function (l) {
+      if (!(l.topic in first)) first[l.topic] = l.n
+      if (isBank(l.topic)) {
+        var k = part[l.topic] = (part[l.topic] || 0) + 1
+        l.name = 'Kata umum ' + l.topic.slice(5) + ', bagian ' + k
+        l.stage = Math.min(k <= 3 ? 1 : k <= 8 ? 2 : k <= 16 ? 3 : 4, mode === 'kecil' ? 3 : 4)   // a bank unit climbs the stages from its own start: new words are met before they are typed
+      }
+    })
+    var openOf = function (l) { return E.unlocked(meta.core, mode, l.n) || (isBank(l.topic) && first[l.topic] === l.n) }
+    var lastOpen = {}; idx.levels.forEach(function (l) { if (isBank(l.topic) && openOf(l)) lastOpen[l.topic] = l.n })
     document.querySelectorAll('.kv-mode').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.mode === mode)) })
     var s = E.stats(idx, meta.core), cur = 1
     while (cur < idx.levels.length && E.starsOf(meta.core, mode, cur) >= 1) cur++
     $('kv-title').textContent = 'Kosakata'; $('kv-bar').hidden = true; $('kv-combo').hidden = true; $('kv-streak').hidden = false; $('kv-xp').hidden = false
-    $('kv-sum').innerHTML = '<div class="kv-sum-n"><b>' + s.seen + '</b> dari ' + s.total + ' kata sudah dikenal, <b>' + s.strong + '</b> sudah kuat</div><span class="kv-meter"><i style="--p:' + (s.seen / s.total).toFixed(3) + '"></i><i class="kv-strong" style="--p:' + (s.strong / s.total).toFixed(3) + '"></i></span>'
+    $('kv-sum').innerHTML = '<div class="kv-sum-n"><b>' + s.seen + '</b> dari ' + s.total.toLocaleString('id-ID') + ' kata sudah dikenal, <b>' + s.strong + '</b> sudah kuat</div><span class="kv-meter"><i style="--p:' + (s.seen / s.total).toFixed(3) + '"></i><i class="kv-strong" style="--p:' + (s.strong / s.total).toFixed(3) + '"></i></span>'
     var nd = E.due(idx, meta.core, today()).length
     if (nd >= 3) $('kv-sum').insertAdjacentHTML('beforeend', '<button type="button" class="u-btn kv-review" id="kv-review">Ulangan hari ini: ' + Math.min(10, nd) + ' kata' + (nd > 10 ? ' (dari ' + nd + ')' : '') + '</button>')
     var html = '', topic = '', prevX = null
+    var hidden = 0
+    var flush = function () { if (hidden) html += '<p class="kv-more">' + hidden + ' level lagi di unit ini, terbuka satu per satu</p>'; hidden = 0 }
     idx.levels.forEach(function (l, i) {
+      if (isBank(l.topic) && l.n > (lastOpen[l.topic] || 0) + WINDOW) { if (l.topic !== topic) { flush(); topic = l.topic } hidden++; return }   // far locked bank levels are not drawn: 1,000+ nodes would weigh on a tablet
       if (l.topic !== topic) {
+        flush()
         topic = l.topic
-        var name = V.topics.find(function (t) { return t[0] === topic })[1], n = idx.levels.filter(function (x) { return x.topic === topic }).length
+        var name = VOC.topics.find(function (t) { return t[0] === topic })[1], n = idx.levels.filter(function (x) { return x.topic === topic }).length
         html += '<div class="kv-unit" style="--h:' + hueOf(topic) + '"><span class="kv-unit-txt"><b>' + esc(name) + '</b><span>' + n + ' level, tahap ' + E.STAGES[l.stage].name + '</span></span>' + unitPic(topic) + '</div>'
         prevX = null
       }
       var x = Math.round(Math.sin(i * 0.9) * 100)
-      var stars = E.starsOf(meta.core, mode, l.n), open = E.unlocked(meta.core, mode, l.n), state = !open ? 'lock' : l.n === cur ? 'cur' : stars ? 'done' : 'open'
+      var stars = E.starsOf(meta.core, mode, l.n), open = openOf(l), state = !open ? 'lock' : l.n === cur ? 'cur' : stars ? 'done' : 'open'
       html += '<div class="kv-row' + (state === 'cur' ? ' kv-row-cur' : '') + '" style="--x:' + x + ';--h:' + hueOf(l.topic) + '">' +
         (prevX === null ? '' : '<svg class="kv-link" viewBox="-150 0 300 100" preserveAspectRatio="none" aria-hidden="true"><path d="M' + (prevX - x) + ' 0C' + (prevX - x) + ' 55 0 45 0 100"/></svg>') +
         '<button type="button" class="kv-node kv-' + state + '" data-level="' + l.n + '"' + (open ? '' : ' disabled') + ' aria-label="Level ' + l.n + ', ' + esc(l.name) + (open ? ', ' + stars + ' bintang' : ', terkunci') + '">' +
@@ -100,6 +134,7 @@
         '<span class="kv-node-stars" aria-hidden="true">' + [1, 2, 3].map(function (k) { return '<i class="' + (stars >= k ? 'on' : '') + '">' + ICON.star + '</i>' }).join('') + '</span></div>'
       prevX = x
     })
+    flush()
     $('kv-path').innerHTML = html
     chips(); show('kv-map')
     // the first levels sit under the learner tabs: stay at the top. A due review is today's task: stay at the top too,
@@ -229,7 +264,7 @@
       var tp = idx.levels[les.n - 1].topic, whole = idx.levels.filter(function (x) { return x.topic === tp }).every(function (x) { return E.starsOf(meta.core, mode, x.n) >= 1 })
       var key = mode + '_' + tp; meta.badges = meta.badges || []
       if (whole && meta.badges.indexOf(key) < 0) {
-        badge = 'Kosakata ' + V.topics.find(function (x) { return x[0] === tp })[1]
+        badge = 'Kosakata ' + VOC.topics.find(function (x) { return x[0] === tp })[1]
         meta.badges = meta.badges.concat(key); save()
         try { if (window.DuniaEmit) window.DuniaEmit('reward', { id: 'kosakata_' + key, kind: 'badge', src: 'kosakata', title: badge }) } catch (e) { /* the book is optional: the lesson result still shows */ }
       }
@@ -281,10 +316,12 @@
   if (!DV.isSet() && meta.sound === false) DV.setMuted(true)   // the page's old switch carries over once
   drawSound()
   map()
+  loadBank()
   window.__kosakata = {
     state: function () { return { due: E.due(idx, meta.core, today()).length, mode: mode, screen: document.body.dataset.scr, xp: meta.xp, streak: streak(), levels: idx.levels.length, words: idx.words.length, lesson: les ? { n: les.n, i: les.i, steps: les.steps.length, kind: les.steps[les.i] && les.steps[les.i].t, done: les.done, combo: les.combo, log: les.log.length } : null } },
     step: function () { return les ? les.steps[les.i] : null },
     start: start,
+    bank: function () { return { shipped: SHIP.slice(), loaded: BANK ? BANK.loaded() : [], words: idx.words.length, levels: idx.levels.length, drawn: document.querySelectorAll('.kv-node').length } },
     stars: function (n) { return E.starsOf(meta.core, mode, n) },
     reset: function () { meta = { v: 1, mode: mode, core: E.newState(), xp: 0, days: [] }; save(); map() }
   }

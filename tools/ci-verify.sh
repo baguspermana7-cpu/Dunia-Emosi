@@ -61,6 +61,8 @@ echo "== English Rangkai (compose from Indonesian): answerable tiles, no second 
 node tools/test-prd66a-compose.mjs --mutate | tail -1
 echo "== English word bank: two-source meanings, levels, SoalEngine pack, 20k scale (PRD-66B)"
 node tools/test-prd66b-vocab.mjs --mutate | tail -1
+echo "== word-bank counts the pages read (vocab/shipped.js) match the level files (PRD-66B)"
+node tools/vocab/09-shipped.mjs --check
 echo "== SoalEngine: extendGame keeps the kereta profile, the answer contract, item-stats size/LRU/report, boot-list size (PRD-72)"
 node tools/test-prd72-soal.mjs | tail -1
 node tools/test-prd72-soal.mjs --mutate >/dev/null 2>&1 && { echo "test-prd72-soal: the mutation passed"; exit 1; } || true
@@ -260,6 +262,8 @@ if [ "${CI_SMOKE:-}" = "1" ]; then
   echo "== English Adventure played by taps: three modes, three help levels, three sizes (PRD-60B)"
   run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd60-english.mjs
   run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd60-kosakata.mjs
+  echo "== Kosakata teaches the word bank: every shipped level loads as its own unit, open at its first level, stage 1 first, map stays light (PRD-66B)"
+  run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd66b-kosakata-bank.mjs
   echo "== English \"Rangkai\": the English sentence built from the Indonesian one, tiers R1-R5, by taps (PRD-66A)"
   run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd66a-compose-page.mjs
   echo "== English home and Kosakata are not flat: a scene, pictures per unit, three hues, locked levels keep their colour (PRD-67)"

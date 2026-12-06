@@ -543,6 +543,8 @@
   if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('controllerchange', function () { setTimeout(warm, 1500) })
   if (!V.isSet() && typeof state.sound === 'boolean') V.setMuted(!state.sound)   // the page's old switch carries over once
   drawSound()
+  // PRD-66B: Kosakata holds the topic words plus the word bank; the tile shows that count, not the old 649
+  try { var nk = (window.EnglishBankShipped || {}).kosakata; if (nk) $('en-vocab-n').textContent = nk.toLocaleString('id-ID') + ' kata bertingkat' } catch (e) {}
   renderMode()
   var seam = /^\?ex=compose&tier=([1-5])$/.exec(location.search), seamW = /^\?ex=spell&w=([a-z][a-z'-]{0,30})$/.exec(location.search)
   if (seam) seamCompose(+seam[1])
