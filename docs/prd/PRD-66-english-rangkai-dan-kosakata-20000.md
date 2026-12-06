@@ -97,10 +97,24 @@ Angka 20.000 adalah target akhir; yang dilaporkan selalu jumlah yang lolos pemer
 
 | Sumber | Dipakai untuk | Lisensi yang harus dicatat di `docs/sources` sebelum dipakai |
 |---|---|---|
-| Daftar frekuensi OpenSubtitles (`hermitdave/FrequencyWords` `en_50k.txt`) | urutan dan tingkat kata | periksa berkas LICENSE repo itu, catat |
+| Daftar frekuensi OpenSubtitles (`hermitdave/FrequencyWords` `en_50k.txt`) | urutan dan tingkat kata | diperiksa 2026-12-06: kode MIT, isi daftar CC BY-SA 4.0 (README repo, bagian License); atribusi wajib di halaman "Sumber" |
 | Wiktionary lewat kaikki.org (ekstrak bahasa Inggris, terjemahan `id`) | arti Indonesia, kelas kata | CC BY-SA, atribusi wajib di halaman "Sumber" |
 | `/usr/share/dict/american-english` (104.334 baris) | saringan ejaan | paket sistem, tidak dikirim |
 | Korpus sendiri (1.121 bentuk kata) | kata yang sudah teruji tetap menang | milik sendiri |
+
+Ukuran calon (diukur 2026-12-06, `en_50k.txt` disaring dengan kamus ejaan sistem, lema kira-kira dengan potong akhiran):
+
+| Baris teratas daftar | Bentuk kata yang ada di kamus | Lema kira-kira |
+|---|---|---|
+| 20.000 | 15.207 | 10.041 |
+| 30.000 | 21.151 | 13.587 |
+| 50.000 | 30.084 | 18.656 |
+
+"vain" di peringkat 5.061, "havoc" di 11.741. Akibatnya: 20.000 LEMA tidak tercapai dari daftar ini saja (paling
+banyak sekitar 18.700 sebelum nama diri dan kata kasar dibuang). Dua jalan, keputusan pemilik: (a) hitung 20.000
+sebagai bentuk kata yang diajarkan (lema + bentuk turunannya yang punya arti sendiri: `careful`, `carefully`,
+`careless`), tercapai dari 30.000 baris teratas; (b) tetap 20.000 lema, dengan sumber frekuensi kedua untuk ekor
+daftar. PRD ini memakai (a) sampai pemilik memilih lain; langkah `01-candidates` mengambil 50.000 baris, bukan 30.000.
 
 Wordnet Bahasa: URL yang dicoba menjawab 404; belum dipakai sampai alamat yang benar ditemukan.
 
