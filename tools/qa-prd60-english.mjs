@@ -34,6 +34,14 @@ async function reply (p, right) {
     await p.click(`[data-opt="${want}"]:not([disabled])`)
   } else if (c.kind === 'typed') {
     await p.type('#en-type', right ? c.answer : 'zzqx'); await p.click('#en-check')
+  } else if (c.kind === 'compose') {   // PRD-66A: the pre-placed word is on the line already, the R5 word is typed
+    const ex = await p.evaluate(() => { const L = window.__english.lesson(), e = L.list[L.i].ex; return { fixed: e.fixed, typeAt: e.typeAt } })
+    const need = c.answer.filter((w, i) => i >= ex.fixed && i !== ex.typeAt)
+    const order = right ? need : need.slice().reverse()
+    if (!right && order.join('|') === need.join('|') && order.length > 1) [order[0], order[1]] = [order[1], order[0]]
+    if (ex.typeAt >= 0) await p.type('#en-rk-type', c.answer[ex.typeAt])
+    for (const t of order) await p.evaluate(t => { const e = [...document.querySelectorAll('#en-bank [data-tile]')].find(e => !e.disabled && e.textContent === t); e.click() }, t)
+    await p.click('#en-check')
   } else {
     const need = c.kind === 'spell' ? c.answer.split('') : c.answer.slice()
     const order = right ? need : need.slice().reverse()
@@ -286,10 +294,11 @@ try {
         seen[c.kind] = (seen[c.kind] || 0) + 1
         const at = `${c.kind} "${c.en}"`
         if (c.kind !== 'reply' && c.kind !== 'choose' && !m.tr) bad.push('no meaning: ' + at)
-        if (!m.img || !m.imgOk) bad.push('no picture or badge: ' + at)
+        if (c.kind !== 'compose' && (!m.img || !m.imgOk)) bad.push('no picture or badge: ' + at)   // PRD-66A: compose shows the Indonesian sentence instead of a picture
         // section 25: the picture is the one built from this sentence, and it moves
         if (m.want === null) bad.push('scene builder missing')
-        else if (m.want && c.kind !== 'choose' && m.got !== m.want) bad.push('scene "' + m.got + '" is not the plan "' + m.want + '": ' + at)
+        else if (m.want && (c.kind === 'choose' || c.kind === 'compose')) { /* no scene: a word picture, or (compose) none at all */ }
+        else if (m.want && m.got !== m.want) bad.push('scene "' + m.got + '" is not the plan "' + m.want + '": ' + at)
         else if (m.want && c.kind !== 'choose') { scenes++; if (m.moving < 1) bad.push('scene does not move: ' + at) }
         if (h >= 560 && (m.reach < 0.93 || m.scroll > 1)) bad.push('lesson ends at ' + Math.round(m.reach * 100) + ' % of the screen (scroll ' + m.scroll + ' px): ' + at)
         if (h >= 560 && m.pic !== null) { fills.push(m.pic); if (m.pic < 0.38) bad.push('picture takes ' + Math.round(m.pic * 100) + ' % of its panel: ' + at) }
@@ -333,7 +342,11 @@ try {
   {
     const { p, errs } = await open(390, 844)
     await pick(p, 'sd', 'sedang'); await p.click('#en-go'); await p.waitForFunction(() => window.__english.lesson(), { timeout: 20000 })
-    for (let k = 0; k < 9; k++) { const c = await cur(p); if (c.kind === 'spell') break; await reply(p, true); await p.click('#en-next'); await sleep(60) }
+    // compose (PRD-66A) takes a share of each lesson, so a spell question may first come in a replay of the level
+    for (let k = 0; k < 40; k++) {
+      if ((await look(p)).screen === 'scr-done') { await p.click('#en-done-again'); await p.waitForFunction(() => !document.getElementById('scr-lesson').hidden, { timeout: 20000 }) }
+      const c = await cur(p); if (c.kind === 'spell') break; await reply(p, true); await p.click('#en-next'); await sleep(60)
+    }
     const c = await cur(p)
     const before = await p.evaluate(() => ({ first: !!document.getElementById('en-first'), on: !document.getElementById('en-help').hidden, b: document.getElementById('en-help').textContent }))
     await p.click('#en-help'); await sleep(50)
@@ -393,6 +406,28 @@ try {
     const back = await p.evaluate(() => location.pathname.split('/').pop()).catch(() => 'unreadable') + (navs.length > 1 ? ' (navigations: ' + navs.join(' > ') + ')' : '')
     ok(v.h >= 48 && v.on && v.top && there === 'english-adventure.html' && back.split(' ')[0] === game + '.html' && errs.length === 0, `L6 ${game}: button "${v.text}" is ${v.h} px, on screen ${v.on}, not covered ${v.top}; a tap opens ${there}; the back button returns to ${back}; errors ${errs.length} ${errs[0] || ''}`)
     await p.close()
+  }
+  // S6: a long word to spell ("thirty-eight", 12 boxes, 14 tiles with the decoys) fits the screen: no page scroll with the
+  // question shown or with the boxes filled, boxes >= 44 px tall, tiles >= 48 px (>= 64 wide on a tablet, as in S1), the
+  // right letters graded right (seam ?ex=spell&w=). The scroll after the answer is reported, not asserted: the feedback
+  // panel is the same height for any word, and the page scrolls "Lanjut" into view.
+  for (const [w, h] of [[1000, 657], [390, 844]]) {
+    const { p, errs, ctx } = await open(w, h)
+    await p.goto(URL + '?ex=spell&w=thirty-eight', { waitUntil: 'load' })
+    await p.waitForFunction(() => { const L = window.__english && window.__english.lesson(); return L && L.q.kind === 'spell' }, { timeout: 20000 })
+    await sleep(300)
+    const m = () => p.evaluate(() => { const r = e => e.getBoundingClientRect(), slots = [...document.querySelectorAll('#en-line .en-slot')], tiles = [...document.querySelectorAll('#en-bank [data-tile]')].filter(e => !e.disabled)
+      return { sy: document.documentElement.scrollHeight - innerHeight, sx: document.documentElement.scrollWidth - innerWidth, n: slots.length, slotH: Math.min(...slots.map(e => r(e).height)), slotW: Math.min(...slots.map(e => r(e).width)),
+        rows: new Set(slots.map(e => Math.round(r(e).top))).size, tileH: tiles.length ? Math.min(...tiles.map(e => r(e).height)) : 99, tileW: tiles.length ? Math.min(...tiles.map(e => r(e).width)) : 99, tiles: tiles.length } })
+    const a = await m(), c = await cur(p)
+    for (const t of c.answer.split('')) await p.evaluate(t => { const e = [...document.querySelectorAll('#en-bank [data-tile]')].find(e => !e.disabled && e.textContent === t); e.click() }, t)
+    await sleep(100)
+    const z = await m()
+    await p.click('#en-check'); await sleep(80)
+    const f = await fb(p), y = await m()
+    ok(c.answer === 'thirty-eight' && a.n === 12 && a.sy <= 1 && a.sx <= 0 && z.sy <= 1 && a.slotH >= 44 && a.slotW >= 44 && a.tileH >= 48 && a.tileW >= (w >= 900 ? 64 : 48) && / ok$/.test(f.cls) && errs.length === 0,
+      `S6 ${w}x${h} spell "${c.answer}": ${a.n} boxes in ${a.rows} row(s), smallest box ${Math.round(a.slotW)}x${Math.round(a.slotH)}, ${a.tiles} tiles smallest ${Math.round(a.tileW)}x${Math.round(a.tileH)}; page scroll ${a.sy} px before, ${z.sy} px filled, ${y.sy} px after the answer (sideways ${a.sx}); verdict "${f.cls}"; errors ${errs.length} ${errs[0] || ''}`)
+    await ctx.close()   // with its service worker: a context left open keeps precaching and slows the pages after it
   }
 } catch (e) { fail++; console.log('  ✗ gate crashed: ' + String(e && e.stack || e).slice(0, 400)) }
 await b.close()

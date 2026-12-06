@@ -246,6 +246,8 @@ if [ "${CI_SMOKE:-}" = "1" ]; then
   echo "== English Adventure played by taps: three modes, three help levels, three sizes (PRD-60B)"
   run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd60-english.mjs
   run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd60-kosakata.mjs
+  echo "== English \"Rangkai\": the English sentence built from the Indonesian one, tiers R1-R5, by taps (PRD-66A)"
+  run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd66a-compose-page.mjs
   echo "== English home and Kosakata are not flat: a scene, pictures per unit, three hues, locked levels keep their colour (PRD-67)"
   run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd67-english-depth.mjs
   run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd63c-kelas1.mjs

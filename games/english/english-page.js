@@ -15,7 +15,7 @@
   var USUAL = { kecil: 'mudah', sd: 'sedang', dewasa: 'sedang' }   // the help level a learner starts with; it can be changed after
   var PICS = window.EnglishPics || {}
   var AUD = window.EnglishAudio || {}   // key word -> spoken clip (PRD-60C stage 1), each one checked by ASR
-  var KIND = { choose: 'Pilih kata untuk gambar ini', cloze: 'Pilih kata yang hilang', typed: 'Ketik kata yang hilang', spell: 'Susun huruf kata yang hilang', order: 'Susun kata menjadi kalimat', reply: 'Pilih balasan yang cocok' }
+  var KIND = { choose: 'Pilih kata untuk gambar ini', cloze: 'Pilih kata yang hilang', typed: 'Ketik kata yang hilang', spell: 'Susun huruf kata yang hilang', order: 'Susun kata menjadi kalimat', reply: 'Pilih balasan yang cocok', compose: 'Susun dalam bahasa Inggris' }
   var SCREENS = ['scr-mode', 'scr-path', 'scr-lesson', 'scr-done']
   var STAR = 'M12 2.5l2.9 6.2 6.6.8-4.9 4.6 1.3 6.6-5.9-3.3-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z'
 
@@ -160,6 +160,31 @@
       show('scr-lesson'); ask()
     }).catch(function () { $('en-err').hidden = false; $('en-err').scrollIntoView({ block: 'center' }) })
   }
+  /* test seams, each acts only with its exact query; without it: nothing.
+     ?ex=compose&tier=N (N 1-5): a short sd lesson of compose exercises of that tier, taken from the level where the
+     engine asks that tier (tools/qa-prd66a-compose-page.mjs).
+     ?ex=spell&w=WORD: one spell exercise (hard: with decoy letters) of the sentence whose key word is WORD
+     (tools/qa-prd60-english.mjs, law S6: a long word fits the screen). */
+  var SEAM_LEVEL = [0, 1, 4, 11, 19, 27]
+  function seamSpell (word) {
+    var units = []
+    E.MODES.forEach(function (m) { for (var l = 1; l <= E.MAX_LEVEL; l++) { var inf = E.levelInfo(m, l); (inf ? inf.units : []).forEach(function (u) { if (units.indexOf(u) < 0) units.push(u) }) } })
+    need(units).then(function () {
+      var row = idx.rows.filter(function (r) { return r.kw === word }).sort(function (x, y) { return (y.mode === 'dewasa') - (x.mode === 'dewasa') })[0]
+      if (!row) throw new Error('no row for ' + word)
+      L = { level: row.level, mode: row.mode, diff: 'sulit', today: E.dayNumber(), list: [{ row: row, ex: E.makeExercise(idx, row, 'spell', 'sulit', 1) }], i: 0, right: 0, hints: 0, helpLeft: E.DIFF_CFG.sulit.hints }
+      show('scr-lesson'); ask()
+    }).catch(function () { $('en-err').hidden = false })
+  }
+  function seamCompose (tier) {
+    var level = SEAM_LEVEL[tier], today = E.dayNumber()
+    need(E.levelInfo('sd', level).units).then(function () {
+      var list = (idx.byLevel.sd[level] || []).filter(function (r) { return E.composeTier(r) === tier }).slice(0, 3).map(function (row) { return { row: row, ex: E.makeExercise(idx, row, 'compose', 'sedang', today) } })
+      if (!list.length) throw new Error('no compose tier ' + tier)
+      L = { level: level, mode: 'sd', diff: 'sedang', today: today, list: list, i: 0, right: 0, hints: 0, helpLeft: E.DIFF_CFG.sedang.hints }
+      show('scr-lesson'); ask()
+    }).catch(function () { $('en-err').hidden = false })
+  }
   /* ── placement test (PRD-60 2.5, 60E): 12 questions, two per level; a level counts when both are right, and the
      first level that does not count ends the test. Nothing goes into the repeat boxes; no help, one try. ── */
   var PLACE_LEVELS = [3, 6, 9, 12, 15, 18]
@@ -215,24 +240,25 @@
     // PRD-60 section 24: a gap, a word to spell or type, words to put in order: without the meaning nobody can know
     // which word or sentence is wanted, so the Indonesian sentence is always there. Only a reply question (the
     // prompt is a whole English sentence) keeps its translation as a help.
-    var meaning = kind === 'spell' || kind === 'typed' || kind === 'cloze' || kind === 'order'
+    var meaning = kind === 'spell' || kind === 'typed' || kind === 'cloze' || kind === 'order' || kind === 'compose'
     var always = meaning || (!L.placement && (ex.help.showId === 'always' || L.mode === 'kecil'))
     var pic = kind === 'choose' ? PICS[q.row.kw] : null
     var wordPic = pic || ((kind === 'spell' || kind === 'typed') ? PICS[q.row.kw] : null)
     var kwLow = String(q.row.kw || '').toLowerCase()
     var listen = (kind === 'spell' || kind === 'typed') && AUD[kwLow] && soundOn() ? '<button type="button" class="u-btn en-hear en-listen" id="en-listen" data-hear="' + esc(kwLow) + '">' + EAR + '<span>Dengar katanya</span></button>' : ''
-    var en = pic ? '' : kind === 'reply' ? esc(ex.prompt.en) : kind === 'order' ? '' : gapText(q.row)
+    var en = pic ? '' : kind === 'reply' ? esc(ex.prompt.en) : kind === 'order' || kind === 'compose' ? '' : gapText(q.row)
     var first = kind === 'spell' && ex.help.firstLetter ? '<div class="en-id" id="en-first">Huruf pertama: <b>' + esc(ex.answer.charAt(0)) + '</b></div>' : ''
     // the picture has no alt text: the alt would be the answer. The Indonesian meaning of the word is the help.
     // the left panel: the picture of the word when it has one, else the badge of the topic (decoration, named as such)
     var tp = topicOf(q.row), q2 = TOKEN ? '?v=' + TOKEN : ''
     // PRD-60 section 25: the picture is built from the sentence itself (english-art.js); the topic badge is the last resort
-    var actors = (kind !== 'choose' && window.EnglishArt) ? EnglishArt.plan(q.row.en, PICS) : []
-    var art = actors.length ? '<div class="en-art en-scene" data-actors="' + actors.map(function (a) { return a.t }).join(' ') + '">' + EnglishArt.html(actors, { base: '../', q: q2 }) + '</div>' : wordPic
+    // PRD-66A compose: the Indonesian sentence is the whole question; a picture drawn from the English sentence would give words away
+    var actors = (kind !== 'choose' && kind !== 'compose' && window.EnglishArt) ? EnglishArt.plan(q.row.en, PICS) : []
+    var art = kind === 'compose' ? '' : actors.length ? '<div class="en-art en-scene" data-actors="' + actors.map(function (a) { return a.t }).join(' ') + '">' + EnglishArt.html(actors, { base: '../', q: q2 }) + '</div>' : wordPic
       ? '<div class="en-art"><div class="en-pics' + (wordPic[2] ? ' en-pics-n' : '') + '">' + new Array((wordPic[2] || 1) + 1).join('<img class="en-pic" src="../' + esc(wordPic[0]) + q2 + '" alt="" width="160" height="160" decoding="async">') + '</div></div>'
       : tp.src ? '<div class="en-art en-art-topic"><img class="en-pic en-topic" src="../' + esc(tp.src) + q2 + '" alt="" width="96" height="96" decoding="async"><span class="en-art-cap">Topik: ' + esc(tp.name) + '</span></div>' : ''
     $('en-prompt').innerHTML = art + '<div class="en-say">' + (en ? '<div class="en-en" lang="en">' + en + '</div>' : '') +
-      '<div class="en-id" id="en-tr"' + (always ? '' : ' hidden') + '>' + esc(pic ? pic[1] : q.row.id) + '</div>' + first + listen + '</div>'
+      '<div class="en-id' + (kind === 'compose' ? ' en-rk-id' : '') + '" id="en-tr" lang="id"' + (always ? '' : ' hidden') + '>' + esc(pic ? pic[1] : kind === 'compose' ? ex.prompt.id : q.row.id) + '</div>' + first + listen + '</div>'
     $('en-prompt').classList.toggle('en-noart', !art)
     var a = $('en-answer')
     if (kind === 'cloze' || kind === 'reply' || kind === 'choose') {
@@ -244,6 +270,13 @@
       a.innerHTML = '<div class="' + (kind === 'spell' ? 'en-slots' : 'en-line') + '" id="en-line" aria-label="Jawabanmu"></div><div class="en-bank' + (kind === 'spell' ? ' en-letters' : '') + '" id="en-bank">' +
         tiles.map(function (t, k) { return '<button type="button" class="u-btn en-tile" lang="en" data-tile="' + k + '">' + esc(t) + '</button>' }).join('') + '</div>'
       a.style.setProperty('--en-n', kind === 'spell' ? ex.answer.length : 1)
+      a.style.setProperty('--en-t', kind === 'spell' ? ex.letters.length : 1)   // the letter tray sizes its tiles from their count
+      if (kind === 'compose' && ex.typeAt >= 0) {   // R5: the key word is typed in a box that sits at its place on the line
+        var inp = document.createElement('input')
+        inp.className = 'en-type en-rk-type'; inp.id = 'en-rk-type'; inp.type = 'text'; inp.lang = 'en'
+        ;['autocomplete', 'off', 'autocapitalize', 'none', 'autocorrect', 'off', 'spellcheck', 'false', 'aria-label', 'Ketik kata ke-' + (ex.typeAt + 1), 'placeholder', 'kata ke-' + (ex.typeAt + 1)].forEach(function (v, k, arr) { if (k % 2 === 0) inp.setAttribute(v, arr[k + 1]) })
+        L.q.inp = inp
+      }
       drawLine()
     }
     var needsCheck = kind !== 'cloze' && kind !== 'reply' && kind !== 'choose'
@@ -303,6 +336,7 @@
   function response () {
     var k = L.q.kind
     if (k === 'typed') return $('en-type').value
+    if (k === 'compose') return composeFull()
     return L.q.built.map(function (b) { return b.text })
   }
   function answer (resp, optButton) {
@@ -342,6 +376,7 @@
     var en = ex.type === 'reply' ? ex.prompt.en + ' ' + ex.answer : q.row.en
     var id = ex.type === 'reply' ? q.row.id + ' ' + (ex.answerId || '') : q.row.id
     say(ok, ok ? 'Benar' : 'Jawaban yang benar', en, id)
+    if (L.q.kind === 'compose') composeResult(ok)
     offerHear(q.row)
     if (L.q.kind === 'spell') {   // the boxes end on the right word; no loose letters are left lying about
       $('en-line').innerHTML = ex.answer.split('').map(function (c) { return '<span class="en-slot on ' + (ok ? 'good' : 'fix') + '" lang="en">' + esc(c) + '</span>' }).join('')
@@ -382,8 +417,52 @@
     ;($('en-done-next').hidden ? $('en-done-again') : $('en-done-next')).focus({ preventScroll: true })
   }
 
+  /* ── compose (PRD-66A): the words before `fixed` are already on the line and stay there; on R5 the word at
+     `typeAt` is typed. The sentence the child built = those words, the placed tiles, the typed word at its place. ── */
+  var LOCK = '<svg aria-hidden="true" class="en-rk-ic" viewBox="0 0 24 24"><path d="M7 10V8a5 5 0 0110 0v2h1v11H6V10zm2 0h6V8a3 3 0 00-6 0z"/></svg>'
+  var CROSS = '<svg aria-hidden="true" class="en-rk-ic" viewBox="0 0 24 24"><path d="M6.4 4.9L12 10.6l5.6-5.7 1.5 1.5-5.7 5.6 5.7 5.6-1.5 1.5-5.6-5.7-5.6 5.7-1.5-1.5 5.7-5.6-5.7-5.6z"/></svg>'
+  function composeNeed (ex) { return ex.answer.length - ex.fixed - (ex.typeAt >= 0 ? 1 : 0) }
+  function composeFull () {
+    var ex = L.list[L.i].ex, full = ex.answer.slice(0, ex.fixed).concat(L.q.built.map(function (b) { return b.text }))
+    if (ex.typeAt >= 0) full.splice(Math.min(ex.typeAt, full.length), 0, L.q.inp.value.trim())
+    return full
+  }
+  function composeReady () {
+    var ex = L.list[L.i].ex
+    return L.q.built.length === composeNeed(ex) && (ex.typeAt < 0 || !!L.q.inp.value.trim())
+  }
+  function drawCompose () {
+    var ex = L.list[L.i].ex, line = $('en-line')
+    var items = ex.answer.slice(0, ex.fixed).map(function (w) { return '<span class="en-fixed" lang="en" aria-label="' + esc(w) + ', sudah terpasang">' + LOCK + esc(w) + '</span>' })
+      .concat(L.q.built.map(function (b, k) { return '<button type="button" class="u-btn en-tile" lang="en" data-back="' + k + '">' + esc(b.text) + '</button>' }))
+    if (L.q.inp) items.splice(Math.min(ex.typeAt, items.length), 0, '<span id="en-rk-slot"></span>')
+    line.innerHTML = items.join('')
+    if (L.q.inp) $('en-rk-slot').replaceWith(L.q.inp)
+    $('en-check').disabled = !composeReady()
+  }
+  function meaningOf (w) { var p = PICS[E.stripPunct(w).toLowerCase()]; return p ? p[1] : '' }
+  // after the answer: every word of the child's sentence marked right or wrong (a cross and an underline, not colour
+  // alone); when wrong, the right sentence comes word by word and a word with a known meaning shows it when tapped
+  function composeResult (ok) {
+    var q = L.list[L.i], ex = q.ex, full = composeFull()
+    $('en-line').innerHTML = full.map(function (w, k) {
+      var good = E.stripPunct(w).toLowerCase() === E.stripPunct(ex.answer[k] || '').toLowerCase()
+      return '<span class="en-rk-out ' + (good ? 'good' : 'bad') + '" lang="en">' + (good ? '' : CROSS + '<span class="en-rk-sr">salah: </span>') + esc(w || '...') + '</span>'
+    }).join('')
+    $('en-bank').hidden = true
+    if (ok) return
+    var en = $('en-fb').querySelector('.en-en')
+    if (!en) return
+    en.innerHTML = E.tokenize(q.row.en).map(function (w, k) {
+      var m = meaningOf(w)
+      return m ? '<button type="button" class="u-btn en-rk-word" data-mean="' + k + '">' + esc(w) + '</button>' : '<span class="en-rk-word">' + esc(w) + '</span>'
+    }).join(' ')
+    if (en.querySelector('[data-mean]')) en.insertAdjacentHTML('afterend', '<div class="en-id en-rk-mean" id="en-rk-mean" aria-live="polite">Ketuk kata untuk melihat artinya.</div>')
+  }
+
   /* ── tiles: tap a tile to put it on the line, tap it on the line to take it back ── */
   function drawLine () {
+    if (L.q.kind === 'compose') return drawCompose()
     if (L.q.kind === 'spell') {   // one box per letter of the word: its length is part of the question
       var n = L.list[L.i].ex.answer.length, h = ''
       for (var k = 0; k < n; k++) { var b = L.q.built[k]; h += b ? '<button type="button" class="en-slot on" lang="en" data-back="' + k + '" aria-label="Kembalikan huruf ' + esc(b.text) + '">' + esc(b.text) + '</button>' : '<span class="en-slot" aria-hidden="true"></span>' }
@@ -407,6 +486,7 @@
     var o = e.target.closest('[data-opt]'), t = e.target.closest('[data-tile]'), back = e.target.closest('[data-back]')
     if (o && !o.disabled) return answer(L.list[L.i].ex.options[+o.dataset.opt], o)
     if (t && !t.disabled && L.q.kind === 'spell' && L.q.built.length >= L.list[L.i].ex.answer.length) return   // every box is full
+    if (t && !t.disabled && L.q.kind === 'compose' && L.q.built.length >= composeNeed(L.list[L.i].ex)) return   // the line has all its words
     if (t && !t.disabled) { t.disabled = true; L.q.built = L.q.built.concat([{ text: t.textContent, tile: t.dataset.tile }]); drawLine() }
     if (back) {
       var b = L.q.built[+back.dataset.back]
@@ -415,10 +495,14 @@
       drawLine()
     }
   })
-  $('en-answer').addEventListener('input', function (e) { if (e.target.id === 'en-type') $('en-check').disabled = !e.target.value.trim() })
-  $('en-answer').addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.id === 'en-type' && e.target.value.trim()) answer(response()) })
+  $('en-answer').addEventListener('input', function (e) { if (e.target.id === 'en-type') $('en-check').disabled = !e.target.value.trim(); if (e.target.id === 'en-rk-type') $('en-check').disabled = !composeReady() })
+  $('en-answer').addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.id === 'en-type' && e.target.value.trim()) answer(response()); if (e.key === 'Enter' && e.target.id === 'en-rk-type' && composeReady()) answer(response()) })
   $('en-check').addEventListener('click', function () { answer(response()) })
-  $('en-fb').addEventListener('click', function (e) { var b = e.target.closest('[data-hear]'); if (b) hear(b.dataset.hear) })
+  $('en-fb').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-hear]'); if (b) hear(b.dataset.hear)
+    var m = e.target.closest('[data-mean]'), out = $('en-rk-mean')
+    if (m && out) { out.innerHTML = '<b lang="en">' + esc(E.stripPunct(m.textContent)) + '</b> = ' + esc(meaningOf(m.textContent)); [].forEach.call($('en-fb').querySelectorAll('[data-mean]'), function (x) { x.setAttribute('aria-pressed', String(x === m)) }) }
+  })
   $('en-prompt').addEventListener('click', function (e) { var b = e.target.closest('[data-hear]'); if (b) hear(b.dataset.hear) })
   $('en-snd').addEventListener('click', function () { put({ sound: !soundOn() }); if (!soundOn()) { stopClip(); ['en-hear', 'en-listen'].forEach(function (i) { var hb = $(i); if (hb) hb.remove() }) } drawSound() })
   $('en-help').addEventListener('click', help)
@@ -437,4 +521,7 @@
   if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('controllerchange', function () { setTimeout(warm, 1500) })
   drawSound()
   renderMode()
+  var seam = /^\?ex=compose&tier=([1-5])$/.exec(location.search), seamW = /^\?ex=spell&w=([a-z][a-z'-]{0,30})$/.exec(location.search)
+  if (seam) seamCompose(+seam[1])
+  if (seamW) seamSpell(seamW[1])
 })()
