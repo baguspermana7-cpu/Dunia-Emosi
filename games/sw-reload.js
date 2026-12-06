@@ -15,6 +15,11 @@
 (function () {
   if (!('serviceWorker' in navigator)) return
   var reloaded = false
+  // leaving the page (a link, a back tap) hides it too; a reload fired there replaced the navigation, so a tap on a
+  // link reloaded the page the child was leaving (CI v65.65, tools/qa-sw-reload-nav.mjs). The next page loads fresh.
+  var leaving = false
+  addEventListener('beforeunload', function () { leaving = true })
+  addEventListener('pageshow', function () { leaving = false })
   function reloadOnce(tag) {
     if (reloaded) return
     // v59.89 — never yank the page out from under an in-flight "Siapkan
@@ -44,6 +49,7 @@
       document.addEventListener('visibilitychange', function onHide() {
         if (document.visibilityState !== 'hidden') return
         document.removeEventListener('visibilitychange', onHide)
+        if (leaving) return
         location.reload()
       })
       return

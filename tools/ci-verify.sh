@@ -231,6 +231,8 @@ if [ "${CI_SMOKE:-}" = "1" ]; then
   run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd67-uae-depth.mjs
   echo "== Persiapan SIM: every answer, exam included, locks and shows right/wrong (icon + word) and the explanation; result lists all with a filter (PRD-65A)"
   run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd65-sim-feedback.mjs
+  echo "== update helper never swallows a navigation: a link after SW_UPDATED lands on its page (sw-reload.js)"
+  run env QA_BASE="http://127.0.0.1:$port" node tools/qa-sw-reload-nav.mjs
   echo "== Relocation to UAE audit: every control tapped, damaged saved data, backup/restore, child delete, exam submit (PRD-59 8.15)"
   run env AUDIT_FAST=1 QA_BASE="http://127.0.0.1:$port" node tools/qa-prd59-audit.mjs
   run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd59-ux.mjs
