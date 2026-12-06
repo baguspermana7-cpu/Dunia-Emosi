@@ -131,6 +131,7 @@ node tools/qa-prd58g-motion.mjs
 echo "== Relocation to UAE: data complete + sourced, real sign art credited, workflow + quiz engines (PRD-59)"
 node tools/test-uae-data.mjs
 node tools/test-uae-engines.mjs
+node tools/test-prd65e-why.mjs   # PRD-65E: every option of every SIM question has its own reason, no new numbers
 
 echo "== shared mastery settles a child near 75 % right, per child (PRD-10)"
 node tools/qa-mastery.mjs

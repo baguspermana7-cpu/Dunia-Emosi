@@ -102,15 +102,28 @@
     var ex = $('q-explain')
     if (answered) {
       ex.hidden = false
-      var right = picked === q.a, ans = q.opts[q.a]
-      ex.innerHTML = '<p><b>' + bi(right ? { id: 'Benar.', en: 'Correct.' } : { id: 'Belum tepat. Jawaban: ' + ans.id + '.', en: 'Not quite. Answer: ' + ans.en + '.' }) + '</b></p><p>' + bi(q.ex) + '</p>' +
-        '<p class="u-muted u-small">' + (q.rule ? esc(q.rule) + '. ' : '') + (en() ? 'Basis: ' : 'Dasar: ') + '<a href="' + esc(q.src) + '" target="_blank" rel="noopener">' + (en() ? 'source' : 'sumber') + '</a>, ' + (en() ? 'checked ' : 'dicek ') + esc(q.asOf) + '.</p>'
+      // PRD-65E: the reason for the option picked, and when it is wrong the reason for the right one, then the
+      // general explanation and its basis
+      var right = picked === q.a
+      ex.innerHTML = whyLine(q, picked, 'pick', true) + (right ? '' : whyLine(q, q.a, 'right', true)) + '<p>' + bi(q.ex) + '</p>' + basisLine(q)
     } else ex.hidden = true
     $('q-prev').disabled = run.i === 0
     var emptyN = run.kind === 'exam' ? run.qs.filter(function (q, i) { return run.picks[i] == null }).length : 0, asking = emptyN && Date.now() - submitArmed <= 6000
     $('q-next').textContent = run.i === run.qs.length - 1 ? (run.kind === 'exam' ? (asking ? 'Kumpulkan? ' + emptyN + ' belum dijawab' : 'Kumpulkan') : 'Selesai') : 'Berikutnya'
     $('q-next').disabled = run.kind !== 'exam' && picked == null
     $('q-quit').textContent = 'Keluar'
+  }
+  // PRD-65E: one line per option shown after an answer: icon + word (not colour only), the option and its own reason
+  var ICON_OK = '<svg class="u-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>', ICON_NO = '<svg class="u-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>'
+  function whyText(q, oi, l) { var r = q.why && q.why[oi]; return esc(q.opts[oi][l]) + (r ? ' \u2014 ' + esc(r[l]) : '') }
+  function whyLine(q, oi, role, both) {
+    var ok = oi === q.a, E = en()
+    var lab = role === 'pick' ? (ok ? (E ? 'Correct. Your pick:' : 'Benar. Pilihan Anda:') : (E ? 'Wrong. Your pick:' : 'Salah. Pilihan Anda:')) : (E ? 'Correct answer:' : 'Jawaban benar:')
+    return '<p class="u-why" data-why="' + role + '" data-ok="' + ok + '">' + (ok ? ICON_OK : ICON_NO) + '<span><b>' + lab + '</b> <span class="u-why-t">' + whyText(q, oi, E ? 'en' : 'id') + '</span>' +
+      (both && !E ? '<span class="u-en" lang="en">' + whyText(q, oi, 'en') + '</span>' : '') + '</span></p>'
+  }
+  function basisLine(q) {
+    return '<p class="u-muted u-small" data-why="basis">' + (q.rule ? esc(q.rule) + '. ' : '') + (en() ? 'Basis: ' : 'Dasar: ') + '<a href="' + esc(q.src) + '" target="_blank" rel="noopener">' + (en() ? 'source' : 'sumber') + '</a>, ' + (en() ? 'checked ' : 'dicek ') + esc(q.asOf) + '.</p>'
   }
   function pick(oi) {
     // PRD-65 §4: an answer locks, in the exam too, and is recorded once, here
@@ -142,7 +155,12 @@
     order = order.filter(function (i) { return run.picks[i] !== run.qs[i].q.a }).concat(order.filter(function (i) { return run.picks[i] === run.qs[i].q.a }))
     $('r-list').innerHTML = order.map(function (i) {
       var q = run.qs[i].q, p = run.picks[i], ok = p === q.a
-      return '<div class="u-panel u-stack" data-ok="' + ok + '"><p><b>' + esc(en() ? q.q.en : q.q.id) + '</b></p>' + (q.sign ? UAESigns.show(q.sign) : '') + (p == null ? '<p class="u-wait">Tidak dijawab</p>' : '<p class="' + (ok ? 'u-right-ans' : 'u-wait') + '">Jawaban Anda: ' + esc(en() ? q.opts[p].en : q.opts[p].id) + '</p>') + '<p class="u-right-ans"><b>Jawaban benar: ' + esc(en() ? q.opts[q.a].en : q.opts[q.a].id) + '</b></p><p class="u-muted">' + esc(en() ? q.ex.en : q.ex.id) + '</p></div>'
+      // PRD-65E: the user's pick with its reason, the right option (with its reason when the pick was not it), the
+      // general explanation and the basis
+      var E = en(), L = E ? 'en' : 'id'
+      return '<div class="u-panel u-stack" data-ok="' + ok + '"><p><b>' + esc(E ? q.q.en : q.q.id) + '</b></p>' + (q.sign ? UAESigns.show(q.sign) : '') +
+        (p == null ? '<p class="u-wait">' + (E ? 'Not answered' : 'Tidak dijawab') + '</p>' : '<p class="u-why ' + (ok ? 'u-right-ans' : 'u-wait') + '" data-why="pick" data-ok="' + ok + '">' + (ok ? ICON_OK : ICON_NO) + '<span><b>' + (E ? (ok ? 'Correct. ' : 'Wrong. ') + 'Your answer:' : (ok ? 'Benar. ' : 'Salah. ') + 'Jawaban Anda:') + '</b> <span class="u-why-t">' + whyText(q, p, L) + '</span></span></p>') +
+        '<p class="u-why u-right-ans" data-why="right" data-ok="true">' + ICON_OK + '<span><b>' + (E ? 'Correct answer:' : 'Jawaban benar:') + '</b> <span class="u-why-t">' + (ok ? esc(q.opts[q.a][L]) : whyText(q, q.a, L)) + '</span></span></p><p class="u-muted">' + esc(E ? q.ex.en : q.ex.id) + '</p>' + basisLine(q) + '</div>'
     }).join('')
     $('r-f-wrong').disabled = !nWrong
     rfilter(nWrong ? 'wrong' : 'all')

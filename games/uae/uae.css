@@ -761,3 +761,9 @@ body[data-mod] .u-chip[aria-pressed="true"] { background: var(--m-deep); border-
 #q-sign .u-sign, #q-sign .u-sign-img { width: 180px; height: 180px; margin: 0 auto; }
 @media (min-width: 700px) { #q-sign .u-sign, #q-sign .u-sign-img { width: 200px; height: 200px; } }
 @media (orientation: landscape) and (max-height: 500px) { #q-sign .u-sign, #q-sign .u-sign-img { width: 120px; height: 120px; } #q-sign:not(:empty) { padding: 8px; } }
+
+/* PRD-65E: after an answer, one line per option shown: icon + word, the option and its own reason */
+.u-why { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 8px; align-items: start; margin: 0 0 8px; }
+.u-why .u-icon { margin-top: 1px; stroke-width: 3; }
+.u-why[data-ok="true"] .u-icon { color: var(--u-done); }
+.u-why[data-ok="false"] .u-icon { color: var(--u-warn); }

@@ -252,6 +252,32 @@ Dikerjakan dengan alur anti-slop yang berlaku (hallmark dulu, pemeriksa taste, i
 Hukum: kontras, target sentuh >= 48 px, tidak ada gulir samping, tiga ukuran layar, tangkapan layar dilihat; isi
 layar terpakai >= 80 % pada 1000x657 (ukur kotak isi dibagi tinggi layar).
 
+## 7a. 65E — Alasan untuk setiap pilihan, benar atau salah
+
+Pemilik (2026-12-06): "baik salah atau benar itu ada penjelasannya dan dasarnya saat pilih itu. Agar aware oh jawaban
+saya salah karena xxx, or oh jawaban saya benar ya ternyata alasannya ini ini."
+
+**Aturan.** Setiap soal membawa empat alasan, satu per pilihan, berurutan seperti `opts`, dalam bahasa Indonesia dan
+Inggris (peta `WHY` di `games/uae/uae-sim-bank.js`, dipasang ke `q.why` sesudah `q()`, jadi id soal dan kunci simpan
+tidak berubah). Pilihan yang benar: mengapa benar. Pilihan yang salah: apa yang keliru dari pilihan itu. Setelah
+menjawab (latihan dan ujian) tampil: "Pilihan Anda: <pilihan> — <alasan>" dengan ikon dan kata Benar/Salah (bukan
+warna saja); bila salah juga "Jawaban benar: <pilihan> — <alasan>"; lalu penjelasan umum `q.ex` dan baris "Dasar:"
+(pasal + tautan sumber + tanggal cek). Mode Inggris memakai teks en. Daftar ulasan di layar hasil memuat isi yang sama
+untuk pilihan pengguna.
+
+**Batas ketelitian.** Sebuah alasan hanya memakai fakta yang sudah ada di `ex`, `opts`, `rule` soal itu atau di sumber
+yang dikutipnya. Tidak boleh ada angka baru (denda, poin, kecepatan, umur, biaya) selain yang sudah ada di `ex`, `opts`
+atau `rule` soal itu. Kalimat pendek (<= 160 huruf), tanpa retorika. `tools/sample-65e.txt` berisi 30 soal acak
+(seed tetap) dengan pilihan salah, alasannya dan dasarnya untuk diperiksa tangan oleh sesi utama.
+
+**Hukum 65E.**
+
+| Hukum | Bukti |
+|---|---|
+| E1 data: 90 soal x 4 alasan id+en tidak kosong; tidak sama dengan `ex`; <= 160 huruf; angka ⊆ angka di ex/opts/rule; alasan benar tanpa "salah/wrong", alasan salah tanpa "benar/correct" | `node tools/test-prd65e-why.mjs` (di `ci-verify --static`) |
+| E2 layar: pilihan benar menampilkan "Pilihan Anda" + alasannya; pilihan salah menampilkan alasannya dan alasan jawaban benar; baris "Dasar" dengan tautan; sama dalam bahasa Inggris; daftar ulasan memuat alasan pilihan pengguna; blok tetap terlihat sesudah gulir otomatis; 390x844, 1000x657, 1280x800 | `tools/qa-prd65-sim-feedback.mjs` (E2a-E2d) |
+| E3 gerbang lama tetap hijau | qa-prd59-uae, qa-prd59-audit, qa-prd59-ux, test-uae-data, qa-game-a11y abudhabi, ci-verify --static |
+
 ## 8. Pembagian kerja dan urutan
 
 Fable merancang, membaca hasil, memutuskan. Opus 5.5 mengerjakan (agen `model: opus`).
