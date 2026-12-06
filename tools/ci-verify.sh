@@ -69,6 +69,9 @@ node tools/test-prd58a-levels.mjs | tail -1
 node tools/test-prd63b-stinky.mjs | tail -1
 node tools/test-prd58a-kinds.mjs | tail -1
 node tools/test-prd58a-kinds.mjs --mutate >/dev/null 2>&1 && { echo "test-prd58a-kinds: the mutation passed"; exit 1; } || true
+echo "== Spelling Adventure: 250+ new pictured words, owner lists untouched (PRD-66C S1)"
+node tools/test-prd66c-spelling.mjs | tail -1
+node tools/test-prd66c-spelling.mjs --mutate | tail -1
 
 echo "== game.js split: every games/hub/*.js part loaded after game.js, same token, precached; game.js only shrinks (audit A-18)"
 node tools/qa-hub-split.mjs
@@ -188,6 +191,8 @@ if [ "${CI_SMOKE:-}" = "1" ]; then
   run env QA_BASE="http://127.0.0.1:$port/" node tools/qa-feeling-checkin.mjs
   echo "== napas bersama: timing, offers at calm moments only, motion"
   run env QA_BASE="http://127.0.0.1:$port/" node tools/qa-breathe.mjs
+  echo "== Spelling Adventure: a round of Park and Tools at 390x844 and 844x390 (PRD-66C S1)"
+  run env QA_BASE="http://127.0.0.1:$port/" node tools/qa-prd66c-spelling-play.mjs
   echo "== Ayo Berhitung keeps each child's book"
   run env QA_URL="http://127.0.0.1:$port/games/ayo-berhitung.html" node tools/qa-ayo-per-child.mjs
   echo "== the age band on the name screen is the one saved, and every game page can read it"

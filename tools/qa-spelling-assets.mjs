@@ -37,10 +37,12 @@ const noTxt = D.WORDS.filter(w => !w.clue || !w.say || !w.id || w.say.toLowerCas
 check(noTxt.length === 0, `every word has a meaning, a definition and a sentence that says it${noTxt.length ? ' — BAD: ' + noTxt.join(', ') : ''}`)
 const dup = D.WORDS.map(w => w.w).filter((w, i, a) => a.indexOf(w) !== i)
 check(dup.length === 0, `no word appears twice${dup.length ? ' — ' + dup.join(', ') : ''}`)
-const noAud = D.WORDS.filter(w => !exists(`assets/spelling/audio/words/${w.w}.webm`)).map(w => w.w)
+// PRD-66C S1: a word with clip:false has no voice (owner 2026-12-06: no new TTS); the page asks for none of its clips
+const VOICED = D.WORDS.filter(w => w.clip !== false)
+const noAud = VOICED.filter(w => !exists(`assets/spelling/audio/words/${w.w}.webm`)).map(w => w.w)
 check(D.WORDS.length >= 30, `word list has ${D.WORDS.length} words`)
 check(noPic.length === 0, `every word has a picture${noPic.length ? ' — MISSING: ' + noPic.join(', ') : ''}`)
-check(noAud.length === 0, `every word has a pronunciation clip${noAud.length ? ' — MISSING: ' + noAud.join(', ') : ''}`)
+check(noAud.length === 0, `every voiced word (${VOICED.length} of ${D.WORDS.length}) has a pronunciation clip${noAud.length ? ' — MISSING: ' + noAud.join(', ') : ''}`)
 const letters = 'abcdefghijklmnopqrstuvwxyz'.split('')
 const noL = letters.filter(l => !exists(`assets/spelling/audio/letters/${l}.webm`))
 check(noL.length === 0, `every letter a-z has a clip${noL.length ? ' — MISSING: ' + noL.join(', ') : ''}`)
@@ -70,8 +72,8 @@ check(spoil.length === 0, `no definition says its own word${spoil.length ? ' —
 const noWordInSay = D.WORDS.filter(w => !new RegExp('\\b' + w.w + '\\b', 'i').test(w.say)).map(w => w.w)
 check(noWordInSay.length === 0, `every sentence uses its word${noWordInSay.length ? ' — ' + noWordInSay.join(', ') : ''}`)
 const TEXT = { definitions: w => D.find(w).clue, sentences: w => D.find(w).say }
-for (const [dir, keys] of [['letters', letters], ['words', D.WORDS.map(w => w.w)], ['definitions', D.WORDS.map(w => w.w)],
-  ['sentences', D.WORDS.map(w => w.w)], ['pos', POSES]]) {
+for (const [dir, keys] of [['letters', letters], ['words', VOICED.map(w => w.w)], ['definitions', VOICED.map(w => w.w)],
+  ['sentences', VOICED.map(w => w.w)], ['pos', POSES]]) {
   for (const k of keys) {
     const f = path.join(ROOT, `assets/spelling/audio/${dir}/${k}.webm`)
     if (!fs.existsSync(f)) { unverified.push(`${dir}/${k} (missing)`); continue }

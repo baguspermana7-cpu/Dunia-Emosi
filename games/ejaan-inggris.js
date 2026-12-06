@@ -106,11 +106,12 @@
     warmed = true
     // every clip, and every word's picture: a word the child never opened
     // online must still show what it means offline
-    var urls = D.WORDS.map(function (x) { return url('audio/words/' + x.w + '.webm') })
+    var voiced = D.WORDS.filter(function (x) { return x.clip !== false })   // words that have clips
+    var urls = voiced.map(function (x) { return url('audio/words/' + x.w + '.webm') })
       .concat('abcdefghijklmnopqrstuvwxyz'.split('').map(function (c) { return url('audio/letters/' + c + '.webm') }))
       .concat(D.WORDS.map(function (x) { return picURL(x) }))
-      .concat(D.WORDS.map(function (x) { return url('audio/definitions/' + x.w + '.webm') }))
-      .concat(D.WORDS.map(function (x) { return url('audio/sentences/' + x.w + '.webm') }))
+      .concat(voiced.map(function (x) { return url('audio/definitions/' + x.w + '.webm') }))
+      .concat(voiced.map(function (x) { return url('audio/sentences/' + x.w + '.webm') }))
       .concat(['noun', 'adjective'].map(function (p) { return url('audio/pos/' + p + '.webm') }))
     var i = 0
     warmLeft = urls.length
@@ -137,6 +138,8 @@
   }
   function play (kind, name, done) {
     if (!opt('voice')) { if (done) done(); return }
+    // a word recorded without a voice (PRD-66C S1) has no word/definition/sentence clip: ask for none
+    if (kind !== 'letters' && kind !== 'pos' && !D.hasClip(name)) { if (done) done(); return }
     try { if (current) { current.onended = null; current.pause() } } catch (e) {}
     var a = clip(kind, name); current = a
     var finished = false

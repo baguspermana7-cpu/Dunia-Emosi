@@ -140,7 +140,7 @@ try {
     // every clip the game asks for is served
     const audio = await page.evaluate(async () => {
       const bad = []
-      for (const w of window.SpellingData.WORDS.map(x => x.w)) { const r = await fetch(window.__g27.audioURL('words', w)); if (r.status !== 200) bad.push(w) }
+      for (const w of window.SpellingData.WORDS.filter(x => x.clip !== false).map(x => x.w)) { const r = await fetch(window.__g27.audioURL('words', w)); if (r.status !== 200) bad.push(w) }
       for (const l of 'abcdefghijklmnopqrstuvwxyz') { const r = await fetch(window.__g27.audioURL('letters', l)); if (r.status !== 200) bad.push(l) }
       return bad
     })
