@@ -47,7 +47,7 @@
       koper: '<g transform="translate(720 150) scale(1.25)"><path d="M22 0h26v-12h-26z" fill="none" stroke="#0b5f6e" stroke-width="5"/>' +
         '<rect width="70" height="50" rx="8" fill="#0c8599"/><rect x="14" width="7" height="50" fill="#0b5f6e"/><rect x="49" width="7" height="50" fill="#0b5f6e"/>' +
         '<circle cx="14" cy="54" r="5" fill="#3b3330"/><circle cx="56" cy="54" r="5" fill="#3b3330"/></g>',
-      family: '<g fill="#862e9c" transform="translate(740 160)"><circle cx="12" cy="0" r="10"/><path d="M0 14h24l3 44H-3z"/>' +
+      family: '<g fill="#a8385e" transform="translate(740 160)"><circle cx="12" cy="0" r="10"/><path d="M0 14h24l3 44H-3z"/>' +
         '<circle cx="44" cy="2" r="9"/><path d="M33 16h22l5 42H28z"/><circle cx="72" cy="22" r="7"/><path d="M64 33h16l2 25H62z"/>' +
         '<circle cx="94" cy="28" r="6"/><path d="M87 38h14l2 20H85z"/></g>',
       ban: '<rect x="1004" y="150" width="7" height="72" fill="#6f7a84"/><circle cx="1007" cy="124" r="30" fill="#fff" stroke="#d52b2b" stroke-width="9"/>' +

@@ -826,3 +826,122 @@ body[data-mod] .u-chip[aria-pressed="true"] { background: var(--m-deep); border-
 .u-trow { display: flex; align-items: center; gap: 8px; }
 .u-trow .u-progress { flex: 1 1 auto; min-width: 60px; }
 .u-srcl { display: inline-flex; align-items: center; min-height: 44px; }
+
+/* PRD-69B one app, not six pages. Patterns only (wallet / banking apps): one primary per section in the tool's own
+   shade, secondary outlined, tertiary as text; a neutral segmented language switch; list rows with an icon column,
+   a title, one metadata line and a chevron; stat cards with tabular numbers and a calm dash when empty.
+   Spacing on a 4/8 px grid; type ladder: display face (h1-h3, one weight) > row title 800 > label 700 > meta 600. */
+:root {
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 20px; --sp-6: 24px; --sp-8: 32px;
+  --fs-meta: 14px; --fs-label: 15px; --fs-body: 16px; --fs-stat: 20px;
+  --fw-meta: 600; --fw-label: 700; --fw-title: 800;
+}
+/* buttons: primary in the module shade (--m-deep is >= 4.5:1 with white), its edge a darker mix of the same hue */
+.u-btn-primary {
+  --pb: var(--m-deep, var(--u-act)); --pb-edge: color-mix(in srgb, var(--pb) 70%, #000);
+  background: var(--pb); color: #fff; border-color: var(--pb-edge); box-shadow: 0 3px 0 var(--pb-edge);
+}
+.u-btn-primary:hover { background: color-mix(in srgb, var(--pb) 88%, #000); }
+.u-btn-primary:active { box-shadow: 0 1px 0 var(--pb-edge); }
+.u-btn-text { background: none; border-color: transparent; box-shadow: none; color: var(--m-deep, var(--u-act)); padding-left: var(--sp-2); padding-right: var(--sp-2); text-decoration: underline; text-underline-offset: 3px; }
+.u-btn-text:hover { background: var(--u-surface-2); }
+.u-btn-text:active { transform: none; box-shadow: none; }
+
+/* segmented control: a sunken track, the chosen option a raised neutral face (no colour fill) */
+.u-lang, .u-seg { display: inline-flex; gap: 0; padding: 0; background: var(--u-surface-2); border: 1px solid var(--u-line); border-radius: var(--sp-3); overflow: visible; }
+.u-lang button, .u-seg button { min-height: 48px; border: 0; border-radius: 11px; background: transparent; color: var(--u-muted); font: var(--fw-title) var(--fs-label)/1.2 var(--u-font); cursor: pointer; transition: background-color 160ms var(--u-ease), color 160ms var(--u-ease); }
+.u-lang button[aria-pressed="true"], .u-seg button[aria-pressed="true"] { background: var(--u-surface); color: var(--u-ink); box-shadow: 0 0 0 1px var(--u-line), 0 2px 4px -1px rgba(92, 60, 18, .22); }
+.u-seg button:focus-visible { outline: 3px solid var(--u-focus); outline-offset: -3px; }
+.u-seg-row { display: grid; gap: var(--sp-2); }
+.u-seg-l { font-size: var(--fs-meta); font-weight: var(--fw-label); color: var(--u-muted); }
+.u-seg { display: flex; width: 100%; }
+.u-seg button { flex: 1 1 0; min-width: 0; padding: 0 var(--sp-2); white-space: nowrap; }
+
+/* SIM home: readiness card = meter + the one next action */
+.u-panel.u-ready { font: inherit; display: grid; gap: var(--sp-3); padding: var(--sp-4) var(--sp-4) var(--sp-5); }
+.u-ready-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--sp-3); }
+.u-ready .u-score { font-size: 40px; line-height: 1; color: var(--m-deep, var(--u-ink)); font-variant-numeric: tabular-nums; }
+.u-meter { height: 12px; }
+.u-ready .u-btn-primary { width: 100%; min-height: 52px; margin-top: var(--sp-1); }
+
+/* list rows: icon column, title + one subtitle line, chevron */
+.u-quick.u-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; background: var(--u-surface); border: 1px solid var(--u-line); border-radius: var(--u-r); overflow: hidden; box-shadow: 0 3px 0 var(--u-line), var(--u-shadow); }
+.u-lrow { display: grid; grid-template-columns: 40px minmax(0, 1fr) 20px; align-items: center; gap: var(--sp-3); width: 100%; min-height: 64px; padding: var(--sp-3) var(--sp-4); margin: 0; background: none; border: 0; border-top: 1px solid var(--u-line); border-radius: 0; font: inherit; color: var(--u-ink); text-align: left; text-decoration: none; cursor: pointer; transition: background-color 160ms var(--u-ease); }
+.u-lrow:first-child { border-top: 0; }
+.u-lrow:hover, .u-lrow:active { background: var(--u-surface-2); }
+.u-lrow:focus-visible { outline: 3px solid var(--u-focus); outline-offset: -3px; }
+.u-lrow-ico { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: color-mix(in srgb, var(--m, var(--u-act)) 16%, var(--u-surface)); color: var(--m-deep, var(--u-act)); }
+.u-lrow-ico .u-icon { width: 22px; height: 22px; }
+.u-lrow-t { display: grid; gap: 2px; min-width: 0; font-weight: var(--fw-title); line-height: 1.3; }
+.u-lrow-sub { font-size: var(--fs-meta); font-weight: var(--fw-meta); color: var(--u-muted); line-height: 1.35; }
+.u-lrow > .u-icon:last-child { width: 20px; height: 20px; color: var(--u-muted); }
+
+/* stat cards: label row, value in tabular numerals, a hint or bar at the foot; equal height per row */
+.u-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-2); align-items: stretch; }
+.u-stats .u-panel { display: flex; flex-direction: column; gap: var(--sp-1); padding: var(--sp-3); min-width: 0; }
+.u-stats .u-stat-wide { grid-column: 1 / -1; }
+.u-stat-l { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-1); min-height: 24px; font-size: var(--fs-meta); font-weight: var(--fw-label); color: var(--u-muted); line-height: 1.3; }
+.u-stat-l .u-tip { margin: -12px -10px -12px 0; flex: none; }
+.u-summary b { font-variant-numeric: tabular-nums; }
+.u-stats b { font-size: var(--fs-stat); font-weight: var(--fw-title); line-height: 1.25; color: var(--u-ink); }
+.u-stats b.u-money { color: var(--u-money); }
+.u-stats b.u-empty { color: var(--u-muted); font-weight: var(--fw-meta); }
+.u-stats .u-progress { margin-top: auto; }
+.u-stat-h { font-size: var(--fs-meta); font-weight: var(--fw-meta); color: var(--u-muted); line-height: 1.35; }
+.u-stat-h[hidden] { display: none; }
+.u-stats b { font-size: clamp(16px, 4.6vw, var(--fs-stat)); }
+.u-nw { white-space: nowrap; }
+/* four across only where every amount fits on its own line(s): money gets the most room */
+@media (min-width: 1000px) {
+  .u-stats { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.3fr); gap: var(--sp-3); }
+  .u-stats .u-stat-wide { grid-column: auto; }
+}
+
+/* Dilarang and Koper rows: lead icon / tick box in its own column on the title line, a metadata line whose chip
+   never wraps and whose text wraps inside its own box (never back under the chip) */
+.u-kp { align-items: start; min-height: 56px; padding: var(--sp-1) 0; }
+.u-kp-mark { width: 44px; height: 48px; }
+.u-kp-t { padding: var(--sp-3) 0 var(--sp-2); font-weight: var(--fw-label); line-height: 1.4; }
+.u-kp > .u-tip { align-self: start; margin: 0 -4px 0 0; }
+.u-kp-meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--sp-1) var(--sp-2); font-weight: var(--fw-meta); line-height: 1.4; }
+.u-kp-meta > .u-tag { flex: none; }
+.u-kp-meta > :not(.u-tag) { flex: 1 1 12ch; min-width: 0; }
+.u-kp-meta > .u-bn-rule { font-weight: var(--fw-label); }
+.u-chip, .u-tag { white-space: nowrap; }
+/* the action accent (links, tips, open markers, ticked boxes) follows the tool too: no shared purple left */
+body[data-mod] { --u-act: var(--m-deep); --u-act-face: var(--m); --u-act-edge: color-mix(in srgb, var(--m-deep) 70%, #000); }
+/* Dilarang: a conditional item (permit, limit, on board) is marked in caution amber, apart from the banned red */
+.u-kp.u-bn-izin .u-kp-mark, .u-kp.u-bn-batas .u-kp-mark, .u-kp.u-bn-pesawat .u-kp-mark { color: var(--u-money); }
+
+/* PRD-69B owner 2026-12-06 colour: the shared calm palette (games/dunia-palette.css, "Kebun Pagi") is the one source.
+   Neutrals and states map to --dp-*; the module colours come from its accent family (measured, white or ink text on
+   each face >= 5:1, each deep shade >= 5.5:1 on the paper). No violet anywhere on these pages. */
+:root {
+  --u-bg: var(--dp-bg); --u-surface: var(--dp-surface); --u-surface-2: var(--dp-surface-2); --u-line: var(--dp-line);
+  --u-ink: var(--dp-ink); --u-muted: var(--dp-ink-2);
+  --u-act: var(--dp-primary); --u-act-face: var(--dp-primary); --u-act-edge: var(--dp-primary-press); --u-on-act: var(--dp-on-primary);
+  --u-done: var(--dp-ok); --u-done-bg: var(--dp-ok-bg);
+  --u-warn: var(--dp-err); --u-warn-bg: var(--dp-err-bg);
+  --u-money: var(--dp-warn); --u-money-bg: var(--dp-warn-bg);
+  --mod-home: var(--dp-sun); --mod-home-deep: var(--dp-warn); --mod-home-on: var(--dp-ink);
+  --mod-docs: #2f62a8; --mod-docs-deep: #27528c; --mod-docs-on: #fff;   /* sky moved 7 deg bluer: >= 30 deg from Koper (PRD-67) */
+  --mod-family: var(--dp-berry); --mod-family-deep: #8e2d4f; --mod-family-on: #fff;
+  --mod-koper: #0e7377; --mod-koper-deep: #0b5f63; --mod-koper-on: #fff;   /* palette teal at hue 182, light enough to read as colour */
+  --mod-ban: var(--dp-coral); --mod-ban-deep: var(--dp-err); --mod-ban-on: #fff;
+  --mod-sim: var(--dp-leaf); --mod-sim-deep: var(--dp-ok); --mod-sim-on: #fff;
+}
+body { background: linear-gradient(180deg, var(--dp-warn-bg) 0, var(--u-bg) 560px) no-repeat, var(--u-bg); }
+.u-top { background: var(--dp-warn-bg); }
+.u-at-on { background: var(--dp-primary-soft); color: var(--dp-primary-press); }
+/* a status tag inside a narrow timeline value drops to its own line as one box; it may wrap only inside that box */
+.u-tl-rows dd .u-tag { display: inline-block; max-width: 100%; white-space: normal; }
+/* Koper: the "most often wrong" list is a caution, so it wears the palette's sun accent (a ring and a badge, never a
+   big fill); the group numbers share it. Koper has no scene on a phone, this is its second colour (PRD-67 F2). */
+#kp-tips { border: 2px solid var(--dp-sun); }
+#kp-tips .u-more > summary { color: var(--dp-warn); }
+#kp-tips .u-more > summary::before { content: ''; flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--dp-sun) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 6v8M12 17.5v.5' stroke='%232F2A25' stroke-width='3' stroke-linecap='round' fill='none'/%3E%3C/svg%3E") center / 18px no-repeat; }
+#kg-nav .u-pmap-n { background: var(--dp-sun); color: var(--dp-ink); }
+/* the departure date is the trip's sun: a sun pill with ink text (8.6:1), the 48 px tap area kept around it */
+.u-kp-dateb { padding: 8px 0; background: var(--dp-sun); background-clip: content-box; border-radius: 999px; color: var(--dp-ink); text-decoration: none; }
+.u-kp-dateb > span:first-child { padding-left: 12px; }
+.u-kp-dateb::after { content: ''; padding-right: 12px; }

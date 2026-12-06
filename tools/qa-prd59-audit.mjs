@@ -34,10 +34,13 @@ const health = p => p.evaluate(() => {
     noName: [...document.querySelectorAll('button, a[href], input:not([type=hidden]):not([hidden]), select')].filter(e => vis(e) && !name(e)).map(e => e.id || e.className || e.tagName).slice(0, 4),
     img: [...document.images].filter(i => vis(i) && i.complete && !i.naturalWidth).map(i => i.src.slice(-40)).slice(0, 4),
     text: document.querySelector('main, .u-wrap').innerText.trim().length,
+    // PRD-69B: the SIM readiness card's one primary opens a practice round, so a first tap can land on a quiz
+    // screen; in English-only mode one question with its answers is ~130-180 characters, not a blank page
+    quiz: (q => !!q && !q.hidden && document.querySelectorAll('#q-opts > *').length >= 2)(document.getElementById('v-quiz')),
     undef: (document.body.innerText.match(/undefined|\[object Object\]|NaN\b/g) || []).slice(0, 3)
   }
 })
-const bad = h => h.wide > 1 || h.dup.length || h.noName.length || h.img.length || h.text < 200 || h.undef.length
+const bad = h => h.wide > 1 || h.dup.length || h.noName.length || h.img.length || h.text < (h.quiz ? 80 : 200) || h.undef.length
 try {
   // A1: tap everything
   for (const f of (process.env.A3_ONLY ? [] : PAGES)) for (const [w, h] of SIZES) for (const lang of ['id', 'en']) {

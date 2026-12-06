@@ -31,7 +31,12 @@
     var r = Q.readiness(B, saved), h = saved.history
     $('ready-pct').textContent = Math.round(r.pct * 100) + '%'
     $('ready-bar').style.setProperty('--p', r.pct)
-    $('ready-text').textContent = r.ready ? 'Siap ujian: 3 ujian terakhir lulus dan semua topik di atas 60 persen.' : !h.length && !Object.keys(saved.q || {}).length ? 'Mulai dari latihan per topik, lalu ujian simulasi.' : 'Perlu latihan: ' + r.weakestTitle + '.'
+    var fresh = !h.length && !Object.keys(saved.q || {}).length
+    $('ready-text').textContent = r.ready ? 'Siap ujian: 3 ujian terakhir lulus dan semua topik di atas 60 persen.' : fresh ? 'Mulai dari latihan per topik, lalu ujian simulasi.' : 'Perlu latihan: ' + r.weakestTitle + '.'
+    // PRD-69B: the one next action, in the readiness card
+    var go = $('ready-go')
+    if (r.ready) { go.dataset.act = 'exam'; go.textContent = 'Mulai ujian simulasi' }
+    else { go.dataset.act = 'topic'; go.dataset.topic = fresh ? B.topics[0].id : r.weakest; go.textContent = fresh ? 'Mulai latihan' : 'Latih topik terlemah' }
     $('topics').innerHTML = B.topics.map(function (t) {
       var s = Q.topicState(B, saved, t.id)
       return '<button type="button" class="u-btn u-topic" data-act="topic" data-topic="' + t.id + '"><span class="u-topic-main"><span>' + esc(t.title) + '</span><span class="u-tag u-stage-' + s.stage + '">' + STAGE[s.stage] + '</span></span>' +

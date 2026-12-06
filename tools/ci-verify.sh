@@ -239,6 +239,8 @@ if [ "${CI_SMOKE:-}" = "1" ]; then
   run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd59-uae.mjs
   echo "== Relocation to UAE is not flat: skyline scene, one colour per tool, >= 3 hues on the first screen (PRD-67)"
   run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd67-uae-depth.mjs
+  echo "== Relocation to UAE reads as one app: module-shade primaries, neutral ID/EN switch, SIM rows, stat cards, no violet (PRD-69B)"
+  run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd69-uae-ui.mjs
   echo "== Persiapan SIM: every answer, exam included, locks and shows right/wrong (icon + word) and the explanation; result lists all with a filter (PRD-65A)"
   run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd65-sim-feedback.mjs
   echo "== Persiapan SIM exam: mode chooser, sign question fits, tab bar hidden, map + flags, quit dialog with resume, 5-minute warning, auto-submit, result actions, low overlap between exams (PRD-65F)"

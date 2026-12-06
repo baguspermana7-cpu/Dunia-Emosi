@@ -275,5 +275,16 @@
 "{0} berkas": "{0} papers",
 "{0} cocok": "{0} found",
 "{0} dari {1} langkah selesai.": "{0} of {1} steps done.",
-"{0} dari {1} langkah selesai. Koper: {2} dari {3} barang siap.": "{0} of {1} steps done. Packing: {2} of {3} items ready."
+"{0} dari {1} langkah selesai. Koper: {2} dari {3} barang siap.": "{0} of {1} steps done. Packing: {2} of {3} items ready.",
+"Perlu disiapkan": "Still to prepare",
+"Sudah dibayar": "Already paid",
+"Isi biaya nyata di tiap langkah": "Enter the real cost in each step",
+"Mulai latihan": "Start practising",
+"Mulai ujian simulasi": "Start the mock test",
+"Latih satu topik sampai dikuasai": "Practise one topic until you master it",
+"Waktu dan jumlah soal seperti ujian asli": "Same time limit and number of questions as the real test",
+"Rambu UAE dengan nama Inggrisnya": "UAE road signs with their English names",
+"Inggris saja": "English only",
+"Ujian asli memakai bahasa Inggris.": "The real test is in English.",
+"sampai": "to"
 }

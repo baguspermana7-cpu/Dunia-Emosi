@@ -100,6 +100,9 @@
     return c.min === c.max ? f(c.min) : f(c.min) + ' sampai ' + f(c.max)
   }
   function moneyText(m) { return m.max ? (m.min === m.max ? rp(m.max) : rp(m.min) + ' sampai ' + rp(m.max)) : 'tanpa biaya sendiri' }
+  // PRD-69B stat cards: an amount never breaks between "Rp" and its number
+  function nw(s) { return '<span class="u-nw">' + esc(s) + '</span>' }
+  function moneyHtml(m) { return m.max ? (m.min === m.max ? nw(rp(m.max)) : nw(rp(m.min)) + ' sampai ' + nw(rp(m.max))) : esc('tanpa biaya sendiri') }
   function persist() { if (!UAEStore.write(KEY, saved)) toast('Tidak bisa menyimpan di perangkat ini'); document.dispatchEvent(new CustomEvent('uae-saved', { detail: saved })) }
   function update(id, patch) { saved = F.apply(saved, id, patch); persist() }
   function inPhase(ph) { return function (s) { return s.phase === ph } }
@@ -121,9 +124,12 @@
     $('sum-done').textContent = p.done + ' dari ' + p.n
     $('sum-bar').style.setProperty('--p', p.n ? p.done / p.n : 0)
     $('sum-items').textContent = p.items.checked + ' dari ' + p.items.total + ' berkas siap'
-    $('sum-money').textContent = moneyText(m)
-    $('sum-actual').textContent = m.actual ? rp(m.actual) : 'belum diisi'
-    $('sum-emp').textContent = rp(m.employer)
+    $('sum-money').innerHTML = moneyHtml(m)
+    // PRD-69B: an empty value is a calm dash with a hint under it, not bold words
+    $('sum-actual').innerHTML = m.actual ? nw(rp(m.actual)) : '—'
+    $('sum-actual').classList.toggle('u-empty', !m.actual)
+    $('sum-actual-h').hidden = !!m.actual
+    $('sum-emp').innerHTML = nw(rp(m.employer))
     $('fx').value = fx()
     $('fx-note').textContent = 'Bawaan ' + D.fx.aedToIdr.toLocaleString('id-ID') + ', per ' + D.fx.asOf + ', sumber ' + D.fx.source + '.'
     var n = F.next(D.steps, saved), box = $('next')

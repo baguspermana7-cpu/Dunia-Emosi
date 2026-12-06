@@ -9,9 +9,10 @@
 <meta name="description" content="Latihan ujian teori SIM Abu Dhabi dalam bahasa Indonesia dan Inggris, dengan kesiapan per topik, riwayat dan alur biaya SIM.">
 <meta name="theme-color" content="#fef9e7">
 <title>Persiapan SIM Abu Dhabi</title>
-<link rel="stylesheet" href="../assets/fonts/fonts.css?v=v65.68-20261206a">
-<link rel="stylesheet" href="du-buttons.css?v=v65.68-20261206a">
-<link rel="stylesheet" href="uae/uae.css?v=v65.68-20261206a">
+<link rel="stylesheet" href="../assets/fonts/fonts.css?v=v65.69-20261206a">
+<link rel="stylesheet" href="du-buttons.css?v=v65.69-20261206a">
+<link rel="stylesheet" href="dunia-palette.css?v=v65.69-20261206a">
+<link rel="stylesheet" href="uae/uae.css?v=v65.69-20261206a">
 </head>
 <body>
 <header class="u-top">
@@ -27,20 +28,25 @@
       <h1>SIM Abu Dhabi</h1>
       <p>Pahami alurnya, lalu latihan ujian teori sampai siap.</p>
     </div>
-    <section class="u-panel u-stack u-ready" aria-labelledby="ready-h">
-      <div class="u-row u-between"><h2 id="ready-h">Kesiapan ujian</h2><span class="u-score" id="ready-pct">0%</span></div>
-      <span class="u-progress"><i id="ready-bar"></i></span>
+    <section class="u-panel u-ready" aria-labelledby="ready-h">
+      <div class="u-ready-head"><h2 id="ready-h">Kesiapan ujian</h2><span class="u-score" id="ready-pct">0%</span></div>
+      <span class="u-progress u-meter"><i id="ready-bar"></i></span>
       <p class="u-small" id="ready-text"></p>
+      <button type="button" class="u-btn u-btn-primary u-noprint" id="ready-go" data-act="topic">Mulai latihan</button>
     </section>
-    <div class="u-quick u-sec u-noprint" role="group" aria-label="Mulai">
-      <a class="u-btn u-btn-primary" href="#topics-h">Latihan per topik</a>
-      <button type="button" class="u-btn" data-act="exam">Ujian simulasi</button>
-      <button type="button" class="u-btn" data-act="process">Langkah dan biaya</button>
-      <button type="button" class="u-btn" data-act="signs">Galeri rambu</button>
+    <div class="u-quick u-list u-sec u-noprint" role="group" aria-label="Mulai">
+      <a class="u-lrow" href="#topics-h"><span class="u-lrow-ico" aria-hidden="true"><svg class="u-icon" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h10"/></svg></span><span class="u-lrow-t">Latihan per topik<span class="u-lrow-sub">Latih satu topik sampai dikuasai</span></span><svg aria-hidden="true" class="u-icon" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></a>
+      <button type="button" class="u-lrow" data-act="exam"><span class="u-lrow-ico" aria-hidden="true"><svg class="u-icon" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg></span><span class="u-lrow-t">Ujian simulasi<span class="u-lrow-sub">Waktu dan jumlah soal seperti ujian asli</span></span><svg aria-hidden="true" class="u-icon" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+      <button type="button" class="u-lrow" data-act="process"><span class="u-lrow-ico" aria-hidden="true"><svg class="u-icon" viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.5 6H15a3 3 0 0 1 0 6H9a3 3 0 0 0 0 6h6.5"/></svg></span><span class="u-lrow-t">Langkah dan biaya<span class="u-lrow-sub" id="proc-stat"></span></span><svg aria-hidden="true" class="u-icon" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+      <button type="button" class="u-lrow" data-act="signs"><span class="u-lrow-ico" aria-hidden="true"><svg class="u-icon" viewBox="0 0 24 24"><path d="M12 3l9 16H3z"/><path d="M12 10v4M12 16.5v.5"/></svg></span><span class="u-lrow-t">Galeri rambu<span class="u-lrow-sub">Rambu UAE dengan nama Inggrisnya</span></span><svg aria-hidden="true" class="u-icon" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
     </div>
-    <div class="u-row u-sec" role="group" aria-label="Bahasa soal">
-      <button type="button" class="u-chip" id="lang-iden" data-act="lang" data-v="iden">Indonesia + Inggris</button>
-      <button type="button" class="u-chip" id="lang-en" data-act="lang" data-v="en">Inggris saja, seperti ujian</button>
+    <div class="u-sec u-seg-row u-noprint">
+      <span class="u-seg-l" id="lang-l">Bahasa soal</span>
+      <div class="u-seg" role="group" aria-labelledby="lang-l">
+        <button type="button" id="lang-iden" data-act="lang" data-v="iden">Indonesia + Inggris</button>
+        <button type="button" id="lang-en" data-act="lang" data-v="en">Inggris saja</button>
+      </div>
+      <span class="u-muted u-small">Ujian asli memakai bahasa Inggris.</span>
     </div>
     <section class="u-sec u-panel u-stack">
       <h2>Ujian simulasi</h2>
@@ -60,15 +66,10 @@
       <ol class="u-jstages" id="journey"></ol>
       <p class="u-muted u-small u-jlegend">Level kategori: <span class="u-tag u-stage-baru">Baru</span> belum dicoba, <span class="u-tag u-stage-belajar">Belajar</span> sudah dicoba, <span class="u-tag u-stage-dikuasai">Dikuasai</span> minimal 80 persen soalnya dijawab benar 3 kali berturut-turut.</p>
     </section>
-    <section class="u-sec u-stack">
-      <h2>Alur, biaya dan rambu</h2>
-      <button type="button" class="u-btn u-wide-btn" data-act="process"><span>Langkah dari SIM Indonesia ke SIM Abu Dhabi<br><span class="u-muted u-small" id="proc-stat"></span></span><svg aria-hidden="true" class="u-icon" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
-      <button type="button" class="u-btn u-wide-btn" data-act="signs"><span>Galeri rambu</span><svg aria-hidden="true" class="u-icon" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
-    </section>
     <section class="u-sec">
       <h2>Riwayat ujian</h2>
       <div id="hist"></div>
-      <div class="u-row u-sec"><button type="button" class="u-btn" data-act="backup">Unduh cadangan</button><button type="button" class="u-btn" data-act="restore">Pulihkan</button>
+      <div class="u-row u-sec"><button type="button" class="u-btn u-btn-text" data-act="backup">Unduh cadangan</button><button type="button" class="u-btn u-btn-text" data-act="restore">Pulihkan</button>
       <input type="file" id="file-restore" accept="application/json,.json" hidden></div>
     </section>
     <details class="u-more u-sec"><summary>Tentang soal latihan</summary><p class="u-muted">Soal latihan disusun dari undang-undang lalu lintas UAE, halaman resmi TAMM, dan sumber yang disebut di setiap jawaban. Bank soal resmi tidak dipublikasikan. Tersimpan otomatis di perangkat ini.</p></details>
@@ -144,18 +145,18 @@
     <div class="u-row u-sec"><button type="button" class="u-btn" data-act="home">Kembali</button></div>
   </section>
 </main>
-<script src="uae/uae-store.js?v=v65.68-20261206a"></script>
-<script src="uae/uae-flow.js?v=v65.68-20261206a"></script>
-<script src="uae/uae-quiz.js?v=v65.68-20261206a"></script>
-<script src="uae/uae-signs-real.js?v=v65.68-20261206a"></script>
-<script src="uae/uae-signs-credits.js?v=v65.68-20261206a"></script>
-<script src="uae/uae-signs.js?v=v65.68-20261206a"></script>
-<script src="uae/uae-docs-data.js?v=v65.68-20261206a"></script>
-<script src="uae/uae-sim-bank.js?v=v65.68-20261206a"></script>
-<script src="uae/uae-sim.js?v=v65.68-20261206a"></script>
-<script src="uae/uae-nav.js?v=v65.68-20261206a"></script>
-<script src="uae/uae-i18n-en.js?v=v65.68-20261206a"></script>
-<script src="uae/uae-i18n.js?v=v65.68-20261206a"></script>
-<script src="sw-reload.js?v=v65.68-20261206a"></script>
+<script src="uae/uae-store.js?v=v65.69-20261206a"></script>
+<script src="uae/uae-flow.js?v=v65.69-20261206a"></script>
+<script src="uae/uae-quiz.js?v=v65.69-20261206a"></script>
+<script src="uae/uae-signs-real.js?v=v65.69-20261206a"></script>
+<script src="uae/uae-signs-credits.js?v=v65.69-20261206a"></script>
+<script src="uae/uae-signs.js?v=v65.69-20261206a"></script>
+<script src="uae/uae-docs-data.js?v=v65.69-20261206a"></script>
+<script src="uae/uae-sim-bank.js?v=v65.69-20261206a"></script>
+<script src="uae/uae-sim.js?v=v65.69-20261206a"></script>
+<script src="uae/uae-nav.js?v=v65.69-20261206a"></script>
+<script src="uae/uae-i18n-en.js?v=v65.69-20261206a"></script>
+<script src="uae/uae-i18n.js?v=v65.69-20261206a"></script>
+<script src="sw-reload.js?v=v65.69-20261206a"></script>
 </body>
 </html>
