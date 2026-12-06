@@ -6,7 +6,7 @@ import fs from 'fs'
 const TAG = process.argv[2] || 'now'
 const OUT = 'tools/qa-out'; fs.mkdirSync(OUT, { recursive: true })
 const IGNORE = /favicon|pokemondb|showdown|net::ERR|Failed to load resource|the server responded|AudioContext|play\(\)|NotAllowedError|autoplay/i
-const BASE = (process.env.QA_BASE || 'http://127.0.0.1:8089') + '/games/'
+const BASE = (process.env.QA_BASE || 'http://127.0.0.1:8089').replace(/\/$/, '') + '/games/'
 const sleep = ms => new Promise(r => setTimeout(r, ms))
 const ORIENTS = [[1024, 768, 'land'], [768, 1024, 'port']]
 

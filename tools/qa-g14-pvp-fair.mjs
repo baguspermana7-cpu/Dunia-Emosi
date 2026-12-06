@@ -25,7 +25,7 @@ async function arena (w, h) {
     localStorage.setItem('g14-tutorial-seen', '1'); sessionStorage.setItem('g14-hinted', '1'); localStorage.removeItem('dunia-pvp-names')
     sessionStorage.setItem('g14Config', JSON.stringify({ level: 1, trainKey: 'aeg_thomas', train: 'aeg_thomas', difficulty: 'easy' }))
   })
-  for (const t of [45000, 120000]) { try { await page.goto((process.env.QA_BASE || 'http://127.0.0.1:8089') + '/games/balapan-kereta.html', { waitUntil: 'domcontentloaded', timeout: t }); break } catch (_) {} }
+  for (const t of [45000, 120000]) { try { await page.goto((process.env.QA_BASE || 'http://127.0.0.1:8089').replace(/\/$/, '') + '/games/balapan-kereta.html', { waitUntil: 'domcontentloaded', timeout: t }); break } catch (_) {} }
   await sleep(2500)
   await page.evaluate(() => { try { const t = TRAIN_MAP['aeg_thomas']; S.trainCfg = { ...t, variant: 1 }; window.selectedTrainKey = t.key } catch (e) {} window.g14GoRace() })
   await sleep(500)

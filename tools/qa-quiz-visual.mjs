@@ -4,7 +4,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms))
 // g14 BOOST quiz
 const p=await b.newPage(); await p.setViewport({width:844,height:390,deviceScaleFactor:1})
 await p.evaluateOnNewDocument(()=>sessionStorage.setItem('g14Config',JSON.stringify({level:3,trainKey:'aeg_thomas',train:'aeg_thomas',difficulty:'easy'})))
-await p.goto((process.env.QA_BASE || 'http://127.0.0.1:8089') + '/games/balapan-kereta.html',{waitUntil:'domcontentloaded',timeout:30000})
+await p.goto((process.env.QA_BASE || 'http://127.0.0.1:8089').replace(/\/$/, '') + '/games/balapan-kereta.html',{waitUntil:'domcontentloaded',timeout:30000})
 await sleep(1800)
 await p.evaluate(()=>{try{const t=(typeof TRAIN_MAP!=='undefined'&&TRAIN_MAP['aeg_thomas'])||null;if(t){S.trainCfg={...t,variant:1}}if(typeof startRace==='function')startRace()}catch(e){}})
 await sleep(2500)

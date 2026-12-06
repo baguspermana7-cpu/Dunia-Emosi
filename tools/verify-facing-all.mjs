@@ -11,7 +11,7 @@ const errsAll = []
 for (const name of NAMES) {
   const p = await b.newPage(); await p.setViewport({ width:412, height:915, deviceScaleFactor:2 })
   p.on('pageerror', e => errsAll.push(name+': '+e.message))
-  await p.goto((process.env.QA_BASE || 'http://127.0.0.1:8089') + '/games/balapan-kereta.html',{waitUntil:'domcontentloaded'}); await wait(2300)
+  await p.goto((process.env.QA_BASE || 'http://127.0.0.1:8089').replace(/\/$/, '') + '/games/balapan-kereta.html',{waitUntil:'domcontentloaded'}); await wait(2300)
   await p.evaluate(()=>{const t=[...document.querySelectorAll('button,.cat-btn,[onclick]')].find(x=>/thomas|aeg|friends/i.test(x.textContent));if(t)t.click()}); await wait(600)
   const picked = await p.evaluate((nm)=>{const c=[...document.querySelectorAll('.train-card,[class*=card]')].find(x=>x.textContent.toLowerCase().includes(nm.toLowerCase()));if(c){c.click();return true}return false}, name)
   await wait(350)

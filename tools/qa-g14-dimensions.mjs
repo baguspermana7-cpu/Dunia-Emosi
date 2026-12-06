@@ -24,7 +24,7 @@ for (const [w, h, tag] of VPS) {
   page.on('console', m => { if (m.type() === 'error') errs.push(m.text()) })
   page.on('pageerror', e => errs.push('PE:' + e.message))
   await page.evaluateOnNewDocument(() => sessionStorage.setItem('g14Config', JSON.stringify({ level: 3, trainKey: 'aeg_thomas', train: 'aeg_thomas', difficulty: 'easy' })))
-  try { await page.goto((process.env.QA_BASE || 'http://127.0.0.1:8089') + '/games/balapan-kereta.html', { waitUntil: 'domcontentloaded', timeout: 30000 }) } catch (e) { errs.push('GOTO ' + e.message) }
+  try { await page.goto((process.env.QA_BASE || 'http://127.0.0.1:8089').replace(/\/$/, '') + '/games/balapan-kereta.html', { waitUntil: 'domcontentloaded', timeout: 30000 }) } catch (e) { errs.push('GOTO ' + e.message) }
   await sleep(1800)
   await page.evaluate(() => { try { const t = (typeof TRAIN_MAP !== 'undefined' && TRAIN_MAP['aeg_thomas']) || null; if (t) { S.trainCfg = { ...t, variant: 1 } } if (typeof startRace === 'function') startRace() } catch (e) {} })
   // POLL until the player sprite AND both NPC train nodes have loaded (no fixed-sleep guess)

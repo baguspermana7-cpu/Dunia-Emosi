@@ -35,7 +35,7 @@ for (const vp of VIEWPORTS) {
     page.on('console', m => { if (m.type() === 'error') errs.push(m.text()) })
     page.on('pageerror', e => errs.push('PAGEERROR: ' + e.message))
 
-    await page.goto((process.env.QA_BASE || 'http://127.0.0.1:8089') + '/games/pokemon-run.html', {
+    await page.goto((process.env.QA_BASE || 'http://127.0.0.1:8089').replace(/\/$/, '') + '/games/pokemon-run.html', {
       waitUntil: 'domcontentloaded', timeout: 30000,
     })
 

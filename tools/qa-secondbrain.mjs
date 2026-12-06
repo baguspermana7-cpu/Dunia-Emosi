@@ -6,7 +6,7 @@
 import puppeteer from 'puppeteer'
 import fs from 'fs'
 
-const URL = (process.env.QA_BASE || 'http://127.0.0.1:8089') + '/secondbrain.html'
+const URL = (process.env.QA_BASE || 'http://127.0.0.1:8089').replace(/\/$/, '') + '/secondbrain.html'
 const OUT = 'tools/qa-out'
 fs.mkdirSync(OUT, { recursive: true })
 
@@ -172,7 +172,7 @@ const idxChecks = []
   const errors = []
   page.on('console', m => { if (m.type() === 'error') errors.push(m.text()) })
   page.on('pageerror', e => errors.push('PAGEERROR: ' + e.message))
-  try { await page.goto((process.env.QA_BASE || 'http://127.0.0.1:8089') + '/index.html', { waitUntil: 'networkidle2', timeout: 25000 }) }
+  try { await page.goto((process.env.QA_BASE || 'http://127.0.0.1:8089').replace(/\/$/, '') + '/index.html', { waitUntil: 'networkidle2', timeout: 25000 }) }
   catch (e) { errors.push('GOTO: ' + e.message) }
   await new Promise(r => setTimeout(r, 1500))
   const link = await page.evaluate(() => {

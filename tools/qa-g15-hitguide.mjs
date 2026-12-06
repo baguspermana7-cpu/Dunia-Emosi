@@ -137,7 +137,7 @@ try {
     const errors = []
     page.on('pageerror', e => errors.push(String(e.message).slice(0, 140)))
     await page.setViewport({ width: 1100, height: 700 })
-    await page.goto((process.env.QA_BASE || 'http://127.0.0.1:8089') + '/games/balapan-kereta-side.html',
+    await page.goto((process.env.QA_BASE || 'http://127.0.0.1:8089').replace(/\/$/, '') + '/games/balapan-kereta-side.html',
       { waitUntil: 'domcontentloaded', timeout: 45000 })
     await sleep(7000)
     // dismiss the tutorial the way a child does, then let the race run

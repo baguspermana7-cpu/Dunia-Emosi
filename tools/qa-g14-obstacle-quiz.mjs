@@ -3,7 +3,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms))
 const b=await puppeteer.launch({headless:'new',args:['--no-sandbox']})
 const p=await b.newPage(); await p.setViewport({width:900,height:500})
 const errs=[]; p.on('console',m=>{if(m.type()==='error')errs.push(m.text())}); p.on('pageerror',e=>errs.push('PE:'+e.message))
-await p.goto((process.env.QA_BASE || 'http://127.0.0.1:8089') + '/games/balapan-kereta.html',{waitUntil:'domcontentloaded'})
+await p.goto((process.env.QA_BASE || 'http://127.0.0.1:8089').replace(/\/$/, '') + '/games/balapan-kereta.html',{waitUntil:'domcontentloaded'})
 await sleep(2500)
 // Force minimal running state and invoke the obstacle challenge directly.
 const t=await p.evaluate(()=>{

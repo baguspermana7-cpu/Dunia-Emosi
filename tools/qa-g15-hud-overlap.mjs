@@ -7,7 +7,7 @@
 // become unreadable where they cross.
 import puppeteer from 'puppeteer'
 
-const URL = (process.env.QA_BASE || 'http://127.0.0.1:8089') + '/games/lokomotif-pemberani.html'
+const URL = (process.env.QA_BASE || 'http://127.0.0.1:8089').replace(/\/$/, '') + '/games/lokomotif-pemberani.html'
 const sleep = ms => new Promise(r => setTimeout(r, ms))
 const fails = []
 const check = (ok, msg) => { console.log(`${ok ? 'PASS' : 'FAIL'}  ${msg}`); if (!ok) fails.push(msg) }

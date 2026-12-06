@@ -4,7 +4,7 @@ import puppeteer from 'puppeteer'
 import fs from 'fs'
 
 const OUT  = 'tools/qa-out'
-const URL  = (process.env.QA_BASE || 'http://127.0.0.1:8089') + '/games/pokemon-bawah-laut.html'
+const URL  = (process.env.QA_BASE || 'http://127.0.0.1:8089').replace(/\/$/, '') + '/games/pokemon-bawah-laut.html'
 const IGNORE = /favicon|pokemondb|showdown|play\.pokemonshowdown|net::ERR|Failed to load resource|ERR_INTERNET|googleapis|gstatic|unpkg/i
 
 fs.mkdirSync(OUT, { recursive: true })

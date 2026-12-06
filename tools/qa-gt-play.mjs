@@ -28,7 +28,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms))
 const fails = []
 let passes = 0
 const check = (ok, msg) => { if (ok) passes++; else { fails.push(msg); console.log('❌ ' + msg) } }
-const URL = (process.env.QA_BASE || 'http://127.0.0.1:8089') + '/games/garasi-tempur.html'
+const URL = (process.env.QA_BASE || 'http://127.0.0.1:8089').replace(/\/$/, '') + '/games/garasi-tempur.html'
 const sizes = v => v === 'none' ? [] : v.split(',').map(s => s.split('x').map(Number))
 const SIZES = sizes(process.env.QA_SIZES || '390x844,844x390,360x740,768x1024,1024x768,1280x800')
 // 2-player runs: a landscape tablet (the usual way two kids share one) and a phone in portrait

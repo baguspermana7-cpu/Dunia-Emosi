@@ -40,7 +40,7 @@ for (const lv of levels) {
     sessionStorage.setItem('g14Config', JSON.stringify({ level, trainKey: 'aeg_thomas', train: 'aeg_thomas', difficulty: 'easy' }))
   }, lv)
   try {
-    await page.goto((process.env.QA_BASE || 'http://127.0.0.1:8089') + '/games/balapan-kereta.html', { waitUntil: 'networkidle2', timeout: 20000 })
+    await page.goto((process.env.QA_BASE || 'http://127.0.0.1:8089').replace(/\/$/, '') + '/games/balapan-kereta.html', { waitUntil: 'networkidle2', timeout: 20000 })
     await new Promise(r => setTimeout(r, 1500))
     await page.evaluate(() => { try { const t = TRAIN_MAP['aeg_thomas']; if (t) { S.trainCfg = { ...t, variant: 1 }; window.selectedTrainKey = t.key } if (typeof startRace === 'function') startRace() } catch (e) {} })
     await new Promise(r => setTimeout(r, 3000))

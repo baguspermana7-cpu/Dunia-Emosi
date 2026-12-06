@@ -3,7 +3,7 @@ const IGNORE=/favicon|net::ERR|Failed to load resource/i
 const b=await puppeteer.launch({headless:'new',args:['--no-sandbox','--use-gl=swiftshader']})
 const p=await b.newPage(); await p.setViewport({width:1100,height:900,deviceScaleFactor:1})
 const errs=[]; p.on('console',m=>{if(m.type()==='error')errs.push(m.text())}); p.on('pageerror',e=>errs.push('PE:'+e.message))
-await p.goto((process.env.QA_BASE || 'http://127.0.0.1:8089') + '/plan-pokemon-parallax.html',{waitUntil:'networkidle2',timeout:30000})
+await p.goto((process.env.QA_BASE || 'http://127.0.0.1:8089').replace(/\/$/, '') + '/plan-pokemon-parallax.html',{waitUntil:'networkidle2',timeout:30000})
 await new Promise(r=>setTimeout(r,2500))
 await p.screenshot({path:'tools/qa-out/pokeparallax-run.png'})
 // switch scenes

@@ -3,7 +3,7 @@ import puppeteer from 'puppeteer'
 import path from 'path'; import { fileURLToPath } from 'url'
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const OUT = path.join(__dirname, 'qa-screenshots')
-const BASE = (process.env.QA_BASE || 'http://127.0.0.1:8089') + '/games'
+const BASE = (process.env.QA_BASE || 'http://127.0.0.1:8089').replace(/\/$/, '') + '/games'
 const wait = ms => new Promise(r => setTimeout(r, ms))
 const browser = await puppeteer.launch({ headless: 'new', args: ['--no-sandbox','--disable-setuid-sandbox','--disable-dev-shm-usage'] })
 const run = async (name, url, drive) => {

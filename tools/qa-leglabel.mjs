@@ -29,7 +29,7 @@ let failed = false
     sessionStorage.setItem('g15Config', JSON.stringify({ level }))
   }, G15_LEVEL)
   try {
-    await page.goto((process.env.QA_BASE || 'http://127.0.0.1:8089') + '/games/lokomotif-pemberani.html', { waitUntil: 'networkidle2', timeout: 25000 })
+    await page.goto((process.env.QA_BASE || 'http://127.0.0.1:8089').replace(/\/$/, '') + '/games/lokomotif-pemberani.html', { waitUntil: 'networkidle2', timeout: 25000 })
   } catch (e) { errors.push('GOTO: ' + e.message) }
   await sleep(1200)
 
@@ -96,7 +96,7 @@ let failed = false
     try { localStorage.setItem('g14s-tutorial-seen', '1') } catch (_) {}
   })
   try {
-    await page.goto((process.env.QA_BASE || 'http://127.0.0.1:8089') + '/games/balapan-kereta-side.html', { waitUntil: 'networkidle2', timeout: 25000 })
+    await page.goto((process.env.QA_BASE || 'http://127.0.0.1:8089').replace(/\/$/, '') + '/games/balapan-kereta-side.html', { waitUntil: 'networkidle2', timeout: 25000 })
   } catch (e) { errors.push('GOTO: ' + e.message) }
   await sleep(1500)
   await page.evaluate(() => { try { document.body.click() } catch (_) {} })

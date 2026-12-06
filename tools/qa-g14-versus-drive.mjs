@@ -10,7 +10,7 @@ import fs from 'fs'
 const OUT = 'tools/qa-out'; fs.mkdirSync(OUT, { recursive: true })
 const IGNORE = /favicon|pokemondb|showdown|net::ERR|Failed to load resource|googleapis|gstatic|unpkg/i
 const sleep = ms => new Promise(r => setTimeout(r, ms))
-const URL = (process.env.QA_BASE || 'http://127.0.0.1:8089') + '/games/balapan-kereta.html'
+const URL = (process.env.QA_BASE || 'http://127.0.0.1:8089').replace(/\/$/, '') + '/games/balapan-kereta.html'
 
 const browser = await puppeteer.launch({ headless: 'new', args: ['--no-sandbox', '--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'] })
 let fail = 0

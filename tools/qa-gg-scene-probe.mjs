@@ -53,7 +53,7 @@ await p.evaluateOnNewDocument(cfg => {
   }
 }, CFG)
 
-await p.goto((process.env.QA_BASE || 'http://127.0.0.1:8089') + '/games/film/batwheels-gotham-getaway/index.html', { waitUntil: 'domcontentloaded', timeout: 60000 })
+await p.goto((process.env.QA_BASE || 'http://127.0.0.1:8089').replace(/\/$/, '') + '/games/film/batwheels-gotham-getaway/index.html', { waitUntil: 'domcontentloaded', timeout: 60000 })
 for (let i = 0; i < 40 && !(await p.evaluate(() => window.__hookScene && window.__hookScene())); i++) await sleep(500)
 for (let i = 0; i < 40 && !(await p.evaluate(() => !!window.__sm)); i++) await sleep(500)
 // Do NOT force the Game scene: starting it directly skips LevelSelect, where the

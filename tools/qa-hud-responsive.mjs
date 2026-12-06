@@ -31,13 +31,13 @@ const VIEWPORTS = [
 const GAMES = [
   {
     key: 'g15',
-    url: (process.env.QA_BASE || 'http://127.0.0.1:8089') + '/games/lokomotif-pemberani.html',
+    url: (process.env.QA_BASE || 'http://127.0.0.1:8089').replace(/\/$/, '') + '/games/lokomotif-pemberani.html',
     seed: () => { sessionStorage.setItem('g15Config', JSON.stringify({ level: 1 })) },
     boot: () => { const c = document.querySelector('#train-grid .tcard'); if (c) c.click() },
   },
   {
     key: 'g14side',
-    url: (process.env.QA_BASE || 'http://127.0.0.1:8089') + '/games/balapan-kereta-side.html',
+    url: (process.env.QA_BASE || 'http://127.0.0.1:8089').replace(/\/$/, '') + '/games/balapan-kereta-side.html',
     seed: () => {
       sessionStorage.setItem('g14-side-train', 'aeg_thomas')
       localStorage.setItem('g14s-tutorial-seen', '1')

@@ -3,7 +3,7 @@
 // beat stays smooth at 4x CPU; the m3 rescue is staged on the real perch (ladder, hop, ride, retract, cancel).   node tools/qa-mojo-fx.mjs   (needs the dev server on :8081)
 import puppeteer from 'puppeteer';
 import assert from 'node:assert/strict';
-const URL=(process.env.QA_BASE || 'http://127.0.0.1:8089') + '/games/mojo-swoptops.html?unlock=1';
+const URL=(process.env.QA_BASE || 'http://127.0.0.1:8089').replace(/\/$/, '') + '/games/mojo-swoptops.html?unlock=1';
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const browser=await puppeteer.launch({headless:true,args:['--no-sandbox','--disable-dev-shm-usage','--autoplay-policy=no-user-gesture-required']});
 const errors=[];let passed=0;const ok=(c,m)=>{assert.ok(c,m);passed++};

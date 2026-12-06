@@ -48,7 +48,7 @@ try {
   })
   let loaded = false
   for (const t of [45000, 120000]) {
-    try { await p.goto((process.env.QA_BASE || 'http://127.0.0.1:8089') + '/games/gym-pokemon.html', { waitUntil: 'domcontentloaded', timeout: t }); loaded = true; break } catch (_) {}
+    try { await p.goto((process.env.QA_BASE || 'http://127.0.0.1:8089').replace(/\/$/, '') + '/games/gym-pokemon.html', { waitUntil: 'domcontentloaded', timeout: t }); loaded = true; break } catch (_) {}
   }
   check(loaded, 'gym page loads')
   if (!loaded) throw new Error('no page')

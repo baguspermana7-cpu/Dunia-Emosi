@@ -30,7 +30,7 @@ try {
     await p.setViewport({ width: w, height: h, isMobile: w < 900, hasTouch: true })
     let ok = false
     for (const t of [45000, 120000]) {
-      try { await p.goto((process.env.QA_BASE || 'http://127.0.0.1:8089') + '/games/ejaan-inggris.html', { waitUntil: 'networkidle2', timeout: t }); ok = true; break } catch (_) {}
+      try { await p.goto((process.env.QA_BASE || 'http://127.0.0.1:8089').replace(/\/$/, '') + '/games/ejaan-inggris.html', { waitUntil: 'networkidle2', timeout: t }); ok = true; break } catch (_) {}
     }
     if (!ok) { fails.push(`${w}x${h}: page did not load`); await p.close(); continue }
     await sleep(800)

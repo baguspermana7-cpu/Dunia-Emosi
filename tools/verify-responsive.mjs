@@ -18,7 +18,7 @@ for (const [gid, file, drive] of GAMES) {
   for (const [w,h,label] of SIZES) {
     const p = await b.newPage(); await p.setViewport({ width:w, height:h })
     const errs=[]; p.on('pageerror',e=>errs.push(e.message)); p.on('console',m=>{if(m.type()==='error')errs.push(m.text())})
-    await p.goto((process.env.QA_BASE || 'http://127.0.0.1:8089') + '/games/'+file,{waitUntil:'domcontentloaded'}); await wait(2400)
+    await p.goto((process.env.QA_BASE || 'http://127.0.0.1:8089').replace(/\/$/, '') + '/games/'+file,{waitUntil:'domcontentloaded'}); await wait(2400)
     try { await drive(p) } catch(_){}
     await wait(5500)
     // horizontal overflow check

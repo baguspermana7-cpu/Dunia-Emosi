@@ -15,7 +15,7 @@ try {
     await p.setViewport({ width: w, height: h, isMobile: true, hasTouch: true })
     const errs = []; p.on('pageerror', e => errs.push(e.message))
     const cdp = await p.target().createCDPSession(); await cdp.send('Network.setBypassServiceWorker', { bypass: true })
-    await p.goto((process.env.QA_BASE || 'http://127.0.0.1:8089') + '/games/stinky-dirty.html', { waitUntil: 'networkidle2', timeout: 120000 })
+    await p.goto((process.env.QA_BASE || 'http://127.0.0.1:8089').replace(/\/$/, '') + '/games/stinky-dirty.html', { waitUntil: 'networkidle2', timeout: 120000 })
     await p.evaluate(() => { __sd.set('rm', false); __sd.set('voice', false) })
     await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 })
     // story with travel (Pip flies, the ball drops, Rover hops) — count frames while it plays

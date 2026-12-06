@@ -3,7 +3,7 @@ import puppeteer from 'puppeteer'
 const b=await puppeteer.launch({headless:'new',args:['--no-sandbox']})
 const p=await b.newPage(); await p.setViewport({width:540,height:1100})
 const errs=[]; p.on('console',m=>{if(m.type()==='error')errs.push(m.text())}); p.on('pageerror',e=>errs.push('PE:'+e.message))
-await p.goto((process.env.QA_BASE || 'http://127.0.0.1:8089') + '/index.html',{waitUntil:'domcontentloaded'})
+await p.goto((process.env.QA_BASE || 'http://127.0.0.1:8089').replace(/\/$/, '') + '/index.html',{waitUntil:'domcontentloaded'})
 await new Promise(r=>setTimeout(r,2500))
 await p.evaluate(()=>{ try{ openLevelSelect(14) }catch(e){ console.error('OPEN:'+e.message) } })
 await new Promise(r=>setTimeout(r,1500))
