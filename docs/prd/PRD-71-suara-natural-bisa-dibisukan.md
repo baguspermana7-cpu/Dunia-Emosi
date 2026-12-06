@@ -20,6 +20,10 @@ Keberatan sebelumnya: "lambat dan jelek". Lalu: "Nggak usah TTS indo. Yg butuh t
 3. Kejelasan diukur dengan mesin: setiap klip ditranskripsi ulang dengan faster-whisper `small` dan harus cocok
    dengan teksnya (§5 S2). Klip yang gagal dibuat ulang dengan suara kedua atau ditandai tanpa suara.
 
+Pipeline yang dipakai ulang: `tools/english_tts.py` dan `tools/spelling_tts.py` (kokoro, kalimat pembawa, uji balik
+Whisper, `assets/english/audio/verified.json`). Hari ini ada 595 klip kata yang lolos. Pembuatan untuk kalimat dan bank
+kata menambah daftar masukan, bukan mesin baru.
+
 ## 3. Kendali suara (bisa diputar, bisa dibisukan)
 
 | # | Kendali | Perilaku |
