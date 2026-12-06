@@ -376,12 +376,27 @@
     return g.core || (X.general !== false && g.general)
   }
   // every curated item a context may serve for a topic (topic filter, grade, flags, safety, words, pictures)
+  // memoised per pick context: nothing it reads changes inside one pick() (PRD-66B: a 20k-word pack ran it every slot)
   function eligible (X, topic) {
-    var out = [], G = X.gradeN
+    var memo = X.elMemo || (X.elMemo = {}), key = topic || ''
+    if (!memo[key]) memo[key] = eligibleScan(X, topic)
+    return memo[key]
+  }
+  // a pack's filtered list is also kept across picks while the pack's items are unchanged and the call has no
+  // exclude list: the filter reads only the grade, the flags and the word limits, all part of the key
+  function eligibleScan (X, topic) {
+    var out = [], G = X.gradeN, noEx = true, k
+    for (k in X.ex) { noEx = false; break }
+    var key = G + '|' + (topic || '') + '|' + X.withoutAll.join(',') + '|' + JSON.stringify(X.maxWords)
     for (var i = 0; i < PACK_ORDER.length; i++) {
       var p = PACKS[PACK_ORDER[i]]
       if (!packAllowed(p, X)) continue
       var its = packItems(p)
+      if (noEx) {
+        if (!p.elig || p.elig.cache !== p.cache) p.elig = { cache: p.cache, m: {} }
+        if (p.elig.m[key]) { out = out.length ? out.concat(p.elig.m[key]) : p.elig.m[key].slice(); continue }
+      }
+      var start = out.length
       if (topic) its = p.by[topic] || []
       for (var j = 0; j < its.length; j++) {
         var o = its[j], wo = false
@@ -390,6 +405,7 @@
         if (wo || o.nw > maxWordsFor(X, o.grade)) continue
         out.push(o)
       }
+      if (noEx) p.elig.m[key] = out.slice(start)
     }
     return out
   }
@@ -406,6 +422,16 @@
         least recently seen once every stage is exhausted ─────────────────────────────── */
   function pickItem (X, list, topic, used) {
     var r = X.r, seen = X.h.seen[X.scope] || {}
+    // opt-in (profile sample:true, e.g. the 3k-20k word English bank): with no theme or level stage to honour, draw
+    // unseen items at random instead of filtering the whole list every slot; the exact scan below stays the fallback
+    if (X.sample && list.length > 200 && !X.themeList.length && !X.sub.length && levelFor(X, topic) == null) {
+      var wantHi = X.gradeN >= 3 && r() < X.sulitShare
+      for (var t = 0; t < 64; t++) {
+        var c = list[Math.floor(r() * list.length)]
+        if (used[c.id] || seen[c.id] || (wantHi && t < 32 && c.grade < 3)) continue
+        return c
+      }
+    }
     list = list.filter(function (o) { return !used[o.id] })
     if (!list.length) return null
     var base = list

@@ -63,3 +63,6 @@ docs/ref-malivlak/
 __MACOSX/
 *.import
 **/_backup/
+
+# PRD-66B word-bank pipeline intermediates (sources live in ~/.cache/qa-tmp/vocab-src)
+tools/vocab/work/

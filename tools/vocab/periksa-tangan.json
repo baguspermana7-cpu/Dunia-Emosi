@@ -1,0 +1,2742 @@
+{
+ "note": "PRD-66B: words held back from the bank until a person checks them. Not served.",
+ "count": 463,
+ "words": [
+  {
+   "w": "your",
+   "why": "source A and B disagree",
+   "a": "engkau, kamu, lo, ko, ente, kau, anda, mas",
+   "b": "-mu, milikmu"
+  },
+  {
+   "w": "up",
+   "why": "source A and B disagree",
+   "a": "ana-, bangun, menyerah, pagi, pukul, mengambil, cepat, aku harus",
+   "b": "ke atas, naik"
+  },
+  {
+   "w": "him",
+   "why": "source A and B disagree",
+   "a": "beliau, padanya, dengannya, ia, melihatnya, mencintainya, membuatnya, membantunya",
+   "b": "dia, -nya (laki-laki)"
+  },
+  {
+   "w": "her",
+   "why": "source A and B disagree",
+   "a": "beliau, namanya, dengannya, melihatnya, mencintainya, padanya, ayahnya, tangannya",
+   "b": "dia, -nya (perempuan)"
+  },
+  {
+   "w": "his",
+   "why": "source A and B disagree",
+   "a": "beliau, ayahnya, ibunya, namanya, rumahnya, mobilnya, kehilangan, tom sedang",
+   "b": "-nya, miliknya (laki-laki)"
+  },
+  {
+   "w": "found",
+   "why": "source A and B disagree",
+   "a": "temuan, menemukan, ditemukan, aku menemukan, polisi, polisi menemukan, sebuah, saya menemukan",
+   "b": "mendirikan"
+  },
+  {
+   "w": "haven",
+   "why": "source A and B disagree",
+   "a": "belum, aku belum, pernah, masih, masih belum, saya belum, belum pernah, kamu belum",
+   "b": "tempat berlindung, tempat aman"
+  },
+  {
+   "w": "its",
+   "why": "source A and B disagree",
+   "a": "pada, memiliki, sebuah, negara, tiongkok, burung, sebagai, setiap",
+   "b": "-nya (benda, hewan)"
+  },
+  {
+   "w": "deal",
+   "why": "source A and B disagree",
+   "a": "usaha, menangani, anda",
+   "b": "kesepakatan, transaksi"
+  },
+  {
+   "w": "dear",
+   "why": "source A and B disagree",
+   "a": "mahal, maimunah",
+   "b": "sayang, terkasih"
+  },
+  {
+   "w": "nobody",
+   "why": "source A and B disagree",
+   "a": "yang, ada, tidak ada, ada yang, tahu, yang tahu, tak, yang bisa",
+   "b": "tidak seorang pun"
+  },
+  {
+   "w": "suppose",
+   "why": "source A and B disagree",
+   "a": "andai, seandainya, andaikan, harus, seharusnya, kita",
+   "b": "mengira, menduga, menganggap"
+  },
+  {
+   "w": "either",
+   "why": "source A and B disagree",
+   "a": "juga, juga tidak, aku juga, atau, tidak bisa",
+   "b": "salah satu"
+  },
+  {
+   "w": "sigh",
+   "why": "source A and B disagree",
+   "a": "keluh",
+   "b": "mendesah, menghela napas"
+  },
+  {
+   "w": "sort",
+   "why": "source A and B disagree",
+   "a": "sortir, bangsa, sebangsa, yang",
+   "b": "jenis, macam"
+  },
+  {
+   "w": "alright",
+   "why": "source A and B disagree",
+   "a": "baiklah",
+   "b": "baik-baik saja"
+  },
+  {
+   "w": "top",
+   "why": "source A and B disagree",
+   "a": "mal, baju, atasan, mengatasi, jempol, rabung, kemuncak, dengan",
+   "b": "puncak, bagian atas"
+  },
+  {
+   "w": "amazing",
+   "why": "source A and B disagree",
+   "a": "ajib, spektakuler",
+   "b": "menakjubkan, luar biasa"
+  },
+  {
+   "w": "instead",
+   "why": "source A and B disagree",
+   "a": "malah, alih-alih, bukannya, dan",
+   "b": "sebagai gantinya"
+  },
+  {
+   "w": "film",
+   "why": "meaning equals the word",
+   "b": "film"
+  },
+  {
+   "w": "hotel",
+   "why": "meaning equals the word",
+   "b": "hotel"
+  },
+  {
+   "w": "lovely",
+   "why": "source A and B disagree",
+   "a": "manis, ayu, jelita, syok, yang",
+   "b": "indah, menyenangkan, cantik"
+  },
+  {
+   "w": "fool",
+   "why": "unsafe text (SoalEngine.UNSAFE)",
+   "b": "orang bodoh"
+  },
+  {
+   "w": "radio",
+   "why": "meaning equals the word",
+   "b": "radio"
+  },
+  {
+   "w": "pleasure",
+   "why": "source A and B disagree",
+   "a": "suka, pelesir, keenakan, kesedapan",
+   "b": "kesenangan, kenikmatan"
+  },
+  {
+   "w": "college",
+   "why": "source A and B disagree",
+   "a": "sekolah laboratorium, majelis, kolegium, kolese, akademikus, akademisi, mahasiswa, adalah",
+   "b": "perguruan tinggi, kampus"
+  },
+  {
+   "w": "involve",
+   "why": "source A and B disagree",
+   "a": "bawa",
+   "b": "melibatkan"
+  },
+  {
+   "w": "neither",
+   "why": "source A and B disagree",
+   "a": "tidak",
+   "b": "tidak keduanya, bukan keduanya"
+  },
+  {
+   "w": "beside",
+   "why": "source A and B disagree",
+   "a": "selain, duduk",
+   "b": "di samping, di sebelah"
+  },
+  {
+   "w": "huge",
+   "why": "source A and B disagree",
+   "a": "maha-",
+   "b": "sangat besar, raksasa"
+  },
+  {
+   "w": "grab",
+   "why": "source A and B disagree",
+   "a": "sabet, pegang, memegang",
+   "b": "meraih, menyambar, mengambil"
+  },
+  {
+   "w": "grunt",
+   "why": "source A and B disagree",
+   "a": "dengkur",
+   "b": "mendengus, menggerutu"
+  },
+  {
+   "w": "partner",
+   "why": "source A and B disagree",
+   "a": "enko, sekutu, kelamin, tandingan, rangkap",
+   "b": "pasangan, mitra, rekan"
+  },
+  {
+   "w": "planet",
+   "why": "meaning equals the word",
+   "b": "planet"
+  },
+  {
+   "w": "bus",
+   "why": "meaning equals the word",
+   "b": "bus"
+  },
+  {
+   "w": "rid",
+   "why": "source A and B disagree",
+   "a": "sedang, tom sedang, bersepeda, sedang bersepeda, sepeda",
+   "b": "menyingkirkan, membuang"
+  },
+  {
+   "w": "gasp",
+   "why": "source A and B disagree",
+   "a": "kembang kempis",
+   "b": "terengah-engah, tersentak"
+  },
+  {
+   "w": "mate",
+   "why": "source A and B disagree",
+   "a": "emat, kawin, mualim, mengawinkan, pendamping, bercumbu rayu",
+   "b": "teman, kawan, pasangan"
+  },
+  {
+   "w": "favor",
+   "why": "source A and B disagree",
+   "a": "meminati, selera, minta",
+   "b": "bantuan, kebaikan"
+  },
+  {
+   "w": "awesome",
+   "why": "source A and B disagree",
+   "a": "mengagumkan, itu mengagumkan",
+   "b": "keren, luar biasa"
+  },
+  {
+   "w": "silly",
+   "why": "source A and B disagree",
+   "a": "bodoh",
+   "b": "konyol, lucu"
+  },
+  {
+   "w": "mention",
+   "why": "source A and B disagree",
+   "a": "percakapan",
+   "b": "menyebutkan"
+  },
+  {
+   "w": "video",
+   "why": "meaning equals the word",
+   "b": "video"
+  },
+  {
+   "w": "itself",
+   "why": "source A and B disagree",
+   "a": "dengan",
+   "b": "dirinya sendiri, sendiri"
+  },
+  {
+   "w": "groan",
+   "why": "source A and B disagree",
+   "a": "merintih",
+   "b": "mengerang"
+  },
+  {
+   "w": "pop",
+   "why": "source A and B disagree",
+   "a": "pencet",
+   "b": "meletus, meletup"
+  },
+  {
+   "w": "simply",
+   "why": "source A and B disagree",
+   "a": "semata, sekadar",
+   "b": "hanya, dengan sederhana"
+  },
+  {
+   "w": "majesty",
+   "why": "source A and B disagree",
+   "a": "perbawa, keprabuan, hadirat",
+   "b": "yang mulia, keagungan"
+  },
+  {
+   "w": "lay",
+   "why": "source A and B disagree",
+   "a": "merebahkan, di",
+   "b": "meletakkan, menaruh, bertelur"
+  },
+  {
+   "w": "whoever",
+   "why": "source A and B disagree",
+   "a": "barang siapa",
+   "b": "siapa pun"
+  },
+  {
+   "w": "due",
+   "why": "source A and B disagree",
+   "a": "iuran, karena, pada",
+   "b": "jatuh tempo, harus diserahkan"
+  },
+  {
+   "w": "grandma",
+   "why": "source A and B disagree",
+   "a": "oma",
+   "b": "nenek"
+  },
+  {
+   "w": "nor",
+   "why": "source A and B disagree",
+   "a": "tidak",
+   "b": "juga tidak, maupun"
+  },
+  {
+   "w": "ought",
+   "why": "source A and B disagree",
+   "a": "harus",
+   "b": "seharusnya"
+  },
+  {
+   "w": "tape",
+   "why": "source A and B disagree",
+   "a": "ban, tip, banda",
+   "b": "selotip, pita"
+  },
+  {
+   "w": "powerful",
+   "why": "source A and B disagree",
+   "a": "kaya, mampu, giat, seru, gagah, mandraguna, bergaya, manjur",
+   "b": "kuat, berkuasa"
+  },
+  {
+   "w": "towards",
+   "why": "source A and B disagree",
+   "a": "terhadap",
+   "b": "ke arah, menuju"
+  },
+  {
+   "w": "monster",
+   "why": "source A and B disagree",
+   "a": "",
+   "b": "monster, raksasa"
+  },
+  {
+   "w": "horrible",
+   "why": "source A and B disagree",
+   "a": "seram",
+   "b": "mengerikan, buruk sekali"
+  },
+  {
+   "w": "grandpa",
+   "why": "source A and B disagree",
+   "a": "opa",
+   "b": "kakek"
+  },
+  {
+   "w": "nowhere",
+   "why": "source A and B disagree",
+   "a": "tidak",
+   "b": "tidak ke mana-mana, tidak di mana pun"
+  },
+  {
+   "w": "afford",
+   "why": "source A and B disagree",
+   "a": "tidak, di",
+   "b": "mampu membeli, sanggup"
+  },
+  {
+   "w": "alarm",
+   "why": "source A and B disagree",
+   "a": "",
+   "b": "alarm, tanda bahaya"
+  },
+  {
+   "w": "silence",
+   "why": "source A and B disagree",
+   "a": "mendiamkan",
+   "b": "keheningan, kesunyian"
+  },
+  {
+   "w": "amount",
+   "why": "source A and B disagree",
+   "a": "persen, porsi, standar, peratus, prosen, perseratus, seperseratus, sejumlah",
+   "b": "jumlah"
+  },
+  {
+   "w": "fancy",
+   "why": "source A and B disagree",
+   "a": "khayalan",
+   "b": "mewah, bagus"
+  },
+  {
+   "w": "ruin",
+   "why": "source A and B disagree",
+   "a": "puing, bantai, jebol, menjatuhkan",
+   "b": "merusak, menghancurkan"
+  },
+  {
+   "w": "exciting",
+   "why": "source A and B disagree",
+   "a": "ramai, gempar",
+   "b": "mengasyikkan, seru, menegangkan"
+  },
+  {
+   "w": "legal",
+   "why": "source A and B disagree",
+   "a": "absah",
+   "b": "legal, sah, hukum"
+  },
+  {
+   "w": "revenge",
+   "why": "source A and B disagree",
+   "a": "balasan, pembalasan",
+   "b": "balas dendam"
+  },
+  {
+   "w": "likely",
+   "why": "source A and B disagree",
+   "a": "kira-kira, itu, akan",
+   "b": "mungkin, kemungkinan besar"
+  },
+  {
+   "w": "genius",
+   "why": "source A and B disagree",
+   "a": "seni",
+   "b": "jenius, orang pintar"
+  },
+  {
+   "w": "bless",
+   "why": "source A and B disagree",
+   "a": "berkahi, tuhan",
+   "b": "memberkati"
+  },
+  {
+   "w": "madame",
+   "why": "source A and B disagree",
+   "a": "madam",
+   "b": "nyonya"
+  },
+  {
+   "w": "toilet",
+   "why": "source A and B disagree",
+   "a": "tandas, ke, ke toilet, harus, pergi, harus pergi, pergi ke, toiletnya",
+   "b": "toilet, kakus"
+  },
+  {
+   "w": "priest",
+   "why": "source A and B disagree",
+   "a": "pater, imam, rama, padri, romo, pandita",
+   "b": "pendeta, pastor"
+  },
+  {
+   "w": "fortune",
+   "why": "source A and B disagree",
+   "a": "milik, nasi, hoki, bintang, kebahagiaan, keuntungan, kemujuran",
+   "b": "keberuntungan, kekayaan, nasib"
+  },
+  {
+   "w": "scare",
+   "why": "source A and B disagree",
+   "a": "takut",
+   "b": "menakut-nakuti, mengagetkan"
+  },
+  {
+   "w": "political",
+   "why": "source A and B disagree",
+   "a": "politis",
+   "b": "politik"
+  },
+  {
+   "w": "pound",
+   "why": "source A and B disagree",
+   "a": "tumbuk, berdebar-debar, berdebar, dagdigdug",
+   "b": "pon"
+  },
+  {
+   "w": "data",
+   "why": "meaning equals the word",
+   "b": "data"
+  },
+  {
+   "w": "per",
+   "why": "source A and B disagree",
+   "a": "demi",
+   "b": "per, setiap"
+  },
+  {
+   "w": "attorney",
+   "why": "source A and B disagree",
+   "a": "penerima kuasa, kuasa hukum, pembicara",
+   "b": "pengacara"
+  },
+  {
+   "w": "grant",
+   "why": "source A and B disagree",
+   "a": "cagak, hibah",
+   "b": "mengabulkan, memberikan"
+  },
+  {
+   "w": "pant",
+   "why": "source A and B disagree",
+   "a": "kembang kempis",
+   "b": "terengah-engah"
+  },
+  {
+   "w": "pizza",
+   "why": "meaning equals the word",
+   "b": "pizza"
+  },
+  {
+   "w": "commit",
+   "why": "source A and B disagree",
+   "a": "diri, bunuh, bunuh diri, mencoba, pernah",
+   "b": "melakukan, berkomitmen"
+  },
+  {
+   "w": "wherever",
+   "why": "source A and B disagree",
+   "a": "sana sini, pergi, pun, bisa, kemanapun",
+   "b": "di mana pun, ke mana pun"
+  },
+  {
+   "w": "mercy",
+   "why": "source A and B disagree",
+   "a": "karuna, warahmah",
+   "b": "belas kasihan, ampun"
+  },
+  {
+   "w": "bang",
+   "why": "source A and B disagree",
+   "a": "tum",
+   "b": "dentuman, bunyi keras"
+  },
+  {
+   "w": "crack",
+   "why": "source A and B disagree",
+   "a": "sela, belah, kertak, retak",
+   "b": "retakan, celah"
+  },
+  {
+   "w": "disgust",
+   "why": "source A and B disagree",
+   "a": "kejijikan, jijikkan",
+   "b": "rasa jijik"
+  },
+  {
+   "w": "neighborhood",
+   "why": "source A and B disagree",
+   "a": "bilangan",
+   "b": "lingkungan, sekitar tempat tinggal"
+  },
+  {
+   "w": "march",
+   "why": "source A and B disagree",
+   "a": "maret, mars, maret, balik kanan, maju jalan, maret",
+   "b": "berbaris"
+  },
+  {
+   "w": "advantage",
+   "why": "source A and B disagree",
+   "a": "profit, tuah, manfaat, faedah, truf, kegunaan, keunggulan",
+   "b": "keuntungan, kelebihan"
+  },
+  {
+   "w": "spell",
+   "why": "source A and B disagree",
+   "a": "mantra, jampi, rukiah",
+   "b": "mengeja"
+  },
+  {
+   "w": "modern",
+   "why": "meaning equals the word",
+   "b": "modern"
+  },
+  {
+   "w": "firm",
+   "why": "source A and B disagree",
+   "a": "firma, tentu, keras, patri, teguh, kompak, tabah, tangguh",
+   "b": "kuat, kokoh, tegas"
+  },
+  {
+   "w": "prime",
+   "why": "source A and B disagree",
+   "a": "prima, unggul",
+   "b": "utama, perdana"
+  },
+  {
+   "w": "piano",
+   "why": "meaning equals the word",
+   "b": "piano"
+  },
+  {
+   "w": "central",
+   "why": "source A and B disagree",
+   "a": "sentral, di",
+   "b": "pusat, tengah"
+  },
+  {
+   "w": "studio",
+   "why": "meaning equals the word",
+   "b": "studio"
+  },
+  {
+   "w": "media",
+   "why": "meaning equals the word",
+   "b": "media"
+  },
+  {
+   "w": "chatter",
+   "why": "source A and B disagree",
+   "a": "leter, basa-basi, berbasa-basi, berkicau",
+   "b": "mengobrol, berceloteh"
+  },
+  {
+   "w": "literally",
+   "why": "source A and B disagree",
+   "a": "leterlek",
+   "b": "benar-benar, secara harfiah"
+  },
+  {
+   "w": "friendship",
+   "why": "source A and B disagree",
+   "a": "pertemanan, pertemanan",
+   "b": "persahabatan"
+  },
+  {
+   "w": "desperate",
+   "why": "source A and B disagree",
+   "a": "kebelet",
+   "b": "putus asa, nekat"
+  },
+  {
+   "w": "properly",
+   "why": "source A and B disagree",
+   "a": "sebenarnya, dengan",
+   "b": "dengan benar, dengan baik"
+  },
+  {
+   "w": "chuck",
+   "why": "source A and B disagree",
+   "a": "paha depan, sampil",
+   "b": "melempar, membuang"
+  },
+  {
+   "w": "cast",
+   "why": "source A and B disagree",
+   "a": "mal, acuan",
+   "b": "para pemain, gips"
+  },
+  {
+   "w": "junior",
+   "why": "source A and B disagree",
+   "a": "kohai",
+   "b": "junior, lebih muda"
+  },
+  {
+   "w": "witch",
+   "why": "source A and B disagree",
+   "a": "ahli sihir",
+   "b": "penyihir"
+  },
+  {
+   "w": "announcer",
+   "why": "source A and B disagree",
+   "a": "pemberitahu",
+   "b": "penyiar, pembawa acara"
+  },
+  {
+   "w": "internet",
+   "why": "meaning equals the word",
+   "b": "internet"
+  },
+  {
+   "w": "pilot",
+   "why": "meaning equals the word",
+   "b": "pilot"
+  },
+  {
+   "w": "cure",
+   "why": "source A and B disagree",
+   "a": "kesembuhan, menguras",
+   "b": "obat, penyembuhan"
+  },
+  {
+   "w": "unusual",
+   "why": "source A and B disagree",
+   "a": "ajaib, aneh",
+   "b": "tidak biasa, luar biasa"
+  },
+  {
+   "w": "reporter",
+   "why": "source A and B disagree",
+   "a": "redaktur, pemberita, pelapor",
+   "b": "wartawan, reporter"
+  },
+  {
+   "w": "alien",
+   "why": "source A and B disagree",
+   "a": "orang asing",
+   "b": "makhluk asing, alien"
+  },
+  {
+   "w": "nasty",
+   "why": "source A and B disagree",
+   "a": "berengsek, tengik",
+   "b": "jahat, buruk, menjijikkan"
+  },
+  {
+   "w": "rude",
+   "why": "source A and B disagree",
+   "a": "banal, sembrono, kurang ajar, ceroboh, berengsek, kesat",
+   "b": "kasar, tidak sopan"
+  },
+  {
+   "w": "merry",
+   "why": "source A and B disagree",
+   "a": "ria, selamat, seru, selamat, natal",
+   "b": "gembira, riang"
+  },
+  {
+   "w": "senior",
+   "why": "source A and B disagree",
+   "a": "wreda, kawakan",
+   "b": "senior, lebih tua"
+  },
+  {
+   "w": "engage",
+   "why": "source A and B disagree",
+   "a": "bertundangan, tundang, bertunangan",
+   "b": "terlibat, melibatkan"
+  },
+  {
+   "w": "highness",
+   "why": "source A and B disagree",
+   "a": "hadirat",
+   "b": "yang mulia"
+  },
+  {
+   "w": "gorgeous",
+   "why": "no source A; blind passes B and B2 disagree",
+   "b": "cantik sekali, sangat indah",
+   "b2": "sangat cantik, menawan"
+  },
+  {
+   "w": "sob",
+   "why": "source A and B disagree",
+   "a": "tawan",
+   "b": "terisak-isak"
+  },
+  {
+   "w": "despite",
+   "why": "source A and B disagree",
+   "a": "dan",
+   "b": "meskipun, walaupun"
+  },
+  {
+   "w": "earn",
+   "why": "source A and B disagree",
+   "a": "berpenghasilan, uang, banyak, yang, banyak uang",
+   "b": "mendapatkan, menghasilkan (uang)"
+  },
+  {
+   "w": "episode",
+   "why": "meaning equals the word",
+   "b": "episode"
+  },
+  {
+   "w": "approach",
+   "why": "source A and B disagree",
+   "a": "mara, ancangan, meniduri, pendekatan, menghampiri, hampiri, menegur, ancang",
+   "b": "mendekati"
+  },
+  {
+   "w": "bravo",
+   "why": "source A and B disagree",
+   "a": "syabas",
+   "b": "bagus, hebat"
+  },
+  {
+   "w": "exhale",
+   "why": "source A and B disagree",
+   "a": "embus",
+   "b": "mengembuskan napas"
+  },
+  {
+   "w": "actual",
+   "why": "source A and B disagree",
+   "a": "konkret, nyata, fikli, aktual",
+   "b": "sebenarnya, sesungguhnya"
+  },
+  {
+   "w": "mental",
+   "why": "source A and B disagree",
+   "a": "psikis",
+   "b": "mental, jiwa"
+  },
+  {
+   "w": "federal",
+   "why": "meaning equals the word",
+   "b": "federal"
+  },
+  {
+   "w": "senator",
+   "why": "meaning equals the word",
+   "b": "senator"
+  },
+  {
+   "w": "entirely",
+   "why": "source A and B disagree",
+   "a": "selalu, semuanya, sama sekali, belaka",
+   "b": "sepenuhnya, seluruhnya"
+  },
+  {
+   "w": "bow",
+   "why": "source A and B disagree",
+   "a": "soja, busur, haluan, ojigi, gendewa, tunduk",
+   "b": "membungkuk"
+  },
+  {
+   "w": "impressive",
+   "why": "source A and B disagree",
+   "a": "keren, impresif",
+   "b": "mengesankan"
+  },
+  {
+   "w": "delivery",
+   "why": "source A and B disagree",
+   "a": "salin, pasokan, persalinan, pelahiran, kiriman, pesalin",
+   "b": "pengiriman, pengantaran"
+  },
+  {
+   "w": "quietly",
+   "why": "source A and B disagree",
+   "a": "pelan",
+   "b": "dengan tenang, diam-diam"
+  },
+  {
+   "w": "deny",
+   "why": "source A and B disagree",
+   "a": "sanggah, mungkir, menopang",
+   "b": "menyangkal, membantah"
+  },
+  {
+   "w": "assure",
+   "why": "source A and B disagree",
+   "a": "memastikan",
+   "b": "meyakinkan, menjamin"
+  },
+  {
+   "w": "pathetic",
+   "why": "source A and B disagree",
+   "a": "patetis",
+   "b": "menyedihkan"
+  },
+  {
+   "w": "gut",
+   "why": "source A and B disagree",
+   "a": "terusan",
+   "b": "usus, perut"
+  },
+  {
+   "w": "flash",
+   "why": "source A and B disagree",
+   "a": "kilas, membayang, relap, membara",
+   "b": "kilatan, lampu kilat"
+  },
+  {
+   "w": "museum",
+   "why": "meaning equals the word",
+   "b": "museum"
+  },
+  {
+   "w": "drama",
+   "why": "meaning equals the word",
+   "b": "drama"
+  },
+  {
+   "w": "boot",
+   "why": "source A and B disagree",
+   "a": "bot",
+   "b": "sepatu bot"
+  },
+  {
+   "w": "argue",
+   "why": "source A and B disagree",
+   "a": "bertopang, dengan",
+   "b": "berdebat, bertengkar"
+  },
+  {
+   "w": "mobile",
+   "why": "source A and B disagree",
+   "a": "mobil, ginerak",
+   "b": "bergerak, seluler"
+  },
+  {
+   "w": "blast",
+   "why": "source A and B disagree",
+   "a": "semboyan, karah",
+   "b": "ledakan, embusan"
+  },
+  {
+   "w": "anytime",
+   "why": "source A and B disagree",
+   "a": "kapan pun",
+   "b": "kapan saja"
+  },
+  {
+   "w": "comfort",
+   "why": "source A and B disagree",
+   "a": "rafah, keenakan, kesedapan",
+   "b": "menghibur, menenangkan"
+  },
+  {
+   "w": "crush",
+   "why": "source A and B disagree",
+   "a": "pipis, tumbuk, ganyang, menindas",
+   "b": "menghancurkan, meremukkan"
+  },
+  {
+   "w": "golf",
+   "why": "meaning equals the word",
+   "b": "golf"
+  },
+  {
+   "w": "throughout",
+   "why": "source A and B disagree",
+   "a": "per",
+   "b": "sepanjang, di seluruh"
+  },
+  {
+   "w": "toward",
+   "why": "source A and B disagree",
+   "a": "tentang, sebelah, terhadap",
+   "b": "ke arah, menuju"
+  },
+  {
+   "w": "servant",
+   "why": "source A and B disagree",
+   "a": "babu, hamba, pacal, kawula, peladen, bedinde, khadam, gundal",
+   "b": "pelayan, abdi"
+  },
+  {
+   "w": "attractive",
+   "why": "source A and B disagree",
+   "a": "bagus, atraktif",
+   "b": "menarik"
+  },
+  {
+   "w": "virus",
+   "why": "meaning equals the word",
+   "b": "virus"
+  },
+  {
+   "w": "recent",
+   "why": "source A and B disagree",
+   "a": "basah, terbelakang",
+   "b": "baru-baru ini, terbaru"
+  },
+  {
+   "w": "robot",
+   "why": "meaning equals the word",
+   "b": "robot"
+  },
+  {
+   "w": "confirm",
+   "why": "source A and B disagree",
+   "a": "meyakinkan",
+   "b": "memastikan, mengonfirmasi"
+  },
+  {
+   "w": "gentle",
+   "why": "source A and B disagree",
+   "a": "jinak, lemas",
+   "b": "lembut, ramah, halus"
+  },
+  {
+   "w": "gain",
+   "why": "source A and B disagree",
+   "a": "sabet, keuntungan",
+   "b": "memperoleh, mendapat, bertambah"
+  },
+  {
+   "w": "holly",
+   "why": "no source A; blind passes B and B2 disagree",
+   "b": "tanaman holly",
+   "b2": "tanaman hias Natal"
+  },
+  {
+   "w": "routine",
+   "why": "source A and B disagree",
+   "a": "rutin",
+   "b": "rutinitas, kebiasaan"
+  },
+  {
+   "w": "tribe",
+   "why": "source A and B disagree",
+   "a": "rumpun",
+   "b": "suku"
+  },
+  {
+   "w": "deputy",
+   "why": "source A and B disagree",
+   "a": "deputi, ganti, naib",
+   "b": "wakil"
+  },
+  {
+   "w": "reckon",
+   "why": "source A and B disagree",
+   "a": "memperkirakan",
+   "b": "mengira, menganggap"
+  },
+  {
+   "w": "relate",
+   "why": "source A and B disagree",
+   "a": "sangkut, bersinggungan",
+   "b": "berhubungan, menghubungkan"
+  },
+  {
+   "w": "chill",
+   "why": "no source A; blind passes B and B2 disagree",
+   "b": "hawa dingin, rasa dingin",
+   "b2": "bersantai, mendinginkan"
+  },
+  {
+   "w": "makeup",
+   "why": "source A and B disagree",
+   "a": "tata rias, dandanan, susunan",
+   "b": "riasan, rias wajah"
+  },
+  {
+   "w": "stake",
+   "why": "source A and B disagree",
+   "a": "pokok, tapal, pasang, patok, tunggul, ajir, patokan, menusuk",
+   "b": "pancang, tiang, taruhan"
+  },
+  {
+   "w": "miller",
+   "why": "source A and B disagree",
+   "a": "kisaran",
+   "b": "tukang giling, pemilik penggilingan"
+  },
+  {
+   "w": "foolish",
+   "why": "unsafe text (SoalEngine.UNSAFE)",
+   "b": "konyol, tolol, bodoh"
+  },
+  {
+   "w": "cage",
+   "why": "source A and B disagree",
+   "a": "kurung, kerangkeng",
+   "b": "sangkar, kandang"
+  },
+  {
+   "w": "filthy",
+   "why": "source A and B disagree",
+   "a": "kumuh, mesum",
+   "b": "sangat kotor, jorok"
+  },
+  {
+   "w": "basic",
+   "why": "source A and B disagree",
+   "a": "basal, pokok, asasi",
+   "b": "dasar"
+  },
+  {
+   "w": "interrupt",
+   "why": "source A and B disagree",
+   "a": "sarung, ganggu, timbrung, mengganggu",
+   "b": "menyela, memotong pembicaraan"
+  },
+  {
+   "w": "guilt",
+   "why": "source A and B disagree",
+   "a": "kesalahan",
+   "b": "rasa bersalah"
+  },
+  {
+   "w": "tune",
+   "why": "source A and B disagree",
+   "a": "tala, setem",
+   "b": "nada, lagu, irama"
+  },
+  {
+   "w": "conscience",
+   "why": "source A and B disagree",
+   "a": "conscientia, gerak hati, kata hati, suara hati",
+   "b": "hati nurani"
+  },
+  {
+   "w": "festival",
+   "why": "source A and B disagree",
+   "a": "hari raya",
+   "b": "festival, perayaan"
+  },
+  {
+   "w": "defendant",
+   "why": "source A and B disagree",
+   "a": "tergugat",
+   "b": "terdakwa"
+  },
+  {
+   "w": "pit",
+   "why": "source A and B disagree",
+   "a": "cerukan, bukaan tambang",
+   "b": "lubang, biji (buah)"
+  },
+  {
+   "w": "shelter",
+   "why": "source A and B disagree",
+   "a": "selter, menaungi, naung, lindung, perlindungan, naungan, peneduh",
+   "b": "tempat berlindung, penampungan"
+  },
+  {
+   "w": "judgment",
+   "why": "source A and B disagree",
+   "a": "akal, perhitungan, tahkim, penghakiman, peradilan, perkiraan",
+   "b": "penilaian, keputusan"
+  },
+  {
+   "w": "lousy",
+   "why": "source A and B disagree",
+   "a": "amburadul, berengsek",
+   "b": "buruk, jelek"
+  },
+  {
+   "w": "foster",
+   "why": "source A and B disagree",
+   "a": "besut",
+   "b": "asuh, angkat"
+  },
+  {
+   "w": "relief",
+   "why": "source A and B disagree",
+   "a": "pertolongan, pembebasan",
+   "b": "kelegaan, bantuan"
+  },
+  {
+   "w": "footage",
+   "why": "source A and B disagree",
+   "a": "cuplikan",
+   "b": "rekaman"
+  },
+  {
+   "w": "apply",
+   "why": "source A and B disagree",
+   "a": "berlaku, menerapkan, menerap, meminang, untuk, hal, berlaku",
+   "b": "melamar, mendaftar, mengoleskan"
+  },
+  {
+   "w": "kit",
+   "why": "source A and B disagree",
+   "a": "",
+   "b": "perlengkapan, peralatan"
+  },
+  {
+   "w": "farewell",
+   "why": "source A and B disagree",
+   "a": "ave, arrivederci, pelepasan",
+   "b": "perpisahan, selamat jalan"
+  },
+  {
+   "w": "hood",
+   "why": "source A and B disagree",
+   "a": "kap",
+   "b": "tudung, kap mobil"
+  },
+  {
+   "w": "shed",
+   "why": "source A and B disagree",
+   "a": "barak, pondok, tumpah, bangsal, bedeng, meneteskan",
+   "b": "gudang, gubuk"
+  },
+  {
+   "w": "minor",
+   "why": "source A and B disagree",
+   "a": "di, bawah, umur, di bawah, bawah umur, masih, masih di",
+   "b": "kecil, ringan, tidak penting"
+  },
+  {
+   "w": "stretch",
+   "why": "source A and B disagree",
+   "a": "ruas, ulur, nyunyut",
+   "b": "meregangkan, merentangkan"
+  },
+  {
+   "w": "meanwhile",
+   "why": "source A and B disagree",
+   "a": "sedang",
+   "b": "sementara itu"
+  },
+  {
+   "w": "chop",
+   "why": "source A and B disagree",
+   "a": "cop, cacah, tebang",
+   "b": "memotong, mencincang"
+  },
+  {
+   "w": "reverend",
+   "why": "source A and B disagree",
+   "a": "domine",
+   "b": "pendeta"
+  },
+  {
+   "w": "commercial",
+   "why": "source A and B disagree",
+   "a": "komersial",
+   "b": "iklan"
+  },
+  {
+   "w": "transport",
+   "why": "source A and B disagree",
+   "a": "transpor, angkut, alat angkut, larikan",
+   "b": "transportasi, pengangkutan"
+  },
+  {
+   "w": "destruction",
+   "why": "source A and B disagree",
+   "a": "destruksi, pemberantasan, pembongkaran",
+   "b": "kehancuran, perusakan"
+  },
+  {
+   "w": "fascinate",
+   "why": "no source A; blind passes B and B2 disagree",
+   "b": "memesona, membuat tertarik",
+   "b2": "memukau, memikat"
+  },
+  {
+   "w": "exhaust",
+   "why": "source A and B disagree",
+   "a": "menguras, kelelahan",
+   "b": "knalpot, gas buang"
+  },
+  {
+   "w": "pin",
+   "why": "source A and B disagree",
+   "a": "pen, sendi, pasak, susuk",
+   "b": "peniti, pin, jarum pentul"
+  },
+  {
+   "w": "junk",
+   "why": "source A and B disagree",
+   "a": "jung, wangkang",
+   "b": "barang rongsokan, sampah"
+  },
+  {
+   "w": "jazz",
+   "why": "no source A; blind passes B and B2 disagree",
+   "b": "musik jaz",
+   "b2": "aliran musik improvisasi"
+  },
+  {
+   "w": "album",
+   "why": "meaning equals the word",
+   "b": "album"
+  },
+  {
+   "w": "alibi",
+   "why": "meaning equals the word",
+   "b": "alibi"
+  },
+  {
+   "w": "diet",
+   "why": "source A and B disagree",
+   "a": "ransum, permakanan",
+   "b": "diet, pola makan"
+  },
+  {
+   "w": "moral",
+   "why": "source A and B disagree",
+   "a": "esprit de corps, ibarat, bermoral, berakhlak, kiasan",
+   "b": "pesan moral, amanat"
+  },
+  {
+   "w": "grief",
+   "why": "source A and B disagree",
+   "a": "pilu",
+   "b": "duka, kesedihan"
+  },
+  {
+   "w": "trauma",
+   "why": "meaning equals the word",
+   "b": "trauma"
+  },
+  {
+   "w": "novel",
+   "why": "meaning equals the word",
+   "b": "novel"
+  },
+  {
+   "w": "invisible",
+   "why": "source A and B disagree",
+   "a": "limun, halus, menggaib, halimunan",
+   "b": "tidak terlihat, tak kasatmata"
+  },
+  {
+   "w": "opera",
+   "why": "meaning equals the word",
+   "b": "opera"
+  },
+  {
+   "w": "attach",
+   "why": "source A and B disagree",
+   "a": "memasang, lekatkan",
+   "b": "melampirkan, menempelkan"
+  },
+  {
+   "w": "fabulous",
+   "why": "source A and B disagree",
+   "a": "fenomenal",
+   "b": "luar biasa, hebat sekali"
+  },
+  {
+   "w": "tend",
+   "why": "source A and B disagree",
+   "a": "angon, asuh",
+   "b": "cenderung, merawat"
+  },
+  {
+   "w": "global",
+   "why": "source A and B disagree",
+   "a": "",
+   "b": "global, sedunia"
+  },
+  {
+   "w": "survival",
+   "why": "source A and B disagree",
+   "a": "keberlangsungan, kesintasan",
+   "b": "kelangsungan hidup"
+  },
+  {
+   "w": "bend",
+   "why": "source A and B disagree",
+   "a": "lung, kelok, belit, bentuk, gelung, lengkung, melengkung, melengkungkan",
+   "b": "membungkuk, membengkokkan"
+  },
+  {
+   "w": "possession",
+   "why": "source A and B disagree",
+   "a": "tangan, kepunyaan, belian, posesi",
+   "b": "milik, kepemilikan, barang"
+  },
+  {
+   "w": "tale",
+   "why": "source A and B disagree",
+   "a": "kisah, riwayat",
+   "b": "dongeng, cerita"
+  },
+  {
+   "w": "appeal",
+   "why": "source A and B disagree",
+   "a": "apel, banding, pesona, rayu, imbau, rayuan, naik banding, ajakan",
+   "b": "daya tarik, permohonan"
+  },
+  {
+   "w": "crane",
+   "why": "source A and B disagree",
+   "a": "kran, jenjang",
+   "b": "burung bangau, derek"
+  },
+  {
+   "w": "enormous",
+   "why": "source A and B disagree",
+   "a": "parah",
+   "b": "sangat besar"
+  },
+  {
+   "w": "occur",
+   "why": "source A and B disagree",
+   "a": "berlangsung, timbul",
+   "b": "terjadi"
+  },
+  {
+   "w": "blonde",
+   "why": "source A and B disagree",
+   "a": "kuning bambu",
+   "b": "pirang"
+  },
+  {
+   "w": "stroke",
+   "why": "source A and B disagree",
+   "a": "tak, ulas, strok, langkah, apopleksi, angin ahmar, coretan",
+   "b": "stroke, pukulan, sapuan"
+  },
+  {
+   "w": "remarkable",
+   "why": "source A and B disagree",
+   "a": "fenomenal, pelik",
+   "b": "luar biasa, mengagumkan"
+  },
+  {
+   "w": "motor",
+   "why": "source A and B disagree",
+   "a": "",
+   "b": "motor, mesin"
+  },
+  {
+   "w": "soda",
+   "why": "source A and B disagree",
+   "a": "ayer",
+   "b": "soda, minuman bersoda"
+  },
+  {
+   "w": "magnificent",
+   "why": "source A and B disagree",
+   "a": "mulia, gemilang, mentereng",
+   "b": "megah, sangat indah"
+  },
+  {
+   "w": "pan",
+   "why": "source A and B disagree",
+   "a": "dulang, dari, ke",
+   "b": "wajan, panci"
+  },
+  {
+   "w": "currently",
+   "why": "source A and B disagree",
+   "a": "di",
+   "b": "saat ini, sekarang"
+  },
+  {
+   "w": "wicked",
+   "why": "source A and B disagree",
+   "a": "durjana, fasik, berengsek",
+   "b": "jahat"
+  },
+  {
+   "w": "slide",
+   "why": "source A and B disagree",
+   "a": "lari, sorong, paparan, sesar, luncur, lengser, luncuran, salindia",
+   "b": "perosotan, seluncuran"
+  },
+  {
+   "w": "paperwork",
+   "why": "source A and B disagree",
+   "a": "kertas kerja",
+   "b": "urusan dokumen, berkas"
+  },
+  {
+   "w": "obsess",
+   "why": "source A and B disagree",
+   "a": "gila, membayangi, membayang-bayangi",
+   "b": "terobsesi"
+  },
+  {
+   "w": "mount",
+   "why": "source A and B disagree",
+   "a": "panjat, tunggang, undak, menunggangi, gunung, di, adalah, adalah gunung",
+   "b": "menaiki, memasang"
+  },
+  {
+   "w": "motel",
+   "why": "meaning equals the word",
+   "b": "motel"
+  },
+  {
+   "w": "rumble",
+   "why": "source A and B disagree",
+   "a": "gelagar",
+   "b": "bergemuruh, menggeram"
+  },
+  {
+   "w": "hip",
+   "why": "source A and B disagree",
+   "a": "bokong, panggul",
+   "b": "pinggul"
+  },
+  {
+   "w": "ton",
+   "why": "meaning equals the word",
+   "b": "ton"
+  },
+  {
+   "w": "jersey",
+   "why": "no source A; blind passes B and B2 disagree",
+   "b": "kaus olahraga, jersey",
+   "b2": "kaus tim, seragam olahraga"
+  },
+  {
+   "w": "barn",
+   "why": "source A and B disagree",
+   "a": "kembung, gudang pertanian",
+   "b": "lumbung, kandang"
+  },
+  {
+   "w": "lamb",
+   "why": "source A and B disagree",
+   "a": "daging kambing",
+   "b": "anak domba"
+  },
+  {
+   "w": "plot",
+   "why": "source A and B disagree",
+   "a": "persil, rekayasa, kaveling, jalan cerita, tumpak",
+   "b": "alur cerita, plot, sebidang tanah"
+  },
+  {
+   "w": "rage",
+   "why": "source A and B disagree",
+   "a": "amuk",
+   "b": "kemarahan, amarah"
+  },
+  {
+   "w": "necessarily",
+   "why": "source A and B disagree",
+   "a": "perlu",
+   "b": "selalu, tentu, pasti"
+  },
+  {
+   "w": "meter",
+   "why": "meaning equals the word",
+   "b": "meter"
+  },
+  {
+   "w": "humor",
+   "why": "source A and B disagree",
+   "a": "dagelan",
+   "b": "humor, kelucuan"
+  },
+  {
+   "w": "delight",
+   "why": "source A and B disagree",
+   "a": "gemar, cihui",
+   "b": "kegembiraan, kesenangan"
+  },
+  {
+   "w": "radar",
+   "why": "meaning equals the word",
+   "b": "radar"
+  },
+  {
+   "w": "bid",
+   "why": "source A and B disagree",
+   "a": "penawaran",
+   "b": "tawaran"
+  },
+  {
+   "w": "web",
+   "why": "source A and B disagree",
+   "a": "",
+   "b": "jaring, sarang laba-laba, web"
+  },
+  {
+   "w": "lame",
+   "why": "source A and B disagree",
+   "a": "garing, timpang, imbal, cupu, lumpuh",
+   "b": "pincang, payah"
+  },
+  {
+   "w": "temper",
+   "why": "source A and B disagree",
+   "a": "dia",
+   "b": "watak, emosi, kemarahan"
+  },
+  {
+   "w": "smash",
+   "why": "source A and B disagree",
+   "a": "mendobrak, smes",
+   "b": "menghancurkan, membanting"
+  },
+  {
+   "w": "contrary",
+   "why": "no source A; blind passes B and B2 disagree",
+   "b": "kebalikan, sebaliknya",
+   "b2": "berlawanan, bertentangan"
+  },
+  {
+   "w": "backward",
+   "why": "source A and B disagree",
+   "a": "terbelakang",
+   "b": "ke belakang, mundur"
+  },
+  {
+   "w": "baron",
+   "why": "source A and B disagree",
+   "a": "",
+   "b": "baron, bangsawan"
+  },
+  {
+   "w": "petty",
+   "why": "source A and B disagree",
+   "a": "pendek akal, pendek pikiran, pendek ingatan",
+   "b": "remeh, sepele, picik"
+  },
+  {
+   "w": "menu",
+   "why": "source A and B disagree",
+   "a": "",
+   "b": "menu, daftar makanan"
+  },
+  {
+   "w": "bacon",
+   "why": "source A and B disagree",
+   "a": "sepek",
+   "b": "daging asap"
+  },
+  {
+   "w": "burst",
+   "why": "source A and B disagree",
+   "a": "meletus, jebol",
+   "b": "meledak, pecah"
+  },
+  {
+   "w": "interfere",
+   "why": "source A and B disagree",
+   "a": "timbrung",
+   "b": "ikut campur, mengganggu"
+  },
+  {
+   "w": "chant",
+   "why": "source A and B disagree",
+   "a": "kidung",
+   "b": "melantunkan, menyanyikan berulang"
+  },
+  {
+   "w": "unfair",
+   "why": "source A and B disagree",
+   "a": "sumbang",
+   "b": "tidak adil"
+  },
+  {
+   "w": "absurd",
+   "why": "source A and B disagree",
+   "a": "",
+   "b": "tidak masuk akal, konyol"
+  },
+  {
+   "w": "ruby",
+   "why": "source A and B disagree",
+   "a": "jerau",
+   "b": "batu delima, rubi"
+  },
+  {
+   "w": "tag",
+   "why": "source A and B disagree",
+   "a": "etiket, pening, penanda",
+   "b": "label, tanda"
+  },
+  {
+   "w": "ram",
+   "why": "source A and B disagree",
+   "a": "seruduk, mengantuk",
+   "b": "domba jantan"
+  },
+  {
+   "w": "rumor",
+   "why": "source A and B disagree",
+   "a": "radio dengkul",
+   "b": "desas-desus, kabar angin"
+  },
+  {
+   "w": "closely",
+   "why": "source A and B disagree",
+   "a": "kuat-kuat",
+   "b": "dengan saksama, dengan dekat"
+  },
+  {
+   "w": "celebration",
+   "why": "source A and B disagree",
+   "a": "hajat, gawai, peralatan, selebrasi, haflah",
+   "b": "perayaan"
+  },
+  {
+   "w": "sore",
+   "why": "source A and B disagree",
+   "a": "puru",
+   "b": "sakit, pegal"
+  },
+  {
+   "w": "specifically",
+   "why": "source A and B disagree",
+   "a": "ci, aboi",
+   "b": "secara khusus, khususnya"
+  },
+  {
+   "w": "ideal",
+   "why": "source A and B disagree",
+   "a": "",
+   "b": "ideal, sempurna"
+  },
+  {
+   "w": "lance",
+   "why": "source A and B disagree",
+   "a": "menusuk",
+   "b": "tombak"
+  },
+  {
+   "w": "immediate",
+   "why": "source A and B disagree",
+   "a": "sat-set",
+   "b": "segera, langsung"
+  },
+  {
+   "w": "nanny",
+   "why": "source A and B disagree",
+   "a": "inang pengasuh",
+   "b": "pengasuh anak"
+  },
+  {
+   "w": "splendid",
+   "why": "source A and B disagree",
+   "a": "jago, mentereng",
+   "b": "bagus sekali, indah, megah"
+  },
+  {
+   "w": "vital",
+   "why": "source A and B disagree",
+   "a": "",
+   "b": "penting sekali, vital"
+  },
+  {
+   "w": "ace",
+   "why": "source A and B disagree",
+   "a": "as, aku, punya, as, aku punya, punya as",
+   "b": "kartu as, jagoan"
+  },
+  {
+   "w": "ham",
+   "why": "no source A; blind passes B and B2 disagree",
+   "b": "daging ham",
+   "b2": "daging babi olahan"
+  },
+  {
+   "w": "announce",
+   "why": "source A and B disagree",
+   "a": "menjabarkan",
+   "b": "mengumumkan"
+  },
+  {
+   "w": "muffled",
+   "why": "source A and B disagree",
+   "a": "redam",
+   "b": "teredam, tertahan"
+  },
+  {
+   "w": "luggage",
+   "why": "source A and B disagree",
+   "a": "koli",
+   "b": "bagasi, barang bawaan"
+  },
+  {
+   "w": "lighter",
+   "why": "no source A; blind passes B and B2 disagree",
+   "b": "korek api, pemantik",
+   "b2": "lebih ringan, lebih terang"
+  },
+  {
+   "w": "alike",
+   "why": "source A and B disagree",
+   "a": "kembar, semuka",
+   "b": "mirip, serupa"
+  },
+  {
+   "w": "burger",
+   "why": "meaning equals the word",
+   "b": "burger"
+  },
+  {
+   "w": "approve",
+   "why": "source A and B disagree",
+   "a": "kenan",
+   "b": "menyetujui"
+  },
+  {
+   "w": "stink",
+   "why": "source A and B disagree",
+   "a": "bau",
+   "b": "berbau busuk"
+  },
+  {
+   "w": "counsel",
+   "why": "source A and B disagree",
+   "a": "konsulen, konsultan, perundingan, pembicara",
+   "b": "nasihat, penasihat hukum"
+  },
+  {
+   "w": "lean",
+   "why": "source A and B disagree",
+   "a": "kurus, efisien",
+   "b": "bersandar, condong"
+  },
+  {
+   "w": "bump",
+   "why": "source A and B disagree",
+   "a": "bentur, singgungan, senggolan, tokong",
+   "b": "benjolan, guncangan"
+  },
+  {
+   "w": "excitement",
+   "why": "source A and B disagree",
+   "a": "cihui",
+   "b": "kegembiraan, kegairahan"
+  },
+  {
+   "w": "foul",
+   "why": "source A and B disagree",
+   "a": "cop, bengis",
+   "b": "busuk, kotor, curang"
+  },
+  {
+   "w": "mob",
+   "why": "source A and B disagree",
+   "a": "kerumun",
+   "b": "gerombolan, massa"
+  },
+  {
+   "w": "advise",
+   "why": "source A and B disagree",
+   "a": "untuk, berhenti",
+   "b": "menasihati, menyarankan"
+  },
+  {
+   "w": "relieve",
+   "why": "source A and B disagree",
+   "a": "membebaskan",
+   "b": "meringankan, melegakan"
+  },
+  {
+   "w": "solo",
+   "why": "source A and B disagree",
+   "a": "",
+   "b": "sendirian, solo"
+  },
+  {
+   "w": "suite",
+   "why": "source A and B disagree",
+   "a": "kerabat",
+   "b": "kamar suite, rangkaian kamar"
+  },
+  {
+   "w": "poet",
+   "why": "source A and B disagree",
+   "a": "kawi, pujangga, bujangga, munsyi",
+   "b": "penyair"
+  },
+  {
+   "w": "operator",
+   "why": "meaning equals the word",
+   "b": "operator"
+  },
+  {
+   "w": "rely",
+   "why": "source A and B disagree",
+   "a": "bisa, kau, yang bisa, kau bisa",
+   "b": "mengandalkan, bergantung"
+  },
+  {
+   "w": "toss",
+   "why": "source A and B disagree",
+   "a": "tos",
+   "b": "melempar, melambungkan"
+  },
+  {
+   "w": "faithful",
+   "why": "source A and B disagree",
+   "a": "taat, amanah",
+   "b": "setia"
+  },
+  {
+   "w": "rear",
+   "why": "source A and B disagree",
+   "a": "balik, asuh",
+   "b": "belakang"
+  },
+  {
+   "w": "bin",
+   "why": "source A and B disagree",
+   "a": "loak, tampungan",
+   "b": "tempat sampah"
+  },
+  {
+   "w": "hopeless",
+   "why": "source A and B disagree",
+   "a": "nirharapan, bohuat",
+   "b": "putus asa, tidak ada harapan"
+  },
+  {
+   "w": "aircraft",
+   "why": "source A and B disagree",
+   "a": "pesawat udara",
+   "b": "pesawat terbang"
+  },
+  {
+   "w": "significant",
+   "why": "source A and B disagree",
+   "a": "mustahak, primadona, signifikan",
+   "b": "penting, berarti"
+  },
+  {
+   "w": "visual",
+   "why": "source A and B disagree",
+   "a": "",
+   "b": "visual, penglihatan"
+  },
+  {
+   "w": "bargain",
+   "why": "source A and B disagree",
+   "a": "tawar, usaha, menawar",
+   "b": "barang murah, tawar-menawar"
+  },
+  {
+   "w": "pepper",
+   "why": "source A and B disagree",
+   "a": "perkedel, karmanaci",
+   "b": "merica, lada, cabai"
+  },
+  {
+   "w": "assign",
+   "why": "source A and B disagree",
+   "a": "menguntukkan, mengalihkan",
+   "b": "menugaskan, memberikan"
+  },
+  {
+   "w": "raid",
+   "why": "source A and B disagree",
+   "a": "razia",
+   "b": "serbuan, penggerebekan"
+  },
+  {
+   "w": "heel",
+   "why": "source A and B disagree",
+   "a": "hak",
+   "b": "tumit"
+  },
+  {
+   "w": "cruise",
+   "why": "source A and B disagree",
+   "a": "jelajah",
+   "b": "pelayaran pesiar"
+  },
+  {
+   "w": "primary",
+   "why": "source A and B disagree",
+   "a": "primer, pokok, penting",
+   "b": "utama, dasar"
+  },
+  {
+   "w": "drum",
+   "why": "source A and B disagree",
+   "a": "tromol, samping, tingkah",
+   "b": "drum, gendang"
+  },
+  {
+   "w": "trailer",
+   "why": "source A and B disagree",
+   "a": "",
+   "b": "trailer, gandengan, cuplikan film"
+  },
+  {
+   "w": "ally",
+   "why": "source A and B disagree",
+   "a": "serikat",
+   "b": "sekutu"
+  },
+  {
+   "w": "worthless",
+   "why": "source A and B disagree",
+   "a": "leceh",
+   "b": "tidak berharga, tidak berguna"
+  },
+  {
+   "w": "instrumental",
+   "why": "source A and B disagree",
+   "a": "",
+   "b": "instrumental, berperan penting"
+  },
+  {
+   "w": "bold",
+   "why": "source A and B disagree",
+   "a": "keren, tabah",
+   "b": "berani, tebal (huruf)"
+  },
+  {
+   "w": "envy",
+   "why": "source A and B disagree",
+   "a": "iri, hasad, dengki, dosa maut, hasut",
+   "b": "iri hati, kecemburuan"
+  },
+  {
+   "w": "imperial",
+   "why": "source A and B disagree",
+   "a": "",
+   "b": "kekaisaran, kerajaan"
+  },
+  {
+   "w": "paranoid",
+   "why": "source A and B disagree",
+   "a": "",
+   "b": "paranoid, curiga berlebihan"
+  },
+  {
+   "w": "accidentally",
+   "why": "source A and B disagree",
+   "a": "kebetulan",
+   "b": "secara tidak sengaja, tanpa sengaja"
+  },
+  {
+   "w": "blackmail",
+   "why": "source A and B disagree",
+   "a": "peras",
+   "b": "pemerasan"
+  },
+  {
+   "w": "execute",
+   "why": "source A and B disagree",
+   "a": "melangsungkan, eksekusi",
+   "b": "melaksanakan, menjalankan"
+  },
+  {
+   "w": "slight",
+   "why": "source A and B disagree",
+   "a": "bahasa",
+   "b": "sedikit, kecil, ringan"
+  },
+  {
+   "w": "ritual",
+   "why": "source A and B disagree",
+   "a": "",
+   "b": "ritual, upacara"
+  },
+  {
+   "w": "genuine",
+   "why": "source A and B disagree",
+   "a": "sah, tulen, sejati, wajar",
+   "b": "asli, tulus"
+  },
+  {
+   "w": "establish",
+   "why": "source A and B disagree",
+   "a": "jalin, pada, tahun, pada tahun",
+   "b": "mendirikan, membangun"
+  },
+  {
+   "w": "electrical",
+   "why": "source A and B disagree",
+   "a": "elektris",
+   "b": "listrik, kelistrikan"
+  },
+  {
+   "w": "residence",
+   "why": "source A and B disagree",
+   "a": "panti, mukim, hunian",
+   "b": "tempat tinggal, kediaman"
+  },
+  {
+   "w": "helpless",
+   "why": "source A and B disagree",
+   "a": "kronis",
+   "b": "tidak berdaya"
+  },
+  {
+   "w": "strictly",
+   "why": "no source A; blind passes B and B2 disagree",
+   "b": "dengan ketat, sangat",
+   "b2": "dengan tegas, secara ketat"
+  },
+  {
+   "w": "vain",
+   "why": "source A and B disagree",
+   "a": "terbuang",
+   "b": "sia-sia, sombong"
+  },
+  {
+   "w": "dummy",
+   "why": "source A and B disagree",
+   "a": "dumi, buku kosong, silih",
+   "b": "boneka peraga, tiruan"
+  },
+  {
+   "w": "bare",
+   "why": "unsafe text (SoalEngine.UNSAFE)",
+   "b": "telanjang (kaki), gundul, kosong"
+  },
+  {
+   "w": "stream",
+   "why": "source A and B disagree",
+   "a": "ledakan",
+   "b": "sungai kecil, aliran"
+  },
+  {
+   "w": "passage",
+   "why": "source A and B disagree",
+   "a": "pasase, terusan, laluan, tembusan",
+   "b": "lorong, bagian (bacaan)"
+  },
+  {
+   "w": "organ",
+   "why": "source A and B disagree",
+   "a": "alat kelengkapan",
+   "b": "organ, alat tubuh"
+  },
+  {
+   "w": "handy",
+   "why": "source A and B disagree",
+   "a": "tangkas",
+   "b": "berguna, praktis"
+  },
+  {
+   "w": "pace",
+   "why": "source A and B disagree",
+   "a": "step, pacu",
+   "b": "langkah, kecepatan"
+  },
+  {
+   "w": "endless",
+   "why": "source A and B disagree",
+   "a": "abadi, langgeng",
+   "b": "tak berujung, tiada akhir"
+  },
+  {
+   "w": "reed",
+   "why": "source A and B disagree",
+   "a": "teberau",
+   "b": "buluh, alang-alang"
+  },
+  {
+   "w": "scent",
+   "why": "source A and B disagree",
+   "a": "ganda",
+   "b": "aroma, bau harum"
+  },
+  {
+   "w": "jolly",
+   "why": "source A and B disagree",
+   "a": "seru",
+   "b": "riang, gembira"
+  },
+  {
+   "w": "blare",
+   "why": "no source A; blind passes B and B2 disagree",
+   "b": "berbunyi keras, meraung",
+   "b2": "berbunyi nyaring, menggelegar"
+  },
+  {
+   "w": "sniffle",
+   "why": "no source A; blind passes B and B2 disagree",
+   "b": "tersedu, terisak",
+   "b2": "menghirup ingus, mengendus"
+  },
+  {
+   "w": "rascal",
+   "why": "source A and B disagree",
+   "a": "bajingan",
+   "b": "anak nakal, bandel"
+  },
+  {
+   "w": "bonus",
+   "why": "meaning equals the word",
+   "b": "bonus"
+  },
+  {
+   "w": "entitled",
+   "why": "source A and B disagree",
+   "a": "mustahak",
+   "b": "berhak"
+  },
+  {
+   "w": "porter",
+   "why": "source A and B disagree",
+   "a": "portir, pramuantar, pramubarang, pemikul",
+   "b": "porter, kuli angkut"
+  },
+  {
+   "w": "drain",
+   "why": "source A and B disagree",
+   "a": "parit, longkang, siring, afur, gelontor, menguras, selokan",
+   "b": "saluran air, got"
+  },
+  {
+   "w": "furious",
+   "why": "source A and B disagree",
+   "a": "seru, berang, geregetan, sengit",
+   "b": "sangat marah, murka"
+  },
+  {
+   "w": "sniff",
+   "why": "source A and B disagree",
+   "a": "mencium",
+   "b": "mengendus, menghirup"
+  },
+  {
+   "w": "laser",
+   "why": "meaning equals the word",
+   "b": "laser"
+  },
+  {
+   "w": "convict",
+   "why": "source A and B disagree",
+   "a": "terpidana, terhukum",
+   "b": "narapidana"
+  },
+  {
+   "w": "secretly",
+   "why": "source A and B disagree",
+   "a": "mencuri-curi",
+   "b": "diam-diam, secara rahasia"
+  },
+  {
+   "w": "tricky",
+   "why": "source A and B disagree",
+   "a": "licin",
+   "b": "rumit, sulit, licik"
+  },
+  {
+   "w": "maximum",
+   "why": "source A and B disagree",
+   "a": "pol, selama-lamanya",
+   "b": "maksimum, batas tertinggi"
+  },
+  {
+   "w": "mortal",
+   "why": "source A and B disagree",
+   "a": "letal",
+   "b": "fana, mematikan"
+  },
+  {
+   "w": "associate",
+   "why": "source A and B disagree",
+   "a": "himpun, rasuk, pendamping, gundal",
+   "b": "menghubungkan, mengaitkan"
+  },
+  {
+   "w": "laptop",
+   "why": "source A and B disagree",
+   "a": "",
+   "b": "laptop, komputer jinjing"
+  },
+  {
+   "w": "mature",
+   "why": "source A and B disagree",
+   "a": "masak, balig, menua",
+   "b": "dewasa, matang"
+  },
+  {
+   "w": "mill",
+   "why": "source A and B disagree",
+   "a": "mol, kilang",
+   "b": "penggilingan, kincir"
+  },
+  {
+   "w": "mole",
+   "why": "source A and B disagree",
+   "a": "mol, musuh dalam selimut, tikus tanah",
+   "b": "tahi lalat, tikus mondok"
+  },
+  {
+   "w": "fatal",
+   "why": "source A and B disagree",
+   "a": "maut, letal",
+   "b": "fatal, mematikan"
+  },
+  {
+   "w": "tournament",
+   "why": "source A and B disagree",
+   "a": "laga, turnoi",
+   "b": "turnamen, kejuaraan"
+  },
+  {
+   "w": "mansion",
+   "why": "source A and B disagree",
+   "a": "rumah agam, bangsal",
+   "b": "rumah besar, rumah mewah"
+  },
+  {
+   "w": "negotiate",
+   "why": "source A and B disagree",
+   "a": "bincang",
+   "b": "bernegosiasi, merundingkan"
+  },
+  {
+   "w": "bully",
+   "why": "source A and B disagree",
+   "a": "merisak",
+   "b": "perundung, tukang gertak"
+  },
+  {
+   "w": "minimum",
+   "why": "source A and B disagree",
+   "a": "basal",
+   "b": "minimum, batas terendah"
+  },
+  {
+   "w": "rot",
+   "why": "source A and B disagree",
+   "a": "menyampah, pembusukan",
+   "b": "membusuk"
+  },
+  {
+   "w": "dime",
+   "why": "no source A; blind passes B and B2 disagree",
+   "b": "uang sepuluh sen",
+   "b2": "koin sepuluh sen"
+  },
+  {
+   "w": "hack",
+   "why": "source A and B disagree",
+   "a": "rancak",
+   "b": "meretas, membacok"
+  },
+  {
+   "w": "rebel",
+   "why": "source A and B disagree",
+   "a": "berontak, pembangkang, perusuh",
+   "b": "pemberontak"
+  },
+  {
+   "w": "fortunate",
+   "why": "source A and B disagree",
+   "a": "waris, maimun, rahayu, mujur",
+   "b": "beruntung"
+  },
+  {
+   "w": "orbit",
+   "why": "source A and B disagree",
+   "a": "jalan, orbita, edaran",
+   "b": "orbit, garis edar"
+  },
+  {
+   "w": "confusion",
+   "why": "source A and B disagree",
+   "a": "kerupuk",
+   "b": "kebingungan, kekacauan"
+  },
+  {
+   "w": "thud",
+   "why": "source A and B disagree",
+   "a": "buk, debak, lebak, degup",
+   "b": "bunyi gedebuk"
+  },
+  {
+   "w": "dreadful",
+   "why": "source A and B disagree",
+   "a": "hebat",
+   "b": "mengerikan, buruk sekali"
+  },
+  {
+   "w": "shrink",
+   "why": "example does not contain the word",
+   "b": "My shirt shrank in the wash."
+  },
+  {
+   "w": "elect",
+   "why": "source A and B disagree",
+   "a": "angkat, sebagai",
+   "b": "memilih"
+  },
+  {
+   "w": "dialogue",
+   "why": "source A and B disagree",
+   "a": "catur, dwicakap, temu wicara",
+   "b": "dialog, percakapan"
+  },
+  {
+   "w": "dock",
+   "why": "source A and B disagree",
+   "a": "dok, taut, labuh, berlabuh, pendaratan, bertaut, galangan kapal",
+   "b": "dermaga"
+  },
+  {
+   "w": "passionate",
+   "why": "source A and B disagree",
+   "a": "asyik, berahi",
+   "b": "bersemangat, penuh gairah"
+  },
+  {
+   "w": "precise",
+   "why": "source A and B disagree",
+   "a": "jitu, percis",
+   "b": "tepat, persis, teliti"
+  },
+  {
+   "w": "lawn",
+   "why": "no source A; blind passes B and B2 disagree",
+   "b": "halaman berumput",
+   "b2": "halaman rumput"
+  },
+  {
+   "w": "messenger",
+   "why": "source A and B disagree",
+   "a": "utusan, acang, suruhan, barid, acang-acang",
+   "b": "pembawa pesan, kurir"
+  },
+  {
+   "w": "versus",
+   "why": "source A and B disagree",
+   "a": "",
+   "b": "lawan, melawan"
+  },
+  {
+   "w": "wooden",
+   "why": "source A and B disagree",
+   "a": "meru",
+   "b": "dari kayu, kayu"
+  },
+  {
+   "w": "sickness",
+   "why": "unsafe text (SoalEngine.UNSAFE)",
+   "b": "penyakit, rasa sakit"
+  },
+  {
+   "w": "shrimp",
+   "why": "source A and B disagree",
+   "a": "siomai, perkedel",
+   "b": "udang"
+  },
+  {
+   "w": "vicious",
+   "why": "source A and B disagree",
+   "a": "garang",
+   "b": "ganas, kejam"
+  },
+  {
+   "w": "shocking",
+   "why": "source A and B disagree",
+   "a": "syok, berengsek",
+   "b": "mengejutkan"
+  },
+  {
+   "w": "flu",
+   "why": "source A and B disagree",
+   "a": "terkena, terkena flu",
+   "b": "flu, influenza"
+  },
+  {
+   "w": "ivy",
+   "why": "no source A; blind passes B and B2 disagree",
+   "b": "tanaman merambat",
+   "b2": "tanaman rambat"
+  },
+  {
+   "w": "bounce",
+   "why": "source A and B disagree",
+   "a": "lambung",
+   "b": "memantul, memantulkan"
+  },
+  {
+   "w": "creek",
+   "why": "source A and B disagree",
+   "a": "anak air",
+   "b": "sungai kecil, anak sungai"
+  },
+  {
+   "w": "cleaner",
+   "why": "source A and B disagree",
+   "a": "lebih, bersih, daripada, lebih bersih, bersih daripada",
+   "b": "petugas kebersihan, pembersih"
+  },
+  {
+   "w": "businessman",
+   "why": "source A and B disagree",
+   "a": "pelaku usaha",
+   "b": "pengusaha"
+  },
+  {
+   "w": "unlikely",
+   "why": "source A and B disagree",
+   "a": "tidak, akan",
+   "b": "tidak mungkin, kecil kemungkinannya"
+  },
+  {
+   "w": "violet",
+   "why": "source A and B disagree",
+   "a": "lembayung",
+   "b": "ungu"
+  },
+  {
+   "w": "buffalo",
+   "why": "source A and B disagree",
+   "a": "uak",
+   "b": "kerbau"
+  },
+  {
+   "w": "whew",
+   "why": "source A and B disagree",
+   "a": "ha",
+   "b": "fiuh, lega"
+  },
+  {
+   "w": "countess",
+   "why": "no source A; blind passes B and B2 disagree",
+   "b": "countess, bangsawan wanita",
+   "b2": "bangsawati, nyonya bangsawan"
+  },
+  {
+   "w": "coordinate",
+   "why": "source A and B disagree",
+   "a": "koordinat, sumbu",
+   "b": "mengoordinasikan, mengatur"
+  },
+  {
+   "w": "reserve",
+   "why": "source A and B disagree",
+   "a": "buk, cagar, cadangan, persediaan, menyediakan",
+   "b": "memesan, menyisihkan"
+  },
+  {
+   "w": "messy",
+   "why": "source A and B disagree",
+   "a": "carut-marut, kisruh",
+   "b": "berantakan, kotor"
+  },
+  {
+   "w": "cooperation",
+   "why": "source A and B disagree",
+   "a": "koperasi, gotong royong, pembantuan",
+   "b": "kerja sama"
+  },
+  {
+   "w": "breach",
+   "why": "source A and B disagree",
+   "a": "wanprestasi, cidera janji, menerobos",
+   "b": "pelanggaran, pembobolan"
+  },
+  {
+   "w": "manual",
+   "why": "source A and B disagree",
+   "a": "buku pedoman",
+   "b": "buku petunjuk, panduan"
+  },
+  {
+   "w": "pursue",
+   "why": "source A and B disagree",
+   "a": "menggeluti, membuntuti",
+   "b": "mengejar"
+  },
+  {
+   "w": "rig",
+   "why": "source A and B disagree",
+   "a": "abah-abah",
+   "b": "perlengkapan, anjungan"
+  },
+  {
+   "w": "tribal",
+   "why": "source A and B disagree",
+   "a": "perkauman",
+   "b": "suku, kesukuan"
+  },
+  {
+   "w": "stall",
+   "why": "source A and B disagree",
+   "a": "gerai, pajak, mogok",
+   "b": "kios, lapak"
+  },
+  {
+   "w": "legacy",
+   "why": "source A and B disagree",
+   "a": "legasi",
+   "b": "warisan, peninggalan"
+  },
+  {
+   "w": "panel",
+   "why": "source A and B disagree",
+   "a": "",
+   "b": "panel, papan"
+  },
+  {
+   "w": "sole",
+   "why": "source A and B disagree",
+   "a": "sol, tapak, tapak kaki, telapak",
+   "b": "satu-satunya, tunggal"
+  },
+  {
+   "w": "smack",
+   "why": "source A and B disagree",
+   "a": "lebak",
+   "b": "menampar, memukul"
+  },
+  {
+   "w": "congratulate",
+   "why": "source A and B disagree",
+   "a": "menyelamati",
+   "b": "memberi selamat"
+  },
+  {
+   "w": "mode",
+   "why": "source A and B disagree",
+   "a": "modus",
+   "b": "mode, cara"
+  },
+  {
+   "w": "isolate",
+   "why": "source A and B disagree",
+   "a": "isolat",
+   "b": "mengasingkan, mengisolasi"
+  },
+  {
+   "w": "courtesy",
+   "why": "source A and B disagree",
+   "a": "kehormatan",
+   "b": "kesopanan, sopan santun"
+  },
+  {
+   "w": "hesitate",
+   "why": "source A and B disagree",
+   "a": "jangan, untuk, ragu, pertanyaan, jika, jangan ragu, ragu untuk",
+   "b": "ragu-ragu"
+  },
+  {
+   "w": "hatch",
+   "why": "source A and B disagree",
+   "a": "arsir",
+   "b": "menetas"
+  },
+  {
+   "w": "pastor",
+   "why": "source A and B disagree",
+   "a": "pemuka",
+   "b": "pendeta, pastor"
+  },
+  {
+   "w": "pose",
+   "why": "source A and B disagree",
+   "a": "bergambar",
+   "b": "berpose, menimbulkan"
+  },
+  {
+   "w": "industrial",
+   "why": "source A and B disagree",
+   "a": "",
+   "b": "industri"
+  },
+  {
+   "w": "melody",
+   "why": "source A and B disagree",
+   "a": "kidung",
+   "b": "melodi, lagu, irama"
+  },
+  {
+   "w": "shuttle",
+   "why": "source A and B disagree",
+   "a": "laju, antar jemput, sekoci, melaju",
+   "b": "bus antar-jemput, pesawat ulang-alik"
+  },
+  {
+   "w": "landlord",
+   "why": "source A and B disagree",
+   "a": "lanhir",
+   "b": "pemilik rumah, induk semang"
+  },
+  {
+   "w": "cultural",
+   "why": "source A and B disagree",
+   "a": "kultural",
+   "b": "budaya, kebudayaan"
+  },
+  {
+   "w": "hawk",
+   "why": "source A and B disagree",
+   "a": "jaja",
+   "b": "elang"
+  },
+  {
+   "w": "telegram",
+   "why": "meaning equals the word",
+   "b": "telegram"
+  },
+  {
+   "w": "unpleasant",
+   "why": "source A and B disagree",
+   "a": "nista, janggal",
+   "b": "tidak menyenangkan"
+  },
+  {
+   "w": "sensible",
+   "why": "source A and B disagree",
+   "a": "sehat, berpaham, berakal",
+   "b": "bijaksana, masuk akal"
+  },
+  {
+   "w": "grid",
+   "why": "source A and B disagree",
+   "a": "jaringan",
+   "b": "kisi-kisi, petak"
+  },
+  {
+   "w": "marina",
+   "why": "no source A; blind passes B and B2 disagree",
+   "b": "pelabuhan kapal pesiar",
+   "b2": "pelabuhan kapal kecil"
+  },
+  {
+   "w": "oak",
+   "why": "source A and B disagree",
+   "a": "ek",
+   "b": "pohon ek"
+  },
+  {
+   "w": "sofa",
+   "why": "meaning equals the word",
+   "b": "sofa"
+  },
+  {
+   "w": "conscious",
+   "why": "source A and B disagree",
+   "a": "eling, celik",
+   "b": "sadar"
+  },
+  {
+   "w": "deliberately",
+   "why": "source A and B disagree",
+   "a": "nawaitu",
+   "b": "dengan sengaja"
+  },
+  {
+   "w": "diner",
+   "why": "no source A; blind passes B and B2 disagree",
+   "b": "rumah makan, pengunjung rumah makan",
+   "b2": "restoran kecil, tamu makan"
+  },
+  {
+   "w": "pad",
+   "why": "source A and B disagree",
+   "a": "landasan, anjungan",
+   "b": "bantalan, buku catatan"
+  },
+  {
+   "w": "behold",
+   "why": "source A and B disagree",
+   "a": "voil",
+   "b": "melihat, memandang"
+  },
+  {
+   "w": "loop",
+   "why": "source A and B disagree",
+   "a": "gelung, perulangan",
+   "b": "lingkaran, simpul"
+  },
+  {
+   "w": "plead",
+   "why": "source A and B disagree",
+   "a": "pelisir",
+   "b": "memohon"
+  },
+  {
+   "w": "salmon",
+   "why": "no source A; blind passes B and B2 disagree",
+   "b": "ikan salmon",
+   "b2": "ikan berdaging jingga"
+  }
+ ]
+}

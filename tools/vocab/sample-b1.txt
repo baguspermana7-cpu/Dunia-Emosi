@@ -1,0 +1,202 @@
+# PRD-66B law B4: seeded random sample (seed 66) of 200 shipped words for a HUMAN check. Not self-graded.
+# word | pos | meaning | example | terjemahan
+what | pron | apa | What is this? | Apa ini?
+this | pron | ini | This is my house. | Ini rumahku.
+one | num | satu | I have one brother. | Saya punya satu saudara laki-laki.
+how | adv | bagaimana | How do you make tea? | Bagaimana cara membuat teh?
+us | pron | kami, kita | Please wait for us. | Tolong tunggu kami.
+really | adv | sungguh, benar-benar | I really like it. | Saya sungguh menyukainya.
+find | v | menemukan, mencari | I cannot find my key. | Saya tidak bisa menemukan kunciku.
+maybe | adv | mungkin | Maybe it will rain. | Mungkin akan hujan.
+must | v | harus | You must brush your teeth. | Kamu harus menggosok gigi.
+call | v | memanggil, menelepon | Call me later. | Telepon aku nanti.
+everything | pron | semuanya, segala sesuatu | Everything is ready. | Semuanya sudah siap.
+which | pron | yang mana | Which one do you want? | Kamu mau yang mana?
+nice | adj | baik, bagus, menyenangkan | She is a nice girl. | Dia anak perempuan yang baik.
+house | n | rumah | Our house is small. | Rumah kami kecil.
+bad | adj | buruk, jelek, jahat | It is a bad dream. | Itu mimpi buruk.
+yourself | pron | dirimu sendiri, kamu sendiri | Take care of yourself. | Jaga dirimu baik-baik.
+already | adv | sudah | I already ate. | Saya sudah makan.
+ready | adj | siap | Are you ready? | Apakah kamu siap?
+whole | adj | seluruh, utuh | I ate the whole cake. | Saya makan seluruh kue itu.
+guess | v | menebak, menduga | Guess what I have. | Tebak apa yang aku punya.
+face | n | wajah, muka | Wash your face. | Cuci mukamu.
+police | n | polisi | Call the police! | Panggil polisi!
+turn | v | berbelok, memutar, membalik | Turn left here. | Belok kiri di sini.
+shut | v | menutup | Shut the door. | Tutup pintunya.
+quite | adv | cukup, agak | It is quite cold. | Cukup dingin.
+close | v | menutup | Close your book. | Tutup bukumu.
+husband | n | suami | Her husband is a pilot. | Suaminya seorang pilot.
+sister | n | saudara perempuan, kakak perempuan, adik perempuan | My sister is ten. | Adik perempuanku berumur sepuluh tahun.
+dinner | n | makan malam | Dinner is ready. | Makan malam sudah siap.
+himself | pron | dirinya sendiri, dia sendiri | He made it himself. | Dia membuatnya sendiri.
+scared | adj | takut | I am scared of snakes. | Saya takut ular.
+red | adj | merah | The apple is red. | Apel itu merah.
+hang | v | menggantung, menggantungkan | Hang your coat here. | Gantung mantelmu di sini.
+sense | n | indra, akal, perasaan | Dogs have a good sense of smell. | Anjing punya indra penciuman yang tajam.
+wonderful | adj | luar biasa, indah sekali | What a wonderful day! | Hari yang indah sekali!
+wonder | v | bertanya-tanya, heran | I wonder where she is. | Aku bertanya-tanya di mana dia.
+quick | adj | cepat | Be quick! | Cepatlah!
+figure | n | angka, sosok, bentuk | Write the figure on the board. | Tulis angka itu di papan.
+state | n | negara bagian, keadaan | The house is in a bad state. | Rumah itu dalam keadaan buruk.
+pass | v | lewat, melewati, lulus, mengoper | Pass me the salt. | Tolong berikan garamnya.
+finish | v | menyelesaikan, selesai | Finish your food. | Habiskan makananmu.
+system | n | sistem | The school has a new system. | Sekolah itu punya sistem baru.
+imagine | v | membayangkan | Imagine a big castle. | Bayangkan sebuah istana besar.
+middle | n | tengah | Stand in the middle. | Berdirilah di tengah.
+ring | n | cincin, dering | She wears a gold ring. | Dia memakai cincin emas.
+lead | v | memimpin, menuntun | She leads the team. | Dia memimpin tim itu.
+box | n | kotak, kardus | Open the box. | Buka kotaknya.
+enjoy | v | menikmati | Enjoy your meal. | Selamat menikmati makananmu.
+fish | n | ikan | The fish swims in the pond. | Ikan itu berenang di kolam.
+cry | v | menangis | Do not cry. | Jangan menangis.
+fix | v | memperbaiki | Dad can fix my bike. | Ayah bisa memperbaiki sepedaku.
+proud | adj | bangga | I am proud of you. | Saya bangga padamu.
+camera | n | kamera | I have a new camera. | Saya punya kamera baru.
+mama | n | ibu | Mama, I am hungry. | Mama, aku lapar.
+art | n | seni | I love art. | Saya suka seni.
+cat | n | kucing | The cat is sleeping. | Kucing itu sedang tidur.
+everywhere | adv | di mana-mana | There is water everywhere. | Ada air di mana-mana.
+bother | v | mengganggu, merepotkan | Do not bother me. | Jangan menggangguku.
+action | n | tindakan, aksi | We need action now. | Kita perlu tindakan sekarang.
+notice | v | memperhatikan, menyadari | Did you notice the new sign? | Apakah kamu memperhatikan rambu baru itu?
+begin | v | mulai, memulai | Let us begin. | Ayo kita mulai.
+kick | v | menendang | Kick the ball. | Tendang bolanya.
+indeed | adv | memang, sungguh | It is indeed beautiful. | Memang indah.
+memory | n | ingatan, kenangan, memori | I have a good memory. | Ingatanku bagus.
+apparently | adv | rupanya, tampaknya | Apparently, it is closed. | Rupanya, tempat itu tutup.
+bottle | n | botol | A bottle of water. | Sebotol air.
+consider | v | mempertimbangkan | Please consider my idea. | Tolong pertimbangkan ideku.
+excellent | adj | sangat bagus, luar biasa | Excellent work! | Kerja yang sangat bagus!
+beach | n | pantai | We play on the beach. | Kami bermain di pantai.
+common | adj | umum, biasa | It is a common name. | Itu nama yang umum.
+knife | n | pisau | Cut the bread with a knife. | Potong roti dengan pisau.
+shout | v | berteriak | Do not shout. | Jangan berteriak.
+national | adj | nasional | Today is a national holiday. | Hari ini libur nasional.
+market | n | pasar | We buy fish at the market. | Kami membeli ikan di pasar.
+soldier | n | tentara, prajurit | The soldier is brave. | Tentara itu berani.
+travel | v | bepergian, melakukan perjalanan | I love to travel. | Saya suka bepergian.
+original | adj | asli, orisinal | This is the original picture. | Ini gambar aslinya.
+discuss | v | membahas, mendiskusikan | Let us discuss the plan. | Ayo kita bahas rencananya.
+unfortunately | adv | sayangnya, sialnya | Unfortunately, it rained. | Sayangnya, hujan turun.
+buck | n | rusa jantan | A buck stood in the forest. | Seekor rusa jantan berdiri di hutan.
+ugly | adj | jelek, buruk rupa | The duckling was ugly. | Anak itik itu jelek.
+finger | n | jari | I cut my finger. | Jariku teriris.
+easily | adv | dengan mudah | She won easily. | Dia menang dengan mudah.
+chef | n | koki, juru masak | The chef cooks well. | Koki itu pandai memasak.
+stomach | n | perut, lambung | My stomach hurts. | Perutku sakit.
+spring | n | musim semi, pegas, mata air | Flowers bloom in spring. | Bunga mekar di musim semi.
+ill | adj | sakit | She is ill today. | Dia sakit hari ini.
+connection | n | hubungan, sambungan, koneksi | The internet connection is slow. | Koneksi internetnya lambat.
+ocean | n | samudra, lautan | Whales live in the ocean. | Paus hidup di samudra.
+competition | n | kompetisi, persaingan, lomba | I won the competition. | Saya memenangkan lomba itu.
+lower | v | menurunkan, merendahkan | Lower your voice. | Pelankan suaramu.
+insurance | n | asuransi | Do you have health insurance? | Apakah kamu punya asuransi kesehatan?
+ashamed | adj | malu | I am ashamed of my mistake. | Saya malu atas kesalahanku.
+jacket | n | jaket | Wear your jacket. | Pakai jaketmu.
+badly | adv | dengan buruk, parah | He sings badly. | Dia bernyanyi dengan buruk.
+nation | n | bangsa, negara | Indonesia is a big nation. | Indonesia adalah bangsa yang besar.
+midnight | n | tengah malam | We sleep before midnight. | Kami tidur sebelum tengah malam.
+pure | adj | murni | This is pure water. | Ini air murni.
+taxi | n | taksi | Let us take a taxi. | Ayo naik taksi.
+desire | n | keinginan, hasrat | He has a desire to travel. | Dia punya keinginan untuk bepergian.
+edge | n | tepi, pinggir, ujung | Do not stand on the edge. | Jangan berdiri di tepi.
+rice | n | nasi, beras, padi | We eat rice every day. | Kami makan nasi setiap hari.
+exchange | v | menukar, bertukar | Let us exchange gifts. | Ayo bertukar hadiah.
+ordinary | adj | biasa | It was an ordinary day. | Itu hari yang biasa.
+wheel | n | roda | A bike has two wheels. | Sepeda punya dua roda.
+range | n | jangkauan, rentang, deretan | The shop has a wide range of toys. | Toko itu punya beragam mainan.
+zone | n | zona, daerah | This is a safe zone. | Ini zona aman.
+passion | n | gairah, semangat, hasrat | He has a passion for music. | Dia sangat mencintai musik.
+growl | v | menggeram | The dog growls. | Anjing itu menggeram.
+alert | adj | waspada, siaga | Stay alert. | Tetaplah waspada.
+chick | n | anak ayam | The chick is yellow. | Anak ayam itu kuning.
+perform | v | tampil, melakukan, mementaskan | We perform a dance. | Kami menampilkan sebuah tarian.
+hunter | n | pemburu | The hunter walked into the forest. | Pemburu itu berjalan ke dalam hutan.
+whistle | n | peluit | The coach blew the whistle. | Pelatih meniup peluit.
+threaten | v | mengancam | Do not threaten others. | Jangan mengancam orang lain.
+massive | adj | besar sekali, masif | The ship is massive. | Kapal itu besar sekali.
+impress | v | mengesankan, membuat kagum | You impressed the teacher. | Kamu membuat guru kagum.
+confess | v | mengaku | He confessed his mistake. | Dia mengakui kesalahannya.
+network | n | jaringan | The phone network is down. | Jaringan telepon sedang mati.
+neighbor | n | tetangga | Our neighbor is kind. | Tetangga kami baik.
+classic | adj | klasik | This is a classic story. | Ini cerita klasik.
+bat | n | kelelawar, pemukul | A bat flies at night. | Kelelawar terbang pada malam hari.
+champion | n | juara | She is the champion. | Dia juaranya.
+plain | adj | polos, biasa, sederhana | I like plain rice. | Saya suka nasi putih biasa.
+lad | n | anak muda, pemuda | He is a good lad. | Dia pemuda yang baik.
+division | n | pembagian, divisi | We learn division in math. | Kami belajar pembagian dalam matematika.
+status | n | kedudukan | What is the status of the order? | Bagaimana status pesanannya?
+religious | adj | religius, agamis, keagamaan | It is a religious holiday. | Itu hari raya keagamaan.
+traitor | n | pengkhianat | He was called a traitor. | Dia disebut pengkhianat.
+pet | n | hewan peliharaan | My pet is a rabbit. | Hewan peliharaanku seekor kelinci.
+document | n | dokumen | Sign the document. | Tanda tangani dokumen itu.
+earl | n | bangsawan | The earl lived in a castle. | Bangsawan itu tinggal di kastel.
+existence | n | keberadaan, eksistensi | Do you believe in the existence of ghosts? | Apakah kamu percaya keberadaan hantu?
+passport | n | paspor | Show your passport. | Tunjukkan paspormu.
+fifty | num | lima puluh | I have fifty marbles. | Saya punya lima puluh kelereng.
+clown | n | badut | The clown is funny. | Badut itu lucu.
+extreme | adj | ekstrem, sangat | The heat is extreme. | Panasnya ekstrem.
+furniture | n | perabot, mebel | We bought new furniture. | Kami membeli perabot baru.
+locker | n | loker | Put your bag in the locker. | Taruh tasmu di loker.
+corn | n | jagung | We eat corn. | Kami makan jagung.
+granny | n | nenek | Granny tells stories. | Nenek bercerita.
+salary | n | gaji | He gets his salary every month. | Dia menerima gajinya setiap bulan.
+critical | adj | kritis, genting | The patient is in a critical state. | Pasien itu dalam keadaan kritis.
+fraud | n | penipuan | That was a fraud. | Itu penipuan.
+bean | n | kacang, buncis | I eat green beans. | Saya makan buncis.
+giggle | v | cekikikan, terkikik | The girls giggled. | Anak-anak perempuan itu cekikikan.
+polish | v | menggosok, memoles, menyemir | Polish your shoes. | Semir sepatumu.
+basis | n | dasar, landasan | On a daily basis. | Setiap hari.
+twist | v | memutar, memilin | Twist the cap. | Putar tutupnya.
+amber | n | ambar, kuning tua | The light turned amber. | Lampunya berubah menjadi kuning tua.
+vast | adj | luas, sangat besar | The ocean is vast. | Samudra itu luas.
+medication | n | obat, pengobatan | Take your medication. | Minum obatmu.
+terrify | v | menakutkan, menakut-nakuti | Spiders terrify me. | Laba-laba membuatku takut.
+independent | adj | mandiri, merdeka, independen | She is an independent girl. | Dia anak perempuan yang mandiri.
+zoo | n | kebun binatang | We went to the zoo. | Kami pergi ke kebun binatang.
+passenger | n | penumpang | The bus has ten passengers. | Bus itu membawa sepuluh penumpang.
+forgiveness | n | pengampunan, maaf | I ask for forgiveness. | Saya mohon maaf.
+misunderstand | v | salah paham | Do not misunderstand me. | Jangan salah paham padaku.
+candidate | n | calon, kandidat | She is a good candidate. | Dia calon yang bagus.
+physically | adv | secara fisik | He is physically strong. | Dia kuat secara fisik.
+economy | n | ekonomi, perekonomian | The economy is growing. | Perekonomian sedang tumbuh.
+inn | n | penginapan | We stayed at an inn. | Kami menginap di sebuah penginapan.
+misery | n | kesengsaraan, penderitaan | They lived in misery. | Mereka hidup dalam kesengsaraan.
+chess | n | catur | We play chess. | Kami bermain catur.
+fist | n | kepalan tangan, tinju | Make a fist. | Kepalkan tanganmu.
+villa | n | vila | We stayed in a villa. | Kami menginap di vila.
+perspective | n | sudut pandang, perspektif | Look from a new perspective. | Lihatlah dari sudut pandang baru.
+hatred | n | kebencian | Hatred hurts everyone. | Kebencian menyakiti semua orang.
+publish | v | menerbitkan | They published her book. | Mereka menerbitkan bukunya.
+destination | n | tujuan, tempat tujuan | What is your destination? | Apa tujuanmu?
+strict | adj | ketat, tegas | My teacher is strict. | Guruku tegas.
+clerk | n | juru tulis, pegawai, pramuniaga | The clerk helped me. | Pegawai itu membantuku.
+crawl | v | merangkak, merayap | The baby can crawl. | Bayi itu bisa merangkak.
+genetic | adj | genetik | It is a genetic trait. | Itu sifat genetik.
+disagree | v | tidak setuju | I disagree with you. | Saya tidak setuju denganmu.
+vanish | v | lenyap, menghilang | The magician vanished. | Pesulap itu menghilang.
+celebrity | n | selebritas, orang terkenal | She is a celebrity. | Dia seorang selebritas.
+breeze | n | angin sepoi-sepoi | I feel a cool breeze. | Saya merasakan angin sepoi-sepoi yang sejuk.
+suspicion | n | kecurigaan | He looked at me with suspicion. | Dia memandangku dengan curiga.
+copper | n | tembaga | The wire is made of copper. | Kawat itu terbuat dari tembaga.
+reference | n | referensi, rujukan | Use this book as a reference. | Pakai buku ini sebagai rujukan.
+psychiatrist | n | psikiater | She is a psychiatrist. | Dia seorang psikiater.
+brass | n | kuningan | The bell is made of brass. | Lonceng itu terbuat dari kuningan.
+companion | n | teman, pendamping | The dog is my companion. | Anjing itu temanku.
+intimate | adj | akrab, intim | They are intimate friends. | Mereka sahabat akrab.
+majority | n | mayoritas, sebagian besar | The majority voted yes. | Sebagian besar memilih ya.
+resort | n | tempat peristirahatan, resor | We stayed at a beach resort. | Kami menginap di resor pantai.
+archer | n | pemanah | The archer aimed carefully. | Pemanah itu membidik dengan hati-hati.
+bicycle | n | sepeda | I ride a bicycle. | Saya naik sepeda.
+painter | n | pelukis, tukang cat | The painter painted the wall. | Tukang cat itu mengecat dinding.
+autumn | n | musim gugur | Leaves fall in autumn. | Daun berguguran di musim gugur.
+jar | n | stoples, toples, guci | A jar of cookies. | Sestoples kue kering.
+pony | n | kuda poni | I rode a pony. | Saya menunggang kuda poni.
+dice | n | dadu | Roll the dice. | Lempar dadunya.
+devote | v | mencurahkan, mengabdikan | She devotes her time to music. | Dia mencurahkan waktunya untuk musik.
+strongly | adv | dengan kuat, sangat | I strongly agree. | Saya sangat setuju.
+perimeter | n | keliling | Find the perimeter of the square. | Cari keliling persegi itu.
+representative | n | wakil, perwakilan | She is our class representative. | Dia wakil kelas kami.
+specialist | n | spesialis, ahli | See a skin specialist. | Temui dokter spesialis kulit.
+prescription | n | resep dokter | The doctor wrote a prescription. | Dokter menuliskan resep.

@@ -59,6 +59,8 @@ node tools/test-english-vocab.mjs --mutate | tail -2 | head -1
 node tools/build-english-vocab.mjs --check
 echo "== English Rangkai (compose from Indonesian): answerable tiles, no second answer, share, tiers, prompt (PRD-66A)"
 node tools/test-prd66a-compose.mjs --mutate | tail -1
+echo "== English word bank: two-source meanings, levels, SoalEngine pack, 20k scale (PRD-66B)"
+node tools/test-prd66b-vocab.mjs --mutate | tail -1
 node tools/test-prd58c-curriculum.mjs | tail -1
 node tools/test-prd58c-math.mjs | tail -1
 node tools/test-prd63d-dash.mjs | tail -1
