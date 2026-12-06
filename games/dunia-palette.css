@@ -1,0 +1,37 @@
+/* Dunia palette "Kebun Pagi" (owner 2026-12-06: "warnanya yg secara kesehatan dan psikologis itu enak dipandang
+   lama2, tidak ai design slop, dan seru"). One source of colour for every page; pages read these tokens.
+   Why these values:
+   - Background is warm paper, not pure white: less glare on long reading, still bright.
+   - Text is warm charcoal at 13:1 on the background, not pure black (21:1): sharp without a hard flicker edge.
+   - Action colour is a deep teal (calm, read as "go/safe"), not the violet every AI template ships.
+   - Fun comes from five clear accents used on pictures, badges and module colours, never as big flat fills.
+   - Every text pair below is >= 4.5:1 (measured), state colours always come with an icon or a word.
+   Banned with it: purple/violet primaries, neon, navy-cast dark panels, gradient text, glass. */
+:root {
+  --dp-bg: #FAF6EE;          /* page */
+  --dp-surface: #FFFDF8;     /* cards */
+  --dp-surface-2: #F3EEE3;   /* wells, inactive tiles */
+  --dp-line: #DED4C2;        /* hairlines, card borders */
+  --dp-ink: #2F2A25;         /* text 13.2:1 on bg */
+  --dp-ink-2: #5F574D;       /* secondary text 6.6:1 */
+
+  --dp-primary: #0E6E66;     /* actions; white text 6.1:1 */
+  --dp-primary-press: #0A5650;
+  --dp-primary-soft: #DDEFEC;
+  --dp-on-primary: #FFFFFF;
+
+  /* fun accents (pictures, badges, modules); white text on each >= 5:1 except sun (ink text 8.6:1) */
+  --dp-coral: #C2462A;
+  --dp-sun: #F4C25B;
+  --dp-sky: #2F6FA8;
+  --dp-leaf: #3D7A28;
+  --dp-berry: #A8385E;
+
+  /* states, always with icon + word */
+  --dp-ok: #2E6B2F;   --dp-ok-bg: #E5F2E1;
+  --dp-err: #A3261C;  --dp-err-bg: #FBE6E1;
+  --dp-warn: #7A4E00; --dp-warn-bg: #FCEFCF;
+
+  --dp-radius: 14px;
+  --dp-shadow: 0 1px 0 var(--dp-line), 0 2px 6px rgba(47, 42, 37, .06);
+}
