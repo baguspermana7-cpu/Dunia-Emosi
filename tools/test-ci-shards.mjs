@@ -5,7 +5,7 @@
 //   node tools/test-ci-shards.mjs --mutate   a gate line that bypasses run() must fail law 1
 import fs from 'node:fs'
 import { execFileSync } from 'node:child_process'
-const N = 3
+const N = 4
 let src = fs.readFileSync(new URL('./ci-verify.sh', import.meta.url), 'utf8')
 if (process.argv.includes('--mutate')) src = src.replace('  run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd60-english.mjs', '  QA_BASE="http://127.0.0.1:$port" node tools/qa-prd60-english.mjs')
 const fn = src.slice(src.indexOf('gate_n=0'), src.indexOf('\n}\n', src.indexOf('run() {')) + 3)
