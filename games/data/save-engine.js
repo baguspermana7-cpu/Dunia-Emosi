@@ -266,7 +266,7 @@
       if (_ansLoading || !_myScript) return null;
       _ansLoading = true;
       const base = _myScript.replace(/[^/]*$/, ''), q = _myScript.indexOf('?') >= 0 ? _myScript.slice(_myScript.indexOf('?')) : '';
-      const files = ['dunia-bus.js', 'learning-log.js', 'mastery.js', 'reward-book.js', 'session-rhythm.js', 'feeling-checkin.js'].filter(f => ![...document.scripts].some(s => (s.getAttribute('src') || '').split('?')[0].split('/').pop() === f));
+      const files = ['dunia-bus.js', 'learning-log.js', 'item-stats.js', 'mastery.js', 'reward-book.js', 'session-rhythm.js', 'feeling-checkin.js'].filter(f => ![...document.scripts].some(s => (s.getAttribute('src') || '').split('?')[0].split('/').pop() === f));
       (function next() {
         const f = files.shift();
         if (!f) { _ansLoading = false; if (window.RewardBook) window.RewardBook.attach(); /* PRD-22: a book loaded before the bus */ if (window.DuniaRhythm) window.DuniaRhythm.attach(); /* PRD-21 */ if (window.DuniaFeeling && window.DuniaFeeling.attach) window.DuniaFeeling.attach(); /* PRD-16C */ if (window.DuniaBus) _ansQ.splice(0).forEach(x => { try { window.DuniaBus.emit(x[0], x[1]) } catch (_) {} }); return }

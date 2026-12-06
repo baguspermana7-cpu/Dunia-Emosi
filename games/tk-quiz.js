@@ -1147,6 +1147,7 @@
     }
     function checkArrange () {
       var word = AR.slots.map(function (ti) { return AR.tiles[ti] }).join('')
+      if (S.first == null) S.first = word   // PRD-72: the first arranged word is the first pick
       if (word === AR.q.answer) return correct(null)
       var sl = E.ans.querySelector('.tkq-slots'); sl.classList.remove('no'); void sl.offsetWidth; sl.classList.add('no')
       sfx('wrong'); say('p', oneOf(ENCOURAGE, Math.random))
@@ -1245,6 +1246,7 @@
         return
       }
       b.classList.remove('armed')
+      if (S.first == null) S.first = b.dataset.c   // PRD-72: the first pick, reported as `chosen`
       if (b.dataset.c === q.answer) return correct(b)
       sfx('wrong')
       b.classList.remove('no'); void b.offsetWidth
@@ -1271,7 +1273,7 @@
       ms[q.domain] = mastery.update(before, { right: true, firstTry: first, rung: S.rung, streak: S.streak - 1 })
       S.results.push({ id: q.id, domain: q.domain, first: first, rung: S.rung })
       // learning log (DuniaBus): one record per question, right = right on the first try
-      if (W.DuniaBus) W.DuniaBus.emit('answer', { domain: q.domain, skill: q.kind || q.topic || q.domain, item: q.id, ok: first, tries: S.wrong + 1, ms: S.shownAt ? Date.now() - S.shownAt : null })
+      if (W.DuniaBus) W.DuniaBus.emit('answer', { domain: q.domain, skill: q.kind || q.topic || q.domain, item: q.id, chosen: S.first == null ? q.answer : S.first, hintsUsed: S.rung, ok: first, tries: S.wrong + 1, ms: S.shownAt ? Date.now() - S.shownAt : null })
       consequence(q)
       if (E.hint) E.hint.classList.remove('glow')
       burst(b || E.ans)
@@ -1352,7 +1354,7 @@
 
     function show (i) {
       var q = qs[i]
-      S.rung = 0; S.wrong = 0; S.counted = 0; S.answered = false; AR = null; S.shownAt = Date.now()
+      S.rung = 0; S.wrong = 0; S.first = null; S.counted = 0; S.answered = false; AR = null; S.shownAt = Date.now()
       root.classList.toggle('tkq-easy', !!q.easy)
       if (E.hint) E.hint.classList.remove('glow')
       E.count.textContent = chal ? '' : 'Soal ' + (i + 1) + ' dari ' + qs.length

@@ -51,7 +51,7 @@
     var r = L.rounds[L.i], host = L.host
     host.innerHTML = ''; L.solved = false
     if (!r) return reward()
-    L.m0 = L.mistakes; L.at = Date.now()   // this round's own misses and time, for the answer record
+    L.m0 = L.mistakes; L.at = Date.now(); L.first = null   // this round's own misses and time, for the answer record
     var card = node('div', 'learn-card learn-' + r.kind), pic = node('div', 'learn-pic'), play = node('div', 'learn-play')
     card.setAttribute('data-kind', r.kind)
     var head = node('div', 'learn-head')
@@ -98,6 +98,7 @@
       if (t.getAttribute('data-l') !== r.slots[k]) {
         // a gentle "not here": the block hops toward the box, shakes and stays in the tray
         L.mistakes++; API.cue()
+        if (L.first == null) L.first = t.getAttribute('data-l')   // PRD-72: a wrong letter is the first pick
         anim(t, [{ transform: 'translate(0,0)' }, { transform: 'translate(' + (to.left - from.left) * 0.25 + 'px,' + (to.top - from.top) * 0.25 + 'px)' }, { transform: 'translate(0,0)' }], 200)
         W.setTimeout(function () { shake(t) }, RM ? 0 : 200)
         return
@@ -149,6 +150,7 @@
     r.options.forEach(function (o, k) {
       var b = btn('lopt' + (r.kind === 'awal' ? ' ltile fk' : ''), null, function () {
         if (L.solved || b.disabled) return
+        if (L.first == null) L.first = o.label   // PRD-72: the first pick, reported as `chosen`
         if (!o.ok) { L.mistakes++; API.cue(); shake(b); b.disabled = true; return }
         b.classList.add('right'); API.cue()
         if (r.kind === 'awal') { var q = play.querySelector('.lslot.q'); if (q) { q.textContent = o.label; q.classList.add('filled') } }
@@ -166,7 +168,7 @@
   function solved (r) {
     L.solved = true
     // one record per round (docs/prd/PRD-08b): English rounds are language practice, the others vocabulary
-    try { if (W.DuniaBus) W.DuniaBus.emit('answer', { domain: r.lang === 'en' ? 'inggris' : 'bahasa', skill: r.kind + '-' + r.lang, item: r.id || r.word, ok: L.mistakes === L.m0, tries: L.mistakes - L.m0 + 1, ms: Date.now() - L.at }) } catch (e) {}
+    try { if (W.DuniaBus) W.DuniaBus.emit('answer', { domain: r.lang === 'en' ? 'inggris' : 'bahasa', skill: r.kind + '-' + r.lang, item: r.id || r.word, chosen: String(L.first == null ? r.word : L.first), hintsUsed: 0, ok: L.mistakes === L.m0, tries: L.mistakes - L.m0 + 1, ms: Date.now() - L.at }) } catch (e) {}
     API.say(r.word, r.lang, true)
     var card = L.host.querySelector('.learn-card')
     card.classList.add('solved')

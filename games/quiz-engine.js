@@ -153,7 +153,7 @@
         // PRD-08c: the answer goes to the child's learning log (DuniaAnswer, save-engine.js); a caller that reports
         // the answer itself passes opts.bus = false
         if (bus && typeof global.DuniaAnswer === 'function') {
-          try { global.DuniaAnswer({ domain: bus.domain, skill: bus.skill, item: bus.item, ok: correct, tries: 1, ms: Date.now() - shownAt }) } catch (e) {}
+          try { global.DuniaAnswer({ domain: bus.domain, skill: bus.skill, item: bus.item, chosen: String(chosen), hintsUsed: 0, ok: correct, tries: 1, ms: Date.now() - shownAt }) } catch (e) {}
         }
         var delay = correct ? (reveal.correct || 420) : (reveal.wrong || 720)
         setTimeout(function () {

@@ -1,6 +1,6 @@
 /* =============================================================================
  * soal-arcade-boot.js — PRD-39. Loads the shared question stack (SoalEngine + its banks + SoalArcade) for an
- * arcade page on the child's FIRST tap, not with the page: the ten files are ~90 kB and ten requests the first
+ * arcade page on the child's FIRST tap, not with the page: the eleven files are 63 kB gz (tools/test-soal-size.mjs) and eleven requests the first
  * screen does not need (perf budget, PRD-33). Until they arrive the page asks from its own small bank, which is
  * what `SoalArcade.next` returning nothing already means on every page.
  *
@@ -15,7 +15,7 @@
   if (W.SoalArcadeBoot) return
   var me = D.currentScript, src = (me && me.src) || ''
   var base = src.replace(/[^/]*$/, ''), query = src.indexOf('?') >= 0 ? src.slice(src.indexOf('?')) : ''
-  var LIST = ['dunia-bus.js', 'learning-log.js', 'mastery.js', 'super-quiz-data.js', 'question-super-engine.js',
+  var LIST = ['dunia-bus.js', 'learning-log.js', 'item-stats.js', 'mastery.js', 'super-quiz-data.js', 'question-super-engine.js',
     'kids-questions.js', 'g23-question-engine.js', 'soal-engine.js', 'soal-gen-matematika.js', 'soal-arcade.js']
   var extra = me && me.getAttribute('data-extra') ? me.getAttribute('data-extra').split(',') : []
   var started = false

@@ -116,10 +116,13 @@
     var m = /^\s*\d+\s*([+\-\u2212\u00d7x*:\u00f7])\s*\d+\s*=/.exec(String(q.prompt || ''))
     return (m && OPKIND[m[1]]) || q.topic
   }
-  function answer (q, ok, tries, ms) {
+  // PRD-72: chosen = the value the child picked first (a right answer without one reports the answer itself)
+  function answer (q, ok, tries, ms, chosen) {
     try {
       if (!q || !W.DuniaBus) return null
-      return W.DuniaBus.emit('answer', { domain: q.topic, skill: kindOf(q), item: q.id, ok: !!ok, tries: tries || 1, ms: ms == null ? null : ms })
+      if (chosen == null && ok) chosen = q.answer
+      return W.DuniaBus.emit('answer', { domain: q.topic, skill: kindOf(q), item: q.id, chosen: chosen == null ? null : String(chosen), hintsUsed: 0,
+        ok: !!ok, tries: tries || 1, ms: ms == null ? null : ms })
     } catch (e) { return null }
   }
 

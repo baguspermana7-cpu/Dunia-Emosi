@@ -6,7 +6,8 @@
  * Stored shape (small on purpose: localStorage, offline, a tablet):
  *   { v: 1,
  *     days:   { 'YYYY-MM-DD': { '<game>|<domain>|<skill>': [answered, rightFirstTry, msTotal, msCount] } },
- *     recent: [[t, game, domain, skill, item, ok, tries, ms], ...]   last RECENT_MAX answers, newest last }
+ *     recent: [[t, game, domain, skill, item, ok, tries, ms, hint, chosen, hintsUsed], ...]   last RECENT_MAX answers, newest last }
+ *     (PRD-72: chosen = the first pick, hintsUsed = hints shown; rows written before PRD-72 read them as null / 0)
  * Days older than KEEP_DAYS are dropped on write.
  *
  *   LearningLog.summary({ days: 7 }) -> [{ game, domain, skill, n, ok, rate, avgMs }] (most answered first)
@@ -52,7 +53,8 @@
       var row = (d.days[day] = d.days[day] || {})[k] = d.days[day][k] || [0, 0, 0, 0]
       row[0]++; if (ev.ok) row[1]++
       if (ms !== null) { row[2] += ms; row[3]++ }
-      d.recent.push([t, game, domain, skill, clean(ev.item, 60), ev.ok, +ev.tries || 1, ms, clean(ev.hint, 20) || null])
+      d.recent.push([t, game, domain, skill, clean(ev.item, 60), ev.ok, +ev.tries || 1, ms, clean(ev.hint, 20) || null,
+        ev.chosen == null ? null : clean(ev.chosen, 40), +ev.hintsUsed > 0 ? Math.min(9, Math.floor(+ev.hintsUsed)) : 0])   // PRD-72
       if (d.recent.length > RECENT_MAX) d.recent = d.recent.slice(-RECENT_MAX)
       var cut = dayOf(t - KEEP_DAYS * 864e5)
       Object.keys(d.days).forEach(function (x) { if (x < cut) delete d.days[x] })
@@ -79,7 +81,7 @@
 
   function recent (n) {
     return read().recent.slice(-(n || 20)).map(function (r) {
-      return { t: r[0], game: r[1], domain: r[2], skill: r[3], item: r[4], ok: r[5], tries: r[6], ms: r[7], hint: r[8] || null }
+      return { t: r[0], game: r[1], domain: r[2], skill: r[3], item: r[4], ok: r[5], tries: r[6], ms: r[7], hint: r[8] || null, chosen: r[9] == null ? null : r[9], hintsUsed: r[10] || 0 }
     })
   }
 

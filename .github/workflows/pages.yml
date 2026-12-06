@@ -38,6 +38,18 @@ jobs:
         with:
           node-version: 22
 
+      # PRD-72 P0: the SoalEngine gates are pure node and fail in seconds, so they run before the browser install, once
+      # (shard 0). qa-soal-engine (about 60 s) runs only here; the others also run in ci-verify.sh's static block.
+      - name: SoalEngine gates (pure node, PRD-72)
+        if: matrix.shard == 0
+        run: |
+          node tools/qa-soal-engine.mjs
+          node tools/test-prd72-soal.mjs
+          node tools/test-soal-size.mjs
+          node tools/test-prd58c-curriculum.mjs
+          node tools/test-prd58c-math.mjs
+          node tools/test-prd66b-vocab.mjs --mutate
+
       - name: Install the headless browser (verify job only; the deploy job checks out clean)
         run: npm install --no-save --no-package-lock puppeteer@24.43.1
 

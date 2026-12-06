@@ -655,6 +655,11 @@
     "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, reads QA_BASE"
   },
   {
+    "file": "tools/qa-prd72-answers.mjs",
+    "decision": "add-later",
+    "reason": "PRD-72 P1, browser gate, reads QA_BASE: 50 real taps in 3 games -> chosen on 50/50 log rows (passes); pick(count:10) p95 at CPU 4x is about 10 ms against the 8 ms law, so it exits 1 until the P3 per-(profile, grade) cache lands"
+  },
+  {
     "file": "tools/qa-prog-grid.mjs",
     "decision": "add-later",
     "reason": "reviewed 2026-12-06: static, exit 0 in 24 s (1225 passed, 0 failed); too slow for the static block"
@@ -763,11 +768,6 @@
     "file": "tools/qa-smooth-a315.mjs",
     "decision": "add-later",
     "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, fixed to localhost:8081 (another project's port): cannot test this tree until it reads QA_BASE"
-  },
-  {
-    "file": "tools/qa-soal-engine.mjs",
-    "decision": "add-later",
-    "reason": "reviewed 2026-12-06: static, exit 0 in 58 s (PASS qa-soal-engine: 81 checks passed); too slow for the static block"
   },
   {
     "file": "tools/qa-speak-mute.mjs",

@@ -186,10 +186,6 @@
 
   // reach the child: the items join the signal-box pack; the profile may now draw the two new topics
   out.forEach(function (o) { KQ.items.sinyal.push(o) })
-  var P = SE.profile('kereta'), weights = {}, topics = (P.topics || []).slice()
-  Object.keys(P.weights || {}).forEach(function (k) { weights[k] = P.weights[k] })
-  ;[['bahasa', 12], ['emosi', 6]].forEach(function (t) { if (topics.indexOf(t[0]) < 0) topics.push(t[0]); weights[t[0]] = t[1] })
-  P.topics = topics; P.weights = weights
-  SE.defineGame('kereta', P)
+  SE.extendGame('kereta', { topics: ['bahasa', 'emosi'], weights: { bahasa: 12, emosi: 6 } })   // PRD-72: one define, then extends
   W.KeretaKelas1 = { items: out.slice(), counts: n, rows: ROWS, scenes: SCENES, face: FACE }
 })()

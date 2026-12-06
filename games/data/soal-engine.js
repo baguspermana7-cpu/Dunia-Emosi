@@ -14,6 +14,7 @@
  *   SoalEngine.registerGenerator(topic, fn(grade, rng, theme, o), meta)   meta: {id, grades:[..],
  *        general, core, weight, validate(q)}. o: {level, kind, easy, about, nouns, vocab, extraKinds}
  *   SoalEngine.defineGame(gameId, cfg) / SoalEngine.profile(gameId[, cfg])   per-game profile (below)
+ *   SoalEngine.extendGame(gameId, patch)   add to a defined profile: arrays union, objects merge (PRD-72)
  *   SoalEngine.pick(opts) -> [question]          opts: {game, context, avatar, grade, weights, topic,
  *        theme, count, exclude, seed|rng, level, easy, about, aboutCount, maxPer, maxShare, topicGap, mixed,
  *        without, pictures, kind, history}
@@ -220,6 +221,24 @@
     return out
   }
   function mergeCtx (a, b) { var o = copy(a || {}); for (var k in b || {}) o[k] = b[k]; return o }
+  // PRD-72 P0: a pack that adds topics to an existing game extends it instead of redefining it.
+  // Per patch key, against the RESOLVED value (inherited values count): array + array = union (old order first),
+  // plain object + plain object = shallow merge (patch wins), anything else = replaced. contexts merge per context.
+  function isPlain (v) { return !!v && typeof v === 'object' && !Array.isArray(v) && typeof v !== 'function' }
+  function extendGame (id, patch) {
+    if (!PROFILES[id]) return defineGame(id, patch)
+    var cur = resolveProfile(id), cfg = copy(PROFILES[id]), k
+    for (k in patch || {}) {
+      var a = cur[k], b = patch[k]
+      if (k === 'extends') cfg[k] = b
+      else if (k === 'contexts') { var c = copy(cfg.contexts || {}); for (var n in b || {}) c[n] = mergeCtx(c[n], b[n]); cfg.contexts = c }
+      else if (Array.isArray(a) && Array.isArray(b)) cfg[k] = a.concat(b.filter(function (x) { return a.indexOf(x) < 0 }))
+      else if (isPlain(a) && isPlain(b)) cfg[k] = mergeCtx(a, b)
+      else cfg[k] = b
+    }
+    PROFILES[id] = cfg
+    return resolveProfile(id)
+  }
   function profile (id, cfg) { return cfg ? defineGame(id, cfg) : resolveProfile(id || 'default') }
 
   /* ── per-avatar history: localStorage 'soal-seen-<avatar>', capped, try/catch ─── */
@@ -420,7 +439,22 @@
 
   /* ── one curated item: stages (sub-theme, game theme, level, near level, all), unseen first,
         least recently seen once every stage is exhausted ─────────────────────────────── */
-  function pickItem (X, list, topic, used) {
+  // PRD-72 L-P1d: ONE pass sorts a slot's list into not-used / grade >= 3, their unseen parts and the least recently
+  // seen item. It replaced a filter per stage plus a separate "anything unseen?" scan and an LRU scan: on a 4x-slowed
+  // tablet with a full history those passes were most of pick(); output, stage order and rng calls are unchanged.
+  function splitList (list, used, seen) {
+    var S = { all: [], hi: [], unAll: [], unHi: [], lru: null }, lruT = 0
+    for (var i = 0; i < list.length; i++) {
+      var o = list[i]
+      if (used[o.id]) continue
+      var st = seen[o.id] || 0
+      S.all.push(o); if (!st) S.unAll.push(o)
+      if (o.grade >= 3) { S.hi.push(o); if (!st) S.unHi.push(o) }
+      if (!S.lru || st < lruT) { S.lru = o; lruT = st }
+    }
+    return S
+  }
+  function pickItem (X, list, topic, used, S) {
     var r = X.r, seen = X.h.seen[X.scope] || {}
     // opt-in (profile sample:true, e.g. the 3k-20k word English bank): with no theme or level stage to honour, draw
     // unseen items at random instead of filtering the whole list every slot; the exact scan below stays the fallback
@@ -432,10 +466,10 @@
         return c
       }
     }
-    list = list.filter(function (o) { return !used[o.id] })
-    if (!list.length) return null
-    var base = list
-    if (X.gradeN >= 3) { var hi = list.filter(function (o) { return o.grade >= 3 }); if (hi.length && r() < X.sulitShare) base = hi }
+    S = S || splitList(list, used, seen)
+    if (!S.all.length) return null
+    var base = S.all, unBase = S.unAll
+    if (X.gradeN >= 3) { if (S.hi.length && r() < X.sulitShare) { base = S.hi; unBase = S.unHi } }
     var lv = levelFor(X, topic), stages = []
     if (X.themeList.length && r() < X.subThemeShare) {
       var tp = base.filter(function (o) { return X.themeList.some(function (t) { return o.theme.indexOf(t) >= 0 }) && (lv == null || o.level == null || o.level <= lv + 1) })
@@ -449,15 +483,14 @@
       stages.push(base.filter(function (o) { return o.level === lv }))
       stages.push(base.filter(function (o) { return o.level != null && Math.abs(o.level - lv) <= 1 }))
     }
-    stages.push(base, list)
     for (var s = 0; s < stages.length; s++) {
       var un = stages[s].filter(function (o) { return !seen[o.id] })
       if (un.length) return oneOf(un, r)
     }
-    // exhausted: least recently seen (ties: the stage order above does not matter any more)
-    var best = null
-    list.forEach(function (o) { if (!best || (seen[o.id] || 0) < (seen[best.id] || 0)) best = o })
-    return best
+    if (unBase.length) return oneOf(unBase, r)
+    if (S.unAll.length) return oneOf(S.unAll, r)
+    // exhausted: least recently seen (ties: the first in list order; the stage order above does not matter any more)
+    return S.lru
   }
   function nounsFor (X) {
     var N = X.nouns || {}, t = X.themeList
@@ -533,11 +566,13 @@
   function pickTopicItem (X, topic, used, slot) {
     var list = eligible(X, topic), gs = (GENS[topic] || []).filter(function (g) { return genAllowed(g, X, X.gradeN) })
     var seen = X.h.seen[X.scope] || {}
-    var unseen = list.some(function (o) { return !used[o.id] && !seen[o.id] })
+    // the sampling English bank keeps its cheap early-exit check; every other list is split once and reused below
+    var S = X.sample ? null : splitList(list, used, seen)
+    var unseen = S ? S.unAll.length > 0 : list.some(function (o) { return !used[o.id] && !seen[o.id] })
     var gw = gs.reduce(function (s, g) { return s + g.weight }, 0)
     var useGen = gs.length && (!list.length || !unseen || X.r() < gw / (gw + 1))
     if (gs.length && !list.length) useGen = true
-    return useGen ? (pickGen(X, topic, used, slot) || (list.length ? pickItem(X, list, topic, used) : null)) : pickItem(X, list, topic, used)
+    return useGen ? (pickGen(X, topic, used, slot) || (list.length ? pickItem(X, list, topic, used, S) : null)) : pickItem(X, list, topic, used, S)
   }
 
   function pick (opts) {
@@ -712,7 +747,7 @@
   })
 
   W.SoalEngine = {
-    registerPack: registerPack, registerGenerator: registerGenerator, defineGame: defineGame, profile: profile,
+    registerPack: registerPack, registerGenerator: registerGenerator, defineGame: defineGame, extendGame: extendGame, profile: profile,
     pick: pick, one: one, generate: generate, reduceChoices: reduceChoices, validate: validate, validateItem: validateItem,
     items: items, normalize: normalize, topicWords: topicWords, topicScore: topicScore,
     history: function (avatar) { return hist(avatar) },

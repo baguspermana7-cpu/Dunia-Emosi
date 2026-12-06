@@ -186,11 +186,7 @@
 
   /* ── profile: the new topics need a weight, or the weighted topic draw never reaches them ────────────── */
   try {
-    var P = SE.profile('kereta'), cfg = {}, k2
-    for (k2 in P) if (k2 !== 'id' && k2 !== 'extends') cfg[k2] = P[k2]
-    cfg.topics = (P.topics || []).concat(['uang', 'ukur'])
-    cfg.weights = Object.assign({}, P.weights, { bentuk: 20, uang: 25, ukur: 25 })
-    SE.defineGame('kereta', cfg)
+    SE.extendGame('kereta', { topics: ['uang', 'ukur'], weights: { bentuk: 20, uang: 25, ukur: 25 } })   // PRD-72: one define, then extends
   } catch (e) {}
   W.KeretaGrade1Math = { items: OUT, rank: RANK }
 })()

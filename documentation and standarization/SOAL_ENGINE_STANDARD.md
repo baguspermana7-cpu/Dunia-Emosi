@@ -15,6 +15,7 @@ generator, picker, weight table, grade filter or no-repeat list. It declares a *
 | Packs | `games/data/soal-pack-<theme>.js` | registers a curated bank + the game profile (e.g. `soal-pack-kapal.js` = pack `kapal` + profile `g30`) |
 | Renderer | `games/quiz-engine.js` / the game's own card UI | draws what `pick` returns; never chooses questions |
 | Legacy API | `games/data/question-super-engine.js` (`SuperQuiz`) | unchanged API; its subject generators plug into SoalEngine as general pools |
+| Item stats | `games/data/item-stats.js` (`DuniaItemStats`) | per-question behaviour on this device from DuniaBus 'answer' (PRD-72, section 14) |
 
 Load order: `soal-engine.js` → `soal-gen-matematika.js` → pack files. Any legacy pool file
 (`super-quiz-data.js` + `question-super-engine.js`, `kids-questions.js`, `g23-question-engine.js`) may load
@@ -108,7 +109,17 @@ carrier:'Tim', box:'kotak', crate:'kotak', seat:'Mobil', rope:'Tali', cheer:''}`
 ```js
 SoalEngine.defineGame('g29', { extends: 'default', … })   // extends defaults to 'default'
 SoalEngine.profile('g29')                                  // the resolved profile (inheritance applied)
+SoalEngine.extendGame('kereta', { topics: ['uang'], weights: { uang: 25 } })   // PRD-72: add to a defined profile
 ```
+
+**One `defineGame` per game id; every later file `extendGame`s it (PRD-72 P0).** A pack that adds topics to a
+game that another file defined never reads the profile back and redefines it. `extendGame(id, patch)` merges each
+patch key against the RESOLVED value (inherited values count): array + array = union (old order first, new values
+appended), plain object + plain object = shallow merge (the patch wins per key), anything else = replaced;
+`contexts` merge per context; an id that is not defined yet is defined with the patch. The 'kereta' profile is
+defined once in `soal-pack-kereta.js` and extended by `soal-pack-kelas1.js` (bahasa 12, emosi 6) and
+`soal-pack-kelas1-mat.js` (bentuk 20, uang 25, ukur 25); `test-prd72-soal` proves the result deep-equals the profile
+the three old `defineGame` calls made (fixture `tools/fixtures/prd72-kereta-profile.json`).
 
 | Key | Default | Meaning |
 |---|---|---|
@@ -277,6 +288,17 @@ monster-candy, lokomotif and selamatkan-kereta use `quiz-engine.js`, `kids-quest
 - `node tools/test-prd66b-vocab.mjs --mutate` — the English bank (section 13): laws B1-B5, file size, S1-S4, and a
   broken copy for each law that must turn it red.
 
+- `node tools/test-prd72-soal.mjs --mutate` — PRD-72 P0/P1 (section 14): extendGame keeps the kereta profile, the
+  answer contract, item-stats size/LRU/one write per burst, the author report. `--mutate` must turn it red.
+- `node tools/test-soal-size.mjs` — gzip size of the `soal-arcade-boot.js` LIST, each file gzipped on its own and
+  summed: 62.8 kB gz (11 files) on 2026-12-06, 58.4 kB (10 files) before PRD-72, ratchet budget 64 kB (`--budget=1` must fail). PRD-72 asked for 40 kB:
+  the four banks the adapters read are 24.1 kB of it, so 40 kB needs a bank to leave the boot list.
+- CI: `.github/workflows/pages.yml` runs `qa-soal-engine` (about 60 s, not in the static block), `test-prd72-soal`,
+  `test-soal-size`, `test-prd58c-*` and `test-prd66b-vocab` in a node step before the browser install (shard 0).
+- `QA_BASE=… node tools/qa-prd72-answers.mjs` — browser: 50 real taps in Timmy, Kereta and Kuis give `chosen` on
+  50/50 learning-log rows; perf at CPU 4x (orphan, see `tools/orphan-gates.json`).
+- `node tools/report-soal-inventory.mjs` — REPORT: items per pack/topic/grade, generators, pages that load the engine.
+
 ## 13. English bank (PRD-66B)
 
 One shared English word bank. Every game that asks about English words reads it; no game keeps a private list.
@@ -336,3 +358,38 @@ EnglishVocab-shaped `{topics, words}` with one topic per bank level. Rows map as
 - `kind`: `n`, `v` or `a` (adj), `x` for the others.
 - `topic`: `bank-<level>`.
 - `aud`, `ex` and `exId` are copied as they are.
+
+## 14. Answer events and item stats (PRD-72 P1)
+
+**The answer contract.** Every question a child resolves sends one DuniaBus `'answer'` event:
+
+| Field | Meaning |
+|---|---|
+| `item` | the question id (SoalEngine id, or the game's own key / prompt text) |
+| `skill` | the skill (falls back to `kind`, then `topic`, then `domain`) |
+| `chosen` | the value the child picked FIRST (equals the answer when `ok`); `null` when the emitter cannot know it |
+| `hintsUsed` | hints shown before the answer (Timmy: the hint-ladder rung; Kereta and Mojo chase: one per miss); 0 if unknown |
+| `ms` | time from the question shown to the answer, or `null` |
+| `ok`, `tries`, `domain`, `game`, `t` | unchanged; `ok` = right on the first try |
+
+`DuniaBus.emit` fills the fallbacks (`answerContract` in `games/data/dunia-bus.js`), so no listener has to guard.
+Old fields (`review`, `hint` …) pass through untouched. Emitters that pass `chosen`: ayo-berhitung, kuis-matematika,
+mojo-chase-quiz, mojo-learn, tk-quiz, kereta-quiz, soal-arcade (`SoalArcade.answer(q, ok, tries, ms, chosen)`; the
+five arcade pages pass the tapped value) and quiz-engine (`DuniaAnswer` path). `games/english/english-page.js`
+(another session's file) still sends no `chosen`: the bus sends `null` for it. The learning log keeps `chosen` and
+`hintsUsed` in its recent rows (`recent()` returns them; older rows read `null` / 0).
+
+**Item stats** — `games/data/item-stats.js` (`window.DuniaItemStats`, also `require`-able in node):
+- localStorage `dunia-item-stats` (per device, not per child) = `{v:1, items:[[id, n, firstTryOk, msSum, b, choiceHist], …]}`,
+  oldest first; at most 2,000 items, the least recently answered dropped first; ids clipped to 48 characters.
+- `b` = Elo difficulty in logits (child taken as average until P2's learner model); `choiceHist` = the WRONG first
+  picks `{value: count}`, at most 6 values; each answer adds at most 60 s to `msSum`.
+- One debounced write per burst of answers (400 ms) plus a write on `pagehide` / hidden. Never throws into a game.
+- Loaded wherever `learning-log.js` is: the five pages that load it statically and `index.html`, the `save-engine.js`
+  lazy loader (`DuniaEmit`) and the `soal-arcade-boot.js` LIST.
+- `report()` / `analyze(data)` → `{tooEasy, tooHard, ambiguous}` with n >= 8: too easy p > .95, too hard p < .25,
+  ambiguous = one distractor took >= 40 % of the wrong answers, >= 3 times, and at least twice the next distractor,
+  with >= 4 wrong answers (by pigeonhole a 3-choice item always has a distractor with >= 50 % of the wrong answers,
+  so 40 % alone flags noise).
+- Authors: copy the `dunia-item-stats` value (or `DuniaItemStats.export()`) to a file and run
+  `node tools/report-item-stats.mjs <file>`. The report never edits a bank; an author does.

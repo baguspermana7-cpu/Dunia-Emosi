@@ -61,6 +61,11 @@ echo "== English Rangkai (compose from Indonesian): answerable tiles, no second 
 node tools/test-prd66a-compose.mjs --mutate | tail -1
 echo "== English word bank: two-source meanings, levels, SoalEngine pack, 20k scale (PRD-66B)"
 node tools/test-prd66b-vocab.mjs --mutate | tail -1
+echo "== SoalEngine: extendGame keeps the kereta profile, the answer contract, item-stats size/LRU/report, boot-list size (PRD-72)"
+node tools/test-prd72-soal.mjs | tail -1
+node tools/test-prd72-soal.mjs --mutate >/dev/null 2>&1 && { echo "test-prd72-soal: the mutation passed"; exit 1; } || true
+node tools/test-soal-size.mjs | tail -1
+node tools/test-soal-size.mjs --budget=1 >/dev/null 2>&1 && { echo "test-soal-size: a 1 kB budget passed"; exit 1; } || true
 node tools/test-prd58c-curriculum.mjs | tail -1
 node tools/test-prd58c-math.mjs | tail -1
 node tools/test-prd63d-dash.mjs | tail -1

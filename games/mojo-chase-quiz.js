@@ -175,7 +175,7 @@
     cur = { root: root, q: q, tries: 0, phase: 'ask', info: info || {}, host: host, api: api || null, crash: crash, at: Date.now() }
     // one record per question once it is settled (right, or the answer shown): docs/prd/PRD-08b
     var SK = { count: 'count', add: 'add', sub: 'sub', compare: 'compare' }
-    function record (right) { try { if (W.DuniaBus) W.DuniaBus.emit('answer', { domain: 'matematika', skill: SK[q.kind] || q.kind || 'count', item: q.key || q.text, review: q.atom || null, ok: right && cur.tries === 0, tries: cur.tries + 1, ms: Date.now() - cur.at }) } catch (e) {} }
+    function record (right) { try { if (W.DuniaBus) W.DuniaBus.emit('answer', { domain: 'matematika', skill: SK[q.kind] || q.kind || 'count', item: q.key || q.text, chosen: cur.first == null ? null : String(cur.first), hintsUsed: cur.tries, review: q.atom || null, ok: right && cur.tries === 0, tries: cur.tries + 1, ms: Date.now() - cur.at }) } catch (e) {} }
     q.choices.forEach(function (c) {
       var b = el('button', 'mcq-btn'); b.type = 'button'; b.textContent = c.t; b.setAttribute('data-v', c.v)
       b.addEventListener('click', function () { pick(b, c.v) })
@@ -184,6 +184,7 @@
     cue('levelup')
     function pick (b, v) {
       if (!cur || cur.phase !== 'ask' || b.disabled) return
+      if (cur.first == null) cur.first = v   // PRD-72: the first pick is what the answer event reports as `chosen`
       if (v === q.answer) {
         record(true)
         cur.phase = 'right'; cue('correct'); b.classList.add('right'); root.classList.add('win')

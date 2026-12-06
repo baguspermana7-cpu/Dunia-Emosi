@@ -3,21 +3,31 @@
 Pemilik, 2026-12-06: "Soal engine dunia emosi, buat bener2 powerful, rancang system dengan lebih2 powerful dan
 pintar" dan "Integrate to soal engine dan sempurnakan. Agar bener2 scalable dan shared dan sempurna."
 
-Sumber: audit arsitektur 2026-12-06 (hanya membaca kode). Angka di bawah adalah hitungan grep atas baris sumber.
-Angka itu diukur ulang dengan `SoalEngine.items()` di node pada fase P0, sebelum dipakai sebagai patokan.
+Sumber: audit arsitektur 2026-12-06 (hanya membaca kode). Angka inti di bawah diukur ulang pada fase P0 dengan
+menjalankan mesinnya di node (`node tools/report-soal-inventory.mjs`, memanggil `SoalEngine.items()`, `packs()`,
+`generators()`), bukan grep. Angka yang masih perkiraan grep ditandai begitu.
 
 ## 1. Keadaan sekarang
 
 ### Inti
-`games/data/soal-engine.js` (700 baris, `VERSION 1.0.0`) sudah memiliki:
-- 13 paket dan sekitar 12 generator;
-- 12 topik dan kelas 1-4;
+`games/data/soal-engine.js` (726 baris sebelum P0, 761 sesudahnya, `VERSION 1.0.0`) sudah memiliki:
+- 13 paket berisi 5.588 soal terdaftar, 5.586 layak tayang (1 dikarantina karena skema: `g23-medium`; 1 tersaring
+  kata tidak aman). Per paket: english-bank 3.093, kapal 713, g23-medium 381, g23-easy 311, kereta-sinyal 310,
+  kereta-muat 245, g23-hard 169, kereta-loket 105, g23-expert 103, kids 102, kereta-bunker 22, mojo 20, mojo-learn 14;
+- 12 generator: matematika 5 (`mat-a`, `mat-sulit`, `mojo-world`, `mojo-chase`, `sq-math`), lalu satu `sq-*` untuk
+  umum, logika, bentuk, bahasa, emosi, sains dan waktu;
+- 12 topik dengan soal kurasi (yang layak tayang): inggris 3.093, matematika 918, umum 440, bahasa 254, ukur 182,
+  logika 173, islam 156, arab 140, bentuk 113, uang 45, sains 38, emosi 34; ditambah `waktu` yang hanya punya
+  generator, jadi 13 topik punya sumber;
+- per kelas (layak tayang): kelas 1 1.547, kelas 2 1.466, kelas 3 2.377, kelas 4 196;
 - profil per game;
 - larangan ulang per anggota keluarga (`soal-seen-<avatar>`, 1.500 id);
 - validasi dan saringan keamanan anak.
 
 ### Pemakai
-Hanya 9 dari 35 halaman game memakai SoalEngine. Sisanya punya bank dan pengacak sendiri, sekitar 900 baris jawaban:
+Hanya 9 dari 35 halaman `games/*.html` memuat SoalEngine (diukur: balapan-kereta-side, ducky-volley, kereta-maze,
+mojo-chase-embed, mojo-swoptops, monster-candy, pokemon-birds, selamatkan-kereta, timmy-kapal). Sisanya punya bank dan
+pengacak sendiri, sekitar 900 baris jawaban (perkiraan grep, belum diukur ulang):
 - Mario/Pokemon memakai `G23_pickQuestions` dengan `Math.random`;
 - gt-quiz;
 - math-rules;
@@ -37,8 +47,18 @@ Soal dari halaman-halaman ini tidak mendapat cek keamanan bersama, riwayat bersa
 - Belum ada peta prasyarat antar keterampilan.
 
 ### CI
-Workflow Pages tidak menjalankan satu pun gate engine. Semua gate hanya berjalan di mesin lokal lewat
-`ci-verify.sh`.
+Sebelum P0, workflow Pages tidak menjalankan satu pun gate engine secara langsung: `qa-soal-engine` (sekitar 60 detik)
+tidak ada di `ci-verify.sh` sama sekali dan tercatat yatim di `tools/orphan-gates.json`.
+
+### Hasil P0 dan P1 (2026-12-06)
+- `extendGame` menggantikan dua dari tiga `defineGame('kereta')`; profil hasilnya sama persis (deep-equal, dengan dan
+  tanpa `soal-pack-kelas1.js`).
+- Daftar boot `soal-arcade-boot.js` = 62,8 kB gz (11 berkas; 58,4 kB dan 10 berkas sebelum P0). Patokan 40 kB tidak
+  tercapai: empat bank yang dibaca adaptor saja 24,1 kB. Gate memakai ratchet 64 kB; 40 kB perlu satu bank keluar dari
+  daftar boot (keputusan pemilik).
+- `pick(count:10)` p95 dengan CPU 4x: 11,6 ms, lalu sekitar 10 ms setelah satu lintasan per slot (keluaran bersemai
+  identik, 9.000 soal). Hukum 8 ms belum hijau; sisa biaya utama: penulisan riwayat ke localStorage tiap `pick`
+  (sekitar 22 %) dan lintasan daftar per slot. Cache per (profil, kelas) dari bagian 5 masuk P3.
 
 ## 2. Tujuan
 
