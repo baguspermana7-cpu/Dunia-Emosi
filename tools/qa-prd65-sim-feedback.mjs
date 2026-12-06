@@ -12,6 +12,7 @@
 // E2a right pick: "Pilihan Anda" + the reason of that option, no second line, and a "Dasar" line with a source link.
 // E2b wrong pick: the picked option's reason AND "Jawaban benar" with the right option's reason, plus the "Dasar" line.
 // E2c the same in English ("Your pick", "Correct answer", "Basis", the en reasons).
+// E2e English mode leaves no Indonesian in the timer ("Sisa") or in a law-based question's rule line ("UU Federal", "Pasal").
 // E2d result list ("Semua"): every answered item shows the reason of the user's pick; a wrong one also the right reason.
 // Viewports 390x844, 1000x657, 1280x800; the feedback block stays in view after the auto-scroll (exIn).
 // Usage: QA_BASE=http://127.0.0.1:8095 node tools/qa-prd65-sim-feedback.mjs
@@ -56,7 +57,7 @@ const marks = p => p.evaluate(() => {
     plain: opts.filter(o => o.matches('.is-right, .is-wrong')).filter(o => !o.querySelector('svg') || ![...o.querySelectorAll('*')].some(e => vh(e) && /^(Benar|Salah|Correct|Wrong)$/.test(e.textContent.trim()))).length,
     // in view = not under the sticky top bar, and not under the sticky answer bar / tab bar at the bottom
     exShown: !ex.hidden, exLen: ex.textContent.trim().length,
-    exIn: (() => { if (ex.hidden) return false; const top = document.querySelector('.u-top').getBoundingClientRect().bottom, lim = Math.min(innerHeight, document.querySelector('.u-qnav').getBoundingClientRect().top); return er.top >= top - 1 && (er.bottom <= lim + 1 || er.height > lim - top) })(),
+    exIn: (() => { if (ex.hidden) return false; const top = document.querySelector('.u-top').getBoundingClientRect().bottom, lim = Math.min(innerHeight, document.querySelector('.u-qnav').getBoundingClientRect().top); return er.top >= top - 1 && (er.bottom <= lim - 7.5 || er.height > lim - top - 16) })(),   // PRD-65F: 8 px of air above the answer bar
     geo: (() => { const top = document.querySelector('.u-top').getBoundingClientRect().bottom, lim = Math.min(innerHeight, document.querySelector('.u-qnav').getBoundingClientRect().top); return `block ${Math.round(er.top)}-${Math.round(er.bottom)} between ${Math.round(top)} and ${Math.round(lim)}, scrollY ${Math.round(scrollY)}` })(),
     seen: Object.values(window.__uaeSim.state().q || {}).reduce((s, x) => s + x.seen, 0),
     ox: document.documentElement.scrollWidth - innerWidth,
@@ -72,7 +73,7 @@ try {
     await p.setViewport({ width: w, height: h, isMobile: w < 900, hasTouch: true })
     await p.goto(BASE + '/games/ujian-sim-abudhabi.html', { waitUntil: 'load' }); await p.waitForFunction(() => window.__uaeSim && document.querySelector('[data-act="exam"]'), { timeout: 15000 }); await sleep(600)
     await p.evaluate(() => window.UAEI18N && window.UAEI18N.set('id')); await sleep(300)
-    await p.tap('[data-act="exam"]'); await p.waitForFunction(() => window.__uaeSim.run() && document.querySelector('.u-opt'), { timeout: 15000 }); await sleep(200)   // fixed sleeps lost the race at 1000x657 under load (15/9, 17/7)
+    await p.tap('[data-act="exam"]'); await p.waitForSelector('#d-exam[open]', { timeout: 5000 }); await p.tap('#exam-go'); await p.waitForFunction(() => window.__uaeSim.run() && document.querySelector('.u-opt'), { timeout: 15000 }); await sleep(200)   // fixed sleeps lost the race at 1000x657 under load (15/9, 17/7)
     const n = await p.evaluate(() => window.__uaeSim.run().qs.length)
     let rights = 0, wrongs = 0
     // A1 right
@@ -112,6 +113,7 @@ try {
       if (i === 2) { const mm = await marks(p); plain += mm.plain; ok(mm.exIn, `A5 ${w}x${h}: explanation in view on question 3 too`) }
       await p.tap('#q-next')
     }
+    await p.waitForSelector('#d-submit[open]', { timeout: 5000 }); await p.tap('#submit-yes')   // PRD-65F: submitting asks first
     await sleep(300)
     const res = await p.evaluate(() => ({ home: !document.getElementById('v-result').hidden, score: document.getElementById('r-score').textContent, st: window.__uaeSim.state() }))
     const seen = Object.values(res.st.q || {}).reduce((s, x) => s + x.seen, 0), right = Object.values(res.st.q || {}).reduce((s, x) => s + x.right, 0)
@@ -147,7 +149,7 @@ try {
     await pe.setViewport({ width: w, height: h, isMobile: w < 900, hasTouch: true })
     await pe.goto(BASE + '/games/ujian-sim-abudhabi.html', { waitUntil: 'load' }); await pe.waitForFunction(() => window.__uaeSim && document.querySelector('[data-act="exam"]'), { timeout: 15000 }); await sleep(600)
     await pe.evaluate(() => window.UAEI18N.set('en')); await sleep(300)
-    await pe.tap('[data-act="exam"]'); await pe.waitForFunction(() => window.__uaeSim.run() && document.querySelector('.u-opt'), { timeout: 15000 }); await sleep(200)
+    await pe.tap('[data-act="exam"]'); await pe.waitForSelector('#d-exam[open]', { timeout: 5000 }); await pe.tap('#exam-go'); await pe.waitForFunction(() => window.__uaeSim.run() && document.querySelector('.u-opt'), { timeout: 15000 }); await sleep(200)
     let ea = await pe.evaluate(() => { const r = window.__uaeSim.run(); return r.qs[r.i].q.a })
     await tapOpt(pe, `.u-opt[data-oi="${ea}"]`); await pe.waitForSelector('.u-opt.is-right', { timeout: 5000 }).catch(() => {}); await sleep(250)
     const e1 = await why(pe, 'en'), m1 = await marks(pe)
@@ -158,6 +160,13 @@ try {
     ok(has(e1.pick, 'Your pick') && /Correct/.test(e1.pick.w) && has(e1.pick, e1.wantPick) && !e1.right && /Basis/.test(e1.basis) && e1.link && m1.exIn &&
       has(e2.pick, 'Your pick') && /Wrong/.test(e2.pick.w) && has(e2.pick, e2.wantPick) && has(e2.right, 'Correct answer') && has(e2.right, e2.wantRight) && /Basis/.test(e2.basis) && e2.link && m2.exIn,
     `E2c ${w}x${h} English: right "${(e1.pick || {}).t?.slice(0, 60)}…" reason ${has(e1.pick, e1.wantPick)}; wrong reason ${has(e2.pick, e2.wantPick)} + right reason ${has(e2.right, e2.wantRight)}; Basis+link ${e1.link && e2.link}; in view ${m1.exIn && m2.exIn}${m1.exIn && m2.exIn ? '' : ` (right: ${m1.geo}; wrong: ${m2.geo})`}`)
+    // E2e: a question that cites a law article, then the timer, both in English
+    await pe.evaluate(() => { const r = window.__uaeSim.run(), q = window.UAESim.questions.find(x => x.rule && /Pasal/.test(x.rule)); r.qs[r.i + 1] = { q, order: [0, 1, 2, 3] } })
+    await pe.tap('#q-next'); await sleep(200)
+    await tapOpt(pe, '.u-opt[data-oi="0"]'); await sleep(300)
+    const e5 = await pe.evaluate(() => ({ basis: (document.querySelector('#q-explain [data-why="basis"]') || {}).textContent || '', timer: document.getElementById('q-timer').textContent }))
+    ok(/Article/.test(e5.basis) && !/Pasal|UU Federal|Aturan pelaksana/.test(e5.basis) && /left/.test(e5.timer) && !/Sisa/.test(e5.timer),
+      `E2e ${w}x${h} English: rule line "${e5.basis.slice(0, 70)}", timer "${e5.timer}"`)
     await ce.close()
   }
 } catch (e) { ok(false, 'crash: ' + String(e && e.stack || e).slice(0, 400)) }

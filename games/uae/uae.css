@@ -767,3 +767,62 @@ body[data-mod] .u-chip[aria-pressed="true"] { background: var(--m-deep); border-
 .u-why .u-icon { margin-top: 1px; stroke-width: 3; }
 .u-why[data-ok="true"] .u-icon { color: var(--u-done); }
 .u-why[data-ok="false"] .u-icon { color: var(--u-warn); }
+
+/* PRD-65F: exam simulation. During an exam the module tab bar steps aside (one action bar stays); the sign picture is
+   capped so a sign question and its four options fit a phone screen; timer bar, map, dialogs, result banner. */
+.u-exam-on .u-tabs, .u-exam-on .u-gobar { display: none !important; }
+.u-exam-on.u-has-tabs { padding-bottom: env(safe-area-inset-bottom); }
+.u-exam-on.u-has-tabs .u-qnav { bottom: 0; padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px)); }
+#q-sign:not(:empty) { padding: 8px 16px 10px; }
+#q-sign .u-sign, #q-sign .u-sign-img { width: min(180px, 26vh); height: min(180px, 26vh); }
+@media (min-width: 700px) { #q-sign .u-sign, #q-sign .u-sign-img { width: min(200px, 26vh); height: min(200px, 26vh); } }
+/* F2: the sign comes first in the markup so a phone can float it beside the question (120-140 px) and the four options
+   fit under it; from 600 px up the panel is a column that puts the question back above the large sign */
+#v-quiz > .u-panel { display: flex; flex-direction: column; }
+#v-quiz > .u-panel > #q-text { order: 0; }
+#v-quiz > .u-panel > #q-sign { order: 1; }
+#v-quiz > .u-panel > #q-opts { order: 2; }
+#v-quiz > .u-panel > #q-explain { order: 3; }
+@media (max-width: 599px) {
+  #v-quiz > .u-panel { display: block; }
+  #v-quiz > .u-panel > #q-sign:not(:empty) { float: left; margin: 4px 12px 8px 0; padding: 6px; }
+  #v-quiz #q-sign .u-sign, #v-quiz #q-sign .u-sign-img { width: 128px; height: 128px; }
+  #v-quiz > .u-panel > #q-opts { clear: both; }
+}
+.u-tbar { height: 6px; margin-top: -4px; margin-bottom: 8px; }
+.u-tbar[data-warn="true"] > i { background: var(--u-warn); }
+.u-timer[data-warn="true"] { color: var(--u-warn); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.u-warnline { font-weight: 800; margin: 0 0 8px; }
+.u-qtools { display: inline-flex; gap: 8px; }
+.u-qtools[hidden] { display: none; }
+.u-exam-on #q-topic { display: none; }
+.u-qtools .u-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 48px; }
+.u-qtools .u-chip[aria-pressed="true"] { border-color: var(--u-warn); background: var(--u-warn-bg); }
+.u-dlg { width: min(520px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); overflow: auto; border: 0; border-radius: 16px; padding: 20px; background: var(--u-surface); color: var(--u-ink); }
+.u-dlg::backdrop { background: rgb(0 0 0 / .45); }
+.u-dlg h2 { margin: 0; }
+.u-dlg-act { justify-content: flex-end; gap: 8px; }
+.u-mode { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 10px; align-items: start; padding: 12px; min-height: 48px; border: 2px solid var(--u-line); border-radius: 12px; cursor: pointer; }
+.u-mode input { width: 22px; height: 22px; margin: 1px 0 0; accent-color: var(--u-act-face); }
+.u-mode:has(input:checked) { border-color: var(--u-act-face); }
+.u-map-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(52px, 1fr)); gap: 6px; }
+.u-map-cell { position: relative; min-height: 52px; border: 2px solid var(--u-line); border-radius: 10px; background: var(--u-surface); color: var(--u-ink); font: 800 16px/1 var(--u-font); cursor: pointer; }
+.u-map-cell[data-ans="true"] { background: var(--u-surface-2); }
+.u-map-cell[data-flag="true"] { border-color: var(--u-warn); }
+.u-map-cell[aria-current="step"] { outline: 3px solid var(--u-act-face); outline-offset: 1px; }
+.u-map-cell .u-icon { position: absolute; width: 14px; height: 14px; top: 3px; stroke-width: 3; }
+.u-map-cell .u-ic-ans { left: 3px; color: var(--u-done); }
+.u-map-cell .u-ic-flag { right: 3px; color: var(--u-warn); }
+.u-map-legend { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.u-map-legend > span { display: inline-flex; align-items: center; gap: 4px; }
+.u-map-legend .u-icon { width: 16px; height: 16px; stroke-width: 3; }
+.u-map-curkey { display: inline-block; width: 14px; height: 14px; margin: 0 4px 0 3px; border-radius: 4px; outline: 3px solid var(--u-act-face); }
+.u-banner { display: inline-flex; align-items: center; gap: 10px; margin: 4px 0; padding: 8px 14px; border-radius: 12px; font-weight: 800; font-size: 20px; }
+.u-banner .u-icon { stroke-width: 3; }
+.u-banner[data-pass="true"] { background: var(--u-done-bg); color: var(--u-ink); }
+.u-banner[data-pass="true"] .u-icon { color: var(--u-done); }
+.u-banner[data-pass="false"] { background: var(--u-warn-bg); color: var(--u-ink); }
+.u-banner[data-pass="false"] .u-icon { color: var(--u-warn); }
+.u-trow { display: flex; align-items: center; gap: 8px; }
+.u-trow .u-progress { flex: 1 1 auto; min-width: 60px; }
+.u-srcl { display: inline-flex; align-items: center; min-height: 44px; }

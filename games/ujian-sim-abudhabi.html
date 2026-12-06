@@ -47,6 +47,7 @@
       <p id="exam-desc"></p>
       <details class="u-more"><summary>Sumber format ujian</summary><p class="u-muted u-small" id="exam-src"></p></details>
       <div class="u-row"><button type="button" class="u-btn u-btn-primary" data-act="exam">Mulai ujian</button>
+      <button type="button" class="u-btn" id="btn-resume" data-act="resume" hidden>Lanjutkan ujian</button>
       <button type="button" class="u-btn" id="btn-wrong" data-act="wrong">Ulang soal yang salah</button></div>
     </section>
     <section class="u-sec">
@@ -74,10 +75,12 @@
   </section>
 
   <section id="v-quiz" hidden>
-    <div class="u-row u-between u-sec"><span class="u-muted" id="q-count"></span><span class="u-tag" id="q-topic"></span></div>
+    <div class="u-row u-between u-sec"><span class="u-muted" id="q-count"></span><span class="u-tag" id="q-topic"></span><span class="u-qtools" id="q-tools" hidden><button type="button" class="u-chip" id="q-flag" data-act="flag" aria-pressed="false"><svg class="u-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V4M6 4h11l-2 4 2 4H6"/></svg><span>Tandai</span></button><button type="button" class="u-chip" id="q-map" data-act="map" aria-haspopup="dialog" aria-label="Peta soal"><svg class="u-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg><span>Peta</span></button></span></div>
+    <span class="u-progress u-tbar" id="q-tbar" hidden><i></i></span>
+    <p class="u-note u-warnline" id="q-warn" role="status" hidden></p>
     <div class="u-panel u-sec">
-      <p class="u-q" id="q-text" data-noi18n></p>
       <div id="q-sign"></div>
+      <p class="u-q" id="q-text" data-noi18n></p>
       <div class="u-opts" id="q-opts" role="radiogroup" aria-label="Pilihan jawaban" data-noi18n></div>
       <div class="u-explain u-note" id="q-explain" hidden data-noi18n></div>
     </div>
@@ -89,13 +92,41 @@
   </section>
 
   <section id="v-result" hidden>
-    <div class="u-hero"><h1>Hasil</h1><p class="u-score" id="r-score"></p><p id="r-verdict"></p></div>
+    <div class="u-hero"><h1>Hasil</h1><p class="u-banner" id="r-banner" hidden></p><p class="u-score" id="r-score"></p><p id="r-verdict"></p><p class="u-small" id="r-meta"></p><p class="u-note" id="r-note" role="status" hidden></p></div>
     <table class="u-hist u-sec"><thead><tr><th>Topik</th><th>Benar</th></tr></thead><tbody id="r-topics"></tbody></table>
-    <div class="u-row u-sec"><button type="button" class="u-btn u-btn-primary" data-act="home">Kembali</button><button type="button" class="u-btn" id="r-redo" data-act="wrong">Ulang yang salah</button></div>
+    <div class="u-row u-sec"><button type="button" class="u-btn u-btn-primary" id="r-weak" data-act="weak">Latih topik terlemah</button><button type="button" class="u-btn" id="r-redo" data-act="wrong">Ulang yang salah</button><button type="button" class="u-btn" data-act="home">Kembali</button></div>
     <h2 class="u-sec" id="r-list-h">Pembahasan</h2>
     <div class="u-row u-sec" role="group" aria-labelledby="r-list-h"><button type="button" class="u-chip" id="r-f-wrong" data-act="rfilter" data-v="wrong" aria-pressed="true">Salah saja</button><button type="button" class="u-chip" id="r-f-all" data-act="rfilter" data-v="all" aria-pressed="false">Semua</button></div>
     <div class="u-stack u-sec" id="r-list"></div>
   </section>
+
+  <!-- PRD-65F: in-page dialogs for the exam (never window.confirm) -->
+  <dialog class="u-dlg" id="d-exam" aria-labelledby="d-exam-h">
+    <h2 id="d-exam-h">Pilih cara ujian</h2>
+    <div class="u-stack u-sec" role="radiogroup" aria-labelledby="d-exam-h">
+      <label class="u-mode"><input type="radio" name="exam-mode" value="real"><span><b>Seperti ujian asli</b><br><span class="u-small">Benar atau salah baru terlihat di akhir. Jawaban boleh diganti sebelum dikumpulkan.</span></span></label>
+      <label class="u-mode"><input type="radio" name="exam-mode" value="learn"><span><b>Belajar</b><br><span class="u-small">Setiap jawaban langsung diberi tahu benar atau salah, dengan alasan untuk tiap pilihan.</span></span></label>
+    </div>
+    <label class="u-mode u-sec"><input type="checkbox" id="exam-en"><span>Teks soal bahasa Inggris saja (ujian asli: Inggris atau Arab)</span></label>
+    <div class="u-row u-sec u-dlg-act"><button type="button" class="u-btn" data-act="dlg-close">Batal</button><button type="button" class="u-btn u-btn-primary" id="exam-go" data-act="exam-go">Mulai</button></div>
+  </dialog>
+  <dialog class="u-dlg" id="d-map" aria-labelledby="d-map-h">
+    <h2 id="d-map-h">Peta soal</h2>
+    <p class="u-small" id="map-sum"></p>
+    <p class="u-small u-muted u-map-legend"><span><svg class="u-icon u-ic-ans" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg> terjawab</span> <span><svg class="u-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V4M6 4h11l-2 4 2 4H6"/></svg> ditandai</span> <span><span class="u-map-curkey" aria-hidden="true"></span> sedang dibuka</span></p>
+    <div class="u-map-grid u-sec" id="map-grid"></div>
+    <div class="u-row u-sec u-dlg-act"><button type="button" class="u-btn" data-act="dlg-close">Tutup</button><button type="button" class="u-btn u-btn-primary" id="map-submit" data-act="submit-ask">Kumpulkan</button></div>
+  </dialog>
+  <dialog class="u-dlg" id="d-quit" aria-labelledby="d-quit-h">
+    <h2 id="d-quit-h">Keluar dari ujian?</h2>
+    <p id="quit-msg"></p>
+    <div class="u-stack u-sec"><button type="button" class="u-btn u-btn-primary" id="quit-cancel" data-act="dlg-close">Lanjutkan ujian</button><button type="button" class="u-btn" id="quit-save" data-act="quit-save">Simpan dan keluar</button><button type="button" class="u-btn" id="quit-drop" data-act="quit-drop">Keluar tanpa menyimpan (tidak dihitung)</button></div>
+  </dialog>
+  <dialog class="u-dlg" id="d-submit" aria-labelledby="d-submit-h">
+    <h2 id="d-submit-h">Kumpulkan ujian?</h2>
+    <p id="submit-msg"></p>
+    <div class="u-row u-sec u-dlg-act"><button type="button" class="u-btn" id="submit-no" data-act="dlg-close">Kembali ke soal</button><button type="button" class="u-btn u-btn-primary" id="submit-yes" data-act="submit-yes">Kumpulkan</button></div>
+  </dialog>
 
   <section id="v-process" hidden>
     <div class="u-hero"><h1>Alur SIM Abu Dhabi</h1><p id="p-intro"></p></div>

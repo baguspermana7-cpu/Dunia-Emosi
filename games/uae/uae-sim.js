@@ -10,9 +10,8 @@
   var STAGE = { baru: 'Baru', belajar: 'Belajar', dikuasai: 'Dikuasai' }, STATUS = { todo: 'Belum', doing: 'Sedang', done: 'Selesai' }
   var byId = {}; B.questions.forEach(function (q) { byId[q.id] = q })
   function persist() { UAEStore.write(KEY, saved) }
-  var submitArmed = 0
   // English only when the quiz is set to it, or when the whole site is in English (PRD-59 L23)
-  function en() { return saved.lang === 'en' || !!(window.UAEI18N && window.UAEI18N.lang === 'en') }
+  function en() { return !!(run && run.enOnly) || saved.lang === 'en' || !!(window.UAEI18N && window.UAEI18N.lang === 'en') }
   function show(v) { ['v-home', 'v-quiz', 'v-result', 'v-process', 'v-signs'].forEach(function (x) { $(x).hidden = x !== v }); window.scrollTo(0, 0) }
   function topicTitle(id) { var t = B.topics.filter(function (x) { return x.id === id })[0]; return t ? t.title : id }
   function bi(o) { return en() ? esc(o.en) : esc(o.id) + '<span class="u-en" lang="en">' + esc(o.en) + '</span>' }
@@ -23,8 +22,12 @@
     $('q-timer').hidden = true
     $('lang-iden').setAttribute('aria-pressed', String(!en())); $('lang-en').setAttribute('aria-pressed', String(en()))
     var f = B.format
-    $('exam-desc').textContent = f.count + ' soal, ' + f.minutes + ' menit, lulus bila benar ' + f.pass + ' atau lebih.'
-    $('exam-src').innerHTML = f.verified ? 'Format ujian dari <a href="' + esc(f.source) + '" target="_blank" rel="noopener">sumber ini</a>, dicek ' + esc(f.asOf) + '.' : 'Perkiraan format: ' + esc(f.note || '')
+    // PRD-65F F8: what the cited source states is shown as checked; what it does not state is labelled an estimate
+    $('exam-desc').textContent = f.count + ' soal, lulus bila benar ' + f.pass + ' atau lebih. Waktu ' + f.minutes + ' menit' + (f.minutesVerified ? '.' : ' (perkiraan).')
+    $('exam-src').innerHTML = f.verified ? 'Format dari <a class="u-srcl" href="' + esc(f.source) + '" target="_blank" rel="noopener">' + esc(f.sourceName || 'sumber ini') + '</a>, dicek ' + esc(f.asOf) + ': ' + f.count + ' soal, lulus ' + f.pass + '. ' + esc(f.note || '') : 'Perkiraan format: ' + esc(f.note || '')
+    var pz = saved.paused
+    $('btn-resume').hidden = !pz
+    if (pz) $('btn-resume').textContent = 'Lanjutkan ujian (' + pz.picks.filter(function (x) { return x != null }).length + ' dari ' + pz.ids.length + ' terjawab)'
     var r = Q.readiness(B, saved), h = saved.history
     $('ready-pct').textContent = Math.round(r.pct * 100) + '%'
     $('ready-bar').style.setProperty('--p', r.pct)
@@ -69,24 +72,83 @@
   }
 
   // ---------- quiz ----------
-  var run = null, tick = null, quitArmed = 0
-  function start(kind, items) {
-    run = { kind: kind, qs: items, i: 0, picks: [], t0: Date.now(), limit: kind === 'exam' ? B.format.minutes * 60 : 0 }
-    clearInterval(tick); quitArmed = 0
-    $('q-timer').hidden = !run.limit
+  var run = null, tick = null
+  // o (PRD-65F): mode 'real' (no marks until the end) or 'learn', enOnly, and a saved exam's picks/flags/i/used
+  function start(kind, items, o) {
+    o = o || {}
+    run = { kind: kind, qs: items, i: o.i || 0, picks: o.picks || [], flags: o.flags || [], mode: kind === 'exam' ? o.mode || 'learn' : 'learn', enOnly: !!o.enOnly, t0: Date.now() - (o.used || 0) * 1000, limit: kind === 'exam' ? B.format.minutes * 60 : 0, warned: false }
+    clearInterval(tick)
+    // F3: an exam takes the whole screen: the module tab bar steps aside, one action bar stays
+    document.body.classList.toggle('u-exam-on', kind === 'exam')
+    $('q-timer').hidden = !run.limit; $('q-tbar').hidden = !run.limit; $('q-warn').hidden = true; $('q-timer').dataset.warn = 'false'
+    $('q-tools').hidden = kind !== 'exam'
     if (run.limit) { timer(); tick = setInterval(timer, 500) }
     show('v-quiz'); renderQ()
+  }
+  function endRun() {
+    clearInterval(tick); run = null
+    document.body.classList.remove('u-exam-on'); $('q-timer').hidden = true; $('q-tbar').hidden = true; $('q-warn').hidden = true
+    ;['d-map', 'd-quit', 'd-submit'].forEach(function (id) { if ($(id).open) $(id).close() })
+  }
+  function mmss(s) { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0') }
+  // F7: each family member (the active Dunia player slot) has its own record of which exam last drew a question
+  function slot() { try { return String((JSON.parse(localStorage.getItem('dunia-active-slot') || '[0,1]') || [0])[0] | 0) } catch (e) { return '0' } }
+  function startExam(mode, enOnly) {
+    var d = saved.draws = saved.draws || {}, h = d[slot()] = d[slot()] || { n: 0, q: {} }
+    var items = Q.exam(B, B.format, null, h.q)
+    h.n++; items.forEach(function (x) { h.q[x.q.id] = h.n })
+    saved.paused = null; persist()
+    start('exam', items, { mode: mode, enOnly: enOnly })
+  }
+  function openDlg(id) { var d = $(id); if (!d.open) d.showModal() }
+  function openExamChooser() {
+    var m = saved.examMode === 'real' ? 'real' : 'learn'
+    document.querySelector('#d-exam input[value="' + m + '"]').checked = true
+    $('exam-en').checked = !!saved.examEnOnly
+    openDlg('d-exam')
+  }
+  function saveRun() {
+    return { mode: run.mode, enOnly: run.enOnly, ids: run.qs.map(function (x) { return x.q.id }), orders: run.qs.map(function (x) { return x.order }), picks: run.picks.slice(), flags: run.flags.slice(), i: run.i, used: Math.round((Date.now() - run.t0) / 1000) }
+  }
+  function resume() {
+    var z = saved.paused; if (!z) return
+    var items = z.ids.map(function (id, k) { return byId[id] && { q: byId[id], order: z.orders[k] } })
+    saved.paused = null; persist()
+    if (items.some(function (x) { return !x })) { renderHome(); return }   // the bank changed under a saved exam: drop it
+    start('exam', items, z)
+  }
+  function renderMap() {
+    var n = run.qs.length, done = 0, fl = 0
+    $('map-grid').innerHTML = run.qs.map(function (_, k) {
+      var a = run.picks[k] != null, f = !!run.flags[k], c = k === run.i
+      if (a) done++; if (f) fl++
+      var lab = 'Soal ' + (k + 1) + ', ' + (a ? 'terjawab' : 'belum dijawab') + (f ? ', ditandai' : '') + (c ? ', sedang dibuka' : '')
+      return '<button type="button" class="u-map-cell" data-act="jump" data-i="' + k + '" data-ans="' + a + '" data-flag="' + f + '"' + (c ? ' aria-current="step"' : '') + ' aria-label="' + lab + '">' + (k + 1) +
+        (a ? '<svg class="u-icon u-ic-ans" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>' : '') + (f ? '<svg class="u-icon u-ic-flag" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V4M6 4h11l-2 4 2 4H6"/></svg>' : '') + '</button>'
+    }).join('')
+    $('map-sum').textContent = 'Terjawab ' + done + ' dari ' + n + ', ditandai ' + fl + '.'
+  }
+  function askSubmit() {
+    var empty = run.qs.filter(function (_, i) { return run.picks[i] == null }).length, fl = run.flags.filter(Boolean).length
+    $('submit-msg').textContent = empty + ' belum dijawab, ' + fl + ' ditandai.'
+    openDlg('d-submit')
   }
   function practice(list) { var r = Q.rng(Date.now() & 0xffffffff); return list.map(function (q) { return { q: q, order: shuffle(q.opts.map(function (_, i) { return i }), r) } }).sort(function () { return r() - 0.5 }) }
   function shuffle(a, r) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(r() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t } return a }
   function timer() {
     var left = run.limit - Math.floor((Date.now() - run.t0) / 1000)
-    if (left <= 0) { finish(); return }
-    $('q-timer').textContent = 'Sisa ' + Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0')
+    if (left <= 0) { finish({ timeUp: true }); return }
+    $('q-timer').textContent = 'Sisa ' + mmss(left)
+    $('q-tbar').style.setProperty('--p', left / run.limit)
+    var warn = left <= 300
+    $('q-timer').dataset.warn = String(warn); $('q-tbar').dataset.warn = String(warn)
+    if (warn && !run.warned) { run.warned = true; $('q-warn').textContent = 'Waktu tinggal 5 menit atau kurang. Periksa soal yang ditandai, lalu kumpulkan.'; $('q-warn').hidden = false }
   }
   function renderQ() {
-    var item = run.qs[run.i], q = item.q, picked = run.picks[run.i], answered = picked != null
-    $('q-count').textContent = 'Soal ' + (run.i + 1) + ' dari ' + run.qs.length + (run.kind === 'exam' ? ', terjawab ' + run.picks.filter(function (x) { return x != null }).length : '')
+    // PRD-65F F1: "Seperti ujian asli" shows the pick only; right/wrong and the reasons wait for the result
+    var item = run.qs[run.i], q = item.q, picked = run.picks[run.i], answered = picked != null && run.mode !== 'real'
+    // PRD-65F: in the exam the answered count lives in the question map; the row holds Tandai + Peta instead
+    $('q-count').textContent = 'Soal ' + (run.i + 1) + ' dari ' + run.qs.length
     $('q-topic').textContent = topicTitle(q.topic)
     $('q-text').innerHTML = en() ? esc(q.q.en) : esc(q.q.id) + '<span class="u-q-en" lang="en">' + esc(q.q.en) + '</span>'
     $('q-sign').innerHTML = q.sign ? UAESigns.show(q.sign, 'Rambu pada soal ini') : ''
@@ -108,9 +170,9 @@
       ex.innerHTML = whyLine(q, picked, 'pick', true) + (right ? '' : whyLine(q, q.a, 'right', true)) + '<p>' + bi(q.ex) + '</p>' + basisLine(q)
     } else ex.hidden = true
     $('q-prev').disabled = run.i === 0
-    var emptyN = run.kind === 'exam' ? run.qs.filter(function (q, i) { return run.picks[i] == null }).length : 0, asking = emptyN && Date.now() - submitArmed <= 6000
-    $('q-next').textContent = run.i === run.qs.length - 1 ? (run.kind === 'exam' ? (asking ? 'Kumpulkan? ' + emptyN + ' belum dijawab' : 'Kumpulkan') : 'Selesai') : 'Berikutnya'
+    $('q-next').textContent = run.i === run.qs.length - 1 ? (run.kind === 'exam' ? 'Kumpulkan' : 'Selesai') : 'Berikutnya'
     $('q-next').disabled = run.kind !== 'exam' && picked == null
+    $('q-flag').setAttribute('aria-pressed', String(!!run.flags[run.i]))
     $('q-quit').textContent = 'Keluar'
   }
   // PRD-65E: one line per option shown after an answer: icon + word (not colour only), the option and its own reason
@@ -122,11 +184,19 @@
     return '<p class="u-why" data-why="' + role + '" data-ok="' + ok + '">' + (ok ? ICON_OK : ICON_NO) + '<span><b>' + lab + '</b> <span class="u-why-t">' + whyText(q, oi, E ? 'en' : 'id') + '</span>' +
       (both && !E ? '<span class="u-en" lang="en">' + whyText(q, oi, 'en') + '</span>' : '') + '</span></p>'
   }
+  // the rule names are written in Indonesian in the bank; English mode gets them in English
+  function ruleText(r) {
+    if (!en()) return r
+    return r.replace(/^Aturan pelaksana UU (\S+) \(berlaku (\d+) Januari (\d+)\)$/, 'Implementing rules of Law $1 (in force from $2 January $3)')
+      .replace(/^UU Federal (\S+) Pasal (\d+) dan (\d+)$/, 'Federal Law $1, Articles $2 and $3')
+      .replace(/^UU Federal (\S+) Pasal (\d+)$/, 'Federal Law $1, Article $2')
+  }
   function basisLine(q) {
-    return '<p class="u-muted u-small" data-why="basis">' + (q.rule ? esc(q.rule) + '. ' : '') + (en() ? 'Basis: ' : 'Dasar: ') + '<a href="' + esc(q.src) + '" target="_blank" rel="noopener">' + (en() ? 'source' : 'sumber') + '</a>, ' + (en() ? 'checked ' : 'dicek ') + esc(q.asOf) + '.</p>'
+    return '<p class="u-muted u-small" data-why="basis">' + (q.rule ? esc(ruleText(q.rule)) + '. ' : '') + (en() ? 'Basis: ' : 'Dasar: ') + '<a href="' + esc(q.src) + '" target="_blank" rel="noopener">' + (en() ? 'source' : 'sumber') + '</a>, ' + (en() ? 'checked ' : 'dicek ') + esc(q.asOf) + '.</p>'
   }
   function pick(oi) {
     // PRD-65 §4: an answer locks, in the exam too, and is recorded once, here
+    if (run.mode === 'real') { run.picks[run.i] = oi; renderQ(); $('q-next').focus({ preventScroll: true }); return }
     if (run.picks[run.i] != null) return
     run.picks[run.i] = oi
     var q = run.qs[run.i].q
@@ -135,13 +205,18 @@
     $('q-next').focus({ preventScroll: true })
     // the sticky top bar and the answer bar + tab bar cover the screen edges: keep the explanation clear of them
     var ex = $('q-explain'), nav = document.querySelector('.u-qnav').getBoundingClientRect()
-    ex.style.scrollMarginTop = document.querySelector('.u-top').getBoundingClientRect().bottom + 'px'
-    ex.style.scrollMarginBottom = Math.max(0, innerHeight - Math.min(innerHeight, nav.top)) + 'px'
+    // PRD-65F: whole pixels plus 8 px of air, so the block never ends exactly on the bar's edge (sub-pixel rounding)
+    ex.style.scrollMarginTop = Math.ceil(document.querySelector('.u-top').getBoundingClientRect().bottom) + 8 + 'px'
+    ex.style.scrollMarginBottom = Math.ceil(Math.max(0, innerHeight - Math.min(innerHeight, nav.top))) + 8 + 'px'
     ex.scrollIntoView({ block: 'nearest' })
   }
-  function finish() {
+  function finish(o) {
+    o = o || {}
     clearInterval(tick); $('q-timer').hidden = true
-    var g = Q.grade(run, B.format), secs = Math.round((Date.now() - run.t0) / 1000)
+    // F1: in "Seperti ujian asli" each answered question is recorded once, here
+    if (run.mode === 'real') run.qs.forEach(function (x, i) { if (run.picks[i] != null) saved = Q.record(saved, x.q.id, run.picks[i] === x.q.a) })
+    var g = Q.grade(run, B.format), secs = Math.min(Math.round((Date.now() - run.t0) / 1000), run.limit || Infinity)
+    saved.paused = null; persist()
     if (run.kind === 'exam') {
       // answers were recorded at tap time (pick); a question left empty is not practice and stays out of the wrong list
       saved.history = (saved.history || []).concat([{ date: F.today ? F.today() : new Date().toISOString().slice(0, 10), score: g.score, total: g.total, pass: g.pass, secs: secs, byTopic: g.byTopic }])
@@ -149,7 +224,15 @@
     }
     $('r-score').textContent = g.score + ' / ' + g.total
     $('r-verdict').textContent = run.kind === 'exam' ? (g.pass ? 'Lulus simulasi.' : 'Belum lulus. Batas lulus ' + B.format.pass + ' dari ' + B.format.count + '.') : (g.pass ? 'Bagus, topik ini sudah kuat.' : 'Ulangi topik ini sekali lagi.')
-    $('r-topics').innerHTML = Object.keys(g.byTopic).map(function (t) { var x = g.byTopic[t]; return '<tr><td>' + esc(topicTitle(t)) + '</td><td>' + x[0] + ' / ' + x[1] + '</td></tr>' }).join('')
+    // F6: banner with icon + word, pass mark and time, a bar per topic, the weakest topic as the next step
+    var ex = run.kind === 'exam', need = Math.ceil(B.format.pass * g.total / B.format.count)
+    $('r-banner').hidden = !ex; $('r-banner').dataset.pass = String(g.pass); $('r-verdict').hidden = ex   // the banner + pass-mark line say it for an exam
+    $('r-banner').innerHTML = (g.pass ? ICON_OK : ICON_NO) + '<span>' + (g.pass ? 'Lulus' : 'Belum lulus') + '</span>'
+    $('r-meta').textContent = ex ? 'Batas lulus ' + need + ' dari ' + g.total + '. Waktu ' + mmss(secs) + ' dari ' + B.format.minutes + ' menit.' : ''
+    $('r-note').hidden = !o.timeUp; $('r-note').textContent = o.timeUp ? 'Waktu habis: ujian dikumpulkan otomatis. Soal yang belum dijawab dihitung salah.' : ''
+    $('r-topics').innerHTML = Object.keys(g.byTopic).map(function (t) { var x = g.byTopic[t]; return '<tr><td>' + esc(topicTitle(t)) + '</td><td><span class="u-trow"><span class="u-progress" aria-hidden="true"><i style="--p:' + (x[1] ? x[0] / x[1] : 0) + '"></i></span><span>' + x[0] + ' / ' + x[1] + '</span></span></td></tr>' }).join('')
+    var weak = Object.keys(g.byTopic).sort(function (a, b) { var x = g.byTopic[a], y = g.byTopic[b]; return x[0] / x[1] - y[0] / y[1] || y[1] - x[1] })[0]
+    $('r-weak').dataset.topic = weak || ''; $('r-weak').textContent = 'Latih topik terlemah: ' + topicTitle(weak)
     // PRD-65 §4: every question of the run, wrong and unanswered first; the filter shows the wrong ones or all
     var nWrong = g.total - g.score, order = run.qs.map(function (_, i) { return i })
     order = order.filter(function (i) { return run.picks[i] !== run.qs[i].q.a }).concat(order.filter(function (i) { return run.picks[i] === run.qs[i].q.a }))
@@ -165,7 +248,7 @@
     $('r-f-wrong').disabled = !nWrong
     rfilter(nWrong ? 'wrong' : 'all')
     $('r-redo').disabled = !Q.wrongList(B, saved).length
-    run = null
+    endRun()
     show('v-result')
   }
   function rfilter(v) {
@@ -225,24 +308,39 @@
     var b = e.target.closest('[data-act]'); if (!b) return
     var a = b.dataset.act
     if (a === 'topic') start('topic', practice(B.questions.filter(function (q) { return q.topic === b.dataset.topic })))
-    else if (a === 'exam') start('exam', Q.exam(B, B.format))
+    else if (a === 'exam') openExamChooser()
+    else if (a === 'exam-go') {
+      var md = document.querySelector('#d-exam input[name="exam-mode"]:checked')
+      saved.examMode = md ? md.value : 'learn'; saved.examEnOnly = $('exam-en').checked; persist()
+      $('d-exam').close(); startExam(saved.examMode, saved.examEnOnly)
+    }
+    else if (a === 'dlg-close') { var dl = b.closest('dialog'); if (dl) dl.close() }
+    else if (a === 'resume') resume()
+    else if (a === 'flag') { run.flags[run.i] = !run.flags[run.i]; renderQ() }
+    else if (a === 'map') { renderMap(); openDlg('d-map') }
+    else if (a === 'jump') { $('d-map').close(); run.i = Number(b.dataset.i); renderQ(); window.scrollTo(0, 0) }
+    else if (a === 'submit-ask') { $('d-map').close(); askSubmit() }
+    else if (a === 'submit-yes') { $('d-submit').close(); finish() }
+    else if (a === 'quit-save') { saved.paused = saveRun(); persist(); endRun(); renderHome() }
+    else if (a === 'quit-drop') { saved.paused = null; persist(); endRun(); renderHome() }
+    else if (a === 'weak') { var wt = b.dataset.topic; if (wt) start('topic', practice(B.questions.filter(function (q) { return q.topic === wt }))) }
     else if (a === 'wrong') start('wrong', practice(Q.wrongList(B, saved)))
     else if (a === 'pick') pick(Number(b.dataset.oi))
     else if (a === 'next') {
-      if (run.i < run.qs.length - 1) { run.i++; renderQ(); return }
-      // an exam with empty answers asks first; the second tap within 6 s submits (no native confirm)
-      var empty = run.kind === 'exam' ? run.qs.filter(function (q, i) { return run.picks[i] == null }).length : 0
-      if (empty && Date.now() - submitArmed > 6000) { submitArmed = Date.now(); renderQ(); return }
-      submitArmed = 0; finish()
+      // F2: the next question starts at its top
+      if (run.i < run.qs.length - 1) { run.i++; renderQ(); window.scrollTo(0, 0); return }
+      // F4: an exam asks before it is handed in, with the number left empty (in-page dialog, no native confirm)
+      if (run.kind === 'exam') { askSubmit(); return }
+      finish()
     }
-    else if (a === 'prev') { if (run.i > 0) { submitArmed = 0; run.i--; renderQ() } }
+    else if (a === 'prev') { if (run.i > 0) { run.i--; renderQ(); window.scrollTo(0, 0) } }
     else if (a === 'quit') {
-      // an exam left half way is not counted; the first tap asks, the second leaves (no native confirm)
-      if (run && run.kind === 'exam' && Date.now() - quitArmed > 3000) { quitArmed = Date.now(); b.textContent = 'Keluar? Ujian tidak dihitung'; return }
-      clearInterval(tick); run = null; renderHome()
+      // F3: leaving an exam asks in a dialog: go on, save and leave (resume later), or leave without counting it
+      if (run && run.kind === 'exam') { $('quit-msg').textContent = run.picks.filter(function (x) { return x != null }).length + ' dari ' + run.qs.length + ' terjawab, sisa ' + mmss(run.limit - (Date.now() - run.t0) / 1000) + '.'; openDlg('d-quit'); return }
+      endRun(); renderHome()
     }
     else if (a === 'rfilter') rfilter(b.dataset.v)
-    else if (a === 'home') { clearInterval(tick); run = null; renderHome() }
+    else if (a === 'home') { endRun(); renderHome() }
     else if (a === 'process') renderProcess()
     else if (a === 'pgo') renderProcess(b.dataset.id)
     else if (a === 'signs') renderSigns()

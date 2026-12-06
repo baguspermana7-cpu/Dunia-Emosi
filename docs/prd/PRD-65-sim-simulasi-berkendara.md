@@ -278,6 +278,34 @@ atau `rule` soal itu. Kalimat pendek (<= 160 huruf), tanpa retorika. `tools/samp
 | E2 layar: pilihan benar menampilkan "Pilihan Anda" + alasannya; pilihan salah menampilkan alasannya dan alasan jawaban benar; baris "Dasar" dengan tautan; sama dalam bahasa Inggris; daftar ulasan memuat alasan pilihan pengguna; blok tetap terlihat sesudah gulir otomatis; 390x844, 1000x657, 1280x800 | `tools/qa-prd65-sim-feedback.mjs` (E2a-E2d) |
 | E3 gerbang lama tetap hijau | qa-prd59-uae, qa-prd59-audit, qa-prd59-ux, test-uae-data, qa-game-a11y abudhabi, ci-verify --static |
 
+## 7b. 65F — Ujian simulasi yang terasa seperti ujian
+
+Pemilik (2026-12-06): "Ujian simulasinya. Bener2 improve sempurnakan. Perbaiki." Audit di 390x844: tab modul menutup
+layar ujian, gambar rambu mendorong pilihan ke bawah layar, "Keluar" dua ketukan tanpa pilihan simpan, tidak ada peta
+soal atau tanda, waktu hanya angka, hasil tanpa langkah berikutnya.
+
+| | Aturan |
+|---|---|
+| F1 | "Mulai ujian" membuka dialog di halaman: "Seperti ujian asli" (benar/salah baru di hasil, jawaban boleh diganti sebelum dikumpulkan, dicatat sekali saat dikumpulkan) atau "Belajar" (seperti 65A/65E, terkunci dan langsung dijelaskan). Pilihan "Teks soal bahasa Inggris saja". Pilihan terakhir diingat (`saved.examMode`, `saved.examEnOnly`). |
+| F2 | Di ponsel tegak (lebar < 600 px) rambu (128 px) diletakkan DI SAMPING teks soal, teks mengalir di sebelah dan di bawahnya, pilihan di bawah; layar lebar/mendatar tetap memakai rambu besar di bawah soal. Diukur untuk ke-47 soal rambu di 390x844: mode bahasa Inggris saja semua muat (soal, rambu, empat pilihan di atas bilah aksi); dwibahasa >= 90 % muat, sisanya tetap menampilkan soal + rambu + pilihan pertama tanpa menggulir ke atas. Percobaan pertama (rambu 150-180 px di baris sendiri) hanya memuat 32 dari 47 (150 px) dan 0 dari 47 (180 px). qa-prd67 F6 (rambu >= 180 px) kini hanya berlaku bila tata letak berdampingan tidak aktif; di ponsel batasnya >= 120 px. "Berikutnya"/"Sebelumnya"/lompat dari peta membuka soal dari atasnya. |
+| F3 | Selama ujian tab modul (Beranda/Dokumen/...) disembunyikan (`body.u-exam-on`), hanya satu bilah aksi. "Keluar" membuka dialog di halaman (bukan `window.confirm`): Lanjutkan ujian / Simpan dan keluar (`saved.paused`, tombol "Lanjutkan ujian" di beranda, waktu yang terpakai ikut tersimpan) / Keluar tanpa menyimpan (tidak dihitung). |
+| F4 | Tombol "Tandai" per soal dan "Peta": kisi 1..45 dengan status terjawab (ikon centang), ditandai (ikon bendera), sedang dibuka (garis tepi), masing-masing juga di `aria-label`; ketuk untuk lompat. Mengumpulkan selalu bertanya dulu dengan jumlah belum dijawab dan ditandai. |
+| F5 | Waktu: bilah + mm:ss. Sisa 5:00: kalimat peringatan (`role=status`) dan timer bergaris bawah, bukan warna saja. Pada 0:00 ujian dikumpulkan otomatis dan hasil menyebut "Waktu habis". |
+| F6 | Hasil: spanduk Lulus/Belum lulus (ikon + kata), nilai, batas lulus, waktu terpakai, bilah per topik, tombol utama "Latih topik terlemah: <topik>", lalu "Ulang yang salah", lalu daftar ulasan dengan alasan 65E. |
+| F7 | Undian tetap seimbang per topik; di dalam topik, soal yang paling lama tidak keluar (atau belum pernah) didahulukan, dicatat per anggota keluarga (slot pemain aktif Dunia, `saved.draws[slot]`). Tumpang tindih dua ujian berturut-turut = batas terendah yang dimungkinkan bank: jumlah per topik dari max(0, 2 x kursi - isi topik) = 11 dari 45 untuk bank 90 soal ini. |
+| F8 | Format dicek ulang ke sumber yang dikutip (YDA, 2026-12-06): 45 soal dan lulus minimal 36 tertulis, jadi `verified: true` dengan nama sumber dan tanggal. Waktu ujian tidak disebut sumber: 30 menit tetap ditulis "perkiraan" (`minutesVerified: false`). Gulf News (aturan 2027): ujian teori dinilai dari 100, lulus 75 % mulai 1 Januari 2027 (Pasal 65). |
+
+Juga di 65F: setelah menjawab, blok penjelasan digulir sampai tepinya >= 8 px dari bilah aksi (pembulatan ke atas; sebelumnya
+bisa jatuh tepat di tepi bilah karena sub-piksel). Mode bahasa Inggris tidak lagi menampilkan "Sisa" pada timer atau nama
+pasal berbahasa Indonesia ("UU Federal 14/2024 Pasal 6" menjadi "Federal Law 14/2024, Article 6"); dijaga oleh E2e.
+Akurasi (cek tangan koordinator atas sample-65e): alasan "112 bukan nomor ambulans UAE" terlalu mutlak; kini "Nomor
+ambulans UAE adalah 998; 112 adalah nomor darurat umum di banyak negara, bukan nomor ambulans yang diajarkan untuk ujian".
+Dengan pola sama dilunakkan: sf-ambulance-no 911 dan sp-fog-vms "Tidak ada batas rata-rata".
+
+Hukum: `tools/qa-prd65f-exam.mjs` (F1-F7) di 390x844, 844x390, 1280x800, merah dulu pada halaman sebelum 65F; gerbang
+lama (qa-prd59-uae, qa-prd59-audit, qa-prd59-ux, qa-prd65-sim-feedback, qa-prd67-uae-depth, test-uae-data,
+qa-game-a11y abudhabi, ci-verify --static) diperbarui hanya untuk langkah dialog baru dan tetap hijau.
+
 ## 8. Pembagian kerja dan urutan
 
 Fable merancang, membaca hasil, memutuskan. Opus 5.5 mengerjakan (agen `model: opus`).
@@ -291,6 +319,6 @@ Fable merancang, membaca hasil, memutuskan. Opus 5.5 mengerjakan (agen `model: o
 ## 9. Batas yang diketahui sejak awal
 
 - Bank resmi ujian teori Abu Dhabi tidak diterbitkan; soal tetap buatan sendiri dari aturan.
-- Format ujian (45 soal, 30 menit, lulus 36) masih `verified:false`; 65C mencoba mengikatnya ke P1.
+- Format ujian: 45 soal dan lulus 36 terverifikasi ke YDA (65F); waktu 30 menit masih perkiraan.
 - Simulasi menguji pengetahuan aturan, bukan keterampilan mengemudi.
 - Belum diuji di perangkat nyata; semua bukti dari browser tanpa kepala.

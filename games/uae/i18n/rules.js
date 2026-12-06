@@ -33,6 +33,7 @@ var rules = [
   [/^Soal (\d+) dari (\d+)(?:, terjawab (\d+))?$/, function (s, a, b, c) { return 'Question ' + a + ' of ' + b + (c == null ? '' : ', answered ' + c) }],
   [/^Belum tepat\. Jawaban: (.+)$/, 'Not quite. Answer: $1'],
   [/^Jawaban Anda: (.+)$/, 'Your answer: $1'],
+  [/^Latih topik terlemah: (.+)$/, function (s, x) { var e = this.core(x); return 'Practise the weakest topic: ' + (e == null ? x : e) }],
   [/^Jawaban benar: (.+)$/, 'Correct answer: $1'],
   [/^Biaya sendiri sekitar (.+) sampai (.+) \(kurs AED ([\d.,]+)\)\.$/, 'Own cost about $1 to $2 (AED rate $3).'],
   [/^(\d+)\. (.+)$/, function (s, n, x) { var e = this.core(x); return e == null ? null : n + '. ' + e }],

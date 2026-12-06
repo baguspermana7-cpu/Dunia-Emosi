@@ -122,12 +122,13 @@ try {
     await p.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true })
     await p.goto(`${BASE}/games/ujian-sim-abudhabi.html`, { waitUntil: 'load' }); await sleep(600)
     await p.evaluate(() => window.UAEI18N && window.UAEI18N.set('id')); await sleep(300)
-    await p.tap('[data-act="exam"]'); await sleep(200)
+    await p.tap('[data-act="exam"]'); await sleep(200); await p.tap('#exam-go'); await sleep(200)   // PRD-65F: mode chooser
     const k = await p.evaluate(() => { const e = document.querySelector('#q-opts .u-k'), cs = getComputedStyle(e), r = e.getBoundingClientRect(); return { w: r.width, h: r.height, rad: parseFloat(cs.borderTopLeftRadius), bg: cs.backgroundColor } })
     ok(k.rad >= k.w / 2 - 0.5 && Math.abs(k.w - k.h) < 1 && !/rgba\(0, 0, 0, 0\)/.test(k.bg), `F6 SIM letter: ${Math.round(k.w)}x${Math.round(k.h)} radius ${k.rad} background ${k.bg}`)
-    let sign = null
+    let sign = null, side = false
     for (let i = 0; i < 40 && !sign; i++) {
       sign = await p.evaluate(() => { const e = document.querySelector('#q-sign img, #q-sign svg'); return e ? Math.round(e.getBoundingClientRect().width) : null })
+      side = await p.evaluate(() => getComputedStyle(document.getElementById('q-sign')).float === 'left')
       if (sign) break
       const a = await p.evaluate(() => { const r = window.__uaeSim.run(); return r.qs[r.i].q.a })
       await p.tap(`.u-opt[data-oi="${a}"]`); await sleep(120)
@@ -135,7 +136,10 @@ try {
       if (!more) break
       await p.tap('#q-next'); await sleep(120)
     }
-    ok(sign != null && sign >= 180, `F6 SIM question sign: ${sign == null ? 'no sign question found' : sign + ' px wide'}`)
+    // PRD-65F F2: on a phone the sign sits BESIDE the question so a sign question and its four options fit one screen;
+    // there it must stay >= 120 px; the >= 180 px rule holds where the sign has its own row (side-by-side not active)
+    const minSign = side ? 120 : 180
+    ok(sign != null && sign >= minSign, `F6 SIM question sign: ${sign == null ? 'no sign question found' : sign + ' px wide'} (${side ? 'beside the question' : 'own row'}, law >= ${minSign})`)
     await ctx.close()
   }
 } catch (e) {

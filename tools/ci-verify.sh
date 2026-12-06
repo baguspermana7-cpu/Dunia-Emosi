@@ -236,6 +236,8 @@ if [ "${CI_SMOKE:-}" = "1" ]; then
   run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd67-uae-depth.mjs
   echo "== Persiapan SIM: every answer, exam included, locks and shows right/wrong (icon + word) and the explanation; result lists all with a filter (PRD-65A)"
   run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd65-sim-feedback.mjs
+  echo "== Persiapan SIM exam: mode chooser, sign question fits, tab bar hidden, map + flags, quit dialog with resume, 5-minute warning, auto-submit, result actions, low overlap between exams (PRD-65F)"
+  run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd65f-exam.mjs
   echo "== update helper never swallows a navigation: a link after SW_UPDATED lands on its page (sw-reload.js)"
   run env QA_BASE="http://127.0.0.1:$port" node tools/qa-sw-reload-nav.mjs
   echo "== responsive matrix: 9 viewports, no sideways scroll, nothing clipped, images in proportion, tap targets (owner 2026-12-06). english-kosakata joins when PRD-69A fixes its 14-18 px scroll"

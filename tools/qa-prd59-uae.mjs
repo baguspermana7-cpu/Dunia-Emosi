@@ -117,7 +117,7 @@ try {
     await s.goto(BASE + '/games/ujian-sim-abudhabi.html', { waitUntil: 'load' })
     const fmt = await s.evaluate(() => window.UAESim.format)
     await shot(s, `prd59-sim-home-${w}x${h}`)
-    await s.tap('[data-act="exam"]')
+    await s.tap('[data-act="exam"]'); await s.waitForSelector('#d-exam[open]', { timeout: 5000 }); await s.tap('#exam-go')   // PRD-65F: mode chooser (Belajar)
     const n = await s.evaluate(() => window.__uaeSim.run().qs.length)
     ok(n === fmt.count, `L5 ${w}x${h}: exam has ${n} questions (data says ${fmt.count})`)
     const timer = await s.$eval('#q-timer', e => !e.hidden && e.textContent)
@@ -130,6 +130,7 @@ try {
       if (i === 0 && w === 390) { const a = await audit(s); ok(a.ox <= 0 && !a.small.length, `L6 sim quiz 390: sideways ${a.ox}, small ${a.small.slice(0, 4).join(', ') || 'none'}`) }
       await s.tap('#q-next')
     }
+    await s.waitForSelector('#d-submit[open]', { timeout: 5000 }); await s.tap('#submit-yes')   // PRD-65F: submitting asks first
     const res = await s.evaluate(() => ({ score: document.getElementById('r-score').textContent, st: window.__uaeSim.state() }))
     ok(res.st.history.length === 1 && res.st.history[0].total === n, `L5 ${w}x${h}: finishing saves history (${JSON.stringify(res.st.history[0])})`)
     ok(await s.$eval('#q-timer', e => e.hidden), `L5 ${w}x${h}: the exam timer is gone on the result screen`)
@@ -148,9 +149,10 @@ try {
     // leaving a practice run is one tap; an exam needs two (not counted)
     await s.tap('#q-quit')
     ok(await s.$eval('#v-home', e => !e.hidden), `L5 ${w}x${h}: quit from practice returns home`)
-    await s.tap('[data-act="exam"]'); await s.tap('#q-quit')
-    const armed = await s.$eval('#q-quit', e => e.textContent)
-    await s.tap('#q-quit')
+    // PRD-65F: leaving an exam asks in an in-page dialog; "Keluar tanpa menyimpan (tidak dihitung)" leaves uncounted
+    await s.tap('[data-act="exam"]'); await s.waitForSelector('#d-exam[open]', { timeout: 5000 }); await s.tap('#exam-go'); await s.tap('#q-quit'); await s.waitForSelector('#d-quit[open]', { timeout: 5000 })
+    const armed = await s.$eval('#quit-drop', e => e.textContent)
+    await s.tap('#quit-drop')
     const back = await s.evaluate(() => ({ home: !document.getElementById('v-home').hidden, h: window.__uaeSim.state().history.length }))
     ok(/tidak dihitung/.test(armed) && back.home && back.h === 1, `L5 ${w}x${h}: exam quit asks once, then leaves uncounted ("${armed}", history ${back.h})`)
     const rd = await s.evaluate(() => ({ pct: document.getElementById('ready-pct').textContent, t: document.getElementById('ready-text').textContent }))
@@ -480,9 +482,9 @@ try {
     await sleep(200); await scan('sim practice result')
     reached.result = await p.evaluate(() => { const r = document.getElementById('r-verdict'); return r && r.offsetParent !== null ? r.textContent : '' })
     await click('[data-act="home"]'); await sleep(200)
-    await click('[data-act="exam"]'); await sleep(300); await scan('sim exam q1')
+    await click('[data-act="exam"]'); await sleep(200); await click('#exam-go'); await sleep(300); await scan('sim exam q1')
     await click('[data-act="pick"]'); await click('[data-act="next"]'); await sleep(100); await scan('sim exam q2')
-    await click('[data-act="quit"]'); await sleep(300); await scan('sim after quit')
+    await click('[data-act="quit"]'); await sleep(200); await click('#quit-drop'); await sleep(300); await scan('sim after quit')
     await click('[data-act="signs"]'); await sleep(300); await scan('sim signs')
     reached.signs = await p.evaluate(() => ({ n: document.querySelectorAll('.u-sign-grid figure').length, idShown: [...document.querySelectorAll('.u-id-only')].filter(e => e.offsetParent !== null).length }))
     await click('[data-act="home"]'); await sleep(200); await click('[data-act="process"]'); await sleep(300); await scan('sim process')
@@ -649,7 +651,7 @@ try {
     await p.click('.u-quick a'); await sleep(500)
     const near = await p.evaluate(() => Math.round(document.getElementById('topics-h').getBoundingClientRect().top))
     const res = [`topics ${near >= 0 && near < 400}`]
-    for (const [act, view] of [['exam', 'v-quiz'], ['process', 'v-process'], ['signs', 'v-signs']]) { await open(); await p.click('.u-quick [data-act="' + act + '"]'); await sleep(500); res.push(act + ' ' + (await vis(view))) }
+    for (const [act, view] of [['exam', 'v-quiz'], ['process', 'v-process'], ['signs', 'v-signs']]) { await open(); await p.click('.u-quick [data-act="' + act + '"]'); await sleep(500); if (act === 'exam') { await p.click('#exam-go'); await sleep(400) } res.push(act + ' ' + (await vis(view))) }
     ok(res.every(r => r.endsWith('true')), `L34 SIM: each start action leads to its screen: ${res.join(', ')}`)
     ok(errs.length === 0, `L34 SIM: page errors ${errs.length} ${errs[0] || ''}`)
     await p.close()
