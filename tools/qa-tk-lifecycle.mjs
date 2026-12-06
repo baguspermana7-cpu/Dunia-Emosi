@@ -2,7 +2,7 @@
 import puppeteer from 'puppeteer'
 import fs from 'node:fs'
 import assert from 'node:assert/strict'
-const BASE=process.env.QA_URL||'http://localhost:8081'
+const BASE=process.env.QA_URL||'http://127.0.0.1:8089'
 const SHOTS=process.env.QA_SHOTS||'/tmp/timmy-resume/lifecycle'
 fs.mkdirSync(SHOTS,{recursive:true})
 const sleep=ms=>new Promise(r=>setTimeout(r,ms))

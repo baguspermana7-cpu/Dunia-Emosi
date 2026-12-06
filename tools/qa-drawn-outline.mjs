@@ -8,10 +8,10 @@
 //           on mid-grey, near-white pixels in the 3 px ring around the disc
 // Self-check first: a disc with a planted 2 px white rim must count > 0 and the same disc without it 0, so a blind counter
 // cannot pass. Red = any real site > 0.
-//   QA_BASE=http://localhost:8081 node tools/qa-drawn-outline.mjs  (run-gates sets it; QA_BALAPAN_PAGE=/path overrides the page, for red proofs)
+//   QA_BASE=http://127.0.0.1:8089 node tools/qa-drawn-outline.mjs  (run-gates sets it; QA_BALAPAN_PAGE=/path overrides the page, for red proofs)
 import puppeteer from 'puppeteer'
 
-const BASE = (process.env.QA_BASE || 'http://localhost:8081').replace(/\/$/, '')
+const BASE = (process.env.QA_BASE || 'http://127.0.0.1:8089').replace(/\/$/, '')
 const RING = 3, WHITE = 235
 
 // runs in the page: near-white count in the outer RING px of the alpha of an RGBA canvas, composited on mid-grey

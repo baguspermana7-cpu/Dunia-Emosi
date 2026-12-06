@@ -6,7 +6,7 @@
 // Usage: QA_BASE=http://127.0.0.1:8089 [QA_SHOTS=dir] node tools/qa-prd57-toast.mjs
 import fs from 'node:fs'
 import path from 'node:path'
-const BASE = (process.env.QA_BASE || 'http://localhost:8081').replace(/\/$/, '')
+const BASE = (process.env.QA_BASE || 'http://127.0.0.1:8089').replace(/\/$/, '')
 const SH = process.env.QA_SHOTS || ''
 let pass = 0, fail = 0
 const ok = (c, m) => { if (c) pass++; else fail++; console.log((c ? '  ok ' : '  ✗ ') + m) }

@@ -25,7 +25,7 @@ import { fileURLToPath } from 'node:url'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const OUT = path.join(__dirname, 'qa-screenshots')
-const BASE = 'http://localhost:8081'
+const BASE = (process.env.QA_BASE || 'http://127.0.0.1:8089')
 fs.mkdirSync(OUT, { recursive: true })
 
 const VP = { width: 412, height: 915, deviceScaleFactor: 1 }

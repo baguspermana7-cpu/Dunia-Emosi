@@ -21,7 +21,7 @@
 //      via setProgram + JALAN · steer autopilot · lanes autopilot) to the reward screen; stars saved per level; the last
 //      level adds the world's fragment; no page errors / failed requests; no failure words.
 //      Screenshots (1280x800): each world's level map + one level of every mode -> QA_SHOTS (default scratchpad/tk-legends).
-// Usage: node tools/qa-tk-legends.mjs     (needs http://localhost:8081 serving the repo root for part B)
+// Usage: node tools/qa-tk-legends.mjs     (needs http://127.0.0.1:8089 serving the repo root for part B)
 import { createRequire } from 'node:module'
 import fs from 'node:fs'
 import path from 'node:path'
@@ -29,7 +29,7 @@ import { fileURLToPath } from 'node:url'
 
 const require = createRequire(import.meta.url)
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
-const URL = process.env.QA_URL || 'http://localhost:8081/games/timmy-kapal.html'
+const URL = process.env.QA_URL || 'http://127.0.0.1:8089/games/timmy-kapal.html'
 const SHOTS = process.env.QA_SHOTS || '/tmp/claude-1000/-home-baguspermana7/006f0cec-d381-48ee-882e-83cf434d8153/scratchpad/tk-legends'
 const LEGENDS = path.join(ROOT, 'games/data/tk-worlds-legends.js')
 const fails = []

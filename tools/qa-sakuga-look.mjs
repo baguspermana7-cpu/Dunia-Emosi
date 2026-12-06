@@ -10,7 +10,7 @@
 import fs from 'node:fs'
 import puppeteer from 'puppeteer'
 const sleep = ms => new Promise(r => setTimeout(r, ms))
-const BASE = (process.env.QA_BASE || 'http://localhost:8081').replace(/\/$/, '')
+const BASE = (process.env.QA_BASE || 'http://127.0.0.1:8089').replace(/\/$/, '')
 const PAGES = (process.env.QA_LOOK || 'index.html|games/timmy-kapal.html|games/kuis-matematika.html|games/gym-pokemon.html|games/stinky-dirty.html').split('|')
 const ANSWER = new Set((process.env.QA_ANSWER || 'games/kuis-matematika.html').split('|'))
 const AT = +(process.env.QA_AT || 0.12)

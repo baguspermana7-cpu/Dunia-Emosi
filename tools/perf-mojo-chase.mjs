@@ -11,7 +11,7 @@ const fails = []; let allStages = []
 const wanted = process.env.STAGE ? process.env.STAGE.split(',') : null
 for (const st0 of (wanted || [null])) {
   const p = await b.newPage(); await p.setViewport({ width: 1280, height: 800 })
-  await p.goto((process.env.BASE || 'http://localhost:8081') + '/games/mojo-swoptops.html?unlock=1', { waitUntil: 'networkidle0' })
+  await p.goto((process.env.BASE || 'http://127.0.0.1:8089') + '/games/mojo-swoptops.html?unlock=1', { waitUntil: 'networkidle0' })
   await p.evaluate(() => { const b = document.querySelector('#scr-splash .splash-stage>.btn'); if (b) b.click() }); await sl(300)
   await p.click('#btn-race'); await sl(500)
   if (await p.$('.team-card[data-team="mojo"]')) { await p.click('.team-card[data-team="mojo"]'); await sl(400) }   // team choice (2026-10-17)

@@ -5,7 +5,7 @@
 //      (G3/G4/G7/G8/G9/G11 show 20 levels; "hard" started at 27, so it was never reached), the map shows that many
 //      level bubbles and the "next level" button goes on to the last one.
 // Usage: QA_BASE=http://127.0.0.1:8089 node tools/qa-prd58a-levels.mjs
-const BASE = (process.env.QA_BASE || 'http://localhost:8081').replace(/\/$/, '')
+const BASE = (process.env.QA_BASE || 'http://127.0.0.1:8089').replace(/\/$/, '')
 let pass = 0, fail = 0
 const ok = (c, m) => { if (c) pass++; else fail++; console.log((c ? '  ok ' : '  ✗ ') + m) }
 const { default: puppeteer } = await import('puppeteer')

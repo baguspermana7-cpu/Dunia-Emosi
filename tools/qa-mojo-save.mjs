@@ -6,7 +6,7 @@ async function tap(s){await p.click(s);await sleep(40)}
 async function child(index){await p.evaluate(i=>{localStorage.setItem('dunia-players',JSON.stringify([{animal:'lion'},{animal:'rabbit'}]));localStorage.setItem('dunia-active-slot',JSON.stringify([i,1]))},index);await p.reload({waitUntil:'networkidle0'});await p.waitForFunction(()=>window.__mojo?.ready)}
 async function finish(id){await p.evaluate(id=>__mojo.start(id),id);await tap('#in-go');if(await p.$('#picker-later'))await tap('#picker-later');for(const c of await p.evaluate(()=>__mojo.solution()))await tap(`[data-cmd="${c}"]`);await tap('#btn-run');await p.waitForSelector('#ov-card.on #res-map')}
 try{
- await p.goto('http://localhost:8081/games/mojo-swoptops.html?unlock=1',{waitUntil:'networkidle0'});await p.waitForFunction(()=>window.__mojo?.ready&&navigator.serviceWorker.controller);await sleep(500);
+ await p.goto((process.env.QA_BASE || 'http://127.0.0.1:8089') + '/games/mojo-swoptops.html?unlock=1',{waitUntil:'networkidle0'});await p.waitForFunction(()=>window.__mojo?.ready&&navigator.serviceWorker.controller);await sleep(500);
  await p.evaluate(()=>__mojo.start('m8'));await tap('#in-go');await tap('#picker-later');
  for(const c of ['swop:dozer','east','swop:jumper','jump'])await tap(`[data-cmd="${c}"]`);
  await tap('[data-slot="1"]');assert.ok(await p.$('[data-cmd="push"]'),'editing earlier slot offers preceding form capability');

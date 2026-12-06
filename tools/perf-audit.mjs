@@ -23,7 +23,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
-const BASE = 'http://localhost:8081'
+const BASE = (process.env.QA_BASE || 'http://127.0.0.1:8089')
 const BUDGET_MS = 3000
 const VP = { width: 412, height: 915, deviceScaleFactor: 1 }
 const wait = (ms) => new Promise(r => setTimeout(r, ms))

@@ -6,7 +6,7 @@
 //      hits that choice (elementFromPoint, sampled for the toast's 3.5 s) at 844x390, 390x844, 800x1280
 //   B5 the unreachable Gym Huruf (G13c) code is gone and the 13c tile still opens Gym Pokemon
 // B3 (MEM-06 fits) is proven by tools/qa-sd-play.mjs, B4 (GT gates) by 5 consecutive green runs of each gate.
-// Usage: QA_BASE=http://127.0.0.1:8081 node tools/qa-prd47-bugs.mjs   (B5 runs without QA_BASE too)
+// Usage: QA_BASE=http://127.0.0.1:8089 node tools/qa-prd47-bugs.mjs   (B5 runs without QA_BASE too)
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'

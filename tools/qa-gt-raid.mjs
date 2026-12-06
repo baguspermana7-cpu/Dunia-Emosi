@@ -11,7 +11,7 @@ for (const [w, h, MON] of [[844, 390, 'gt-monster/robo-gorilla'], [390, 844, 'gt
   const tag = w + 'x' + h + (/mecha/.test(MON) ? ' animated' : ' still')
   const p = await b.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message))
   await p.setViewport({ width: w, height: h, isMobile: true, hasTouch: true })
-  await p.goto((process.env.BASE || 'http://localhost:8081') + '/games/garasi-tempur.html', { waitUntil: 'load' })
+  await p.goto((process.env.BASE || 'http://127.0.0.1:8089') + '/games/garasi-tempur.html', { waitUntil: 'load' })
   await p.waitForFunction(() => window.GTQuiz && typeof GTQuiz.rush === 'function', { timeout: 15000 }).catch(() => {}) // PRD-47: wait for the module, not 800 ms
   // PRD-47: the rush is a 15 s wall clock; on a loaded machine the checks below outran it (3 of 5 runs red). Slow the
   // page clock to 1/4 (continuous, no jump) so the checks see the round, not its time-out. The 15 s is not under test here.

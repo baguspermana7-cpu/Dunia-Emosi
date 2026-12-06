@@ -8,7 +8,7 @@ import puppeteer from 'puppeteer'
 const sleep = ms => new Promise(r => setTimeout(r, ms))
 let pass = 0, fail = 0
 const ok = (c, m) => { if (c) { pass++; console.log('  ✓ ' + m) } else { fail++; console.log('  ✗ ' + m) } }
-const BASE = (process.env.BASE || 'http://localhost:8081') + '/tools/tk-harness-steer.html'
+const BASE = (process.env.BASE || 'http://127.0.0.1:8089') + '/tools/tk-harness-steer.html'
 const b = await puppeteer.launch({ headless: 'new', args: ['--no-sandbox', '--mute-audio'] })
 const errs = []
 async function open (q) {

@@ -12,7 +12,7 @@
 //   - every clip the game asks for is actually served; nothing 404s.
 import puppeteer from 'puppeteer'
 
-const BASE = process.env.QA_BASE || 'http://localhost:8081'
+const BASE = process.env.QA_BASE || 'http://127.0.0.1:8089'
 const URL = `${BASE}/games/ejaan-inggris.html`
 const sleep = ms => new Promise(r => setTimeout(r, ms))
 const fails = []

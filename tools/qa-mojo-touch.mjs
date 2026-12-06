@@ -10,7 +10,7 @@ async function begin(id){await p.evaluate(id=>__mojo.start(id),id);await tap('#i
 async function program(a){for(const c of a)await tap(`[data-cmd="${c}"]`)}
 async function swipe(x,y,dx,dy){const s=await p.createCDPSession();await s.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y,id:1,radiusX:6,radiusY:6,force:1}]});for(let i=1;i<=12;i++){await s.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x+dx*i/12,y:y+dy*i/12,id:1,radiusX:6,radiusY:6,force:1}]});await sleep(25)}await s.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await sleep(300);await s.detach()}
 try{
- await p.goto(process.env.QA_URL||'http://localhost:8081/games/mojo-swoptops.html?unlock=1',{waitUntil:'networkidle0'});await p.waitForFunction(()=>window.__mojo?.ready&&navigator.serviceWorker.controller);await sleep(600);
+ await p.goto(process.env.QA_URL||'http://127.0.0.1:8089/games/mojo-swoptops.html?unlock=1',{waitUntil:'networkidle0'});await p.waitForFunction(()=>window.__mojo?.ready&&navigator.serviceWorker.controller);await sleep(600);
  await begin('s1');await program(['swop:dozer','push','swop:fire','spray','swop:jumper','jump']);
  await p.$eval('#palette',e=>e.scrollTop=0);const before=await p.evaluate(()=>__mojo.state().prog);
  const cmd=await p.$eval('#palette .cmd',e=>{const r=e.getBoundingClientRect();return{x:r.x+r.width/2,y:r.y+r.height/2}});await swipe(cmd.x,cmd.y,0,-145);

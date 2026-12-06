@@ -28,7 +28,7 @@ for (const lv of LEVELS) {
     sessionStorage.setItem('g14Config', JSON.stringify({ level, trainKey: 'aeg_thomas', train: 'aeg_thomas', difficulty: 'easy' }))
   }, lv)
   try {
-    await page.goto('http://localhost:8081/games/balapan-kereta.html', { waitUntil: 'networkidle2', timeout: 20000 })
+    await page.goto((process.env.QA_BASE || 'http://127.0.0.1:8089') + '/games/balapan-kereta.html', { waitUntil: 'networkidle2', timeout: 20000 })
   } catch (e) { errors.push('GOTO: ' + e.message) }
   await sleep(1800)
   await page.evaluate(() => {

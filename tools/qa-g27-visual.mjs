@@ -21,7 +21,7 @@
 import puppeteer from 'puppeteer'
 import fs from 'node:fs'
 
-const BASE = process.env.QA_BASE || 'http://localhost:8081'
+const BASE = process.env.QA_BASE || 'http://127.0.0.1:8089'
 const URL = `${BASE}/games/ejaan-inggris.html`
 const OUT = 'tools/qa-out/g27'
 fs.mkdirSync(OUT, { recursive: true })

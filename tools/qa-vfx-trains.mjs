@@ -2,7 +2,7 @@
 // Loads each page, checks the library is present, fires the page's own moment helper (vfxMoment / VFX.Moment.reward on a button)
 // and asserts: effect nodes appear, are >= 110 px, sit on top, are gone within 2.5 s, no page errors.
 import puppeteer from 'puppeteer'
-const BASE = process.env.QA_BASE || 'http://localhost:8081', sleep = ms => new Promise(r => setTimeout(r, ms))
+const BASE = process.env.QA_BASE || 'http://127.0.0.1:8089', sleep = ms => new Promise(r => setTimeout(r, ms))
 let fails = 0, passes = 0
 const check = (ok, msg) => { if (ok) passes++; else { fails++; console.log('FAIL  ' + msg) } }
 const PAGES = [['balapan-kereta', "vfxMoment('reward', 400, 300, 1)"], ['selamatkan-kereta', "vfxMoment('celebrate', 400, 300, 1)"],

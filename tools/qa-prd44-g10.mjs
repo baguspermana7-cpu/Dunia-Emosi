@@ -8,7 +8,7 @@
 //      when the next enemy comes (both proven on the page); with those rules, a Monte Carlo of the real G10_LEVELS table
 //      (worst pairing: the child's type resisted) wins >= 85 % of 3000 runs at 80 % right on every one of the 40 levels
 //   L4 0 page errors; screenshots (QA_SHOTS=dir) of the weather banner at 390x844, 844x390, 800x1280 are looked at
-// Usage: QA_BASE=http://127.0.0.1:8081 node tools/qa-prd44-g10.mjs   (L1 + the L3 model run without QA_BASE too)
+// Usage: QA_BASE=http://127.0.0.1:8089 node tools/qa-prd44-g10.mjs   (L1 + the L3 model run without QA_BASE too)
 import fs from 'node:fs'
 import path from 'node:path'
 import vm from 'node:vm'

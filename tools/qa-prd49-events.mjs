@@ -10,11 +10,11 @@
 //      sum closes the gate onto the beranda; a 2 s hold + the right sum opens the dashboard
 //   L4 the gate at 390x844, 844x390, 800x1280: every target >= 48 px, text contrast >= 4.5, fully on screen;
 //      screenshots (QA_SHOTS=dir) looked at
-// Usage: QA_BASE=http://127.0.0.1:8081 node tools/qa-prd49-events.mjs
+// Usage: QA_BASE=http://127.0.0.1:8089 node tools/qa-prd49-events.mjs
 import fs from 'node:fs'
 import path from 'node:path'
 import puppeteer from 'puppeteer'
-const BASE = (process.env.QA_BASE || 'http://localhost:8081').replace(/\/$/, ''), SH = process.env.QA_SHOTS
+const BASE = (process.env.QA_BASE || 'http://127.0.0.1:8089').replace(/\/$/, ''), SH = process.env.QA_SHOTS
 const sleep = ms => new Promise(r => setTimeout(r, ms))
 let pass = 0, fail = 0
 const ok = (c, m) => { if (c) pass++; else fail++; console.log((c ? '  ok ' : '  ✗ ') + m) }

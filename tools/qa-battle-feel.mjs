@@ -16,7 +16,7 @@ const p = await b.newPage(); const errs = []
 p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errs.push(m.text()) })
 await p.setViewport({ width: 844, height: 390 })
 await p.evaluateOnNewDocument(() => { try { localStorage.setItem('g13c_lastPackage', 'ash-kanto-base') } catch (_) {} })
-const BASE = process.env.BASE || 'http://localhost:8081'
+const BASE = process.env.BASE || 'http://127.0.0.1:8089'
 await p.goto(BASE + '/games/gym-pokemon.html', { waitUntil: 'domcontentloaded' }); await sleep(2200)
 async function cc (sel) { const el = await p.waitForSelector(sel, { visible: true, timeout: 15000 }); await el.evaluate(e => e.scrollIntoView({ block: 'center' })); await sleep(150); const bx = await el.boundingBox(); await p.mouse.click(bx.x + bx.width / 2, bx.y + bx.height / 2); return bx }
 await cc('.trainer-card')

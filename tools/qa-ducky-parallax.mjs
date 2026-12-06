@@ -31,7 +31,7 @@ for (const vp of VIEWPORTS) {
     page.on('console', m => { if (m.type() === 'error') errs.push(m.text()) })
     page.on('pageerror', e => errs.push('PAGEERROR: ' + e.message))
 
-    await page.goto('http://localhost:8081/games/ducky-volley.html', {
+    await page.goto((process.env.QA_BASE || 'http://127.0.0.1:8089') + '/games/ducky-volley.html', {
       waitUntil: 'domcontentloaded', timeout: 30000,
     })
 

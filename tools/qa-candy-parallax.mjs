@@ -36,7 +36,7 @@ for (const vp of VIEWPORTS) {
       if (!IGNORE.test(e.message)) errs.push('PAGEERROR: ' + e.message)
     })
 
-    await page.goto('http://localhost:8081/games/monster-candy.html', {
+    await page.goto((process.env.QA_BASE || 'http://127.0.0.1:8089') + '/games/monster-candy.html', {
       waitUntil: 'domcontentloaded', timeout: 30000,
     })
 

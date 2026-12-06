@@ -12,7 +12,7 @@
 import puppeteer from 'puppeteer'
 import fs from 'fs'
 
-const BASE = process.env.BASE || 'http://localhost:8081'
+const BASE = process.env.BASE || 'http://127.0.0.1:8089'
 const OUT = new URL('./qa-out/', import.meta.url).pathname
 fs.mkdirSync(OUT, { recursive: true })
 const IGNORE = /favicon|pokemondb|showdown|net::ERR|Failed to load resource|404/i

@@ -8,11 +8,11 @@
 //   L4 0 emoji in the open book (and on the train page's Koleksi button); every picture loads
 //   L5 390x844, 844x390, 800x1280: the book fits the screen, close button >= 44 px; screenshots (QA_SHOTS=dir)
 //   + the Koleksi button on balapan-kereta opens the same book
-// Usage: QA_BASE=http://127.0.0.1:8081 node tools/qa-prd22-book.mjs
+// Usage: QA_BASE=http://127.0.0.1:8089 node tools/qa-prd22-book.mjs
 import fs from 'node:fs'
 import path from 'node:path'
 import puppeteer from 'puppeteer'
-const BASE = (process.env.QA_BASE || 'http://localhost:8081').replace(/\/$/, ''), SH = process.env.QA_SHOTS
+const BASE = (process.env.QA_BASE || 'http://127.0.0.1:8089').replace(/\/$/, ''), SH = process.env.QA_SHOTS
 const sleep = ms => new Promise(r => setTimeout(r, ms))
 let pass = 0, fail = 0
 const ok = (c, m) => { if (c) pass++; else fail++; console.log((c ? '  ok ' : '  ✗ ') + m) }

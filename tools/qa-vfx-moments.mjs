@@ -4,7 +4,7 @@
 //   reduced motion = no transform animation and no flying bits, no kid-unsafe sprite ids, no page errors.
 // Run: node tools/qa-vfx-moments.mjs | tail -3     (QA_FAULT=1 asks for 4x the size: the size check MUST fail)
 import puppeteer from 'puppeteer'
-const BASE = process.env.QA_BASE || 'http://localhost:8081', sleep = ms => new Promise(r => setTimeout(r, ms))
+const BASE = process.env.QA_BASE || 'http://127.0.0.1:8089', sleep = ms => new Promise(r => setTimeout(r, ms))
 let fails = 0, passes = 0
 const check = (ok, msg) => { if (ok) passes++; else { fails++; console.log('FAIL  ' + msg) } }
 const b = await puppeteer.launch({ headless: 'new', args: ['--no-sandbox'] })

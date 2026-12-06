@@ -9,7 +9,7 @@
 // Built 2026-11-10: the store was one global key, so siblings overwrote each other's worksheets.
 // Usage: QA_URL=http://127.0.0.1:8097/games/ayo-berhitung.html node tools/qa-ayo-per-child.mjs
 import puppeteer from 'puppeteer'
-const URL = process.env.QA_URL || 'http://localhost:8081/games/ayo-berhitung.html'
+const URL = process.env.QA_URL || 'http://127.0.0.1:8089/games/ayo-berhitung.html'
 const sleep = ms => new Promise(r => setTimeout(r, ms))
 let pass = 0, fail = 0
 const ok = (c, m) => { if (c) pass++; else { fail++; console.log('  ✗', m) } }

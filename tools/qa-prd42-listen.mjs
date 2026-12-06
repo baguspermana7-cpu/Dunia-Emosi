@@ -10,13 +10,13 @@
 //      on disk, 20 sessions over all levels have no question twice in a session, and every answer is a choice
 //   L3 answers reach DuniaBus ('answer' events from G3, G8, G11 taps); 0 page errors; screenshots (QA_SHOTS=dir) of the
 //      listen rounds and a pictured G11 question at 390x844, 844x390, 800x1280 are looked at
-// Usage: QA_BASE=http://127.0.0.1:8081 node tools/qa-prd42-listen.mjs
+// Usage: QA_BASE=http://127.0.0.1:8089 node tools/qa-prd42-listen.mjs
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import puppeteer from 'puppeteer'
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
-const BASE = (process.env.QA_BASE || 'http://localhost:8081').replace(/\/$/, ''), SH = process.env.QA_SHOTS
+const BASE = (process.env.QA_BASE || 'http://127.0.0.1:8089').replace(/\/$/, ''), SH = process.env.QA_SHOTS
 const sleep = ms => new Promise(r => setTimeout(r, ms))
 let pass = 0, fail = 0
 const ok = (c, m) => { if (c) pass++; else fail++; console.log((c ? '  ok ' : '  ✗ ') + m) }

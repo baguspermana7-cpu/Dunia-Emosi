@@ -7,7 +7,7 @@
 // Built 2026-11-15: the choice was one global key, so whichever child picked last decided the other child's train.
 // Usage: QA_BASE=http://127.0.0.1:8097 node tools/qa-side-train-per-child.mjs
 import puppeteer from 'puppeteer'
-const BASE = (process.env.QA_BASE || 'http://localhost:8081').replace(/\/$/, '')
+const BASE = (process.env.QA_BASE || 'http://127.0.0.1:8089').replace(/\/$/, '')
 const sleep = ms => new Promise(r => setTimeout(r, ms))
 let pass = 0, fail = 0
 const ok = (c, m) => { if (c) pass++; else { fail++; console.log('  ✗', m) } }

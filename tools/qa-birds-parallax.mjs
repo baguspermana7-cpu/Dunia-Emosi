@@ -29,7 +29,7 @@ for (const vp of VIEWPORTS) {
   page.on('pageerror', e => errs.push('PAGEERROR: ' + e.message))
 
   try {
-    await page.goto('http://localhost:8081/games/pokemon-birds.html', {
+    await page.goto((process.env.QA_BASE || 'http://127.0.0.1:8089') + '/games/pokemon-birds.html', {
       waitUntil: 'domcontentloaded', timeout: 30000,
     })
   } catch (e) {

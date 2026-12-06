@@ -12,7 +12,7 @@
 //      then removed so the next child does not inherit it too.
 import puppeteer from 'puppeteer'
 
-const BASE = process.env.QA_BASE || 'http://localhost:8081'
+const BASE = process.env.QA_BASE || 'http://127.0.0.1:8089'
 let URL = `${BASE}/games/museum-kereta.html`
 const sleep = ms => new Promise(r => setTimeout(r, ms))
 const fails = []

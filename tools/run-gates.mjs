@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // run-gates — one runner for the browser gates (idea #5, docs/PRODUCT-ASSESSMENT-2026-11-10.md).
 //
-// Every gate already names the URL shape it wants in its default: `process.env.QA_BASE || 'http://localhost:8081'`,
-// `process.env.QA_URL || 'http://localhost:8081/games/timmy-kapal.html'`, `process.env.BASE || '.../Dunia-Emosi/'`.
+// Every gate already names the URL shape it wants in its default: `process.env.QA_BASE || 'http://127.0.0.1:8089'`,
+// `process.env.QA_URL || 'http://127.0.0.1:8089/games/timmy-kapal.html'`, `process.env.BASE || '.../Dunia-Emosi/'`.
 // The runner serves this tree on a free port, reads each gate's defaults and hands the gate the same URLs with the
 // origin swapped for its own server. No gate is edited and no fixed port is shared with another session.
 //

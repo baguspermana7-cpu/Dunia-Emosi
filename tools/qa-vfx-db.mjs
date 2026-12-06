@@ -10,7 +10,7 @@ import fs from 'fs'
 import path from 'path'
 import puppeteer from 'puppeteer'
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..')
-const BASE = process.env.QA_BASE || 'http://localhost:8081'
+const BASE = process.env.QA_BASE || 'http://127.0.0.1:8089'
 let fails = 0, passes = 0
 const check = (ok, msg) => { if (ok) passes++; else { fails++; console.log('FAIL  ' + msg) } }
 const db = JSON.parse(fs.readFileSync(path.join(ROOT, 'assets/vfx/vfx-db.json'), 'utf8'))

@@ -13,7 +13,7 @@
 // fps probe — the gate MUST fail (proves it can see jank).
 import puppeteer from 'puppeteer'
 import fs from 'node:fs'
-const BASE = process.env.QA_URL || 'http://localhost:8081/tools/tk-harness-cinema.html'
+const BASE = process.env.QA_URL || 'http://127.0.0.1:8089/tools/tk-harness-cinema.html'
 const SHOTS = process.env.QA_SHOTS || '/tmp/claude-1000/-home-baguspermana7/006f0cec-d381-48ee-882e-83cf434d8153/scratchpad/tk-cinema/'
 const ONLY = (process.env.QA_ONLY || 'play,skip,resume,rm,chooser,fps,shots').split(',')
 fs.mkdirSync(SHOTS, { recursive: true })

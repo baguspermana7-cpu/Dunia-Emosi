@@ -9,7 +9,7 @@
 //    spaced repetition saw each question exactly once.
 // A6 0 page errors, no sideways scroll, option tap targets >= 48 px.
 // Usage: QA_BASE=http://127.0.0.1:8095 node tools/qa-prd65-sim-feedback.mjs
-const BASE = (process.env.QA_BASE || 'http://localhost:8081').replace(/\/$/, '')
+const BASE = (process.env.QA_BASE || 'http://127.0.0.1:8089').replace(/\/$/, '')
 let pass = 0, fail = 0
 const ok = (c, m) => { if (c) pass++; else fail++; console.log((c ? '  ok ' : '  ✗ ') + m) }
 const sleep = ms => new Promise(r => setTimeout(r, ms))

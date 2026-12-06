@@ -31,7 +31,7 @@ try {
       HTMLMediaElement.prototype.play = function () { window.__els.add(this); if (!this.muted) window.__played.push(this.src.replace(/^.*\/audio\//, '')); return play.apply(this, arguments) }
     })
     const cdp = await p.target().createCDPSession(); await cdp.send('Network.setBypassServiceWorker', { bypass: true })
-    for (const t of [45000, 120000]) { try { await p.goto('http://localhost:8081/games/ejaan-inggris.html', { waitUntil: 'networkidle2', timeout: t }); break } catch (_) {} }
+    for (const t of [45000, 120000]) { try { await p.goto((process.env.QA_BASE || 'http://127.0.0.1:8089') + '/games/ejaan-inggris.html', { waitUntil: 'networkidle2', timeout: t }); break } catch (_) {} }
     await sleep(900)
     for (const word of WORDS) {
       await p.evaluate(wd => { window.__g27.closeAll(); window.__g27.startWord(wd) }, word); await sleep(700)

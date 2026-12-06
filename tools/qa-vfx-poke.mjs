@@ -10,7 +10,7 @@
 // QA_SHEET=<dir> writes before/after screencast frame sheets for G10 (before = vfx-poke.js blocked).
 import puppeteer from 'puppeteer'
 import fs from 'fs'
-const BASE = process.env.QA_BASE || 'http://localhost:8081'
+const BASE = process.env.QA_BASE || 'http://127.0.0.1:8089'
 const ONLY = process.env.QA_ONLY || ''
 const on = k => !ONLY || ONLY === k
 const sleep = ms => new Promise(r => setTimeout(r, ms))

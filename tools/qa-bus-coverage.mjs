@@ -9,7 +9,7 @@
 //   L5 (PRD-10) right answers in Kuis raise the shared mastery score, and Timmy opened next levels from that score
 // Usage: QA_BASE=http://127.0.0.1:8097 node tools/qa-bus-coverage.mjs   (or through tools/run-gates.mjs)
 import puppeteer from 'puppeteer'
-const BASE = (process.env.QA_BASE || 'http://localhost:8081').replace(/\/$/, '')
+const BASE = (process.env.QA_BASE || 'http://127.0.0.1:8089').replace(/\/$/, '')
 const sleep = ms => new Promise(r => setTimeout(r, ms))
 let pass = 0, fail = 0
 const ok = (c, m) => { if (c) pass++; else fail++; console.log((c ? '  ok ' : '  ✗ ') + m) }

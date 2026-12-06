@@ -14,10 +14,10 @@
 // throws.
 //
 // Run from the repo root (puppeteer resolves from ../node_modules):
-//   node tools/qa-gym-pvp-turns.mjs            (dev server http://localhost:8081)
+//   node tools/qa-gym-pvp-turns.mjs            (dev server http://127.0.0.1:8089)
 import puppeteer from 'puppeteer'
 
-const BASE = process.env.QA_BASE || 'http://localhost:8081'
+const BASE = process.env.QA_BASE || 'http://127.0.0.1:8089'
 const sleep = ms => new Promise(r => setTimeout(r, ms))
 const VIEWPORTS = (process.env.QA_ONLY === 'phone') ? [[390, 844, 'phone']] : [[1024, 768, 'tablet'], [390, 844, 'phone']]
 const MAX_STEPS = 400

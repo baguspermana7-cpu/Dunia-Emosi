@@ -5,7 +5,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const b=await puppeteer.launch({headless:true,args:['--no-sandbox','--disable-dev-shm-usage','--ignore-gpu-blocklist'].concat((process.env.GA||'').split(' ').filter(Boolean))});
 const p=await b.newPage(); await p.setViewport({width:W,height:H});
 const errs=[]; p.on('pageerror',e=>errs.push(e.message)); p.on('console',m=>{if(m.type()==='error'||m.type()==='warn')errs.push(m.text())}); p.on('response',r=>{if(r.status()>=400)errs.push(r.status()+' '+r.url())});
-await p.goto('http://localhost:8081/games/mojo-swoptops.html?unlock=1&chase=1'+(process.env.CPU?'&cpu=1':''),{waitUntil:'networkidle2'});
+await p.goto((process.env.QA_BASE || 'http://127.0.0.1:8089') + '/games/mojo-swoptops.html?unlock=1&chase=1'+(process.env.CPU?'&cpu=1':''),{waitUntil:'networkidle2'});
 await p.waitForFunction(()=>window.MojoChaseMenu&&window.__mojo);
 await p.evaluate(()=>{const b=document.querySelector('#scr-splash .splash-stage>.btn'); if(b) b.click()}); await sleep(300);
 await p.click('#btn-race'); await sleep(500); await p.screenshot({path:`${out}/${W}-menu.png`});

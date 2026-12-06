@@ -10,11 +10,11 @@
 //      shows it
 //   L5 390x844, 844x390, 800x1280: the picture is fully on screen, >= 40 px; the whole canvas and Selesai too (844x390
 //      had the canvas below the fold); screenshots (QA_SHOTS=dir) looked at
-// Usage: QA_BASE=http://127.0.0.1:8081 node tools/qa-prd52-g9.mjs
+// Usage: QA_BASE=http://127.0.0.1:8089 node tools/qa-prd52-g9.mjs
 import fs from 'node:fs'
 import path from 'node:path'
 import puppeteer from 'puppeteer'
-const BASE = (process.env.QA_BASE || 'http://localhost:8081').replace(/\/$/, ''), SH = process.env.QA_SHOTS
+const BASE = (process.env.QA_BASE || 'http://127.0.0.1:8089').replace(/\/$/, ''), SH = process.env.QA_SHOTS
 const sleep = ms => new Promise(r => setTimeout(r, ms))
 let pass = 0, fail = 0
 const ok = (c, m) => { if (c) pass++; else fail++; console.log((c ? '  ok ' : '  ✗ ') + m) }

@@ -5,7 +5,7 @@
 // Built 2026-11-11 (docs/PRODUCT-ASSESSMENT-2026-11-10.md idea #2). QA_SHOTS=dir saves a screenshot per page.
 // Usage: QA_BASE=http://127.0.0.1:8097 node tools/qa-freeze-card.mjs
 import puppeteer from 'puppeteer'
-const BASE = (process.env.QA_BASE || 'http://localhost:8081').replace(/\/$/, '')
+const BASE = (process.env.QA_BASE || 'http://127.0.0.1:8089').replace(/\/$/, '')
 const SHOTS = process.env.QA_SHOTS || ''
 const sleep = ms => new Promise(r => setTimeout(r, ms))
 let pass = 0, fail = 0

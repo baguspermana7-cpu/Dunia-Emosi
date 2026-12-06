@@ -12,7 +12,7 @@ import puppeteer from 'puppeteer'
 import fs from 'node:fs'
 import path from 'node:path'
 const root = path.resolve(import.meta.dirname, '..')
-const BASE = process.env.QA_BASE || 'http://localhost:8081'
+const BASE = process.env.QA_BASE || 'http://127.0.0.1:8089'
 const url = BASE + '/games/mojo-swoptops.html?unlock=1&chase=1'
 const out = process.env.QA_SHOTS || '/tmp/mojo-chase-ui-qa'; fs.mkdirSync(out, { recursive: true })
 const SIZES = [[360, 780], [412, 915], [844, 390], [1280, 800]]

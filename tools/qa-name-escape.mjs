@@ -5,7 +5,7 @@
 //   L3 a normal name still shows as typed
 // Usage: QA_BASE=http://127.0.0.1:8097 node tools/qa-name-escape.mjs
 import puppeteer from 'puppeteer'
-const BASE = (process.env.QA_BASE || 'http://localhost:8081').replace(/\/$/, '')
+const BASE = (process.env.QA_BASE || 'http://127.0.0.1:8089').replace(/\/$/, '')
 const EVIL = '<img src=x onerror="window.__pwn=1"><b id="pwn">Ana</b>'
 let pass = 0, fail = 0
 const ok = (c, m) => { if (c) pass++; else fail++; console.log((c ? '  ok ' : '  ✗ ') + m) }

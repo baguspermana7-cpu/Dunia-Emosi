@@ -6,7 +6,7 @@
 // tersimpan saat pindah halaman", and every one of those claims is testable.
 import puppeteer from 'puppeteer'
 
-const URL = process.env.QA_URL || 'http://localhost:8081/games/ayo-berhitung.html'
+const URL = process.env.QA_URL || 'http://127.0.0.1:8089/games/ayo-berhitung.html'
 const sleep = ms => new Promise(r => setTimeout(r, ms))
 const fails = []
 const check = (ok, msg) => { console.log(`${ok ? 'PASS' : 'FAIL'}  ${msg}`); if (!ok) fails.push(msg) }

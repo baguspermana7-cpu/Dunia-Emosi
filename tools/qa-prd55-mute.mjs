@@ -8,11 +8,11 @@
 //      390x844, 844x390, 800x1280; a tap sets 'dunia-emosi-sound' off and back on; while off, a right answer plays no
 //      SFXEngine sound
 //   L4 the header button and the Settings overlay agree both ways
-// Usage: QA_BASE=http://127.0.0.1:8081 node tools/qa-prd55-mute.mjs   (QA_SHOTS=dir for screenshots)
+// Usage: QA_BASE=http://127.0.0.1:8089 node tools/qa-prd55-mute.mjs   (QA_SHOTS=dir for screenshots)
 import fs from 'node:fs'
 import path from 'node:path'
 import puppeteer from 'puppeteer'
-const BASE = (process.env.QA_BASE || 'http://localhost:8081').replace(/\/$/, ''), SH = process.env.QA_SHOTS
+const BASE = (process.env.QA_BASE || 'http://127.0.0.1:8089').replace(/\/$/, ''), SH = process.env.QA_SHOTS
 const sleep = ms => new Promise(r => setTimeout(r, ms))
 let pass = 0, fail = 0
 const ok = (c, m) => { if (c) pass++; else fail++; console.log((c ? '  ok ' : '  ✗ ') + m) }

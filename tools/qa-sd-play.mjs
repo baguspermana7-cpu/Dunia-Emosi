@@ -16,7 +16,7 @@ const fails = []
 const check = (ok, msg) => { if (!ok) { fails.push(msg); console.log('❌ ' + msg) } }
 const SIZES = (process.env.QA_SIZES || '390x844,844x390').split(',').map(s => s.split('x').map(Number))
 const ONLY = process.env.QA_ONLY ? new RegExp(process.env.QA_ONLY) : null
-const URL = (process.env.QA_BASE || 'http://localhost:8081').replace(/\/$/, '') + '/games/stinky-dirty.html'
+const URL = (process.env.QA_BASE || 'http://127.0.0.1:8089').replace(/\/$/, '') + '/games/stinky-dirty.html'
 const b = await puppeteer.launch({ headless: 'new', args: ['--no-sandbox'] })
 
 async function open (w, h) {

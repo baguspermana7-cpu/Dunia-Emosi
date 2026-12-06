@@ -11,7 +11,7 @@
 import { createRequire } from 'node:module'
 const require = createRequire(import.meta.url)
 const puppeteer = require('puppeteer')
-const BASE = process.env.QA_URL || 'http://localhost:8081/tools/tk-harness-quiz.html?set=ladder'
+const BASE = process.env.QA_URL || 'http://127.0.0.1:8089/tools/tk-harness-quiz.html?set=ladder'
 const SIZES = (process.env.QA_SIZES || '1280x800,1024x768,800x1280,390x844,844x390').split(',').map(s => s.split('x').map(Number))
 const fails = []
 let checked = 0

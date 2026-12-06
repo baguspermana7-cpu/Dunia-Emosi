@@ -12,7 +12,7 @@
 // idle frame median at 4x CPU <= 18 ms. The look files are injected when the page does not load them yet.
 import puppeteer from 'puppeteer'
 import fs from 'node:fs'
-const BASE = process.env.QA_BASE || 'http://localhost:8081'
+const BASE = process.env.QA_BASE || 'http://127.0.0.1:8089'
 const URL_ = BASE + '/games/timmy-kapal.html'
 const OUT = process.env.QA_SHOTS || ''; if (OUT) fs.mkdirSync(OUT, { recursive: true })
 const sizes = (process.env.QA_SIZES || '1280x800,1024x768,390x844').split(',').map(s => s.split('x').map(Number))

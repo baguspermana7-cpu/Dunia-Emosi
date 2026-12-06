@@ -19,7 +19,7 @@
 // The look files are injected when the page does not load them yet (as qa-mojo-chase does for the picker).
 import puppeteer from 'puppeteer'
 import fs from 'node:fs'
-const BASE = process.env.QA_BASE || 'http://localhost:8081'
+const BASE = process.env.QA_BASE || 'http://127.0.0.1:8089'
 const URL_ = BASE + '/games/mojo-swoptops.html?unlock=1'
 const OUT = process.env.QA_SHOTS || '/tmp/mojo-look'; fs.mkdirSync(OUT, { recursive: true })
 const sizes = (process.env.QA_SIZES || '1280x800,1024x768,844x390,390x844').split(',').map(s => s.split('x').map(Number))

@@ -23,7 +23,7 @@ async function idle(){for(let n=0;n<350;n++){await auto();if(await p.evaluate(()
 const ONLY=process.env.QA_LEVELS?process.env.QA_LEVELS.split(','):null;
 async function LEVELS(page){const all=await page.evaluate(()=>__mojo.levels());return ONLY?all.filter(id=>ONLY.includes(id)):all}
 try{
- await p.goto('http://localhost:8081/games/mojo-swoptops.html?unlock=1',{waitUntil:'networkidle0'});
+ await p.goto((process.env.QA_BASE || 'http://127.0.0.1:8089') + '/games/mojo-swoptops.html?unlock=1',{waitUntil:'networkidle0'});
  await p.waitForFunction(()=>window.__mojo?.ready&&navigator.serviceWorker.controller);await sleep(800);
  for(const id of ['t1','s1']){
   await start(id);await program(await p.evaluate(()=>__mojo.solution()));await tap('#btn-run');await idle();
@@ -183,7 +183,7 @@ try{
  // ── everything open (owner decision 2026-10-06): no locked tile anywhere; stars still recorded ──
  {
   const q=await browser.newPage();await q.setViewport({width:1280,height:800});
-  await q.goto('http://localhost:8081/games/mojo-swoptops.html',{waitUntil:'networkidle0'});await q.waitForFunction(()=>window.__mojo?.ready);
+  await q.goto((process.env.QA_BASE || 'http://127.0.0.1:8089') + '/games/mojo-swoptops.html',{waitUntil:'networkidle0'});await q.waitForFunction(()=>window.__mojo?.ready);
   await q.evaluate(()=>avatarScopedRemove('dunia-g31-mojo'));await q.reload({waitUntil:'networkidle0'});await q.waitForFunction(()=>window.__mojo?.ready);await sleep(400);
   const open=async id=>{await q.evaluate(id=>__mojo.map(id),id);await sleep(200);return q.$$eval('.lvl',bs=>bs.map(b=>b.classList.contains('lock')?0:1).join(''))};
   {const k=await open('kota');assert.ok(k.length>=12&&/^1+$/.test(k),'a fresh save opens every Kota Pusat level: '+k)}

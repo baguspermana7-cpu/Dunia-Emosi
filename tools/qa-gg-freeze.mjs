@@ -12,7 +12,7 @@
 import puppeteer from 'puppeteer'
 import crypto from 'crypto'
 
-const BASE = process.env.QA_BASE || 'http://localhost:8081'
+const BASE = process.env.QA_BASE || 'http://127.0.0.1:8089'
 const URL = `${BASE}/games/film/batwheels-gotham-getaway/index.html`
 const SECS = +(process.env.SECS || 70)
 // This freeze is INTERMITTENT: the same combination froze at 8s in one run and

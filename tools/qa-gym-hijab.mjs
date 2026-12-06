@@ -8,7 +8,7 @@
 //   L4 male trainers keep their own sprite (the swap is not a blanket)
 // Usage: QA_BASE=http://127.0.0.1:8097 node tools/qa-gym-hijab.mjs
 import puppeteer from 'puppeteer'
-const BASE = (process.env.QA_BASE || 'http://localhost:8081').replace(/\/$/, '')
+const BASE = (process.env.QA_BASE || 'http://127.0.0.1:8089').replace(/\/$/, '')
 const FEMALE = ['acerola', 'agatha', 'akari', 'bea', 'candice', 'cissy', 'clair', 'cynthia', 'dawn', 'diantha', 'elesa', 'erika',
   'flannery', 'gardenia', 'iono', 'irida', 'iris', 'jasmine', 'jessie', 'karen', 'katy', 'korrina', 'lana', 'lenora', 'lorelei',
   'luana', 'mallow', 'may', 'maylene', 'misty', 'nessa', 'olivia', 'roxanne', 'ryme', 'sabrina', 'serena', 'skyla', 'tulip',

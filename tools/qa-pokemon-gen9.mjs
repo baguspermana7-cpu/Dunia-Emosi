@@ -8,7 +8,7 @@ const hyph=db.filter(e=>e.slug.includes('-')&&e.gen===9)
 const b=await puppeteer.launch({headless:'new',args:['--no-sandbox']})
 const p=await b.newPage()
 const errs=[]; p.on('console',m=>{if(m.type()==='error')errs.push(m.text())}); p.on('pageerror',e=>errs.push('PE:'+e.message))
-await p.goto('http://localhost:8081/games/gym-pokemon.html',{waitUntil:'domcontentloaded',timeout:30000})
+await p.goto((process.env.QA_BASE || 'http://127.0.0.1:8089') + '/games/gym-pokemon.html',{waitUntil:'domcontentloaded',timeout:30000})
 await new Promise(r=>setTimeout(r,2500))
 const results=await p.evaluate(async(list)=>{
   const load=(u)=>new Promise(res=>{const i=new Image();i.onload=()=>res(i.naturalWidth>10);i.onerror=()=>res(false);i.src=u})

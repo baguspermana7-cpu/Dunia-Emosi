@@ -5,7 +5,7 @@ const b=await puppeteer.launch({headless:'new',args:['--no-sandbox']})
 for(const [w,h,tag] of [[844,390,'land'],[390,844,'port']]){
   const p=await b.newPage(); await p.setViewport({width:w,height:h})
   const errs=[]; p.on('console',m=>{if(m.type()==='error')errs.push(m.text())}); p.on('pageerror',e=>errs.push('PE:'+e.message))
-  await p.goto('http://localhost:8081/games/gym-pokemon.html',{waitUntil:'domcontentloaded'})
+  await p.goto((process.env.QA_BASE || 'http://127.0.0.1:8089') + '/games/gym-pokemon.html',{waitUntil:'domcontentloaded'})
   await sleep(2500)
   await p.evaluate(()=>{ const c=document.querySelector('.trainer-card:not(.locked)'); if(c)c.click() })
   await sleep(1500)

@@ -16,7 +16,7 @@
 // same assertions there.
 import puppeteer from 'puppeteer'
 
-const BASE = process.env.QA_BASE || 'http://localhost:8081'
+const BASE = process.env.QA_BASE || 'http://127.0.0.1:8089'
 const URL = process.env.QA_URL || `${BASE}/tools/g27-scene-harness.html`
 // What counts as a CONTROL (must never move, must never be covered). The
 // harness uses .ui b; on the game page it is everything interactive or

@@ -9,7 +9,7 @@
 // Usage: QA_BASE=http://127.0.0.1:8089 node tools/qa-prd61-page-mute.mjs
 import puppeteer from 'puppeteer'
 
-const BASE = (process.env.QA_BASE || 'http://127.0.0.1:8081').replace(/\/$/, '')
+const BASE = (process.env.QA_BASE || 'http://127.0.0.1:8089').replace(/\/$/, '')
 const PAGES = [
   { page: 'garasi-tempur', own: '#btn-sound,#p-sound', native: '#btn-sound' },
   { page: 'mojo-swoptops', own: '#btn-sound,#btn-sound2', native: '#btn-sound' },

@@ -8,7 +8,7 @@ async function tap(s){if(s==='#bo-details'&&!(await p.$eval('#bo',e=>e.classList
 async function begin(id){await p.evaluate(id=>__mojo.start(id),id);await tap('#in-go');if(await p.$('#ov-card.on #picker-later'))await tap('#picker-later')}
 async function visible(s){return p.$eval(s,e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&r.top>=0&&r.bottom<=innerHeight&&r.left>=0&&r.right<=innerWidth&&(!e.clientHeight||e.scrollHeight<=e.clientHeight+1)})}
 try{
- await p.goto('http://localhost:8081/games/mojo-swoptops.html?unlock=1',{waitUntil:'networkidle0'});await p.waitForFunction(()=>window.__mojo?.ready&&navigator.serviceWorker.controller);await sleep(700);
+ await p.goto((process.env.QA_BASE || 'http://127.0.0.1:8089') + '/games/mojo-swoptops.html?unlock=1',{waitUntil:'networkidle0'});await p.waitForFunction(()=>window.__mojo?.ready&&navigator.serviceWorker.controller);await sleep(700);
  for(const [width,height] of [[390,844],[844,390]]){
   await p.setViewport({width,height});await p.evaluate(()=>__mojo.start('t1'));await sleep(300);await p.screenshot({path:out+'/'+width+'-first-briefing.png'});
   check(await visible('#in-go'),width+' first tutorial next action is visible');await tap('#in-go');await sleep(200);await p.screenshot({path:out+'/'+width+'-first-planning.png'});

@@ -11,7 +11,7 @@
 //      the child is steering.
 import puppeteer from 'puppeteer'
 
-const URL = process.env.QA_URL || 'http://localhost:8081/games/lokomotif-pemberani.html'
+const URL = process.env.QA_URL || 'http://127.0.0.1:8089/games/lokomotif-pemberani.html'
 const sleep = ms => new Promise(r => setTimeout(r, ms))
 const fails = []
 const check = (ok, msg) => { console.log(`${ok ? 'PASS' : 'FAIL'}  ${msg}`); if (!ok) fails.push(msg) }
@@ -137,7 +137,7 @@ try {
     const errors = []
     page.on('pageerror', e => errors.push(String(e.message).slice(0, 140)))
     await page.setViewport({ width: 1100, height: 700 })
-    await page.goto((process.env.QA_BASE || 'http://localhost:8081') + '/games/balapan-kereta-side.html',
+    await page.goto((process.env.QA_BASE || 'http://127.0.0.1:8089') + '/games/balapan-kereta-side.html',
       { waitUntil: 'domcontentloaded', timeout: 45000 })
     await sleep(7000)
     // dismiss the tutorial the way a child does, then let the race run

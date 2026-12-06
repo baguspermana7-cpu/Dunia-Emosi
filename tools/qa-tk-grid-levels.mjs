@@ -19,7 +19,7 @@
 //      Grid counts per world (>= 3, Titanic >= 5).
 //   B) UI (QA_UI=0 skips): 5 random NEW levels mounted in tools/tk-harness-grid.html?w=&lv= at 1280x800 and
 //      390x844; the solver's route is fed through the mount handle (setProgram + JALAN!) and must finish
-//      with onDone stars 3; no page errors. Needs http://localhost:8081 serving the repo root.
+//      with onDone stars 3; no page errors. Needs http://127.0.0.1:8089 serving the repo root.
 // Usage: node tools/qa-tk-grid-levels.mjs [--list]   QA_SEED=<n> picks the 5 UI levels (QA_LEVELS=id,id pins them), QA_SHOTS=<dir> screenshots.
 import { createRequire } from 'node:module'
 import fs from 'node:fs'
@@ -28,7 +28,7 @@ import { fileURLToPath } from 'node:url'
 
 const require = createRequire(import.meta.url)
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
-const HARNESS = process.env.QA_URL || 'http://localhost:8081/tools/tk-harness-grid.html'
+const HARNESS = process.env.QA_URL || 'http://127.0.0.1:8089/tools/tk-harness-grid.html'
 const SLACK = 2
 const fails = []
 let passes = 0

@@ -6,12 +6,12 @@
 // current one back, so a token bump does not make this file stale.
 // Re-record after a game changes what it loads (the offline gate tools/qa-prd23-offline.mjs lists what a badged game
 // missed offline: that list is the signal).
-// Usage: QA_BASE=http://127.0.0.1:8081 node tools/record-offline-runtime.mjs
+// Usage: QA_BASE=http://127.0.0.1:8089 node tools/record-offline-runtime.mjs
 import fs from 'node:fs'
 import path from 'node:path'
 import puppeteer from 'puppeteer'
 const ROOT = path.resolve(new URL('.', import.meta.url).pathname, '..')
-const BASE = (process.env.QA_BASE || 'http://localhost:8081').replace(/\/$/, '') + '/'
+const BASE = (process.env.QA_BASE || 'http://127.0.0.1:8089').replace(/\/$/, '') + '/'
 const sleep = ms => new Promise(r => setTimeout(r, ms))
 const MAN = JSON.parse(fs.readFileSync(path.join(ROOT, 'games/data/offline-manifest.json'), 'utf8')).games
 const TOKEN = (fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8').match(/save-engine\.js\?v=([^"']+)/) || [, ''])[1]

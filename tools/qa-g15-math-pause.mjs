@@ -12,7 +12,7 @@
 // while the game is paused.
 import puppeteer from 'puppeteer'
 
-const URL = process.env.QA_URL || 'http://localhost:8081/games/lokomotif-pemberani.html'
+const URL = process.env.QA_URL || 'http://127.0.0.1:8089/games/lokomotif-pemberani.html'
 const sleep = ms => new Promise(r => setTimeout(r, ms))
 const fails = []
 const check = (ok, msg) => { console.log(`${ok ? 'PASS' : 'FAIL'}  ${msg}`); if (!ok) fails.push(msg) }

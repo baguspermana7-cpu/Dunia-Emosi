@@ -7,7 +7,7 @@
 //      screen), lands as ONE 'answer' event and in the child's learning log, with no page error
 //   L2 every recorded skill has a parent-readable name (LearningLog.label is never 'Lainnya')
 //   L3 a real tap on a QuizEngine pill (Balapan Kereta) records one answer with the right ok flag
-// Usage: node tools/qa-prd08c-bus.mjs (static)  |  QA_BASE=http://127.0.0.1:8081 node tools/qa-prd08c-bus.mjs
+// Usage: node tools/qa-prd08c-bus.mjs (static)  |  QA_BASE=http://127.0.0.1:8089 node tools/qa-prd08c-bus.mjs
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'

@@ -9,7 +9,7 @@
 // The module is injected when the page does not load it yet. QA_SHOTS=dir writes the m3/s1 1280x800 pair.
 import puppeteer from 'puppeteer'
 import fs from 'node:fs'
-const BASE = process.env.QA_BASE || 'http://localhost:8081'
+const BASE = process.env.QA_BASE || 'http://127.0.0.1:8089'
 const URL_ = BASE + '/games/mojo-swoptops.html?unlock=1'
 const SHOTS = process.env.QA_SHOTS || ''
 const sleep = ms => new Promise(r => setTimeout(r, ms))

@@ -46808,6 +46808,22 @@
     "top-se"
    ]
   },
+  "train-char/defeatist/face-chip": {
+   "file": "assets/db/lib/train-char/defeatist/face-chip.webp",
+   "cat": "train-char",
+   "tags": [
+    "defeatist",
+    "train",
+    "locomotive",
+    "face",
+    "chip",
+    "cartoon"
+   ],
+   "source": "cropped from the owner train sprite sheet (Downloads): HEllbent _name_hellbent Mournful vintage steam train sprite sheet.png (narrator chip face, 3a1f2af5)",
+   "w": 256,
+   "h": 256,
+   "char": "defeatist"
+  },
   "train-char/defeatist/front": {
    "file": "assets/db/lib/train-char/defeatist/front.webp",
    "cat": "train-char",

@@ -9,7 +9,7 @@
 // QA_FAULT=1 raises the caps to 99 — the cap checks MUST fail (proves the gate sees stacking).
 // QA_SHEET=<dir> also writes a frame sequence (one attack + one crit) as PNGs into <dir>.
 import puppeteer from 'puppeteer'
-const URL = process.env.QA_URL || 'http://localhost:8081/games/garasi-tempur.html'
+const URL = process.env.QA_URL || 'http://127.0.0.1:8089/games/garasi-tempur.html'
 const sleep = ms => new Promise(r => setTimeout(r, ms))
 let fails = 0, passes = 0
 const check = (ok, msg) => { console.log((ok ? 'PASS  ' : 'FAIL  ') + msg); if (ok) passes++; else fails++ }

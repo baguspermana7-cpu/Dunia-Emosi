@@ -33,7 +33,7 @@
 import fs from 'node:fs'
 import puppeteer from 'puppeteer'
 const sleep = ms => new Promise(r => setTimeout(r, ms))
-const BASE = (process.env.QA_BASE || 'http://localhost:8081').replace(/\/$/, '')
+const BASE = (process.env.QA_BASE || 'http://127.0.0.1:8089').replace(/\/$/, '')
 const SIZE = process.env.QA_SIZE === 'tablet' ? [800, 1280, 2] : [390, 844, 3]
 const QUERY = process.env.QA_QUERY || ''
 let PAGES = ['index.html', ...fs.readdirSync('games').filter(f => f.endsWith('.html') && !f.startsWith('_')).sort().map(f => 'games/' + f)]

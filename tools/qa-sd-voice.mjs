@@ -32,7 +32,7 @@ try {
     window.Audio = function (src) { const a = new A(src); window.__req.push(String(src).replace(/^.*\/audio\//, '')); return a }
   })
   const cdp = await p.target().createCDPSession(); await cdp.send('Network.setBypassServiceWorker', { bypass: true })
-  await p.goto('http://localhost:8081/games/stinky-dirty.html', { waitUntil: 'networkidle2', timeout: 120000 })
+  await p.goto((process.env.QA_BASE || 'http://127.0.0.1:8089') + '/games/stinky-dirty.html', { waitUntil: 'networkidle2', timeout: 120000 })
   const cards = ['LIS-01', 'LIS-02', 'MAT-08', 'OBS-12']
   for (const id of cards) {
     await p.evaluate(() => { __sd.set('rm', true); __sd.set('voice', true); __sd.set('mode', 'auto'); window.__req = [] })

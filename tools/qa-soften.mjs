@@ -10,7 +10,7 @@
 //   L4 a 5-6 child's Mojo questions stay within 5 without any hard moment (PRD-10 cap); a 9-10 child's reach above 5
 // Usage: QA_BASE=http://127.0.0.1:8097 node tools/qa-soften.mjs   (or through tools/run-gates.mjs)
 import puppeteer from 'puppeteer'
-const BASE = (process.env.QA_BASE || 'http://localhost:8081').replace(/\/$/, '')
+const BASE = (process.env.QA_BASE || 'http://127.0.0.1:8089').replace(/\/$/, '')
 const sleep = ms => new Promise(r => setTimeout(r, ms))
 let pass = 0, fail = 0
 const ok = (c, m) => { if (c) pass++; else fail++; console.log((c ? '  ok ' : '  ✗ ') + m) }

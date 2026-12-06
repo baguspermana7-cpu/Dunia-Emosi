@@ -7,11 +7,11 @@
 //   L3 "Istirahat dulu" -> rest screen; a tap on it, Escape, a reload and a game page keep it up; the gate's "Batal"
 //      keeps it; passing the gate opens the app again
 //   L4 390x844, 844x390, 800x1280: card and rest screen fit; screenshots (QA_SHOTS=dir) looked at
-// Usage: QA_BASE=http://127.0.0.1:8081 node tools/qa-prd21-rhythm.mjs
+// Usage: QA_BASE=http://127.0.0.1:8089 node tools/qa-prd21-rhythm.mjs
 import fs from 'node:fs'
 import path from 'node:path'
 import puppeteer from 'puppeteer'
-const BASE = (process.env.QA_BASE || 'http://localhost:8081').replace(/\/$/, ''), SH = process.env.QA_SHOTS
+const BASE = (process.env.QA_BASE || 'http://127.0.0.1:8089').replace(/\/$/, ''), SH = process.env.QA_SHOTS
 const sleep = ms => new Promise(r => setTimeout(r, ms))
 let pass = 0, fail = 0
 const ok = (c, m) => { if (c) pass++; else fail++; console.log((c ? '  ok ' : '  ✗ ') + m) }

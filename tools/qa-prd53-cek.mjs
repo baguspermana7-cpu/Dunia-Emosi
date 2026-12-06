@@ -16,10 +16,10 @@
 //   taps wait 0.9 s after an item shows: a child's pace (faster medians are flagged as guessing, L3)
 //   L6  after one visit the page starts offline (service worker), first size only
 // Cepat runs its full 85 s at the first size only (QA_CEPAT=0 skips it, CI); other sizes play its practice and leave through "Istirahat".
-// Usage: QA_BASE=http://127.0.0.1:8081 [QA_SHOTS=dir] [QA_SIZES=390x844,...] node tools/qa-prd53-cek.mjs
+// Usage: QA_BASE=http://127.0.0.1:8089 [QA_SHOTS=dir] [QA_SIZES=390x844,...] node tools/qa-prd53-cek.mjs
 import puppeteer from 'puppeteer'
 import path from 'node:path'
-const BASE = (process.env.QA_BASE || 'http://localhost:8081').replace(/\/$/, '')
+const BASE = (process.env.QA_BASE || 'http://127.0.0.1:8089').replace(/\/$/, '')
 const SH = process.env.QA_SHOTS || ''
 const SIZES = (process.env.QA_SIZES || '390x844,1280x800,800x1280').split(',').map(s => s.split('x').map(Number))
 const sleep = ms => new Promise(r => setTimeout(r, ms))

@@ -1,6 +1,6 @@
 import puppeteer from 'puppeteer';
 import fs from 'node:fs';
-const url=process.env.QA_URL||'http://localhost:8081/games/mojo-swoptops.html?unlock=1';
+const url=process.env.QA_URL||'http://127.0.0.1:8089/games/mojo-swoptops.html?unlock=1';
 const output=process.env.QA_SHOTS||'/tmp/mojo-qa'; fs.mkdirSync(output,{recursive:true});
 const sizes=(process.env.QA_SIZES||'1280x800,390x844,844x390,1024x768').split(',').map(x=>x.split('x').map(Number));
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));

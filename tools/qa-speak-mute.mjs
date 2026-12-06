@@ -8,7 +8,7 @@
 // 'off' must give 0 calls, 'on' at least 1. A child is on the device, so save-engine's per-child settings are in play.
 // Usage: QA_BASE=http://127.0.0.1:8097 node tools/qa-speak-mute.mjs
 import puppeteer from 'puppeteer'
-const BASE = (process.env.QA_BASE || 'http://localhost:8081').replace(/\/$/, '')
+const BASE = (process.env.QA_BASE || 'http://127.0.0.1:8089').replace(/\/$/, '')
 const sleep = ms => new Promise(r => setTimeout(r, ms))
 let pass = 0, fail = 0
 const ok = (c, m) => { if (c) pass++; else { fail++; console.log('  ✗', m) } }

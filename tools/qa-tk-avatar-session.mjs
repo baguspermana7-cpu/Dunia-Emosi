@@ -1,7 +1,7 @@
 // Two real tabs: the active game remains bound to its child after hub switches profiles.
 import puppeteer from 'puppeteer'
 import assert from 'node:assert/strict'
-const BASE=process.env.QA_URL||'http://localhost:8081'
+const BASE=process.env.QA_URL||'http://127.0.0.1:8089'
 const browser=await puppeteer.launch({headless:'new',args:['--no-sandbox','--autoplay-policy=no-user-gesture-required']})
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));let passed=0
 const check=(condition,message)=>{assert.ok(condition,message);passed++;console.log('PASS '+message)}

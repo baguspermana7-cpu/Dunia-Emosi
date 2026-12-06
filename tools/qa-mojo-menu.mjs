@@ -5,7 +5,7 @@ const browser=await puppeteer.launch({headless:true,args:['--no-sandbox','--disa
 function check(ok,message){checks.push({ok,message});console.log((ok?'PASS ':'FAIL ')+message)}
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));async function tap(s){const e=await p.waitForSelector(s,{visible:true});await e.evaluate(e=>e.scrollIntoView({block:'nearest'}));await e.click();await sleep(150)}
 try{
- await p.goto('http://localhost:8081/games/mojo-swoptops.html?unlock=1',{waitUntil:'networkidle0'});await p.waitForFunction(()=>window.__mojo?.ready);await sleep(600);
+ await p.goto((process.env.QA_BASE || 'http://127.0.0.1:8089') + '/games/mojo-swoptops.html?unlock=1',{waitUntil:'networkidle0'});await p.waitForFunction(()=>window.__mojo?.ready);await sleep(600);
  for(const [width,height] of [[390,844],[844,390]]){
   await p.setViewport({width,height});await p.evaluate(()=>__mojo.home());await tap('#btn-levels');await sleep(250);
   const map=await p.$$eval('.region',bs=>{const rects=bs.map(b=>b.getBoundingClientRect()),overlap=[];for(let i=0;i<rects.length;i++)for(let j=i+1;j<rects.length;j++){const a=rects[i],b=rects[j];if(Math.min(a.right,b.right)>Math.max(a.left,b.left)&&Math.min(a.bottom,b.bottom)>Math.max(a.top,b.top))overlap.push([i,j])}return{overlap,labels:bs.filter(b=>b.tagName==='BUTTON').every(b=>getComputedStyle(b.querySelector('span')).display!=='none'),inside:rects.every(r=>r.top>=0&&r.bottom<=innerHeight&&r.left>=0&&r.right<=innerWidth)}});
@@ -23,7 +23,7 @@ try{
  // ── everything open (owner decision 2026-10-06 "make everything open"): no ?unlock, real saves ──
  {
   const q=await browser.newPage();await q.setViewport({width:1280,height:800});
-  await q.goto('http://localhost:8081/games/mojo-swoptops.html',{waitUntil:'networkidle0'});await q.waitForFunction(()=>window.__mojo?.ready);
+  await q.goto((process.env.QA_BASE || 'http://127.0.0.1:8089') + '/games/mojo-swoptops.html',{waitUntil:'networkidle0'});await q.waitForFunction(()=>window.__mojo?.ready);
   const R=await q.evaluate(()=>MojoLevels.REGIONS.map(r=>({id:r.id,title:r.title,levels:r.levels})));
   async function withSave(lv){await q.evaluate(lv=>{avatarScopedSet('dunia-g31-mojo',JSON.stringify({v:1,lv}))},lv);await q.reload({waitUntil:'networkidle0'});await q.waitForFunction(()=>window.__mojo?.ready);await sleep(200);await q.evaluate(()=>__mojo.home());const b=await q.$('#btn-levels');await b.click();await sleep(250);return q.$$eval('.region',bs=>bs.map(b=>({id:b.dataset.region,open:b.tagName==='BUTTON',text:b.textContent})))}
   async function tiles(){const out={};for(const r of R){await q.evaluate(id=>__mojo.map(id),r.id);await sleep(120);out[r.id]=await q.$$eval('.lvl',bs=>bs.map(b=>({id:b.dataset.level,lock:b.classList.contains('lock')||!!b.querySelector('.lk')})))}return out}

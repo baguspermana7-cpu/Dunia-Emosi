@@ -8,7 +8,7 @@
 //   motion: the card enters with a transform; under reduced motion it only fades
 // Usage: QA_BASE=http://127.0.0.1:8097/ node tools/qa-breathe.mjs   (QA_SHOTS=dir)
 import puppeteer from 'puppeteer'
-const BASE = process.env.QA_BASE || 'http://localhost:8081/'
+const BASE = process.env.QA_BASE || 'http://127.0.0.1:8089/'
 const SHOTS = process.env.QA_SHOTS || ''
 const sleep = ms => new Promise(r => setTimeout(r, ms))
 let pass = 0, fail = 0

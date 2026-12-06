@@ -18,7 +18,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
-const BASE = (process.env.QA_BASE || 'http://localhost:8081').replace(/\/$/, '')
+const BASE = (process.env.QA_BASE || 'http://127.0.0.1:8089').replace(/\/$/, '')
 const BASELINE = path.join(ROOT, 'tools/a11y-baseline.json')
 const ONLY = process.env.QA_PAGES ? new RegExp(process.env.QA_PAGES) : null
 const pages = ['/index.html', ...fs.readdirSync(path.join(ROOT, 'games')).filter(f => f.endsWith('.html') && !f.startsWith('_')).sort().map(f => '/games/' + f)].filter(pg => !ONLY || ONLY.test(pg))

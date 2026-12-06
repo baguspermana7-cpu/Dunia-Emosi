@@ -3,7 +3,7 @@
 // the Dunia mute switch silences the spoken word, and the screen fits at four sizes.
 import puppeteer from 'puppeteer'; import fs from 'node:fs'
 const out = process.env.QA_LEARN_SHOTS || '/tmp/mojo-learn-qa'; fs.mkdirSync(out, { recursive: true })
-const url = process.env.QA_URL || 'http://localhost:8081/games/mojo-swoptops.html?unlock=1'
+const url = process.env.QA_URL || 'http://127.0.0.1:8089/games/mojo-swoptops.html?unlock=1'
 const browser = await puppeteer.launch({ headless: true, args: ['--no-sandbox', '--disable-dev-shm-usage'] })
 const checks = []; function check (ok, m) { checks.push({ ok, m }); console.log((ok ? 'PASS ' : 'FAIL ') + m) }
 const sleep = ms => new Promise(r => setTimeout(r, ms))

@@ -21,7 +21,7 @@
 import puppeteer from 'puppeteer'
 import fs from 'node:fs'
 import { execFileSync } from 'node:child_process'
-const BASE = process.env.QA_URL || 'http://localhost:8081/tools/tk-harness-steer.html'
+const BASE = process.env.QA_URL || 'http://127.0.0.1:8089/tools/tk-harness-steer.html'
 const SHOTS = process.env.QA_SHOTS || '/tmp/claude-1000/-home-baguspermana7/006f0cec-d381-48ee-882e-83cf434d8153/scratchpad/tk-steer/'
 fs.mkdirSync(SHOTS, { recursive: true })
 const SIZES = [[390, 844], [1024, 768]]

@@ -12,7 +12,7 @@
  * ========================================================================== */
 import puppeteer from 'puppeteer'
 
-const BASE = 'http://localhost:8081'
+const BASE = (process.env.QA_BASE || 'http://127.0.0.1:8089')
 const VP = { width: 412, height: 915, deviceScaleFactor: 1 }
 const wait = (ms) => new Promise(r => setTimeout(r, ms))
 

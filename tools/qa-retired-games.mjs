@@ -9,7 +9,7 @@
 // including after a cloud merge puts an old row back.
 import puppeteer from 'puppeteer'
 
-const URL = process.env.QA_URL || 'http://localhost:8081/index.html'
+const URL = process.env.QA_URL || 'http://127.0.0.1:8089/index.html'
 const RETIRED = [1, 2, 5, 12]
 const sleep = ms => new Promise(r => setTimeout(r, ms))
 const fails = []

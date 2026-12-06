@@ -2,7 +2,7 @@
 import puppeteer from 'puppeteer'
 import fs from 'node:fs'
 const browser=await puppeteer.launch({headless:'new',args:['--no-sandbox']})
-const BASE=process.env.QA_URL||'http://localhost:8081/games/timmy-kapal.html'
+const BASE=process.env.QA_URL||'http://127.0.0.1:8089/games/timmy-kapal.html'
 const OUT=process.env.QA_SHOTS||'/tmp/timmy-resume/home-art'
 fs.mkdirSync(OUT,{recursive:true});let passed=0,failed=0
 const check=(ok,m)=>{ok?passed++:failed++;console.log((ok?'PASS ':'FAIL ')+m)}

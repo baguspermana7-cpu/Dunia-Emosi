@@ -13,7 +13,7 @@ for (const [w, h, tag] of [[844, 390, 'land'], [390, 844, 'port']]) {
   const errs = []
   p.on('console', m => { if (m.type() === 'error') errs.push(m.text()) })
   p.on('pageerror', e => errs.push('PE:' + e.message))
-  await p.goto('http://localhost:8081/games/museum-kereta.html', { waitUntil: 'domcontentloaded' })
+  await p.goto((process.env.QA_BASE || 'http://127.0.0.1:8089') + '/games/museum-kereta.html', { waitUntil: 'domcontentloaded' })
   await sleep(1800)
   // PRD-35: the list draws 60 cards at a time while the child scrolls; the baseline is the list scrolled to its end (every card reachable)
   for (let i = 0; i < 60; i++) { await p.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight)); await sleep(100) }

@@ -16,7 +16,7 @@
 //   4. switching back returns the first child's progress intact
 import puppeteer from 'puppeteer'
 
-const BASE = process.env.QA_BASE || 'http://localhost:8081'
+const BASE = process.env.QA_BASE || 'http://127.0.0.1:8089'
 const URL = `${BASE}/games/kuis-matematika.html`
 const sleep = ms => new Promise(r => setTimeout(r, ms))
 const fails = []

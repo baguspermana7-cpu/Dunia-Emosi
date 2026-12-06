@@ -8,7 +8,7 @@
 //   L2 three right answers in a row show the combo pill "COMBO x3" on screen; a wrong one hides it
 //   L3 prefers-reduced-motion: no hold, no flash or squash, no pill bump; the combo number still shows x3
 //   L4 0 page errors; screenshots of the hit moment with the combo (QA_SHOTS=dir)
-// Usage: node tools/qa-prd37-juice.mjs (static part)  |  QA_BASE=http://127.0.0.1:8081 node tools/qa-prd37-juice.mjs
+// Usage: node tools/qa-prd37-juice.mjs (static part)  |  QA_BASE=http://127.0.0.1:8089 node tools/qa-prd37-juice.mjs
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'

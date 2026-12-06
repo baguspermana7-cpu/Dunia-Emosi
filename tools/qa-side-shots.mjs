@@ -10,7 +10,7 @@ for(const [w,h,tag] of VPS){
   const p=await b.newPage(); await p.setViewport({width:w,height:h,deviceScaleFactor:1})
   const errs=[]; p.on('console',m=>{if(m.type()==='error')errs.push(m.text())}); p.on('pageerror',e=>errs.push('PE:'+e.message))
   await p.evaluateOnNewDocument(()=>{ sessionStorage.setItem('g14-side-train','aeg_thomas'); localStorage.setItem('g14s-tutorial-seen','1'); localStorage.setItem('dunia-side-bgleg','1') })
-  await p.goto('http://localhost:8081/games/balapan-kereta-side.html',{waitUntil:'domcontentloaded',timeout:30000})
+  await p.goto((process.env.QA_BASE || 'http://127.0.0.1:8089') + '/games/balapan-kereta-side.html',{waitUntil:'domcontentloaded',timeout:30000})
   await sleep(2000)
   // force-start past tutorial/countdown if needed
   await p.evaluate(()=>{ try{ if(typeof g14sTutorialFinish==='function') g14sTutorialFinish() }catch(e){} })

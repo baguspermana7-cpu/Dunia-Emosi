@@ -27,7 +27,7 @@ for (const g of GAMES) {
   page.on('console', m => { if (m.type() === 'error') errs.push(m.text()) })
   page.on('pageerror', e => errs.push('PAGEERROR: ' + e.message))
   try {
-    await page.goto('http://localhost:8081/' + g.pg, { waitUntil: 'domcontentloaded', timeout: 30000 })
+    await page.goto((process.env.QA_BASE || 'http://127.0.0.1:8089') + '/' + g.pg, { waitUntil: 'domcontentloaded', timeout: 30000 })
   } catch (e) { errs.push('GOTO: ' + e.message) }
   await sleep(3200)
 

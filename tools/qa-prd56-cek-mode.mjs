@@ -11,11 +11,11 @@
 //   W5 a paused island keeps the mode it began in after the child switches mode
 //   W6 no dead "Dengar" buttons (no voice since PRD-55); the island name in the play bar is not cut off
 //   W7 0 page errors, no emoji, buttons >= 48 px and on screen, contrast >= 4.5 on every screen; screenshots (QA_SHOTS)
-// Usage: QA_BASE=http://127.0.0.1:8081 [QA_SHOTS=dir] node tools/qa-prd56-cek-mode.mjs
+// Usage: QA_BASE=http://127.0.0.1:8089 [QA_SHOTS=dir] node tools/qa-prd56-cek-mode.mjs
 import puppeteer from 'puppeteer'
 import path from 'node:path'
 import fs from 'node:fs'
-const BASE = (process.env.QA_BASE || 'http://localhost:8081').replace(/\/$/, '')
+const BASE = (process.env.QA_BASE || 'http://127.0.0.1:8089').replace(/\/$/, '')
 const SH = process.env.QA_SHOTS || ''
 if (SH) fs.mkdirSync(SH, { recursive: true })
 const SIZES = [[390, 844], [1280, 800], [800, 1280]]

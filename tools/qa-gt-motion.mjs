@@ -3,7 +3,7 @@
 // (c) Monster Rush chaos, and checks the arena parallax loop stops in a hidden tab.
 // FAIL if the 90th-percentile frame rate (i.e. the slow frames) < 24 during the attack or the rush, or if rAF keeps running hidden.
 import puppeteer from 'puppeteer'
-const URL = process.env.QA_URL || 'http://localhost:8081/games/garasi-tempur.html'
+const URL = process.env.QA_URL || 'http://127.0.0.1:8089/games/garasi-tempur.html'
 const SIZES = (process.env.QA_SIZES || '1024x768,390x844').split(',').map(s => s.split('x').map(Number))
 const sleep = ms => new Promise(r => setTimeout(r, ms))
 let fails = 0

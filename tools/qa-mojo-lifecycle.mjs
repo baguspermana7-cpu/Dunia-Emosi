@@ -1,7 +1,7 @@
 // Final-objective departure, real two-tab avatar ownership, and corrupt persisted-input navigation.
 import puppeteer from 'puppeteer';import assert from 'node:assert/strict';
 const browser=await puppeteer.launch({headless:true,args:['--no-sandbox','--disable-dev-shm-usage']}),p=await browser.newPage();
-const url='http://localhost:8081/games/mojo-swoptops.html?unlock=1',sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const url=(process.env.QA_BASE || 'http://127.0.0.1:8089') + '/games/mojo-swoptops.html?unlock=1',sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function tap(q,s){const e=await q.waitForSelector(s,{visible:true});await e.evaluate(e=>e.scrollIntoView({block:'nearest',inline:'nearest'}));await e.click();await sleep(75)}
 async function open(q){await q.goto(url,{waitUntil:'networkidle0'});await q.waitForFunction(()=>window.__mojo?.ready&&navigator.serviceWorker.controller);await sleep(350)}
 async function begin(q,id){await q.evaluate(id=>__mojo.start(id),id);await tap(q,'#in-go');if(await q.$('#ov-card.on #picker-later'))await tap(q,'#picker-later')}

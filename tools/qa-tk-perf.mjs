@@ -2,7 +2,7 @@
 // Each viewport gets a fresh Chromium process; optional profiling runs AFTER the measured window.
 import puppeteer from 'puppeteer'
 import fs from 'node:fs'
-const BASE = process.env.QA_URL || 'http://localhost:8081/tools/tk-harness-steer.html'
+const BASE = process.env.QA_URL || 'http://127.0.0.1:8089/tools/tk-harness-steer.html'
 const OUT = process.env.QA_SHOTS || '/tmp/timmy-resume/perf'
 fs.mkdirSync(OUT,{recursive:true})
 const sleep = ms => new Promise(r=>setTimeout(r,ms))

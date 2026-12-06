@@ -6,7 +6,7 @@ import { execFileSync } from 'child_process'
 const OUT = process.argv[2] || 'tools/qa-out/vfx-sheets2'
 const games = process.argv.slice(3).length ? process.argv.slice(3) : ['g10', 'gym']
 fs.mkdirSync(OUT, { recursive: true })
-const BASE = 'http://localhost:8081', sleep = ms => new Promise(r => setTimeout(r, ms))
+const BASE = (process.env.QA_BASE || 'http://127.0.0.1:8089'), sleep = ms => new Promise(r => setTimeout(r, ms))
 const TYPES = ['fire', 'water', 'electric', 'grass', 'ice', 'psychic']
 const noSW = () => { try { Object.defineProperty(navigator, 'serviceWorker', { configurable: true, get: () => ({ register: () => Promise.reject(new Error('blocked')), addEventListener () {}, ready: Promise.resolve({}) }) }) } catch (_) {} }
 const b = await puppeteer.launch({ headless: 'new', args: ['--no-sandbox', '--use-gl=swiftshader'] })

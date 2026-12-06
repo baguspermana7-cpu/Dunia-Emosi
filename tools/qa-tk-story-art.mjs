@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import puppeteer from 'puppeteer'
-const base = process.env.QA_URL || 'http://localhost:8081/games/timmy-kapal.html'
+const base = process.env.QA_URL || 'http://127.0.0.1:8089/games/timmy-kapal.html'
 const sizes = (process.env.QA_SIZES || '1280x800,390x844,844x390').split(',').map(size => size.split('x').map(Number))
 const shots = process.env.QA_SHOTS || '/tmp/timmy-story-art'
 fs.mkdirSync(shots, { recursive: true })

@@ -4,7 +4,7 @@
 //      `.screen.active{animation:screenIn}` rule used to win, so the shake never played); with reduced motion the
 //      shake has no visible duration.
 // Usage: QA_BASE=http://127.0.0.1:8089 node tools/qa-prd58b-feel.mjs
-const BASE = (process.env.QA_BASE || 'http://localhost:8081').replace(/\/$/, '')
+const BASE = (process.env.QA_BASE || 'http://127.0.0.1:8089').replace(/\/$/, '')
 let pass = 0, fail = 0
 const ok = (c, m) => { if (c) pass++; else fail++; console.log((c ? '  ok ' : '  ✗ ') + m) }
 const { default: puppeteer } = await import('puppeteer')

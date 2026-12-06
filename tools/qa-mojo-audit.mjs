@@ -3,7 +3,7 @@
 import puppeteer from 'puppeteer';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-const URL='http://localhost:8081/games/mojo-swoptops.html';
+const URL=(process.env.QA_BASE || 'http://127.0.0.1:8089') + '/games/mojo-swoptops.html';
 const out='/tmp/mojo-audit-gate';fs.mkdirSync(out,{recursive:true});
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const browser=await puppeteer.launch({headless:true,args:['--no-sandbox','--disable-dev-shm-usage','--autoplay-policy=no-user-gesture-required']});

@@ -7,14 +7,14 @@
 //      (each evolution stage, through the game's own applyPokemon), and each such GIF has more than one frame; a species
 //      without one keeps its still picture (no new art)
 //   L3 0 page errors; screenshots (QA_SHOTS=dir) are looked at
-// Usage: QA_BASE=http://127.0.0.1:8081 node tools/qa-prd38-depth.mjs   (QA_REDUCED=1: prefers-reduced-motion, L1 must fail)
+// Usage: QA_BASE=http://127.0.0.1:8089 node tools/qa-prd38-depth.mjs   (QA_REDUCED=1: prefers-reduced-motion, L1 must fail)
 import fs from 'node:fs'
 import path from 'node:path'
 import puppeteer from 'puppeteer'
 import { fileURLToPath } from 'node:url'
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const GIFS = new Set(fs.readdirSync(path.join(ROOT, 'assets/Pokemon/showdown-ani')).map(f => f.replace(/\.gif$/, '')))
-const BASE = (process.env.QA_BASE || 'http://localhost:8081').replace(/\/$/, ''), SH = process.env.QA_SHOTS
+const BASE = (process.env.QA_BASE || 'http://127.0.0.1:8089').replace(/\/$/, ''), SH = process.env.QA_SHOTS
 const sleep = ms => new Promise(r => setTimeout(r, ms))
 let pass = 0, fail = 0
 const ok = (c, m) => { if (c) pass++; else fail++; console.log((c ? '  ok ' : '  ✗ ') + m) }

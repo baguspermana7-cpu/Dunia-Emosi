@@ -26,7 +26,7 @@ for (const lv of LEVELS) {
     sessionStorage.setItem('g15Config', JSON.stringify({ level }))
   }, lv)
   try {
-    await page.goto('http://localhost:8081/games/lokomotif-pemberani.html', { waitUntil: 'networkidle2', timeout: 25000 })
+    await page.goto((process.env.QA_BASE || 'http://127.0.0.1:8089') + '/games/lokomotif-pemberani.html', { waitUntil: 'networkidle2', timeout: 25000 })
   } catch (e) { errors.push('GOTO: ' + e.message) }
   await new Promise(r => setTimeout(r, 1200))
 

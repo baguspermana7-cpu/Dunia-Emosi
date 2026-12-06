@@ -15,7 +15,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { ROOT, HUB_FILES } from './lib/hub-src.mjs'
 
-const BASE = (process.env.QA_BASE || 'http://localhost:8081').replace(/\/$/, '')
+const BASE = (process.env.QA_BASE || 'http://127.0.0.1:8089').replace(/\/$/, '')
 const SHOTS = path.join(process.env.TMPDIR || os.tmpdir(), 'qa-hub-boot')
 fs.mkdirSync(SHOTS, { recursive: true })
 const sleep = ms => new Promise(r => setTimeout(r, ms))

@@ -15,7 +15,7 @@
 // Needs the dev server on :8081 (python3 -m http.server 8081).
 import puppeteer from 'puppeteer'
 import fs from 'node:fs'
-const URL = process.env.QA_URL || 'http://localhost:8081/games/timmy-kapal.html'
+const URL = process.env.QA_URL || 'http://127.0.0.1:8089/games/timmy-kapal.html'
 const SIZES = (process.env.QA_SIZES || '1280x800,1340x800,1024x768,800x1280,390x844,844x390').split(',').map(s => s.split('x').map(Number))
 const ONLY = process.env.QA_SCREENS ? process.env.QA_SCREENS.split(',') : null
 const SHOTS = process.env.QA_SHOTS || '/tmp/claude-1000/-home-baguspermana7/006f0cec-d381-48ee-882e-83cf434d8153/scratchpad/tk-ui/shots'

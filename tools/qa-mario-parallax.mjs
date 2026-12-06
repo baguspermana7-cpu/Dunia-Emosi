@@ -9,7 +9,7 @@ const OUT = 'tools/qa-out'
 fs.mkdirSync(OUT, { recursive: true })
 
 const IGNORE = /favicon|pokemondb|showdown|net::ERR|Failed to load resource|ERR_INTERNET|googleapis|gstatic|unpkg/i
-const URL = 'http://localhost:8081/games/mario-pokemon.html'
+const URL = (process.env.QA_BASE || 'http://127.0.0.1:8089') + '/games/mario-pokemon.html'
 const sleep = ms => new Promise(r => setTimeout(r, ms))
 
 const VIEWPORTS = [

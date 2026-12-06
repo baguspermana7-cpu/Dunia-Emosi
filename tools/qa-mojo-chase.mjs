@@ -11,7 +11,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 const root = path.resolve(import.meta.dirname, '..')
-const BASE = process.env.QA_BASE || 'http://localhost:8081'
+const BASE = process.env.QA_BASE || 'http://127.0.0.1:8089'
 const url = BASE + '/games/mojo-swoptops.html?unlock=1&chase=1'
 const out = process.env.QA_SHOTS || '/tmp/mojo-chase-qa'; fs.mkdirSync(out, { recursive: true })
 const sizes = (process.env.QA_SIZES || '1280x800,1024x768,390x844,844x390').split(',').map(x => x.split('x').map(Number))

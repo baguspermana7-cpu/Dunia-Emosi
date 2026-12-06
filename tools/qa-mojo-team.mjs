@@ -22,7 +22,7 @@ for (const [w, h] of [[844, 390], [390, 844], [1280, 800]]) {
   const p = await b.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message))
   p.on('response', r => { if (r.status() >= 400) errs.push(r.status() + ' ' + r.url()) })
   await p.setViewport({ width: w, height: h, isMobile: w < 900, hasTouch: w < 900 })
-  await p.goto((process.env.BASE || 'http://localhost:8081') + '/games/mojo-swoptops.html?unlock=1', { waitUntil: 'networkidle0' })
+  await p.goto((process.env.BASE || 'http://127.0.0.1:8089') + '/games/mojo-swoptops.html?unlock=1', { waitUntil: 'networkidle0' })
   await p.evaluate(() => { const b = document.querySelector('#scr-splash .splash-stage>.btn'); if (b) b.click() }); await sleep(300)
   await p.click('#btn-race'); await sleep(500)
   const teams = await p.evaluate(() => [...document.querySelectorAll('.team-card')].map(c => { const r = c.getBoundingClientRect(); return { id: c.dataset.team, w: r.width, h: r.height, in: r.bottom <= innerHeight + 1 && r.right <= innerWidth + 1, soon: !!c.querySelector('.soon') } }))

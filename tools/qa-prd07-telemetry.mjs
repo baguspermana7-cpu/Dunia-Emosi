@@ -7,11 +7,11 @@
 //   L5 the Dasbor shows "Kesehatan perangkat" with the counts, and "Salin laporan" gives a text with those entries
 //   + screenshot of the panel (QA_SHOTS=dir)
 // L4 (overhead per tap < 2 ms) is the A/B with qa-action-latency, run separately (docs/prd/PRD-07 Hasil).
-// Usage: QA_BASE=http://127.0.0.1:8081 node tools/qa-prd07-telemetry.mjs
+// Usage: QA_BASE=http://127.0.0.1:8089 node tools/qa-prd07-telemetry.mjs
 import fs from 'node:fs'
 import path from 'node:path'
 import puppeteer from 'puppeteer'
-const BASE = (process.env.QA_BASE || 'http://localhost:8081').replace(/\/$/, ''), SH = process.env.QA_SHOTS
+const BASE = (process.env.QA_BASE || 'http://127.0.0.1:8089').replace(/\/$/, ''), SH = process.env.QA_SHOTS
 const sleep = ms => new Promise(r => setTimeout(r, ms))
 let pass = 0, fail = 0
 const ok = (c, m) => { if (c) pass++; else fail++; console.log((c ? '  ok ' : '  ✗ ') + m) }

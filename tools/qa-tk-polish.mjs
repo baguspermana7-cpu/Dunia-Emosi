@@ -21,7 +21,7 @@ import puppeteer from 'puppeteer'
 import fs from 'node:fs'
 import path from 'node:path'
 
-const URL = process.env.QA_URL || 'http://localhost:8081/games/timmy-kapal.html'
+const URL = process.env.QA_URL || 'http://127.0.0.1:8089/games/timmy-kapal.html'
 const SIZES = (process.env.QA_SIZES || '844x390,1280x800,390x844').split(',').map(s => s.split('x').map(Number))
 const sleep = ms => new Promise(r => setTimeout(r, ms))
 const fails = []

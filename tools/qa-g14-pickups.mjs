@@ -27,7 +27,7 @@ try {
     await pg.evaluateOnNewDocument(() => { localStorage.setItem('g14-tutorial-seen', '1'); sessionStorage.setItem('g14-hinted', '1') })
     let ok = false
     for (const t of [45000, 120000]) {
-      try { await pg.goto('http://localhost:8081/games/balapan-kereta.html', { waitUntil: 'networkidle2', timeout: t }); ok = true; break } catch (_) {}
+      try { await pg.goto((process.env.QA_BASE || 'http://127.0.0.1:8089') + '/games/balapan-kereta.html', { waitUntil: 'networkidle2', timeout: t }); ok = true; break } catch (_) {}
     }
     if (!ok) { check(false, `${w}x${h}: page loads`); await pg.close(); continue }
     await sleep(1800)

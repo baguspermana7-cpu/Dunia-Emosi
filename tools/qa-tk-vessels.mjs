@@ -13,7 +13,7 @@
 //      steps included) is started with __tk; the grid piece (.tkg-boat img) and chapter card image must be the world's
 //      vessel sprite; steer / lanes must sail a TKFleet ship whose top sprite is in the vessel set and was loaded;
 //      no "[TKArt] not a vessel sprite" warning, no page error. Screenshots of every grid board -> QA_SHOTS.
-// Usage: node tools/qa-tk-vessels.mjs   QA_URL (default http://localhost:8081/games/timmy-kapal.html), QA_WORLDS=a,b
+// Usage: node tools/qa-tk-vessels.mjs   QA_URL (default http://127.0.0.1:8089/games/timmy-kapal.html), QA_WORLDS=a,b
 import { createRequire } from 'node:module'
 import fs from 'node:fs'
 import path from 'node:path'
@@ -87,7 +87,7 @@ console.log(`node: ${passes} checks, ${fails.length} fails`)
 /* ── B: browser ──────────────────────────────────────────────────────── */
 async function ui () {
   const { default: puppeteer } = await import('puppeteer')
-  const URL = process.env.QA_URL || 'http://localhost:8081/games/timmy-kapal.html'
+  const URL = process.env.QA_URL || 'http://127.0.0.1:8089/games/timmy-kapal.html'
   const only = (process.env.QA_WORLDS || '').split(',').filter(Boolean)
   fs.mkdirSync(SHOTS, { recursive: true })
   const sleep = ms => new Promise(r => setTimeout(r, ms))

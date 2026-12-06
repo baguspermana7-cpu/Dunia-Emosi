@@ -23,7 +23,7 @@ console.log('qa-tk-fleet-copy: 10 passed, 0 failed')
 if (process.env.QA_UI === '1') {
   const { default: puppeteer } = await import('puppeteer')
   const { mkdirSync } = await import('node:fs')
-  const base = process.env.QA_URL || 'http://localhost:8081'
+  const base = process.env.QA_URL || 'http://127.0.0.1:8089'
   const shots = process.env.QA_SHOTS || '/tmp/timmy-fleet-copy'
   mkdirSync(shots, { recursive: true })
   const browser = await puppeteer.launch({ headless: 'new', args: ['--no-sandbox'] })

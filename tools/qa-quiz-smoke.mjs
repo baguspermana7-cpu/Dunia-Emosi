@@ -6,7 +6,7 @@ const out={}
 for(const pg of ['balapan-kereta','gym-pokemon']){
   const p=await b.newPage(); const errs=[]
   p.on('console',m=>{if(m.type()==='error')errs.push(m.text())}); p.on('pageerror',e=>errs.push('PE:'+e.message))
-  await p.goto(`http://localhost:8081/games/${pg}.html`,{waitUntil:'domcontentloaded',timeout:30000})
+  await p.goto(`${process.env.QA_BASE || 'http://127.0.0.1:8089'}/games/${pg}.html`,{waitUntil:'domcontentloaded',timeout:30000})
   await sleep(2500)
   const probe=await p.evaluate(()=>{
     const r={hasEngine: typeof window.QuizEngine!=='undefined'}

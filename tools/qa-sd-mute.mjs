@@ -23,7 +23,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms))
 const fails = []
 let passes = 0
 const check = (ok, msg) => { console.log((ok ? '✅ ' : '❌ ') + msg); if (ok) passes++; else fails.push(msg) }
-const URL = 'http://localhost:8081/games/stinky-dirty.html'
+const URL = (process.env.QA_BASE || 'http://127.0.0.1:8089') + '/games/stinky-dirty.html'
 const OVR = process.env.QA_OVERRIDE_DIR
 const SHOTS = process.env.QA_SHOTS || ''
 

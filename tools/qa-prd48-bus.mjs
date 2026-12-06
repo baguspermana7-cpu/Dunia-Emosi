@@ -8,9 +8,9 @@
 //   L3 0 page errors
 //   L4 a hub record carries the hub game's id (g4, g7...), not the page name 'index'
 // G21/G22/G24 already report every question (DuniaAnswerQ in their per-question handlers, read 2026-11-21).
-// Usage: QA_BASE=http://127.0.0.1:8081 node tools/qa-prd48-bus.mjs
+// Usage: QA_BASE=http://127.0.0.1:8089 node tools/qa-prd48-bus.mjs
 import puppeteer from 'puppeteer'
-const BASE = (process.env.QA_BASE || 'http://localhost:8081').replace(/\/$/, '')
+const BASE = (process.env.QA_BASE || 'http://127.0.0.1:8089').replace(/\/$/, '')
 const sleep = ms => new Promise(r => setTimeout(r, ms))
 let pass = 0, fail = 0
 const ok = (c, m) => { if (c) pass++; else fail++; console.log((c ? '  ok ' : '  ✗ ') + m) }

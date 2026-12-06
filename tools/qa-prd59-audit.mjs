@@ -3,7 +3,7 @@
 // sideways scroll, duplicate id, control without a name, broken image, or a page that draws nothing.
 // Run: QA_BASE=http://127.0.0.1:8089 node tools/qa-prd59-audit.mjs   (A3_ONLY=1 runs only the bug tests)
 import puppeteer from 'puppeteer'
-const BASE = process.env.QA_BASE || 'http://127.0.0.1:8081'
+const BASE = process.env.QA_BASE || 'http://127.0.0.1:8089'
 const sleep = ms => new Promise(r => setTimeout(r, ms))
 let pass = 0, fail = 0
 const ok = (c, m) => { if (c) pass++; else fail++; console.log((c ? '  ok ' : '  ✗ ') + m) }

@@ -8,11 +8,11 @@
 //   L3 reduced motion: a rainy set draws no moving rain (no WeatherFX canvas), the label still says the weather;
 //      without reduced motion the rain canvas is there
 //   L4 0 page errors; screenshots (QA_SHOTS=dir) at 390x844, 844x390, 800x1280 are looked at
-// Usage: QA_BASE=http://127.0.0.1:8081 node tools/qa-prd41-ducky.mjs
+// Usage: QA_BASE=http://127.0.0.1:8089 node tools/qa-prd41-ducky.mjs
 import fs from 'node:fs'
 import path from 'node:path'
 import puppeteer from 'puppeteer'
-const BASE = (process.env.QA_BASE || 'http://localhost:8081').replace(/\/$/, ''), SH = process.env.QA_SHOTS
+const BASE = (process.env.QA_BASE || 'http://127.0.0.1:8089').replace(/\/$/, ''), SH = process.env.QA_SHOTS
 const sleep = ms => new Promise(r => setTimeout(r, ms))
 let pass = 0, fail = 0
 const ok = (c, m) => { if (c) pass++; else fail++; console.log((c ? '  ok ' : '  ✗ ') + m) }

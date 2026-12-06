@@ -6,7 +6,7 @@ import puppeteer from 'puppeteer'
 const sleep = ms => new Promise(r => setTimeout(r, ms))
 let pass = 0, fail = 0
 const ok = (c, m) => { if (c) { pass++; console.log('  ✓ ' + m) } else { fail++; console.log('  ✗ ' + m) } }
-const BASE = process.env.BASE || 'http://localhost:8081'
+const BASE = process.env.BASE || 'http://127.0.0.1:8089'
 const b = await puppeteer.launch({ headless: 'new', args: ['--no-sandbox', '--mute-audio', '--disable-audio-output'] })
 const st = p => p.evaluate(() => __mojoChase.state())
 // a busy machine can make a fresh tab answer "main frame too early": try again instead of dying

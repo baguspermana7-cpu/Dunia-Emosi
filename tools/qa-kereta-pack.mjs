@@ -177,7 +177,7 @@ if (process.env.QA_VERBOSE || process.argv.includes('--report')) console.log(rep
 /* ── B browser ─────────────────────────────────────────────────── */
 if (!process.argv.includes('--headless')) {
   const { default: puppeteer } = await import('puppeteer')
-  const BASE = process.env.KBASE || 'http://localhost:8081', URL = BASE + '/games/mojo-swoptops.html?pack=kereta' + (STORY === 'brave' ? '' : '&story=' + STORY)
+  const BASE = process.env.KBASE || 'http://127.0.0.1:8089', URL = BASE + '/games/mojo-swoptops.html?pack=kereta' + (STORY === 'brave' ? '' : '&story=' + STORY)
   const sleep = ms => new Promise(r => setTimeout(r, ms))
   const DEF = ctx.MojoPack.def, HEROES = DEF.story.heroes, NARR_KEY = DEF.narrator.art.wave.split('/')[1] === 'face-happy' ? 'silver' : DEF.narrator.art.wave.split('/')[1]
   const browser = await puppeteer.launch({ headless: true, args: ['--no-sandbox', '--disable-dev-shm-usage'] })

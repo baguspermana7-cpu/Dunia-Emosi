@@ -2,7 +2,7 @@
 // At every viewport the collapsed chip never touches a palette button, the plan strip or the board, every palette
 // button is the element under its own centre, opening the popover never moves the palette, and it closes by itself.
 import puppeteer from 'puppeteer';import fs from 'node:fs';
-const url=process.env.QA_URL||'http://localhost:8081/games/mojo-swoptops.html?unlock=1';
+const url=process.env.QA_URL||'http://127.0.0.1:8089/games/mojo-swoptops.html?unlock=1';
 const out=process.env.QA_BOCHIP_SHOTS||'/tmp/mojo-bochip-qa';fs.mkdirSync(out,{recursive:true});
 const browser=await puppeteer.launch({headless:true,args:['--no-sandbox','--disable-dev-shm-usage']}),p=await browser.newPage(),checks=[],errors=[];
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));p.on('pageerror',e=>errors.push(e.message));

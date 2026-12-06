@@ -8,7 +8,7 @@
 // Built 2026-11-10 (docs/PRODUCT-ASSESSMENT-2026-11-10.md, ideas #8 + #9).
 // Usage: QA_BASE=http://127.0.0.1:8097/ node tools/qa-learning-log.mjs
 import puppeteer from 'puppeteer'
-const BASE = process.env.QA_BASE || 'http://localhost:8081/'
+const BASE = process.env.QA_BASE || 'http://127.0.0.1:8089/'
 const sleep = ms => new Promise(r => setTimeout(r, ms))
 let pass = 0, fail = 0
 const ok = (c, m) => { if (c) pass++; else { fail++; console.log('  ✗', m) } }

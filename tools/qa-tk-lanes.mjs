@@ -21,7 +21,7 @@
 // run-gates: timeout 1500
 import puppeteer from 'puppeteer'
 import fs from 'node:fs'
-const BASE = process.env.QA_URL || 'http://localhost:8081/tools/tk-harness-lanes.html'
+const BASE = process.env.QA_URL || 'http://127.0.0.1:8089/tools/tk-harness-lanes.html'
 const SHOTS = process.env.QA_SHOTS || '/tmp/claude-1000/-home-baguspermana7/006f0cec-d381-48ee-882e-83cf434d8153/scratchpad/tk-lanes/'
 fs.mkdirSync(SHOTS, { recursive: true })
 const BAD = /gagal|kalah|game over|crash/i
