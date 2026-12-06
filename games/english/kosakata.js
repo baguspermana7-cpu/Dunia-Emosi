@@ -42,6 +42,18 @@
     if (plan.length) return '<span class="kv-art en-scene">' + ART.html(plan.slice(0, 1), {}) + '</span>'
     return '<span class="kv-art kv-letter" style="--h:' + hueOf(w.topic) + '">' + esc(w.en.charAt(0).toUpperCase()) + '</span>'
   }
+  /* PRD-67: a unit head carries the picture of one of its own words: the first word with a photo, else a drawn actor */
+  var UNIT_BADGE = { time: 'assets/db/lib/things/alarm-clock.webp', supermarket: 'bread', taxi: 'taxi', doctor: 'doctor', schooloffice: 'school',
+    landlord: 'assets/db/lib/things/key-gold.webp', bank: 'assets/db/lib/mojo-prop/coin.webp', government: 'officer' }
+  function unitPic (topic) {
+    var ws = []
+    idx.levels.forEach(function (l) { if (l.topic === topic) l.words.forEach(function (i) { ws.push(idx.words[i]) }) })
+    var w = ws.find(function (x) { return PICS[x.en.toLowerCase()] })
+    if (w) return '<span class="kv-unit-pic" aria-hidden="true"><img src="../' + PICS[w.en.toLowerCase()][0] + Q + '" alt="" decoding="async" loading="lazy"></span>'
+    for (var k = 0; ART && k < ws.length; k++) { var plan = ART.plan(ws[k].en, {}), h = plan.length ? ART.html(plan.slice(0, 1), {}) : ''; if (/<(svg|img)\b/.test(h)) return '<span class="kv-unit-pic en-scene" aria-hidden="true">' + h + '</span>' }   // a drawn picture, not a text-only calendar leaf
+    var b = UNIT_BADGE[topic] || '', src = b.indexOf('/') >= 0 ? b : (PICS[b] ? PICS[b][0] : '')   // no word of the unit has a picture: the topic's badge
+    return src ? '<span class="kv-unit-pic" aria-hidden="true"><img src="../' + src + Q + '" alt="" decoding="async" loading="lazy"></span>' : ''
+  }
   function hasSound (w) { return !!AUD[w.en.toLowerCase()] || !!(window.DuniaSpeak && !window.DuniaSpeak.off && 'speechSynthesis' in window) }
   function say (en) {
     if (!sound) return
@@ -70,23 +82,29 @@
     $('kv-sum').innerHTML = '<div class="kv-sum-n"><b>' + s.seen + '</b> dari ' + s.total + ' kata sudah dikenal, <b>' + s.strong + '</b> sudah kuat</div><span class="kv-meter"><i style="--p:' + (s.seen / s.total).toFixed(3) + '"></i><i class="kv-strong" style="--p:' + (s.strong / s.total).toFixed(3) + '"></i></span>'
     var nd = E.due(idx, meta.core, today()).length
     if (nd >= 3) $('kv-sum').insertAdjacentHTML('beforeend', '<button type="button" class="u-btn kv-review" id="kv-review">Ulangan hari ini: ' + Math.min(10, nd) + ' kata' + (nd > 10 ? ' (dari ' + nd + ')' : '') + '</button>')
-    var html = '', topic = ''
+    var html = '', topic = '', prevX = null
     idx.levels.forEach(function (l, i) {
       if (l.topic !== topic) {
         topic = l.topic
         var name = V.topics.find(function (t) { return t[0] === topic })[1], n = idx.levels.filter(function (x) { return x.topic === topic }).length
-        html += '<div class="kv-unit" style="--h:' + hueOf(topic) + '"><b>' + esc(name) + '</b><span>' + n + ' level, tahap ' + E.STAGES[l.stage].name + '</span></div>'
+        html += '<div class="kv-unit" style="--h:' + hueOf(topic) + '"><span class="kv-unit-txt"><b>' + esc(name) + '</b><span>' + n + ' level, tahap ' + E.STAGES[l.stage].name + '</span></span>' + unitPic(topic) + '</div>'
+        prevX = null
       }
+      var x = Math.round(Math.sin(i * 0.9) * 100)
       var stars = E.starsOf(meta.core, mode, l.n), open = E.unlocked(meta.core, mode, l.n), state = !open ? 'lock' : l.n === cur ? 'cur' : stars ? 'done' : 'open'
-      html += '<div class="kv-row" style="--x:' + Math.round(Math.sin(i * 0.9) * 100) + ';--h:' + hueOf(l.topic) + '">' +
+      html += '<div class="kv-row" style="--x:' + x + ';--h:' + hueOf(l.topic) + '">' +
+        (prevX === null ? '' : '<svg class="kv-link" viewBox="-150 0 300 100" preserveAspectRatio="none" aria-hidden="true"><path d="M' + (prevX - x) + ' 0C' + (prevX - x) + ' 55 0 45 0 100"/></svg>') +
         '<button type="button" class="kv-node kv-' + state + '" data-level="' + l.n + '"' + (open ? '' : ' disabled') + ' aria-label="Level ' + l.n + ', ' + esc(l.name) + (open ? ', ' + stars + ' bintang' : ', terkunci') + '">' +
         (state === 'lock' ? ICON.lock : '<span>' + l.n + '</span>') + '</button>' +
         (state === 'cur' ? '<span class="kv-bubble">Mulai</span>' : '') +
         '<span class="kv-node-stars" aria-hidden="true">' + [1, 2, 3].map(function (k) { return '<i class="' + (stars >= k ? 'on' : '') + '">' + ICON.star + '</i>' }).join('') + '</span></div>'
+      prevX = x
     })
     $('kv-path').innerHTML = html
     chips(); show('kv-map')
-    var node = document.querySelector('.kv-cur'); if (cur > 2 && node && node.scrollIntoView) node.scrollIntoView({ block: 'center' })   // the first levels sit under the learner tabs: stay at the top
+    // the first levels sit under the learner tabs: stay at the top. A due review is today's task: stay at the top too,
+    // or the scene above the map (PRD-67) pushes the "Ulangan hari ini" button under the sticky top bar
+    var node = document.querySelector('.kv-cur'); if (cur > 2 && !$('kv-review') && node && node.scrollIntoView) node.scrollIntoView({ block: 'center' })
   }
   function sheet (n) {
     var l = idx.levels[n - 1], st = E.STAGES[l.stage]

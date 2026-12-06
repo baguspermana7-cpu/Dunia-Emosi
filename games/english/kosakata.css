@@ -151,3 +151,32 @@ body:not([data-scr="kv-lesson"]) #kv-title { flex: 1 1 auto; }   /* no progress 
 @keyframes kv-good { 50% { background: #d7f5dd; } } @keyframes kv-bad { 50% { background: #ffe0e0; } }
 @keyframes kv-star { from { transform: scale(.4) rotate(-40deg); opacity: 0; } 70% { transform: scale(1.2); } }
 @media (prefers-reduced-motion: reduce) { .kv *, .kv *::after { animation: none !important; transition: none !important; } .kv-timer > i { animation: kv-drain linear forwards !important; } }
+
+/* PRD-67 (owner 2026-12-06: "terlalu flat"): light from above, a picture on every unit head, locked levels keep their
+   unit colour, a dotted path joins the levels, and the gap between levels is a third shorter. */
+body.kv { background: linear-gradient(180deg, #e4f1ff 0, #fdf3dc 320px, var(--u-bg) 640px) no-repeat, var(--u-bg); }
+body.kv .u-top { background: #e4f1ff; border-bottom-color: #d3e3f3; }
+.kv-unit { flex-direction: row; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 12px 12px 18px; min-height: 76px; box-sizing: border-box;
+  box-shadow: 0 5px 0 hsl(var(--h) 72% calc(var(--l, 40%) - 12%)), 0 12px 22px -10px hsl(var(--h) 60% 25% / .45); }
+.kv-unit-txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.kv-unit-pic { flex: none; display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: hsl(var(--h) 85% 93%); overflow: hidden; }
+.kv-unit-pic img { width: 52px; height: 52px; object-fit: contain; }
+.kv-unit-pic.en-scene { background: hsl(var(--h) 85% 93%); }
+.kv-unit-pic .ea-slot, .kv-unit-pic .en-act, .kv-unit-pic .ea-leaf, .kv-unit-pic .ea-img { width: 52px; height: 52px; animation: none; }
+.kv-unit-pic .ea-cap { display: none; } .kv-unit-pic .ea-person svg { width: 46px; height: 46px; } .kv-unit-pic .ea-leaf-txt { font-size: 11px; }
+/* the path: rows are placed with left (not transform) so the dotted links of later rows draw behind earlier nodes */
+.kv-path { position: relative; z-index: 0; }
+.kv-row { margin: 3px 0; transform: none; left: calc(var(--x) * min(1px, .22vw)); }
+.kv-node-stars { margin-top: 6px; }
+.kv-link { position: absolute; z-index: -1; top: -63px; left: 50%; width: calc(300 * min(1px, .22vw)); height: 98px; transform: translateX(-50%); overflow: visible; pointer-events: none; }
+.kv-link path { fill: none; stroke: hsl(var(--h) 60% 72%); stroke-width: 7; stroke-linecap: round; stroke-dasharray: 0 12; vector-effect: non-scaling-stroke; }
+.kv-node { box-shadow: 0 7px 0 hsl(var(--h) 72% calc(var(--l, 40%) - 12%)), 0 12px 16px -8px hsl(var(--h) 60% 25% / .4); }
+.kv-node.kv-done { box-shadow: 0 7px 0 #b98500, 0 12px 16px -8px rgba(120, 80, 0, .4); }
+.kv-node.kv-lock { background: hsl(var(--h) 62% 86%); box-shadow: 0 7px 0 hsl(var(--h) 45% 72%); color: hsl(var(--h) 40% 36%); }
+.kv-node-stars i { color: hsl(var(--h, 40) 30% 82%); }
+/* a morning scene above the map: the picture fades into the page, the learner tabs sit on the page colour */
+.kv-hero { height: clamp(96px, 16dvh, 200px); margin: -12px -16px 0; overflow: hidden; }
+.kv-hero img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 42%;
+  -webkit-mask-image: linear-gradient(180deg, #000 45%, transparent 96%); mask-image: linear-gradient(180deg, #000 45%, transparent 96%); }
+.kv-hero + .kv-modes { position: relative; margin-top: -22px; box-shadow: 0 8px 18px -12px rgba(90, 60, 20, .35); }
+@media (min-width: 700px) { .kv-hero { margin: 8px 0 0; border-radius: 22px; } }

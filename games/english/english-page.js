@@ -105,10 +105,24 @@
     }).join('')
     $('en-diff-say').textContent = DIFF[state.diff][1]
     var lv = E.highestUnlocked(state, state.mode), due = dueOf(state.mode, E.dayNumber()).n
-    $('en-go').textContent = 'Lanjut: level ' + lv + ', ' + E.levelInfo(state.mode, lv).name
+    $('en-go').innerHTML = contCard(state.mode, lv)
+    var hue = UNIT_HUE[E.levelInfo(state.mode, lv).units[0]] || 262
+    $('en-go').style.setProperty('--h', hue); $('en-go').style.setProperty('--l', HUE_L[hue] + '%')
     $('en-go').dataset.level = lv
     var pl = $('en-place'); if (pl) pl.hidden = state.mode === 'kecil'   // a small child is never tested: no failing
     $('en-due').textContent = due ? due + ' kalimat menunggu diulang hari ini.' : ''
+  }
+  /* PRD-67: the continue card names the unit of the next level, shows its picture and how many of its levels have a star */
+  var UNIT_HUE = { greetings: 262, family: 199, feelings: 340, school: 28, food: 12, home: 174, shopping: 290, health: 152, transport: 222, time: 45, weather: 45 }
+  var HUE_L = { 262: 46, 199: 38, 152: 30, 28: 38, 340: 44, 45: 30, 174: 30, 12: 44, 222: 46, 290: 44 }   // lightness per hue: white text keeps 4.5:1 (as in Kosakata)
+  function contCard (mode, lv) {
+    var info = E.levelInfo(mode, lv), unit = info.units[0], pic = topicOf({ unit: unit }).src, mine = 0, done = 0
+    for (var l = 1; l <= E.MAX_LEVEL; l++) if (E.levelInfo(mode, l).units[0] === unit) { mine++; if (E.starsOf(state, mode, l) > 0) done++ }
+    return '<span class="en-cont-txt"><span class="en-cont-k">Lanjut: level ' + lv + '<span class="u-vh">, </span></span>' +
+      '<b class="en-cont-name">' + esc(info.name) + '</b>' +
+      '<span class="en-cont-bar" aria-hidden="true"><i style="--p:' + (mine ? done / mine : 0).toFixed(3) + '"></i></span>' +
+      '<span class="en-cont-n">' + done + ' dari ' + mine + ' level unit ini selesai</span></span>' +
+      (pic ? '<span class="en-cont-pic" aria-hidden="true"><img src="../' + pic + (TOKEN ? '?v=' + TOKEN : '') + '" alt="" decoding="async"></span>' : '')
   }
   function renderPath () {
     var mode = state.mode

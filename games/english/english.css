@@ -211,3 +211,50 @@ button.en-slot { cursor: pointer; }
 @media (min-height: 560px) and (max-width: 619px) { #scr-lesson > .en-prompt:not(.en-noart) { grid-template-rows: minmax(0, 1fr) auto; } }
 @media (min-height: 560px) and (min-width: 620px) { #scr-lesson > .en-prompt:not(.en-noart) { grid-template-columns: minmax(208px, 42%) minmax(0, 1fr); } }
 @media (min-height: 700px) and (min-width: 900px) { #scr-lesson .en-prompt { font-size: 30px; } #scr-lesson .en-prompt .en-id { font-size: 24px; } body:has(#scr-lesson:not([hidden])) { --u-max: 1040px; } }
+
+/* PRD-67 (owner 2026-12-06: "terlalu flat"): light from above, a classroom scene, a continue card in the unit's colour
+   with its picture and progress, three picture tiles. Cards keep the thick bottom edge and gain a soft layered shadow. */
+body.en-body { background: linear-gradient(180deg, #e4f1ff 0, #fdf3dc 320px, var(--u-bg) 640px) no-repeat, var(--u-bg); }
+body.en-body .u-top { background: #e4f1ff; border-bottom-color: #d3e3f3; }
+.en-home-a > .en-hero + h1 { margin-top: -30px; position: relative; }
+.en-hero { position: relative; height: clamp(120px, 22dvh, 240px); margin: 0 -16px; overflow: hidden; }
+.en-hero img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%;
+  /* the fade: the picture melts into the page, so the title below sits on the page colour, never on the picture */
+  -webkit-mask-image: linear-gradient(180deg, #000 50%, transparent 96%); mask-image: linear-gradient(180deg, #000 50%, transparent 96%); }
+.en-cont { --l: 46%; width: 100%; min-height: 104px; display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 14px 16px 14px 18px; text-align: left; border: 0; border-radius: 20px; color: #fff;
+  background: hsl(var(--h, 262) 72% var(--l)); box-shadow: 0 5px 0 hsl(var(--h, 262) 72% calc(var(--l) - 14%)), 0 12px 22px -10px hsl(var(--h, 262) 60% 25% / .45); }
+.en-cont:hover { background: hsl(var(--h, 262) 72% calc(var(--l) - 4%)); }
+.en-cont:active { transform: translateY(3px); box-shadow: 0 2px 0 hsl(var(--h, 262) 72% calc(var(--l) - 14%)), 0 6px 12px -8px hsl(var(--h, 262) 60% 25% / .45); }
+.en-cont-txt { display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1 1 auto; }
+.en-cont-k { font-size: 15px; font-weight: 800; opacity: .95; }
+.en-cont-name { font: 400 26px/1.1 var(--u-display); overflow-wrap: anywhere; }
+.en-cont-bar { display: block; height: 10px; margin-top: 4px; border-radius: 99px; background: hsl(var(--h, 262) 60% 22% / .35); overflow: hidden; }
+.en-cont-bar > i { display: block; height: 100%; border-radius: 99px; background: #ffd34d; transform-origin: left; transform: scaleX(var(--p, 0)); }
+.en-cont-n { font-size: 13px; font-weight: 700; opacity: .95; }
+.en-cont-pic { flex: none; display: grid; place-items: center; width: 84px; height: 84px; border-radius: 50%; background: hsl(var(--h, 262) 85% 93%); }
+.en-cont-pic img { width: 70px; height: 70px; object-fit: contain; }
+.en-tiles { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 10px; }
+.en-tile-go { flex-direction: column; justify-content: flex-start; gap: 6px; min-height: 112px; padding: 12px 6px 10px; border-radius: 18px; text-align: center; font-size: 15px; font-weight: 800; line-height: 1.2; overflow-wrap: anywhere;
+  box-shadow: 0 4px 0 var(--u-line), 0 10px 18px -12px rgba(90, 60, 20, .35); }
+.en-tile-go:active { box-shadow: 0 1px 0 var(--u-line), 0 4px 8px -6px rgba(90, 60, 20, .35); }
+.en-tile-go small { display: block; font-size: 12px; font-weight: 700; color: var(--u-muted); }
+.en-ico { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; flex: none; }
+.en-ico svg { width: 32px; height: 32px; }
+.en-ico .i1 { stroke-width: 2.5; stroke-linejoin: round; } .en-ico .i2 { fill: none; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; } .en-ico .i3 { stroke: none; }
+.en-ico-map { background: hsl(174 60% 86%); } .en-ico-map .i1 { fill: hsl(174 55% 62%); stroke: hsl(174 70% 24%); } .en-ico-map .i2 { stroke: hsl(174 70% 24%); } .en-ico-map .i3 { fill: #e5484d; }
+.en-ico-test { background: hsl(28 90% 86%); } .en-ico-test .i1 { fill: #fff8ec; stroke: hsl(28 80% 34%); } .en-ico-test .i2 { stroke: hsl(28 90% 45%); } .en-ico-test .i3 { fill: hsl(28 80% 34%); }
+.en-ico-book { background: hsl(205 85% 88%); } .en-ico-book .i1 { fill: hsl(205 80% 64%); stroke: hsl(215 70% 28%); } .en-ico-book .i2 { stroke: hsl(215 70% 28%); } .en-ico-book .i3 { fill: #e5484d; }
+.en-home-b .en-mode { box-shadow: 0 3px 0 var(--u-line), 0 8px 14px -10px rgba(90, 60, 20, .3); }
+@media (max-height: 480px) {
+  .en-hero { height: 120px; }
+  .en-cont { min-height: 88px; } .en-cont-pic { width: 68px; height: 68px; } .en-cont-pic img { width: 56px; height: 56px; }
+  .en-tile-go { min-height: 96px; }
+}
+/* a wide screen: scene, continue card and tiles on the left, the learner and help level on the right */
+@media (min-width: 1000px) {
+  body.en-body:has(#scr-mode:not([hidden])) { --u-max: 1120px; }
+  .en-home { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 32px; align-items: start; }
+  .en-hero { margin: 8px 0 0; border-radius: 22px; height: 260px; }
+  .en-home-b { position: sticky; top: 76px; margin-top: 8px; padding: 20px; border-radius: 22px; background: var(--u-surface); border: 1px solid var(--u-line); box-shadow: 0 4px 0 var(--u-line), 0 14px 26px -16px rgba(90, 60, 20, .35); }
+  .en-home-b .en-modes { grid-template-columns: 1fr; } .en-home-b .en-mode { min-height: 64px; }
+}
