@@ -138,7 +138,7 @@
 ["charge","mengenakan biaya, mengisi daya","v","Charge your phone.","Isi daya ponselmu.","s"],
 ["honor","kehormatan","n","It is an honor to meet you.","Suatu kehormatan bertemu denganmu.","s"],
 ["lunch","makan siang","n","We eat lunch at noon.","Kami makan siang pukul dua belas.","s"],
-["mile","mil","n","The farm is one mile away.","Peternakan itu berjarak satu mil.","s"],
+["mile","mil (satuan jarak, sekitar 1,6 km)","n","The farm is one mile away.","Peternakan itu berjarak satu mil.","s"],
 ["ball","bola","n","Kick the ball.","Tendang bolanya.","s"],
 ["surprise","kejutan","n","I have a surprise for you.","Saya punya kejutan untukmu.","s"],
 ["paper","kertas","n","I need a piece of paper.","Saya butuh selembar kertas.","s"],

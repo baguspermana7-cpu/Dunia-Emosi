@@ -8,7 +8,9 @@
  * B2 every shipped word has two agreeing meaning sources in tools/vocab/provenance.json (one is the shipped meaning)
  * B3 the example holds the word or a recorded inflection, and has an Indonesian translation
  * B4 tools/vocab/sample-b1.txt and sample-b2.txt: 200 seeded rows "word | pos | meaning | example | terjemahan" each,
- *    B2's rows from levels 5-6 only (human check)
+ *    B2's rows from levels 5-6 only (human check); sample-b2b.txt: a second 200 from levels 5-6, none in sample-b2.txt
+ * OV every hand correction in tools/vocab/overrides.json ships as written and is a 'periksa-tangan (sesi utama)'
+ *    source in provenance.json
  * B5 no banned word (tools/vocab/ban.txt), no proper name (a word the system dictionary knows only capitalised)
  * SZ every level file <= 250 kB
  * S1 SoalEngine.pick({game:'english-bank', topic:'inggris', count:50, avatar, seed}) gives 50 valid, distinct questions;
@@ -70,6 +72,22 @@ function checkB1 (ws) {
   if (ws.length < 5500) p.push(`total ${ws.length} < 5500`)
   return p
 }
+const HAND = 'periksa-tangan (sesi utama)'
+const OVERRIDES = JSON.parse(fs.readFileSync(path.join(root, 'tools/vocab/overrides.json'), 'utf8')).words
+// OV: every hand correction of a shipped word is what ships (meaning, and example/translation when given), and
+// provenance records it as a source
+function checkOV (ws, pv, ov) {
+  const p = [], by = new Map(ws.map((w) => [w.en, w]))
+  for (const [k, o] of Object.entries(ov)) {
+    const w = by.get(k)
+    if (!w) continue
+    if (w.id !== o.id) p.push(`${k} ships "${w.id}", not the correction "${o.id}"`)
+    if (o.ex && w.ex !== o.ex) p.push(`${k} example is not the corrected one`)
+    if (o.exId && w.exId !== o.exId) p.push(`${k} translation is not the corrected one`)
+    if (!(pv[k] && pv[k].sources.some((x) => x.id === HAND))) p.push(`${k} provenance has no ${HAND} source`)
+  }
+  return p
+}
 function checkB2 (ws, pv) {
   const p = []
   for (const w of ws) {
@@ -78,7 +96,8 @@ function checkB2 (ws, pv) {
     if (new Set(s.map((x) => x.id)).size < 2) p.push('two sources with one id ' + w.en)
     if (s.some((x) => !norm(x.m))) p.push('a source without a meaning ' + w.en)
     const shipped = norm(w.id).split(/\s*[,;/]\s*/)
-    if (!s.some((x) => x.id === 'B' && shipped.includes(norm(x.m)))) p.push('the agreeing meaning is not in the shipped meaning ' + w.en)
+    // the shipped meaning is pass B's, or a hand correction (tools/vocab/overrides.json) recorded as its own source
+    if (!s.some((x) => (x.id === 'B' && shipped.includes(norm(x.m))) || (x.id === HAND && norm(x.m) === norm(w.id)))) p.push('the agreeing meaning is not in the shipped meaning ' + w.en)
   }
   return p
 }
@@ -138,12 +157,18 @@ const b2 = checkB2(rows, prov)
 law('B2 two agreeing sources per word', !b2.length, `words without two sources: ${b2.length}${b2.length ? '; ' + b2.slice(0, 3).join('; ') : ''}`)
 const b3 = checkB3(rows, prov)
 law('B3 example holds the word or a recorded inflection, with a translation', !b3.length, `${rows.length - b3.length}/${rows.length}${b3.length ? '; ' + b3.slice(0, 3).join('; ') : ''}`)
-// one sample per stage: B1 = any shipped word (levels 1-4), B2 = words of levels 5-6 only
-for (const [stage, lo, hi] of [['b1', 1, 4], ['b2', 5, 6]]) {
+// one sample per stage: B1 = any shipped word (levels 1-4), B2 = words of levels 5-6 only; a second sample after a
+// rejected hand check (sample-b2b.txt) shares no word with the first
+const sampleWords = {}
+for (const [stage, lo, hi] of [['b1', 1, 4], ['b2', 5, 6], ['b2b', 5, 6]]) {
   const sample = fs.readFileSync(path.join(root, 'tools/vocab/sample-' + stage + '.txt'), 'utf8').split('\n').filter((l) => l && !l.startsWith('#'))
+  sampleWords[stage] = sample.map((l) => l.split(' | ')[0])
   const sampleBad = sample.filter((l) => { const f = l.split(' | '), w = EB.lookup(f[0]); return f.length !== 5 || !w || w.level < lo || w.level > hi })
-  law(`B4 ${stage.toUpperCase()} seeded sample of 200 (levels ${lo}-${hi}) for a human check (not self-graded)`, sample.length === 200 && !sampleBad.length, `${sample.length} rows, ${sampleBad.length} malformed or outside levels ${lo}-${hi} -> tools/vocab/sample-${stage}.txt`)
+  const again = stage === 'b2b' ? sampleWords.b2b.filter((w) => sampleWords.b2.includes(w)) : []
+  law(`B4 ${stage.toUpperCase()} seeded sample of 200 (levels ${lo}-${hi}) for a human check (not self-graded)`, sample.length === 200 && !sampleBad.length && !again.length, `${sample.length} rows, ${sampleBad.length} malformed or outside levels ${lo}-${hi}${stage === 'b2b' ? `, ${again.length} already in sample-b2` : ''} -> tools/vocab/sample-${stage}.txt`)
 }
+const ov = checkOV(rows, prov, OVERRIDES)
+law('OV every hand correction ships and is recorded in provenance', !ov.length, `${Object.keys(OVERRIDES).filter((k) => EB.lookup(k)).length} corrections applied${ov.length ? '; ' + ov.slice(0, 3).join('; ') : ''}`)
 const b5 = checkB5(rows)
 law('B5 no banned word, no proper name', !b5.length, `banned ${b5.filter((x) => x.startsWith('banned')).length}, proper names ${b5.filter((x) => !x.startsWith('banned')).length}${lowerDict ? '' : ' (no system dictionary: name check by ban list only)'}`)
 const sizes = LEVEL_FILES.map((f) => [f, fs.statSync(path.join(DATA, 'vocab', f)).size])
@@ -212,6 +237,8 @@ if (MUTATE) {
   { const c = clone(rows), i = c.findIndex((w) => w.level === 5); c.splice(i, 1); m.push(['B1 level 5 one short', checkB1(c).length > 0]) }
   { const c = clone(rows), w = c.find((x) => x.level === 5); m.push(['B2 a level-5 word without provenance', checkB2([w], {}).length > 0]) }
   { const pv = clone(prov); pv[rows[5].en].sources.pop(); m.push(['B2 one source dropped', checkB2(rows, pv).length > 0]) }
+  { const c = clone(rows), w = c.find((x) => x.en === 'ounce'); w.id = 'ons'; m.push(['OV ounce shipped without its hand correction', checkOV(c, prov, OVERRIDES).length > 0]) }
+  { const pv = clone(prov); pv.ounce.sources = pv.ounce.sources.filter((x) => x.id !== HAND); m.push(['OV hand correction missing from provenance', checkOV(rows, pv, OVERRIDES).length > 0]) }
   { const c = clone(rows); c[30].ex = 'It is here.'; m.push(['B3 example without the word', checkB3(c, prov).length > 0]) }
   { const c = clone(rows); c[31].exId = ''; m.push(['B3 no translation', checkB3(c, prov).length > 0]) }
   { const c = clone(rows); c.push({ en: [...ban][0], id: 'x', pos: 'n', ex: '', exId: '', level: 4 }); m.push(['B5 banned word added', checkB5(c).length > 0]) }

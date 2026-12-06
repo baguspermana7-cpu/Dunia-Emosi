@@ -8,7 +8,17 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { ROOT, readJSON, work, MAX_LEVEL } from './lib.mjs'
 
-const words = readJSON(work('leveled.json'))
+// hand corrections (tools/vocab/overrides.json) are applied LAST, so a re-run of steps 01-07 never undoes them
+const HAND = 'periksa-tangan (sesi utama)'
+const OV = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/vocab/overrides.json'), 'utf8')).words
+const words = readJSON(work('leveled.json')).map(w => {
+  const o = OV[w.w]
+  if (!o) return w
+  return { ...w, m: o.id, pos: o.pos || w.pos, ex: o.ex || w.ex, exId: o.exId || w.exId,
+    sources: [...w.sources, { id: HAND, m: o.id, why: o.why }] }
+})
+const missing = Object.keys(OV).filter(k => !words.some(w => w.w === k))
+if (missing.length) console.log('overrides for words not shipped (kept for later stages):', missing.join(' '))
 const aud = readJSON(work('audience.json'))
 const art = readJSON(work('art.json'))
 const cand = new Map(readJSON(work('candidates.json')).map(c => [c.w, c]))
@@ -45,21 +55,31 @@ fs.writeFileSync(path.join(ROOT, 'tools/vocab/provenance.json'), JSON.stringify(
   words: prov
 }, null, 0).replace(/\},"/g, '},\n"') + '\n')
 
-// B4: seeded sample (mulberry32, seed 66) of 200 words per stage for a human reviewer. Each stage samples only its
-// own levels (B1 = 1-4, B2 = 5-6 ...). Only the CURRENT stage (the one holding VOCAB_MAX_LEVEL) is written: an earlier
-// stage's sample is the record of what a person already checked and is never rewritten.
+// B4: seeded sample (mulberry32) of 200 words per stage for a human reviewer. Each stage samples only its own levels
+// (B1 = 1-4, B2 = 5-6 ...), only for the CURRENT stage (the one holding VOCAB_MAX_LEVEL), and a sample file that
+// exists is never rewritten: it is the record of what a person checked. A rejected stage gets a second sample
+// (sample-bNb.txt, seed 67) that leaves out the words of the first.
 const STAGES = [['b1', 1, 4], ['b2', 5, 6], ['b3', 7, 8], ['b4', 9, 10]]
-for (const [stage, lo, hi] of STAGES) {
+const SAMPLES = [['', 66], ['b', 67]]
+for (const [stage, lo, hi] of STAGES) for (const [suffix, seed] of SAMPLES) {
   if (MAX_LEVEL < lo || MAX_LEVEL > hi) continue
-  const own = words.filter(w => w.level >= lo && w.level <= hi)
+  const file = path.join(ROOT, 'tools/vocab/sample-' + stage + suffix + '.txt')
+  if (fs.existsSync(file)) continue
+  if (suffix && !fs.existsSync(path.join(ROOT, 'tools/vocab/sample-' + stage + '.txt'))) continue
+  const seen = new Set(SAMPLES.filter(([x]) => x < suffix).flatMap(([x]) => {
+    const f = path.join(ROOT, 'tools/vocab/sample-' + stage + x + '.txt')
+    return fs.existsSync(f) ? fs.readFileSync(f, 'utf8').split('\n').filter(l => l && !l.startsWith('#')).map(l => l.split(' | ')[0]) : []
+  }))
+  const own = words.filter(w => w.level >= lo && w.level <= hi && !seen.has(w.w))
   if (!own.length) continue
-  let s = 66
+  let s = seed
   const rnd = () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296 }
   const idx = own.map((_, i) => i)
   for (let i = idx.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [idx[i], idx[j]] = [idx[j], idx[i]] }
   const sample = idx.slice(0, 200).sort((a, b) => a - b).map(i => { const w = own[i]; return [w.w, w.pos, w.m, w.ex, w.exId].join(' | ') })
-  fs.writeFileSync(path.join(ROOT, 'tools/vocab/sample-' + stage + '.txt'),
-    '# PRD-66B law B4: seeded random sample (seed 66) of 200 shipped words' + (stage === 'b1' ? '' : ' from levels ' + lo + '-' + hi) + ' for a HUMAN check. Not self-graded.\n' +
+  fs.writeFileSync(file,
+    '# PRD-66B law B4: seeded random sample (seed ' + seed + ') of 200 shipped words' + (stage === 'b1' ? '' : ' from levels ' + lo + '-' + hi) +
+    (suffix ? ', none of them in sample-' + stage + '.txt,' : '') + ' for a HUMAN check. Not self-graded.\n' +
     '# word | pos | meaning | example | terjemahan\n' + sample.join('\n') + '\n')
 }
 

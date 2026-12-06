@@ -549,7 +549,7 @@
 ["ballerina","balerina, penari balet","n","The ballerina danced.","Balerina itu menari.","s"],
 ["elegance","keanggunan, keelokan","n","She moves with elegance.","Dia bergerak dengan anggun.","s"],
 ["navigator","pemandu arah","n","The navigator read the map.","Navigator itu membaca peta.","s"],
-["cleaver","golok, pisau daging","n","The butcher used a cleaver.","Tukang daging memakai pisau daging.","s"],
+["cleaver","pisau daging, golok","n","The butcher used a cleaver.","Tukang daging memakai pisau daging.","s"],
 ["anew","lagi, sekali lagi, dari awal","adv","Let us start anew.","Mari kita mulai dari awal.","s"],
 ["odor","bau, aroma","n","There is a bad odor.","Ada bau tidak sedap.","s"],
 ["raider","penyerbu, perampok","n","The raiders came at night.","Para penyerbu datang pada malam hari.","s"],

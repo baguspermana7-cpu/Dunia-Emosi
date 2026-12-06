@@ -30,5 +30,13 @@ onward for words source A does not know. The B2 pass is meaning-only (its exampl
 example always comes from pass B. Human-check sample: `tools/vocab/sample-b2.txt` (levels 5-6 only; the B1 sample
 is left as it was checked).
 
+Hand check of `sample-b2.txt` by the main session: 2 wrong + 1 imprecise of 200, so the stage was rejected until
+fixed. Corrections live in `tools/vocab/overrides.json` (word, shipped meaning, optional example, reason), applied
+last by `08-pack.mjs` and recorded in provenance as source `periksa-tangan (sesi utama)`; law OV in
+`tools/test-prd66b-vocab.mjs` keeps them applied. The same error classes were scanned across levels 1-6 (units whose
+Indonesian look-alike has another size; look-alike adjectives; sound-alike Indonesian words with another sense):
+17 corrections in all. A second sample, `tools/vocab/sample-b2b.txt` (seed 67, none of the first 200), waits for the
+second hand check. A sample file that exists is never rewritten.
+
 Attribution required by CC BY-SA and CC BY: this file and the header of each level file. Under CC BY-SA, the
 derived word bank (frequency ranks, inverted Wiktionary glosses) is shared under CC BY-SA 4.0.

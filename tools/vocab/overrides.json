@@ -1,0 +1,22 @@
+{
+  "note": "PRD-66B hand corrections, applied LAST by tools/vocab/08-pack.mjs so a re-run keeps them. word -> {id (the shipped meaning), pos?, ex?, exId?, why}. Each applied override is recorded in provenance.json as source 'periksa-tangan (sesi utama)'. Found by the main session's hand check of sample-b2.txt (ounce, temporal, cleaver) and the follow-up scan of levels 1-6 for the same error classes: (a) units whose Indonesian look-alike has another size, (b) look-alike adjectives, (c) sound-alike Indonesian words with another sense.",
+  "words": {
+    "ounce": { "id": "ons Inggris (satuan berat, sekitar 28 gram)", "exId": "Tambahkan satu ons Inggris (sekitar 28 gram) mentega.", "why": "(a) Indonesian ons = 100 g; an ounce is about 28 g (hand check sample-b2)" },
+    "temporal": { "id": "berkaitan dengan waktu, duniawi", "ex": "Yesterday and tomorrow are temporal words.", "exId": "Kemarin dan besok adalah kata-kata yang berkaitan dengan waktu.", "why": "(b) 'sementara' is temporary, not temporal (hand check sample-b2)" },
+    "cleaver": { "id": "pisau daging, golok", "why": "(c) a cleaver is a butcher's knife; golok is a machete, so it may not lead (hand check sample-b2)" },
+    "mile": { "id": "mil (satuan jarak, sekitar 1,6 km)", "why": "(a) the meaning must name the unit and its size" },
+    "inch": { "id": "inci (satuan panjang, sekitar 2,5 cm)", "why": "(a) the meaning must name the unit and its size" },
+    "gallon": { "id": "galon Amerika (satuan isi, sekitar 3,8 liter)", "exId": "Beli satu galon (sekitar 3,8 liter) susu.", "why": "(a) an Indonesian galon is the 19-litre water jug; a US gallon is about 3.8 litres" },
+    "acre": { "id": "ekar (satuan luas, sekitar 0,4 hektar)", "why": "(a) 'hektar' was wrong: an acre is about 0.4 hectare" },
+    "sympathetic": { "id": "bersimpati, penuh pengertian", "why": "(b) Indonesian 'simpatik' means likeable, not showing sympathy" },
+    "salad": { "id": "hidangan salad, campuran sayur mentah", "exId": "Saya makan hidangan salad.", "why": "(c) Indonesian 'selada' is lettuce, not a salad" },
+    "lava": { "id": "lava pijar, batuan cair gunung api", "exId": "Lava panas keluar dari gunung berapi.", "why": "(c) Indonesian 'lahar' is a volcanic mudflow, not lava" },
+    "manic": { "id": "sangat bersemangat, menggebu-gebu", "why": "(c) Indonesian 'maniak' is a noun (a maniac or fanatic), not this adjective" },
+    "maple": { "id": "pohon maple", "why": "(c) Indonesian 'mapel' is the school abbreviation for mata pelajaran" },
+    "medallion": { "id": "liontin bundar, medalion", "why": "(c) Indonesian 'medali' is a medal (a prize), not a medallion pendant" },
+    "agency": { "id": "badan, biro, agensi", "exId": "Dia bekerja di biro perjalanan.", "why": "(c) Indonesian 'agen' is an agent (a person), so it may not lead" },
+    "pension": { "id": "uang pensiun, tunjangan pensiun", "why": "(c) Indonesian 'pensiun' alone means retirement; a pension is the money" },
+    "cracker": { "id": "biskuit asin, kraker", "why": "(c) 'kerupuk' is a different, fried food" },
+    "brutal": { "id": "kejam, sangat keras", "exId": "Itu badai yang sangat keras.", "why": "the translation ('dahsyat') did not use the meaning" }
+  }
+}
