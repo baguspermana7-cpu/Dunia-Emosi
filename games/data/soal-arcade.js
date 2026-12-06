@@ -95,7 +95,7 @@
   function next (game, o) {
     var id = GAMES.indexOf(game) >= 0 ? game : 'arkade', skip = {}, q = null, g = grade()
     ;(recent[id] || []).forEach(function (x) { skip[x] = 1 })
-    for (var i = 0; i < 30 && !q; i++) {
+    for (var i = 0; i < 80 && !q; i++) {   // 30 let CI miss 1 ask in 20 (v65.65); about 1 in 300 locally
       var c = null
       var ask = { game: id, context: 'quiz', grade: g, avatar: 'auto', exclude: skip }
       if (o && o.seed != null) ask.seed = o.seed + i * 7919   // a test replays a seed; a page passes nothing

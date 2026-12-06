@@ -520,7 +520,7 @@
       ['lollipop', 'S:obj/lollipop', 'lolipop', "A hard sweet on a stick.", "She licks a red lollipop."],
       ['pie', 'S:obj/pie', 'pai', "A baked food with a crust and fruit or meat inside.", "Mom baked an apple pie."],
       ['pretzel', 'S:obj/pretzel', 'pretzel', "A salty bread tied in a knot shape.", "I ate a salty pretzel."],
-      ['sandwich', 'S:obj/sandwich', 'roti isi', "Two slices of bread with food between them.", "I take a sandwich to school."],
+      ['sandwich', 'S:obj/sandwich', 'roti lapis', "Two slices of bread with food between them.", "I take a sandwich to school."],
       ['spaghetti', 'S:obj/spaghetti', 'spageti', "Long thin noodles, often eaten with red sauce.", "We had spaghetti for dinner."],
       ['sushi', 'S:obj/sushi', 'sushi', "Rice rolled with fish or vegetables, from Japan.", "We ate sushi with chopsticks."],
       ['taco', 'S:obj/taco', 'taco', "A folded crispy shell filled with meat and vegetables.", "He filled his taco with cheese."],

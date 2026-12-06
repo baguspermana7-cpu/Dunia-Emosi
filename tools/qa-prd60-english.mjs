@@ -163,8 +163,9 @@ try {
     const { p, errs } = await open(390, 844)
     const m = await p.evaluate(async () => { const P = window.EnglishPics || {}, keys = Object.keys(P), paths = [...new Set(keys.map(k => P[k][0]))]
       const bad = []; for (const u of paths) { const r = await fetch('../' + u, { method: 'HEAD' }).catch(() => null); if (!r || r.status !== 200) bad.push(u) }
-      return { n: keys.length, files: paths.length, bad, own: keys.filter(k => /^assets\/english\/pics\//.test(P[k][0]) && !P[k][2]).length, happy: P.happy || null, tv: P.tv || null, tele: P.television || null, teeth: P.teeth || null, out: ['foggy', 'station', 'tram', 'phone', 'nurse', 'birthday', 'stop', 'windy', 'hot', 'park'].filter(k => P[k]) } })
-    ok(m.n >= 240 && m.own >= 43 && m.bad.length === 0 && m.happy && /assets\/english\/pics\/happy\.webp$/.test(m.happy[0]) && m.tv && /television\.webp$/.test(m.tv[0]) && m.teeth && m.teeth[2] === 3 && m.out.length === 0 && errs.length === 0,
+      return { n: keys.length, files: paths.length, bad, own: keys.filter(k => /^assets\/english\/pics\//.test(P[k][0]) && !P[k][2]).length, happy: P.happy || null, tv: P.tv || null, tele: P.television || null, teeth: P.teeth || null, out: ['foggy', 'station', 'tram', 'phone', 'nurse', 'birthday', 'stop', 'windy', 'hot', 'park'].filter(k => P[k] && (k !== 'tram' || /^assets\/english\/pics\//.test(P[k][0])))   /* tram: the Fluent picture read as a train; the owner-sheet tram (assets/db/vehicles/052, pantograph) is fine */ } })
+    // own >= 28 (was 43): 13 words now use the same Fluent artwork through the Spelling Adventure copy (PRD-66C S1, 2026-12-06), and 7 more words gained a picture
+    ok(m.n >= 240 && m.own >= 28 && m.bad.length === 0 && m.happy && /assets\/english\/pics\/happy\.webp$/.test(m.happy[0]) && m.tv && /television\.webp$/.test(m.tv[0]) && m.teeth && m.teeth[2] === 3 && m.out.length === 0 && errs.length === 0,
       `60D new pictures: ${m.n} key words, ${m.own} with a new picture, ${m.files} files of which ${m.bad.length} do not answer 200 ${m.bad[0] || ''}; "tv" shares the television picture (${m.tv && m.tv[0]}); "teeth" drawn ${m.teeth && m.teeth[2]} times; rejected words present: ${m.out.join(',') || 'none'}; errors ${errs.length}`)
     await p.close()
   }
