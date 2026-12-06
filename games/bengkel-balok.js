@@ -515,6 +515,34 @@
     }
   }
 
+  // the shared reward book (PRD-22): one badge per milestone, the first time this child reaches it
+  const BADGE_KEY = 'bengkel-balok-badges'
+  const BADGES = {
+    balok_pertama: 'Balok pertama terpasang', petak_20: 'Bangunan 20 petak', petak_100: 'Bangunan 100 petak',
+    corak_pertama: 'Balok bercorak pertama', tokoh_pertama: 'Tokoh balok pertama', tokoh_tiga: 'Tiga tokoh balok',
+    tokoh_tumbuh: 'Tokoh balok bertambah besar', karya_disimpan: 'Karya pertama disimpan', karya_diunduh: 'Karya diunduh sebagai gambar'
+  }
+  function earned() {
+    try { const list = JSON.parse(avatarScopedGet(BADGE_KEY, '[]')); return Array.isArray(list) ? list : [] } catch (error) { return [] }
+  }
+  function award(milestone) {
+    const list = earned()
+    if (!BADGES[milestone] || list.includes(milestone)) return
+    avatarScopedSet(BADGE_KEY, JSON.stringify(list.concat(milestone)))
+    try { if (globalThis.DuniaEmit) DuniaEmit('reward', { id: 'bengkel_' + milestone, kind: 'badge', src: 'bengkel', title: BADGES[milestone] }) } catch (error) { /* the book is optional: the build stays */ }
+    notice('Lencana baru di buku koleksi: ' + BADGES[milestone])
+  }
+  function milestones(grew) {
+    const cells = groups.reduce((n, group) => n + group.length, 0)
+    if (state.stamps.length) award('balok_pertama')
+    if (cells >= 20) award('petak_20')
+    if (cells >= 100) award('petak_100')
+    if (state.stamps.some(stamp => stamp.pattern)) award('corak_pertama')
+    if (living.length) award('tokoh_pertama')
+    if (living.length >= 3) award('tokoh_tiga')
+    if (grew) award('tokoh_tumbuh')
+  }
+
   function change(next) {
     if (state === next) return
     const before = living
@@ -522,9 +550,11 @@
     groups = core.groups(state)
     census()
     // a character that just grew hops for joy
-    if (!reduced()) for (const body of living) { const old = before.find(b => b.faces.some(face => body.faces.includes(face))); if (old && body.cells.length > old.cells.length) hops.set(body.faces[0], performance.now()) }
+    let grew = false
+    for (const body of living) { const old = before.find(b => b.faces.some(face => body.faces.includes(face))); if (old && body.cells.length > old.cells.length) { grew = true; if (!reduced()) hops.set(body.faces[0], performance.now()) } }
     live()
     if (!save()) notice('Penyimpanan perangkat tidak tersedia')
+    milestones(grew)
     render()
   }
 
@@ -544,6 +574,7 @@
       link.download = 'bengkel-balok.png'
       link.click()
       setTimeout(() => URL.revokeObjectURL(url), 1000)
+      award('karya_diunduh')
     })
   }
 
@@ -865,6 +896,7 @@
       const saved = save()
       saveDialog.close()
       notice(saved ? 'Karya tersimpan' : 'Karya tidak dapat disimpan')
+      if (saved && state.stamps.length) award('karya_disimpan')
     }
     $('slot').onchange = () => {
       save()

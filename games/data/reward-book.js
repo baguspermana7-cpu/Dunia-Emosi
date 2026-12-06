@@ -14,7 +14,7 @@
   'use strict'
   if (W.RewardBook) return
   var KEY = 'dunia-reward-book', MIGRATED = 'dunia-reward-book-migrated'
-  var SRC = { hub: 'Permainan', obstacle: 'Kereta', timmy: 'Timmy Kapal', kosakata: 'Kosakata', english: 'English' }   // kosakata: one badge per finished topic (PRD-63 B6)
+  var SRC = { hub: 'Permainan', obstacle: 'Kereta', timmy: 'Timmy Kapal', kosakata: 'Kosakata', english: 'English', bengkel: 'Bengkel Balok' }   // kosakata: one badge per finished topic (PRD-63 B6)
   var HUB_ICON = { first_star: 'star1', ten_stars: 'star2', fifty_stars: 'trophy', hundred_stars: 'crown-jewel', letter_master: 'medal',
     count_master: 'medal-silver', driver_master: 'rank-gold', picture_master: 'rank-silver', word_master: 'medal-gold2', trace_master: 'rosette',
     all_games: 'crown', streak3: 'winner', hard_mode: 'juara' }
@@ -60,7 +60,7 @@
   }
 
   function icon (e) {
-    var name = e.src === 'hub' ? (HUB_ICON[e.id] || 'medal') : e.src === 'timmy' ? 'first' : (e.src === 'kosakata' || e.src === 'english') ? 'rosette'
+    var name = e.src === 'hub' ? (HUB_ICON[e.id] || 'medal') : e.src === 'timmy' ? 'first' : e.src === 'bengkel' ? 'trophy-silver' :(e.src === 'kosakata' || e.src === 'english') ? 'rosette'
       : e.kind === 'sticker' ? 'sparkle' : e.kind === 'horn' ? 'rank-bronze' : /_route_complete$/.test(e.id) ? 'trophy-silver' : 'medal-bronze'
     var src = W.UISprites ? W.UISprites.path('badge', name) : ''
     return src ? '<img src="' + src + '" alt="" decoding="async">' : '<span class="rb-dot"></span>'
