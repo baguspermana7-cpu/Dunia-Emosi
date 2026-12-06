@@ -1,6 +1,11 @@
 {
   "note": "PRD-66B hand corrections, applied LAST by tools/vocab/08-pack.mjs so a re-run keeps them. word -> {id (the shipped meaning), pos?, ex?, exId?, why}. Each applied override is recorded in provenance.json as source 'periksa-tangan (sesi utama)'. Found by the main session's hand check of sample-b2.txt (ounce, temporal, cleaver) and the follow-up scan of levels 1-6 for the same error classes: (a) units whose Indonesian look-alike has another size, (b) look-alike adjectives, (c) sound-alike Indonesian words with another sense.",
   "words": {
+    "tab": { "id": "lembar halaman di peramban, label, tagihan", "why": "(c) the example 'Open a new tab' is the browser tab, which the meaning list lacked (hand check sample-b2b)" },
+    "goldfish": { "id": "ikan koki, ikan mas koki", "why": "(c) 'ikan mas' is the common carp, not a goldfish (hand check sample-b2b)" },
+    "meltdown": { "id": "amukan, ledakan emosi, pelelehan inti reaktor", "why": "the example is a child's tantrum; 'kehancuran' alone did not fit it (hand check sample-b2b)" },
+    "debut": { "id": "penampilan pertama", "ex": "The singer made her debut last year.", "exId": "Penyanyi itu tampil pertama kali tahun lalu.", "why": "'first debut' is redundant English (hand check sample-b2b)" },
+    "partridge": { "id": "burung partridge (sejenis ayam hutan kecil)", "why": "a partridge is neither the Indonesian ayam hutan nor a quail; name the bird (hand check sample-b2b)" },
     "ounce": { "id": "ons Inggris (satuan berat, sekitar 28 gram)", "exId": "Tambahkan satu ons Inggris (sekitar 28 gram) mentega.", "why": "(a) Indonesian ons = 100 g; an ounce is about 28 g (hand check sample-b2)" },
     "temporal": { "id": "berkaitan dengan waktu, duniawi", "ex": "Yesterday and tomorrow are temporal words.", "exId": "Kemarin dan besok adalah kata-kata yang berkaitan dengan waktu.", "why": "(b) 'sementara' is temporary, not temporal (hand check sample-b2)" },
     "cleaver": { "id": "pisau daging, golok", "why": "(c) a cleaver is a butcher's knife; golok is a machete, so it may not lead (hand check sample-b2)" },
