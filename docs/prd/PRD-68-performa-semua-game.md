@@ -36,6 +36,23 @@ Alat baru `tools/perf-census.mjs`, satu baris per halaman game (35 halaman + hub
 Keluaran: `docs/perf/census-YYYY-MM-DD.md` + JSON. Halaman diurutkan dari yang terburuk. Angka dari headless dengan
 kompositor perangkat lunak: dipakai untuk membandingkan sebelum/sesudah di mesin yang sama, bukan angka HP nyata.
 
+### 3.1 Temuan pertama (2026-12-06): headless tanpa GPU menipu
+
+Sensus pertama (tanpa flag GPU) menaruh lima game Pixi di dasar: ducky-volley 4 fps, monster-candy 4, bawah-laut 5,
+birds 5, pokemon-run 10, dengan tugas panjang sekitar 10 detik dari 10 detik dan jeda ketuk 416-952 ms. Dua uji
+kendali membalik kesimpulan itu:
+
+| monster-candy, CPU 4x lambat | fps median / p5 | tugas panjang | ketuk |
+|---|---|---|---|
+| headless, WebGL perangkat lunak | 5 / 3 | 46, 9.581 ms | 616 ms |
+| sama, lapisan sinema mati (`?nocine=1`) | 4 / 3 | 40, 9.701 ms | 672 ms |
+| headless dengan GPU (`--use-angle=gl`) | 60 / 60 | 0 | 72 ms |
+| headless dengan GPU (`--use-angle=vulkan`) | 60 / 60 | 0 | 80 ms |
+
+Jadi beban itu milik WebGL tiruan di CPU, bukan milik game, dan lapisan sinema tidak berperan. Sensus resmi memakai
+`CENSUS_GPU=gl`. HP tanpa akselerasi WebGL memang akan seburuk baris pertama; `DuniaQuality` (68B) harus mengenali
+`renderer` perangkat lunak (WEBGL_debug_renderer_info: SwiftShader/llvmpipe) dan turun ke tier 0.
+
 ## 4. Langkah 68B — satu sumber kualitas: `DuniaQuality`
 
 - Satu modul kecil yang dipakai semua game: `DuniaQuality.tier` (0/1/2), `on(change)`, aturan naik/turun dari fps yang

@@ -23,7 +23,8 @@ const q = (a, p) => { if (!a.length) return 0; const b = [...a].sort((x, y) => x
 const { default: puppeteer } = await import('puppeteer')
 const rows = []
 for (const p of pages) {
-  const b = await puppeteer.launch({ headless: 'new', args: ['--no-sandbox', '--disable-audio-output'] })
+  const GPU = process.env.CENSUS_GPU ? ['--enable-gpu', '--ignore-gpu-blocklist', '--use-gl=angle', '--use-angle=' + process.env.CENSUS_GPU] : []
+  const b = await puppeteer.launch({ headless: 'new', args: ['--no-sandbox', '--disable-audio-output', ...GPU] })
   const row = { page: p }
   try {
     const pg = await b.newPage()
@@ -38,7 +39,7 @@ for (const p of pages) {
     const errs = []
     pg.on('pageerror', e => errs.push(String(e.message).slice(0, 120)))
     await pg.evaluateOnNewDocument(PROBE)
-    await pg.goto(`${BASE}/games/${p}`, { waitUntil: 'networkidle2', timeout: 60000 })
+    await pg.goto(`${BASE}/games/${p}`, { waitUntil: 'load', timeout: 60000 }); await new Promise(r => setTimeout(r, 2500))
     row.lcp = Math.round(await pg.evaluate(() => window.__census.lcp))
     row.kb = Math.round(bytes / 1024); row.jsKb = Math.round(js / 1024); row.reqs = reqs
     await pg.evaluate(() => { window.__census.long = [] })
@@ -56,7 +57,7 @@ for (const p of pages) {
     await pg.evaluate(() => { window.__census.ev = []; addEventListener('beforeunload', () => {}, { once: true }) })
     const url0 = pg.url()
     for (let i = 0; i < 10 && pg.url() === url0; i++) {
-      await pg.touchscreen.tap(60 + ((i * 97) % 270), 330 + ((i * 53) % 260))
+      try { await pg.touchscreen.tap(60 + ((i * 97) % 270), 330 + ((i * 53) % 260)) } catch (e) { row.note = 'tap: ' + String(e.message).slice(0, 60); break }
       await new Promise(r => setTimeout(r, 350))
     }
     if (pg.url() === url0) {
