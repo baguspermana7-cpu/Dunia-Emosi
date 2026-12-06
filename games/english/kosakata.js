@@ -70,6 +70,7 @@
     var w = ws.find(function (x) { return PICS[x.en.toLowerCase()] })
     if (w) return '<span class="kv-unit-pic" aria-hidden="true"><img src="../' + PICS[w.en.toLowerCase()][0] + Q + '" alt="" decoding="async" loading="lazy"></span>'
     for (var k = 0; ART && k < ws.length; k++) { var plan = ART.plan(ws[k].en, {}), h = plan.length ? ART.html(plan.slice(0, 1), {}) : ''; if (/<(svg|img)\b/.test(h)) return '<span class="kv-unit-pic en-scene" aria-hidden="true">' + h + '</span>' }   // a drawn picture, not a text-only calendar leaf
+    if (BANK && isBank(topic)) for (k = 0; k < ws.length; k++) { var bw = BANK.lookup(ws[k].en); if (bw && bw.pic) return '<span class="kv-unit-pic" aria-hidden="true"><img src="../' + bw.pic + Q + '" alt="" decoding="async" loading="lazy"></span>' }   // a bank unit: a word picture from the bank (Kata umum 5 had none of the others)
     var b = UNIT_BADGE[topic] || '', src = b.indexOf('/') >= 0 ? b : (PICS[b] ? PICS[b][0] : '')   // no word of the unit has a picture: the topic's badge
     return src ? '<span class="kv-unit-pic" aria-hidden="true"><img src="../' + src + Q + '" alt="" decoding="async" loading="lazy"></span>' : ''
   }
