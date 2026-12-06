@@ -235,6 +235,8 @@ if [ "${CI_SMOKE:-}" = "1" ]; then
   run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd65-sim-feedback.mjs
   echo "== update helper never swallows a navigation: a link after SW_UPDATED lands on its page (sw-reload.js)"
   run env QA_BASE="http://127.0.0.1:$port" node tools/qa-sw-reload-nav.mjs
+  echo "== responsive matrix: 9 viewports, no sideways scroll, nothing clipped, images in proportion, tap targets (owner 2026-12-06). english-kosakata joins when PRD-69A fixes its 14-18 px scroll"
+  run env QA_BASE="http://127.0.0.1:$port" QA_PAGES='^(english-adventure|relokasi|pindah|visa|koper|larangan|ujian)' node tools/qa-responsive-matrix.mjs
   echo "== Relocation to UAE audit: every control tapped, damaged saved data, backup/restore, child delete, exam submit (PRD-59 8.15)"
   run env AUDIT_FAST=1 QA_BASE="http://127.0.0.1:$port" node tools/qa-prd59-audit.mjs
   run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd59-ux.mjs
