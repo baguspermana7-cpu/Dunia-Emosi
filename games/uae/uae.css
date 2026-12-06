@@ -157,7 +157,14 @@ a { color: var(--u-act); }
 .u-opt[aria-checked="true"] { border-color: var(--u-act-face); }
 .u-opt.is-right { border-color: var(--u-done); background: var(--u-done-bg); }
 .u-opt.is-wrong { border-color: var(--u-warn); background: var(--u-warn-bg); }
+/* PRD-65 §4: a marked option carries an icon and a hidden word, not colour only */
+.u-opt.is-right, .u-opt.is-wrong { grid-template-columns: 36px minmax(0, 1fr) 22px; }
+.u-opt.is-right .u-icon { color: var(--u-done); }
+.u-opt.is-wrong .u-icon { color: var(--u-warn); }
+.u-vh { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
 .u-explain { margin-top: 12px; }
+.u-explain .u-en { display: block; font-size: 14px; color: var(--u-muted); font-weight: 400; margin-top: 4px; }
+#r-list[data-f="wrong"] > [data-ok="true"] { display: none; }
 .u-sign { width: 140px; height: 140px; margin: 12px auto 0; display: block; }
 .u-timer { font-variant-numeric: tabular-nums; font-weight: 800; }
 .u-score { font-family: var(--u-display); font-size: 48px; }

@@ -85,21 +85,26 @@
     $('q-timer').textContent = 'Sisa ' + Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0')
   }
   function renderQ() {
-    var item = run.qs[run.i], q = item.q, picked = run.picks[run.i], answered = picked != null && run.kind !== 'exam'
+    var item = run.qs[run.i], q = item.q, picked = run.picks[run.i], answered = picked != null
     $('q-count').textContent = 'Soal ' + (run.i + 1) + ' dari ' + run.qs.length + (run.kind === 'exam' ? ', terjawab ' + run.picks.filter(function (x) { return x != null }).length : '')
     $('q-topic').textContent = topicTitle(q.topic)
     $('q-text').innerHTML = en() ? esc(q.q.en) : esc(q.q.id) + '<span class="u-q-en" lang="en">' + esc(q.q.en) + '</span>'
     $('q-sign').innerHTML = q.sign ? UAESigns.show(q.sign, 'Rambu pada soal ini') : ''
     $('q-opts').innerHTML = item.order.map(function (oi, k) {
-      var cls = 'u-opt'
-      if (answered) { if (oi === q.a) cls += ' is-right'; else if (oi === picked) cls += ' is-wrong' }
-      return '<button type="button" role="radio" class="' + cls + '" data-act="pick" data-oi="' + oi + '" aria-checked="' + (picked === oi) + '"' + (answered ? ' aria-disabled="true"' : '') + '><span class="u-k">' + 'ABCD'[k] + '</span><span>' + bi(q.opts[oi]) + '</span></button>'
+      var cls = 'u-opt', mark = ''
+      // PRD-65 §4: right/wrong is an icon and a word too, never colour only
+      if (answered) {
+        if (oi === q.a) { cls += ' is-right'; mark = '<svg class="u-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg><span class="u-vh">' + (en() ? 'Correct' : 'Benar') + '</span>' }
+        else if (oi === picked) { cls += ' is-wrong'; mark = '<svg class="u-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><span class="u-vh">' + (en() ? 'Wrong' : 'Salah') + '</span>' }
+      }
+      return '<button type="button" role="radio" class="' + cls + '" data-act="pick" data-oi="' + oi + '" aria-checked="' + (picked === oi) + '"' + (answered ? ' aria-disabled="true"' : '') + '><span class="u-k">' + 'ABCD'[k] + '</span><span>' + bi(q.opts[oi]) + '</span>' + mark + '</button>'
     }).join('')
     var ex = $('q-explain')
     if (answered) {
       ex.hidden = false
-      ex.innerHTML = '<p><b>' + (picked === q.a ? 'Benar.' : 'Belum tepat. Jawaban: ' + esc(en() ? q.opts[q.a].en : q.opts[q.a].id) + '.') + '</b></p><p>' + esc(en() ? q.ex.en : q.ex.id) + '</p>' +
-        '<p class="u-muted u-small">' + (q.rule ? esc(q.rule) + '. ' : '') + 'Dasar: <a href="' + esc(q.src) + '" target="_blank" rel="noopener">sumber</a>, dicek ' + esc(q.asOf) + '.</p>'
+      var right = picked === q.a, ans = q.opts[q.a]
+      ex.innerHTML = '<p><b>' + bi(right ? { id: 'Benar.', en: 'Correct.' } : { id: 'Belum tepat. Jawaban: ' + ans.id + '.', en: 'Not quite. Answer: ' + ans.en + '.' }) + '</b></p><p>' + bi(q.ex) + '</p>' +
+        '<p class="u-muted u-small">' + (q.rule ? esc(q.rule) + '. ' : '') + (en() ? 'Basis: ' : 'Dasar: ') + '<a href="' + esc(q.src) + '" target="_blank" rel="noopener">' + (en() ? 'source' : 'sumber') + '</a>, ' + (en() ? 'checked ' : 'dicek ') + esc(q.asOf) + '.</p>'
     } else ex.hidden = true
     $('q-prev').disabled = run.i === 0
     var emptyN = run.kind === 'exam' ? run.qs.filter(function (q, i) { return run.picks[i] == null }).length : 0, asking = emptyN && Date.now() - submitArmed <= 6000
@@ -108,31 +113,46 @@
     $('q-quit').textContent = 'Keluar'
   }
   function pick(oi) {
-    if (run.kind !== 'exam' && run.picks[run.i] != null) return
+    // PRD-65 §4: an answer locks, in the exam too, and is recorded once, here
+    if (run.picks[run.i] != null) return
     run.picks[run.i] = oi
     var q = run.qs[run.i].q
-    if (run.kind !== 'exam') { saved = Q.record(saved, q.id, oi === q.a); persist() }
+    saved = Q.record(saved, q.id, oi === q.a); persist()
     renderQ()
+    $('q-next').focus({ preventScroll: true })
+    // the sticky top bar and the answer bar + tab bar cover the screen edges: keep the explanation clear of them
+    var ex = $('q-explain'), nav = document.querySelector('.u-qnav').getBoundingClientRect()
+    ex.style.scrollMarginTop = document.querySelector('.u-top').getBoundingClientRect().bottom + 'px'
+    ex.style.scrollMarginBottom = Math.max(0, innerHeight - Math.min(innerHeight, nav.top)) + 'px'
+    ex.scrollIntoView({ block: 'nearest' })
   }
   function finish() {
     clearInterval(tick); $('q-timer').hidden = true
     var g = Q.grade(run, B.format), secs = Math.round((Date.now() - run.t0) / 1000)
     if (run.kind === 'exam') {
-      // a question left empty is not practice: it does not go into the wrong list
-      run.qs.forEach(function (item, i) { if (run.picks[i] != null) saved = Q.record(saved, item.q.id, run.picks[i] === item.q.a) })
+      // answers were recorded at tap time (pick); a question left empty is not practice and stays out of the wrong list
       saved.history = (saved.history || []).concat([{ date: F.today ? F.today() : new Date().toISOString().slice(0, 10), score: g.score, total: g.total, pass: g.pass, secs: secs, byTopic: g.byTopic }])
       persist()
     }
     $('r-score').textContent = g.score + ' / ' + g.total
     $('r-verdict').textContent = run.kind === 'exam' ? (g.pass ? 'Lulus simulasi.' : 'Belum lulus. Batas lulus ' + B.format.pass + ' dari ' + B.format.count + '.') : (g.pass ? 'Bagus, topik ini sudah kuat.' : 'Ulangi topik ini sekali lagi.')
     $('r-topics').innerHTML = Object.keys(g.byTopic).map(function (t) { var x = g.byTopic[t]; return '<tr><td>' + esc(topicTitle(t)) + '</td><td>' + x[0] + ' / ' + x[1] + '</td></tr>' }).join('')
-    $('r-list').innerHTML = run.qs.map(function (item, i) {
-      var q = item.q, p = run.picks[i]
-      return p === q.a ? '' : '<div class="u-panel u-stack"><p><b>' + esc(en() ? q.q.en : q.q.id) + '</b></p>' + (q.sign ? UAESigns.show(q.sign) : '') + (p == null ? '<p class="u-wait">Tidak dijawab</p>' : '<p class="u-wait">Jawaban Anda: ' + esc(en() ? q.opts[p].en : q.opts[p].id) + '</p>') + '<p class="u-right-ans"><b>Jawaban benar: ' + esc(en() ? q.opts[q.a].en : q.opts[q.a].id) + '</b></p><p class="u-muted">' + esc(en() ? q.ex.en : q.ex.id) + '</p></div>'
-    }).join('') || '<p class="u-muted">Semua benar.</p>'
+    // PRD-65 §4: every question of the run, wrong and unanswered first; the filter shows the wrong ones or all
+    var nWrong = g.total - g.score, order = run.qs.map(function (_, i) { return i })
+    order = order.filter(function (i) { return run.picks[i] !== run.qs[i].q.a }).concat(order.filter(function (i) { return run.picks[i] === run.qs[i].q.a }))
+    $('r-list').innerHTML = order.map(function (i) {
+      var q = run.qs[i].q, p = run.picks[i], ok = p === q.a
+      return '<div class="u-panel u-stack" data-ok="' + ok + '"><p><b>' + esc(en() ? q.q.en : q.q.id) + '</b></p>' + (q.sign ? UAESigns.show(q.sign) : '') + (p == null ? '<p class="u-wait">Tidak dijawab</p>' : '<p class="' + (ok ? 'u-right-ans' : 'u-wait') + '">Jawaban Anda: ' + esc(en() ? q.opts[p].en : q.opts[p].id) + '</p>') + '<p class="u-right-ans"><b>Jawaban benar: ' + esc(en() ? q.opts[q.a].en : q.opts[q.a].id) + '</b></p><p class="u-muted">' + esc(en() ? q.ex.en : q.ex.id) + '</p></div>'
+    }).join('')
+    $('r-f-wrong').disabled = !nWrong
+    rfilter(nWrong ? 'wrong' : 'all')
     $('r-redo').disabled = !Q.wrongList(B, saved).length
     run = null
     show('v-result')
+  }
+  function rfilter(v) {
+    $('r-list').dataset.f = v
+    $('r-f-wrong').setAttribute('aria-pressed', String(v === 'wrong')); $('r-f-all').setAttribute('aria-pressed', String(v === 'all'))
   }
 
   // ---------- licence steps (workflow engine, same as the document checklist) ----------
@@ -203,6 +223,7 @@
       if (run && run.kind === 'exam' && Date.now() - quitArmed > 3000) { quitArmed = Date.now(); b.textContent = 'Keluar? Ujian tidak dihitung'; return }
       clearInterval(tick); run = null; renderHome()
     }
+    else if (a === 'rfilter') rfilter(b.dataset.v)
     else if (a === 'home') { clearInterval(tick); run = null; renderHome() }
     else if (a === 'process') renderProcess()
     else if (a === 'pgo') renderProcess(b.dataset.id)

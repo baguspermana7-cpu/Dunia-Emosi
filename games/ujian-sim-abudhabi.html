@@ -92,7 +92,8 @@
     <div class="u-hero"><h1>Hasil</h1><p class="u-score" id="r-score"></p><p id="r-verdict"></p></div>
     <table class="u-hist u-sec"><thead><tr><th>Topik</th><th>Benar</th></tr></thead><tbody id="r-topics"></tbody></table>
     <div class="u-row u-sec"><button type="button" class="u-btn u-btn-primary" data-act="home">Kembali</button><button type="button" class="u-btn" id="r-redo" data-act="wrong">Ulang yang salah</button></div>
-    <h2 class="u-sec">Yang perlu diulang</h2>
+    <h2 class="u-sec" id="r-list-h">Pembahasan</h2>
+    <div class="u-row u-sec" role="group" aria-labelledby="r-list-h"><button type="button" class="u-chip" id="r-f-wrong" data-act="rfilter" data-v="wrong" aria-pressed="true">Salah saja</button><button type="button" class="u-chip" id="r-f-all" data-act="rfilter" data-v="all" aria-pressed="false">Semua</button></div>
     <div class="u-stack u-sec" id="r-list"></div>
   </section>
 
