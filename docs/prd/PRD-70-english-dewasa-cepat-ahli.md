@@ -9,8 +9,9 @@ Pemilik, 2026-12-06: "Kosakata kok masih 649. Kan saya bilang harus ada 15000-20
   belum dibangun. Data dewasa di mesin pelajaran: 5.083 kalimat, 3.221 cocok untuk Rangkai.
 - Tingkat "Dewasa" hari ini hanya memilih kalimat percakapan di UAE. Belum ada tes awal, belum ada target, belum ada
   jadwal harian, belum ada ukuran kemajuan.
-- Aturan pemilik: tidak ada TTS dan tidak ada klip suara baru (2026-12-06). Latihan mendengar hanya memakai klip
-  rekaman yang sudah ada. Batas ini ditulis terang di layar dewasa.
+- Aturan pemilik, diperbarui 2026-12-06 sore: suara bahasa Inggris boleh ("Saya berubah pikiran iya ada TTS" dan
+  "Yg butuh tts itu english aja"). Klipnya dibuat lebih dulu dan diperiksa (PRD-71), diputar lewat `DuniaVoice`, bisa
+  dibisukan per anggota keluarga, dengan kecepatan 0,8x untuk latihan dengar. Tidak ada suara Indonesia.
 
 ## 2. Anggapan (pemilik boleh mengubah)
 
@@ -66,7 +67,7 @@ situasi (3 menit). Sesi bisa dihentikan kapan saja dan dilanjutkan.
 | D3 sesi harian berisi 20 kata baru, ulangan yang jatuh tempo, 5 Rangkai, 1 bacaan; selesai dalam 15-25 menit pada pengguna simulasi | gate browser dengan ketukan sungguhan |
 | D4 bacaan: bagian kata yang belum dikenal <= 5 % untuk pengguna dengan 1.000 kata dikenal | uji node atas teks dan kata |
 | D5 kemajuan tersimpan per anggota keluarga dan tetap ada setelah dimuat ulang serta saat luring | gate browser |
-| D6 tidak ada TTS dan tidak ada permintaan klip suara yang tidak ada (0 audio 404) | gate browser |
+| D6 suara hanya lewat `DuniaVoice` (0 panggilan `speechSynthesis`), bisu dihormati, 0 permintaan audio 404 | gate browser (`qa-prd71-voice` diperluas ke layar dewasa) |
 | D7 a11y: target >= 48 px, kontras >= 4,5, tidak ada geser ke samping di 390x844, 844x390, 1280x800 | qa-game-a11y + gate baru |
 
 ## 6. Tahap
@@ -80,7 +81,8 @@ situasi (3 menit). Sesi bisa dihentikan kapan saja dan dilanjutkan.
 
 ## 7. Batas yang jujur
 
-- Tanpa suara, latihan mendengar dan berbicara tidak bisa dilatih di aplikasi. Layar dewasa menyarankan latihan
-  bicara di luar aplikasi, misalnya membaca kalimat dengan suara keras.
+- Latihan mendengar memakai klip kata (595 lolos uji Whisper hari ini); klip kalimat dan bank kata menyusul di
+  PRD-71B dan 71C. Sampai klip kalimat ada, latihan dengar dewasa memakai kata saja. Berbicara tetap dilatih di luar
+  aplikasi, misalnya membaca kalimat dengan suara keras: aplikasi tidak merekam suara.
 - "Mahir dalam waktu cepat" di sini berarti 3.000 kata dan pola dasar dalam sekitar 5 bulan bila belajar 20 menit
   sehari. Itu target, bukan janji. Tes mingguan menunjukkan apakah target itu tercapai.
