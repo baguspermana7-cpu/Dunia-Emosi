@@ -284,10 +284,75 @@
   }
 
   /* ── exercise generation ─────────────────────────────────────────────── */
+  /* compose: 1 = on. Its weight is not a number of its own: it takes COMPOSE_SHARE of the draw (see pickType) */
   var WEIGHTS = {
-    kecil:   { mudah: { choose: 4, cloze: 3, order: 1, spell: 2, reply: 1 }, sedang: { choose: 3, cloze: 3, order: 2, spell: 2, reply: 1 }, sulit: { choose: 2, cloze: 3, order: 2, spell: 3, reply: 2 } },
-    sd:      { mudah: { choose: 3, cloze: 3, order: 2, spell: 2, reply: 1 }, sedang: { choose: 2, cloze: 3, order: 3, spell: 2, reply: 2 }, sulit: { choose: 1, cloze: 3, order: 3, spell: 3, reply: 3 } },
-    dewasa:  { mudah: { choose: 2, cloze: 3, order: 3, spell: 1, reply: 3 }, sedang: { choose: 1, cloze: 3, order: 3, spell: 2, reply: 3 }, sulit: { choose: 0, cloze: 3, order: 3, spell: 2, reply: 4 } }
+    kecil:   { mudah: { choose: 4, cloze: 3, order: 1, spell: 2, reply: 1, compose: 1 }, sedang: { choose: 3, cloze: 3, order: 2, spell: 2, reply: 1, compose: 1 }, sulit: { choose: 2, cloze: 3, order: 2, spell: 3, reply: 2, compose: 1 } },
+    sd:      { mudah: { choose: 3, cloze: 3, order: 2, spell: 2, reply: 1, compose: 1 }, sedang: { choose: 2, cloze: 3, order: 3, spell: 2, reply: 2, compose: 1 }, sulit: { choose: 1, cloze: 3, order: 3, spell: 3, reply: 3, compose: 1 } },
+    dewasa:  { mudah: { choose: 2, cloze: 3, order: 3, spell: 1, reply: 3, compose: 1 }, sedang: { choose: 1, cloze: 3, order: 3, spell: 2, reply: 3, compose: 1 }, sulit: { choose: 0, cloze: 3, order: 3, spell: 2, reply: 4, compose: 1 } }
+  }
+  /* ── compose ("Rangkai", PRD-66A): the Indonesian sentence is shown, the English one is built from word tiles ──
+     tier by level band: 1-6 R1-R2, 7-14 R2-R3, 15-22 R3-R4, 23-30 R4-R5, the upper half of a band on the higher tier;
+     kecil stops at R3. A sentence too short for its tier falls to the nearest lower tier it fits; none: not offered */
+  var COMPOSE_BANDS = [[1, 6, 1], [7, 14, 2], [15, 22, 3], [23, 30, 4]]
+  var COMPOSE_WORDS = [null, [3, 4], [3, 6], [5, 7], [6, 9], [6, 9]]           // words in the sentence, per tier
+  var COMPOSE_SHARE = [0.3, 0.45]                                              // of the exercises: levels 1-6, from 7
+  var WRONG_FORM = { is: 'are', are: 'is', am: 'is', was: 'were', were: 'was', has: 'have', have: 'has', do: 'does', does: 'do', go: 'goes', goes: 'go', a: 'an', an: 'a' }
+  var ORDER_WORDS = 'what where when who why how which always never often usually sometimes today tomorrow yesterday here there now'.split(' ')
+  function composeBand (level) {
+    for (var i = 0; i < COMPOSE_BANDS.length; i++) if (level >= COMPOSE_BANDS[i][0] && level <= COMPOSE_BANDS[i][1]) return COMPOSE_BANDS[i]
+    return null
+  }
+  function composeTarget (mode, level) {
+    var b = composeBand(level)
+    if (!b) return 0
+    var t = b[2] + (level - b[0] >= (b[1] - b[0] + 1) / 2 ? 1 : 0)
+    return mode === 'kecil' ? Math.min(3, t) : t
+  }
+  function composeFits (row, t) {
+    var n = tokenize(row.en).length
+    return n >= COMPOSE_WORDS[t][0] && n <= COMPOSE_WORDS[t][1] && (t < 5 || kwIndex(row) >= 0)
+  }
+  function composeTier (row) {
+    for (var t = composeTarget(row.mode, row.level); t >= 1; t--) if (composeFits(row, t)) return t
+    return 0
+  }
+  function capLike (src, w) { return /^[A-Z]/.test(src) ? w.charAt(0).toUpperCase() + w.slice(1) : w }
+  /* a wrong form of one answer word (is/are, a/an, go/goes, the key noun with or without its plural s), or null */
+  function wrongForm (row, words, rnd) {
+    var lows = words.map(function (w) { return stripPunct(w).toLowerCase() })
+    var order = shuffle(lows.map(function (w, i) { return i }), rnd)
+    for (var k = 0; k < order.length; k++) {
+      var i = order[k], w = lows[i], f = WRONG_FORM[w]
+      if (!f && w === row.kw && /\.n$/.test(row.cls) && /^[a-z]{3,}$/.test(w)) f = /[^s]s$/.test(w) ? w.slice(0, -1) : /s$/.test(w) ? '' : w + 's'
+      if (f && lows.indexOf(f) < 0) return capLike(stripPunct(words[i]), f)
+    }
+    return null
+  }
+  function composeDistractors (idx, row, words, tier, rnd) {
+    var want = tier === 1 ? 0 : tier === 2 ? 1 : 3, out = [], used = {}, b = composeBand(row.level)
+    words.forEach(function (w) { used[stripPunct(w).toLowerCase()] = 1 })
+    function add (w) { var k = stripPunct(w || '').toLowerCase(); if (k && !used[k] && out.length < want) { used[k] = 1; out.push(stripPunct(w)) } }
+    if (tier >= 3) add(wrongForm(row, words, rnd))
+    if (tier >= 4) add(shuffle(ORDER_WORDS, rnd).filter(function (w) { return !used[w] })[0])
+    for (var tries = 0; tries < 60 && out.length < want; tries++) {
+      var list = idx.byLevel[row.mode][b[0] + Math.floor(rnd() * (b[1] - b[0] + 1))] || []
+      var r = list[Math.floor(rnd() * list.length)]
+      if (!r || r.sid === row.sid) continue
+      var t = tokenize(r.en), j = Math.floor(rnd() * t.length), w = stripPunct(t[j])
+      add(w === 'I' || (j > 0 && /^[A-Z]/.test(w)) ? w : w.toLowerCase())                     // a name keeps its capital
+    }
+    return out
+  }
+  function buildCompose (idx, row, ex, rnd) {
+    var tier = composeTier(row), words = tokenize(row.en), last = words[words.length - 1], endP = /[.?!]$/.test(last) ? last.slice(-1) : ''
+    if (endP) words[words.length - 1] = last.slice(0, -1)
+    var fixed = tier === 1 ? 1 : 0, typeAt = tier === 5 ? kwIndex(row) : -1
+    var own = words.filter(function (w, i) { return i >= fixed && i !== typeAt })
+    var distract = composeDistractors(idx, row, words, tier, rnd), tiles = own.concat(distract), tries = 0
+    do { tiles = shuffle(own.concat(distract), rnd); tries++ } while (tries < 12 && tiles.slice(0, own.length).join(' ') === own.join(' ') && own.length > 1)
+    ex.prompt = { id: row.id }
+    ex.tier = tier; ex.tiles = tiles; ex.answer = words; ex.accept = [words.join(' ')]; ex.endPunct = endP
+    ex.fixed = fixed; ex.typeKw = typeAt >= 0; ex.typeAt = typeAt; ex.distractors = distract
   }
   function kwIndex (row) {
     var t = tokenize(row.en)
@@ -303,14 +368,19 @@
     }
     if (w.order && n >= 3 && (mode !== 'kecil' || n <= 5)) out.push('order')
     if (w.reply && row.reply) out.push('reply')
+    if (w.compose && composeTier(row)) out.push('compose')
     return out
   }
   function pickType (mode, diff, row, rnd) {
-    var types = typesFor(mode, diff, row), w = WEIGHTS[mode][diff], total = 0
+    var types = typesFor(mode, diff, row), w = WEIGHTS[mode][diff], total = 0, wt = {}
     if (!types.length) return null
-    types.forEach(function (t) { total += w[t] })
+    types.forEach(function (t) { if (t !== 'compose') total += w[t] })
+    // compose takes its share of the draw by level band (PRD-66 4.3), whatever the other weights add up to
+    var s = COMPOSE_SHARE[row.level <= 6 ? 0 : 1]
+    types.forEach(function (t) { wt[t] = t !== 'compose' ? w[t] : total ? total * s / (1 - s) : 1 })
+    total = 0; types.forEach(function (t) { total += wt[t] })
     var r = rnd() * total
-    for (var i = 0; i < types.length; i++) { r -= w[types[i]]; if (r < 0) return types[i] }
+    for (var i = 0; i < types.length; i++) { r -= wt[types[i]]; if (r < 0) return types[i] }
     return types[types.length - 1]
   }
   /* words that open the same kind of gap count as one: after any of the first group comes a thing, after any of the
@@ -398,6 +468,8 @@
       ex.prompt = { en: row.en, id: row.id, audio: row.sid }
       ex.answer = row.reply; ex.accept = [row.reply]; ex.answerId = row.replyId
       ex.options = shuffle([row.reply].concat(rep), rnd)
+    } else if (type === 'compose') {
+      buildCompose(idx, row, ex, rnd)
     }
     return ex
   }
@@ -410,7 +482,8 @@
     indexCorpus: indexCorpus, newState: newState, review: review, dueIds: dueIds,
     starsFor: starsFor, starsOf: starsOf, levelResult: levelResult, isUnlocked: isUnlocked, highestUnlocked: highestUnlocked,
     placement: placement, applyPlacement: applyPlacement,
-    pickSession: pickSession, typesFor: typesFor, pickType: pickType, makeExercise: makeExercise, substitute: substitute, kwIndex: kwIndex
+    pickSession: pickSession, typesFor: typesFor, pickType: pickType, makeExercise: makeExercise, substitute: substitute, kwIndex: kwIndex,
+    composeTier: composeTier, composeTarget: composeTarget, composeFits: composeFits
   }
   if (typeof module !== 'undefined' && module.exports) module.exports = API
   else root.EnglishEngine = API
