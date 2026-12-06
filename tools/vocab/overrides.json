@@ -1,6 +1,8 @@
 {
   "note": "PRD-66B hand corrections, applied LAST by tools/vocab/08-pack.mjs so a re-run keeps them. word -> {id (the shipped meaning), pos?, ex?, exId?, why}. Each applied override is recorded in provenance.json as source 'periksa-tangan (sesi utama)'. Found by the main session's hand check of sample-b2.txt (ounce, temporal, cleaver) and the follow-up scan of levels 1-6 for the same error classes: (a) units whose Indonesian look-alike has another size, (b) look-alike adjectives, (c) sound-alike Indonesian words with another sense.",
   "words": {
+    "excite": { "id": "membuat bersemangat, membangkitkan semangat", "why": "'menggairahkan' reads adult in Indonesian; a child's word first (hand check of 60 new level-6 rows)" },
+    "mythical": { "id": "dalam mitos, khayalan, dongeng", "why": "'mitos' is a noun; the word is an adjective (hand check of 60 new level-6 rows)" },
     "tab": { "id": "lembar halaman di peramban, label, tagihan", "why": "(c) the example 'Open a new tab' is the browser tab, which the meaning list lacked (hand check sample-b2b)" },
     "goldfish": { "id": "ikan koki, ikan mas koki", "why": "(c) 'ikan mas' is the common carp, not a goldfish (hand check sample-b2b)" },
     "meltdown": { "id": "amukan, ledakan emosi, pelelehan inti reaktor", "why": "the example is a child's tantrum; 'kehancuran' alone did not fit it (hand check sample-b2b)" },
