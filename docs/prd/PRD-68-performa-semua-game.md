@@ -59,8 +59,8 @@ Aturan perbaikan (urut dari yang paling sering menolong):
 
 Animasi baru hanya lewat jalur murah: sprite sheet/kanvas yang dipanggang sekali, CSS transform, atau klip pendek yang
 dibuat di luar (Remotion, `effectcraft`, Blender) lalu diputar sebagai WebP animasi/video kecil. Tiap animasi baru
-membawa angka biayanya dari sensus. (Catatan 2026-12-06: pemilik menyebut "anicraft" dari ArtCraft; app itu tidak ada
-di mesin ini maupun di server MCP `craft`. Yang ada dan dipakai: `effectcraft` untuk gerak/VFX, `vectorcraft` untuk SVG.)
+membawa angka biayanya dari sensus. Animasi 2D bingkai: `anicraft` (ArtCraft; ekspor GIF, MP4/WebM, sprite sheet, Lottie), dipasang 2026-12-06;
+sprite sheet adalah keluaran yang dipakai di game (satu gambar, diputar dengan `background-position` atau Pixi).
 
 ## 7. Hukum
 
