@@ -85,9 +85,11 @@ try {
       ok(errs.length === 0 && lo.sx <= 0 && !lo.small.length, `F3 ${tag} English: errors ${errs.length}${errs.length ? ' ' + errs[0] : ''}, horizontal scroll ${lo.sx}, buttons < 44 px: ${lo.small.join(', ') || 'none'}`)
       if (w === 390) {
         // F4: give the learner some progress, so the card must follow it, then tap the card
-        await p.click('[data-mode="sd"]'); await sleep(80)
+        // PRD-69A: the learner is chosen in the settings sheet (gear in the top bar)
+        const chooseSd = async () => { await p.click('#en-set'); await sleep(320); await p.click('[data-mode="sd"]'); await p.click('#en-set-done'); await sleep(120) }
+        await chooseSd()
         await p.evaluate(() => { const st = window.__english.state(); st.placed = Object.assign({}, st.placed, { sd: 5 }) })
-        await p.click('[data-mode="sd"]'); await sleep(400)
+        await chooseSd(); await sleep(300)
         const c = await p.evaluate(() => {
           const E = window.EnglishEngine, st = window.__english.state(), lv = E.highestUnlocked(st, 'sd'), card = document.getElementById('en-go')
           const im = card.querySelector('img'), bar = card.querySelector('.en-cont-bar')

@@ -92,7 +92,8 @@
   function show (id) {
     SCREENS.forEach(function (s) { $(s).hidden = s !== id })
     var inLesson = id === 'scr-lesson'
-    $('en-count').hidden = !inLesson; $('en-bar').hidden = !inLesson
+    $('en-prog').hidden = !inLesson; $('en-set').hidden = id !== 'scr-mode'
+    $('en-title').classList.toggle('u-vh', inLesson)   // PRD-69A: in a lesson the progress bar takes the top bar; the level name stays for a screen reader
     $('en-title').textContent = inLesson && L ? (L.placement ? 'Tes penempatan' : 'Level ' + L.level + ', ' + E.levelInfo(L.mode, L.level).name) : 'English Adventure'
     window.scrollTo(0, 0)
   }
@@ -104,17 +105,28 @@
       return '<button type="button" class="u-btn u-chip" data-diff="' + d + '" aria-pressed="' + (state.diff === d) + '">' + DIFF[d][0] + '</button>'
     }).join('')
     $('en-diff-say').textContent = DIFF[state.diff][1]
+    $('en-who').innerHTML = WHO + '<span>' + MODE[state.mode][0] + ' &middot; ' + DIFF[state.diff][0] + '</span><span class="u-vh">, ubah pengaturan</span>'
     var lv = E.highestUnlocked(state, state.mode), due = dueOf(state.mode, E.dayNumber()).n
     $('en-go').innerHTML = contCard(state.mode, lv)
-    var hue = UNIT_HUE[E.levelInfo(state.mode, lv).units[0]] || 262
+    var hue = UNIT_HUE[E.levelInfo(state.mode, lv).units[0]] || 205
     $('en-go').style.setProperty('--h', hue); $('en-go').style.setProperty('--l', HUE_L[hue] + '%')
     $('en-go').dataset.level = lv
     var pl = $('en-place'); if (pl) pl.hidden = state.mode === 'kecil'   // a small child is never tested: no failing
     $('en-due').textContent = due ? due + ' kalimat menunggu diulang hari ini.' : ''
   }
+  /* PRD-69A: who learns and the help level live in a sheet opened from the gear (top bar) or from the chip under the card */
+  var WHO = '<svg aria-hidden="true" class="u-icon" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c.8-3.6 3.6-5.6 7-5.6s6.2 2 7 5.6"/></svg>'
+  function openSettings () { var d = $('en-settings'); if (!d.open) d.showModal() }
+  /* the lesson progress in the top bar: one segment per question, done ones filled, the current one marked */
+  function drawProg (answered) {
+    var n = L.list.length, h = ''
+    for (var k = 0; k < n; k++) h += '<i class="' + (k < L.i + (answered ? 1 : 0) ? 'on' : k === L.i ? 'cur' : '') + '"></i>'
+    var b = $('en-prog'); b.innerHTML = h
+    b.setAttribute('aria-valuemax', n); b.setAttribute('aria-valuenow', L.i + 1); b.setAttribute('aria-label', 'Soal ' + (L.i + 1) + ' dari ' + n)
+  }
   /* PRD-67: the continue card names the unit of the next level, shows its picture and how many of its levels have a star */
-  var UNIT_HUE = { greetings: 262, family: 199, feelings: 340, school: 28, food: 12, home: 174, shopping: 290, health: 152, transport: 222, time: 45, weather: 45 }
-  var HUE_L = { 262: 46, 199: 38, 152: 30, 28: 38, 340: 44, 45: 30, 174: 30, 12: 44, 222: 46, 290: 44 }   // lightness per hue: white text keeps 4.5:1 (as in Kosakata)
+  var UNIT_HUE = { greetings: 205, family: 199, feelings: 340, school: 28, food: 12, home: 174, shopping: 330, health: 152, transport: 222, time: 45, weather: 45 }   // PRD-69A: no violet hue
+  var HUE_L = { 205: 40, 199: 38, 152: 30, 28: 38, 340: 44, 45: 30, 174: 30, 12: 44, 222: 46, 330: 42 }   // lightness per hue: white text keeps 4.5:1 (as in Kosakata)
   function contCard (mode, lv) {
     var info = E.levelInfo(mode, lv), unit = info.units[0], pic = topicOf({ unit: unit }).src, mine = 0, done = 0
     for (var l = 1; l <= E.MAX_LEVEL; l++) if (E.levelInfo(mode, l).units[0] === unit) { mine++; if (E.starsOf(state, mode, l) > 0) done++ }
@@ -234,8 +246,7 @@
   function ask () {
     var q = L.list[L.i], ex = q.ex, kind = ex.type === 'cloze' && ex.typed ? 'typed' : ex.type
     L.q = { kind: kind, tries: 0, helped: false, close: false, done: false, built: [] }
-    $('en-count').textContent = (L.i + 1) + ' / ' + L.list.length
-    $('en-bar').firstElementChild.style.setProperty('--p', L.i / L.list.length)
+    drawProg(false)
     $('en-kind').textContent = KIND[kind]
     // PRD-60 section 24: a gap, a word to spell or type, words to put in order: without the meaning nobody can know
     // which word or sentence is wanted, so the Indonesian sentence is always there. Only a reply question (the
@@ -254,12 +265,14 @@
     // PRD-60 section 25: the picture is built from the sentence itself (english-art.js); the topic badge is the last resort
     // PRD-66A compose: the Indonesian sentence is the whole question; a picture drawn from the English sentence would give words away
     var actors = (kind !== 'choose' && kind !== 'compose' && window.EnglishArt) ? EnglishArt.plan(q.row.en, PICS) : []
-    var art = kind === 'compose' ? '' : actors.length ? '<div class="en-art en-scene" data-actors="' + actors.map(function (a) { return a.t }).join(' ') + '">' + EnglishArt.html(actors, { base: '../', q: q2 }) + '</div>' : wordPic
+    var teach = PICS.teacher ? '<div class="en-teacher"><img src="../' + esc(PICS.teacher[0]) + q2 + '" alt="" width="112" height="112" decoding="async"></div>' : ''
+    var art = kind === 'compose' ? teach : actors.length ? '<div class="en-art en-scene" data-actors="' + actors.map(function (a) { return a.t }).join(' ') + '">' + EnglishArt.html(actors, { base: '../', q: q2 }) + '</div>' : wordPic
       ? '<div class="en-art"><div class="en-pics' + (wordPic[2] ? ' en-pics-n' : '') + '">' + new Array((wordPic[2] || 1) + 1).join('<img class="en-pic" src="../' + esc(wordPic[0]) + q2 + '" alt="" width="160" height="160" decoding="async">') + '</div></div>'
       : tp.src ? '<div class="en-art en-art-topic"><img class="en-pic en-topic" src="../' + esc(tp.src) + q2 + '" alt="" width="96" height="96" decoding="async"><span class="en-art-cap">Topik: ' + esc(tp.name) + '</span></div>' : ''
-    $('en-prompt').innerHTML = art + '<div class="en-say">' + (en ? '<div class="en-en" lang="en">' + en + '</div>' : '') +
+    $('en-prompt').innerHTML = art + '<div class="en-say' + (kind === 'compose' ? ' en-bubble' : '') + '">' + (en ? '<div class="en-en" lang="en">' + en + '</div>' : '') +
       '<div class="en-id' + (kind === 'compose' ? ' en-rk-id' : '') + '" id="en-tr" lang="id"' + (always ? '' : ' hidden') + '>' + esc(pic ? pic[1] : kind === 'compose' ? ex.prompt.id : q.row.id) + '</div>' + first + listen + '</div>'
     $('en-prompt').classList.toggle('en-noart', !art)
+    $('en-prompt').classList.toggle('en-rk', kind === 'compose')
     var a = $('en-answer')
     if (kind === 'cloze' || kind === 'reply' || kind === 'choose') {
       a.innerHTML = '<div class="en-opts">' + ex.options.map(function (o, k) { return '<button type="button" class="u-btn en-opt" lang="en" data-opt="' + k + '">' + esc(o) + '</button>' }).join('') + '</div>'
@@ -267,7 +280,7 @@
       a.innerHTML = '<input class="en-type" id="en-type" type="text" lang="en" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="Kata yang hilang">'
     } else {
       var tiles = kind === 'spell' ? ex.letters : ex.tiles
-      a.innerHTML = '<div class="' + (kind === 'spell' ? 'en-slots' : 'en-line') + '" id="en-line" aria-label="Jawabanmu"></div><div class="en-bank' + (kind === 'spell' ? ' en-letters' : '') + '" id="en-bank">' +
+      a.innerHTML = '<div class="' + (kind === 'spell' ? 'en-slots' : kind === 'compose' ? 'en-line en-rk-line' : 'en-line') + '" id="en-line" aria-label="Jawabanmu"></div><div class="en-bank' + (kind === 'spell' ? ' en-letters' : '') + '" id="en-bank">' +
         tiles.map(function (t, k) { return '<button type="button" class="u-btn en-tile" lang="en" data-tile="' + k + '">' + esc(t) + '</button>' }).join('') + '</div>'
       a.style.setProperty('--en-n', kind === 'spell' ? ex.answer.length : 1)
       a.style.setProperty('--en-t', kind === 'spell' ? ex.letters.length : 1)   // the letter tray sizes its tiles from their count
@@ -327,10 +340,11 @@
     $('en-fb').insertAdjacentHTML('beforeend', '<button type="button" class="u-btn en-hear" id="en-hear" data-hear="' + esc(w) + '">' + EAR + '<span>Dengar: <span class="en-hear-w" lang="en">' + esc(w) + '</span></span></button>')
     hear(w)
   }
+  var TICK = '<svg aria-hidden="true" class="en-fb-ic" viewBox="0 0 24 24"><path d="M5 12.5l4.6 4.6L19.5 7"/></svg>'
   function say (ok, title, en, id) {
     var f = $('en-fb')
-    f.className = 'u-panel en-fb ' + (ok ? 'ok' : 'no')
-    f.innerHTML = '<b>' + esc(title) + '</b>' + (en ? '<div class="en-en" lang="en">' + esc(en) + '</div>' : '') + (id ? '<div class="en-id">' + esc(id) + '</div>' : '')
+    f.className = 'en-fb ' + (ok ? 'ok' : 'no')
+    f.innerHTML = '<b class="en-fb-t">' + (ok ? TICK : CROSS) + esc(title) + '</b>' + (en ? '<div class="en-en" lang="en">' + esc(en) + '</div>' : '') + (id ? '<div class="en-id">' + esc(id) + '</div>' : '')
     f.hidden = false
   }
   function response () {
@@ -355,6 +369,7 @@
   function finish (outcome) {
     var q = L.list[L.i], ex = q.ex, ok = outcome !== 'wrong', where = {}
     L.q.done = true
+    drawProg(true)
     if (ok) L.right++
     if (L.placement) {
       L.answers.push({ level: q.row.level, correct: outcome === 'right' })
@@ -435,6 +450,7 @@
     var ex = L.list[L.i].ex, line = $('en-line')
     var items = ex.answer.slice(0, ex.fixed).map(function (w) { return '<span class="en-fixed" lang="en" aria-label="' + esc(w) + ', sudah terpasang">' + LOCK + esc(w) + '</span>' })
       .concat(L.q.built.map(function (b, k) { return '<button type="button" class="u-btn en-tile" lang="en" data-back="' + k + '">' + esc(b.text) + '</button>' }))
+    for (var k = L.q.built.length; k < composeNeed(ex); k++) items.push('<span class="en-uslot" aria-hidden="true"></span>')   // PRD-69A: one empty underline per word still to place
     if (L.q.inp) items.splice(Math.min(ex.typeAt, items.length), 0, '<span id="en-rk-slot"></span>')
     line.innerHTML = items.join('')
     if (L.q.inp) $('en-rk-slot').replaceWith(L.q.inp)
@@ -447,7 +463,7 @@
     var q = L.list[L.i], ex = q.ex, full = composeFull()
     $('en-line').innerHTML = full.map(function (w, k) {
       var good = E.stripPunct(w).toLowerCase() === E.stripPunct(ex.answer[k] || '').toLowerCase()
-      return '<span class="en-rk-out ' + (good ? 'good' : 'bad') + '" lang="en">' + (good ? '' : CROSS + '<span class="en-rk-sr">salah: </span>') + esc(w || '...') + '</span>'
+      return '<span class="en-rk-out ' + (good ? 'good' : 'bad') + '" lang="en">' + (good ? '' : CROSS + '<span class="en-rk-sr u-vh">salah: </span>') + esc(w || '...') + '</span>'
     }).join('')
     $('en-bank').hidden = true
     if (ok) return
@@ -477,6 +493,10 @@
   /* ── events ─────────────────────────────────────────────────────────── */
   $('en-modes').addEventListener('click', function (e) { var b = e.target.closest('[data-mode]'); if (b) { put({ mode: b.dataset.mode, diff: USUAL[b.dataset.mode] }); renderMode(); $('en-modes').querySelector('[aria-pressed="true"]').focus() } })
   $('en-diffs').addEventListener('click', function (e) { var b = e.target.closest('[data-diff]'); if (b) { put({ diff: b.dataset.diff }); renderMode(); $('en-diffs').querySelector('[aria-pressed="true"]').focus() } })
+  $('en-set').addEventListener('click', openSettings)
+  $('en-who').addEventListener('click', openSettings)
+  $('en-set-done').addEventListener('click', function () { $('en-settings').close() })
+  $('en-settings').addEventListener('click', function (e) { if (e.target === this) this.close() })   // a tap on the dimmed backdrop shuts the sheet
   $('en-go').addEventListener('click', function () { start(+$('en-go').dataset.level) })
   if ($('en-place')) $('en-place').addEventListener('click', startPlacement)
   $('en-map').addEventListener('click', function () { renderPath(); show('scr-path') })

@@ -10,7 +10,7 @@
   var KEY = 'english-kosakata-v1'
   var TOKEN = ((document.currentScript && document.currentScript.src.match(/[?&]v=([^&]+)/)) || [])[1] || ''
   var Q = TOKEN ? '?v=' + TOKEN : ''
-  var HUES = [262, 199, 152, 28, 340, 45, 174, 12, 222, 290], LIGHT = [46, 38, 30, 38, 44, 30, 30, 44, 46, 44]   // lightness per hue: white text keeps 4.5:1 (green, yellow and teal need a darker tone)                 // one colour per topic, in topic order
+  var HUES = [205, 186, 152, 28, 340, 45, 104, 12, 228, 330], LIGHT = [40, 28, 30, 38, 44, 30, 30, 44, 44, 42]   /* PRD-69A: no violet (250-300 deg) */   // lightness per hue: white text keeps 4.5:1 (green, yellow and teal need a darker tone)                 // one colour per topic, in topic order
   var KIND = { meet: 'Kata baru', en2id: 'Apa artinya?', id2en: 'Pilih kata Inggrisnya', listen: 'Dengar, lalu pilih artinya', cloze: 'Lengkapi kalimat', spell: 'Susun hurufnya', typed: 'Ketik kata Inggrisnya', match: 'Pasangkan kata dan artinya', kilat: 'Kilat: benar atau salah?' }
   var ICON = {
     lock: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none"/></svg>',
@@ -92,11 +92,11 @@
       }
       var x = Math.round(Math.sin(i * 0.9) * 100)
       var stars = E.starsOf(meta.core, mode, l.n), open = E.unlocked(meta.core, mode, l.n), state = !open ? 'lock' : l.n === cur ? 'cur' : stars ? 'done' : 'open'
-      html += '<div class="kv-row" style="--x:' + x + ';--h:' + hueOf(l.topic) + '">' +
+      html += '<div class="kv-row' + (state === 'cur' ? ' kv-row-cur' : '') + '" style="--x:' + x + ';--h:' + hueOf(l.topic) + '">' +
         (prevX === null ? '' : '<svg class="kv-link" viewBox="-150 0 300 100" preserveAspectRatio="none" aria-hidden="true"><path d="M' + (prevX - x) + ' 0C' + (prevX - x) + ' 55 0 45 0 100"/></svg>') +
         '<button type="button" class="kv-node kv-' + state + '" data-level="' + l.n + '"' + (open ? '' : ' disabled') + ' aria-label="Level ' + l.n + ', ' + esc(l.name) + (open ? ', ' + stars + ' bintang' : ', terkunci') + '">' +
         (state === 'lock' ? ICON.lock : '<span>' + l.n + '</span>') + '</button>' +
-        (state === 'cur' ? '<span class="kv-bubble">Mulai</span>' : '') +
+        (state === 'cur' ? '<span class="kv-bubble' + (x > 0 ? ' kv-bubble-l' : '') + '">Mulai</span>' : '') +
         '<span class="kv-node-stars" aria-hidden="true">' + [1, 2, 3].map(function (k) { return '<i class="' + (stars >= k ? 'on' : '') + '">' + ICON.star + '</i>' }).join('') + '</span></div>'
       prevX = x
     })

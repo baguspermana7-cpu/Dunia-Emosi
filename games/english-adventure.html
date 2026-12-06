@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="../assets/fonts/fonts.css?v=v65.68-20261206a">
 <link rel="stylesheet" href="du-buttons.css?v=v65.68-20261206a">
 <link rel="stylesheet" href="uae/uae.css?v=v65.68-20261206a">
+<link rel="stylesheet" href="dunia-palette.css?v=v65.68-20261206a">
 <link rel="stylesheet" href="english/english.css?v=v65.68-20261206a">
 <script src="data/speak.js?v=v65.68-20261206a"></script>
 <script src="data/freeze-watchdog.js?v=v65.68-20261206a"></script>
@@ -21,10 +22,10 @@
   <div class="u-top-in">
     <button type="button" class="u-icon-btn" id="en-back" aria-label="Kembali"><svg aria-hidden="true" class="u-icon" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
     <span class="u-top-title" id="en-title">English Adventure</span>
-    <span class="u-muted en-count" id="en-count" hidden></span>
+    <span class="en-prog" id="en-prog" role="progressbar" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0" hidden></span>
+    <button type="button" class="u-icon-btn" id="en-set" aria-label="Pengaturan belajar" aria-haspopup="dialog" aria-controls="en-settings"><svg aria-hidden="true" class="u-icon" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg></button>
     <button type="button" class="u-icon-btn en-snd" id="en-snd" aria-pressed="true" aria-label="Suara menyala"><svg aria-hidden="true" class="u-icon" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="en-snd-on" d="M16 8.5a5 5 0 010 7M18.5 6a8.5 8.5 0 010 12"/><path class="en-snd-off" d="M16 9l5 6M21 9l-5 6"/></svg></button>
   </div>
-  <span class="u-progress en-bar" id="en-bar" hidden><i></i></span>
 </header>
 <main class="u-wrap">
 
@@ -34,6 +35,7 @@
       <h1>Belajar kalimat bahasa Inggris</h1>
       <p class="u-muted">Kalimat sehari-hari, 30 level. Kalimat yang salah muncul lagi di hari berikutnya.</p>
       <button type="button" class="u-btn en-cont" id="en-go"></button>
+      <button type="button" class="u-chip en-who" id="en-who" aria-haspopup="dialog" aria-controls="en-settings"></button>
       <div class="en-tiles">
         <button type="button" class="u-btn en-tile-go" id="en-map"><span class="en-ico en-ico-map" aria-hidden="true"><svg viewBox="0 0 48 48"><path class="i1" d="M7 12l11-4 12 4 11-4v28l-11 4-12-4-11 4z"/><path class="i2" d="M18 8v28M30 12v28"/><circle class="i3" cx="24" cy="22" r="4"/></svg></span><span>Peta level</span></button>
         <button type="button" class="u-btn en-tile-go" id="en-place" hidden><span class="en-ico en-ico-test" aria-hidden="true"><svg viewBox="0 0 48 48"><rect class="i1" x="10" y="8" width="28" height="34" rx="5"/><rect class="i3" x="17" y="5" width="14" height="7" rx="3"/><path class="i2" d="M17 26l5 5 9-11"/></svg></span><span>Tes penempatan <small>12 soal</small></span></button>
@@ -41,14 +43,19 @@
       </div>
       <p class="u-muted u-small" id="en-due" role="status"></p>
     </div>
-    <div class="en-home-b u-stack">
-      <h2 id="en-who-h">Siapa yang belajar?</h2>
+  </section>
+
+  <dialog class="en-sheet" id="en-settings" aria-labelledby="en-set-h">
+    <div class="en-sheet-in u-stack">
+      <h2 id="en-set-h">Pengaturan belajar</h2>
+      <h3 id="en-who-h">Siapa yang belajar?</h3>
       <div class="en-modes" role="group" aria-labelledby="en-who-h" id="en-modes"></div>
-      <h2 id="en-diff-h">Tingkat bantuan</h2>
+      <h3 id="en-diff-h">Tingkat bantuan</h3>
       <div class="u-row" role="group" aria-labelledby="en-diff-h" id="en-diffs"></div>
       <p class="u-muted u-small" id="en-diff-say"></p>
+      <button type="button" class="u-btn u-btn-primary en-go" id="en-set-done">Selesai</button>
     </div>
-  </section>
+  </dialog>
 
   <section id="scr-path" class="u-stack" hidden>
     <h1 id="en-path-h">Peta level</h1>
@@ -60,12 +67,14 @@
     <p class="en-kind" id="en-kind"></p>
     <div class="u-panel en-prompt" id="en-prompt"></div>
     <div class="en-answer" id="en-answer"></div>
-    <div class="u-row">
-      <button type="button" class="u-btn u-btn-primary en-check" id="en-check">Periksa</button>
-      <button type="button" class="u-chip u-btn" id="en-help"></button>
+    <div class="en-foot" id="en-foot">
+      <div class="en-fb" id="en-fb" role="status" hidden></div>
+      <div class="en-acts">
+        <button type="button" class="u-btn en-btn-ter" id="en-help"></button>
+        <button type="button" class="u-btn u-btn-primary en-check" id="en-check">Periksa</button>
+      </div>
+      <button type="button" class="u-btn u-btn-primary en-go" id="en-next" hidden>Lanjut</button>
     </div>
-    <div class="u-panel en-fb" id="en-fb" role="status" hidden></div>
-    <button type="button" class="u-btn u-btn-primary en-go" id="en-next" hidden>Lanjut</button>
   </section>
 
   <section id="scr-done" class="u-stack" hidden>
@@ -73,8 +82,8 @@
     <div class="en-stars" id="en-stars" role="img"></div>
     <p id="en-done-say"></p>
     <button type="button" class="u-btn u-btn-primary en-go" id="en-done-next"></button>
-    <button type="button" class="u-btn en-go" id="en-done-again">Ulangi level ini</button>
-    <button type="button" class="u-btn en-go" id="en-done-map">Peta level</button>
+    <button type="button" class="u-btn en-btn-sec en-go" id="en-done-again">Ulangi level ini</button>
+    <button type="button" class="u-btn en-btn-sec en-go" id="en-done-map">Peta level</button>
   </section>
 
   <p class="u-warn-box" id="en-err" role="alert" hidden>Kalimat belum bisa dimuat. Periksa sambungan internet, lalu coba lagi.</p>

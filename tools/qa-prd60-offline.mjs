@@ -41,7 +41,7 @@ try {
   const res = []
   if (opened) for (const [mode, level] of [['kecil', 4], ['kecil', 16], ['sd', 9], ['dewasa', 12]]) {
     await p.goto(U, { waitUntil: 'load', timeout: 30000 }).catch(() => {}); await p.waitForFunction(() => window.__english, { timeout: 10000 }).catch(() => {})
-    await p.click(`[data-mode="${mode}"]`).catch(() => {}); await p.click('[data-diff="mudah"]').catch(() => {})
+    await p.click('#en-set').catch(() => {}); await sleep(320); await p.click(`[data-mode="${mode}"]`).catch(() => {}); await p.click('[data-diff="mudah"]').catch(() => {}); await p.click('#en-set-done').catch(() => {}); await sleep(120)   // PRD-69A: settings sheet
     await p.evaluate((m, l) => { const st = window.__english.state(); st.placed = Object.assign({}, st.placed, { [m]: l - 1 }); document.getElementById('en-go').dataset.level = l }, mode, level)
     await p.click('#en-go').catch(() => {}); await sleep(2500)
     res.push(await p.evaluate((mode, level) => { const L = window.__english.lesson(), e = document.getElementById('en-err'), im = [...document.querySelectorAll('#en-prompt img')]

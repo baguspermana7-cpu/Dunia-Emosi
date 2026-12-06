@@ -78,7 +78,7 @@ try {
     const d = await p.evaluate(() => { const t = document.getElementById('en-tr'), i = document.getElementById('en-rk-type')
       return { text: document.body.innerText.replace(/\s+/g, ' ').toLowerCase(), prompt: t ? t.textContent : '', fs: t ? parseFloat(getComputedStyle(t).fontSize) : 0, kind: document.getElementById('en-kind').textContent,
         inp: i ? { ac: i.getAttribute('autocapitalize'), acr: i.getAttribute('autocorrect'), sp: i.getAttribute('spellcheck'), fs: parseFloat(getComputedStyle(i).fontSize), h: i.getBoundingClientRect().height } : null,
-        imgs: document.querySelectorAll('#en-prompt img, #en-prompt svg').length } })
+        imgs: [...document.querySelectorAll('#en-prompt img, #en-prompt svg')].filter(e => !e.closest('.en-teacher')).length   /* PRD-69A: the teacher who says the sentence is the same for every sentence, so it gives no word away */ } })
     const sentence = c.answer.join(' ').toLowerCase(), s0 = await state(p)
     await p.screenshot({ path: path.join(OUT, `prd66a-tier${tier}-390x844.png`) })
     const inpOk = tier === 5 ? !!d.inp && d.inp.ac === 'none' && d.inp.acr === 'off' && d.inp.sp === 'false' && d.inp.fs >= 16 && d.inp.h >= 48 : !d.inp
@@ -148,7 +148,7 @@ try {
   for (const level of [1, 8]) {
     const { p } = await open('', 390, 844)
     try {
-    await p.click('[data-mode="sd"]'); await p.click('[data-diff="sedang"]'); await sleep(60)
+    await p.click('#en-set'); await sleep(320); await p.click('[data-mode="sd"]'); await p.click('[data-diff="sedang"]'); await p.click('#en-set-done'); await sleep(120)   // PRD-69A: choices live in the settings sheet
     let res = null
     for (let run = 0; run < 3 && !(res && res.compose); run++) {
       if (run === 0) {

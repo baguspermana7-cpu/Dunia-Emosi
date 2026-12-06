@@ -1,6 +1,6 @@
 {
  "about": "PRD-23: files each beranda game needs offline. Built by tools/build-offline-manifest.mjs; do not edit.",
- "bytes": 193354791,
+ "bytes": 193371347,
  "games": {
   "3": {
    "page": "index.html",
@@ -44612,6 +44612,7 @@
     "games/data/speak.js?v=v65.68-20261206a",
     "games/data/telemetry.js?v=v65.68-20261206a",
     "games/du-buttons.css?v=v65.68-20261206a",
+    "games/dunia-palette.css?v=v65.68-20261206a",
     "games/english-adventure.html",
     "games/english-kosakata.html",
     "games/english/english-art.js?v=v65.68-20261206a",

@@ -23,7 +23,9 @@ const look = p => p.evaluate(() => {
   return { sw: document.documentElement.scrollWidth, small: btn.filter(e => e.getBoundingClientRect().height < 44).map(e => (e.id || e.textContent).slice(0, 20)),
     emoji: /\p{Extended_Pictographic}/u.test(document.body.innerText), screen: [...document.querySelectorAll('main > section')].filter(s => !s.hidden).map(s => s.id).join(',') }
 })
-const pick = async (p, mode, diff) => { await p.click(`[data-mode="${mode}"]`); await p.click(`[data-diff="${diff}"]`); await sleep(80) }
+// PRD-69A: who learns and the help level are chosen in the settings sheet (gear in the top bar), then the sheet is shut
+const setIn = async (p, ...sels) => { await p.click('#en-set'); await sleep(320); for (const s of sels) await p.click(s); await p.click('#en-set-done'); await sleep(120) }
+const pick = (p, mode, diff) => setIn(p, `[data-mode="${mode}"]`, `[data-diff="${diff}"]`)
 const cur = p => p.evaluate(() => { const L = window.__english.lesson(); if (!L) return null; const q = L.list[L.i], ex = q.ex
   return { i: L.i, n: L.list.length, kind: L.q.kind, answer: ex.answer, options: ex.options || null, tiles: ex.letters || ex.tiles || null, sid: q.row.sid, en: q.row.en, id: q.row.id, help: L.helpLeft } })
 // answer the question on screen with taps; right = false gives a wrong answer
@@ -181,7 +183,7 @@ try {
   // 60E placement test: 12 questions, two per level (3, 6, 9, 12, 15, 18); the first level not fully right ends it
   {
     const { p, errs } = await open(390, 844)
-    const btn = async mode => { await p.click(`[data-mode="${mode}"]`); await sleep(80); return p.evaluate(() => { const e = document.getElementById('en-place'); return e && !e.hidden && e.getClientRects().length ? Math.round(e.getBoundingClientRect().height) : 0 }) }
+    const btn = async mode => { await setIn(p, `[data-mode="${mode}"]`); return p.evaluate(() => { const e = document.getElementById('en-place'); return e && !e.hidden && e.getClientRects().length ? Math.round(e.getBoundingClientRect().height) : 0 }) }
     const hK = await btn('kecil'), hS = await btn('sd'), hD = await btn('dewasa')
     ok(hK === 0 && hS >= 48 && hD >= 48, `P1 placement button: small child ${hK ? 'shown' : 'hidden'}, school child ${hS} px, adult ${hD} px`)
     const run = async wrongFrom => { // answers right until question number wrongFrom (1-based), then wrong
@@ -218,7 +220,7 @@ try {
     const btn = () => p.evaluate(() => { const e = document.getElementById('en-snd'); if (!e || !e.getClientRects().length) return null; const r = e.getBoundingClientRect(), t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return { w: Math.round(r.width), h: Math.round(r.height), in: r.left >= 0 && r.right <= innerWidth && r.top >= 0, top: !!t && e.contains(t), on: e.getAttribute('aria-pressed'), label: e.getAttribute('aria-label') } })
     const seen = {}
     seen.mode = await btn(); await p.click('#en-map'); await sleep(150); seen.path = await btn(); await p.click('#en-back'); await sleep(150)
-    await p.click('[data-mode="kecil"]'); await p.click('[data-diff="mudah"]')
+    await pick(p, 'kecil', 'mudah')
     await p.evaluate(() => { const st = window.__english.state(); st.placed = Object.assign({}, st.placed, { kecil: 3 }); document.getElementById('en-go').dataset.level = 4 })   // level 4: food words
     await p.click('#en-go'); await p.waitForFunction(() => window.__english.lesson(), { timeout: 20000 }); await sleep(200)
     seen.lesson = await btn()
@@ -374,9 +376,9 @@ try {
   // L7: a small child always sees the translation; choosing who learns also sets that learner's usual help level
   {
     const { p, errs } = await open(844, 390)
-    await p.click('[data-diff="sulit"]'); await p.click('[data-mode="kecil"]'); await sleep(80)
+    await setIn(p, '[data-diff="sulit"]', '[data-mode="kecil"]')
     const d1 = await p.evaluate(() => document.querySelector('[data-diff][aria-pressed="true"]').dataset.diff)
-    await p.click('[data-mode="dewasa"]'); await sleep(80)
+    await setIn(p, '[data-mode="dewasa"]')
     const d2 = await p.evaluate(() => document.querySelector('[data-diff][aria-pressed="true"]').dataset.diff)
     await pick(p, 'kecil', 'sedang'); await p.click('#en-go'); await p.waitForFunction(() => window.__english.lesson(), { timeout: 20000 })
     let hidden = 0, n = 0, below = 0
