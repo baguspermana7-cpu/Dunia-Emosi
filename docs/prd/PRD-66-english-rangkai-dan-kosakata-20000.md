@@ -182,16 +182,59 @@ gzip). Halaman awal memuat tingkat anak itu saja. Paket offline English bertamba
 | B9 halaman Kosakata memuat tingkat 1 saja saat awal; berat tercatat | ukur jaringan di browser |
 | B10 mutasi: ganti arti satu kata dengan arti kata lain → B2 merah | `--mutate` |
 
-## 6. 66C — Spelling Adventure (G27) lebih intens
+## 6. 66C — Spelling Adventure (G27): jauh lebih banyak kata
 
-Diukur dulu sebelum dirancang rinci (belum dikerjakan): jumlah kata G27, jenis ronde, 92 gambar di bawah 128 px dan
-49 gambar terpotong (`qa-g27-pics`, gagal). Rencana awal:
+Komentar pemilik 2026-12-06: "spelling adventure game juga enhance utk bisa banyak lebih banyak vocabulary".
 
-- Kata G27 mengambil dari bank 66B tingkat 1-4 yang punya gambar, bukan daftar sendiri.
-- Ronde baru: eja dari arti Indonesia (tanpa gambar), eja kata dalam kalimat (kata hilang), eja cepat 60 detik.
-- Gambar kecil dan terpotong diganti dari pustaka atau dibuat ulang; `qa-g27-pics` masuk CI saat hijau.
+### 6.1 Keadaan (diukur 2026-12-06)
 
-Bagian ini mendapat PRD rinci sendiri setelah ukuran selesai.
+| Hal | Angka |
+|---|---|
+| Kata G27 | 63 (Colors 11, School 17, Everyday 4, At Home 20, Al-Qur'an 11) |
+| Level | 1 = kata <= 5 huruf, 2 = lebih panjang; latihan, tidak pernah dikunci (keputusan pemilik) |
+| Tiap kata | gambar, arti Indonesia, `clue`, `pos`, `say` (aturan Scripps), `pos` dicek ke dictionaryapi.dev saat build |
+| Gambar bernama siap pakai | `assets/db/lib` sekitar 200 (hewan 50, makanan 39, benda 41, mainan 15, alam 14, kendaraan 10, sekolah 9, taman 17), English pics 246 entri |
+| Sumber gambar tambahan | Microsoft Fluent Emoji 3D (MIT, sudah dipakai lewat `tools/spelling_fluent_pics.py`, pinggiran gelap, bukan putih) |
+| Gate gambar | `qa-g27-pics` gagal: 92 gambar di bawah 128 px, 49 terpotong |
+
+### 6.2 Aturan yang tidak berubah
+
+- Daftar pemilik (Colors, School, Everyday) tetap apa adanya, tetap di depan, untuk latihan lomba.
+- Level tetap latihan, tidak ada kunci.
+- Anak tidak pernah melihat kata tanpa gambar di mode bergambar.
+
+### 6.3 Kategori baru
+
+| Tahap | Kategori (contoh) | Gambar dari | Target kata |
+|---|---|---|---|
+| S1 | Animals, Food, Fruits & Vegetables, Toys, Vehicles, Nature, Park | `assets/db/lib` + English pics | 250 |
+| S2 | Body, Clothes, Jobs, Places, Weather, Sports, Music, Kitchen, Tools, Sea, Space, Feelings | Fluent Emoji 3D (gambar, bukan teks emoji) | +450 (700) |
+| S3 | Kata tanpa gambar dari bank 66B tingkat 1-4: kata kerja, kata sifat, kata abstrak | tidak ada gambar; ronde 6.4 saja | +2.300 (3.000) |
+
+Aturan gambar Fluent: hanya benda konkret yang jelas; tidak ada gambar orang atau makhluk gaib (aturan lama); gambar
+yang bisa dibaca dua arti dibuang (contoh lama: "Mobile phone" menggambar tablet, jadi tidak ada "phone").
+
+### 6.4 Ronde baru (untuk kata tanpa gambar dan untuk intensitas)
+
+| Ronde | Isi | Mulai |
+|---|---|---|
+| Eja dari arti | arti Indonesia tampil, anak mengeja kata Inggrisnya | S1 |
+| Kata hilang | kalimat `say` dengan kata itu kosong | S1 |
+| Lebah kilat | 60 detik, kata sebanyak mungkin, ubin huruf | S1 |
+| Tanya juri | tombol definisi / jenis kata / kalimat (aturan Scripps yang ada) untuk semua kata baru | S1 |
+| Ejaan keliru | empat ejaan, pilih yang benar (pengecoh dari kesalahan umum: huruf ganda, ie/ei, akhiran) | S2 |
+
+### 6.5 Hukum 66C
+
+| Hukum | Bukti |
+|---|---|
+| C1 tiap kata baru punya arti, `clue`, `pos`, `say` yang memuat katanya; `pos` cocok dengan dua sumber | uji node + catatan sumber |
+| C2 tiap kata bergambar: berkas ada, sisi terpanjang >= 128 px, tidak terpotong (`qa-g27-pics` hijau dan masuk CI) | gate |
+| C3 daftar pemilik tidak berubah satu huruf pun | uji node membandingkan dengan salinan tercatat |
+| C4 jumlah kata per tahap tercapai (S1 >= 250, S2 >= 700, S3 >= 3.000), dihitung dari data, bukan dari rencana | uji node |
+| C5 tidak ada gambar orang/makhluk gaib dari Fluent; daftar nama sumber ditulis di skrip | uji node atas peta sumber |
+| C6 main nyata: satu sesi per kategori baru selesai di 390x844 dan 844x390, 0 galat | gate browser |
+| C7 berat gambar tambahan per tahap <= 3 MB, dimuat per kategori (bukan semuanya saat buka) | ukur jaringan |
 
 ## 7. Pembagian kerja (komentar 5)
 
