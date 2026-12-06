@@ -18,7 +18,7 @@
     say: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 8.500a5 5 0 0 1 0 7" fill="none"/></svg>',
     flame: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-4-1-6 1-10z"/></svg>'
   }
-  var meta, idx, mode, les = null, player = null, sound = true
+  var meta, idx, mode, les = null, DV = window.DuniaVoice
 
   function load () {
     var s = null
@@ -54,16 +54,16 @@
     var b = UNIT_BADGE[topic] || '', src = b.indexOf('/') >= 0 ? b : (PICS[b] ? PICS[b][0] : '')   // no word of the unit has a picture: the topic's badge
     return src ? '<span class="kv-unit-pic" aria-hidden="true"><img src="../' + src + Q + '" alt="" decoding="async" loading="lazy"></span>' : ''
   }
-  function hasSound (w) { return !!AUD[w.en.toLowerCase()] || !!(window.DuniaSpeak && !window.DuniaSpeak.off && 'speechSynthesis' in window) }
-  function say (en) {
-    if (!sound) return
-    try {
-      if (player) { player.pause(); player = null }
-      var clip = AUD[String(en).toLowerCase()]
-      if (clip) { player = new Audio('../' + clip + Q); player.play().catch(function () {}); return }
-      if (window.DuniaSpeak) window.DuniaSpeak.say(en, { lang: 'en-US', rate: 0.9 })   // the one speech path; silent while speech is switched off app-wide
-    } catch (e) { /* no sound device: the word is still on screen */ }
+  // PRD-71A: every spoken word is a pre-made clip played through the shared DuniaVoice (no speechSynthesis). Muted =
+  // nothing plays by itself; a tap on a word's own speaker plays that clip anyway (a direct request).
+  function hasSound (w) { return !!AUD[w.en.toLowerCase()] }
+  function say (en, force) {
+    var clip = AUD[String(en).toLowerCase()]
+    if (!clip || !DV) return
+    if (!force && !DV.autoplay(mode !== 'dewasa')) return
+    DV.play('../' + clip + Q, { force: !!force })   // no sound device or a blocked clip: the word is still on screen
   }
+  function drawSound () { var b = $('kv-snd'), on = !DV.muted(); b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-label', on ? 'Suara: nyala' : 'Suara: mati'); b.title = on ? 'Suara: nyala' : 'Suara: mati' }
   function show (id) { ['kv-map', 'kv-lesson', 'kv-done'].forEach(function (s) { $(s).hidden = s !== id }); document.body.dataset.scr = id; window.scrollTo(0, 0) }
 
   /* ── map ───────────────────────────────────────────────────────────────── */
@@ -249,7 +249,7 @@
   /* ── wiring ────────────────────────────────────────────────────────────── */
   document.addEventListener('click', function (ev) {
     var t = ev.target.closest('button'); if (!t) { if (ev.target.id === 'kv-sheet') $('kv-sheet').hidden = true; return }
-    if (t.dataset.say) return say(t.dataset.say)
+    if (t.dataset.say) return say(t.dataset.say, true)
     if (t.dataset.mode) { mode = meta.mode = t.dataset.mode; save(); return map() }
     if (t.dataset.level) return sheet(+t.dataset.level)
     if (t.id === 'kv-review') return start(0)
@@ -258,7 +258,7 @@
     if (t.id === 'kv-next') return start(les.n + 1)
     if (t.id === 'kv-again') return start(les.n)
     if (t.id === 'kv-tomap') return map()
-    if (t.id === 'kv-snd') { sound = meta.sound = !sound; save(); t.setAttribute('aria-pressed', String(sound)); t.setAttribute('aria-label', sound ? 'Suara menyala' : 'Suara mati'); if (!sound && player) player.pause(); return }
+    if (t.id === 'kv-snd') { DV.setMuted(!DV.muted()); drawSound(); return }
     if (t.id === 'kv-back') { if (!$('kv-sheet').hidden) { $('kv-sheet').hidden = true; return } if (les && $('kv-map').hidden) { clearTimeout(les.timer); return map() } location.href = 'english-adventure.html'; return }
     if (!les || les.done) return
     var s = les.steps[les.i]
@@ -277,14 +277,15 @@
   document.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' && les && !$('kv-go').disabled && !$('kv-lesson').hidden) { ev.preventDefault(); check() } if (ev.key === 'Escape') $('kv-sheet').hidden = true })
 
   if (!E || !V) { document.querySelector('main').innerHTML = '<p class="u-warn-box" role="alert">Kosakata belum bisa dimuat. Periksa sambungan internet, lalu coba lagi.</p>'; return }
-  meta = load(); mode = meta.mode; sound = meta.sound !== false
-  $('kv-snd').setAttribute('aria-pressed', String(sound))
+  meta = load(); mode = meta.mode
+  if (!DV.isSet() && meta.sound === false) DV.setMuted(true)   // the page's old switch carries over once
+  drawSound()
   map()
   window.__kosakata = {
     state: function () { return { due: E.due(idx, meta.core, today()).length, mode: mode, screen: document.body.dataset.scr, xp: meta.xp, streak: streak(), levels: idx.levels.length, words: idx.words.length, lesson: les ? { n: les.n, i: les.i, steps: les.steps.length, kind: les.steps[les.i] && les.steps[les.i].t, done: les.done, combo: les.combo, log: les.log.length } : null } },
     step: function () { return les ? les.steps[les.i] : null },
     start: start,
     stars: function (n) { return E.starsOf(meta.core, mode, n) },
-    reset: function () { meta = { v: 1, mode: mode, core: E.newState(), xp: 0, days: [], sound: sound }; save(); map() }
+    reset: function () { meta = { v: 1, mode: mode, core: E.newState(), xp: 0, days: [] }; save(); map() }
   }
 })()

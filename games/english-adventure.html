@@ -53,6 +53,15 @@
       <h3 id="en-diff-h">Tingkat bantuan</h3>
       <div class="u-row" role="group" aria-labelledby="en-diff-h" id="en-diffs"></div>
       <p class="u-muted u-small" id="en-diff-say"></p>
+      <h3 id="en-voice-h">Suara bahasa Inggris</h3>
+      <div class="u-row en-voice-row" role="group" aria-label="Putar otomatis" id="en-auto">
+        <button type="button" class="u-btn u-chip" data-auto="1" aria-pressed="false">Putar otomatis</button>
+        <button type="button" class="u-btn u-chip" data-auto="0" aria-pressed="false">Hanya saat diketuk</button>
+      </div>
+      <div class="u-row en-voice-row" role="group" aria-label="Kecepatan suara" id="en-rate">
+        <button type="button" class="u-btn u-chip" data-rate="1" aria-pressed="false">Normal</button>
+        <button type="button" class="u-btn u-chip" data-rate="0.8" aria-pressed="false">Pelan (0,8x)</button>
+      </div>
       <button type="button" class="u-btn u-btn-primary en-go" id="en-set-done">Selesai</button>
     </div>
   </dialog>
@@ -89,6 +98,7 @@
   <p class="u-warn-box" id="en-err" role="alert" hidden>Kalimat belum bisa dimuat. Periksa sambungan internet, lalu coba lagi.</p>
 </main>
 <script src="data/save-engine.js?v=v65.69-20261206a"></script>
+<script src="data/dunia-voice.js?v=v65.69-20261206a"></script>
 <script src="data/english-engine.js?v=v65.69-20261206a"></script>
 <script src="data/english-pics.js?v=v65.69-20261206a"></script>
 <script src="data/english-audio.js?v=v65.69-20261206a"></script>

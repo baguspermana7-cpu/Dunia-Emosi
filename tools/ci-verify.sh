@@ -266,6 +266,8 @@ if [ "${CI_SMOKE:-}" = "1" ]; then
   run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd67-english-depth.mjs
   echo "== English pages read like a learning app: settings sheet, segmented progress, sticky Periksa, sliding verdict, Rangkai bubble, no violet, 9 viewports (PRD-69A)"
   run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd69-english-ui.mjs
+  echo "== English voice: one player, mute per family member shared by every game, a tapped clip still plays, one clip at a time, no speechSynthesis (PRD-71A)"
+  run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd71-voice.mjs
   run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd63c-kelas1.mjs
   run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd63d-review-hub.mjs
   # PRD-62 section 10: Bengkel Balok touch strokes, motion, faces (8 old laws + 10 new)

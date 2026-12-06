@@ -6,6 +6,8 @@
 .en-mode span { font-size: 13px; font-weight: 600; }
 .u-btn[aria-pressed="true"], .u-chip[aria-pressed="true"] { background: var(--u-act); color: var(--u-on-act); border-color: var(--u-act-edge); box-shadow: 0 3px 0 var(--u-act-edge); }
 #en-diffs .u-chip { min-height: 48px; flex: 1 1 0; }
+.en-voice-row { flex-wrap: nowrap; }
+.en-voice-row .u-chip { min-height: 48px; flex: 1 1 0; }   /* PRD-71A: autoplay + speed, same chip row as the help level */
 
 .en-path { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
 .en-lv { width: 100%; min-height: 76px; display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 2px 10px; align-items: center; text-align: left; padding: 8px 12px; line-height: 1.25; }

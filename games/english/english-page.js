@@ -116,7 +116,12 @@
   }
   /* PRD-69A: who learns and the help level live in a sheet opened from the gear (top bar) or from the chip under the card */
   var WHO = '<svg aria-hidden="true" class="u-icon" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c.8-3.6 3.6-5.6 7-5.6s6.2 2 7 5.6"/></svg>'
-  function openSettings () { var d = $('en-settings'); if (!d.open) d.showModal() }
+  function drawVoice () {
+    var auto = V.autoplay(state.mode !== 'dewasa'), r = V.rate()
+    ;[].forEach.call($('en-auto').querySelectorAll('[data-auto]'), function (b) { b.setAttribute('aria-pressed', String((b.dataset.auto === '1') === auto)) })
+    ;[].forEach.call($('en-rate').querySelectorAll('[data-rate]'), function (b) { b.setAttribute('aria-pressed', String(+b.dataset.rate === r)) })
+  }
+  function openSettings () { var d = $('en-settings'); drawVoice(); if (!d.open) d.showModal() }
   /* the lesson progress in the top bar: one segment per question, done ones filled, the current one marked */
   function drawProg (answered) {
     var n = L.list.length, h = ''
@@ -256,7 +261,7 @@
     var pic = kind === 'choose' ? PICS[q.row.kw] : null
     var wordPic = pic || ((kind === 'spell' || kind === 'typed') ? PICS[q.row.kw] : null)
     var kwLow = String(q.row.kw || '').toLowerCase()
-    var listen = (kind === 'spell' || kind === 'typed') && AUD[kwLow] && soundOn() ? '<button type="button" class="u-btn en-hear en-listen" id="en-listen" data-hear="' + esc(kwLow) + '">' + EAR + '<span>Dengar katanya</span></button>' : ''
+    var listen = (kind === 'spell' || kind === 'typed') && AUD[kwLow] ? '<button type="button" class="u-btn en-hear en-listen" id="en-listen" data-hear="' + esc(kwLow) + '">' + EAR + '<span>Dengar katanya</span></button>' : ''
     var en = pic ? '' : kind === 'reply' ? esc(ex.prompt.en) : kind === 'order' || kind === 'compose' ? '' : gapText(q.row)
     var first = kind === 'spell' && ex.help.firstLetter ? '<div class="en-id" id="en-first">Huruf pertama: <b>' + esc(ex.answer.charAt(0)) + '</b></div>' : ''
     // the picture has no alt text: the alt would be the answer. The Indonesian meaning of the word is the help.
@@ -317,28 +322,23 @@
     if ((k === 'typed' || k === 'spell') && !$('en-first')) tr.insertAdjacentHTML('afterend', '<div class="en-id" id="en-first">Huruf pertama: <b>' + esc(q.ex.answer.charAt(0)) + '</b></div>')
     helpButton()
   }
-  /* ── sound (PRD-60C stage 1): the key word is spoken after an answer. One switch in the top bar; until it is
-     tapped it follows the app's sound setting. Off = nothing plays and no listen button is drawn. ── */
-  var player = null
-  function soundOn () {
-    if (typeof state.sound === 'boolean') return state.sound
-    try { return window.DuniaSpeak.soundOn() } catch (e) { return true }
-  }
-  function drawSound () { var b = $('en-snd'), on = soundOn(); b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-label', on ? 'Suara menyala' : 'Suara mati') }
-  function stopClip () { if (player) { try { player.pause() } catch (e) {} player = null } }
-  function hear (word) {
+  /* ── sound (PRD-60C stage 1, PRD-71A): the key word is spoken after an answer, through the shared DuniaVoice.
+     The top-bar switch mutes every voice for this family member, in every game. A "Dengar" button is always drawn
+     when the word has a clip, and a tap on it plays that clip even while muted: it is a direct request (K2). ── */
+  var V = window.DuniaVoice
+  function soundOn () { return !V.muted() }
+  function drawSound () { var b = $('en-snd'), on = soundOn(); b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-label', on ? 'Suara: nyala' : 'Suara: mati'); b.title = on ? 'Suara: nyala' : 'Suara: mati' }
+  function stopClip () { V.stop() }
+  function hear (word, force) {
     var u = AUD[word]
-    if (!u || !soundOn()) return
-    stopClip()
-    player = new Audio('../' + u + (TOKEN ? '?v=' + TOKEN : ''))
-    var pr = player.play(); if (pr && pr.catch) pr.catch(function () {})   // a missing or blocked clip is silence, never an error
+    if (u) V.play('../' + u + (TOKEN ? '?v=' + TOKEN : ''), { force: !!force })   // a missing or blocked clip is silence, never an error
   }
   var EAR = '<svg aria-hidden="true" class="u-icon" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 8.5a5 5 0 010 7"/></svg>'
   function offerHear (row) {
     var w = String(row.kw || '').toLowerCase()
-    if (!AUD[w] || !soundOn()) return
+    if (!AUD[w]) return
     $('en-fb').insertAdjacentHTML('beforeend', '<button type="button" class="u-btn en-hear" id="en-hear" data-hear="' + esc(w) + '">' + EAR + '<span>Dengar: <span class="en-hear-w" lang="en">' + esc(w) + '</span></span></button>')
-    hear(w)
+    if (V.autoplay(state.mode !== 'dewasa')) hear(w)
   }
   var TICK = '<svg aria-hidden="true" class="en-fb-ic" viewBox="0 0 24 24"><path d="M5 12.5l4.6 4.6L19.5 7"/></svg>'
   function say (ok, title, en, id) {
@@ -492,6 +492,8 @@
 
   /* ── events ─────────────────────────────────────────────────────────── */
   $('en-modes').addEventListener('click', function (e) { var b = e.target.closest('[data-mode]'); if (b) { put({ mode: b.dataset.mode, diff: USUAL[b.dataset.mode] }); renderMode(); $('en-modes').querySelector('[aria-pressed="true"]').focus() } })
+  $('en-auto').addEventListener('click', function (e) { var b = e.target.closest('[data-auto]'); if (b) { V.setAutoplay(b.dataset.auto === '1'); drawVoice() } })
+  $('en-rate').addEventListener('click', function (e) { var b = e.target.closest('[data-rate]'); if (b) { V.setRate(+b.dataset.rate); drawVoice() } })
   $('en-diffs').addEventListener('click', function (e) { var b = e.target.closest('[data-diff]'); if (b) { put({ diff: b.dataset.diff }); renderMode(); $('en-diffs').querySelector('[aria-pressed="true"]').focus() } })
   $('en-set').addEventListener('click', openSettings)
   $('en-who').addEventListener('click', openSettings)
@@ -519,12 +521,12 @@
   $('en-answer').addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.id === 'en-type' && e.target.value.trim()) answer(response()); if (e.key === 'Enter' && e.target.id === 'en-rk-type' && composeReady()) answer(response()) })
   $('en-check').addEventListener('click', function () { answer(response()) })
   $('en-fb').addEventListener('click', function (e) {
-    var b = e.target.closest('[data-hear]'); if (b) hear(b.dataset.hear)
+    var b = e.target.closest('[data-hear]'); if (b) hear(b.dataset.hear, true)
     var m = e.target.closest('[data-mean]'), out = $('en-rk-mean')
     if (m && out) { out.innerHTML = '<b lang="en">' + esc(E.stripPunct(m.textContent)) + '</b> = ' + esc(meaningOf(m.textContent)); [].forEach.call($('en-fb').querySelectorAll('[data-mean]'), function (x) { x.setAttribute('aria-pressed', String(x === m)) }) }
   })
-  $('en-prompt').addEventListener('click', function (e) { var b = e.target.closest('[data-hear]'); if (b) hear(b.dataset.hear) })
-  $('en-snd').addEventListener('click', function () { put({ sound: !soundOn() }); if (!soundOn()) { stopClip(); ['en-hear', 'en-listen'].forEach(function (i) { var hb = $(i); if (hb) hb.remove() }) } drawSound() })
+  $('en-prompt').addEventListener('click', function (e) { var b = e.target.closest('[data-hear]'); if (b) hear(b.dataset.hear, true) })
+  $('en-snd').addEventListener('click', function () { V.setMuted(soundOn()); drawSound() })
   $('en-help').addEventListener('click', help)
   $('en-next').addEventListener('click', function () { if (!L) return; stopClip(); L.i++; if (L.i < L.list.length && !L.stop) { ask(); window.scrollTo(0, 0) } else done() })
   $('en-done-next').addEventListener('click', function () { start(+$('en-done-next').dataset.level) })
@@ -539,6 +541,7 @@
   window.__english = { state: function () { return state }, lesson: function () { return L }, warm: function () { return warmed } }
   if (window.requestIdleCallback) requestIdleCallback(warm, { timeout: 4000 }); else setTimeout(warm, 2500)
   if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('controllerchange', function () { setTimeout(warm, 1500) })
+  if (!V.isSet() && typeof state.sound === 'boolean') V.setMuted(!state.sound)   // the page's old switch carries over once
   drawSound()
   renderMode()
   var seam = /^\?ex=compose&tier=([1-5])$/.exec(location.search), seamW = /^\?ex=spell&w=([a-z][a-z'-]{0,30})$/.exec(location.search)

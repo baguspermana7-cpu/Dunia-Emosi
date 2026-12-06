@@ -194,6 +194,7 @@ const SHELL = [
   './games/data/gt-trucks.js?v=v65.69-20261206a',
   './games/data/gt-cards.js?v=v65.69-20261206a',
   './games/data/save-engine.js?v=v65.69-20261206a',
+  './games/data/dunia-voice.js?v=v65.69-20261206a',
   './games/data/dunia-bus.js?v=v65.69-20261206a',
   './games/vendor/sakuga/core.js?v=v65.69-20261206a',
   './games/data/dunia-sakuga.js?v=v65.69-20261206a',
