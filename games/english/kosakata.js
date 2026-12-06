@@ -111,6 +111,7 @@
     $('kv-title').textContent = 'Kosakata'; $('kv-bar').hidden = true; $('kv-combo').hidden = true; $('kv-streak').hidden = false; $('kv-xp').hidden = false
     $('kv-sum').innerHTML = '<div class="kv-sum-n"><b>' + s.seen + '</b> dari ' + s.total.toLocaleString('id-ID') + ' kata sudah dikenal, <b>' + s.strong + '</b> sudah kuat</div><span class="kv-meter"><i style="--p:' + (s.seen / s.total).toFixed(3) + '"></i><i class="kv-strong" style="--p:' + (s.strong / s.total).toFixed(3) + '"></i></span>'
     var nd = E.due(idx, meta.core, today()).length
+    if (mode === 'dewasa') $('kv-sum').insertAdjacentHTML('beforeend', adultPanel())
     if (nd >= 3) $('kv-sum').insertAdjacentHTML('beforeend', '<button type="button" class="u-btn kv-review" id="kv-review">Ulangan hari ini: ' + Math.min(10, nd) + ' kata' + (nd > 10 ? ' (dari ' + nd + ')' : '') + '</button>')
     var html = '', topic = '', prevX = null
     var hidden = 0
@@ -147,6 +148,59 @@
     $('kv-sheet-p').textContent = 'Tahap ' + l.stage + ' (' + st.name + '). ' + l.words.length + ' kata baru' + (st.old ? ', ' + st.old + ' kata lama diulang' : '') + '.'
     $('kv-sheet-words').innerHTML = l.words.map(function (i) { return '<span>' + esc(idx.words[i].en) + '</span>' }).join('')
     $('kv-sheet').hidden = false; $('kv-sheet').dataset.level = n; $('kv-start').focus()
+  }
+
+  /* ── adult track (PRD-70A): a 5-minute vocabulary-size test, then 20 new bank words a day from where it starts ── */
+  var AP = window.AdultPlan
+  function bankReady () { return !!(AP && BANK && SHIP.length && BANK.loaded().length === SHIP.length) }
+  function adultPanel () {
+    if (!bankReady()) return ''
+    var pl = meta.place, t = today()
+    if (!pl) return '<div class="kv-adult"><p><b>Tes ukuran kosakata</b> 80 kata, sekitar 5 menit. Hasilnya: perkiraan jumlah kata yang sudah kamu kenal dan dari mana kamu mulai.</p><button type="button" class="u-btn u-btn-primary" id="kv-place">Mulai tes</button></div>'
+    var doneToday = meta.dailyDay === t
+    return '<div class="kv-adult"><p>Perkiraan: <b>' + pl.known.toLocaleString('id-ID') + '</b> kata sudah dikenal. Kata baru mulai dari <b>Kata umum ' + pl.start + '</b>.</p>' +
+      '<button type="button" class="u-btn u-btn-primary" id="kv-daily"' + (doneToday ? ' disabled' : '') + '>' + (doneToday ? 'Sesi hari ini selesai' : 'Sesi hari ini: 20 kata baru') + '</button>' +
+      '<button type="button" class="u-btn en-btn-ter" id="kv-place">Tes ulang</button></div>'
+  }
+  function placeStart () {
+    les = { place: true, items: AP.items(BANK, SHIP, (Date.now() & 0x7fffffff) || 1), i: 0, yes: {}, t0: Date.now(), steps: [], log: [], done: true }
+    $('kv-title').textContent = 'Tes ukuran kosakata'; $('kv-bar').hidden = false; $('kv-streak').hidden = true; $('kv-xp').hidden = true; $('kv-go').hidden = true
+    show('kv-lesson'); placeStep()
+  }
+  function placeStep () {
+    var it = les.items[les.i]
+    $('kv-bar').firstElementChild.style.setProperty('--p', (les.i / les.items.length).toFixed(3))
+    $('kv-kind').textContent = 'Kamu tahu artinya? (' + (les.i + 1) + ' dari ' + les.items.length + ')'; $('kv-lesson').dataset.kind = 'place'
+    $('kv-stage').innerHTML = '<div class="kv-word"><b class="kv-en">' + esc(it.en) + '</b></div><p class="kv-id">Jawab jujur. Ada kata buatan yang tidak ada artinya.</p>'
+    $('kv-answer').innerHTML = '<div class="kv-opts kv-n2"><button type="button" class="u-btn kv-opt" data-know="1">Tahu artinya</button><button type="button" class="u-btn kv-opt" data-know="0">Belum tahu</button></div>'
+  }
+  function placeAnswer (know) {
+    if (know) les.yes[les.items[les.i].en] = true
+    les.i++
+    if (les.i < les.items.length) return placeStep()
+    var r = AP.estimate(les.items, les.yes, SHIP)
+    meta.place = { known: r.known, start: r.start, guess: r.falseYes, day: today() }; save()
+    $('kv-go').hidden = false; $('kv-bar').firstElementChild.style.setProperty('--p', 1)
+    $('kv-done-h').textContent = 'Perkiraan: ' + r.known.toLocaleString('id-ID') + ' kata'
+    $('kv-stars').innerHTML = ''; $('kv-stars').setAttribute('aria-label', '')
+    $('kv-tiles').innerHTML = r.perLevel.map(function (x) { return '<div><b>' + Math.round(x.p * 100) + ' %</b><span>Kata umum ' + x.level + '</span></div>' }).join('')
+    $('kv-learned').innerHTML = '<span>Kata baru mulai dari <b>Kata umum ' + r.start + '</b>.' + (r.falseYes > 0 ? ' ' + Math.round(r.falseYes * 20) + ' kata buatan dijawab "tahu", jadi perkiraan dikoreksi turun.' : '') + '</span>'
+    $('kv-again').hidden = true; $('kv-next').hidden = false; $('kv-next').textContent = 'Mulai sesi hari ini'
+    les.result = r; show('kv-done'); chips()
+  }
+  function startDaily () {
+    if (!bankReady() || !meta.place) return map()
+    var at = {}; idx.words.forEach(function (w) { at[w.en] = w.i })
+    var order = BANK.words({ audience: 'dewasa' }).sort(function (a, b) { return a.rank - b.rank })
+    var pick = AP.daily(order, function (en) { var s = meta.core.words[en]; return !!(s && s.seen) || at[en] == null }, meta.place.start, 20)
+    if (!pick.length) return map()
+    var n = idx.levels.length + 1
+    idx.levels.push({ n: n, topic: 'daily', name: 'Sesi hari ini', words: pick.map(function (w) { return at[w.en] }), stage: 5 })
+    var steps = E.session(idx, n, meta.core, (Date.now() & 0x7fffffff) || 1, { sound: hasSound })
+    idx.levels.pop()
+    les = { n: 0, daily: true, steps: steps, i: 0, log: [], combo: 0, best: 0, t0: Date.now(), pick: null, done: false, words: pick.map(function (w) { return at[w.en] }) }
+    $('kv-title').textContent = 'Sesi hari ini'; $('kv-bar').hidden = false; $('kv-streak').hidden = true; $('kv-xp').hidden = true
+    show('kv-lesson'); step()
   }
 
   /* ── lesson ────────────────────────────────────────────────────────────── */
@@ -269,8 +323,9 @@
         try { if (window.DuniaEmit) window.DuniaEmit('reward', { id: 'kosakata_' + key, kind: 'badge', src: 'kosakata', title: badge }) } catch (e) { /* the book is optional: the lesson result still shows */ }
       }
     }
-    var l = les.n ? idx.levels[les.n - 1] : { words: idx.words.filter(function (w) { return les.log.some(function (e) { return e.en === w.en }) }).map(function (w) { return w.i }) }, secs = Math.round((Date.now() - les.t0) / 1000), next = les.n ? idx.levels[les.n] : null
-    $('kv-done-h').textContent = !les.n ? 'Ulangan selesai' : res.stars ? 'Level ' + les.n + ' selesai' : 'Belum lulus, coba lagi'
+    var l = les.n ? idx.levels[les.n - 1] : les.daily ? { words: les.words } : { words: idx.words.filter(function (w) { return les.log.some(function (e) { return e.en === w.en }) }).map(function (w) { return w.i }) }, secs = Math.round((Date.now() - les.t0) / 1000), next = les.n ? idx.levels[les.n] : null
+    if (les.daily) { meta.dailyDay = t; save() }
+    $('kv-done-h').textContent = les.daily ? 'Sesi hari ini selesai' : !les.n ? 'Ulangan selesai' : res.stars ? 'Level ' + les.n + ' selesai' : 'Belum lulus, coba lagi'
     $('kv-again').hidden = !les.n
     $('kv-stars').setAttribute('aria-label', res.stars + ' dari 3 bintang')
     $('kv-stars').innerHTML = [1, 2, 3].map(function (k) { return '<i class="' + (res.stars >= k ? 'on' : '') + '" style="--i:' + k + '">' + ICON.star + '</i>' }).join('')
@@ -288,13 +343,16 @@
     if (t.dataset.mode) { mode = meta.mode = t.dataset.mode; save(); return map() }
     if (t.dataset.level) return sheet(+t.dataset.level)
     if (t.id === 'kv-review') return start(0)
+    if (t.id === 'kv-place') return placeStart()
+    if (t.id === 'kv-daily') return startDaily()
+    if (t.dataset.know != null && les && les.place) return placeAnswer(t.dataset.know === '1')
     if (t.id === 'kv-start') return start(+$('kv-sheet').dataset.level)
     if (t.id === 'kv-go') return check()
-    if (t.id === 'kv-next') return start(les.n + 1)
+    if (t.id === 'kv-next') return les && les.place ? startDaily() : start(les.n + 1)
     if (t.id === 'kv-again') return start(les.n)
-    if (t.id === 'kv-tomap') return map()
+    if (t.id === 'kv-tomap') { $('kv-go').hidden = false; return map() }
     if (t.id === 'kv-snd') { DV.setMuted(!DV.muted()); drawSound(); return }
-    if (t.id === 'kv-back') { if (!$('kv-sheet').hidden) { $('kv-sheet').hidden = true; return } if (les && $('kv-map').hidden) { clearTimeout(les.timer); return map() } location.href = 'english-adventure.html'; return }
+    if (t.id === 'kv-back') { if (!$('kv-sheet').hidden) { $('kv-sheet').hidden = true; return } if (les && $('kv-map').hidden) { clearTimeout(les.timer); $('kv-go').hidden = false; return map() } location.href = 'english-adventure.html'; return }
     if (!les || les.done) return
     var s = les.steps[les.i]
     if (t.dataset.truth) return kilatAnswer(t.dataset.truth === '1')
@@ -321,6 +379,8 @@
     state: function () { return { due: E.due(idx, meta.core, today()).length, mode: mode, screen: document.body.dataset.scr, xp: meta.xp, streak: streak(), levels: idx.levels.length, words: idx.words.length, lesson: les ? { n: les.n, i: les.i, steps: les.steps.length, kind: les.steps[les.i] && les.steps[les.i].t, done: les.done, combo: les.combo, log: les.log.length } : null } },
     step: function () { return les ? les.steps[les.i] : null },
     start: start,
+    adult: function () { return { place: meta.place || null, dailyDay: meta.dailyDay || null, ready: bankReady(), les: les ? { place: !!les.place, daily: !!les.daily, i: les.i, n: (les.items || les.steps).length } : null } },
+    placeAll: function (fn) { if (!les || !les.place) return; while (les.place && les.i < les.items.length) placeAnswer(!!fn(les.items[les.i])) },
     bank: function () { return { shipped: SHIP.slice(), loaded: BANK ? BANK.loaded() : [], words: idx.words.length, levels: idx.levels.length, drawn: document.querySelectorAll('.kv-node').length } },
     stars: function (n) { return E.starsOf(meta.core, mode, n) },
     reset: function () { meta = { v: 1, mode: mode, core: E.newState(), xp: 0, days: [] }; save(); map() }

@@ -79,6 +79,23 @@ situasi (3 menit). Sesi bisa dihentikan kapan saja dan dilanjutkan.
 4. 70C: bacaan bertingkat.
 5. 66B-B2 sampai B4: 8.000, 14.000, lalu 20.000 kata. Tiap tahap rilis sendiri dan hanya bila hukumnya hijau di CI.
 
+## 6b. Hasil 70A (2026-12-06)
+
+- Kosakata, pilihan "Dewasa": panel tes ukuran kosakata (80 kata: 10 per tingkat bank yang dikirim, ditambah 20 kata
+  buatan) muncul setelah bank termuat. Hasilnya: perkiraan kata dikenal (koreksi tebakan `(hit - f) / (1 - f)`) dan
+  titik mulai (tingkat pertama dengan peluang di bawah 0,8). Tes ulang bisa kapan saja.
+- Sesi hari ini: 20 kata baru bank yang belum pernah dilihat, urut peringkat dari titik mulai. Tiap tiga kata:
+  kenal (arti, contoh kalimat), lalu dicek; lalu putaran kalimat rumpang, mengetik, atau memilih kata Inggris.
+  Kata masuk penjadwal ulangan Kosakata yang sama (kotak 1-5). Ulangan yang jatuh tempo memakai tombol Ulangan
+  yang sudah ada.
+- Kode: `games/data/adult-plan.js` (logika murni), `games/english/kosakata.js` (layar), tahap 5 "Dewasa" di
+  `english-vocab-engine.js` (tangga anak tidak berubah).
+- Bukti: `tools/test-prd70-adult.mjs` 6/0 (mutasi tanpa koreksi tebakan 5/1; 20 kata buatan dicek pada 104.306 kata
+  kamus); `tools/qa-prd70-adult.mjs` 8/0 di 390x844 dan 844x390 dengan ketukan sungguhan (pohon lama: merah, panel
+  tidak ada).
+- Belum: Rangkai 5 kalimat dalam sesi (M5), bacaan (M8, 70C), situasi UAE (70B), tes ulang mingguan otomatis (M9).
+  D3 (sesi 15-25 menit) belum diukur pada pengguna sungguhan.
+
 ## 7. Batas yang jujur
 
 - Latihan mendengar memakai klip kata (595 lolos uji Whisper hari ini); klip kalimat dan bank kata menyusul di

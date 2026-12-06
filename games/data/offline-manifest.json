@@ -1,6 +1,6 @@
 {
  "about": "PRD-23: files each beranda game needs offline. Built by tools/build-offline-manifest.mjs; do not edit.",
- "bytes": 193401730,
+ "bytes": 193411572,
  "games": {
   "3": {
    "page": "index.html",
@@ -44576,6 +44576,7 @@
     "assets/spelling/obj/window.webp?v=v65.70-20261206a",
     "assets/spelling/scenes/classroom-land.webp",
     "assets/spelling/scenes/sunrise-land.webp",
+    "games/data/adult-plan.js?v=v65.70-20261206a",
     "games/data/dunia-bus.js?v=v65.70-20261206a",
     "games/data/dunia-sakuga.js?v=v65.70-20261206a",
     "games/data/dunia-voice.js?v=v65.70-20261206a",
