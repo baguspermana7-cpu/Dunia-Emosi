@@ -22,7 +22,7 @@ were written for this project. A word ships only when two sources agree. The per
 | Stage | Levels | Words shipped | Note |
 |---|---|---|---|
 | B1 | 1-4 | 3,093 (L4 short: 1,093 of 1,500) | candidates ranked 1-3,700 |
-| B2 | 1-5 full, 6 partial | see `tools/vocab/provenance.json` `count` | candidates ranked 3,701 up; L4 filled to 1,500, L5 2,000 |
+| B2 (part 1) | 1-5 full, 6 partial | 6,057 (L4 1,500, L5 2,000, L6 557 of 2,500) | candidates ranked 3,701-8,200; A-B agreement 80.6 %; B+B2 1,287 |
 
 Stage B2 re-ran the same pipeline with `VOCAB_MAX_LEVEL=6` (steps 01 and 02 unchanged: the candidate list and source A
 already covered every rank). New pass-B batches `work/B/b-010.txt` onward, blind second pass `work/B2/b2-002.txt`

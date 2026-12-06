@@ -148,7 +148,7 @@ tertulis untuk pemilih itu saja, dan hukum baru menghitung emoji di luar pemilih
 | Tahap | Kata lolos kumulatif | Isi |
 |---|---|---|
 | B1 | 3.000 | tingkat 1-4, semua dengan contoh; anak SD dan dewasa |
-| B2 | 8.000 | tingkat 5-6 |
+| B2 | 8.000 | tingkat 5-6 (bagian 1 terkirim: 6.057 kata, tingkat 1-5 penuh, tingkat 6 berisi 557 dari 2.500) |
 | B3 | 14.000 | tingkat 7-8 |
 | B4 | 20.000 | tingkat 9-10 |
 
