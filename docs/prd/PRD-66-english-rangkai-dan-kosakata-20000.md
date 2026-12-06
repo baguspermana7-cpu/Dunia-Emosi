@@ -190,7 +190,7 @@ Komentar pemilik 2026-12-06: "spelling adventure game juga enhance utk bisa bany
 
 | Hal | Angka |
 |---|---|
-| Kata G27 | 63 (Colors 11, School 17, Everyday 4, At Home 20, Al-Qur'an 11) |
+| Kata G27 | 330 dalam 24 kategori (daftar `WORDS` 63 + daftar `MORE` 267, rilis `d634708a` 2026-10-10). Koreksi: versi pertama PRD ini menulis 63 karena hanya menghitung `WORDS` |
 | Level | 1 = kata <= 5 huruf, 2 = lebih panjang; latihan, tidak pernah dikunci (keputusan pemilik) |
 | Tiap kata | gambar, arti Indonesia, `clue`, `pos`, `say` (aturan Scripps), `pos` dicek ke dictionaryapi.dev saat build |
 | Gambar bernama siap pakai | `assets/db/lib` sekitar 200 (hewan 50, makanan 39, benda 41, mainan 15, alam 14, kendaraan 10, sekolah 9, taman 17), English pics 246 entri |
@@ -203,16 +203,19 @@ Komentar pemilik 2026-12-06: "spelling adventure game juga enhance utk bisa bany
 - Level tetap latihan, tidak ada kunci.
 - Anak tidak pernah melihat kata tanpa gambar di mode bergambar.
 
-### 6.3 Kategori baru
+### 6.3 Tambahan kata
 
-| Tahap | Kategori (contoh) | Gambar dari | Target kata |
+Kategori Animals, Food, Fruits, Vegetables, Toys, Vehicles, Nature, Body, Clothes, Jobs, Weather, Sports, Music sudah
+ada. Gambar lokal yang belum dipakai cukup untuk sekitar 100-150 kata benda baru saja (sisanya merek, nama Indonesia,
+pose, atau ganda). Maka:
+
+| Tahap | Isi | Gambar dari | Target total |
 |---|---|---|---|
-| S1 | Animals, Food, Fruits & Vegetables, Toys, Vehicles, Nature, Park | `assets/db/lib` + English pics | 250 |
-| S2 | Body, Clothes, Jobs, Places, Weather, Sports, Music, Kitchen, Tools, Sea, Space, Feelings | Fluent Emoji 3D (gambar, bukan teks emoji) | +450 (700) |
-| S3 | Kata tanpa gambar dari bank 66B tingkat 1-4: kata kerja, kata sifat, kata abstrak | tidak ada gambar; ronde 6.4 saja | +2.300 (3.000) |
+| S1 | tambahan pada kategori yang ada + kategori baru Park, Kitchen, Tools, Sea life, Space, Camping | gambar lokal yang belum dipakai + Fluent Emoji 3D | >= 580 (+250) |
+| S2 | kata tanpa gambar dari bank 66B tingkat 1-4 (kata kerja, sifat, abstrak) | tidak ada; ronde 6.4 saja | >= 3.000 |
 
-Aturan gambar Fluent: hanya benda konkret yang jelas; tidak ada gambar orang atau makhluk gaib (aturan lama); gambar
-yang bisa dibaca dua arti dibuang (contoh lama: "Mobile phone" menggambar tablet, jadi tidak ada "phone").
+Daftar pemilik = 17 baris pertama `WORDS` untuk School (9 tambahan di `MORE.school` bukan milik pemilik), ditambah
+Colors 11 dan Everyday 4; ketiganya tidak berubah.
 
 ### 6.4 Ronde baru (untuk kata tanpa gambar dan untuk intensitas)
 
@@ -231,7 +234,7 @@ yang bisa dibaca dua arti dibuang (contoh lama: "Mobile phone" menggambar tablet
 | C1 tiap kata baru punya arti, `clue`, `pos`, `say` yang memuat katanya; `pos` cocok dengan dua sumber | uji node + catatan sumber |
 | C2 tiap kata bergambar: berkas ada, sisi terpanjang >= 128 px, tidak terpotong (`qa-g27-pics` hijau dan masuk CI) | gate |
 | C3 daftar pemilik tidak berubah satu huruf pun | uji node membandingkan dengan salinan tercatat |
-| C4 jumlah kata per tahap tercapai (S1 >= 250, S2 >= 700, S3 >= 3.000), dihitung dari data, bukan dari rencana | uji node |
+| C4 jumlah kata per tahap tercapai (S1 >= 580, S2 >= 3.000), dihitung dari `WORDS.length`, bukan dari rencana | uji node, merah sekarang (330) |
 | C5 tidak ada gambar orang/makhluk gaib dari Fluent; daftar nama sumber ditulis di skrip | uji node atas peta sumber |
 | C6 main nyata: satu sesi per kategori baru selesai di 390x844 dan 844x390, 0 galat | gate browser |
 | C7 berat gambar tambahan per tahap <= 3 MB, dimuat per kategori (bukan semuanya saat buka) | ukur jaringan |
