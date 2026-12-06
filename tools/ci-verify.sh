@@ -227,6 +227,8 @@ if [ "${CI_SMOKE:-}" = "1" ]; then
   run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd58b-feel.mjs
   echo "== Relocation to UAE: home link, documents saved/backed up/printed, mock exam, signs, licence steps (PRD-59)"
   run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd59-uae.mjs
+  echo "== Relocation to UAE is not flat: skyline scene, one colour per tool, >= 3 hues on the first screen (PRD-67)"
+  run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd67-uae-depth.mjs
   echo "== Persiapan SIM: every answer, exam included, locks and shows right/wrong (icon + word) and the explanation; result lists all with a filter (PRD-65A)"
   run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd65-sim-feedback.mjs
   echo "== Relocation to UAE audit: every control tapped, damaged saved data, backup/restore, child delete, exam submit (PRD-59 8.15)"
