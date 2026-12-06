@@ -1,6 +1,6 @@
 {
  "note": "PRD-66B: words held back from the bank until a person checks them. Not served.",
- "count": 1396,
+ "count": 1440,
  "words": [
   {
    "w": "your",
@@ -8255,6 +8255,270 @@
    "why": "source A and B disagree",
    "a": "kubang",
    "b": "rawa, keadaan sulit"
+  },
+  {
+   "w": "spokesman",
+   "why": "source A and B disagree",
+   "a": "pembicara",
+   "b": "juru bicara"
+  },
+  {
+   "w": "monsoon",
+   "why": "source A and B disagree",
+   "a": "monsun",
+   "b": "musim hujan, angin muson"
+  },
+  {
+   "w": "unfold",
+   "why": "source A and B disagree",
+   "a": "babar",
+   "b": "membuka lipatan, membentangkan, terungkap"
+  },
+  {
+   "w": "ceremonial",
+   "why": "source A and B disagree",
+   "a": "seremonial",
+   "b": "upacara, resmi"
+  },
+  {
+   "w": "apt",
+   "why": "source A and B disagree",
+   "a": "tangkas",
+   "b": "tepat, cocok, cenderung"
+  },
+  {
+   "w": "fender",
+   "why": "source A and B disagree",
+   "a": "sepatbor, pelindung lumpur, selebor",
+   "b": "spakbor, slebor"
+  },
+  {
+   "w": "judo",
+   "why": "source A and B disagree",
+   "a": "",
+   "b": "olahraga judo"
+  },
+  {
+   "w": "accessible",
+   "why": "source A and B disagree",
+   "a": "aksesibel",
+   "b": "mudah dicapai, dapat diakses"
+  },
+  {
+   "w": "craze",
+   "why": "source A and B disagree",
+   "a": "madat",
+   "b": "kegemaran sesaat, demam"
+  },
+  {
+   "w": "unimaginable",
+   "why": "source A and B disagree",
+   "a": "acintia",
+   "b": "tak terbayangkan"
+  },
+  {
+   "w": "borderline",
+   "why": "source A and B disagree",
+   "a": "ambang",
+   "b": "di perbatasan, hampir"
+  },
+  {
+   "w": "burp",
+   "why": "source A and B disagree",
+   "a": "beserdawa, serdawa",
+   "b": "bersendawa"
+  },
+  {
+   "w": "satin",
+   "why": "source A and B disagree",
+   "a": "antelas",
+   "b": "kain satin"
+  },
+  {
+   "w": "mischievous",
+   "why": "source A and B disagree",
+   "a": "bengal",
+   "b": "nakal, usil"
+  },
+  {
+   "w": "titanium",
+   "why": "source A and B disagree",
+   "a": "",
+   "b": "logam titanium"
+  },
+  {
+   "w": "inadequate",
+   "why": "source A and B disagree",
+   "a": "inadekuat",
+   "b": "tidak memadai, kurang"
+  },
+  {
+   "w": "washer",
+   "why": "source A and B disagree",
+   "a": "pencuci, pembasuh",
+   "b": "mesin cuci, ring baut"
+  },
+  {
+   "w": "indigestion",
+   "why": "source A and B disagree",
+   "a": "indigesti",
+   "b": "gangguan pencernaan, salah cerna"
+  },
+  {
+   "w": "duly",
+   "why": "source A and B disagree",
+   "a": "sememangnya",
+   "b": "sebagaimana mestinya, dengan semestinya"
+  },
+  {
+   "w": "nameless",
+   "why": "source A and B disagree",
+   "a": "awanama",
+   "b": "tanpa nama, tak dikenal"
+  },
+  {
+   "w": "implore",
+   "why": "source A and B disagree",
+   "a": "mengemis, mohon",
+   "b": "memohon dengan sangat"
+  },
+  {
+   "w": "outdated",
+   "why": "source A and B disagree",
+   "a": "usang",
+   "b": "ketinggalan zaman, kedaluwarsa"
+  },
+  {
+   "w": "festivities",
+   "why": "source A and B disagree",
+   "a": "keramaian",
+   "b": "perayaan, pesta"
+  },
+  {
+   "w": "checker",
+   "why": "source A and B disagree",
+   "a": "dam",
+   "b": "pemeriksa, kotak-kotak"
+  },
+  {
+   "w": "fiasco",
+   "why": "source A and B disagree",
+   "a": "fiasko",
+   "b": "kegagalan total, kegagalan memalukan"
+  },
+  {
+   "w": "harden",
+   "why": "source A and B disagree",
+   "a": "tegar",
+   "b": "mengeras, mengeraskan"
+  },
+  {
+   "w": "conclusive",
+   "why": "source A and B disagree",
+   "a": "definitif, tuntas, konklusif",
+   "b": "meyakinkan, menentukan, pasti"
+  },
+  {
+   "w": "neutralize",
+   "why": "source A and B disagree",
+   "a": "melumpuhkan",
+   "b": "menetralkan"
+  },
+  {
+   "w": "meditate",
+   "why": "source A and B disagree",
+   "a": "eling",
+   "b": "bermeditasi, bersemadi"
+  },
+  {
+   "w": "muzzle",
+   "why": "source A and B disagree",
+   "a": "selongsong",
+   "b": "moncong, berangus"
+  },
+  {
+   "w": "improper",
+   "why": "source A and B disagree",
+   "a": "salah, sumbang, seronok, janggal",
+   "b": "tidak pantas, tidak layak"
+  },
+  {
+   "w": "gobble",
+   "why": "source A and B disagree",
+   "a": "untal",
+   "b": "melahap"
+  },
+  {
+   "w": "provider",
+   "why": "source A and B disagree",
+   "a": "penyelenggara",
+   "b": "penyedia, pemberi"
+  },
+  {
+   "w": "contradict",
+   "why": "source A and B disagree",
+   "a": "topang, menopang",
+   "b": "membantah, bertentangan dengan"
+  },
+  {
+   "w": "honorary",
+   "why": "source A and B disagree",
+   "a": "honorer",
+   "b": "kehormatan"
+  },
+  {
+   "w": "sash",
+   "why": "source A and B disagree",
+   "a": "sabuk, samir",
+   "b": "selempang, ikat pinggang kain"
+  },
+  {
+   "w": "sprint",
+   "why": "source A and B disagree",
+   "a": "lari cepat",
+   "b": "berlari cepat"
+  },
+  {
+   "w": "indifference",
+   "why": "source A and B disagree",
+   "a": "ketakacuhan",
+   "b": "ketidakpedulian, sikap acuh tak acuh"
+  },
+  {
+   "w": "seriousness",
+   "why": "source A and B disagree",
+   "a": "bobot, kegawatan",
+   "b": "keseriusan, kesungguhan"
+  },
+  {
+   "w": "airway",
+   "why": "source A and B disagree",
+   "a": "jalan napas",
+   "b": "saluran napas, jalur udara"
+  },
+  {
+   "w": "rickshaw",
+   "why": "source A and B disagree",
+   "a": "langcia, langca",
+   "b": "becak, angkong"
+  },
+  {
+   "w": "comprehensive",
+   "why": "source A and B disagree",
+   "a": "luas, komprehensif",
+   "b": "menyeluruh, lengkap"
+  },
+  {
+   "w": "checkup",
+   "why": "source A and B disagree",
+   "a": "kontrol",
+   "b": "pemeriksaan kesehatan, cek kesehatan"
+  },
+  {
+   "w": "cram",
+   "why": "source A and B disagree",
+   "a": "les",
+   "b": "menjejalkan, belajar mati-matian"
   }
  ]
 }
