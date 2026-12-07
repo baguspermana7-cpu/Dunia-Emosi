@@ -14,7 +14,9 @@ export function shippedBody () {
   for (let n = 1; n <= 10; n++) {
     const f = path.join(dir, 'level-' + String(n).padStart(2, '0') + '.js')
     if (!fs.existsSync(f)) break
-    const rows = fs.readFileSync(f, 'utf8').split('\n').filter(l => l.startsWith('['))
+    const stem = 'level-' + String(n).padStart(2, '0')   // a split level: part files level-NN-2.js ... (08-pack.mjs)
+    const files = [f].concat(fs.readdirSync(dir).filter(x => new RegExp('^' + stem + '-\\d+\\.js$').test(x)).sort((a, b) => +a.slice(9, -3) - +b.slice(9, -3)).map(x => path.join(dir, x)))
+    const rows = files.flatMap(x => fs.readFileSync(x, 'utf8').split('\n').filter(l => l.startsWith('[')))
     rows.forEach(l => seen.add(JSON.parse(l.replace(/,$/, ''))[0].toLowerCase()))
     levels.push(rows.length)
   }

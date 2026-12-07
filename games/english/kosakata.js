@@ -176,7 +176,7 @@
   function adultPanel () {
     if (!bankReady()) return ''
     var pl = meta.place, t = today()
-    if (!pl) return '<div class="kv-adult"><p><b>Tes ukuran kosakata</b> 48 soal pilihan arti, sekitar 4 menit. Hasilnya: perkiraan jumlah kata yang sudah kamu kenal dan dari mana kamu mulai.</p><button type="button" class="u-btn u-btn-primary" id="kv-place">Mulai tes</button></div>'
+    if (!pl) return '<div class="kv-adult"><p><b>Tes ukuran kosakata</b> ' + AP.PER * SHIP.length + ' soal pilihan arti, sekitar ' + Math.round(AP.PER * SHIP.length * 5 / 60) + ' menit. Hasilnya: perkiraan jumlah kata yang sudah kamu kenal dan dari mana kamu mulai.</p><button type="button" class="u-btn u-btn-primary" id="kv-place">Mulai tes</button></div>'
     var doneToday = meta.dailyDay === t
     return '<div class="kv-adult"><p>Perkiraan: <b>' + pl.known.toLocaleString('id-ID') + '</b> kata sudah dikenal. Kata baru mulai dari <b>Kata umum ' + pl.start + '</b>.</p>' +
       '<button type="button" class="u-btn u-btn-primary" id="kv-daily"' + (doneToday ? ' disabled' : '') + '>' + (doneToday ? 'Sesi hari ini selesai' : 'Sesi hari ini: 20 kata baru') + '</button>' +

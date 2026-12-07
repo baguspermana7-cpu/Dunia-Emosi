@@ -3,7 +3,9 @@
  *   EnglishBank.LEVELS                      [null, {from, to, grade}, ...]  levels 1..10 by frequency rank
  *   EnglishBank.load(n)                     Promise: level n loaded (browser: one lazy <script> games/data/vocab/level-NN.js;
  *                                           node: require). Idempotent: a second call adds nothing.
- *   EnglishBank.add(n, rows)                called ONLY by the level files; rows = [en, id, pos, ex, exId, aud, pic?]
+ *   EnglishBank.add(n, rows, part?, of?)    called ONLY by the level files; rows = [en, id, pos, ex, exId, aud, pic?]. A level over
+ *                                           250 kB is split: level-NN.js is part 1 of `of`, level-NN-2.js part 2 ...; the level is
+ *                                           added once every part is in, in part order (so ranks do not depend on load order)
  *   EnglishBank.loaded()                    [level numbers loaded]
  *   EnglishBank.words({level, pos, audience, hasPic})   word objects {en, id, pos, ex, exId, aud, pic, level, rank}
  *   EnglishBank.lookup(en)                  one word, O(1) map lookup (or null)
@@ -30,10 +32,18 @@
   var KIND = { n: 'n', v: 'v', adj: 'a' }
   var STOP = { yang: 1, dan: 1, atau: 1, di: 1, ke: 1, dari: 1, untuk: 1, dengan: 1, sangat: 1, sekali: 1, secara: 1, dalam: 1, kata: 1, orang: 1, benda: 1, sesuatu: 1, sedang: 1, akan: 1, pada: 1, itu: 1, ini: 1 }
 
-  var byLevel = {}, map = {}, all = [], promises = {}, version = 0
+  var byLevel = {}, map = {}, all = [], promises = {}, version = 0, pend = {}
 
-  function add (n, rows) {
+  function add (n, rows, part, of) {
     if (byLevel[n]) return 0                         // a level file run twice adds nothing
+    if (of > 1) {                                    // a split level waits for all its parts
+      var pd = pend[n] = pend[n] || { of: of, got: {} }, k
+      pd.got[part] = rows
+      for (k = 1; k <= of; k++) if (!pd.got[k]) return 0
+      rows = []
+      for (k = 1; k <= of; k++) rows = rows.concat(pd.got[k])
+      delete pend[n]
+    }
     var list = []
     for (var i = 0; i < rows.length; i++) {
       var r = rows[i]
@@ -55,22 +65,33 @@
     return BASE
   }
   base()
-  function file (n) { return 'vocab/level-' + (n < 10 ? '0' : '') + n + '.js' }
+  function file (n, part) { return 'vocab/level-' + (n < 10 ? '0' : '') + n + (part > 1 ? '-' + part : '') + '.js' }
+  function rest (n) { var out = [], pd = pend[n]; if (pd) for (var k = 2; k <= pd.of; k++) if (!pd.got[k]) out.push(k); return out }   // parts still to fetch after part 1
   function load (n) {
     n = +n
     if (!(n >= 1 && n <= 10)) return Promise.reject(new Error('EnglishBank: level ' + n + ' outside 1..10'))
     if (byLevel[n]) return Promise.resolve(byLevel[n].length)
     if (promises[n]) return promises[n]
     promises[n] = new Promise(function (resolve, reject) {
+      var done = function () { resolve(byLevel[n] ? byLevel[n].length : 0) }
       if (isNode()) {
-        try { require(require('path').join(__dirname, file(n))); resolve(byLevel[n] ? byLevel[n].length : 0) } catch (e) { delete promises[n]; reject(e) }
+        try {
+          var P = require('path')
+          require(P.join(__dirname, file(n)))
+          rest(n).forEach(function (k) { require(P.join(__dirname, file(n, k))) })
+          done()
+        } catch (e) { delete promises[n]; reject(e) }
         return
       }
-      var s = document.createElement('script')
-      s.src = base() + file(n)
-      s.onload = function () { resolve(byLevel[n] ? byLevel[n].length : 0) }
-      s.onerror = function () { delete promises[n]; reject(new Error('EnglishBank: level ' + n + ' did not load')) }
-      document.head.appendChild(s)
+      var fail = function () { delete promises[n]; reject(new Error('EnglishBank: level ' + n + ' did not load')) }
+      var one = function (k, then) {
+        var s = document.createElement('script')
+        s.src = base() + file(n, k)
+        s.onload = then
+        s.onerror = fail
+        document.head.appendChild(s)
+      }
+      one(1, function next () { var k = rest(n)[0]; if (k) one(k, next); else done() })
     })
     return promises[n]
   }

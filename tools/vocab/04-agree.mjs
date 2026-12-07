@@ -87,7 +87,8 @@ for (const c of cands) {
     const b2d = B2[c.w]
     if (!b2d) { needB2.push(c.w); continue }
     const hd = b2d.pos !== 'x' && agree(meaningParts(b2d.m).filter(p => p !== c.w), bParts)
-    if (hd) passed.push({ ...rec, sources: [{ id: 'B', m: hd[1] }, { id: 'B2', m: hd[0] }, { id: 'A-lain', m: aParts.slice(0, 4).join(', ') }] })
+    // A's other gloss is recorded only when A has one (a word A does not know reaches here too: an empty source fails law B2)
+    if (hd) passed.push({ ...rec, sources: [{ id: 'B', m: hd[1] }, { id: 'B2', m: hd[0] }].concat(aParts.length ? [{ id: 'A-lain', m: aParts.slice(0, 4).join(', ') }] : []) })
     else queue.push({ w: c.w, why: 'source A and B disagree, B2 does not settle it', a: aParts.slice(0, 8).join(', '), b: b.m, b2: b2d.m })
     continue
   }

@@ -24,6 +24,12 @@
     "agency": { "id": "badan, biro, agensi", "exId": "Dia bekerja di biro perjalanan.", "why": "(c) Indonesian 'agen' is an agent (a person), so it may not lead" },
     "pension": { "id": "uang pensiun, tunjangan pensiun", "why": "(c) Indonesian 'pensiun' alone means retirement; a pension is the money" },
     "cracker": { "id": "biskuit asin, kraker", "why": "(c) 'kerupuk' is a different, fried food" },
-    "brutal": { "id": "kejam, sangat keras", "exId": "Itu badai yang sangat keras.", "why": "the translation ('dahsyat') did not use the meaning" }
+    "brutal": { "id": "kejam, sangat keras", "exId": "Itu badai yang sangat keras.", "why": "the translation ('dahsyat') did not use the meaning" },
+    "sigma": { "id": "huruf Yunani ke-18", "why": "B and B2 agree; the number or bracket in the meaning is lost by the normaliser, so the agreement is recorded by hand (stage B3, 2026-12-07)" },
+    "evoke": { "id": "membangkitkan (kenangan, perasaan), mengingatkan", "why": "B and B2 agree; the number or bracket in the meaning is lost by the normaliser, so the agreement is recorded by hand (stage B3, 2026-12-07)" },
+    "undergrad": { "id": "mahasiswa S1, mahasiswa sarjana", "why": "B and B2 agree; the number or bracket in the meaning is lost by the normaliser, so the agreement is recorded by hand (stage B3, 2026-12-07)" },
+    "undergraduate": { "id": "mahasiswa S1, mahasiswa sarjana", "why": "B and B2 agree; the number or bracket in the meaning is lost by the normaliser, so the agreement is recorded by hand (stage B3, 2026-12-07)" },
+    "millennial": { "id": "generasi milenial (lahir sekitar 1981-1996)", "why": "B and B2 agree; the number or bracket in the meaning is lost by the normaliser, so the agreement is recorded by hand (stage B3, 2026-12-07)" },
+    "furlong": { "id": "satuan jarak sekitar 200 meter", "why": "B and B2 agree; the number or bracket in the meaning is lost by the normaliser, so the agreement is recorded by hand (stage B3, 2026-12-07)" }
   }
 }

@@ -1,0 +1,202 @@
+# PRD-66B law B4: seeded random sample (seed 66) of 200 shipped words from levels 7-8 for a HUMAN check. Not self-graded.
+# word | pos | meaning | example | terjemahan
+negligent | adj | lalai, ceroboh | The driver was negligent and caused an accident. | Pengemudi itu lalai dan menyebabkan kecelakaan.
+doze | v | tertidur sebentar, mengantuk | Grandpa likes to doze in his chair. | Kakek suka tertidur sebentar di kursinya.
+absolution | n | pengampunan, pembebasan dari kesalahan | She asked for absolution after her mistake. | Dia meminta pengampunan setelah kesalahannya.
+disobedience | n | ketidakpatuhan, pembangkangan | The dog's disobedience annoyed us. | Ketidakpatuhan anjing itu menjengkelkan kami.
+lament | v | meratapi, menyesali | They lament the loss of their old house. | Mereka meratapi hilangnya rumah lama mereka.
+beret | n | baret | The painter wore a red beret. | Pelukis itu memakai baret merah.
+respiration | n | pernapasan | Exercise increases respiration. | Olahraga meningkatkan pernapasan.
+versatile | adj | serbaguna, luwes | This tool is very versatile. | Alat ini sangat serbaguna.
+deportation | n | pengusiran dari negara | He faced deportation after his visa ended. | Dia menghadapi pengusiran setelah visanya habis.
+watchdog | n | anjing penjaga | The watchdog barked at the stranger. | Anjing penjaga itu menggonggong pada orang asing.
+exalted | adj | mulia, terhormat | He holds an exalted position at the school. | Dia memegang jabatan terhormat di sekolah itu.
+retake | v | mengambil ulang, merebut kembali | He must retake the test next week. | Dia harus mengulang ujian itu minggu depan.
+astral | adj | berkaitan dengan bintang, bersifat bintang | The book has an astral map of the sky. | Buku itu memuat peta bintang di langit.
+renal | adj | berkaitan dengan ginjal | The doctor checked her renal health. | Dokter memeriksa kesehatan ginjalnya.
+flimsy | adj | tipis dan lemah, ringkih | The flimsy box broke under the books. | Kotak yang ringkih itu patah karena buku-buku.
+flak | n | kritik keras, tembakan antipesawat | The mayor got a lot of flak for the new rule. | Wali kota mendapat banyak kritik keras atas aturan baru itu.
+craftsman | n | pengrajin | The craftsman carved a wooden bird. | Pengrajin itu mengukir burung dari kayu.
+hairpin | n | tusuk konde, jepit rambut | She pinned her hair with a hairpin. | Dia menyematkan rambutnya dengan jepit rambut.
+avert | v | mencegah, mengalihkan | The driver turned quickly to avert an accident. | Pengemudi itu berbelok cepat untuk mencegah kecelakaan.
+ligature | n | ikatan, huruf gabungan | The designer used a ligature for the two letters. | Desainer itu memakai huruf gabungan untuk kedua huruf itu.
+tarmac | n | landasan beraspal | The plane waited on the tarmac. | Pesawat itu menunggu di landasan beraspal.
+criminally | adv | secara kriminal, keterlaluan | The room was criminally small for six people. | Ruangan itu keterlaluan kecilnya untuk enam orang.
+foresight | n | pandangan jauh ke depan, kewaspadaan | Her foresight saved the company a lot of money. | Pandangan jauh ke depannya menghemat banyak uang perusahaan.
+sludge | n | lumpur kental, endapan | Thick sludge covered the bottom of the pond. | Lumpur kental menutupi dasar kolam.
+topple | v | roboh, menjatuhkan | The tall tree began to topple in the wind. | Pohon tinggi itu mulai roboh tertiup angin.
+sensibility | n | kepekaan, perasaan halus | She has a deep sensibility for music. | Dia memiliki kepekaan yang dalam terhadap musik.
+dollhouse | n | rumah boneka | The little girl decorated her dollhouse. | Gadis kecil itu menghias rumah bonekanya.
+supersonic | adj | supersonik, lebih cepat dari suara | The supersonic jet flew over the ocean. | Jet supersonik itu terbang di atas lautan.
+needlessly | adv | dengan sia-sia, tanpa perlu | He worried needlessly about the exam. | Dia mengkhawatirkan ujian itu tanpa perlu.
+wherein | adv | di mana, dalam hal mana | This is the room wherein we keep the books. | Ini adalah ruangan tempat kami menyimpan buku.
+bustle | n | keramaian, kesibukan | We enjoyed the bustle of the market. | Kami menikmati keramaian pasar.
+celebratory | adj | bersifat perayaan | We had a celebratory dinner. | Kami makan malam perayaan.
+insignia | n | lambang, tanda pangkat | The soldier wore an insignia on his sleeve. | Prajurit itu memakai lambang di lengan bajunya.
+hothead | n | orang yang mudah marah | He is a hothead who argues with everyone. | Dia orang yang mudah marah dan berdebat dengan semua orang.
+pulpit | n | mimbar | The priest stood at the pulpit. | Pendeta itu berdiri di mimbar.
+mediation | n | mediasi, penengahan | The dispute ended through mediation. | Perselisihan itu berakhir lewat mediasi.
+unjustly | adv | dengan tidak adil, secara tidak adil | He felt he was treated unjustly at work. | Dia merasa diperlakukan tidak adil di tempat kerja.
+seaboard | n | pesisir, garis pantai | Many big cities lie along the eastern seaboard. | Banyak kota besar terletak di sepanjang pesisir timur.
+unbroken | adj | utuh, tidak terputus | The vase arrived unbroken. | Vas itu tiba dalam keadaan utuh.
+botany | n | botani, ilmu tumbuhan | She studied botany at university. | Dia belajar botani di universitas.
+camaraderie | n | rasa kebersamaan, keakraban | The team shared strong camaraderie. | Tim itu punya rasa kebersamaan yang kuat.
+bicep | n | otot bisep, otot lengan atas | He flexed his bicep to show his muscles. | Dia mengencangkan otot bisepnya untuk menunjukkan ototnya.
+sieve | n | ayakan, saringan | Pour the flour through a sieve. | Tuang tepung itu lewat ayakan.
+bankroll | v | membiayai, mendanai | A rich friend agreed to bankroll the trip. | Seorang teman kaya setuju membiayai perjalanan itu.
+superfluous | adj | berlebihan, tidak perlu | Remove any superfluous words from your essay. | Hapus kata-kata yang berlebihan dari esaimu.
+focal | adj | utama, berpusat | The fountain is the focal point of the park. | Air mancur itu adalah titik pusat taman.
+parody | n | tiruan lucu, parodi | The show is a parody of old movies. | Acara itu tiruan lucu dari film-film lama.
+undiscovered | adj | belum ditemukan | Many animals in the sea are still undiscovered. | Banyak hewan di laut yang belum ditemukan.
+slacker | n | pemalas | Don't be a slacker, help us clean up. | Jangan jadi pemalas, bantu kami bersih-bersih.
+shoreline | n | garis pantai | We walked along the shoreline at dawn. | Kami berjalan di sepanjang garis pantai saat fajar.
+spew | v | menyemburkan | The volcano began to spew ash. | Gunung berapi itu mulai menyemburkan abu.
+asunder | adv | terpisah, tercerai | The storm tore the sail asunder. | Badai merobek layar itu hingga tercerai-berai.
+practitioner | n | praktisi, orang yang menjalankan profesi | He is a medical practitioner. | Dia seorang praktisi medis.
+footman | n | pelayan berseragam | The footman opened the door for the guests. | Pelayan berseragam membukakan pintu bagi para tamu.
+profess | v | menyatakan secara terbuka | He professed his love for music. | Dia menyatakan cintanya pada musik secara terbuka.
+indescribable | adj | tak terlukiskan | The view from the top was indescribable. | Pemandangan dari puncak itu tak terlukiskan.
+childlike | adj | polos seperti anak-anak | He has a childlike joy about snow. | Dia punya kegembiraan polos seperti anak kecil terhadap salju.
+seltzer | n | air soda, air berkarbonasi | She ordered a glass of seltzer with ice. | Dia memesan segelas air soda dengan es.
+beater | n | pengocok, alat pemukul | Use the beater to mix the eggs. | Pakai pengocok untuk mencampur telur.
+overpass | n | jalan layang, jembatan penyeberangan | We walked across the overpass to the station. | Kami berjalan melewati jembatan penyeberangan menuju stasiun.
+intolerance | n | ketidakmampuan menerima, intoleransi | He has an intolerance to milk. | Dia tidak tahan terhadap susu.
+clump | n | rumpun, gumpalan | A clump of grass grew by the gate. | Serumpun rumput tumbuh di dekat gerbang.
+fizzy | adj | bersoda, berbuih | I don't like fizzy drinks before bed. | Saya tidak suka minuman bersoda sebelum tidur.
+breech | n | bagian belakang laras, posisi bayi sungsang | The baby was in a breech position. | Bayi itu dalam posisi sungsang.
+negatively | adv | secara negatif, buruk | The rumor affected him negatively. | Kabar burung itu berdampak buruk padanya.
+pucker | v | mengerucutkan bibir, berkerut | Lemon juice made him pucker his lips. | Air jeruk lemon membuatnya mengerucutkan bibir.
+numbness | n | mati rasa | I felt numbness in my cold fingers. | Aku merasa mati rasa di jari-jariku yang dingin.
+backlash | n | reaksi keras, tanggapan balik yang negatif | The new rule caused a public backlash. | Aturan baru itu menimbulkan reaksi keras dari masyarakat.
+storybook | n | buku cerita | She read a storybook to her little brother. | Dia membacakan buku cerita untuk adik kecilnya.
+kneecap | n | tempurung lutut | He hit his kneecap on the table. | Dia membentur tempurung lututnya di meja.
+carat | n | karat (satuan berlian atau emas) | The ring has a one carat diamond. | Cincin itu bermata berlian satu karat.
+firestorm | n | badai api, kehebohan besar | A firestorm of angry messages followed. | Gelombang pesan marah menyusul.
+epicenter | n | pusat gempa, pusat kejadian | The epicenter of the quake was near the sea. | Pusat gempa itu dekat laut.
+matte | adj | buram, tidak mengilap | I prefer matte paint for the bedroom walls. | Saya lebih suka cat buram untuk dinding kamar tidur.
+bedridden | adj | terbaring sakit di tempat tidur | My grandfather has been bedridden for a month. | Kakek saya sudah sebulan terbaring sakit di tempat tidur.
+extravagance | n | pemborosan, kemewahan berlebihan | The wedding was a show of extravagance. | Pernikahan itu menunjukkan kemewahan berlebihan.
+unprovoked | adj | tanpa dipancing, tanpa alasan | It was an unprovoked attack. | Itu adalah serangan tanpa alasan.
+narcissism | n | cinta diri berlebihan | His narcissism made him hard to work with. | Cinta dirinya yang berlebihan membuatnya sulit diajak bekerja sama.
+omission | n | penghilangan, kelalaian | The omission of his name was a mistake. | Penghilangan namanya adalah suatu kesalahan.
+taut | adj | tegang, kencang | The rope was pulled taut. | Tali itu ditarik kencang.
+printout | n | hasil cetak | Please bring a printout of your ticket. | Tolong bawa hasil cetak tiket Anda.
+backstory | n | latar belakang cerita | The movie gives the hero a sad backstory. | Film itu memberi sang pahlawan latar belakang cerita yang sedih.
+summation | n | ringkasan, penjumlahan | The lawyer gave a short summation. | Pengacara itu memberi ringkasan singkat.
+yeoman | n | petani kecil, pegawai kapal | The yeoman farmed his own small land. | Petani kecil itu menggarap lahannya sendiri.
+choreographed | adj | ditata gerakannya | The dance was perfectly choreographed. | Tarian itu ditata gerakannya dengan sempurna.
+credence | n | kepercayaan | I give no credence to that story. | Saya tidak memercayai cerita itu.
+stealthily | adv | diam-diam, mengendap-endap | The cat crept stealthily toward the bird. | Kucing itu merayap mengendap-endap ke arah burung.
+armament | n | persenjataan | The ship carried heavy armament. | Kapal itu membawa persenjataan berat.
+puffer | n | ikan buntal, jaket tebal | The puffer swelled up when scared. | Ikan buntal itu menggembung saat ketakutan.
+adjournment | n | penundaan sidang, penutupan | The judge called an adjournment. | Hakim menyatakan sidang ditunda.
+effortlessly | adv | tanpa susah payah | She lifted the box effortlessly. | Dia mengangkat kotak itu tanpa susah payah.
+supposition | n | dugaan, anggapan | That is only a supposition. | Itu hanya dugaan.
+keenly | adv | dengan tajam, sangat dalam | She felt the loss keenly. | Dia merasakan kehilangan itu dengan sangat dalam.
+globalization | n | globalisasi | Globalization connects many countries. | Globalisasi menghubungkan banyak negara.
+disloyalty | n | ketidaksetiaan | Disloyalty hurt the team. | Ketidaksetiaan melukai tim itu.
+stepsister | n | saudari tiri | My stepsister lives in another city. | Saudari tiri saya tinggal di kota lain.
+skilful | adj | terampil, mahir | He is a skilful carpenter. | Dia seorang tukang kayu yang terampil.
+thistle | n | tanaman berduri berbunga ungu | A thistle is the symbol of Scotland. | Tanaman berduri berbunga ungu adalah lambang Skotlandia.
+instantaneously | adv | seketika, dalam sekejap | The message arrived instantaneously. | Pesan itu tiba seketika.
+townsfolk | n | warga kota | The townsfolk gathered in the square. | Warga kota berkumpul di alun-alun.
+moisturizer | n | pelembap | I use moisturizer on my hands. | Saya memakai pelembap pada tangan saya.
+undamaged | adj | tidak rusak, utuh | The package arrived undamaged. | Paket itu tiba dalam keadaan utuh.
+rectangular | adj | berbentuk persegi panjang | The table is rectangular. | Mejanya berbentuk persegi panjang.
+ovarian | adj | berkaitan dengan indung telur | The doctor checked for an ovarian cyst. | Dokter memeriksa kista indung telur.
+censure | n | kecaman, teguran keras | The mayor received public censure. | Wali kota menerima kecaman publik.
+gauche | adj | canggung, tidak sopan | It's gauche to ask about money. | Tidak sopan menanyakan soal uang.
+precursor | n | pendahulu, pelopor | The telegraph was a precursor of the phone. | Telegraf adalah pendahulu telepon.
+redesign | v | merancang ulang | They will redesign the website. | Mereka akan merancang ulang situs web itu.
+placate | v | menenangkan, meredakan | She tried to placate the angry guest. | Dia mencoba menenangkan tamu yang marah.
+dissipate | v | menghilang, lenyap perlahan | The fog will dissipate by noon. | Kabut akan menghilang menjelang siang.
+scrambler | n | alat pengacak | The phone has a voice scrambler. | Telepon itu punya pengacak suara.
+inflexible | adj | kaku, tidak luwes | The rules are too inflexible. | Aturannya terlalu kaku.
+systemic | adj | menyeluruh, meliputi seluruh sistem | The school has systemic problems. | Sekolah itu punya masalah yang menyeluruh.
+amphibian | n | hewan amfibi | A frog is an amphibian. | Katak adalah hewan amfibi.
+assertion | n | pernyataan tegas | Her assertion was proven wrong. | Pernyataan tegasnya terbukti salah.
+condominium | n | apartemen milik pribadi | They bought a condominium near the beach. | Mereka membeli apartemen dekat pantai.
+jaundice | n | sakit kuning | The baby had jaundice at birth. | Bayi itu menderita sakit kuning saat lahir.
+mauve | n | warna ungu muda | She painted the room mauve. | Dia mengecat kamar itu dengan warna ungu muda.
+ulna | n | tulang hasta | He broke the ulna in his forearm. | Dia mematahkan tulang hasta di lengan bawahnya.
+dissident | n | pembangkang, orang yang berbeda pendapat | A dissident member voted against the club rule. | Seorang anggota pembangkang menolak peraturan klub itu.
+condensation | n | embun yang menempel, pengembunan | Condensation formed on the cold window. | Embun terbentuk pada jendela yang dingin.
+appraise | v | menilai, menaksir | An expert came to appraise the old painting. | Seorang ahli datang untuk menilai lukisan tua itu.
+reconfigure | v | mengatur ulang | You must reconfigure the router settings. | Anda harus mengatur ulang pengaturan router.
+capacitor | n | kapasitor, penyimpan muatan listrik | The radio uses a small capacitor to store charge. | Radio itu memakai kapasitor kecil untuk menyimpan muatan.
+spire | n | menara runcing | The church spire rose above the town. | Menara runcing gereja menjulang di atas kota.
+cabby | n | sopir taksi | The cabby knew every street in town. | Sopir taksi itu tahu setiap jalan di kota.
+kazoo | n | alat musik tiup mainan | The kids played a kazoo at the party. | Anak-anak memainkan alat musik tiup mainan di pesta.
+punctuation | n | tanda baca | Check your spelling and punctuation. | Periksa ejaan dan tanda baca Anda.
+embellish | v | menghias, melebih-lebihkan cerita | He likes to embellish his stories. | Dia suka melebih-lebihkan ceritanya.
+reassess | v | menilai ulang, mengkaji ulang | We need to reassess our plan. | Kita perlu menilai ulang rencana kita.
+thrombosis | n | pembekuan darah, trombosis | Thrombosis is a blood clot inside a vein. | Trombosis adalah gumpalan darah di dalam pembuluh darah.
+medalist | n | peraih medali | The medalist waved to the crowd. | Peraih medali itu melambai kepada penonton.
+parfait | n | hidangan penutup berlapis es krim | I ordered a fruit parfait for breakfast. | Saya memesan parfait buah untuk sarapan.
+splice | v | menyambung, menyatukan | He will splice the two ropes together. | Dia akan menyambung kedua tali itu.
+levee | n | tanggul | The levee kept the river from flooding the town. | Tanggul itu menahan sungai agar tidak membanjiri kota.
+millisecond | n | seperseribu detik | A millisecond is one thousandth of a second. | Satu milidetik adalah seperseribu detik.
+denomination | n | pecahan uang, nominal | The note is in a small denomination. | Uang kertas itu bernominal kecil.
+demure | adj | pemalu dan sopan | The demure girl spoke softly. | Gadis yang pemalu dan sopan itu berbicara pelan.
+boorish | adj | kasar, tidak sopan | His boorish behavior embarrassed his wife. | Perilakunya yang kasar mempermalukan istrinya.
+wholesaler | n | grosir, pedagang besar | The wholesaler sells goods to small shops. | Pedagang besar itu menjual barang ke toko kecil.
+defame | v | mencemarkan nama baik | Lies can defame an honest person. | Kebohongan bisa mencemarkan nama baik orang jujur.
+habitation | n | tempat tinggal, hunian | The cave showed signs of habitation. | Gua itu menunjukkan tanda adanya hunian.
+unsympathetic | adj | tidak berempati, tidak peduli | The boss was unsympathetic to her problem. | Bos itu tidak peduli pada masalahnya.
+watershed | n | titik balik penting, daerah aliran sungai | That day was a watershed in her life. | Hari itu menjadi titik balik dalam hidupnya.
+receptacle | n | wadah, tempat menampung | Put the trash in the receptacle. | Taruh sampah di wadah itu.
+spindle | n | poros pemintal, gelendong | The old woman turned the spindle. | Wanita tua itu memutar gelendong.
+nineteenth | num | kesembilan belas | Today is the nineteenth of May. | Hari ini tanggal sembilan belas Mei.
+trowel | n | sekop kecil, cetok | He used a trowel to plant the seedlings. | Dia memakai sekop kecil untuk menanam bibit.
+persimmon | n | kesemek | We ate a ripe persimmon. | Kami makan buah kesemek yang matang.
+outlying | adj | terpencil, di daerah pinggiran | They live in an outlying village. | Mereka tinggal di desa terpencil.
+entrap | v | menjebak, memerangkap | The net can entrap small fish. | Jaring itu dapat memerangkap ikan kecil.
+muslin | n | kain katun tipis, kain kasa halus | She wrapped the cheese in muslin. | Dia membungkus keju itu dengan kain kasa halus.
+bellyache | n | sakit perut, keluhan | He had a bellyache after the party. | Dia sakit perut setelah pesta.
+philanthropic | adj | dermawan, suka beramal | The family runs a philanthropic fund for schools. | Keluarga itu mengelola dana amal untuk sekolah.
+abysmal | adj | sangat buruk, parah | The weather was abysmal all week. | Cuacanya sangat buruk sepanjang minggu.
+vivacious | adj | ceria, lincah | Her vivacious laugh filled the room. | Tawanya yang ceria memenuhi ruangan.
+caustic | adj | korosif, pedas (ucapan) | His caustic remarks hurt her feelings. | Ucapannya yang pedas menyakiti perasaannya.
+surefire | adj | pasti berhasil, ampuh | This is a surefire way to learn fast. | Ini cara yang pasti berhasil untuk belajar cepat.
+dissimilar | adj | berbeda, tidak serupa | The two twins are quite dissimilar. | Kedua anak kembar itu cukup berbeda.
+crackdown | n | tindakan tegas, penertiban | There was a crackdown on illegal parking. | Ada penertiban terhadap parkir liar.
+wisp | n | segumpal tipis, helai | A wisp of smoke rose from the fire. | Segumpal tipis asap naik dari api.
+negate | v | meniadakan, membatalkan | Rain will negate all our plans. | Hujan akan meniadakan semua rencana kami.
+heredity | n | keturunan, pewarisan sifat | Eye color is decided by heredity. | Warna mata ditentukan oleh keturunan.
+vestibule | n | serambi, ruang depan | Wait in the vestibule until we call you. | Tunggulah di ruang depan sampai kami memanggil.
+dewy | adj | berembun | The grass was dewy in the morning. | Rumput berembun di pagi hari.
+chronological | adj | berurutan menurut waktu, kronologis | List the events in chronological order. | Tuliskan kejadian itu dalam urutan waktu.
+hamstring | n | otot paha belakang | The runner hurt his hamstring. | Pelari itu cedera pada otot paha belakangnya.
+sociological | adj | sosiologis | They did a sociological study of the village. | Mereka melakukan penelitian sosiologis tentang desa itu.
+misshapen | adj | berbentuk aneh, cacat bentuk | The old pot was dented and misshapen. | Panci tua itu penyok dan berbentuk aneh.
+implacable | adj | tak kenal ampun, tak dapat diredakan | He was an implacable enemy. | Dia musuh yang tak kenal ampun.
+unilateral | adj | sepihak | It was a unilateral decision. | Itu keputusan sepihak.
+locale | n | tempat kejadian, lokasi | The film's locale is a small island. | Lokasi film itu adalah sebuah pulau kecil.
+buccaneer | n | bajak laut | The buccaneer sailed the Caribbean. | Bajak laut itu berlayar di Karibia.
+counterfeiter | n | pemalsu uang | The police caught the counterfeiter. | Polisi menangkap pemalsu uang itu.
+meddlesome | adj | suka ikut campur | Our meddlesome neighbor asked many questions. | Tetangga kami yang suka ikut campur banyak bertanya.
+udder | n | ambing | The cow's udder was full. | Ambing sapi itu penuh.
+preventative | adj | bersifat pencegahan | Take preventative measures against flu. | Ambil langkah pencegahan terhadap flu.
+blarney | n | bujukan manis, omong kosong ramah | Don't fall for his blarney. | Jangan terpengaruh bujukan manisnya.
+implausible | adj | tidak masuk akal | The story sounds implausible. | Cerita itu terdengar tidak masuk akal.
+folksy | adj | bersahaja, ramah dan sederhana | He has a folksy charm. | Dia punya pesona yang bersahaja.
+slicer | n | pemotong, alat pengiris | Use the slicer to cut the bread. | Pakai alat pengiris untuk memotong roti.
+resonant | adj | bergema, menggetarkan | He has a deep, resonant voice. | Dia punya suara yang dalam dan bergema.
+chartreuse | n | hijau kekuningan terang | She painted the door chartreuse. | Dia mengecat pintu itu dengan warna hijau kekuningan terang.
+plod | v | berjalan dengan berat dan lambat | We plod through the mud to school. | Kami berjalan dengan lambat menembus lumpur ke sekolah.
+scathing | adj | pedas, sangat keras (kritik) | The critic wrote a scathing review. | Kritikus itu menulis ulasan yang pedas.
+strapless | adj | tanpa tali bahu | She wore a strapless dress. | Dia memakai gaun tanpa tali bahu.
+insofar | adv | sejauh, sebatas | I will help insofar as I can. | Saya akan membantu sejauh saya bisa.
+motherboard | n | papan induk komputer | The motherboard connects all the parts. | Papan induk menghubungkan semua bagian.
+dour | adj | muram, kaku dan galak | The dour guard never smiled. | Penjaga yang muram itu tidak pernah tersenyum.
+smartness | n | kecerdasan, kerapian | Her smartness impressed the teacher. | Kecerdasannya membuat guru terkesan.
+divisive | adj | memecah belah | The topic was divisive for the family. | Topik itu memecah belah keluarga.
+attractiveness | n | daya tarik | The attractiveness of the town is its quiet beach. | Daya tarik kota itu adalah pantainya yang tenang.
+bassist | n | pemain bas | The bassist played a slow song. | Pemain bas itu memainkan lagu yang lambat.
+stencil | n | stensil, cetakan huruf | She used a stencil to paint the letters. | Dia memakai stensil untuk melukis huruf-huruf itu.
+colorblind | adj | buta warna | My brother is colorblind and cannot see red. | Kakak saya buta warna dan tidak bisa melihat merah.
+pleats | n | lipatan kain, kerutan | The skirt has deep pleats. | Rok itu punya lipatan dalam.
+liverwurst | n | sosis hati | He made a sandwich with liverwurst. | Dia membuat roti isi sosis hati.
+lethargy | n | kelesuan, kelambanan | Lethargy followed the long illness. | Kelesuan menyusul penyakit yang lama itu.
+overblown | adj | berlebihan, dibesar-besarkan | The news report was overblown. | Berita itu dibesar-besarkan.
+cornucopia | n | tanduk kelimpahan, kelimpahan | The table was a cornucopia of fruit. | Meja itu penuh dengan buah berlimpah.

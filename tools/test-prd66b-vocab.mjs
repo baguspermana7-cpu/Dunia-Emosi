@@ -43,6 +43,7 @@ const EB = require(path.join(DATA, 'english-bank.js'))
 const SE = globalThis.SoalEngine
 const LEVEL_FILES = fs.readdirSync(path.join(DATA, 'vocab')).filter((f) => /^level-\d\d\.js$/.test(f)).sort()
 const SHIPPED = LEVEL_FILES.map((f) => +f.slice(6, 8))
+const ALL_FILES = fs.readdirSync(path.join(DATA, 'vocab')).filter((f) => /^level-\d\d(-\d+)?\.js$/.test(f)).sort()   // with the part files of a split level
 for (const n of SHIPPED) await EB.load(n)
 const rows = EB.words()                                   // {en, id, pos, ex, exId, aud, pic, level, rank}
 const prov = JSON.parse(fs.readFileSync(path.join(root, 'tools/vocab/provenance.json'), 'utf8')).words
@@ -171,7 +172,7 @@ const ov = checkOV(rows, prov, OVERRIDES)
 law('OV every hand correction ships and is recorded in provenance', !ov.length, `${Object.keys(OVERRIDES).filter((k) => EB.lookup(k)).length} corrections applied${ov.length ? '; ' + ov.slice(0, 3).join('; ') : ''}`)
 const b5 = checkB5(rows)
 law('B5 no banned word, no proper name', !b5.length, `banned ${b5.filter((x) => x.startsWith('banned')).length}, proper names ${b5.filter((x) => !x.startsWith('banned')).length}${lowerDict ? '' : ' (no system dictionary: name check by ban list only)'}`)
-const sizes = LEVEL_FILES.map((f) => [f, fs.statSync(path.join(DATA, 'vocab', f)).size])
+const sizes = ALL_FILES.map((f) => [f, fs.statSync(path.join(DATA, 'vocab', f)).size])
 law('SZ every level file <= 250 kB', sizes.every(([, s]) => s <= 250 * 1024), sizes.map(([f, s]) => `${f} ${(s / 1024).toFixed(1)} kB`).join(', '))
 
 // ── S laws ──
@@ -201,7 +202,7 @@ function freshContext (bankSrc, only) {
   const ctx = vm.createContext({ console })
   vm.runInContext(fs.readFileSync(path.join(DATA, 'soal-engine.js'), 'utf8'), ctx)
   vm.runInContext(bankSrc || fs.readFileSync(path.join(DATA, 'english-bank.js'), 'utf8'), ctx)
-  for (const f of LEVEL_FILES) if (!only || only.includes(+f.slice(6, 8))) vm.runInContext(fs.readFileSync(path.join(DATA, 'vocab', f), 'utf8'), ctx)
+  for (const f of ALL_FILES) if (!only || only.includes(+f.slice(6, 8))) vm.runInContext(fs.readFileSync(path.join(DATA, 'vocab', f), 'utf8'), ctx)
   return ctx
 }
 {

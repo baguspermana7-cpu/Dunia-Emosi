@@ -149,7 +149,7 @@ tertulis untuk pemilih itu saja, dan hukum baru menghitung emoji di luar pemilih
 |---|---|---|
 | B1 | 3.000 | tingkat 1-4, semua dengan contoh; anak SD dan dewasa |
 | B2 | 8.000 | tingkat 5-6 (bagian 1 terkirim: 6.057 kata, tingkat 1-5 penuh, tingkat 6 berisi 557 dari 2.500) |
-| B3 | 14.000 | tingkat 7-8 |
+| B3 | 14.000 | tingkat 7-8 (terkirim 2026-12-07: 13.413 kata bank, tingkat 1-7 penuh, tingkat 8 berisi 2.413 dari 3.000; Kosakata 13.637 kata) |
 | B4 | 20.000 | tingkat 9-10 |
 
 Tiap tahap satu rilis sendiri. Tahap berikut tidak mulai sebelum hukum tahap ini hijau di CI.
@@ -160,6 +160,15 @@ membaca arti, contoh, tingkat, peringkat, sumber, bentuk, kelompok umur, dan gam
 dan `provenance.json`. Kata baru melewati langkah A/B/B2 seperti biasa dan ditaruh sesudahnya, jadi isi unit yang
 sedang dipelajari tidak bergeser. Bukti: pipeline dijalankan ulang dari direktori kerja kosong tanpa batch B, dan
 semua berkas tingkat serta `provenance.json` identik byte per byte.
+
+**Tahap B3 (2026-12-07).** 25 berkas B (9.896 kata baru) dan 19 berkas B2 buta (7.296 kata yang tidak disepakati A dan B
+atau tidak dikenal A). Hasil langkah 04: lolos A+B 6.500, lolos B+B2 6.913, antrean periksa tangan 1.923, dilewati 975.
+B2 menyelesaikan 79 % kata yang ditanyakan kepadanya. Sampel 200 kata tingkat 7-8 (`sample-b3.txt`) dibaca sesi utama:
+tidak ada arti yang salah. Enam kata yang disepakati B dan B2 tetapi artinya memuat angka atau kurung ("ke-18", "S1")
+dicatat di `overrides.json`, karena normalisasi membuang bagian itu. Batas yang tercapai dengan sumber ini sekitar
+13.400 kata bank, bukan 20.000: sisanya ada di antrean periksa tangan atau tidak ada di daftar frekuensi.
+Tingkat di atas 250 kB dipecah menjadi berkas bagian (`level-07.js` bagian 1, `level-07-2.js` bagian 2). `EnglishBank.add`
+menunggu semua bagian, lalu menambahkannya menurut urutan bagian, jadi peringkat tidak bergantung urutan muat (hukum SZ tetap 250 kB).
 
 Kandidat dari FrequencyWords en_50k: 18.695. Sesudah kata terakhir yang dikirim (peringkat frekuensi 8.799) ada
 9.896 kata baru; 3.494 di antaranya punya sumber A, sisanya butuh pass buta kedua (B2). Perkiraan: sekitar 25 batch
