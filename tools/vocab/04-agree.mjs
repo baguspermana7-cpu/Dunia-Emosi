@@ -80,7 +80,15 @@ for (const c of cands) {
       agreedA++
       const src = aSrc.find(k => a[k].flatMap(meaningParts).includes(hit[0]))
       passed.push({ ...rec, sources: [{ id: 'A:' + src, m: hit[0] }, { id: 'B', m: hit[1] }] })
-    } else queue.push({ w: c.w, why: 'source A and B disagree', a: aParts.slice(0, 8).join(', '), b: b.m })
+      continue
+    }
+    // 2026-12-07: A is often a rare synonym or a wrong gloss (lightweight "pahat jet", demolish "ini akan bangunan"),
+    // so a disagreement is settled by the blind second pass: B and B2 agreeing pass, A's gloss is recorded
+    const b2d = B2[c.w]
+    if (!b2d) { needB2.push(c.w); continue }
+    const hd = b2d.pos !== 'x' && agree(meaningParts(b2d.m).filter(p => p !== c.w), bParts)
+    if (hd) passed.push({ ...rec, sources: [{ id: 'B', m: hd[1] }, { id: 'B2', m: hd[0] }, { id: 'A-lain', m: aParts.slice(0, 4).join(', ') }] })
+    else queue.push({ w: c.w, why: 'source A and B disagree, B2 does not settle it', a: aParts.slice(0, 8).join(', '), b: b.m, b2: b2d.m })
     continue
   }
   const b2 = B2[c.w]
