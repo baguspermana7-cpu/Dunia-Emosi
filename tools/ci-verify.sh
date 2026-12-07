@@ -61,6 +61,8 @@ echo "== English Rangkai (compose from Indonesian): answerable tiles, no second 
 node tools/test-prd66a-compose.mjs --mutate | tail -1
 echo "== English word bank: two-source meanings, levels, SoalEngine pack, 20k scale (PRD-66B)"
 node tools/test-prd66b-vocab.mjs --mutate | tail -1
+echo "== Runner question pools: no question with an emoji the page cannot draw (zero-emoji law, pokemon-run 🦗 2026-12-07)"
+node tools/test-g23-drawable.mjs | tail -1
 echo "== word-bank counts the pages read (vocab/shipped.js) match the level files (PRD-66B)"
 node tools/vocab/09-shipped.mjs --check
 node tools/test-prd70-adult.mjs

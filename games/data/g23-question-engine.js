@@ -402,6 +402,16 @@
   window.G23_QUESTIONS_HARD = hard
   window.G23_QUESTIONS_EXPERT = expert
 
+  // Zero-emoji law: a question with an emoji this page cannot draw as a picture (no EmojiMap entry, or a 'lib:'
+  // picture, which the Pokémon games never use) would leave a bare emoji on screen (CI 2026-12-07: 🦗 on pokemon-run).
+  // Such a question is skipped. Gate: tools/test-g23-drawable.mjs
+  const EMO = /\p{Extended_Pictographic}/gu
+  function drawable (q) {
+    const M = window.EmojiMap
+    if (!M || !M.spec) return true
+    return [q.q, q.ans].concat(q.wrong || []).every(t => (String(t).match(EMO) || []).every(e => !!M.spec(e)))
+  }
+
   // pickQuestions(level, userDiff) → returns shuffled subset for one round
   // userDiff: 'easy' → only 5-7 pools (easy + medium); 'hard' → +7-8 pools (all)
   window.G23_pickQuestions = function(level, userDiff) {
@@ -422,7 +432,7 @@
            : [...hard, ...expert]
     }
     // Shuffle and return all
-    return [...pool].sort(() => Math.random() - 0.5)
+    return pool.filter(drawable).sort(() => Math.random() - 0.5)
   }
 
   // ── G24 alias + water-themed bonus questions ─────────────────────
@@ -474,7 +484,7 @@
            : level <= 30 ? [...medG24, ...hard]
            : [...hard, ...expert]
     }
-    return [...pool].sort(() => Math.random() - 0.5)
+    return pool.filter(drawable).sort(() => Math.random() - 0.5)
   }
 
   // Pool size diagnostic (visible in console for debug)
