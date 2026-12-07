@@ -27,7 +27,7 @@ const look = p => p.evaluate(() => {
 const setIn = async (p, ...sels) => { await p.click('#en-set'); await sleep(320); for (const s of sels) await p.click(s); await p.click('#en-set-done'); await sleep(120) }
 const pick = (p, mode, diff) => setIn(p, `[data-mode="${mode}"]`, `[data-diff="${diff}"]`)
 const cur = p => p.evaluate(() => { const L = window.__english.lesson(); if (!L) return null; const q = L.list[L.i], ex = q.ex
-  return { i: L.i, n: L.list.length, kind: L.q.kind, answer: ex.answer, options: ex.options || null, tiles: ex.letters || ex.tiles || null, sid: q.row.sid, en: q.row.en, id: q.row.id, help: L.helpLeft } })
+  return { i: L.i, n: L.list.length, kind: L.q.kind, answer: ex.answer, options: ex.options || null, tiles: ex.letters || ex.tiles || null, sid: q.row.sid, en: q.row.en, id: q.row.id, kw: q.row.kw, help: L.helpLeft } })
 // answer the question on screen with taps; right = false gives a wrong answer
 async function reply (p, right) {
   const c = await cur(p)
@@ -384,7 +384,11 @@ try {
     let hidden = 0, n = 0, below = 0
     for (let k = 0; k < 10; k++) {
       const c = await cur(p), t = await p.evaluate(() => { const e = document.getElementById('en-tr'), b = document.getElementById('en-check'), o = document.querySelector('.en-opt'), last = b.hidden ? o : b; return { tr: !e.hidden && e.getBoundingClientRect().height > 0 ? e.textContent : '', bottom: last ? Math.round(last.getBoundingClientRect().top) : 0 } })
-      n++; if (t.tr !== c.id) hidden++
+      n++
+      // a "choose" question with a picture of the keyword shows no English sentence, only the picture: its help line is
+      // the keyword's meaning (english-page.js: pic ? pic[1] : q.row.id), so that is the translation it must show
+      const want = await p.evaluate(c => { const pic = c.kind === 'choose' && (window.EnglishPics || {})[c.kw]; return pic ? pic[1] : c.id }, c)
+      if (t.tr !== want) hidden++
       if (t.bottom > 390 - 44) below++
       await reply(p, true); await p.click('#en-next'); await sleep(60)
       if ((await look(p)).screen !== 'scr-lesson') break
