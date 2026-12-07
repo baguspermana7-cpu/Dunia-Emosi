@@ -342,7 +342,10 @@ try {
   const frames = async () => { const seen = new Set(); for (let k = 0; k < 8; k++) { seen.add((await region(-0.6, -0.2, 1.6, 3.5)).h); await sleep(90) } return seen.size }
   const stillFrames = await frames()
   await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'no-preference' }]); await sleep(300)
-  const liveFrames = await frames()
+  // CI 2026-12-07 saw 1 picture: on a slow runner the loop restarted by the media change can still be idle at 300 ms.
+  // Sample again (up to 3 windows) before failing; the law itself is unchanged (>= 3 different pictures in one window).
+  let liveFrames = await frames()
+  for (let t = 0; t < 2 && liveFrames < 3; t++) { await sleep(500); liveFrames = await frames() }
   f('H-c', stillFrames === 1 && liveFrames >= 3, 'the character over 0.7 s: ' + liveFrames + ' different pictures with motion on, ' + stillFrames + ' with motion reduced')
   await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]); await sleep(200)
   for (let k = 0; k < 90 && (await state()).active !== 'unit'; k++) await click('prev')
