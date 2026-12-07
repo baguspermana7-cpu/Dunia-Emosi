@@ -262,6 +262,7 @@
     var wordPic = pic || ((kind === 'spell' || kind === 'typed') ? PICS[q.row.kw] : null)
     var kwLow = String(q.row.kw || '').toLowerCase()
     var listen = (kind === 'spell' || kind === 'typed') && AUD[kwLow] ? '<button type="button" class="u-btn en-hear en-listen" id="en-listen" data-hear="' + esc(kwLow) + '">' + EAR + '<span>Dengar katanya</span></button>' : ''
+    if (kind === 'compose') listen = '<span id="en-listen-slot"></span>'   // PRD-75: filled when the sentence has a clip
     var en = pic ? '' : kind === 'reply' ? esc(ex.prompt.en) : kind === 'order' || kind === 'compose' ? '' : gapText(q.row)
     var first = kind === 'spell' && ex.help.firstLetter ? '<div class="en-id" id="en-first">Huruf pertama: <b>' + esc(ex.answer.charAt(0)) + '</b></div>' : ''
     // the picture has no alt text: the alt would be the answer. The Indonesian meaning of the word is the help.
@@ -278,6 +279,7 @@
       '<div class="en-id' + (kind === 'compose' ? ' en-rk-id' : '') + '" id="en-tr" lang="id"' + (always ? '' : ' hidden') + '>' + esc(pic ? pic[1] : kind === 'compose' ? ex.prompt.id : q.row.id) + '</div>' + first + listen + '</div>'
     $('en-prompt').classList.toggle('en-noart', !art)
     $('en-prompt').classList.toggle('en-rk', kind === 'compose')
+    if (kind === 'compose') offerSentence(q.row.en)
     var a = $('en-answer')
     if (kind === 'cloze' || kind === 'reply' || kind === 'choose') {
       a.innerHTML = '<div class="en-opts">' + ex.options.map(function (o, k) { return '<button type="button" class="u-btn en-opt" lang="en" data-opt="' + k + '">' + esc(o) + '</button>' }).join('') + '</div>'
@@ -340,6 +342,31 @@
     $('en-fb').insertAdjacentHTML('beforeend', '<button type="button" class="u-btn en-hear" id="en-hear" data-hear="' + esc(w) + '">' + EAR + '<span>Dengar: <span class="en-hear-w" lang="en">' + esc(w) + '</span></span></button>')
     if (V.autoplay(state.mode !== 'dewasa')) hear(w)
   }
+  /* PRD-75 (owner 2026-12-07: "soalnya sulit perlu di kasih hint tapi bentuknya suara aja. Jadi sekalian belajar
+     listening"): a compose question offers its English sentence as sound only, never as text. The button shows only
+     when the sentence has a clip checked by Whisper (games/data/english-sentence-audio.js); a tap plays it even
+     while muted (a direct request, PRD-71 K2), as often as the child wants; it does not use up "Bantuan". After the
+     answer it stays, so the right sentence can be heard again. */
+  var SENT = null
+  function sentKeys () {
+    if (SENT === null && typeof window.EnglishSentenceAudio === 'string') { SENT = {}; for (var i = 0; i < window.EnglishSentenceAudio.length; i += 12) SENT[window.EnglishSentenceAudio.substr(i, 12)] = 1 }
+    return SENT || {}
+  }
+  function sha12 (text) {
+    if (!window.crypto || !crypto.subtle || !window.TextEncoder) return Promise.resolve('')
+    return crypto.subtle.digest('SHA-1', new TextEncoder().encode(text)).then(function (buf) {
+      return Array.prototype.map.call(new Uint8Array(buf), function (b) { return (b < 16 ? '0' : '') + b.toString(16) }).join('').slice(0, 12)
+    }, function () { return '' })
+  }
+  function offerSentence (text) {
+    var mine = L && L.list[L.i]
+    sha12(text).then(function (k) {
+      var slot = $('en-listen-slot')
+      if (!k || !sentKeys()[k] || !slot || !L || L.list[L.i] !== mine) return   // no clip, or the child already moved on
+      slot.outerHTML = '<button type="button" class="u-btn en-hear en-listen en-listen-s" id="en-listen" data-sent="' + k + '">' + EAR + '<span>Dengar kalimatnya</span></button>'
+    })
+  }
+  function hearSentence (k) { if (/^[0-9a-f]{12}$/.test(k)) V.play('../assets/english/audio/sentences/' + k + '.webm', { force: true }) }
   var TICK = '<svg aria-hidden="true" class="en-fb-ic" viewBox="0 0 24 24"><path d="M5 12.5l4.6 4.6L19.5 7"/></svg>'
   function say (ok, title, en, id) {
     var f = $('en-fb')
@@ -397,7 +424,7 @@
       $('en-line').innerHTML = ex.answer.split('').map(function (c) { return '<span class="en-slot on ' + (ok ? 'good' : 'fix') + '" lang="en">' + esc(c) + '</span>' }).join('')
       $('en-bank').hidden = true
     }
-    var lb = $('en-listen'); if (lb) lb.remove()
+    var lb = $('en-listen'); if (lb && !lb.dataset.sent) lb.remove()   // the sentence clip stays after the answer (PRD-75)
     $('en-answer').querySelectorAll('button, input').forEach(function (b) { b.disabled = true })
     $('en-check').hidden = true; $('en-help').hidden = true
     var n = $('en-next')
@@ -525,7 +552,7 @@
     var m = e.target.closest('[data-mean]'), out = $('en-rk-mean')
     if (m && out) { out.innerHTML = '<b lang="en">' + esc(E.stripPunct(m.textContent)) + '</b> = ' + esc(meaningOf(m.textContent)); [].forEach.call($('en-fb').querySelectorAll('[data-mean]'), function (x) { x.setAttribute('aria-pressed', String(x === m)) }) }
   })
-  $('en-prompt').addEventListener('click', function (e) { var b = e.target.closest('[data-hear]'); if (b) hear(b.dataset.hear, true) })
+  $('en-prompt').addEventListener('click', function (e) { var b = e.target.closest('[data-hear]'); if (b) hear(b.dataset.hear, true); var s = e.target.closest('[data-sent]'); if (s) hearSentence(s.dataset.sent) })
   $('en-snd').addEventListener('click', function () { V.setMuted(soundOn()); drawSound() })
   $('en-help').addEventListener('click', help)
   $('en-next').addEventListener('click', function () { if (!L) return; stopClip(); L.i++; if (L.i < L.list.length && !L.stop) { ask(); window.scrollTo(0, 0) } else done() })

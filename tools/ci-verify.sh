@@ -271,6 +271,10 @@ if [ "${CI_SMOKE:-}" = "1" ]; then
   run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd70-adult.mjs
   echo "== Child Kosakata lessons are decorated: unit scene band, example-sentence picture, band never under text (PRD-73)"
   run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd73-kid-deco.mjs
+  echo "== App shell in one design language: no violet surface, words never split, keyboard reach, no cinema over dialogs (PRD-74)"
+  run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd74-shell-palette.mjs
+  echo "== Compose questions offer their English sentence as sound only, clips checked by Whisper (PRD-75)"
+  run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd75-sentence-hint.mjs
   echo "== English \"Rangkai\": the English sentence built from the Indonesian one, tiers R1-R5, by taps (PRD-66A)"
   run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd66a-compose-page.mjs
   echo "== English home and Kosakata are not flat: a scene, pictures per unit, three hues, locked levels keep their colour (PRD-67)"
