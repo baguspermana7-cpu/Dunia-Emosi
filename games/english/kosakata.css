@@ -26,6 +26,9 @@ body:not([data-scr="kv-lesson"]) #kv-title { flex: 1 1 auto; }   /* no progress 
 .kv-adult { display: grid; gap: 10px; margin-top: 12px; padding: 14px; border: 1px solid var(--dp-line, #DED4C2); border-radius: var(--dp-radius, 14px); background: var(--dp-surface, #FFFDF8); }
 .kv-adult p { margin: 0; color: var(--dp-ink, #2F2A25); line-height: 1.45; }
 .kv-adult .u-btn { min-height: 48px; width: 100%; }
+/* PRD-70A2: the size test asks the meaning; "Belum tahu" sits under the four options, full width */
+#kv-lesson[data-kind="place"] .kv-skip { display: block; width: 100%; min-height: 48px; margin-top: 10px; }
+#kv-lesson[data-kind="place"] .kv-opt { white-space: normal; line-height: 1.25; }
 .kv-sum-n { font-size: 15px; color: var(--u-muted); margin-bottom: 6px; }
 .kv-sum-n b { color: var(--u-ink); font-size: 18px; }
 .kv-meter { position: relative; display: block; height: 12px; border-radius: 99px; background: var(--u-surface-2); overflow: hidden; }

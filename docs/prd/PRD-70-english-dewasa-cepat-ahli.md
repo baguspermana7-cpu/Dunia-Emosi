@@ -81,9 +81,10 @@ situasi (3 menit). Sesi bisa dihentikan kapan saja dan dilanjutkan.
 
 ## 6b. Hasil 70A (2026-12-06)
 
-- Kosakata, pilihan "Dewasa": panel tes ukuran kosakata (80 kata: 10 per tingkat bank yang dikirim, ditambah 20 kata
-  buatan) muncul setelah bank termuat. Hasilnya: perkiraan kata dikenal (koreksi tebakan `(hit - f) / (1 - f)`) dan
-  titik mulai (tingkat pertama dengan peluang di bawah 0,8). Tes ulang bisa kapan saja.
+- Kosakata, pilihan "Dewasa": panel tes ukuran kosakata muncul setelah bank termuat. Sejak PRD-70A2 (2026-12-07)
+  tes menanyakan arti: 4 pilihan arti bahasa Indonesia ditambah "Belum tahu", 8 kata per tingkat, berhenti cepat
+  bila dua tingkat terakhir di bawah 0,3. Skor per tingkat `(benar - salah / 3) / 8`. Hasilnya: perkiraan kata
+  dikenal dan titik mulai (tingkat pertama di bawah 0,8). Tes ulang bisa kapan saja.
 - Sesi hari ini: 20 kata baru bank yang belum pernah dilihat, urut peringkat dari titik mulai. Tiap tiga kata:
   kenal (arti, contoh kalimat), lalu dicek; lalu putaran kalimat rumpang, mengetik, atau memilih kata Inggris.
   Kata masuk penjadwal ulangan Kosakata yang sama (kotak 1-5). Ulangan yang jatuh tempo memakai tombol Ulangan

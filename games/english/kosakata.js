@@ -157,35 +157,39 @@
   function adultPanel () {
     if (!bankReady()) return ''
     var pl = meta.place, t = today()
-    if (!pl) return '<div class="kv-adult"><p><b>Tes ukuran kosakata</b> 80 kata, sekitar 5 menit. Hasilnya: perkiraan jumlah kata yang sudah kamu kenal dan dari mana kamu mulai.</p><button type="button" class="u-btn u-btn-primary" id="kv-place">Mulai tes</button></div>'
+    if (!pl) return '<div class="kv-adult"><p><b>Tes ukuran kosakata</b> 48 soal pilihan arti, sekitar 4 menit. Hasilnya: perkiraan jumlah kata yang sudah kamu kenal dan dari mana kamu mulai.</p><button type="button" class="u-btn u-btn-primary" id="kv-place">Mulai tes</button></div>'
     var doneToday = meta.dailyDay === t
     return '<div class="kv-adult"><p>Perkiraan: <b>' + pl.known.toLocaleString('id-ID') + '</b> kata sudah dikenal. Kata baru mulai dari <b>Kata umum ' + pl.start + '</b>.</p>' +
       '<button type="button" class="u-btn u-btn-primary" id="kv-daily"' + (doneToday ? ' disabled' : '') + '>' + (doneToday ? 'Sesi hari ini selesai' : 'Sesi hari ini: 20 kata baru') + '</button>' +
       '<button type="button" class="u-btn en-btn-ter" id="kv-place">Tes ulang</button></div>'
   }
   function placeStart () {
-    les = { place: true, items: AP.items(BANK, SHIP, (Date.now() & 0x7fffffff) || 1), i: 0, yes: {}, t0: Date.now(), steps: [], log: [], done: true }
+    les = { place: true, items: AP.items(BANK, SHIP, (Date.now() & 0x7fffffff) || 1), i: 0, ans: {}, t0: Date.now(), steps: [], log: [], done: true }
     $('kv-title').textContent = 'Tes ukuran kosakata'; $('kv-bar').hidden = false; $('kv-streak').hidden = true; $('kv-xp').hidden = true; $('kv-go').hidden = true
     show('kv-lesson'); placeStep()
   }
   function placeStep () {
     var it = les.items[les.i]
     $('kv-bar').firstElementChild.style.setProperty('--p', (les.i / les.items.length).toFixed(3))
-    $('kv-kind').textContent = 'Kamu tahu artinya? (' + (les.i + 1) + ' dari ' + les.items.length + ')'; $('kv-lesson').dataset.kind = 'place'
-    $('kv-stage').innerHTML = '<div class="kv-word"><b class="kv-en">' + esc(it.en) + '</b></div><p class="kv-id">Jawab jujur. Ada kata buatan yang tidak ada artinya.</p>'
-    $('kv-answer').innerHTML = '<div class="kv-opts kv-n2"><button type="button" class="u-btn kv-opt" data-know="1">Tahu artinya</button><button type="button" class="u-btn kv-opt" data-know="0">Belum tahu</button></div>'
+    $('kv-kind').textContent = 'Apa artinya? (' + (les.i + 1) + ' dari ' + les.items.length + ')'; $('kv-lesson').dataset.kind = 'place'
+    $('kv-stage').innerHTML = '<div class="kv-word"><b class="kv-en">' + esc(it.en) + '</b></div>'
+    $('kv-answer').innerHTML = '<div class="kv-opts kv-n4">' + it.opts.map(function (o) { return '<button type="button" class="u-btn kv-opt" data-place="' + esc(o) + '">' + esc(o) + '</button>' }).join('') + '</div>' +
+      '<button type="button" class="u-btn en-btn-ter kv-skip" data-place="">Belum tahu</button>'
   }
-  function placeAnswer (know) {
-    if (know) les.yes[les.items[les.i].en] = true
+  // PRD-70A2: a meaning is chosen, nothing is self-rated; no right/wrong mark (the test measures, it does not teach)
+  function placeAnswer (pick) {
+    var it = les.items[les.i]
+    les.ans[it.en] = !pick ? 'skip' : pick === it.answer ? 'right' : 'wrong'
+    var stop = AP.stopAfter(les.items, les.ans, les.i)
     les.i++
-    if (les.i < les.items.length) return placeStep()
-    var r = AP.estimate(les.items, les.yes, SHIP)
-    meta.place = { known: r.known, start: r.start, guess: r.falseYes, day: today() }; save()
+    if (les.i < les.items.length && !stop) return placeStep()
+    var r = AP.estimate(les.items, les.ans, SHIP)
+    meta.place = { known: r.known, start: r.start, right: r.right, asked: les.i, day: today() }; save()
     $('kv-go').hidden = false; $('kv-bar').firstElementChild.style.setProperty('--p', 1)
     $('kv-done-h').textContent = 'Perkiraan: ' + r.known.toLocaleString('id-ID') + ' kata'
     $('kv-stars').innerHTML = ''; $('kv-stars').setAttribute('aria-label', '')
     $('kv-tiles').innerHTML = r.perLevel.map(function (x) { return '<div><b>' + Math.round(x.p * 100) + ' %</b><span>Kata umum ' + x.level + '</span></div>' }).join('')
-    $('kv-learned').innerHTML = '<span>Kata baru mulai dari <b>Kata umum ' + r.start + '</b>.' + (r.falseYes > 0 ? ' ' + Math.round(r.falseYes * 20) + ' kata buatan dijawab "tahu", jadi perkiraan dikoreksi turun.' : '') + '</span>'
+    $('kv-learned').innerHTML = '<span>Kata baru mulai dari <b>Kata umum ' + r.start + '</b>. ' + r.right + ' dari ' + les.i + ' soal benar' + (les.i < les.items.length ? '; tes berhenti lebih awal karena dua tingkat terakhir belum dikenal' : '') + '.</span>'
     $('kv-again').hidden = true; $('kv-next').hidden = false; $('kv-next').textContent = 'Mulai sesi hari ini'
     les.result = r; show('kv-done'); chips()
   }
@@ -346,7 +350,7 @@
     if (t.id === 'kv-review') return start(0)
     if (t.id === 'kv-place') return placeStart()
     if (t.id === 'kv-daily') return startDaily()
-    if (t.dataset.know != null && les && les.place) return placeAnswer(t.dataset.know === '1')
+    if (t.dataset.place != null && les && les.place) return placeAnswer(t.dataset.place)
     if (t.id === 'kv-start') return start(+$('kv-sheet').dataset.level)
     if (t.id === 'kv-go') return check()
     if (t.id === 'kv-next') return les && les.place ? startDaily() : start(les.n + 1)
@@ -381,7 +385,7 @@
     step: function () { return les ? les.steps[les.i] : null },
     start: start,
     adult: function () { return { place: meta.place || null, dailyDay: meta.dailyDay || null, ready: bankReady(), les: les ? { place: !!les.place, daily: !!les.daily, i: les.i, n: (les.items || les.steps).length } : null } },
-    placeAll: function (fn) { if (!les || !les.place) return; while (les.place && les.i < les.items.length) placeAnswer(!!fn(les.items[les.i])) },
+    placeAll: function (fn) { if (!les || !les.place) return; while (les.place && $('kv-done').hidden) { var it = les.items[les.i], r = fn(it); placeAnswer(r === true ? it.answer : r === false ? it.opts.find(function (o) { return o !== it.answer }) : '') } },
     bank: function () { return { shipped: SHIP.slice(), loaded: BANK ? BANK.loaded() : [], words: idx.words.length, levels: idx.levels.length, drawn: document.querySelectorAll('.kv-node').length } },
     stars: function (n) { return E.starsOf(meta.core, mode, n) },
     reset: function () { meta = { v: 1, mode: mode, core: E.newState(), xp: 0, days: [] }; save(); map() }

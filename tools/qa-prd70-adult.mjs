@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // PRD-70A in a real browser: the adult track in Kosakata ("Dewasa"). Run: QA_BASE=http://127.0.0.1:<port> node tools/qa-prd70-adult.mjs
-//   A1 the size test is offered once the word bank has loaded; 80 items answered with real taps (yes to every real
-//      word of levels 1-3, no to the rest) give "Perkiraan: 2.000 kata" and start at Kata umum 4
+//   A1 the size test is offered once the word bank has loaded; it asks the meaning (PRD-70A2: 4 Indonesian options and
+//      "Belum tahu"). Real taps (the right meaning on levels 1-3, "Belum tahu" after) stop it after level 5 (40 taps)
+//      with "Perkiraan: 2.000 kata" and start at Kata umum 4; no made-up word and no "kata buatan" text anywhere
 //   A2 "Mulai sesi hari ini" plays 20 new words from level 4 on, none seen before, and the session ends
 //   A3 after it: 20 words are in the review schedule, the map says "Sesi hari ini selesai", and both survive a reload
 //   A4 0 page errors, 0 speechSynthesis calls, 0 sideways scroll, every visible button of the panel and the test >= 48 px
@@ -36,17 +37,24 @@ try {
     const s0 = await small(p)
 
     // A1: the size test with real taps
-    await p.click('#kv-place'); await p.waitForSelector('[data-know]')
-    let n = 0, tooSmall = new Set(s0)
+    await p.click('#kv-place'); await p.waitForSelector('[data-place]')
+    let n = 0, tooSmall = new Set(s0), shape = null, fake = 0
     for (;;) {
-      const it = await p.evaluate(() => { const l = window.__kosakata.adult().les; if (!l || !l.place || l.i >= l.n) return null; const w = document.querySelector('.kv-en').textContent; return { w, real: !!window.EnglishBank.lookup(w), level: (window.EnglishBank.lookup(w) || {}).level || 0 } })
-      if (!it) break
-      if (n === 0) (await small(p)).forEach(x => tooSmall.add(x))
-      await p.click(`[data-know="${it.real && it.level <= 3 ? 1 : 0}"]`); n++
+      if (!(await p.$('#kv-done[hidden]'))) break
+      const it = await p.evaluate(() => { const w = document.querySelector('.kv-en').textContent, b = window.EnglishBank.lookup(w); return { w, level: b ? b.level : 0, answer: b ? b.id : null, opts: [...document.querySelectorAll('[data-place]')].map(e => e.dataset.place), text: document.getElementById('kv-lesson').innerText } })
+      if (!it.answer) fake++
+      if (n === 0) { (await small(p)).forEach(x => tooSmall.add(x)); shape = it }
+      const pick = it.level <= 3 ? it.answer : ''
+      await p.evaluate(v => [...document.querySelectorAll('[data-place]')].find(e => e.dataset.place === v).click(), pick); n++
+      if (n > 60) break
     }
     await p.waitForSelector('#kv-done:not([hidden])')
     const r = await p.evaluate(() => ({ h: document.getElementById('kv-done-h').textContent, next: document.getElementById('kv-next').textContent, place: window.__kosakata.adult().place, sx: document.documentElement.scrollWidth - innerWidth }))
-    ok(n === 80 && r.place && r.place.known === 2000 && r.place.start === 4 && /2\.000 kata/.test(r.h), `A1 ${tag}: ${n} taps; "${r.h}", start Kata umum ${r.place && r.place.start}`)
+    const body = await p.evaluate(() => document.body.innerText)
+    ok(shape && shape.opts.length === 5 && shape.opts.filter(o => o).length === 4 && shape.opts.includes(shape.answer) && /Apa artinya\?/.test(shape.text) && /Belum tahu/.test(shape.text),
+      `A1 ${tag}: the first item "${shape && shape.w}" asks "Apa artinya?" with ${shape && shape.opts.filter(o => o).length} meanings (${shape && shape.opts.filter(o => o).join(' / ')}) + "Belum tahu"`)
+    ok(n === 40 && !fake && !/kata buatan/i.test(body + (shape ? shape.text : '')) && r.place && r.place.known === 2000 && r.place.start === 4 && /2\.000 kata/.test(r.h),
+      `A1 ${tag}: ${n} taps (want 40, stopped after level 5), made-up words ${fake}; "${r.h}", start Kata umum ${r.place && r.place.start}`)
 
     // A2: today's session
     await p.click('#kv-next'); await p.waitForFunction(() => window.__kosakata.adult().les && window.__kosakata.adult().les.daily)
