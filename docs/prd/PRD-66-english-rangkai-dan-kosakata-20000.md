@@ -154,6 +154,18 @@ tertulis untuk pemilih itu saja, dan hukum baru menghitung emoji di luar pemilih
 
 Tiap tahap satu rilis sendiri. Tahap berikut tidak mulai sebelum hukum tahap ini hijau di CI.
 
+**Tumbuh dengan menambah di belakang (2026-12-07).** Berkas antara tahap B1/B2 (`work/B`, `work/B2`) hilang bersama
+worktree agen yang menulisnya. Sejak itu kata yang sudah dikirim dibekukan: `tools/vocab/lib.mjs frozenWords()`
+membaca arti, contoh, tingkat, peringkat, sumber, bentuk, kelompok umur, dan gambar dari `games/data/vocab/level-*.js`
+dan `provenance.json`. Kata baru melewati langkah A/B/B2 seperti biasa dan ditaruh sesudahnya, jadi isi unit yang
+sedang dipelajari tidak bergeser. Bukti: pipeline dijalankan ulang dari direktori kerja kosong tanpa batch B, dan
+semua berkas tingkat serta `provenance.json` identik byte per byte.
+
+Kandidat dari FrequencyWords en_50k: 18.695. Sesudah kata terakhir yang dikirim (peringkat frekuensi 8.799) ada
+9.896 kata baru; 3.494 di antaranya punya sumber A, sisanya butuh pass buta kedua (B2). Perkiraan: sekitar 25 batch
+B dan 16 batch B2 (400 kata per batch), dikerjakan subagen dalam beberapa jendela kuota. Batas atas dengan sumber
+ini sekitar 15.000 kata lolos; 20.000 butuh daftar frekuensi yang lebih panjang.
+
 ### 5.6 Mengurangi pengulangan (komentar 3)
 
 - Sesi Kosakata: 6 kata baru per sesi (sekarang 3-8 per level, tetap), tetapi ulangan hanya dari kotak yang jatuh
