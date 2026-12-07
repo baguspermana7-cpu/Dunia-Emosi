@@ -267,6 +267,8 @@ if [ "${CI_SMOKE:-}" = "1" ]; then
   run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd66b-kosakata-bank.mjs
   echo "== Adult track: vocabulary-size test with made-up words, then 20 new bank words a day from the start level (PRD-70A)"
   run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd70-adult.mjs
+  echo "== Child Kosakata lessons are decorated: unit scene band, example-sentence picture, band never under text (PRD-73)"
+  run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd73-kid-deco.mjs
   echo "== English \"Rangkai\": the English sentence built from the Indonesian one, tiers R1-R5, by taps (PRD-66A)"
   run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd66a-compose-page.mjs
   echo "== English home and Kosakata are not flat: a scene, pictures per unit, three hues, locked levels keep their colour (PRD-67)"

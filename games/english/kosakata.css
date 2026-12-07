@@ -196,3 +196,22 @@ body.kv .u-top { background: #e4f1ff; border-bottom-color: #d3e3f3; }
   -webkit-mask-image: linear-gradient(180deg, #000 45%, transparent 96%); mask-image: linear-gradient(180deg, #000 45%, transparent 96%); }
 .kv-hero + .kv-modes { position: relative; margin-top: -22px; box-shadow: 0 8px 18px -12px rgba(90, 60, 20, .35); }
 @media (min-width: 700px) { .kv-hero { margin: 8px 0 0; border-radius: 22px; } }
+
+/* PRD-73: child lessons (Anak kecil, Anak SD) are decorated. A scene band fades into the top of the card (the unit's own
+   scene, decoration only: no text sits on it, the card surface under the band keeps the text contrast), a picture
+   made from the example sentence replaces the letter tile where it can, and the letter tile that is left is a sticker. */
+.kv-stage { position: relative; isolation: isolate; overflow: hidden; }
+#kv-lesson[data-deco="1"] .kv-stage::before { content: ""; position: absolute; inset: 0 0 auto 0; height: min(38%, 220px); z-index: -1;
+  background: var(--kv-scene) center 62% / cover no-repeat; opacity: .92;
+  -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent); mask-image: linear-gradient(to bottom, #000 55%, transparent);
+  animation: kv-pan 18s ease-in-out infinite alternate; }
+@keyframes kv-pan { from { background-position: 40% 62%; } to { background-position: 60% 62%; } }
+#kv-lesson[data-deco="1"] .kv-art { filter: drop-shadow(0 6px 10px rgb(40 30 20 / .18)); }
+#kv-lesson[data-deco="1"] .kv-art.kv-ex-art, #kv-lesson[data-deco="1"] .kv-art.en-scene { background: var(--u-surface); border-radius: 26%; box-shadow: 0 0 0 5px #fff, 0 8px 0 rgb(40 30 20 / .12); }
+.kv-art.kv-ex-art[data-n="2"] .ea-slot { width: 50%; }
+.kv-art.kv-ex-art .en-act, .kv-art.kv-ex-art img { max-width: 100%; max-height: 100%; }
+body[data-kid="1"] .kv-letter { border: 6px solid #fff; transform: rotate(-4deg);
+  background-image: radial-gradient(circle at 22% 24%, rgb(255 255 255 / .32) 0 7%, transparent 8%), radial-gradient(circle at 80% 74%, rgb(255 255 255 / .22) 0 10%, transparent 11%), radial-gradient(circle at 78% 20%, rgb(255 255 255 / .28) 0 4%, transparent 5%);
+  box-shadow: 0 8px 0 hsl(var(--h) 72% calc(var(--l, 40%) - 12%)), 0 14px 22px rgb(40 30 20 / .18); }
+@media (prefers-reduced-motion: reduce) { #kv-lesson[data-deco="1"] .kv-stage::before { animation: none; } }
+@media (max-height: 520px) { #kv-lesson[data-deco="1"] .kv-stage::before { height: 30%; } }

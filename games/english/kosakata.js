@@ -53,13 +53,26 @@
   function hueOf (topic) { var i = VOC.topics.findIndex(function (t) { return t[0] === topic }), k = (i < 0 ? 0 : i) % HUES.length; return HUES[k] + ';--l:' + LIGHT[k] + '%' }   // goes into style="--h:…"
 
   /* the picture of a word: its photo, else a drawn actor (weather, feeling, person, colour, day), else a letter tile */
-  function art (w) {
+  function art (w, withEx) {
     var p = PICS[w.en.toLowerCase()], bw = BANK && isBank(w.topic) ? BANK.lookup(w.en) : null
     if (!p && bw && bw.pic) p = [bw.pic]
     if (p) return '<span class="kv-art"><img src="../' + p[0] + Q + '" alt="" decoding="async"></span>'
     var plan = ART ? ART.plan(w.en, {}) : []
     if (plan.length) return '<span class="kv-art en-scene">' + ART.html(plan.slice(0, 1), {}) + '</span>'
+    // PRD-73 (owner 2026-12-07 "level anak itu juga kasih gambar atau dekorasi agar menarik"): a child meeting a word
+    // with no picture of its own sees the picture of its example sentence, which is printed right under it
+    if (withEx && kid() && ART && w.ex) { var sp = ART.plan(w.ex, PICS).slice(0, 2); if (sp.length) return '<span class="kv-art en-scene kv-ex-art" data-n="' + sp.length + '">' + ART.html(sp, { base: '../', q: Q }) + '</span>' }
     return '<span class="kv-art kv-letter" style="--h:' + hueOf(w.topic) + '">' + esc(w.en.charAt(0).toUpperCase()) + '</span>'
+  }
+  function kid () { return mode !== 'dewasa' }
+  // PRD-73: each unit of a child's lesson has its own scene band at the top of the card (decoration, no words in it)
+  var SCENES = ['park', 'sunrise', 'town', 'classroom', 'bedroom']   // daytime and calm: a night sky behind a sunny sentence picture reads wrong, a busy scene fights the word
+  function sceneFor (topic) { var i = VOC.topics.findIndex(function (t) { return t[0] === topic }); return SCENES[(i < 0 ? 0 : i) % SCENES.length] }
+  function decorate (topic) {
+    var ls = $('kv-lesson'), on = kid() && !!topic   // on the section: step() rewrites the stage's class every step
+    document.body.dataset.kid = kid() ? '1' : ''
+    ls.dataset.deco = on ? '1' : ''
+    ls.style.setProperty('--kv-scene', on ? 'url("' + new URL('../assets/spelling/scenes/' + sceneFor(topic) + '-land.webp' + Q, location.href).href + '")' : 'none')   // absolute: a url() inside a custom property resolves against the stylesheet that uses it
   }
   /* PRD-67: a unit head carries the picture of one of its own words: the first word with a photo, else a drawn actor */
   var UNIT_BADGE = { time: 'assets/db/lib/things/alarm-clock.webp', supermarket: 'bread', taxi: 'taxi', doctor: 'doctor', schooloffice: 'school',
@@ -94,6 +107,7 @@
   }
   function map () {
     les = null
+    document.body.dataset.kid = kid() ? '1' : ''
     idx = E.index(VOC, mode)
     var first = {}, part = {}
     idx.levels.forEach(function (l) {
@@ -166,6 +180,7 @@
   function placeStart () {
     les = { place: true, items: AP.items(BANK, SHIP, (Date.now() & 0x7fffffff) || 1), i: 0, ans: {}, t0: Date.now(), steps: [], log: [], done: true }
     $('kv-title').textContent = 'Tes ukuran kosakata'; $('kv-bar').hidden = false; $('kv-streak').hidden = true; $('kv-xp').hidden = true; $('kv-go').hidden = true
+    decorate(null)
     show('kv-lesson'); placeStep()
   }
   function placeStep () {
@@ -204,6 +219,7 @@
     var steps = E.session(idx, n, meta.core, (Date.now() & 0x7fffffff) || 1, { sound: hasSound })
     idx.levels.pop()
     les = { n: 0, daily: true, steps: steps, i: 0, log: [], combo: 0, best: 0, t0: Date.now(), pick: null, done: false, words: pick.map(function (w) { return at[w.en] }) }
+    decorate(null)
     $('kv-title').textContent = 'Sesi hari ini'; $('kv-bar').hidden = false; $('kv-streak').hidden = true; $('kv-xp').hidden = true
     show('kv-lesson'); step()
   }
@@ -215,6 +231,7 @@
     if (!steps.length) return map()
     les = { n: n, steps: steps, i: 0, log: [], combo: 0, best: 0, t0: Date.now(), pick: null, done: false }
     $('kv-title').textContent = n ? idx.levels[n - 1].name : 'Ulangan'; $('kv-bar').hidden = false; $('kv-streak').hidden = true; $('kv-xp').hidden = true
+    decorate(n ? idx.levels[n - 1].topic : 'review')
     show('kv-lesson'); step()
   }
   function record (en, ok) {
@@ -237,7 +254,7 @@
     ans.innerHTML = ''; foot('Periksa', false, null)
     var hear = w && !hasSound(w) ? '' : '<button type="button" class="kv-say" data-say="' + esc(s.en || '') + '" aria-label="Dengar katanya">' + ICON.say + '</button>'
     if (s.t === 'meet') {
-      stage.innerHTML = art(w) + '<div class="kv-word"><b class="kv-en">' + esc(w.en) + '</b>' + hear + '</div><p class="kv-id">' + esc(w.id) + '</p>' +
+      stage.innerHTML = art(w, true) + '<div class="kv-word"><b class="kv-en">' + esc(w.en) + '</b>' + hear + '</div><p class="kv-id">' + esc(w.id) + '</p>' +
         (w.ex ? '<p class="kv-ex"><span>' + esc(w.ex) + '</span><i>' + esc(w.exId) + '</i></p>' : '')
       foot('Lanjut', true, null); les.done = true; say(w.en)
     } else if (s.t === 'en2id' || s.t === 'listen' || s.t === 'id2en' || s.t === 'cloze') {
