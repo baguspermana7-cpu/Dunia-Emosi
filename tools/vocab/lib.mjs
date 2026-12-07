@@ -19,6 +19,19 @@ fs.mkdirSync(WORK, { recursive: true })
 export const LEVEL_TOP = [0, 500, 1000, 2000, 3500, 5500, 8000, 11000, 14000, 17000, 20000]
 export function levelOfRank (r) { for (let l = 1; l < LEVEL_TOP.length; l++) if (r <= LEVEL_TOP[l]) return l; return null }
 
+// Stage growth (2026-12-07): the words already shipped are FROZEN. Their meaning, example, level, rank, sources, forms,
+// audience and picture are read back from the level files and provenance.json, so a later stage only appends new
+// words after them: a learner's unit never changes under them, and the intermediate files of an earlier stage
+// (work/B, lost with the agent worktree that wrote them) are not needed again. Map word -> record.
+export function frozenWords () {
+  const out = new Map(), dir = path.join(ROOT, 'games/data/vocab'), pf = path.join(ROOT, 'tools/vocab/provenance.json')
+  if (!fs.existsSync(pf)) return out
+  const prov = JSON.parse(fs.readFileSync(pf, 'utf8')).words
+  const g = { EnglishBank: { add (n, rows) { rows.forEach(r => { const p = prov[r[0]]; if (!p) throw new Error('shipped word without provenance: ' + r[0]); out.set(r[0], { w: r[0], m: r[1], pos: r[2], ex: r[3], exId: r[4], aud: r[5], art: r[6], level: n, rank: p.rank, rank0: p.freqRank, sources: p.sources, forms: p.forms, frozen: true }) }) } } }
+  for (const f of fs.readdirSync(dir).filter(f => /^level-\d+\.js$/.test(f)).sort()) new Function('window', fs.readFileSync(path.join(dir, f), 'utf8'))(g)
+  return out
+}
+
 export function readJSON (f) { return JSON.parse(fs.readFileSync(f, 'utf8')) }
 export function writeJSON (f, v, pretty) { fs.writeFileSync(f, JSON.stringify(v, null, pretty ? 1 : 0) + '\n') }
 export function work (name) { return path.join(WORK, name) }

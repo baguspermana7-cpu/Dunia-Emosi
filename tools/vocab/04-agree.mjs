@@ -9,7 +9,7 @@
 // Run: node tools/vocab/04-agree.mjs
 import fs from 'node:fs'
 import path from 'node:path'
-import { ROOT, readJSON, writeJSON, work, normMeaning, meaningParts } from './lib.mjs'
+import { ROOT, readJSON, writeJSON, work, normMeaning, meaningParts, frozenWords } from './lib.mjs'
 import { inflections, exampleForm } from './forms.mjs'
 
 const cands = readJSON(work('candidates.json'))
@@ -50,10 +50,12 @@ export function agree (aParts, bParts) {
   return null
 }
 
+const FROZEN = frozenWords()
 const passed = [], queue = [], needB2 = [], skipped = [], extraInfl = {}
 for (const [w, b] of Object.entries(B)) if (b.pos === 'x' && b.m.startsWith('=')) (extraInfl[b.m.slice(1)] = extraInfl[b.m.slice(1)] || []).push(w)
 let compared = 0, agreedA = 0
 for (const c of cands) {
+  if (FROZEN.has(c.w)) { passed.push(FROZEN.get(c.w)); continue }   // shipped in an earlier stage: kept as shipped
   const b = B[c.w]
   if (!b) continue
   if (b.pos === 'x') { skipped.push({ w: c.w, why: b.m }); continue }
@@ -90,6 +92,10 @@ for (const c of cands) {
 writeJSON(work('passed.json'), passed)
 writeJSON(work('skipped.json'), skipped)
 fs.writeFileSync(work('b2-needed.txt'), needB2.join('\n') + '\n')
-writeJSON(path.join(ROOT, 'tools/vocab/periksa-tangan.json'), { note: 'PRD-66B: words held back from the bank until a person checks them. Not served.', count: queue.length, words: queue }, true)
+// entries of an earlier stage whose batch is not in this run stay on the list (their work/B files are gone, the record is not)
+const PT = path.join(ROOT, 'tools/vocab/periksa-tangan.json'), done = new Set(queue.map(q => q.w).concat(passed.map(p => p.w)))
+const keep = fs.existsSync(PT) ? JSON.parse(fs.readFileSync(PT, 'utf8')).words.filter(q => !done.has(q.w) && !B[q.w]) : []
+const held = keep.concat(queue)
+writeJSON(PT, { note: 'PRD-66B: words held back from the bank until a person checks them. Not served.', count: held.length, words: held }, true)
 const viaB2 = passed.filter(p => p.sources[1].id === 'B2').length
 console.log(`passed ${passed.length} (A+B ${passed.length - viaB2}, B+B2 ${viaB2}); A-B agreement ${agreedA}/${compared} = ${(100 * agreedA / Math.max(1, compared)).toFixed(1)}%; hand-check queue ${queue.length}; need B2 ${needB2.length}; skipped ${skipped.length}`)

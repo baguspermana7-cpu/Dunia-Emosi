@@ -15,7 +15,7 @@ const words = readJSON(work('leveled.json')).map(w => {
   const o = OV[w.w]
   if (!o) return w
   return { ...w, m: o.id, pos: o.pos || w.pos, ex: o.ex || w.ex, exId: o.exId || w.exId,
-    sources: [...w.sources, { id: HAND, m: o.id, why: o.why }] }
+    sources: [...w.sources.filter(s => s.id !== HAND), { id: HAND, m: o.id, why: o.why }] }   // a frozen word already carries its hand entry
 })
 const missing = Object.keys(OV).filter(k => !words.some(w => w.w === k))
 if (missing.length) console.log('overrides for words not shipped (kept for later stages):', missing.join(' '))
@@ -31,8 +31,9 @@ fs.mkdirSync(outDir, { recursive: true })
 const sizes = {}
 for (let n = 1; n <= MAX_LEVEL; n++) {
   const rows = words.filter(w => w.level === n).map(w => {
-    const r = [w.w, w.m, w.pos, w.ex, w.exId, aud[w.w]]
-    if (art[w.w]) r.push(art[w.w])
+    const a = w.frozen ? w.aud : aud[w.w], pic = w.frozen ? w.art : art[w.w]
+    const r = [w.w, w.m, w.pos, w.ex, w.exId, a]
+    if (pic) r.push(pic)
     return r
   })
   const file = path.join(outDir, 'level-' + String(n).padStart(2, '0') + '.js')
@@ -46,7 +47,7 @@ for (let n = 1; n <= MAX_LEVEL; n++) {
 const prov = {}
 for (const w of words) {
   const c = cand.get(w.w)
-  const forms = [...new Set([w.w, ...(c ? c.infl : []), ...(extra[w.w] || []), w.exForm].filter(Boolean))]
+  const forms = w.frozen ? w.forms : [...new Set([w.w, ...(c ? c.infl : []), ...(extra[w.w] || []), w.exForm].filter(Boolean))]
   prov[w.w] = { rank: w.rank, freqRank: w.rank0, level: w.level, sources: w.sources, forms }
 }
 fs.writeFileSync(path.join(ROOT, 'tools/vocab/provenance.json'), JSON.stringify({

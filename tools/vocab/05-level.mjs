@@ -6,8 +6,10 @@
 import { readJSON, writeJSON, work, levelOfRank, MAX_LEVEL } from './lib.mjs'
 
 const passed = readJSON(work('passed.json')).sort((a, b) => a.rank0 - b.rank0)
-const out = []
-passed.forEach((p, i) => { const level = levelOfRank(i + 1); if (level && level <= MAX_LEVEL) out.push({ ...p, rank: i + 1, level }) })
+// frozen words (shipped in an earlier stage, lib.mjs frozenWords) keep their rank and level; new words follow them
+const frozen = passed.filter(p => p.frozen).sort((a, b) => a.rank - b.rank), fresh = passed.filter(p => !p.frozen)
+const out = frozen.slice()
+fresh.forEach((p, i) => { const rank = frozen.length + i + 1, level = levelOfRank(rank); if (level && level <= MAX_LEVEL) out.push({ ...p, rank, level }) })
 writeJSON(work('leveled.json'), out)
 const per = {}; for (const o of out) per[o.level] = (per[o.level] || 0) + 1
 console.log(`levelled ${out.length} of ${passed.length} passed (stage levels 1..${MAX_LEVEL}):`, JSON.stringify(per))
