@@ -2,8 +2,9 @@
 // PRD-73 (owner 2026-12-07: "Klw level anak itu juga kasih gambar atau dekorasi agar menarik", "Polish more"):
 // Kosakata lessons for children are decorated, the adult's stay plain. Run: QA_BASE=http://127.0.0.1:<port> node tools/qa-prd73-kid-deco.mjs
 //   C1 a child's lesson card carries its unit's scene band (the picture loads, 0 failed requests); an adult's has none
-//   C2 a child meeting a bank word with no picture of its own sees the picture of its example sentence (Kata umum 2:
-//      at least 2 of the first 3 new words), never a bare letter where the sentence has a picture
+//   C2 a child's example sentence carries its picture INSIDE the sentence box (Kata umum 2: at least 2 of the first 3
+//      new words, visible in portrait); the word's own picture slot never shows a sentence picture ("to" is not a
+//      school); where the sentence is hidden (short landscape card) its picture is hidden with it
 //   C3 the band never sits under text: the English word and the meaning start below the band's solid part
 //   C4 0 page errors, 0 sideways scroll; at 390x844 and 844x390
 import puppeteer from 'puppeteer'
@@ -31,7 +32,8 @@ const look = p => p.evaluate(() => {
   const solid = be.content !== 'none' && url ? sr.top + parseFloat(be.height) * 0.55 : sr.top
   const text = ['.kv-en', '.kv-id'].map(s => st.querySelector(s)).filter(Boolean).map(e => Math.round(e.getBoundingClientRect().top))
   const s = window.__kosakata.step(), w = s && s.en ? window.EnglishBank.lookup(s.en) : null
-  return { url, solid: Math.round(solid), textTop: text.length ? Math.min(...text) : 9e9, t: s && s.t, en: s && s.en, ex: !!st.querySelector('.kv-ex-art'), letter: !!st.querySelector('.kv-letter'),
+  return { url, solid: Math.round(solid), textTop: text.length ? Math.min(...text) : 9e9, t: s && s.t, en: s && s.en, ex: !!st.querySelector('.kv-ex .kv-ex-art'), exShown: !!(st.querySelector('.kv-ex .kv-ex-art') || {}).offsetHeight,
+    inSlot: !!st.querySelector('.kv-art .kv-ex-art, .kv-art.kv-ex-art'), letter: !!st.querySelector('.kv-letter'),
     plan: w && window.EnglishArt ? window.EnglishArt.plan(w.ex || '', window.EnglishPics || {}).length : 0, sx: document.documentElement.scrollWidth - innerWidth }
 })
 
@@ -47,8 +49,10 @@ try {
     }
     const loaded = seen[0].url ? await k.p.evaluate(u => new Promise(r => { const i = new Image(); i.onload = () => r(i.naturalWidth); i.onerror = () => r(0); i.src = u }), seen[0].url) : 0
     ok(!!seen[0].url && loaded > 0 && !k.bad.length, `C1 ${tag} child: scene band ${seen[0].url.split('/').pop() || 'none'} (${loaded} px wide), failed requests ${k.bad.length} ${k.bad[0] || ''}`)
-    const ex = seen.filter(s => s.t === 'meet' && s.ex).length, missed = seen.filter(s => s.t === 'meet' && s.letter && s.plan > 0).map(s => s.en)
-    ok(ex >= 2 && !missed.length, `C2 ${tag} child: ${ex} of the first 3 new words show their example-sentence picture (${seen.map(s => s.en + (s.ex ? ':pic' : s.letter ? ':letter' : '')).join(' ')}); letter where a picture exists: ${missed.join(' ') || 'none'}`)
+    const meet = seen.filter(s => s.t === 'meet'), ex = meet.filter(s => s.ex).length, missed = meet.filter(s => !s.ex && s.plan > 0).map(s => s.en)
+    const shown = meet.filter(s => s.exShown).length, slot = meet.filter(s => s.inSlot).map(s => s.en), tall = h > 520
+    ok(ex >= 2 && !missed.length && !slot.length && (tall ? shown === ex : shown === 0),
+      `C2 ${tag} child: ${ex} of the first 3 sentences carry a picture (${meet.map(s => s.en + (s.ex ? ':pic' : '')).join(' ')}), visible ${shown} (want ${tall ? ex : 0}); sentence picture in the word slot: ${slot.join(' ') || 'none'}; sentence with a picture left bare: ${missed.join(' ') || 'none'}`)
     ok(!under.length, `C3 ${tag} child: text starts below the band's solid part on ${4 - under.length} of 4 cards ${under[0] || ''}`)
     ok(!k.errs.length && seen.every(s => s.sx <= 0), `C4 ${tag} child: page errors ${k.errs.length} ${k.errs[0] || ''}, sideways scroll ${Math.max(...seen.map(s => s.sx))}`)
     await k.p.close()

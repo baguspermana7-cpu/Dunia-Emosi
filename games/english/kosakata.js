@@ -53,18 +53,23 @@
   function hueOf (topic) { var i = VOC.topics.findIndex(function (t) { return t[0] === topic }), k = (i < 0 ? 0 : i) % HUES.length; return HUES[k] + ';--l:' + LIGHT[k] + '%' }   // goes into style="--h:…"
 
   /* the picture of a word: its photo, else a drawn actor (weather, feeling, person, colour, day), else a letter tile */
-  function art (w, withEx) {
+  function art (w) {
     var p = PICS[w.en.toLowerCase()], bw = BANK && isBank(w.topic) ? BANK.lookup(w.en) : null
     if (!p && bw && bw.pic) p = [bw.pic]
     if (p) return '<span class="kv-art"><img src="../' + p[0] + Q + '" alt="" decoding="async"></span>'
     var plan = ART ? ART.plan(w.en, {}) : []
     if (plan.length) return '<span class="kv-art en-scene">' + ART.html(plan.slice(0, 1), {}) + '</span>'
-    // PRD-73 (owner 2026-12-07 "level anak itu juga kasih gambar atau dekorasi agar menarik"): a child meeting a word
-    // with no picture of its own sees the picture of its example sentence, which is printed right under it
-    if (withEx && kid() && ART && w.ex) { var sp = ART.plan(w.ex, PICS).slice(0, 2); if (sp.length) return '<span class="kv-art en-scene kv-ex-art" data-n="' + sp.length + '">' + ART.html(sp, { base: '../', q: Q }) + '</span>' }
     return '<span class="kv-art kv-letter" style="--h:' + hueOf(w.topic) + '">' + esc(w.en.charAt(0).toUpperCase()) + '</span>'
   }
   function kid () { return mode !== 'dewasa' }
+  // PRD-73 (owner 2026-12-07 "level anak itu juga kasih gambar atau dekorasi agar menarik"): a child's example sentence
+  // carries its own picture INSIDE the sentence box, so the picture belongs to the sentence ("We go to school" shows a
+  // school), never to the word ("to" is not a school). Hidden together with the sentence where the card is too short.
+  function exArt (w) {
+    if (!kid() || !ART || !w.ex) return ''
+    var sp = ART.plan(w.ex, PICS).slice(0, 2)
+    return sp.length ? '<span class="kv-ex-art" data-n="' + sp.length + '" aria-hidden="true">' + ART.html(sp, { base: '../', q: Q }) + '</span>' : ''
+  }
   // PRD-73: each unit of a child's lesson has its own scene band at the top of the card (decoration, no words in it)
   var SCENES = ['park', 'sunrise', 'town', 'classroom', 'bedroom']   // daytime and calm: a night sky behind a sunny sentence picture reads wrong, a busy scene fights the word
   function sceneFor (topic) { var i = VOC.topics.findIndex(function (t) { return t[0] === topic }); return SCENES[(i < 0 ? 0 : i) % SCENES.length] }
@@ -254,8 +259,8 @@
     ans.innerHTML = ''; foot('Periksa', false, null)
     var hear = w && !hasSound(w) ? '' : '<button type="button" class="kv-say" data-say="' + esc(s.en || '') + '" aria-label="Dengar katanya">' + ICON.say + '</button>'
     if (s.t === 'meet') {
-      stage.innerHTML = art(w, true) + '<div class="kv-word"><b class="kv-en">' + esc(w.en) + '</b>' + hear + '</div><p class="kv-id">' + esc(w.id) + '</p>' +
-        (w.ex ? '<p class="kv-ex"><span>' + esc(w.ex) + '</span><i>' + esc(w.exId) + '</i></p>' : '')
+      stage.innerHTML = art(w) + '<div class="kv-word"><b class="kv-en">' + esc(w.en) + '</b>' + hear + '</div><p class="kv-id">' + esc(w.id) + '</p>' +
+        (w.ex ? '<p class="kv-ex">' + exArt(w) + '<span>' + esc(w.ex) + '</span><i>' + esc(w.exId) + '</i></p>' : '')
       foot('Lanjut', true, null); les.done = true; say(w.en)
     } else if (s.t === 'en2id' || s.t === 'listen' || s.t === 'id2en' || s.t === 'cloze') {
       if (s.t === 'en2id') { stage.innerHTML = '<div class="kv-word"><b class="kv-en">' + esc(w.en) + '</b>' + hear + '</div>'; say(w.en) }
