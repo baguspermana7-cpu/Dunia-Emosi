@@ -137,7 +137,7 @@
 
   // ---------- Angka ----------
   function dotSvg (list) {
-    return '<svg viewBox="0 0 100 100" aria-hidden="true">' + list.map(function (p) { return '<circle cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="' + p.r.toFixed(1) + '" fill="#7c3aed"/>' }).join('') + '</svg>'
+    return '<svg viewBox="0 0 100 100" aria-hidden="true">' + list.map(function (p) { return '<circle cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="' + p.r.toFixed(1) + '" fill="#0E6E66"/>' }).join('') + '</svg>'
   }
   // PRD-56: Cepat mode skips the three 0-20 lines (only the 0-100 lines are scored) and the story problems (read, not in
   // the IQ); the dot trials stay whole (their reliability is the island's weak part)
@@ -198,10 +198,10 @@
     it.practice = prac; a.setItem(it)
     var X0 = 40, X1 = 560
     $('stage').innerHTML = '<p class="word">' + it.n + '</p><svg class="nline" id="nline" viewBox="0 0 600 120" role="img" aria-label="garis bilangan 0 sampai ' + it.max + '">' +
-      '<rect x="0" y="30" width="600" height="80" fill="transparent"/><line x1="' + X0 + '" y1="70" x2="' + X1 + '" y2="70" stroke="#3b2a4a" stroke-width="6" stroke-linecap="round"/>' +
-      '<line x1="' + X0 + '" y1="52" x2="' + X0 + '" y2="88" stroke="#3b2a4a" stroke-width="5"/><line x1="' + X1 + '" y1="52" x2="' + X1 + '" y2="88" stroke="#3b2a4a" stroke-width="5"/>' +
-      '<text x="' + X0 + '" y="22" text-anchor="middle" font-size="26" font-family="Fredoka One,sans-serif" fill="#3b2a4a">0</text>' +
-      '<text x="' + X1 + '" y="22" text-anchor="middle" font-size="26" font-family="Fredoka One,sans-serif" fill="#3b2a4a">' + it.max + '</text><g id="mk"></g></svg>'
+      '<rect x="0" y="30" width="600" height="80" fill="transparent"/><line x1="' + X0 + '" y1="70" x2="' + X1 + '" y2="70" stroke="#2F2A25" stroke-width="6" stroke-linecap="round"/>' +
+      '<line x1="' + X0 + '" y1="52" x2="' + X0 + '" y2="88" stroke="#2F2A25" stroke-width="5"/><line x1="' + X1 + '" y1="52" x2="' + X1 + '" y2="88" stroke="#2F2A25" stroke-width="5"/>' +
+      '<text x="' + X0 + '" y="22" text-anchor="middle" font-size="26" font-family="Fredoka One,sans-serif" fill="#2F2A25">0</text>' +
+      '<text x="' + X1 + '" y="22" text-anchor="middle" font-size="26" font-family="Fredoka One,sans-serif" fill="#2F2A25">' + it.max + '</text><g id="mk"></g></svg>'
     a.hint((prac ? 'Latihan: ' : '') + 'Di mana angka ' + it.n + '? Ketuk garisnya.'); U.say('Di mana angka ' + it.n + '?')
     $('nline').onpointerdown = function (e) {
       if (a.lock() || a.since() < 300) return

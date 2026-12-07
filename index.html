@@ -10,7 +10,7 @@
 
 <!-- PWA: install-as-app + offline support -->
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#8B5CF6">
+<meta name="theme-color" content="#2F2A25">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -451,12 +451,12 @@
   </div>
   <p style="font-size:18px;color:var(--text-light);font-weight:700;margin-bottom:24px;text-align:center;">Mau main sendiri atau berdua? 🤝</p>
   <div style="display:flex;flex-direction:column;gap:16px;width:100%;align-items:center;max-width:480px;">
-    <div class="mode-card solo" onclick="playClick(); selectMode('solo')">
+    <div class="mode-card solo" onclick="playClick(); selectMode('solo')" role="button" tabindex="0">
       <span class="mode-icon">🧒</span>
       <div class="mode-name">Main Sendiri</div>
       <div class="mode-desc">Satu pemain — kumpulkan bintang sebanyak-banyaknya! ⭐</div>
     </div>
-    <div class="mode-card duo" onclick="playClick(); selectMode('duo')">
+    <div class="mode-card duo" onclick="playClick(); selectMode('duo')" role="button" tabindex="0">
       <span class="mode-icon">👫</span>
       <div class="mode-name">Main Berdua</div>
       <div class="mode-desc">Dua pemain bergantian! Siapa dapat bintang terbanyak? 🏆</div>
@@ -525,7 +525,7 @@
     <img width="120" height="150" loading="lazy" decoding="async" class="menu-deco d8" src="assets/deco-mushroom.webp" alt="">
   </div>
   <div style="display:flex;justify-content:flex-end;padding:4px 4px 0;width:100%">
-    <button onclick="playClick(); showScreen('screen-welcome')" style="background:rgba(139,92,246,0.15);border:none;border-radius:14px;padding:8px 16px;font-size:18px;cursor:pointer;color:#8B5CF6;font-weight:700" title="Kembali ke Beranda">⌂ Beranda</button>
+    <button type="button" class="menu-home" onclick="playClick(); showScreen('screen-welcome')" title="Kembali ke Beranda"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>Beranda</button>
   </div>
   <div class="player-header" id="menu-player-header"></div>
   <div id="total-stars-banner" class="total-stars-banner" style="display:none;margin-bottom:12px;"></div>
@@ -574,7 +574,7 @@
         </div>
         <div class="wmap-nodes">
           <!-- G3: Huruf Hutan -->
-          <div class="wmap-node" id="gtile-3" onclick="playClick();openLevelSelect(3)" title="Huruf Hutan">
+          <div class="wmap-node" id="gtile-3" onclick="playClick();openLevelSelect(3)" title="Huruf Hutan" role="button" tabindex="0">
             <div class="wmap-node-bldg" style="background:linear-gradient(145deg,#14532D,#4ADE80);">
               <span class="wn-icon">🔤</span>
             </div>
@@ -582,7 +582,7 @@
             <div class="wmap-node-stars" id="gstars-3-lbl"></div>
           </div>
           <!-- G8: Susun Kata -->
-          <div class="wmap-node" id="gtile-8" onclick="playClick();openLevelSelect(8)" title="Susun Kata">
+          <div class="wmap-node" id="gtile-8" onclick="playClick();openLevelSelect(8)" title="Susun Kata" role="button" tabindex="0">
             <div class="wmap-node-bldg" style="background:linear-gradient(145deg,#065F46,#22C55E);">
               <!-- v59.94 — this was `🔡`, and Huruf Hutan above is `🔤`. emoji-map.js
                    collapses 🔤/🔡/🔠 onto ONE sprite (ui/43, the ABC blocks), so the two
@@ -604,7 +604,7 @@
                G18/G25/G26 — the map only launches it. Placed beside Susun Kata
                because it is the same skill in English: hear a word, build it
                from letters. -->
-          <div class="wmap-node" id="gtile-27" onclick="playClick();location.href='games/ejaan-inggris.html'" title="Spelling Adventure">
+          <div class="wmap-node" id="gtile-27" onclick="playClick();location.href='games/ejaan-inggris.html'" title="Spelling Adventure" role="button" tabindex="0">
             <div class="wmap-node-bldg" style="background:linear-gradient(145deg,#1D4ED8,#38BDF8);">
               <img width="66" height="77" loading="lazy" decoding="async" class="wn-icon" src="assets/spelling/obj/pencil.webp" alt="Spelling Adventure"
                    style="width:46px;height:46px;object-fit:contain;display:block">
@@ -615,7 +615,7 @@
           <!-- G28: The Stinky & Dirty Show! — Learning Adventure (story -> question cards,
                6 worlds). Standalone page like G27; placed beside it on the owner's word
                ("taruh sebelahnya spelling adventure, its different game"). -->
-          <div class="wmap-node" id="gtile-28" onclick="playClick();location.href='games/stinky-dirty.html'" title="Stinky &amp; Dirty">
+          <div class="wmap-node" id="gtile-28" onclick="playClick();location.href='games/stinky-dirty.html'" title="Stinky &amp; Dirty" role="button" tabindex="0">
             <div class="wmap-node-bldg" style="background:linear-gradient(145deg,#2F9E48,#F2B632);">
               <img width="450" height="469" loading="lazy" decoding="async" class="wn-icon" src="assets/db/lib/sd/logo-sd.webp" alt="Stinky &amp; Dirty"
                    style="width:50px;height:50px;object-fit:contain;display:block">
@@ -623,7 +623,7 @@
             <div class="wmap-node-name">Stinky &amp; Dirty</div>
             <div class="wmap-node-stars" id="gstars-28-lbl"></div>
           </div>
-          <div class="wmap-node" id="gtile-33" onclick="playClick();location.href='games/bengkel-balok.html'" title="Bengkel Balok">
+          <div class="wmap-node" id="gtile-33" onclick="playClick();location.href='games/bengkel-balok.html'" title="Bengkel Balok" role="button" tabindex="0">
             <div class="wmap-node-bldg" style="background:#753826">
               <svg class="wn-icon" width="50" height="50" viewBox="0 0 50 50" aria-hidden="true">
                 <path d="M5 44V27h16V7h18v20h6v17Z" fill="#ffc692" stroke="#31201a" stroke-width="2"/>
@@ -634,7 +634,7 @@
             <div class="wmap-node-stars" id="gstars-33-lbl"></div>
           </div>
           <!-- G9: Jejak Huruf -->
-          <div class="wmap-node" id="gtile-9" onclick="playClick();openLevelSelect(9)" title="Jejak Huruf">
+          <div class="wmap-node" id="gtile-9" onclick="playClick();openLevelSelect(9)" title="Jejak Huruf" role="button" tabindex="0">
             <div class="wmap-node-bldg" style="background:linear-gradient(145deg,#134E4A,#2DD4BF);">
               <span class="wn-icon">✍️</span>
             </div>
@@ -668,7 +668,7 @@
         </div>
         <div class="wmap-nodes">
           <!-- G4: Hitung Binatang -->
-          <div class="wmap-node" id="gtile-4" onclick="playClick();openLevelSelect(4)" title="Hitung Binatang">
+          <div class="wmap-node" id="gtile-4" onclick="playClick();openLevelSelect(4)" title="Hitung Binatang" role="button" tabindex="0">
             <div class="wmap-node-bldg" style="background:linear-gradient(145deg,#92400E,#FCD34D);">
               <span class="wn-icon">🦁</span>
             </div>
@@ -696,7 +696,7 @@
         </div>
         <div class="wmap-nodes">
           <!-- G7: Tebak Gambar -->
-          <div class="wmap-node" id="gtile-7" onclick="playClick();openLevelSelect(7)" title="Tebak Gambar">
+          <div class="wmap-node" id="gtile-7" onclick="playClick();openLevelSelect(7)" title="Tebak Gambar" role="button" tabindex="0">
             <div class="wmap-node-bldg" style="background:linear-gradient(145deg,#1E0845,#7C3AED);">
               <span class="wn-icon">🖼️</span>
             </div>
@@ -704,7 +704,7 @@
             <div class="wmap-node-stars" id="gstars-7-lbl"></div>
           </div>
           <!-- PRD-53: Cek Kemampuan (2026-11-21, owner-requested): 6 brain islands, Perkiraan IQ, Papan Juara Otak; in Menara Memori, the brain zone -->
-          <div class="wmap-node" id="gtile-cek" onclick="playClick();location.href='games/cek-kemampuan.html'" title="Cek Kemampuan">
+          <div class="wmap-node" id="gtile-cek" onclick="playClick();location.href='games/cek-kemampuan.html'" title="Cek Kemampuan" role="button" tabindex="0">
             <div class="wmap-node-bldg" style="background:linear-gradient(145deg,#7dd3fc,#0284c7);">
               <img width="282" height="263" loading="lazy" decoding="async" class="wn-icon" src="assets/db/mascots/006.webp" alt="Cek Kemampuan"
                    style="width:52px;height:52px;object-fit:contain;display:block">
@@ -729,7 +729,7 @@
           <!-- G29: Garasi Tempur — monster-truck card battle (adventure, practice vs
                computer, 2 players on one tablet). Standalone page like G27/G28; placed
                beside Petualangan Mobil on the owner's word (it is the other car game). -->
-          <div class="wmap-node" id="gtile-29" onclick="playClick();location.href='games/garasi-tempur.html'" title="Garasi Tempur">
+          <div class="wmap-node" id="gtile-29" onclick="playClick();location.href='games/garasi-tempur.html'" title="Garasi Tempur" role="button" tabindex="0">
             <div class="wmap-node-bldg" style="background:linear-gradient(145deg,#1F2937,#F97316);">
               <img width="271" height="191" loading="lazy" decoding="async" class="wn-icon" src="assets/db/lib/gt-truck/truck-003.webp" alt="Garasi Tempur"
                    style="width:50px;height:50px;object-fit:contain;display:block;filter:drop-shadow(0 3px 6px rgba(0,0,0,0.6))">
@@ -739,7 +739,7 @@
           </div>
           <!-- G30: Timmy & Kapal Legendaris — story adventure across 14 legendary ships (owner PRD
                2026-09-28, "tambahkan 1 menu utk game baru ini"). Standalone page like G27-G29. -->
-          <div class="wmap-node" id="gtile-30" onclick="playClick();location.href='games/timmy-kapal.html'" title="Timmy &amp; Kapal Legendaris">
+          <div class="wmap-node" id="gtile-30" onclick="playClick();location.href='games/timmy-kapal.html'" title="Timmy &amp; Kapal Legendaris" role="button" tabindex="0">
             <div class="wmap-node-bldg" style="background:linear-gradient(145deg,#0B1A3A,#F2B01E);">
               <img width="225" height="265" loading="lazy" decoding="async" class="wn-icon" src="assets/db/lib/game/compass.webp" alt="Timmy &amp; Kapal Legendaris"
                    style="width:48px;height:48px;object-fit:contain;display:block;filter:drop-shadow(0 3px 6px rgba(0,0,0,0.6))">
@@ -748,7 +748,7 @@
             <div class="wmap-node-stars" id="gstars-30-lbl"></div>
           </div>
           <!-- G31: Mojo Swoptops — observe, choose a form, plan and rescue. -->
-          <div class="wmap-node" id="gtile-31" onclick="playClick();location.href='games/mojo-swoptops.html'" title="Mojo Swoptops">
+          <div class="wmap-node" id="gtile-31" onclick="playClick();location.href='games/mojo-swoptops.html'" title="Mojo Swoptops" role="button" tabindex="0">
             <div class="wmap-node-bldg" style="background:linear-gradient(145deg,#13758D,#35BCCC);">
               <img width="322" height="295" loading="lazy" decoding="async" class="wn-icon" src="assets/db/lib/mojo-top/base.webp" alt="Mojo Swoptops"
                    style="width:50px;height:50px;object-fit:contain;display:block;filter:drop-shadow(0 3px 6px rgba(0,0,0,0.6))">
@@ -757,7 +757,7 @@
             <div class="wmap-node-stars" id="gstars-31-lbl"></div>
           </div>
           <!-- G19: Pokemon Birds (→ world picker) -->
-          <div class="wmap-node" id="gtile-19" onclick="playClick();openWorldPicker()" title="Pokemon Birds">
+          <div class="wmap-node" id="gtile-19" onclick="playClick();openWorldPicker()" title="Pokemon Birds" role="button" tabindex="0">
             <div class="wmap-node-bldg" style="background:linear-gradient(145deg,#5B21B6,#8B5CF6);">
               <img width="393" height="440" loading="lazy" decoding="async" class="wn-icon" src="assets/Pokemon/svg/18.svg" alt="Pidgeot" style="width:44px;height:44px;filter:drop-shadow(0 3px 8px rgba(0,0,0,0.75));" onerror="this.outerHTML='<span class=\'wn-icon\'>🐦</span>'">
             </div>
@@ -765,7 +765,7 @@
             <div class="wmap-node-stars" id="gstars-19-lbl"></div>
           </div>
           <!-- G24: Pokemon Bawah Laut -->
-          <div class="wmap-node" id="gtile-24" onclick="playClick();openLevelSelect(24)" title="Pokemon Bawah Laut">
+          <div class="wmap-node" id="gtile-24" onclick="playClick();openLevelSelect(24)" title="Pokemon Bawah Laut" role="button" tabindex="0">
             <div class="wmap-node-bldg" style="background:linear-gradient(145deg,#0077B6,#00B4D8);">
               <span class="wn-icon" style="font-size:36px">🌊</span>
             </div>
@@ -773,7 +773,7 @@
             <div class="wmap-node-stars" id="gstars-24-lbl"></div>
           </div>
           <!-- G23: Pokemon Run -->
-          <div class="wmap-node" id="gtile-23" onclick="playClick();openLevelSelect(23)" title="Pokemon Run">
+          <div class="wmap-node" id="gtile-23" onclick="playClick();openLevelSelect(23)" title="Pokemon Run" role="button" tabindex="0">
             <div class="wmap-node-bldg" style="background:linear-gradient(145deg,#B91C1C,#EF4444);">
               <img width="240" height="240" loading="lazy" decoding="async" class="wn-icon" src="assets/g23-icon.png" alt="Pokemon Run" style="width:54px;height:54px;object-fit:contain;display:block;filter:drop-shadow(0 3px 8px rgba(0,0,0,0.75));" onerror="this.outerHTML='<span class=\'wn-icon\'>🏃</span>'">
             </div>
@@ -781,7 +781,7 @@
             <div class="wmap-node-stars" id="gstars-23-lbl"></div>
           </div>
           <!-- G20: Ducky Volley -->
-          <div class="wmap-node" id="gtile-20" onclick="playClick();openLevelSelect(20)" title="Ducky Volley">
+          <div class="wmap-node" id="gtile-20" onclick="playClick();openLevelSelect(20)" title="Ducky Volley" role="button" tabindex="0">
             <div class="wmap-node-bldg" style="background:linear-gradient(145deg,#0369A1,#38BDF8);">
               <span class="wn-icon">🏐</span>
             </div>
@@ -789,7 +789,7 @@
             <div class="wmap-node-stars" id="gstars-20-lbl"></div>
           </div>
           <!-- G21: Mario Pokemon (Pixi platformer with math-quiz mechanic) -->
-          <div class="wmap-node" id="gtile-21" onclick="playClick();openLevelSelect(21)" title="Mario Pokemon">
+          <div class="wmap-node" id="gtile-21" onclick="playClick();openLevelSelect(21)" title="Mario Pokemon" role="button" tabindex="0">
             <div class="wmap-node-bldg" style="background:linear-gradient(145deg,#E8262A,#FBBF24);box-shadow:0 4px 0 #B91C1C,0 8px 16px rgba(232,38,42,0.35);">
               <img width="32" height="32" loading="lazy" decoding="async" class="wn-icon" src="assets/mario-pokemon/sprites/ref-mushroom.webp" alt="Mario Pokemon" style="width:44px;height:44px;object-fit:contain;display:block;filter:drop-shadow(0 3px 6px rgba(0,0,0,0.5));" onerror="this.outerHTML='<span class=&quot;wn-icon&quot; style=&quot;font-size:32px;line-height:1;filter:drop-shadow(0 3px 6px rgba(0,0,0,0.5));&quot;>🍄</span>'">
             </div>
@@ -797,7 +797,7 @@
             <div class="wmap-node-stars" id="gstars-21-lbl"></div>
           </div>
           <!-- G22: Monster Wants Candy -->
-          <div class="wmap-node" id="gtile-22" onclick="playClick();openLevelSelect(22)" title="Monster Wants Candy">
+          <div class="wmap-node" id="gtile-22" onclick="playClick();openLevelSelect(22)" title="Monster Wants Candy" role="button" tabindex="0">
             <div class="wmap-node-bldg" style="background:linear-gradient(145deg,#7C3AED,#A78BFA);">
               <span class="wn-icon"><img width="512" height="512" loading="lazy" decoding="async" src="assets/wants candy/icon.png" style="width:44px;height:44px;object-fit:contain;display:block;" onerror="this.outerHTML='🍬'"></span>
             </div>
@@ -824,7 +824,7 @@
         </div>
         <div class="wmap-nodes">
           <!-- G10: Pertarungan Pokemon -->
-          <div class="wmap-node" id="gtile-10" onclick="playClick();openRegionOverlay(10)" title="Pertarungan Pokemon">
+          <div class="wmap-node" id="gtile-10" onclick="playClick();openRegionOverlay(10)" title="Pertarungan Pokemon" role="button" tabindex="0">
             <div class="wmap-node-bldg" style="background:linear-gradient(145deg,#7F1D1D,#EF4444);">
               <span class="wn-icon"><span class="map-pokeball" style="width:40px;height:40px;border-width:3px;"></span></span>
             </div>
@@ -832,7 +832,7 @@
             <div class="wmap-node-stars" id="gstars-10-lbl"></div>
           </div>
           <!-- G13b: Quick Fire -->
-          <div class="wmap-node" id="gtile-13b" onclick="playClick();openRegionOverlay('13b')" title="Quick Fire">
+          <div class="wmap-node" id="gtile-13b" onclick="playClick();openRegionOverlay('13b')" title="Quick Fire" role="button" tabindex="0">
             <div class="wmap-node-bldg" style="background:linear-gradient(145deg,#0C0A09,#44403C);">
               <span class="wn-icon"><span class="map-ultraball" style="width:40px;height:40px;border-width:3px;"></span></span>
             </div>
@@ -840,7 +840,7 @@
             <div class="wmap-node-stars" id="gstars-13b-lbl"></div>
           </div>
           <!-- G13: Evolusi Math -->
-          <div class="wmap-node" id="gtile-13" onclick="playClick();openRegionOverlay(13)" title="Evolusi Math">
+          <div class="wmap-node" id="gtile-13" onclick="playClick();openRegionOverlay(13)" title="Evolusi Math" role="button" tabindex="0">
             <div class="wmap-node-bldg" style="background:linear-gradient(145deg,#78350F,#F59E0B);">
               <span class="wn-icon"><img width="630" height="630" loading="lazy" decoding="async" src="assets/Pokemon/pokemondb_hd_alt2/0026_raichu.webp" style="width:44px;height:44px;image-rendering:auto;display:block;" onerror="this.outerHTML='⚡'"></span>
             </div>
@@ -848,7 +848,7 @@
             <div class="wmap-node-stars" id="gstars-13-lbl"></div>
           </div>
           <!-- G13c: Gym Pokémon -->
-          <div class="wmap-node" id="gtile-13c" onclick="playClick();openGymGame()" title="Gym Pokémon">
+          <div class="wmap-node" id="gtile-13c" onclick="playClick();openGymGame()" title="Gym Pokémon" role="button" tabindex="0">
             <div class="wmap-node-bldg" style="background:linear-gradient(145deg,#1A3A1A,#2E7D32);">
               <span class="wn-icon"><img width="630" height="630" loading="lazy" decoding="async" src="assets/Pokemon/pokemondb_hd_alt2/0133_eevee.webp" style="width:44px;height:44px;image-rendering:auto;display:block;" onerror="this.outerHTML='🏅'"></span>
             </div>
@@ -886,7 +886,7 @@
         </div>
         <div class="wmap-nodes">
           <!-- G11: Kuis Sains -->
-          <div class="wmap-node" id="gtile-11" onclick="playClick();openLevelSelect(11)" title="Kuis Sains">
+          <div class="wmap-node" id="gtile-11" onclick="playClick();openLevelSelect(11)" title="Kuis Sains" role="button" tabindex="0">
             <div class="wmap-node-bldg" style="background:linear-gradient(145deg,#0F172A,#2563EB);">
               <span class="wn-icon">🔬</span>
             </div>
@@ -894,7 +894,7 @@
             <div class="wmap-node-stars" id="gstars-11-lbl"></div>
           </div>
           <!-- G26: Ayo Berhitung (2026-09-20, owner-requested, built to his PRD) -->
-          <div class="wmap-node" id="gtile-26" onclick="playClick();location.href='games/ayo-berhitung.html'" title="Ayo Berhitung">
+          <div class="wmap-node" id="gtile-26" onclick="playClick();location.href='games/ayo-berhitung.html'" title="Ayo Berhitung" role="button" tabindex="0">
             <div class="wmap-node-bldg" style="background:linear-gradient(145deg,#1e4fa8,#2f6bd8);">
               <span class="wn-icon">🧮</span>
             </div>
@@ -902,7 +902,7 @@
             <div class="wmap-node-stars" id="gstars-26-lbl"></div>
           </div>
           <!-- G25: Kuis Matematika (2026-06-21, owner-requested) -->
-          <div class="wmap-node" id="gtile-25" onclick="playClick();location.href='games/kuis-matematika.html'" title="Matematika Petualangan">
+          <div class="wmap-node" id="gtile-25" onclick="playClick();location.href='games/kuis-matematika.html'" title="Matematika Petualangan" role="button" tabindex="0">
             <div class="wmap-node-bldg" style="background:linear-gradient(145deg,#2f6bd8,#1e4fa8);">
               <span class="wn-icon">⚔️</span>
             </div>
@@ -911,7 +911,7 @@
           </div>
           <!-- G32: Blippi Petualangan Penemuan (owner PRD v3, 2026-10-10). First slice: the Discovery
                Garage hub; gameplay, UI and Blippi art arrive from the owner in stages. -->
-          <div class="wmap-node" id="gtile-32" onclick="playClick();location.href='games/blippi.html'" title="Blippi Petualangan Penemuan">
+          <div class="wmap-node" id="gtile-32" onclick="playClick();location.href='games/blippi.html'" title="Blippi Petualangan Penemuan" role="button" tabindex="0">
             <div class="wmap-node-bldg" style="background:linear-gradient(145deg,#1F6FD1,#FF8A1F);">
               <img width="290" height="254" loading="lazy" decoding="async" class="wn-icon" src="assets/db/lib/vehicles/excavator.webp" alt="Blippi"
                    style="width:50px;height:50px;object-fit:contain;display:block">
@@ -936,7 +936,7 @@
           <div class="wmap-train-car wmap-train-wagon"></div>
           <div class="wmap-train-car wmap-train-wagon"></div>
         </div>
-        <div class="wmap-zone-banner" onmouseenter="g14ZoneHover()" onclick="g14ZoneTap()" style="cursor:pointer;">
+        <div class="wmap-zone-banner" onmouseenter="g14ZoneHover()" onclick="g14ZoneTap()" style="cursor:pointer;" role="button" tabindex="0">
           <span class="wmap-zone-icon">🚂</span>
           <span class="wmap-zone-name">Dunia Kereta</span>
           <button id="zone-kereta-music-btn" title="Putar/Hentikan musik kereta" onclick="event.stopPropagation();g14ToggleZoneMusic()" style="background:none;border:none;font-size:14px;cursor:pointer;padding:0 2px;">🎵</button>
@@ -944,7 +944,7 @@
         </div>
         <div class="wmap-nodes" style="flex-wrap:wrap;justify-content:center;gap:12px 14px;">
           <!-- G14: Balapan Kereta -->
-          <div class="wmap-node" id="gtile-14" onclick="playClick();openLevelSelect(14)" title="Balapan Kereta">
+          <div class="wmap-node" id="gtile-14" onclick="playClick();openLevelSelect(14)" title="Balapan Kereta" role="button" tabindex="0">
             <div class="wmap-node-bldg" style="background:linear-gradient(145deg,#7F1D1D,#E63946);">
               <!-- v59.x — owner: "saat pemilihan itu jangan pakai emoji, pakai gambar salah satu
                    kereta". The 🚂 here rendered as the shared generic emoji-sprite (vehicles/051),
@@ -956,7 +956,7 @@
             <div class="wmap-node-stars" id="gstars-14-lbl"></div>
           </div>
           <!-- G15: Lokomotif Pemberani -->
-          <div class="wmap-node" id="gtile-15" onclick="playClick();location.href='games/mojo-swoptops.html?pack=kereta&hub=1'" title="Lokomotif Pemberani">
+          <div class="wmap-node" id="gtile-15" onclick="playClick();location.href='games/mojo-swoptops.html?pack=kereta&hub=1'" title="Lokomotif Pemberani" role="button" tabindex="0">
             <div class="wmap-node-bldg" style="background:linear-gradient(145deg,#FEF3C7,#FDBA74);">
               <img width="128" height="128" loading="lazy" decoding="async" class="wn-icon" src="assets/train/linus-casey.webp" alt="Linus Casey" style="width:75px;height:75px;object-fit:contain;filter:drop-shadow(0 3px 8px rgba(0,0,0,0.75));" onerror="this.src='assets/train/lokomotif-front-red.svg'">
             </div>
@@ -964,7 +964,7 @@
             <div class="wmap-node-stars" id="gstars-15-lbl"></div>
           </div>
           <!-- G16: Selamatkan Kereta! -->
-          <div class="wmap-node" id="gtile-16" onclick="playClick();openLevelSelect(16)" title="Selamatkan Kereta!">
+          <div class="wmap-node" id="gtile-16" onclick="playClick();openLevelSelect(16)" title="Selamatkan Kereta!" role="button" tabindex="0">
             <div class="wmap-node-bldg" style="background:linear-gradient(145deg,#BF360C,#FF9800);">
               <img width="100" height="110" loading="lazy" decoding="async" class="wn-icon" src="assets/train/lokomotif-front-blue.svg" alt="🚂" style="width:40px;height:44px;filter:drop-shadow(0 3px 8px rgba(0,0,0,0.75));">
             </div>
@@ -973,7 +973,7 @@
           </div>
           <!-- v55.67 B-271 — Jembatan Goyang game removed (owner: "konsepnya nggak ada"). -->
           <!-- G18: Museum Ambarawa — v55.74 B-272: now its own standalone page -->
-          <div class="wmap-node" id="gtile-18" onclick="playClick();location.href='games/museum-kereta.html'" title="Museum Ambarawa">
+          <div class="wmap-node" id="gtile-18" onclick="playClick();location.href='games/museum-kereta.html'" title="Museum Ambarawa" role="button" tabindex="0">
             <div class="wmap-node-bldg" style="background:linear-gradient(145deg,#4A148C,#AB47BC);">
               <!-- v59.x — real train instead of 📚. world/252 is the B 25 cog loco the museum
                    page already uses as its own hero (Ambarawa's signature engine). World
@@ -988,27 +988,27 @@
 
       <!-- ══════ ZONE 9: FILM ANAK — full width (offline show games: Thomas + Batwheels) ══════ -->
       <div class="wmap-zone wmap-zone--film" style="grid-column:1/-1;">
-        <div class="wmap-zone-banner" onclick="playClick();location.href='games/film-anak.html'" style="cursor:pointer;">
+        <div class="wmap-zone-banner" onclick="playClick();location.href='games/film-anak.html'" style="cursor:pointer;" role="button" tabindex="0">
           <span class="wmap-zone-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 9h19M7 5l-2 4M12 5l-2 4M17 5l-2 4" stroke-width="1.6"/></svg></span>
           <span class="wmap-zone-name">Film Anak</span>
         </div>
         <div class="wmap-nodes" style="flex-wrap:wrap;justify-content:center;gap:12px 14px;">
           <!-- Batwheels + Thomas offline games live inside the Film Anak hub -->
-          <div class="wmap-node" id="gtile-film-batwheels" onclick="playClick();location.href='games/film-play.html?g=batwheels-gotham-getaway'" title="Batwheels">
+          <div class="wmap-node" id="gtile-film-batwheels" onclick="playClick();location.href='games/film-play.html?g=batwheels-gotham-getaway'" title="Batwheels" role="button" tabindex="0">
             <div class="wmap-node-bldg" style="background:linear-gradient(145deg,#1e1b4b,#4338ca);padding:0;overflow:hidden;">
               <img width="270" height="152" loading="lazy" decoding="async" class="wn-icon" src="assets/film-thumbs/batwheels-gotham-getaway.webp" alt="Batwheels" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;">
             </div>
             <div class="wmap-node-name">Batwheels</div>
             <div class="wmap-node-stars"></div>
           </div>
-          <div class="wmap-node" id="gtile-film-thomas" onclick="playClick();location.href='games/film-play.html?g=thomas-rail-muddle'" title="Thomas &amp; Friends">
+          <div class="wmap-node" id="gtile-film-thomas" onclick="playClick();location.href='games/film-play.html?g=thomas-rail-muddle'" title="Thomas &amp; Friends" role="button" tabindex="0">
             <div class="wmap-node-bldg" style="background:linear-gradient(145deg,#0b2335,#2675af);padding:0;overflow:hidden;">
               <img width="270" height="152" loading="lazy" decoding="async" class="wn-icon" src="assets/film-thumbs/thomas-rail-muddle.webp" alt="Thomas" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;">
             </div>
             <div class="wmap-node-name">Thomas &amp; Friends</div>
             <div class="wmap-node-stars"></div>
           </div>
-          <div class="wmap-node" id="gtile-film-all" onclick="playClick();location.href='games/film-anak.html'" title="Lihat semua Film Anak">
+          <div class="wmap-node" id="gtile-film-all" onclick="playClick();location.href='games/film-anak.html'" title="Lihat semua Film Anak" role="button" tabindex="0">
             <div class="wmap-node-bldg" style="background:linear-gradient(145deg,#7c2d12,#f59e0b);">
               <span class="wn-icon" aria-hidden="true" style="color:#fff;"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/><path d="M10 8.5l4.5 2.5L10 13.5z" fill="currentColor" stroke="none"/></svg></span>
             </div>
@@ -1974,33 +1974,26 @@
   </div>
 </div>
 
-<!-- SETTINGS OVERLAY -->
-<div id="settings-overlay" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.78);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);z-index:10000;align-items:center;justify-content:center;">
-  <div style="background:linear-gradient(145deg,#1a0f2e,#2D1B69);border:1px solid rgba(167,139,250,0.35);border-radius:28px;padding:28px 24px;width:min(320px,85vw);box-shadow:0 24px 80px rgba(0,0,0,0.7);">
-    <h2 style="color:white;font-size:22px;font-weight:900;font-family:'Fredoka One',cursive;text-align:center;margin:0 0 20px;letter-spacing:1px;">⚙️ Pengaturan</h2>
-    <div style="display:flex;flex-direction:column;gap:12px;">
-      <div style="display:flex;align-items:center;justify-content:space-between;background:rgba(255,255,255,0.07);border-radius:14px;padding:14px 16px;">
-        <span style="color:white;font-size:16px;font-weight:700;">🔊 Suara</span>
-        <button id="settings-sound-btn" onclick="toggleSoundSetting()" style="background:linear-gradient(135deg,#8B5CF6,#6D28D9);color:white;border:none;border-radius:20px;padding:7px 20px;font-size:14px;font-weight:900;cursor:pointer;min-width:60px;">ON</button>
-      </div>
-      <div style="display:flex;align-items:center;justify-content:space-between;background:rgba(255,255,255,0.07);border-radius:14px;padding:14px 16px;">
-        <span style="color:white;font-size:16px;font-weight:700;">📳 Getar</span>
-        <button id="settings-vibrate-btn" onclick="toggleVibrateSetting()" style="background:linear-gradient(135deg,#8B5CF6,#6D28D9);color:white;border:none;border-radius:20px;padding:7px 20px;font-size:14px;font-weight:900;cursor:pointer;min-width:60px;">ON</button>
-      </div>
-      <div style="display:flex;align-items:center;justify-content:space-between;background:rgba(255,255,255,0.07);border-radius:14px;padding:14px 16px;">
-        <span style="color:white;font-size:16px;font-weight:700;">✖️ Perkalian &amp; Pembagian</span>
-        <button id="settings-mathadv-btn" onclick="toggleMathAdvanced()" style="background:rgba(255,255,255,0.15);color:white;border:none;border-radius:20px;padding:7px 20px;font-size:14px;font-weight:900;cursor:pointer;min-width:60px;">OFF</button>
-      </div>
-      <div style="display:flex;align-items:center;justify-content:space-between;background:rgba(255,255,255,0.07);border-radius:14px;padding:14px 16px;">
-        <span style="color:white;font-size:16px;font-weight:700;">👤 Pemain</span>
-        <span id="settings-player-name" style="color:#A78BFA;font-weight:700;font-size:15px;"></span>
-      </div>
-      <a href="secondbrain.html" style="display:flex;align-items:center;justify-content:space-between;background:rgba(255,255,255,0.07);border-radius:14px;padding:14px 16px;text-decoration:none;min-height:44px;">
-        <span style="color:white;font-size:16px;font-weight:700;">🧠 Peta Pengetahuan</span>
-        <span style="color:#A78BFA;font-weight:900;font-size:18px;">›</span>
-      </a>
+<!-- SETTINGS OVERLAY (PRD-74: Kebun Pagi sheet, real switches) -->
+<div id="settings-overlay" class="set-scrim" role="dialog" aria-modal="true" aria-labelledby="set-title" style="display:none">
+  <div class="set-sheet" tabindex="-1">
+    <div class="set-head">
+      <h2 id="set-title">Pengaturan</h2>
+      <button type="button" class="set-x" onclick="closeSettings()" aria-label="Tutup pengaturan"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
     </div>
-    <button onclick="closeSettings()" style="margin-top:20px;width:100%;background:linear-gradient(135deg,#8B5CF6,#6D28D9);color:white;border:none;border-radius:14px;padding:15px;font-size:17px;font-weight:900;font-family:'Fredoka One',cursive;cursor:pointer;box-shadow:0 4px 0 #4C1D95;">Simpan ✓</button>
+    <div class="set-group">
+      <div class="set-row"><span class="set-label" id="set-l-sound">Suara</span>
+        <button type="button" id="settings-sound-btn" class="set-switch" role="switch" aria-checked="true" aria-labelledby="set-l-sound" onclick="toggleSoundSetting()">ON</button></div>
+      <div class="set-row"><span class="set-label" id="set-l-vib">Getar</span>
+        <button type="button" id="settings-vibrate-btn" class="set-switch" role="switch" aria-checked="true" aria-labelledby="set-l-vib" onclick="toggleVibrateSetting()">ON</button></div>
+      <div class="set-row"><span class="set-label" id="set-l-math">Perkalian &amp; pembagian<small>Soal hitung sampai 50</small></span>
+        <button type="button" id="settings-mathadv-btn" class="set-switch" role="switch" aria-checked="false" aria-labelledby="set-l-math" onclick="toggleMathAdvanced()">OFF</button></div>
+    </div>
+    <div class="set-group">
+      <div class="set-row"><span class="set-label">Pemain</span><span id="settings-player-name" class="set-value"></span></div>
+      <a class="set-row set-link" href="secondbrain.html"><span class="set-label">Peta Pengetahuan</span><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    </div>
+    <button type="button" class="set-done" onclick="closeSettings()">Selesai</button>
   </div>
 </div>
 

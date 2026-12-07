@@ -14,17 +14,22 @@
     if (D.getElementById('pg-css')) return
     var s = D.createElement('style'); s.id = 'pg-css'
     s.textContent = [
-      '.pg-back{position:fixed;inset:0;z-index:2000;background:rgba(15,23,42,.82);display:flex;align-items:center;justify-content:center;padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom))}',
-      '.pg-card{width:min(420px,100%);max-height:100%;overflow:auto;background:#1e293b;color:#f8fafc;border-radius:20px;padding:20px 18px;box-shadow:0 18px 40px rgba(0,0,0,.45);font-family:inherit;text-align:center}',
-      '.pg-card h2{margin:0 0 6px;font-size:22px;line-height:1.2}',
-      '.pg-card p{margin:0 0 14px;font-size:16px;line-height:1.35;color:#e2e8f0}',
-      '.pg-hold{position:relative;width:100%;min-height:64px;border:0;border-radius:16px;background:#334155;color:#f8fafc;font:inherit;font-size:19px;font-weight:800;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}',
-      '.pg-hold i{position:absolute;inset:0;width:0;background:#0ea5e9;transition:none}',
+      // PRD-74: Kebun Pagi paper card (was a navy slate panel); the cinema light and particles (.dcine, top of every
+      // page) hide while the gate is open, so nothing drifts over the question
+      '.pg-back{position:fixed;inset:0;z-index:2000;background:rgba(31,27,23,.6);display:flex;align-items:center;justify-content:center;padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom))}',
+      'body:has(.pg-back) .dcine{visibility:hidden}',
+      '.pg-card{width:min(420px,100%);max-height:100%;overflow:auto;background:#FAF6EE;color:#2F2A25;border:1px solid #DED4C2;border-radius:22px;padding:22px 18px 18px;box-shadow:0 24px 64px rgba(31,27,23,.35);font-family:inherit;text-align:center}',
+      '.pg-card h2{margin:0 0 6px;font-size:22px;line-height:1.2;color:#2F2A25}',
+      '.pg-card p{margin:0 0 14px;font-size:16px;line-height:1.35;color:#5F574D}',
+      '.pg-hold{position:relative;width:100%;min-height:64px;border:0;border-radius:16px;background:#E8E0D2;color:#2F2A25;font:inherit;font-size:19px;font-weight:800;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;box-shadow:inset 0 -3px 0 rgba(47,42,37,.12)}',
+      '.pg-hold i{position:absolute;inset:0;width:0;background:#9FD3CB;transition:none}',
       '.pg-hold span{position:relative}',
-      '.pg-q{font-size:34px;font-weight:900;letter-spacing:1px;margin:4px 0 14px}',
+      '.pg-q{font-size:34px;font-weight:900;letter-spacing:1px;margin:4px 0 14px;color:#2F2A25}',
       '.pg-ch{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}',
-      '.pg-ch button{min-height:64px;border:0;border-radius:16px;background:#f59e0b;color:#111827;font:inherit;font-size:26px;font-weight:900}',
-      '.pg-x{margin-top:14px;min-height:56px;width:100%;border:2px solid #94a3b8;border-radius:14px;background:transparent;color:#f8fafc;font:inherit;font-size:17px;font-weight:700}'
+      '.pg-ch button{min-height:64px;border:1px solid #DED4C2;border-radius:16px;background:#FFFDF8;color:#2F2A25;font:inherit;font-size:26px;font-weight:900;box-shadow:0 3px 0 #DED4C2}',
+      '.pg-ch button:active{transform:translateY(2px);box-shadow:none}',
+      '.pg-x{margin-top:14px;min-height:56px;width:100%;border:2px solid #CFC6B6;border-radius:14px;background:transparent;color:#2F2A25;font:inherit;font-size:17px;font-weight:700}',
+      '.pg-card :focus-visible{outline:3px solid #0E6E66;outline-offset:3px}'
     ].join('\n')
     D.head.appendChild(s)
   }
