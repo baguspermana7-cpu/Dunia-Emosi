@@ -1733,8 +1733,6 @@ function exitToPauseMenu() {
   document.getElementById('pause-overlay').style.display='none'
   exitGame()
 }
-// PRD-74: a settings switch shows its state by aria-checked (CSS paints it), never by an inline colour
-function setSwitch(btn,on){btn.setAttribute('aria-checked',on?'true':'false')}
 function openSettingsFromPause() {
   const name=state.players[state.currentPlayer]?.name||'—'
   document.getElementById('settings-player-name').textContent=name
@@ -1743,13 +1741,12 @@ function openSettingsFromPause() {
   const sb=document.getElementById('settings-sound-btn')
   const vb=document.getElementById('settings-vibrate-btn')
   sb.textContent=sv==='off'?'OFF':'ON'
-  setSwitch(sb,sv!=='off')
+  sb.ariaChecked=String(sv!=='off')
   vb.textContent=vv==='off'?'OFF':'ON'
-  setSwitch(vb,vv!=='off')
+  vb.ariaChecked=String(vv!=='off')
   const mb=document.getElementById('settings-mathadv-btn')
-  if(mb){const adv=isMathAdvanced();mb.textContent=adv?'ON':'OFF';setSwitch(mb,adv)}
-  document.getElementById('settings-overlay').style.display='flex'
-  const sh=document.querySelector('#settings-overlay .set-sheet'); if(sh) sh.focus({preventScroll:true})   // focus moves into the dialog; the sheet itself takes it, so no ring lands on a button
+  if(mb){const adv=isMathAdvanced();mb.textContent=adv?'ON':'OFF';mb.ariaChecked=String(adv)}
+  document.getElementById('settings-overlay').style.display='flex'; const sh=document.querySelector('#settings-overlay .set-sheet'); if(sh) sh.focus({preventScroll:true})   // PRD-74: aria-checked paints the switches; focus moves into the dialog (the sheet takes it, no ring on a button)
 }
 function toggleSoundSetting() {
   const next=localStorage.getItem('dunia-emosi-sound')==='off'?'on':'off'
@@ -1757,7 +1754,7 @@ function toggleSoundSetting() {
   try{ window.DuniaProfile && DuniaProfile.saveSettings() }catch(_){}
   const btn=document.getElementById('settings-sound-btn')
   btn.textContent=next==='off'?'OFF':'ON'
-  setSwitch(btn,next!=='off')
+  btn.ariaChecked=String(next!=='off')
   // Control background music with sound toggle
   const active=document.querySelector('.screen.active')
   bgMusicToggle(next!=='off' && active && MUSIC_SCREENS.has(active.id))
@@ -1774,7 +1771,7 @@ function toggleMathAdvanced(){
   localStorage.setItem('dunia-emosi-mathadv',next)
   try{ window.DuniaProfile && DuniaProfile.saveSettings() }catch(_){}
   const btn=document.getElementById('settings-mathadv-btn')
-  if(btn){btn.textContent=next==='on'?'ON':'OFF';setSwitch(btn,next==='on')}
+  if(btn){btn.textContent=next==='on'?'ON':'OFF';btn.ariaChecked=String(next==='on')}
 }
 function toggleVibrateSetting() {
   const next=localStorage.getItem('dunia-emosi-vibrate')==='off'?'on':'off'
@@ -1782,18 +1779,11 @@ function toggleVibrateSetting() {
   try{ window.DuniaProfile && DuniaProfile.saveSettings() }catch(_){}
   const btn=document.getElementById('settings-vibrate-btn')
   btn.textContent=next==='off'?'OFF':'ON'
-  setSwitch(btn,next!=='off')
+  btn.ariaChecked=String(next!=='off')
 }
 function closeSettings() {
   document.getElementById('settings-overlay').style.display='none'
 }
-// PRD-74: keyboard parity. A tappable div (map tile, mode card) carries role="button" tabindex="0"; Enter and Space
-// press it like a real button. Escape closes the settings sheet.
-document.addEventListener('keydown',function(e){
-  const t=e.target
-  if((e.key==='Enter'||e.key===' ')&&t&&t.getAttribute&&t.getAttribute('role')==='button'&&!/^(BUTTON|A|INPUT|TEXTAREA|SELECT)$/.test(t.tagName)){e.preventDefault();t.click();return}
-  if(e.key==='Escape'){const o=document.getElementById('settings-overlay');if(o&&o.style.display==='flex')closeSettings()}
-})
 
 function stopAllGameSounds() {
   stopAmbient()
