@@ -53,6 +53,11 @@ lebih gelap sehingga tombol terasa bisa ditekan.
   kehilangan bentuk.
 - Kedalaman lewat tepi tiga-lapis (`-top`/`-face`/`-edge`), bukan lewat bayangan
   kabur yang menumpuk.
+- Cahaya dan tekstur (PRD-76): permukaan clay terang diberi kilau dari atas (`--u-lit`) dan tepi atas terang
+  (`--u-rim`); permukaan gelap (tombol aksi, kartu teal) diberi bayangan di BAWAH (`--u-shade`), tidak pernah diterangi
+  di atas, supaya teks putih tetap >= 4,5:1. Latar memakai satu butiran kertas (`--u-grain`, satu tile noise 160 px,
+  ikut menggulir, bukan lapisan fixed). Lingkaran ikon diberi titik specular (`--u-spec`). Aturan bersama di
+  `games/uae/uae.css` memakai `:where()` agar wajah milik halaman selalu menang. Gerbang: `tools/qa-prd76-material.mjs`.
 - Kartu dipakai kalau memang kartu — daftar kereta, pilihan level. Kartu di dalam
   kartu selalu salah.
 

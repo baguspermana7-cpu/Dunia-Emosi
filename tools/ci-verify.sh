@@ -275,6 +275,8 @@ if [ "${CI_SMOKE:-}" = "1" ]; then
   run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd74-shell-palette.mjs
   echo "== Compose questions offer their English sentence as sound only, clips checked by Whisper (PRD-75)"
   run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd75-sentence-hint.mjs
+  echo "== Clay surfaces carry grain and light from the top; the UAE scene is lit; white text on dark faces >= 4.5:1 measured on pixels (PRD-76)"
+  run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd76-material.mjs
   echo "== English \"Rangkai\": the English sentence built from the Indonesian one, tiers R1-R5, by taps (PRD-66A)"
   run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd66a-compose-page.mjs
   echo "== English home and Kosakata are not flat: a scene, pictures per unit, three hues, locked levels keep their colour (PRD-67)"

@@ -945,3 +945,49 @@ body { background: linear-gradient(180deg, var(--dp-warn-bg) 0, var(--u-bg) 560p
 .u-kp-dateb { padding: 8px 0; background: var(--dp-sun); background-clip: content-box; border-radius: 999px; color: var(--dp-ink); text-decoration: none; }
 .u-kp-dateb > span:first-child { padding-left: 12px; }
 .u-kp-dateb::after { content: ''; padding-right: 12px; }
+
+/* PRD-76 material (owner 2026-12-08 on English and Relokasi: "kurang detail texture, shader, lighting"). The claymorphism
+   of DESIGN.md gets the two things it lacked: a paper grain (one 160 px noise tile, rasterised once, scrolls with the
+   page, no fixed layer) and light from the top. Light on a pale clay face: a white sheen fading down plus a bright
+   top rim. Light on a dark face (action, teal): the BOTTOM is shaded instead of the top lit, so white text keeps its
+   contrast. Round chips carry a specular spot. Depth stays the solid bottom edge (DESIGN.md), not a stack of blurs. */
+:root {
+  --u-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .36 0 0 0 0 .25 0 0 0 0 .12 0 0 0 .42 -.16'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  --u-lit: linear-gradient(180deg, rgba(255, 255, 255, .62) 0, rgba(255, 255, 255, 0) 54%);
+  --u-shade: linear-gradient(180deg, rgba(255, 255, 255, .1) 0, rgba(0, 0, 0, 0) 34%, rgba(0, 24, 20, .2) 100%);
+  --u-spec: radial-gradient(circle at 32% 24%, rgba(255, 255, 255, .66) 0, rgba(255, 255, 255, 0) 50%);
+  --u-rim: inset 0 2px 0 rgba(255, 255, 255, .9), inset 0 -3px 0 rgba(92, 60, 18, .07);
+  --u-rim-dark: inset 0 2px 0 rgba(255, 255, 255, .26), inset 0 -2px 0 rgba(0, 0, 0, .14);
+}
+body { background-image: var(--u-grain), radial-gradient(90% 420px at 78% -60px, rgba(255, 200, 120, .45), rgba(255, 200, 120, 0) 70%), linear-gradient(180deg, #fff3d0 0, var(--u-bg) 560px);
+  background-repeat: repeat, no-repeat, no-repeat; }
+.u-top { background-image: var(--u-grain), linear-gradient(180deg, rgba(255, 255, 255, .5), rgba(255, 255, 255, 0)); box-shadow: 0 8px 14px -12px rgba(92, 60, 18, .45); }
+.u-tabs { background-image: var(--u-grain), linear-gradient(0deg, rgba(92, 60, 18, .05), rgba(255, 255, 255, .5)); box-shadow: 0 -8px 14px -12px rgba(92, 60, 18, .4); }
+
+/* pale clay: panels, steps, options, cards */
+.u-panel, .u-step, .u-start, .u-jstage, .u-opt, .u-tipbox, .u-sign-grid figure, .u-pmap a { background-image: var(--u-lit); }
+.u-panel, .u-jstage { box-shadow: 0 3px 0 var(--u-line), var(--u-shadow), var(--u-rim); }
+.u-step:not(.is-next) { box-shadow: 0 3px 0 var(--u-line), var(--u-rim); }
+.u-start { box-shadow: 0 4px 0 color-mix(in srgb, var(--u-act) 55%, var(--u-line)), var(--u-shadow), var(--u-rim); }
+.u-opt { box-shadow: 0 3px 0 var(--u-line), var(--u-rim); }
+.u-card-link { background-image: var(--u-lit), linear-gradient(180deg, color-mix(in srgb, var(--m, #fff) 16%, var(--u-surface)) 0, var(--u-surface) 72px);
+  box-shadow: 0 4px 0 var(--m, var(--u-line)), var(--u-shadow), var(--u-rim); }
+.u-card-link:active { box-shadow: 0 1px 0 var(--m, var(--u-line)), var(--u-rim); }
+
+/* buttons: the pale ones lit from the top, the action one shaded at the bottom. :where() keeps these at the weight of
+   one class, so a page's own face (English "Lanjut" card is also a .u-btn) always wins over them. */
+.u-btn:where(:not(.u-btn-primary):not([disabled])), .u-icon-btn, .u-chip:where(:not([aria-pressed="true"])) { background-image: var(--u-lit); }
+.u-btn:where(:not(.u-btn-primary):not([disabled])), .u-icon-btn { box-shadow: 0 3px 0 var(--u-line), var(--u-rim); }
+.u-btn:where(:not(.u-btn-primary):not([disabled])):active, .u-icon-btn:active { box-shadow: 0 1px 0 var(--u-line), var(--u-rim); }
+.u-btn-primary:where(:not([disabled])) { background-image: var(--u-shade); box-shadow: 0 3px 0 var(--u-act-edge), 0 8px 14px -9px rgba(0, 0, 0, .45), var(--u-rim-dark); }
+.u-btn-primary:where(:not([disabled])):active { box-shadow: 0 1px 0 var(--u-act-edge), var(--u-rim-dark); }
+
+/* round chips: a specular spot and a shaded underside, like the hub's clay buttons */
+.u-card-ico, .u-num, .u-pmap-n, .u-jstep:not(.is-next) .u-jdot { background-image: var(--u-spec); box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .14), inset 0 2px 0 rgba(255, 255, 255, .45); }
+
+/* the header scene: paper grain over the painting and a soft shade where it meets the page */
+.u-scene { position: relative; }
+.u-scene::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: var(--u-grain); opacity: .4; filter: grayscale(1);
+  box-shadow: inset 0 -6px 8px -6px rgba(40, 24, 8, .5); }
+@media (prefers-contrast: more) { body, .u-top, .u-tabs { background-image: none; } .u-scene::after { display: none; } }
+@media print { .u-panel, .u-step, .u-start, .u-opt, .u-card-link { background-image: none; box-shadow: none; } }
