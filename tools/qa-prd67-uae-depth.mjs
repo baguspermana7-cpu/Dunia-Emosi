@@ -11,6 +11,10 @@
 // F5 no forbidden pattern in games/uae/uae.css, uae-nav.js, games/uae/art/*: backdrop-filter, transition: all,
 //    a :hover rule with translate, scale(0), emoji code points.
 // F6 SIM quiz: the A-D letters sit in a circle; a question with a sign shows it >= 180 px at 390x844.
+// PRD-80 (owner 2026-12-10: the kids-game skin incl. the skyline is "slop sekali"): on pages with body.rl the scene is
+//    retired. F1 there asserts NO scene, F4 is skipped (no scene bytes). F2: the landing needs >= 2 hue buckets (blue
+//    pass + module stub), a tool page one hue >= 5 % of the first screen (its module-colour head; a flat white page
+//    has 0); icon hues are read from the tile's gradient.
 // Usage: QA_BASE=http://127.0.0.1:8095 node tools/qa-prd67-uae-depth.mjs
 import fs from 'node:fs'
 import path from 'node:path'
@@ -86,12 +90,12 @@ try {
         const vis = e => { const q = e.getBoundingClientRect(), cs = getComputedStyle(e); return q.width > 0 && q.height > 0 && cs.visibility !== 'hidden' && !e.closest('[hidden]') }
         const small = [...document.querySelectorAll('button, a[href]')].filter(vis).filter(e => e.getBoundingClientRect().height < 44).map(e => (e.id || e.className || e.tagName) + ':' + Math.round(e.getBoundingClientRect().height))
         const used = s ? [...s.querySelectorAll('image, img')].map(e => new URL(e.getAttribute('href') || e.getAttribute('src'), location.href).pathname) : []
-        const ico = [...document.querySelectorAll('.u-menu .u-card-ico')].map(e => getComputedStyle(e).backgroundColor)
-        return { has: !!s, top: rc ? rc.top : -1, bottom: rc ? rc.bottom : -1, hgt: rc ? rc.height : 0, markup: s ? s.outerHTML.length : 0, used, small, ico,
+        const ico = [...document.querySelectorAll('.u-menu .u-card-ico')].map(e => { const cs = getComputedStyle(e), m = cs.backgroundImage.match(/rgba?\([^)]*\)/); return m ? m[0] : cs.backgroundColor })
+        return { rl: document.body.classList.contains('rl'), has: !!s, top: rc ? rc.top : -1, bottom: rc ? rc.bottom : -1, hgt: rc ? rc.height : 0, markup: s ? s.outerHTML.length : 0, used, small, ico,
           ox: document.documentElement.scrollWidth - innerWidth }
       })
       const tag = `${pg} ${w}x${h}`
-      const wf = want(pg, w, h), shown = r.has && r.hgt > 0
+      const wf = r.rl ? null : want(pg, w, h), shown = r.has && r.hgt > 0
       if (!wf) ok(!shown, `F1 ${tag}: no scene here (first-screen room kept for PRD-59 U5): ${shown ? 'shown, height ' + Math.round(r.hgt) : 'none'}`)
       else ok(shown && r.top >= 0 && r.top < h && r.bottom <= h + 1 && r.hgt >= wf[0] && r.hgt <= wf[1], `F1 ${tag}: scene ${r.has ? `top ${Math.round(r.top)} height ${Math.round(r.hgt)} (${(r.hgt / h * 100).toFixed(1)} %), need ${Math.round(wf[0])}-${Math.round(wf[1])} px` : 'missing'}`)
       const bk = await hues(await p.screenshot({ encoding: 'base64' }))
@@ -99,6 +103,8 @@ try {
       // with a scene: >= 3 hues. Where F1 keeps the scene off (Koper below 1000 px), the page still carries its own
       // tool colour: >= 2 hues and the tool's hue bucket (Koper teal 188 deg -> 180) among them.
       if (wf) ok(big.length >= 3, `F2 ${tag}: ${big.length} hue buckets >= 1.5 % [${big.map(x => x[0] + '°:' + x[1] + '%').join(' ')}] (all: ${bk.join(' ')})`)
+      else if (r.rl && pg !== 'relokasi-uae.html') ok(big.some(x => x[1] >= 5), `F2 ${tag} (PRD-80 tool page: the module-colour head, not flat paper): ${big.length} hue buckets, largest ${Math.max(0, ...big.map(x => x[1]))} %, need >= 5 %`)
+      else if (r.rl) ok(big.length >= 2, `F2 ${tag} (PRD-80, no scene): ${big.length} hue buckets >= 1.5 % [${big.map(x => x[0] + '°:' + x[1] + '%').join(' ')}]`)
       else ok(big.length >= 2 && big.some(x => x[0] === 180), `F2 ${tag} (no scene): ${big.length} hue buckets >= 1.5 %, tool colour 180° ${bk[6]}% [${big.map(x => x[0] + '°:' + x[1] + '%').join(' ')}]`)
       if (pg === 'relokasi-uae.html' && w === 390) {
         const hs = r.ico.map(c => { const [R, G, B] = c.match(/\d+/g).map(Number).map(v => v / 255), mx = Math.max(R, G, B), mn = Math.min(R, G, B); if (mx - mn < 0.15) return null; let x = mx === R ? ((G - B) / (mx - mn)) % 6 : mx === G ? (B - R) / (mx - mn) + 2 : (R - G) / (mx - mn) + 4; return Math.round((x * 60 + 360) % 360) })
@@ -110,7 +116,7 @@ try {
       if (w === 390) {
         const fileBytes = r.used.reduce((s, u) => s + (bytes[u] || 0), 0) + Object.keys(bytes).filter(u => u.includes('/games/uae/art/') && !r.used.includes(u)).reduce((s, u) => s + bytes[u], 0)
         const tot = r.markup + fileBytes
-        ok(r.has && tot <= 120 * 1024, `F4 ${tag}: scene adds ${(tot / 1024).toFixed(1)} kB (markup ${(r.markup / 1024).toFixed(1)} kB + files ${(fileBytes / 1024).toFixed(1)} kB)`)
+        if (!r.rl) ok(r.has && tot <= 120 * 1024, `F4 ${tag}: scene adds ${(tot / 1024).toFixed(1)} kB (markup ${(r.markup / 1024).toFixed(1)} kB + files ${(fileBytes / 1024).toFixed(1)} kB)`)
       }
       await ctx.close()
     }

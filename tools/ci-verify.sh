@@ -283,6 +283,8 @@ if [ "${CI_SMOKE:-}" = "1" ]; then
   run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd78-rows.mjs
   echo "== UAE relocation progress is kept: reload, two tabs, the Back button, Beranda Tandai selesai, persistent storage (PRD-79)"
   run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd79-save.mjs
+  echo "== UAE relocation reads like a travel document: boarding pass, module-colour heads, bento tracks, no clay (PRD-80)"
+  run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd80-ticket.mjs
   echo "== English \"Rangkai\": the English sentence built from the Indonesian one, tiers R1-R5, by taps (PRD-66A)"
   run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd66a-compose-page.mjs
   echo "== English home and Kosakata are not flat: a scene, pictures per unit, three hues, locked levels keep their colour (PRD-67)"

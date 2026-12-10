@@ -1,0 +1,235 @@
+/* PRD-80 "Tiket": the six Relocation to UAE pages (body.rl). Owner 2026-12-10: "Taste uiux apps relokasi uae bener2
+   nggk punya taste design kamu. Ini slop sekali", then "Ok yg tickets tapi saya mau yg lbh bagus".
+   This is a parent's planning tool, not a game: one sans family (Nunito) set firm, flat white paper with a 1 px
+   hairline, one blue for action, module colour only as a small mark. No clay edges, no grain, no specular light, no
+   cartoon skyline. The landing page opens with a boarding pass (CGK to AUH) that carries the dates, the days left and
+   the readiness of each track. Loaded after uae.css, scoped to body.rl, so English Adventure keeps its own look. */
+
+body.rl {
+  --u-display: 'Nunito', system-ui, sans-serif;
+  --u-grain: none; --u-lit: none; --u-shade: none; --u-spec: none;
+  --u-rim: 0 0 #0000; --u-rim-dark: 0 0 #0000;
+  --rl-bg: #EEF4FA; --rl-paper: #FFFFFF; --rl-line: #DCE6F0; --rl-ink: #10283F; --rl-sub: #4A6278;
+  --rl-blue: #1866C7; --rl-blue-2: #0F4E9E; --rl-sun: #FFD84D;
+  --rl-docs: #1866C7; --rl-family: #C8306A; --rl-koper: #0E8585; --rl-ban: #D2491E; --rl-sim: #1F8A44;
+  --rl-lift: 0 1px 2px rgba(16, 40, 63, .06);
+  --rl-float: 0 8px 22px rgba(16, 40, 63, .09), 0 1px 2px rgba(16, 40, 63, .06);
+  background: var(--rl-bg) linear-gradient(180deg, #D6EAFF 0, #E8F2FC 360px, var(--rl-bg) 720px) no-repeat; color: var(--rl-ink);
+  font-variant-numeric: tabular-nums;
+}
+body.rl h1, body.rl h2, body.rl h3, body.rl .u-top-title, body.rl .u-score, body.rl .u-ready { font-family: var(--u-display); letter-spacing: -.01em; }
+body.rl h1 { font-weight: 900; }
+body.rl h2 { font-weight: 900; }
+body.rl h3 { font-weight: 800; }
+body.rl .u-top-title { font-weight: 900; line-height: 1.25; }   /* Nunito 900 needs 20 px a line; 1.15 clipped it (qa-prd59-uae L35) */
+body.rl .u-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* the cartoon skyline is gone; the header is plain paper */
+body.rl .u-scene { display: none; }
+body.rl .u-top { background: var(--rl-paper); box-shadow: none; border-bottom: 1px solid var(--rl-line); background-image: none; }
+
+/* paper surfaces: white, hairline, one soft contact shadow; no coloured bottom edge */
+body.rl :is(.u-panel, .u-step, .u-card-link, .u-start, .u-tr-next, .u-rl-part) {
+  background: var(--rl-paper); background-image: none; border: 1px solid var(--rl-line); box-shadow: var(--rl-lift); border-radius: 16px;
+}
+body.rl .u-step.is-next { border-color: var(--rl-blue); box-shadow: 0 0 0 1px var(--rl-blue), var(--rl-lift); }
+
+/* buttons: solid blue or white with a hairline; a press sinks 1 px, nothing lifts */
+body.rl :is(.u-btn, .u-chip, .u-icon-btn) { background-image: none; box-shadow: none; border: 1px solid var(--rl-line); background-color: var(--rl-paper); color: var(--rl-ink); border-radius: 12px; font-weight: 800; }
+body.rl .u-chip { border-radius: 999px; }
+body.rl :is(.u-btn, .u-chip, .u-icon-btn):active { transform: translateY(1px); box-shadow: none; }
+/* the action takes the page's module shade (qa-prd69-uae-ui U1a); Beranda stays blue */
+body.rl .u-btn-primary { background-color: var(--m-deep, var(--rl-blue)); border-color: var(--m-deep, var(--rl-blue)); color: #fff; }
+body.rl-home .u-btn-primary { background-color: var(--rl-blue); border-color: var(--rl-blue); }
+body.rl .u-btn-primary:hover { filter: brightness(.94); }
+body.rl :is(.u-chip, .u-btn)[aria-pressed="true"] { background-color: var(--rl-ink); border-color: var(--rl-ink); color: #fff; }
+body.rl .u-progress { background: #E3EBF3; height: 6px; }
+body.rl .u-progress > i { background: var(--rl-blue); background-image: none; }
+
+/* ---------- landing page ---------- */
+body.rl-home .u-land { display: block; }
+body.rl-home .u-wrap { padding-top: 16px; }
+
+/* the boarding pass */
+.rl-tk { position: relative; margin: 0 0 24px; background: var(--rl-paper); border-radius: 22px; box-shadow: 0 12px 28px rgba(16, 40, 63, .12), 0 1px 2px rgba(16, 40, 63, .08); overflow: hidden; }
+.rl-tk-head { position: relative; padding: 18px 20px 18px; color: #fff; background:
+  radial-gradient(200px 120px at 100% -20%, rgba(255, 227, 138, .3), rgba(255, 227, 138, 0) 70%),
+  linear-gradient(135deg, #1A64C0 0%, #155AB2 50%, var(--rl-blue-2) 100%); }   /* darkest stop first: #E3EFFF labels stay >= 4.98:1 */
+.rl-tk-k { margin: 0; font-size: 14px; font-weight: 900; letter-spacing: .05em; text-transform: uppercase; color: #E3EFFF; }
+.rl-tk-route { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 8px; margin-top: 10px; }
+.rl-tk-city { display: grid; line-height: 1; }
+.rl-tk-city b { font-size: 44px; font-weight: 900; letter-spacing: -.02em; }
+.rl-tk-city small { margin-top: 6px; font-size: 14px; font-weight: 800; color: #E3EFFF; }
+.rl-tk-to { text-align: right; }
+.rl-tk-arc { position: relative; display: block; height: 44px; margin-top: -14px; }
+.rl-tk-arc svg { width: 100%; height: 100%; fill: none; stroke: rgba(255, 255, 255, .7); stroke-width: 2; stroke-dasharray: 3 6; stroke-linecap: round; overflow: visible; }
+.rl-tk-arc i { position: absolute; left: 50%; top: -2px; transform: translateX(-50%); width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--rl-sun); color: var(--rl-blue-2); box-shadow: 0 2px 6px rgba(8, 40, 90, .3); }
+.rl-tk-arc i .u-icon { width: 16px; height: 16px; fill: currentColor; stroke: none; transform: rotate(90deg); }
+.rl-tk-head h1 { margin-top: 14px; font-size: 17px; font-weight: 800; color: #fff; }
+.rl-tk-dates { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 18px 20px 4px; }
+.rl-tk-dates dt { font-size: 14px; font-weight: 800; color: var(--rl-sub); white-space: nowrap; }
+.rl-tk-dates dd { margin: 4px 0 0; font-size: 22px; font-weight: 900; color: var(--rl-ink); white-space: nowrap; }
+.rl-tk-plan { margin: 6px 20px 0; padding-bottom: 18px; font-size: 14px; color: var(--rl-sub); }
+.rl-tk-plan b { color: var(--rl-ink); }
+/* the tear line: two notches and a dashed rule */
+.rl-tk-stub { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 6px 12px; padding: 20px 20px 18px; border-top: 2px dashed #C9D6E3; }
+.rl-tk-stub::before, .rl-tk-stub::after { content: ''; position: absolute; top: -13px; width: 24px; height: 24px; border-radius: 50%; background: var(--rl-bg); }
+.rl-tk-stub::before { left: -12px; }
+.rl-tk-stub::after { right: -12px; }
+.rl-tk-days, .rl-tk-total { margin: 0; display: flex; align-items: center; gap: 10px; }
+.rl-tk-days b { font-size: 52px; line-height: .9; font-weight: 900; color: var(--rl-blue); letter-spacing: -.03em; }
+.rl-tk-days span { font-size: 14px; font-weight: 800; line-height: 1.25; color: var(--rl-ink); }
+.rl-tk-total { flex-direction: column; align-items: flex-end; gap: 2px; text-align: right; }
+.rl-tk-total b { font-size: 22px; font-weight: 900; }
+.rl-tk-total span { font-size: 14px; font-weight: 700; color: var(--rl-sub); }
+.rl-tk-seg { grid-column: 1 / -1; display: flex; gap: 4px; height: 8px; margin-top: 10px; }
+.rl-tk-seg i { position: relative; flex: 1 1 0; min-width: 14px; border-radius: 4px; overflow: hidden; background: color-mix(in srgb, var(--c) 20%, #fff); }
+.rl-tk-seg i::after { content: ''; position: absolute; inset: 0; min-width: 4px; border-radius: 4px; background: var(--c); transform-origin: left; transform: scaleX(max(var(--p), .06)); }
+.rl-seg-docs { --c: var(--rl-docs); } .rl-seg-family { --c: var(--rl-family); } .rl-seg-koper { --c: var(--rl-koper); } .rl-seg-sim { --c: var(--rl-sim); }
+.rl-tk-legend { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 10px 0 0; padding: 0; list-style: none; font-size: 14px; color: var(--rl-sub); }
+.rl-tk-legend li { display: inline-flex; align-items: center; gap: 6px; }
+.rl-tk-legend li::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
+.rl-tk-legend b { color: var(--rl-ink); font-variant-numeric: tabular-nums; }
+.rl-tk-more { grid-column: 1 / -1; margin: 8px 0 0; display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--rl-sub); }
+.rl-tk-more .u-score { font-size: 14px; font-weight: 900; color: var(--rl-ink); }
+.rl-tk-more .u-progress { display: none; }
+
+/* module colour pairs: a light and a deep stop for the glossy tiles and the boarding stub */
+[data-mod="home"] { --g1: #3D8EF0; --g2: #1557B0; --h1: #1A64C0; --h2: #0F4E9E; }
+#menu-docs, [data-mod="docs"] { --c: var(--rl-docs); --g1: #3D8EF0; --g2: #1557B0; --h1: #1A64C0; --h2: #0F4E9E; }
+#menu-family, [data-mod="family"] { --c: var(--rl-family); --g1: #F0609A; --g2: #A8245A; --h1: #C42E68; --h2: #8E1E4B; }
+#menu-koper, [data-mod="koper"] { --c: var(--rl-koper); --g1: #2CC2B6; --g2: #0A7474; --h1: #0B7A7A; --h2: #065656; }
+#menu-ban, [data-mod="ban"] { --c: var(--rl-ban); --g1: #FF8A5B; --g2: #BD3C15; --h1: #C2410C; --h2: #8C2D07; }
+#menu-sim, [data-mod="sim"] { --c: var(--rl-sim); --g1: #3FCB6E; --g2: #187236; --h1: #187A3B; --h2: #0E5528; }
+
+/* section labels in the pass's voice */
+body.rl-home .rl-k, body.rl-home .rl-menu-k { font-family: var(--u-display); font-size: 14px; font-weight: 900; letter-spacing: .05em; text-transform: uppercase; color: var(--rl-sub); }
+
+/* "Mulai dari sini" = a boarding card: a coloured stub with the step number, a tear line, the step */
+body.rl-home .u-start { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; align-content: start;
+  margin-top: 0; padding: 16px 18px 16px 112px; min-height: 196px; border: 0; border-radius: 20px; overflow: hidden;
+  box-shadow: 0 10px 26px color-mix(in srgb, var(--g2, #1557B0) 18%, transparent), 0 1px 2px rgba(16, 40, 63, .08); }
+body.rl-home .u-start > * { grid-column: 1; }
+body.rl-home .u-start::before { content: ''; position: absolute; left: 92px; top: 12px; bottom: 12px; border-left: 2px dashed color-mix(in srgb, var(--g2, #1557B0) 30%, #fff); }
+body.rl-home .u-start > .rl-bc-stub { grid-column: auto; grid-row: auto; position: absolute; left: 0; top: 0; bottom: 0; width: 92px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; color: #fff;
+  background: radial-gradient(120px 90px at 20% 0, rgba(255, 255, 255, .12), rgba(255, 255, 255, 0) 70%), linear-gradient(160deg, var(--h1, #1A64C0), var(--h2, #0F4E9E)); }
+.rl-bc-stub small { font-size: 14px; font-weight: 900; letter-spacing: .05em; text-transform: uppercase; color: rgba(255, 255, 255, .92); }
+.rl-bc-stub small + b { margin-top: 2px; }
+.rl-bc-stub b { font-size: 44px; line-height: 1; font-weight: 900; letter-spacing: -.03em; }
+.rl-bc-stub i { margin-top: 10px; padding: 3px 10px; border-radius: 99px; background: rgba(255, 255, 255, .22); font-style: normal; font-size: 14px; font-weight: 900; letter-spacing: .06em; text-transform: uppercase; }
+/* the stub already says which step; the kicker stays for screen readers only, so the button clears the tab bar */
+body.rl-home .u-start > .u-start-k { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+body.rl-home .u-start-k { justify-self: start; font-size: 14px; font-weight: 900; letter-spacing: .05em; text-transform: uppercase; color: var(--g2, var(--rl-blue-2)); }
+body.rl-home .u-start-why { font-size: 14px; font-weight: 700; color: var(--rl-sub); }
+body.rl-home .u-start h2 { font-size: 19px; line-height: 1.25; }
+body.rl-home .u-start-meta { font-size: 14px; color: var(--rl-sub); }
+body.rl-home .u-start .u-btn { justify-self: stretch; }
+body.rl-home .u-start-why { margin-top: 4px; }
+body.rl-home .u-start .u-btn-primary { box-shadow: 0 6px 14px rgba(24, 102, 199, .3); }
+
+/* the five tracks: a bento of cards (reference: the owner's "Routine Tracker" video, 2026-12-10). Each card: a glossy
+   tile, a big percent, the track name, a bar in the track colour, the count. Dilarang has no progress, it spans the row. */
+body.rl-home .u-menu { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 12px; background: none; border: 0; box-shadow: none; }
+body.rl-home .rl-menu-k { grid-column: 1 / -1; margin: 0; padding: 0 4px; }
+body.rl-home .u-card-link { position: relative; display: grid; grid-template-columns: 44px minmax(0, 1fr); grid-template-rows: auto 1fr; align-items: start; gap: 12px 8px; min-height: 152px; padding: 16px; margin: 0;
+  border: 1px solid #fff; border-radius: 22px; background: linear-gradient(180deg, #fff, #F6F9FC); box-shadow: var(--rl-float); color: var(--rl-ink); }
+body.rl-home .u-card-link:active { transform: scale(.98); }
+body.rl-home .u-menu .u-card-ico { position: relative; width: 44px; height: 44px; border-radius: 14px; color: #fff; overflow: hidden;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--g1) 40%, var(--h1)), var(--h2)); box-shadow: 0 6px 14px color-mix(in srgb, var(--g2) 32%, transparent); }
+body.rl-home .u-menu .u-card-ico::after { content: ''; position: absolute; left: 3px; right: 3px; top: 2px; height: 46%; border-radius: 11px 11px 16px 16px; background: linear-gradient(180deg, rgba(255, 255, 255, .42), rgba(255, 255, 255, 0)); }
+body.rl-home .u-menu .u-card-ico .u-icon { position: relative; z-index: 1; width: 22px; height: 22px; stroke: #fff; stroke-width: 2.2; }
+body.rl-home .rl-pct { justify-self: end; align-self: start; font-size: 28px; line-height: 1; font-weight: 900; letter-spacing: -.03em; color: var(--rl-ink); font-variant-numeric: tabular-nums; }
+body.rl-home .rl-pct small { font-size: 15px; font-weight: 800; }
+body.rl-home .u-card-link > span:not(.u-card-ico):not(.rl-pct) { grid-column: 1 / -1; align-self: end; }
+body.rl-home .u-card-link h2 { font-size: 16px; line-height: 1.2; font-weight: 900; color: var(--rl-ink); }
+body.rl-home .u-card-link p { display: none; }
+body.rl-home .u-card-stat { display: flex; flex-direction: column-reverse; gap: 8px; margin-top: 6px; font-size: 14px; font-weight: 700; color: var(--rl-sub); background: none; padding: 0; }
+body.rl-home .u-card-link .u-progress { display: block; height: 6px; margin: 0; border-radius: 3px; background: color-mix(in srgb, var(--c) 16%, #fff); overflow: hidden; }
+body.rl-home .u-card-link .u-progress > i { display: block; height: 100%; border-radius: 3px; background: var(--c); transform-origin: left; transform: scaleX(max(var(--p, 0), .04)); transition: none; }
+body.rl-home #menu-ban { order: 9; grid-column: 1 / -1; min-height: 0; grid-template-columns: 44px minmax(0, 1fr); grid-template-rows: auto; align-items: center; }
+body.rl-home #menu-ban > span:not(.u-card-ico) { grid-column: 2; align-self: center; }
+body.rl-home #menu-ban .u-card-stat { margin-top: 2px; }
+@media (min-width: 700px) { body.rl-home .u-menu { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+/* "Yang dikerjakan sekarang": one checklist card, like the reference's schedule: a round check, the step, the track */
+body.rl-home #tr-now-h { display: flex; align-items: baseline; justify-content: space-between; }
+body.rl-home .u-tr-nexts { display: block; padding: 6px 16px; border: 1px solid #fff; border-radius: 22px; background: linear-gradient(180deg, #fff, #F6F9FC); box-shadow: var(--rl-float); }
+body.rl-home .u-tr-next { position: relative; display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 0 12px; align-items: start; padding: 14px 0; margin: 0; border: 0; border-radius: 0; box-shadow: none; background: none; }
+body.rl-home .u-tr-next + .u-tr-next { border-top: 1px solid var(--rl-line); }
+body.rl-home .u-tr-next > a { grid-column: 2; grid-row: 1; display: flex; flex-direction: column; gap: 2px; color: var(--rl-ink); text-decoration: none; }
+body.rl-home .u-tr-next > b, body.rl-home .u-tr-next > .u-tr-kind { grid-column: 2; }
+body.rl-home .u-tr-next:nth-child(1) { --c: var(--rl-docs); } body.rl-home .u-tr-next:nth-child(2) { --c: var(--rl-family); } body.rl-home .u-tr-next:nth-child(3) { --c: var(--rl-sim); }
+body.rl-home .u-tr-kind { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 800; color: var(--rl-sub); }
+body.rl-home .u-tr-kind::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--c); flex: none; }
+body.rl-home .u-tr-next b { font-size: 16px; line-height: 1.3; }
+/* the done button is the round check on the left; its words stay for screen readers and the translation */
+body.rl-home .u-tr-next .u-tr-done { grid-column: 1; grid-row: 1; position: relative; width: 44px; height: 44px; min-height: 44px; margin: 0; padding: 0; border-radius: 50%;
+  border: 2px solid color-mix(in srgb, var(--c) 55%, #fff); background: #fff; box-shadow: none; color: transparent; font-size: 16px; text-indent: 60px; white-space: nowrap; overflow: hidden; }
+body.rl-home .u-tr-next .u-tr-done::after { content: ''; position: absolute; left: 50%; top: 45%; width: 12px; height: 7px; border-left: 3px solid color-mix(in srgb, var(--c) 45%, #fff); border-bottom: 3px solid color-mix(in srgb, var(--c) 45%, #fff); transform: translate(-50%, -50%) rotate(-45deg); }
+body.rl-home .u-tr-next .u-tr-done:active { background: var(--c); }
+body.rl-home .u-tr-next .u-tr-done:active::after { border-color: #fff; }
+
+
+/* "on this page": a quiet text index, not a row of pills */
+body.rl-home #u-jump { gap: 0 4px; margin-top: 20px; padding: 4px 0; border-top: 1px solid var(--rl-line); border-bottom: 1px solid var(--rl-line); }
+body.rl-home #u-jump .u-chip { min-height: 44px; padding: 0 10px; border: 0; background: none; color: var(--rl-blue); font-size: 14px; font-weight: 800; border-radius: 8px; }
+
+/* sections under the fold: section heads in one quiet style */
+body.rl-home .u-sec > h2, body.rl-home #tracker h3, body.rl-home #alur h3 { color: var(--rl-ink); }
+body.rl-home .u-sec > h2 { font-size: 22px; }
+
+/* numbered dots and icon tiles lose the clay inset */
+body.rl :is(.u-card-ico, .u-num, .u-pmap-n, .u-jdot) { box-shadow: none; background-image: none; }
+
+/* "Seluruh perjalanan": one list of rows, not a grid of boxes */
+body.rl .u-pmap.u-tr-journey { grid-template-columns: minmax(0, 1fr); gap: 0; background: var(--rl-paper); border: 1px solid var(--rl-line); border-radius: 16px; box-shadow: var(--rl-lift); overflow: hidden; }
+body.rl .u-tr-journey a { grid-template-columns: 30px minmax(0, 1fr) auto; align-items: center; min-height: 56px; height: auto; border: 0; border-radius: 0; box-shadow: none; background: none; background-image: none; padding: 10px 16px; }
+body.rl .u-tr-journey li + li a { border-top: 1px solid var(--rl-line); }
+body.rl .u-tr-journey a > .u-muted { grid-column: 2; }
+body.rl .u-tr-journey a > .u-progress { grid-column: 2 / -1; height: 4px; }
+body.rl .u-tr-journey .u-pmap-n { grid-row: span 2; width: 30px; height: 30px; font-size: 14px; }
+@media (min-width: 1000px) { body.rl .u-pmap.u-tr-journey { grid-template-columns: repeat(2, minmax(0, 1fr)); } body.rl .u-tr-journey li:nth-child(2) a { border-top: 0; } body.rl .u-tr-journey li:nth-child(odd) a { border-right: 1px solid var(--rl-line); } }
+
+/* ---------- tool pages: the page head is the pass head in the module's colour ---------- */
+body.rl:not(.rl-home) main > .u-hero:first-child, body.rl:not(.rl-home) section:not([hidden]) > .u-hero:first-child, body.rl:not(.rl-home) main > section.u-hero {
+  position: relative; overflow: hidden; margin: 4px 0 8px; padding: 14px 18px; border-radius: 22px; color: #fff;
+  background: radial-gradient(160px 110px at 108% -30%, rgba(255, 255, 255, .14), rgba(255, 255, 255, 0) 70%), linear-gradient(135deg, var(--h1, #1A64C0) 0%, var(--h2, #0F4E9E) 100%);   /* white text >= 5.15:1 on both stops */
+  box-shadow: 0 12px 26px color-mix(in srgb, var(--g2, #1557B0) 24%, transparent); }
+body.rl:not(.rl-home) .u-hero::after { content: ''; position: absolute; right: -30px; bottom: -46px; width: 190px; height: 110px; border: 2px dashed rgba(255, 255, 255, .32); border-radius: 50%; pointer-events: none; }
+body.rl:not(.rl-home) .u-hero h1 { position: relative; color: #fff; font-size: 24px; line-height: 1.15; }
+body.rl:not(.rl-home) .u-hero > p { margin-top: 6px; font-size: 15px; line-height: 1.4; }
+body.rl:not(.rl-home) .u-hero p { position: relative; color: #fff; opacity: 1; font-weight: 700; }
+body.rl:not(.rl-home) .u-hero :is(a, b, .u-score) { color: #fff; }
+/* summary panels under the head: floating paper */
+body.rl:not(.rl-home) :is(.u-summary, .u-stats) > .u-panel, body.rl:not(.rl-home) .u-summary.u-panel { border: 0; box-shadow: var(--rl-float); border-radius: 18px; }
+/* list cards float; the step number is a tinted tile in the module colour */
+body.rl:not(.rl-home) :is(.u-step, .u-jstage) { border: 0; box-shadow: var(--rl-float); border-radius: 18px; }
+body.rl:not(.rl-home) .u-step.is-next { box-shadow: 0 0 0 2px var(--g2, var(--rl-blue)), var(--rl-float); }
+body.rl .u-step .u-num { border-radius: 12px; border: 0; font-weight: 900; color: var(--g2, var(--rl-blue-2)); background: color-mix(in srgb, var(--g1, #3D8EF0) 16%, #fff); }
+body.rl .u-step[data-status="done"] .u-num { color: #fff; background: linear-gradient(180deg, #3FCB6E, #187236); }
+
+/* a phone on its side (844x390): the same side-by-side, so the next step's button is on the first screen (qa-prd59-uae L1) */
+@media (min-width: 1000px), (min-width: 700px) and (orientation: landscape) {
+  /* wide: the pass and the next step side by side, the tracks under them */
+  body.rl-home .u-land > div:first-child { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+  body.rl-home .rl-tk { margin: 0; }
+  .rl-tk-city b { font-size: 52px; }
+}
+@media (prefers-contrast: more) {
+  .rl-tk-head { background: var(--rl-blue-2); }
+}
+
+/* long sections on the Beranda sit on one big card each, like the reference's panels */
+body.rl-home :is(#alur, #bawa) { margin-top: 24px; padding: 20px 16px; border: 1px solid #fff; border-radius: 24px; background: linear-gradient(180deg, #fff, #F6F9FC); box-shadow: var(--rl-float); }
+body.rl-home :is(#alur, #bawa) > h2 { margin-top: 0; }
+
+/* ---------- tool pages, after the owner's reference video: bento surfaces, big figures, round checks ---------- */
+body.rl:not(.rl-home) :is(.u-panel, .u-step, .u-pmap a, .u-pmap li > span, .u-kp-g, .u-next) { border: 1px solid #fff; border-radius: 22px; background: linear-gradient(180deg, #fff, #F6F9FC); box-shadow: var(--rl-float); }
+body.rl .u-stats > .u-panel > b { display: block; margin-top: 4px; font-size: 24px; overflow-wrap: anywhere; line-height: 1.05; font-weight: 900; letter-spacing: -.02em; color: var(--rl-ink); font-variant-numeric: tabular-nums; }
+body.rl .u-stats > .u-stat-wide > b { font-size: 22px; color: var(--u-money, #A94A08); }
+body.rl .u-stats > .u-panel > b.u-empty { font-weight: 600; color: var(--rl-sub); }   /* an empty value is a calm dash (qa-prd69-uae-ui U1e) */
+body.rl .u-stats .u-progress { height: 6px; margin-top: 8px; border-radius: 3px; background: color-mix(in srgb, var(--h1, #1A64C0) 14%, #fff); }
+body.rl .u-stats .u-progress > i { background: var(--h1, #1A64C0); border-radius: 3px; }
+/* checks are round, green when done, like the reference's schedule */
+body.rl :is(.u-kp, .u-check) input[type="checkbox"]::before { border-radius: 50%; border-color: #9DB0C3; }
+body.rl :is(.u-kp, .u-check) input[type="checkbox"]:checked::before { background: #1F8A44; border-color: #1F8A44; }

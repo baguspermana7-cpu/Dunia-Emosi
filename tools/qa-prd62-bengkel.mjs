@@ -345,7 +345,8 @@ try {
   // CI 2026-12-07 saw 1 picture: on a slow runner the loop restarted by the media change can still be idle at 300 ms.
   // Sample again (up to 3 windows) before failing; the law itself is unchanged (>= 3 different pictures in one window).
   let liveFrames = await frames()
-  for (let t = 0; t < 2 && liveFrames < 3; t++) { await sleep(500); liveFrames = await frames() }
+  // CI 2026-12-10 (v65.82) still saw 1 picture after 3 windows, and a local run gave 2 then 8: allow 6 windows, 800 ms apart.
+  for (let t = 0; t < 5 && liveFrames < 3; t++) { await sleep(800); liveFrames = await frames() }
   f('H-c', stillFrames === 1 && liveFrames >= 3, 'the character over 0.7 s: ' + liveFrames + ' different pictures with motion on, ' + stillFrames + ' with motion reduced')
   await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]); await sleep(200)
   for (let k = 0; k < 90 && (await state()).active !== 'unit'; k++) await click('prev')

@@ -124,7 +124,7 @@
   var MODS = ['home', 'docs', 'family', 'koper', 'ban', 'sim']
   var mod = MODS[Math.max(0, TOOLS.map(function (t) { return t[0] }).indexOf(here))]
   document.body.setAttribute('data-mod', mod)
-  scene(mod)
+  if (!document.body.classList.contains('rl')) scene(mod)   // PRD-80: the UAE pages dropped the skyline
 
   var nav = document.createElement('nav')
   nav.className = 'u-tabs u-noprint'; nav.setAttribute('aria-label', 'Alat relokasi')

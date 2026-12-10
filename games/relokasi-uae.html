@@ -7,14 +7,15 @@
 <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="../assets/favicon-32.png">
 <meta name="description" content="Dua alat untuk orang tua yang pindah kerja ke Abu Dhabi: kelengkapan dokumen dan persiapan SIM.">
-<meta name="theme-color" content="#fef9e7">
+<meta name="theme-color" content="#1866C7">
 <title>Relocation to UAE</title>
-<link rel="stylesheet" href="../assets/fonts/fonts.css?v=v65.82-20261210a">
-<link rel="stylesheet" href="du-buttons.css?v=v65.82-20261210a">
-<link rel="stylesheet" href="dunia-palette.css?v=v65.82-20261210a">
-<link rel="stylesheet" href="uae/uae.css?v=v65.82-20261210a">
+<link rel="stylesheet" href="../assets/fonts/fonts.css?v=v65.72-20261207a">
+<link rel="stylesheet" href="du-buttons.css?v=v65.72-20261207a">
+<link rel="stylesheet" href="dunia-palette.css?v=v65.72-20261207a">
+<link rel="stylesheet" href="uae/uae.css?v=v65.72-20261207a">
+<link rel="stylesheet" href="uae/rl.css?v=v65.72-20261207a">
 </head>
-<body>
+<body class="rl rl-home">
 <header class="u-top">
   <div class="u-top-in">
     <a class="u-icon-btn" href="../index.html" aria-label="Kembali ke Dunia Emosi"><svg aria-hidden="true" class="u-icon" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></a>
@@ -24,9 +25,32 @@
 <main class="u-wrap">
   <div class="u-land">
   <div>
-  <section class="u-hero">
-    <h1>Pindah kerja ke Abu Dhabi</h1>
-    <p id="hero-plan">Dokumen kerja, visa keluarga, isi koper, dan SIM. Semua tersimpan di perangkat ini.</p>
+  <!-- PRD-80: the landing page opens with one boarding pass: route, the dates the plan gives, the days left and the
+       readiness of every track. It also carries the tracker total (#tr-total), so that number is shown once. -->
+  <section class="rl-tk" aria-labelledby="rl-tk-h">
+    <div class="rl-tk-head">
+      <p class="rl-tk-k">Boarding pass · relokasi keluarga</p>
+      <div class="rl-tk-route" aria-hidden="true">
+        <span class="rl-tk-city"><b>CGK</b><small>Jakarta</small></span>
+        <span class="rl-tk-arc"><svg viewBox="0 0 140 44" focusable="false"><path d="M6 40 Q70 -10 134 40"/></svg><i><svg class="u-icon" viewBox="0 0 24 24"><path d="M10.5 21l1.5-1v-5.5l8 2.5v-2l-8-5V4.5a1.5 1.5 0 0 0-3 0V10l-8 5v2l8-2.5V20l1.5 1"/></svg></i></span>
+        <span class="rl-tk-city rl-tk-to"><b>AUH</b><small>Abu Dhabi</small></span>
+      </div>
+      <h1 id="rl-tk-h">Pindah kerja ke Abu Dhabi</h1>
+    </div>
+    <dl class="rl-tk-dates">
+      <div><dt>Berangkat</dt><dd id="tk-dep">-</dd></div>
+      <div><dt>Paling lambat</dt><dd id="tk-late">-</dd></div>
+      <div><dt>Menetap</dt><dd id="tk-stay">-</dd></div>
+    </dl>
+    <p class="rl-tk-plan" id="hero-plan">Dokumen kerja, visa keluarga, isi koper, dan SIM. Semua tersimpan di perangkat ini.</p>
+    <div class="rl-tk-stub">
+      <p class="rl-tk-days"><b id="tk-days">-</b><span id="tk-days-t">hari lagi<br>berangkat</span></p>
+      <p class="rl-tk-total"><b id="tk-total">0 / 0</b><span>langkah selesai</span></p>
+      <span class="rl-tk-seg" id="tk-seg" role="img" aria-label="Kesiapan tiap jalur"></span>
+      <ul class="rl-tk-legend" id="tk-legend" aria-hidden="true"></ul>
+      <h2 class="u-sr" id="tr-h">Tracker persiapan</h2>
+      <p class="rl-tk-more u-sr"><span class="u-score" id="tr-total">0%</span> <span class="u-progress"><i id="tr-total-bar"></i></span> <span id="tr-total-text"></span></p>
+    </div>
   </section>
   <section class="u-sec u-panel u-stack" id="bw-in" aria-labelledby="bw-in-h" hidden>
     <h2 id="bw-in-h">Catatan dari HP lain</h2>
@@ -43,14 +67,24 @@
   </section>
   <section class="u-start" id="start" aria-labelledby="start-h" hidden>
     <span class="u-start-k">Mulai dari sini</span>
-    <span class="u-start-why" id="start-why"></span>
+    <span class="rl-bc-stub" aria-hidden="true"><small>Langkah</small><b id="start-n"></b><small id="start-of"></small><i id="start-kind"></i></span>
     <h2 id="start-h"></h2>
-    <span class="u-start-meta" id="start-meta"></span>
     <a class="u-btn u-btn-primary" id="start-go" href="visa-keluarga-uae.html">Buka langkah ini</a>
     <button type="button" class="u-btn" id="start-done" data-tr-done="">Tandai selesai</button>
+    <!-- PRD-80: details sit below the actions, so "Buka langkah ini" is on the first screen above the tab bar -->
+    <span class="u-start-meta" id="start-meta"></span>
+    <span class="u-start-why" id="start-why"></span>
   </section>
   </div>
-  <nav class="u-menu" aria-label="Menu relokasi">
+  <!-- PRD-80: the jump row sits under the pass and the next step, so it stays in the first 1,100 px (qa-prd59-audit A10) -->
+  <nav class="u-row u-sec-sm u-noprint" id="u-jump" aria-label="Bagian halaman ini">
+    <a class="u-btn u-chip" href="#tr-now-h"><span>Dikerjakan sekarang</span></a>
+    <a class="u-btn u-chip" href="#alur-h"><span>Peta alur</span></a>
+    <a class="u-btn u-chip" href="#tr-h"><span>Tracker</span></a>
+    <a class="u-btn u-chip" href="#bw-h"><span>Pindah ke HP lain</span></a>
+  </nav>
+  <nav class="u-menu" aria-labelledby="rl-menu-h">
+    <h2 class="rl-menu-k" id="rl-menu-h">Jalur</h2>
     <a class="u-card-link" href="pindah-abudhabi.html" id="menu-docs">
       <span class="u-card-ico"><svg aria-hidden="true" class="u-icon" viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M10 13l2 2 4-4"/></svg></span>
       <span>
@@ -93,12 +127,6 @@
     </a>
   </nav>
   </div>
-  <nav class="u-row u-sec-sm u-noprint" id="u-jump" aria-label="Bagian halaman ini">
-    <a class="u-btn u-chip" href="#tr-now-h"><span>Dikerjakan sekarang</span></a>
-    <a class="u-btn u-chip" href="#alur-h"><span>Peta alur</span></a>
-    <a class="u-btn u-chip" href="#tr-h"><span>Tracker</span></a>
-    <a class="u-btn u-chip" href="#bw-h"><span>Pindah ke HP lain</span></a>
-  </nav>
   <section class="u-sec u-stack" aria-labelledby="alur-h" id="alur">
     <h2 id="alur-h">Peta alur</h2>
     <p class="u-muted">Seluruh proses dalam satu gambar: jadwal tiap bagian, lalu urutan semua langkah.</p>
@@ -121,11 +149,6 @@
     <div class="u-fl" id="alur-chart"></div>
   </section>
   <section class="u-sec u-stack" aria-labelledby="tr-h" id="tracker">
-    <div class="u-panel u-stack">
-      <div class="u-row u-between"><h2 id="tr-h">Tracker persiapan</h2><span class="u-score" id="tr-total">0%</span></div>
-      <span class="u-progress"><i id="tr-total-bar"></i></span>
-      <p class="u-small" id="tr-total-text"></p>
-    </div>
     <h3 id="tr-now-h">Yang dikerjakan sekarang</h3>
     <ul class="u-tr-nexts" id="tr-next"></ul>
     <h3>Seluruh perjalanan</h3>
@@ -143,16 +166,16 @@
   <p class="u-muted u-sec">Biaya dan aturan bisa berubah. Setiap angka di dalam membawa tanggal cek dan sumbernya.</p>
 </main>
 <div class="u-tr-undo u-noprint" id="tr-undo" role="status" hidden><p><span>Ditandai selesai:</span> <b id="tr-undo-t"></b></p><button type="button" class="u-btn" id="tr-undo-b">Batalkan</button></div>
-<script src="uae/uae-store.js?v=v65.82-20261210a"></script>
-<script src="uae/uae-flow.js?v=v65.82-20261210a"></script>
-<script src="uae/uae-quiz.js?v=v65.82-20261210a"></script>
-<script src="uae/uae-sim-bank.js?v=v65.82-20261210a"></script>
-<script src="uae/uae-docs-data.js?v=v65.82-20261210a"></script>
-<script src="uae/uae-family-data.js?v=v65.82-20261210a"></script>
-<script src="uae/uae-koper-data.js?v=v65.82-20261210a"></script>
-<script src="uae/uae-tracker.js?v=v65.82-20261210a"></script>
-<script src="uae/uae-alur.js?v=v65.82-20261210a"></script>
-<script src="uae/uae-bawa.js?v=v65.82-20261210a"></script>
+<script src="uae/uae-store.js?v=v65.72-20261207a"></script>
+<script src="uae/uae-flow.js?v=v65.72-20261207a"></script>
+<script src="uae/uae-quiz.js?v=v65.72-20261207a"></script>
+<script src="uae/uae-sim-bank.js?v=v65.72-20261207a"></script>
+<script src="uae/uae-docs-data.js?v=v65.72-20261207a"></script>
+<script src="uae/uae-family-data.js?v=v65.72-20261207a"></script>
+<script src="uae/uae-koper-data.js?v=v65.72-20261207a"></script>
+<script src="uae/uae-tracker.js?v=v65.72-20261207a"></script>
+<script src="uae/uae-alur.js?v=v65.72-20261207a"></script>
+<script src="uae/uae-bawa.js?v=v65.72-20261207a"></script>
 <script>
 // PRD-59 L1: the landing shows each tool's saved progress, from the same engines the tools use. Always a count and a
 // bar, also at 0, so the 2x2 grid reads the same before and after the first tick.
@@ -160,6 +183,9 @@
   function stat(id, text, p) {
     var el = document.getElementById(id), b = document.createElement('span'), i = document.createElement('i')
     el.textContent = text; b.className = 'u-progress'; i.style.setProperty('--p', p); b.appendChild(i); el.appendChild(b)
+    // PRD-80 the bento card's big percent (the count above stays the accessible text)
+    var card = el.closest('.u-card-link'), pc = card.querySelector('.rl-pct') || card.insertBefore(document.createElement('b'), card.children[1])
+    pc.className = 'rl-pct'; pc.setAttribute('aria-hidden', 'true'); pc.innerHTML = Math.round((isFinite(p) ? p : 0) * 100) + '<small>%</small>'
   }
   var F = UAEFlow
   if (window.UAEDocs) { var p = F.progress(UAEDocs.steps, F.migrate(UAEStore.read(UAEStore.KEYS.docs, {}))); stat('stat-docs', p.done + ' dari ' + p.n + ' selesai', p.done / p.n) }
@@ -178,9 +204,9 @@
   }
 })()
 </script>
-<script src="uae/uae-nav.js?v=v65.82-20261210a"></script>
-<script src="uae/uae-i18n-en.js?v=v65.82-20261210a"></script>
-<script src="uae/uae-i18n.js?v=v65.82-20261210a"></script>
-<script src="sw-reload.js?v=v65.82-20261210a"></script>
+<script src="uae/uae-nav.js?v=v65.72-20261207a"></script>
+<script src="uae/uae-i18n-en.js?v=v65.72-20261207a"></script>
+<script src="uae/uae-i18n.js?v=v65.72-20261207a"></script>
+<script src="sw-reload.js?v=v65.72-20261207a"></script>
 </body>
 </html>

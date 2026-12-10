@@ -44,6 +44,21 @@
       'Keluarga bisa berangkat sekitar <b>' + esc(range(pl.depart[0], pl.depart[1])) + '</b>. ' +
       (pl.late ? 'Bisa melewati target 90 hari (' + esc(fmt(pl.goal)) + '), kerjakan langkah di bawah lebih dulu.' : 'Target 90 hari: ' + esc(fmt(pl.goal)) + '.')
   }
+  // PRD-80 the boarding pass: dates from the family plan, days left, total and one segment per track
+  if ($('tk-dep')) {
+    var short = function (iso) { return new Date(iso + 'T00:00:00').toLocaleDateString('id-ID', { day: 'numeric', month: 'short' }) }
+    if (pl) {
+      $('tk-dep').textContent = short(pl.depart[0]); $('tk-late').textContent = short(pl.depart[1]); $('tk-stay').textContent = short(pl.goal)
+      var left = Math.round((new Date(pl.depart[0] + 'T00:00:00') - new Date(today() + 'T00:00:00')) / 864e5)
+      $('tk-days').textContent = pl.done ? 'Siap' : isFinite(left) ? String(Math.max(0, left)) : '-'   // a damaged saved date must not print NaN
+      $('tk-days-t').innerHTML = pl.done ? 'visa keluarga<br>selesai' : left > 0 ? 'hari lagi<br>berangkat' : 'berangkat<br>sekarang'
+    }
+    $('tk-total').textContent = done + ' / ' + n
+    var segs = [['docs', pd.done, pd.n, 'Dokumen kerja'], ['family', pf.done, pf.n, 'Visa keluarga'], ['koper', kpDone, kpAll.length, 'Isi koper'], ['sim', ps.done, ps.n, 'SIM']]
+    $('tk-seg').innerHTML = segs.map(function (g) { return '<i class="rl-seg-' + g[0] + '" style="flex-grow:' + g[2] + ';--p:' + (g[2] ? g[1] / g[2] : 0) + '"></i>' }).join('')
+    if ($('tk-legend')) $('tk-legend').innerHTML = segs.map(function (g) { return '<li class="rl-seg-' + g[0] + '">' + { docs: 'Dokumen', family: 'Visa', koper: 'Koper', sim: 'SIM' }[g[0]] + ' <b>' + g[1] + '/' + g[2] + '</b></li>' }).join('')
+    $('tk-seg').setAttribute('aria-label', segs.map(function (g) { return g[3] + ' ' + g[1] + ' dari ' + g[2] }).join(', '))
+  }
   var lead = pl && pl.first ? { s: fam.steps.filter(function (x) { return x.id === pl.first })[0], href: 'visa-keluarga-uae.html#step-', why: 'Paling menentukan tanggal keluarga berangkat.' } : null
   if (!lead) {
     var nd0 = F.next(D.steps, docs), ns0 = F.next(S.process.steps, simP)
@@ -57,6 +72,14 @@
     $('start-meta').textContent = [w.name || ls.issuer, (ls.cost && ls.cost.max ? costText(ls.cost) : 'gratis'), dd ? (dd.min === dd.max ? dd.min + ' hari' : dd.min + ' sampai ' + dd.max + ' hari') : ''].filter(Boolean).join(', ')
     $('start-go').href = lead.href + ls.id
     if ($('start-done')) $('start-done').dataset.trDone = (lead.href.indexOf('visa') === 0 ? 'family' : lead.href.indexOf('pindah') === 0 ? 'docs' : 'sim') + ':' + ls.id
+    // PRD-80 the boarding card stub: step number in its own list, the list length, the track, the track colour
+    if ($('start-n')) {
+      var kindOf = lead.href.indexOf('visa') === 0 ? 'family' : lead.href.indexOf('pindah') === 0 ? 'docs' : 'sim'
+      var list = kindOf === 'family' ? fam.steps : kindOf === 'docs' ? D.steps : S.process.steps
+      $('start-n').textContent = String(list.indexOf(ls) + 1); $('start-of').textContent = 'dari ' + list.length
+      $('start-kind').textContent = { family: 'Visa', docs: 'Dokumen', sim: 'SIM' }[kindOf]
+      $('start').dataset.mod = kindOf
+    }
     $('start').hidden = false
   }
 

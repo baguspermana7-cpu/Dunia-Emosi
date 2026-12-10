@@ -30,6 +30,22 @@ Tombol aksi biru langit `#1866C7`. Aksennya kuning matahari, koral, merah muda, 
 itu dilarang coklat atau krem sebagai latar, permukaan, atau bayangan; bayangan memakai biru dingin
 `rgba(30, 80, 140, a)`. Gerbang: `tools/qa-prd77-cheerful.mjs`.
 
+Enam halaman Relokasi UAE punya lapisan tambahan, `games/uae/rl.css` (PRD-80, `<body class="rl">`). Pemilik menolak dua
+arah: clay anak-anak beserta skyline kartun ("slop"), dan versi putih datar ("Flat hambar"). Yang diterima adalah
+bahasa dokumen perjalanan:
+- **Boarding pass.** Beranda dibuka dengan tiket CGK ke AUH: kepala biru, tanggal, sobekan bertitik, sisa hari, dan bar
+  bertumpuk per jalur dengan legenda titik.
+- **Kartu boarding.** "Mulai dari sini" punya stub berwarna modul yang memuat nomor langkah.
+- **Bento.** Bagian di bawah tiket mengikuti video referensi pemilik ("Routine Tracker", 2026-12-10):
+  - jalur sebagai kartu bento dengan ubin ikon mengilap dan persen besar;
+  - "Dikerjakan sekarang" sebagai satu kartu checklist dengan centang bulat;
+  - bagian panjang di atas kartu besar.
+- **Kepala halaman alat.** Gradien modul gelap; teks putih minimal 5,15:1 di setiap titik gradien.
+- **Font.** Judul Nunito 900, tanpa Fredoka.
+- **Ukuran teks.** Minimal 14 px, termasuk label huruf kapital.
+
+Gerbang: `tools/qa-prd80-ticket.mjs`.
+
 HUD punya keluarga tokennya sendiri (`--duh-*` di `games/du-hud.css`): tiap warna
 tombol clay dipecah jadi `-top` / `-face` / `-edge` supaya tepi tiga dimensinya
 konsisten. Tombol baru mengambil tiga-tiganya, bukan satu warna datar.

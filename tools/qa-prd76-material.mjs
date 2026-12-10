@@ -35,10 +35,11 @@ try {
         const dull = chips.filter(e => !/radial-gradient/.test(getComputedStyle(e).backgroundImage)).length
         const svg = document.querySelector('.u-scene-art'), sc = svg ? svg.innerHTML : ''
         const scene = svg ? { lit: (sc.match(/url\(#usc-f[012]\)/g) || []).length, glow: /usc-glow/.test(sc), haze: /usc-haze/.test(sc), edge: (sc.match(/fill="#fff4dc"/g) || []).length } : null
-        return { grain, flat, chips: chips.length, dull, scene, sx: document.documentElement.scrollWidth - innerWidth }
+        return { rl: document.body.classList.contains('rl'), grain, flat, chips: chips.length, dull, scene, sx: document.documentElement.scrollWidth - innerWidth }
       }, SURF)
-      ok(r.grain, `M1 ${tag}: page grain ${r.grain}`)
-      ok(!r.flat.length && !r.dull, `M2 ${tag}: flat clay faces ${r.flat.length} ${r.flat.slice(0, 3).join(' | ')}; round chips without a specular spot ${r.dull} of ${r.chips}`)
+      // PRD-80: the UAE pages (body.rl) dropped grain and clay on the owner's word ("slop sekali"); M1/M2 stay for English
+      if (!r.rl) ok(r.grain, `M1 ${tag}: page grain ${r.grain}`)
+      if (!r.rl) ok(!r.flat.length && !r.dull, `M2 ${tag}: flat clay faces ${r.flat.length} ${r.flat.slice(0, 3).join(' | ')}; round chips without a specular spot ${r.dull} of ${r.chips}`)
       if (r.scene) ok(r.scene.lit >= 10 && r.scene.edge >= 10 && r.scene.glow && r.scene.haze, `M3 ${tag}: lit towers ${r.scene.lit}, sun-side edges ${r.scene.edge}, sun glow ${r.scene.glow}, far haze ${r.scene.haze}`)
       // M4: white text on a dark face, measured from the rendered pixels
       const faces = await p.$$(DARK)
