@@ -91,7 +91,7 @@
     var st = F.state(saved, id).status
     return '<li class="u-tr-next"><a href="' + href + '"><span class="u-tr-kind">' + kind + ', langkah ' + num + (st === 'doing' ? ', sedang dikerjakan' : '') + '</span>' +
       '<b>' + esc(s.title) + '</b><span class="u-muted u-small">' + esc(s.issuer || '') + '</span><span class="u-money u-small">' + esc(cost) + (s.payer === 'employer' ? ', dibayar pemberi kerja' : '') + '</span></a>' +
-      '<button type="button" class="u-btn u-tr-done" data-tr-done="' + key + ':' + esc(id) + '">Tandai selesai</button></li>'
+      '<button type="button" class="u-btn u-tr-done" data-tr-done="' + key + ':' + esc(id) + '"><span class="u-vh">Tandai selesai</span></button></li>'
   }
   var nd = F.next(D.steps, docs), ns = F.next(S.process.steps, simP), nf = (pl && pl.first) || F.next(fam.steps, famS)
   var idx = function (steps, id) { var i = 0; steps.some(function (s, k) { i = k; return s.id === id }); return i + 1 }

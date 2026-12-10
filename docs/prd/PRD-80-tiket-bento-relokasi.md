@@ -94,3 +94,14 @@ Semua dijalankan pada kode baru (port 8097), 390x844, 844x390, dan 1280x800 sesu
 | `qa-prd78-rows` | 30/0 |
 | `qa-prd79-save` | 19/0 |
 | `qa-prd62-bengkel` | 25 PASS. Jendela sampel H-c ditambah karena flake yang memblok deploy v65.82 di CI (sekali 2 gambar, sekali 8 gambar pada kode yang sama). Hukumnya tetap. |
+
+Setelah push v65.83, CI shard 1 menangkap `qa-responsive-matrix`, yang tidak saya jalankan lokal:
+- "Rp 22.590.000" 24 px meluap di 320 px.
+- Teks khusus pembaca layar ditulis dengan kelas buatan sendiri, bukan `.u-vh` yang dikenali gate.
+
+Perbaikannya:
+- angka mengecil dengan `clamp(18px, 5.6vw, 24px)` dan boleh pindah baris;
+- teks tersembunyi memakai `.u-vh`.
+
+Hasil `qa-responsive-matrix` untuk halaman UAE: 216/0. Kode v65.83 di CI: 16 gagal.
+
