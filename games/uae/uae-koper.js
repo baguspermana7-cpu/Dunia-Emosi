@@ -6,8 +6,8 @@
   var $ = function (id) { return document.getElementById(id) }
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] }) }
   var INFO = '<svg aria-hidden="true" class="u-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>'
-  var saved = UAEStore.read(KEY, {}); if (!saved || typeof saved !== 'object') saved = {}
-  saved = { v: 1, got: Object.assign({}, saved.got), gotp: saved.gotp && typeof saved.gotp === 'object' ? Object.assign({}, saved.gotp) : null, who: saved.who || 'keluarga', loc: saved.loc || 'all', shut: Object.assign({}, saved.shut), todo: !!saved.todo, dates: Object.assign({}, saved.dates), kg: Object.assign({}, saved.kg), titip: Object.assign({}, saved.titip), titipGot: Object.assign({}, saved.titipGot) }
+  var saved = {}
+  function shape(saved) { return { v: 1, got: Object.assign({}, saved.got), gotp: saved.gotp && typeof saved.gotp === 'object' ? Object.assign({}, saved.gotp) : null, who: saved.who || 'keluarga', loc: saved.loc || 'all', shut: Object.assign({}, saved.shut), todo: !!saved.todo, dates: Object.assign({}, saved.dates), kg: Object.assign({}, saved.kg), titip: Object.assign({}, saved.titip), titipGot: Object.assign({}, saved.titipGot) } }
   var meta = UAEStore.read(UAEStore.KEYS.familyMeta, {}), kids = Array.isArray(meta.kids) && meta.kids.length ? meta.kids : [{ name: 'Anak 1' }, { name: 'Anak 2' }]
   var all = []; K.groups.forEach(function (g) { g.items.forEach(function (it) { all.push(it) }) })
   var byId = {}; all.forEach(function (it) { byId[it.id] = it })
@@ -28,8 +28,13 @@
     return !(it.school && kid && kid.stage === 'pre')   // K16
   }
   function owners(it) { return FAM.filter(function (x) { return applies(it, x.id) }) }
-  if (!saved.gotp) { saved.gotp = {}; all.forEach(function (it) { if (saved.got[it.id]) owners(it).forEach(function (x) { saved.gotp[x.id + ':' + it.id] = 1 }) }) }   // ticks of the old version
-  if (saved.who !== 'keluarga' && !PEOPLE.some(function (x) { return x.id === saved.who })) saved.who = 'keluarga'
+  // PRD-79: also called by UAEStore.sync when another tab or the Back button brought a newer record
+  function load() {
+    saved = shape(UAEStore.read(KEY, {}) || {})
+    if (!saved.gotp) { saved.gotp = {}; all.forEach(function (it) { if (saved.got[it.id]) owners(it).forEach(function (x) { saved.gotp[x.id + ':' + it.id] = 1 }) }) }   // ticks of the old version
+    if (saved.who !== 'keluarga' && !PEOPLE.some(function (x) { return x.id === saved.who })) saved.who = 'keluarga'
+  }
+  load()
   function has(it, pid) { return !!saved.gotp[pid + ':' + it.id] }
   function hasAll(it) { var o = owners(it); return o.length > 0 && o.every(function (x) { return has(it, x.id) }) }
   function got(it) { return saved.who === 'keluarga' ? hasAll(it) : has(it, saved.who) }
@@ -173,4 +178,5 @@
   $('conf').innerHTML = K.conflicts.map(function (t) { return '<li>' + esc(t) + '</li>' }).join('')
   $('checked').textContent = K.checked
   render()
+  UAEStore.sync(KEY, load, render)
 })()

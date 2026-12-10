@@ -276,5 +276,6 @@
     setOpen(li, true); li.scrollIntoView({ block: 'start' })
   }
   openHash(); window.addEventListener('hashchange', openHash)
+  UAEStore.sync(KEY, function () { saved = F.migrate(UAEStore.read(KEY, {})) }, render)
   window.__uaeDocs = { render: render, state: function () { return saved }, progress: function () { return F.progress(D.steps, saved) }, money: function () { return F.money(D.steps, saved, fx()) } }
 })()

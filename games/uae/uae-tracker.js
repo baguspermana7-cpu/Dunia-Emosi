@@ -85,11 +85,16 @@
     var b = e.target.closest('[data-tr-done]'); if (!b) return
     var at = b.dataset.trDone.indexOf(':'), kind = b.dataset.trDone.slice(0, at), id = b.dataset.trDone.slice(at + 1), set = ALL[kind]; if (!set) return
     var step = set[0].filter(function (x) { return x.id === id })[0]; if (!step) return
-    var old = raw(KEY[kind]), next = F.apply(set[1], id, { status: 'done' })
-    if (!UAEStore.write(KEY[kind], kind === 'sim' ? Object.assign({}, sim, { process: next }) : next)) return
+    // PRD-79: the record as stored NOW, not as it was when this page loaded (another tab or page may have saved since)
+    var cur = kind === 'sim' ? Q.migrate(UAEStore.read(KEY.sim, {})) : F.migrate(UAEStore.read(KEY[kind], {}))
+    var old = raw(KEY[kind]), next = F.apply(kind === 'sim' ? (cur.process || { steps: {} }) : cur, id, { status: 'done' })
+    if (!UAEStore.write(KEY[kind], kind === 'sim' ? Object.assign({}, cur, { process: next }) : next)) return
     try { sessionStorage.setItem(UNDO, JSON.stringify({ key: KEY[kind], old: old, title: step.title })) } catch (e2) {}
     location.reload()
   })
+  // PRD-79: the whole landing page is computed from the stored records at load; when another tab or the Back button
+  // brings newer ones, load it again
+  UAEStore.sync([KEY.docs, KEY.family, KEY.sim, UAEStore.KEYS.koper], null, function () { location.reload() })
   var undo = null
   try { undo = JSON.parse(sessionStorage.getItem(UNDO) || 'null'); sessionStorage.removeItem(UNDO) } catch (e3) {}
   if (undo && undo.key && $('tr-undo')) {

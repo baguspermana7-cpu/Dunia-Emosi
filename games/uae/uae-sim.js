@@ -364,5 +364,9 @@
   // PRD-59 §6: the tracker links here as #ps-<id>
   var hm = /^#ps-([\w-]+)$/.exec(location.hash)
   if (hm && B.process.steps.some(function (s) { return s.id === hm[1] })) renderProcess(hm[1])
+  UAEStore.sync(KEY, function () { saved = Q.migrate(UAEStore.read(KEY, {})); saved.process = saved.process || { steps: {} } }, function () {
+    if (run) return   // an exam in progress keeps its screen; the reloaded record is used by its next answer
+    if (!$('v-process').hidden) renderProcess(); else if (!$('v-home').hidden) renderHome()
+  })
   window.__uaeSim = { state: function () { return saved }, run: function () { return run } }
 })()

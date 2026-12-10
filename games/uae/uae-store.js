@@ -18,11 +18,46 @@
     }
     return v
   }
+  // PRD-79: the text last read or written per key, so a page can tell that another tab (or this page before the Back
+  // button brought it back) changed the record since
+  var seen = {}
+  function rawOf(key) { try { return localStorage.getItem(key) } catch (e) { return null } }
   function read(key, fallback) {
-    try { var raw = localStorage.getItem(key); if (!raw) return fallback; var v = JSON.parse(raw); return plain(v) ? clean(key, v) : fallback } catch (e) { return fallback }
+    try { var raw = localStorage.getItem(key); seen[key] = raw; if (!raw) return fallback; var v = JSON.parse(raw); return plain(v) ? clean(key, v) : fallback } catch (e) { return fallback }
   }
   function write(key, value) {
-    try { localStorage.setItem(key, JSON.stringify(value)); return true } catch (e) { return false }
+    try { var s = JSON.stringify(value); localStorage.setItem(key, s); seen[key] = s; keep(); return true } catch (e) { return false }
+  }
+  // PRD-79: a relocation takes months. Without persistent storage a browser may clear the site's data under storage
+  // pressure, and Safari clears it after 7 days without a visit. Ask once per page, at the first real save.
+  var asked = false
+  function keep() {
+    if (asked) return; asked = true
+    try {
+      var st = typeof navigator !== 'undefined' && navigator.storage
+      if (st && st.persist && st.persisted) st.persisted().then(function (on) { if (!on) return st.persist() }).catch(function () {})
+    } catch (e) {}
+  }
+  // PRD-79: each page keeps its record in memory and writes all of it back. When the stored record changed under it
+  // (a second tab, or a page brought back by the Back button from the back/forward cache), that write erased the
+  // other tick. sync() reloads the page's record before any tap or keystroke reaches the page, and redraws when
+  // another tab saves or the page comes back. reload: re-reads the record into the page; redraw: paints it.
+  function stale(keys) { return keys.some(function (k) { return k in seen && rawOf(k) !== seen[k] }) }
+  function sync(keys, reload, redraw) {
+    keys = [].concat(keys)
+    var catchUp = function () { if (reload && stale(keys)) reload() }
+    var paint = function () {
+      if (reload) reload()
+      if (!redraw) return
+      // a parent typing a note keeps the field: paint once they leave it
+      var a = document.activeElement
+      if (a && (a.tagName === 'TEXTAREA' || (a.tagName === 'INPUT' && !/^(checkbox|radio|button|submit)$/.test(a.type)))) a.addEventListener('blur', function () { redraw() }, { once: true })
+      else redraw()
+    }
+    ;['pointerdown', 'mousedown', 'touchstart', 'keydown', 'focusin', 'click', 'change', 'input'].forEach(function (ev) { window.addEventListener(ev, catchUp, true) })
+    window.addEventListener('storage', function (e) { if (e.key === null || keys.indexOf(e.key) >= 0) paint() })
+    window.addEventListener('pageshow', function (e) { if (e.persisted && stale(keys)) paint() })
+    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && stale(keys)) paint() })
   }
   // extraKeys: other saved keys that belong to the same tool (the family page: its list of children)
   function pack(key, tool, extraKeys) {
@@ -99,7 +134,7 @@
     if (Array.isArray(b.kids) && !(Array.isArray(a.kids) && a.kids.length)) out.kids = b.kids
     return out
   }
-  var api = { read: read, write: write, pack: pack, backup: backup, restore: restore, merge: merge, KEYS: { docs: 'dunia-uae-docs-v1', sim: 'dunia-uae-sim-v1', family: 'dunia-uae-family-v1', familyMeta: 'dunia-uae-family-meta-v1', koper: 'dunia-uae-koper-v1' } }
+  var api = { read: read, write: write, sync: sync, pack: pack, backup: backup, restore: restore, merge: merge, KEYS: { docs: 'dunia-uae-docs-v1', sim: 'dunia-uae-sim-v1', family: 'dunia-uae-family-v1', familyMeta: 'dunia-uae-family-meta-v1', koper: 'dunia-uae-koper-v1' } }
   root.UAEStore = api
   if (typeof module !== 'undefined' && module.exports) module.exports = api
   // PRD-59 8.8: folded explanations are part of the printed page
