@@ -688,7 +688,7 @@ details.u-rl-part > .u-progress { display: block; margin-bottom: 10px; }
   --mod-koper: #0c8599; --mod-koper-deep: #0b6170; --mod-koper-on: #fff;
   --mod-ban: #e03131; --mod-ban-deep: #b02525; --mod-ban-on: #fff;
   --mod-sim: #2f9e44; --mod-sim-deep: #1b6e2e; --mod-sim-on: #fff;
-  --u-shadow: 0 10px 22px -14px rgba(92, 60, 18, .38), 0 2px 5px -2px rgba(92, 60, 18, .16);
+  --u-shadow: 0 10px 22px -14px rgba(30, 80, 140, .38), 0 2px 5px -2px rgba(30, 80, 140, .16);
 }
 [data-mod="home"] { --m: var(--mod-home); --m-deep: var(--mod-home-deep); --m-on: var(--mod-home-on); }
 [data-mod="docs"], #menu-docs { --m: var(--mod-docs); --m-deep: var(--mod-docs-deep); --m-on: var(--mod-docs-on); }
@@ -700,7 +700,7 @@ body { background: linear-gradient(180deg, #fff3d0 0, var(--u-bg) 560px) no-repe
 .u-top { background: #fff3d0; border-bottom: 3px solid var(--m, var(--u-line)); }
 
 /* the scene: full width under the top bar, >= 18 % of a phone screen */
-.u-scene { height: clamp(152px, 20vh, 200px); overflow: hidden; border-bottom: 3px solid #4a423d; }
+.u-scene { height: clamp(152px, 20vh, 200px); overflow: hidden; border-bottom: 3px solid #3b424c; }
 .u-scene-art { display: block; width: 100%; height: 100%; }
 /* coordinator 2026-12-06: the first-screen laws (PRD-59 U5, A10) stay; the scene fits them. Landing >= 15 % on a
    phone; tool pages a 72 px strip below 1000 px wide; Koper (35 px to spare) has no scene below 1000 px. */
@@ -850,7 +850,7 @@ body[data-mod] .u-chip[aria-pressed="true"] { background: var(--m-deep); border-
 /* segmented control: a sunken track, the chosen option a raised neutral face (no colour fill) */
 .u-lang, .u-seg { display: inline-flex; gap: 0; padding: 0; background: var(--u-surface-2); border: 1px solid var(--u-line); border-radius: var(--sp-3); overflow: visible; }
 .u-lang button, .u-seg button { min-height: 48px; border: 0; border-radius: 11px; background: transparent; color: var(--u-muted); font: var(--fw-title) var(--fs-label)/1.2 var(--u-font); cursor: pointer; transition: background-color 160ms var(--u-ease), color 160ms var(--u-ease); }
-.u-lang button[aria-pressed="true"], .u-seg button[aria-pressed="true"] { background: var(--u-surface); color: var(--u-ink); box-shadow: 0 0 0 1px var(--u-line), 0 2px 4px -1px rgba(92, 60, 18, .22); }
+.u-lang button[aria-pressed="true"], .u-seg button[aria-pressed="true"] { background: var(--u-surface); color: var(--u-ink); box-shadow: 0 0 0 1px var(--u-line), 0 2px 4px -1px rgba(30, 80, 140, .22); }
 .u-seg button:focus-visible { outline: 3px solid var(--u-focus); outline-offset: -3px; }
 .u-seg-row { display: grid; gap: var(--sp-2); }
 .u-seg-l { font-size: var(--fs-meta); font-weight: var(--fw-label); color: var(--u-muted); }
@@ -923,15 +923,15 @@ body[data-mod] { --u-act: var(--m-deep); --u-act-face: var(--m); --u-act-edge: c
   --u-done: var(--dp-ok); --u-done-bg: var(--dp-ok-bg);
   --u-warn: var(--dp-err); --u-warn-bg: var(--dp-err-bg);
   --u-money: var(--dp-warn); --u-money-bg: var(--dp-warn-bg);
-  --mod-home: var(--dp-sun); --mod-home-deep: var(--dp-warn); --mod-home-on: var(--dp-ink);
-  --mod-docs: #2f62a8; --mod-docs-deep: #27528c; --mod-docs-on: #fff;   /* sky moved 7 deg bluer: >= 30 deg from Koper (PRD-67) */
-  --mod-family: var(--dp-berry); --mod-family-deep: #8e2d4f; --mod-family-on: #fff;
-  --mod-koper: #0e7377; --mod-koper-deep: #0b5f63; --mod-koper-on: #fff;   /* palette teal at hue 182, light enough to read as colour */
+  --mod-home: var(--dp-sun); --mod-home-deep: var(--dp-primary); --mod-home-on: var(--dp-ink);
+  --mod-docs: #1866C7; --mod-docs-deep: #1559AE; --mod-docs-on: #fff;   /* sky moved 7 deg bluer: >= 30 deg from Koper (PRD-67) */
+  --mod-family: var(--dp-berry); --mod-family-deep: #B0285A; --mod-family-on: #fff;
+  --mod-koper: #0E9C9C; --mod-koper-deep: #0A6F70; --mod-koper-on: #fff;   /* palette teal at hue 182, light enough to read as colour */
   --mod-ban: var(--dp-coral); --mod-ban-deep: var(--dp-err); --mod-ban-on: #fff;
   --mod-sim: var(--dp-leaf); --mod-sim-deep: var(--dp-ok); --mod-sim-on: #fff;
 }
-body { background: linear-gradient(180deg, var(--dp-warn-bg) 0, var(--u-bg) 560px) no-repeat, var(--u-bg); }
-.u-top { background: var(--dp-warn-bg); }
+body { background: linear-gradient(180deg, #D6EDFF 0, var(--u-bg) 560px) no-repeat, var(--u-bg); }
+.u-top { background: var(--u-surface); }
 .u-at-on { background: var(--dp-primary-soft); color: var(--dp-primary-press); }
 /* a status tag inside a narrow timeline value drops to its own line as one box; it may wrap only inside that box */
 .u-tl-rows dd .u-tag { display: inline-block; max-width: 100%; white-space: normal; }
@@ -952,17 +952,17 @@ body { background: linear-gradient(180deg, var(--dp-warn-bg) 0, var(--u-bg) 560p
    top rim. Light on a dark face (action, teal): the BOTTOM is shaded instead of the top lit, so white text keeps its
    contrast. Round chips carry a specular spot. Depth stays the solid bottom edge (DESIGN.md), not a stack of blurs. */
 :root {
-  --u-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .36 0 0 0 0 .25 0 0 0 0 .12 0 0 0 .42 -.16'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  --u-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .2 0 0 0 0 .38 0 0 0 0 .62 0 0 0 .3 -.12'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
   --u-lit: linear-gradient(180deg, rgba(255, 255, 255, .62) 0, rgba(255, 255, 255, 0) 54%);
   --u-shade: linear-gradient(180deg, rgba(255, 255, 255, .1) 0, rgba(0, 0, 0, 0) 34%, rgba(0, 24, 20, .2) 100%);
   --u-spec: radial-gradient(circle at 32% 24%, rgba(255, 255, 255, .66) 0, rgba(255, 255, 255, 0) 50%);
-  --u-rim: inset 0 2px 0 rgba(255, 255, 255, .9), inset 0 -3px 0 rgba(92, 60, 18, .07);
+  --u-rim: inset 0 2px 0 rgba(255, 255, 255, .9), inset 0 -3px 0 rgba(30, 80, 140, .07);
   --u-rim-dark: inset 0 2px 0 rgba(255, 255, 255, .26), inset 0 -2px 0 rgba(0, 0, 0, .14);
 }
-body { background-image: var(--u-grain), radial-gradient(90% 420px at 78% -60px, rgba(255, 200, 120, .45), rgba(255, 200, 120, 0) 70%), linear-gradient(180deg, #fff3d0 0, var(--u-bg) 560px);
+body { background-image: var(--u-grain), radial-gradient(90% 420px at 78% -60px, rgba(255, 214, 102, .38), rgba(255, 214, 102, 0) 70%), linear-gradient(180deg, #D6EDFF 0, var(--u-bg) 560px);
   background-repeat: repeat, no-repeat, no-repeat; }
-.u-top { background-image: var(--u-grain), linear-gradient(180deg, rgba(255, 255, 255, .5), rgba(255, 255, 255, 0)); box-shadow: 0 8px 14px -12px rgba(92, 60, 18, .45); }
-.u-tabs { background-image: var(--u-grain), linear-gradient(0deg, rgba(92, 60, 18, .05), rgba(255, 255, 255, .5)); box-shadow: 0 -8px 14px -12px rgba(92, 60, 18, .4); }
+.u-top { background-image: var(--u-grain), linear-gradient(180deg, rgba(255, 255, 255, .5), rgba(255, 255, 255, 0)); box-shadow: 0 8px 14px -12px rgba(30, 80, 140, .45); }
+.u-tabs { background-image: var(--u-grain), linear-gradient(0deg, rgba(30, 80, 140, .05), rgba(255, 255, 255, .5)); box-shadow: 0 -8px 14px -12px rgba(30, 80, 140, .4); }
 
 /* pale clay: panels, steps, options, cards */
 .u-panel, .u-step, .u-start, .u-jstage, .u-opt, .u-tipbox, .u-sign-grid figure, .u-pmap a { background-image: var(--u-lit); }
@@ -988,6 +988,18 @@ body { background-image: var(--u-grain), radial-gradient(90% 420px at 78% -60px,
 /* the header scene: paper grain over the painting and a soft shade where it meets the page */
 .u-scene { position: relative; }
 .u-scene::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: var(--u-grain); opacity: .4; filter: grayscale(1);
-  box-shadow: inset 0 -6px 8px -6px rgba(40, 24, 8, .5); }
+  box-shadow: inset 0 -6px 8px -6px rgba(13, 40, 80, .5); }
 @media (prefers-contrast: more) { body, .u-top, .u-tabs { background-image: none; } .u-scene::after { display: none; } }
 @media print { .u-panel, .u-step, .u-start, .u-opt, .u-card-link { background-image: none; box-shadow: none; } }
+
+/* PRD-77 (owner 2026-12-10: "Buat warnanya lebih cheerful jangan theme coklat atau cream", "lebih immerse"). The
+   palette is "Langit Cerah" (games/dunia-palette.css): sky page, white clay, sea-ink text, sky-blue action. The
+   departure-date button is the trip's sun: its yellow now fills the whole 48 px tap area instead of a 32 px pill
+   inside it, so what looks tappable is what is tappable, and Koper (no scene on a phone) keeps a second colour. */
+.u-kp-dateb { padding: 0 14px; min-height: 48px; display: inline-flex; align-items: center; background-clip: border-box;
+  background-image: var(--u-spec); box-shadow: 0 3px 0 #e09a12, inset 0 2px 0 rgba(255, 255, 255, .6); }
+.u-kp-dateb > span:first-child { padding-left: 0; }
+.u-kp-dateb::after { padding-right: 0; }
+.u-kp-dateb:active { transform: translateY(2px); box-shadow: 0 1px 0 #e09a12, inset 0 2px 0 rgba(255, 255, 255, .6); }
+/* the active tab's wash takes the tool's deep shade: on Beranda the sun face mixed into the page read as cream */
+.u-tabs a[aria-current="page"] { background: color-mix(in srgb, var(--m-deep, var(--u-act)) 10%, var(--u-surface)); }

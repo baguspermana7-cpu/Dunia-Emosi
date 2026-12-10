@@ -10,7 +10,7 @@ body.kv > main.u-wrap { flex: 1 1 auto; display: flex; flex-direction: column; w
 .kv-chip { display: inline-flex; align-items: center; gap: 4px; min-height: 36px; padding: 0 10px; border-radius: 99px; background: var(--u-surface); border: 1px solid var(--u-line); font-weight: 800; font-size: 15px; color: var(--u-muted); }
 .kv-chip svg { width: 18px; height: 18px; fill: currentColor; stroke: none; }
 .kv-chip.on, .kv-combo { color: #c2410c; background: #fff1e0; border-color: #fdc98f; }
-.kv-xp { color: #7a4a00; background: var(--u-money-bg); border-color: #f0d48a; }
+.kv-xp { color: #A94A08; background: var(--u-money-bg); border-color: #f0d48a; }
 .kv-combo { animation: kv-pop .3s var(--u-ease); }
 #kv-snd[aria-pressed="false"] .kv-snd-on { display: none; }
 
@@ -23,8 +23,8 @@ body:not([data-scr="kv-lesson"]) #kv-title { flex: 1 1 auto; }   /* no progress 
 .kv-mode[aria-pressed="true"] { background: var(--u-act); color: var(--u-on-act); box-shadow: 0 3px 0 var(--u-act-edge); }
 .kv-sum { margin: 12px 0 4px; }
 /* PRD-70A adult track: the size test or today's session, one panel under the summary */
-.kv-adult { display: grid; gap: 10px; margin-top: 12px; padding: 14px; border: 1px solid var(--dp-line, #DED4C2); border-radius: var(--dp-radius, 14px); background: var(--dp-surface, #FFFDF8); }
-.kv-adult p { margin: 0; color: var(--dp-ink, #2F2A25); line-height: 1.45; }
+.kv-adult { display: grid; gap: 10px; margin-top: 12px; padding: 14px; border: 1px solid var(--dp-line, #D3E3F3); border-radius: var(--dp-radius, 14px); background: var(--dp-surface, #FFFFFF); }
+.kv-adult p { margin: 0; color: var(--dp-ink, #15314B); line-height: 1.45; }
 .kv-adult .u-btn { min-height: 48px; width: 100%; }
 /* PRD-70A2: the size test asks the meaning; "Belum tahu" sits under the four options, full width */
 #kv-lesson[data-kind="place"] .kv-skip { display: block; width: 100%; min-height: 48px; margin-top: 10px; }
@@ -43,26 +43,26 @@ body:not([data-scr="kv-lesson"]) #kv-title { flex: 1 1 auto; }   /* no progress 
 .kv-node { width: 76px; height: 70px; border-radius: 50%; border: 0; cursor: pointer; display: grid; place-items: center; font: 400 26px var(--u-display); color: #fff; background: hsl(var(--h) 72% var(--l, 40%)); box-shadow: 0 7px 0 hsl(var(--h) 72% calc(var(--l, 40%) - 12%)); transition: transform 120ms var(--u-ease), box-shadow 120ms var(--u-ease); }
 .kv-node:active { transform: translateY(5px); box-shadow: 0 2px 0 hsl(var(--h) 72% calc(var(--l, 40%) - 12%)); }
 .kv-node:focus-visible { outline: 3px solid var(--u-focus); outline-offset: 4px; }
-.kv-node.kv-done { background: #f5b800; box-shadow: 0 7px 0 #b98500; color: #4a3500; }
-.kv-node.kv-lock { background: #e2dccd; box-shadow: 0 7px 0 #c2b9a3; color: #948a73; cursor: not-allowed; }
+.kv-node.kv-done { background: #f5b800; box-shadow: 0 7px 0 #b98500; color: #15314B; }
+.kv-node.kv-lock { background: #DCE7F3; box-shadow: 0 7px 0 #B9CBE0; color: #5E7690; cursor: not-allowed; }
 .kv-node svg { width: 28px; height: 28px; fill: currentColor; stroke: currentColor; stroke-width: 2; }
 .kv-node.kv-cur { outline: 5px solid hsl(var(--h) 80% 80%); outline-offset: 5px; animation: kv-pulse 1.6s ease-in-out infinite; }
 .kv-bubble { position: absolute; top: -34px; padding: 5px 14px; border-radius: 12px; background: #fff; border: 2px solid var(--u-line); font: 800 14px var(--u-font); color: hsl(var(--h) 72% calc(var(--l, 40%) - 6%)); text-transform: uppercase; letter-spacing: .04em; animation: kv-bob 1.4s ease-in-out infinite; pointer-events: none; }
 .kv-bubble::after { content: ''; position: absolute; left: 50%; bottom: -7px; width: 10px; height: 10px; background: #fff; border-right: 2px solid var(--u-line); border-bottom: 2px solid var(--u-line); transform: translateX(-50%) rotate(45deg); }
 .kv-node-stars { display: flex; gap: 1px; margin-top: 10px; }
-.kv-more { margin: 4px auto 18px; max-width: 30ch; text-align: center; font-size: 14px; font-weight: 600; color: var(--dp-ink-2, #5F574D); }   /* PRD-66B: far locked bank levels, counted not drawn */
-.kv-node-stars i { width: 16px; height: 16px; color: #ddd3bd; }
+.kv-more { margin: 4px auto 18px; max-width: 30ch; text-align: center; font-size: 14px; font-weight: 600; color: var(--dp-ink-2, #4A6278); }   /* PRD-66B: far locked bank levels, counted not drawn */
+.kv-node-stars i { width: 16px; height: 16px; color: #CFDCEA; }
 .kv-node-stars i.on { color: #f5b800; }
 .kv-node-stars svg { width: 100%; height: 100%; fill: currentColor; }
 
 /* level sheet */
-.kv-sheet { position: fixed; inset: 0; z-index: 20; display: flex; align-items: flex-end; justify-content: center; background: rgba(43, 29, 20, .45); }
+.kv-sheet { position: fixed; inset: 0; z-index: 20; display: flex; align-items: flex-end; justify-content: center; background: rgba(13, 34, 60, .45); }
 .kv-sheet-in { width: min(100%, 560px); padding: 20px 18px max(18px, env(safe-area-inset-bottom)); border-radius: 22px 22px 0 0; background: var(--u-bg); display: flex; flex-direction: column; gap: 10px; animation: kv-up .26s var(--u-ease); }
 .kv-sheet-in b { font: 400 22px var(--u-display); }
 .kv-sheet-in p { margin: 0; color: var(--u-muted); font-weight: 700; }
 .kv-sheet-words, .kv-learned { display: flex; flex-wrap: wrap; gap: 6px; }
 .kv-sheet-words span, .kv-learned span { padding: 6px 12px; border-radius: 99px; background: var(--u-surface); border: 1px solid var(--u-line); font-weight: 700; font-size: 15px; }
-.kv-learned span.kv-badge { flex-basis: 100%; border-color: #f0d48a; background: var(--u-money-bg); color: #6b4a00; font-size: 16px; padding: 10px 14px; border-radius: 14px; }
+.kv-learned span.kv-badge { flex-basis: 100%; border-color: #f0d48a; background: var(--u-money-bg); color: #A94A08; font-size: 16px; padding: 10px 14px; border-radius: 14px; }
 .kv-learned span.miss { border-color: var(--u-warn); background: var(--u-warn-bg); }
 .kv-go { width: 100%; }   /* PRD-69A: look from the shared button system in english.css (--b-*) */
 
@@ -135,7 +135,7 @@ body:not([data-scr="kv-lesson"]) #kv-title { flex: 1 1 auto; }   /* no progress 
 #kv-done:not([hidden]) { flex: 1 1 auto; display: flex; flex-direction: column; gap: 12px; justify-content: center; text-align: center; }
 #kv-done h1 { margin: 0; font: 400 30px var(--u-display); }
 .kv-stars { display: flex; justify-content: center; gap: 8px; }
-.kv-stars i { width: 72px; height: 72px; color: #e2dccd; } .kv-stars i:nth-child(2) { width: 92px; height: 92px; margin-top: -10px; }
+.kv-stars i { width: 72px; height: 72px; color: #DCE7F3; } .kv-stars i:nth-child(2) { width: 92px; height: 92px; margin-top: -10px; }
 .kv-stars i.on { color: #f5b800; animation: kv-star .5s var(--u-ease) backwards; animation-delay: calc(var(--i) * 160ms); }
 .kv-stars svg { width: 100%; height: 100%; fill: currentColor; }
 .kv-tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
@@ -161,7 +161,7 @@ body:not([data-scr="kv-lesson"]) #kv-title { flex: 1 1 auto; }   /* no progress 
 
 /* PRD-67 (owner 2026-12-06: "terlalu flat"): light from above, a picture on every unit head, locked levels keep their
    unit colour, a dotted path joins the levels, and the gap between levels is a third shorter. */
-body.kv { background: linear-gradient(180deg, #e4f1ff 0, #fdf3dc 320px, var(--u-bg) 640px) no-repeat, var(--u-bg); }
+body.kv { background: linear-gradient(180deg, #D6EDFF 0, #EAF5FF 320px, var(--u-bg) 640px) no-repeat, var(--u-bg); }
 body.kv .u-top { background: #e4f1ff; border-bottom-color: #d3e3f3; }
 .kv-unit { flex-direction: row; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 12px 12px 18px; min-height: 76px; box-sizing: border-box;
   box-shadow: 0 5px 0 hsl(var(--h) 72% calc(var(--l, 40%) - 12%)), 0 12px 22px -10px hsl(var(--h) 60% 25% / .45); }
@@ -194,7 +194,7 @@ body.kv .u-top { background: #e4f1ff; border-bottom-color: #d3e3f3; }
 .kv-hero { height: clamp(96px, 16dvh, 200px); margin: -12px -16px 0; overflow: hidden; }
 .kv-hero img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 42%;
   -webkit-mask-image: linear-gradient(180deg, #000 45%, transparent 96%); mask-image: linear-gradient(180deg, #000 45%, transparent 96%); }
-.kv-hero + .kv-modes { position: relative; margin-top: -22px; box-shadow: 0 8px 18px -12px rgba(90, 60, 20, .35); }
+.kv-hero + .kv-modes { position: relative; margin-top: -22px; box-shadow: 0 8px 18px -12px rgba(30, 80, 140, .35); }
 @media (min-width: 700px) { .kv-hero { margin: 8px 0 0; border-radius: 22px; } }
 
 /* PRD-73: child lessons (Anak kecil, Anak SD) are decorated. A scene band fades into the top of the card (the unit's own
@@ -206,8 +206,8 @@ body.kv .u-top { background: #e4f1ff; border-bottom-color: #d3e3f3; }
   -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent); mask-image: linear-gradient(to bottom, #000 55%, transparent);
   animation: kv-pan 18s ease-in-out infinite alternate; }
 @keyframes kv-pan { from { background-position: 40% 62%; } to { background-position: 60% 62%; } }
-#kv-lesson[data-deco="1"] .kv-art { filter: drop-shadow(0 6px 10px rgb(40 30 20 / .18)); }
-#kv-lesson[data-deco="1"] .kv-art.en-scene { background: var(--u-surface); border-radius: 26%; box-shadow: 0 0 0 5px #fff, 0 8px 0 rgb(40 30 20 / .12); }
+#kv-lesson[data-deco="1"] .kv-art { filter: drop-shadow(0 6px 10px rgb(13 40 80 / .18)); }
+#kv-lesson[data-deco="1"] .kv-art.en-scene { background: var(--u-surface); border-radius: 26%; box-shadow: 0 0 0 5px #fff, 0 8px 0 rgb(13 40 80 / .12); }
 @media (min-height: 521px) { .kv-ex:has(.kv-ex-art) { display: grid; grid-template-columns: auto 1fr; column-gap: 12px; align-items: center; text-align: left; } }   /* below 521 px the sentence box is hidden (line 148) */
 .kv-ex-art { grid-row: 1 / span 2; display: flex; gap: 2px; width: 64px; height: 64px; padding: 4px; border-radius: 14px; background: var(--u-surface); box-shadow: 0 0 0 3px #fff; }
 .kv-ex-art[data-n="2"] { width: 104px; }
@@ -215,6 +215,6 @@ body.kv .u-top { background: #e4f1ff; border-bottom-color: #d3e3f3; }
 .kv-ex-art .ea-cap { display: none; } .kv-ex-art img, .kv-ex-art svg { max-width: 100%; max-height: 100%; }
 body[data-kid="1"] .kv-letter { border: 6px solid #fff;
   background-image: radial-gradient(circle at 22% 24%, rgb(255 255 255 / .32) 0 7%, transparent 8%), radial-gradient(circle at 80% 74%, rgb(255 255 255 / .22) 0 10%, transparent 11%), radial-gradient(circle at 78% 20%, rgb(255 255 255 / .28) 0 4%, transparent 5%);
-  box-shadow: 0 8px 0 hsl(var(--h) 72% calc(var(--l, 40%) - 12%)), 0 14px 22px rgb(40 30 20 / .18); }
+  box-shadow: 0 8px 0 hsl(var(--h) 72% calc(var(--l, 40%) - 12%)), 0 14px 22px rgb(13 40 80 / .18); }
 @media (prefers-reduced-motion: reduce) { #kv-lesson[data-deco="1"] .kv-stage::before { animation: none; } }
 @media (max-height: 520px) { #kv-lesson[data-deco="1"] .kv-stage::before { height: 30%; } }

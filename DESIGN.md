@@ -23,6 +23,13 @@ Ungu `#8B5CF6` di sini **bukan** ungu-default AI: ia dipilih pemilik untuk
 tema claymorphism aplikasi ini dan dipasangkan dengan krem hangat, bukan dengan
 abu-abu dingin. Jangan menggantinya karena kelihatan familiar.
 
+Halaman English Adventure dan UAE (8 halaman yang memuat `games/dunia-palette.css`) memakai palet sendiri,
+**"Langit Cerah"** (PRD-77, pemilik 2026-12-10: "Buat warnanya lebih cheerful jangan theme coklat atau cream
+semacamnya"). Latarnya langit pagi `#F2F8FF`, kartunya putih, garisnya `#D3E3F3`, dan teksnya tinta laut `#15314B`.
+Tombol aksi biru langit `#1866C7`. Aksennya kuning matahari, koral, merah muda, toska, dan hijau daun. Di halaman
+itu dilarang coklat atau krem sebagai latar, permukaan, atau bayangan; bayangan memakai biru dingin
+`rgba(30, 80, 140, a)`. Gerbang: `tools/qa-prd77-cheerful.mjs`.
+
 HUD punya keluarga tokennya sendiri (`--duh-*` di `games/du-hud.css`): tiap warna
 tombol clay dipecah jadi `-top` / `-face` / `-edge` supaya tepi tiga dimensinya
 konsisten. Tombol baru mengambil tiga-tiganya, bukan satu warna datar.

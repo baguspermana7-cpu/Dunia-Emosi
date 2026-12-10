@@ -25,18 +25,24 @@
     // PRD-76 light: the sun sits at SUN; a tower's face away from it is in shade (a darker side strip), the edge facing
     // it catches a bright line, every face darkens toward the ground (gradient per colour), glass carries one diagonal
     // reflection band. A second, hazier skyline stands behind (aerial perspective).
-    var FILL = ['#3f86b0', '#5f9fc6', '#c4723c'], DARK = ['#336f9a', '#4b88b2', '#a65f30'], BASE = 206
-    function tower(t) {
+    var FILL = ['#4fa3e0', '#ff7a4a', '#22bf98', '#ffc83d'], DARK = ['#2f7dbf', '#e0582a', '#139a7a', '#e09a12'], LIGHT = ['#9fd3ff', '#ffab8c', '#7fe3c8', '#ffe38a'], BASE = 206, DD = 12, DY = 7
+    function tower(t, i) {
+      // PRD-77: every second blue tower is sun yellow, so the city does not melt into the blue sky
+      if (t[3] === 0 && i % 2) t = [t[0], t[1], t[2], 3, t[4]]
       // towers under the sun stay below its disk, so the sun is never hidden
       var hgt = (t[0] < SUN[0] + 60 && t[0] + t[1] > SUN[0] - 60) ? Math.min(t[2], BASE - SUN[1] - 64) : t[2]
       t = [t[0], t[1], hgt, t[3], hgt < t[2] ? 0 : t[4]]
       var x = t[0], w = t[1], y = BASE - t[2], f = 'url(#usc-f' + t[3] + ')', d = DARK[t[3]], top = ''
       var lit = x + w / 2 < SUN[0], sw = Math.round(w * 0.26), sx = lit ? x : x + w - sw, ex = lit ? x + w - 2 : x
+      // PRD-77 volume: the side away from the sun shows as a receding face (darker), a flat roof shows its lit top
+      var k = lit ? -DD : DD, e0 = lit ? x : x + w
+      var side = '<path d="M' + e0 + ' ' + y + 'l' + k + ' ' + (-DY) + 'V' + (BASE - DY) + 'L' + e0 + ' ' + BASE + 'Z" fill="' + d + '"/>'
+      if (t[4] === 0) top = '<path d="M' + x + ' ' + y + 'h' + w + 'l' + k + ' ' + (-DY) + 'h' + (-w) + 'Z" fill="' + LIGHT[t[3]] + '"/>'
       if (t[4] === 1) top = '<rect x="' + (x + w * 0.18) + '" y="' + (y - 16) + '" width="' + (w * 0.64) + '" height="17" fill="' + FILL[t[3]] + '"/>'
       if (t[4] === 2) top = '<path d="M' + x + ' ' + (y + 1) + 'L' + (x + w) + ' ' + (y - 22) + 'V' + (y + 1) + 'Z" fill="' + FILL[t[3]] + '"/>'
       if (t[4] === 3) top = '<path d="M' + x + ' ' + (y + 1) + 'A' + (w / 2) + ' ' + (w / 3) + ' 0 0 1 ' + (x + w) + ' ' + (y + 1) + 'Z" fill="' + FILL[t[3]] + '"/>'
       if (t[4] === 4) top = '<path d="M' + (x + w / 2 - 3) + ' ' + (y + 1) + 'L' + (x + w / 2) + ' ' + (y - 34) + 'L' + (x + w / 2 + 3) + ' ' + (y + 1) + 'Z" fill="' + FILL[t[3]] + '"/>'
-      return top + '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + t[2] + '" fill="' + f + '"/>' +
+      return side + top + '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + t[2] + '" fill="' + f + '"/>' +
         '<rect x="' + (x + 6) + '" y="' + (y + 8) + '" width="' + (w - 12) + '" height="' + (t[2] - 14) + '" fill="url(#usc-win)"/>' +
         '<rect x="' + (x + 6) + '" y="' + (y + 8) + '" width="' + (w - 12) + '" height="' + (t[2] - 14) + '" fill="url(#usc-glint)"/>' +
         '<rect x="' + sx + '" y="' + y + '" width="' + sw + '" height="' + t[2] + '" fill="' + d + '" fill-opacity=".55"/>' +
@@ -44,11 +50,11 @@
     }
     function cloud(x, y, s) {
       return '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')"><path d="M0 22q4-16 22-14q8-14 26-8q14-8 26 4q18-2 20 18z" fill="url(#usc-cloud)"/>' +
-        '<path d="M2 22h90" stroke="#c9b9a6" stroke-opacity=".5" stroke-width="2" stroke-linecap="round"/></g>'
+        '<path d="M2 22h90" stroke="#b5d4ee" stroke-opacity=".5" stroke-width="2" stroke-linecap="round"/></g>'
     }
     function far(t, i) {
       var h = Math.round(t[2] * 0.72 + 18), x = t[0] + 34, w = Math.round(t[1] * 0.8)
-      return '<rect x="' + x + '" y="' + (BASE - h) + '" width="' + w + '" height="' + h + '" fill="' + (i % 2 ? '#8db9d0' : '#a6c9d9') + '"/>'
+      return '<rect x="' + x + '" y="' + (BASE - h) + '" width="' + w + '" height="' + h + '" fill="' + (i % 2 ? '#93c9ec' : '#b0d8f2') + '"/>'
     }
     function palm(x, s) {
       var fr = [-150, -112, -68, -30, 8].map(function (a) {
@@ -70,16 +76,16 @@
         '<path d="M986 103l42 42" stroke="#d52b2b" stroke-width="9"/>'
     }[m] || ''
     var svg = '<svg class="u-scene-art" viewBox="0 0 1600 260" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">' +
-      '<defs><linearGradient id="usc-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6fb8d9"/><stop offset=".58" stop-color="#bfe0e6"/><stop offset="1" stop-color="#ffd29a"/></linearGradient>' +
-      '<radialGradient id="usc-glow"><stop offset="0" stop-color="#fff0c8" stop-opacity=".95"/><stop offset=".35" stop-color="#ffc46b" stop-opacity=".5"/><stop offset="1" stop-color="#ffc46b" stop-opacity="0"/></radialGradient>' +
-      '<radialGradient id="usc-sun" cx=".4" cy=".35"><stop offset="0" stop-color="#ffe7a8"/><stop offset=".55" stop-color="#ffab52"/><stop offset="1" stop-color="#f47a2e"/></radialGradient>' +
+      '<defs><linearGradient id="usc-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4fb0ff"/><stop offset=".6" stop-color="#a9ddff"/><stop offset="1" stop-color="#e6f6ff"/></linearGradient>' +
+      '<radialGradient id="usc-glow"><stop offset="0" stop-color="#fff0c8" stop-opacity=".95"/><stop offset=".35" stop-color="#ffe38a" stop-opacity=".55"/><stop offset="1" stop-color="#ffe38a" stop-opacity="0"/></radialGradient>' +
+      '<radialGradient id="usc-sun" cx=".4" cy=".35"><stop offset="0" stop-color="#ffe7a8"/><stop offset=".55" stop-color="#ffd23d"/><stop offset="1" stop-color="#ffab1f"/></radialGradient>' +
       FILL.map(function (c, i) { return '<linearGradient id="usc-f' + i + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + c + '"/><stop offset="1" stop-color="' + DARK[i] + '"/></linearGradient>' }).join('') +
       '<linearGradient id="usc-glint" x1="0" y1="0" x2="1" y2="1"><stop offset=".3" stop-color="#fff" stop-opacity="0"/><stop offset=".42" stop-color="#fff" stop-opacity=".28"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient>' +
-      '<linearGradient id="usc-haze" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbe9cc" stop-opacity="0"/><stop offset="1" stop-color="#fbe9cc" stop-opacity=".75"/></linearGradient>' +
-      '<linearGradient id="usc-dune1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd089"/><stop offset="1" stop-color="#e5a24f"/></linearGradient>' +
-      '<linearGradient id="usc-dune2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f2b25e"/><stop offset="1" stop-color="#c97f2e"/></linearGradient>' +
-      '<linearGradient id="usc-road" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a433f"/><stop offset=".25" stop-color="#635a54"/><stop offset="1" stop-color="#524a45"/></linearGradient>' +
-      '<linearGradient id="usc-cloud" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffaf0"/><stop offset="1" stop-color="#e9ddd0"/></linearGradient>' +
+      '<linearGradient id="usc-haze" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e6f6ff" stop-opacity="0"/><stop offset="1" stop-color="#e6f6ff" stop-opacity=".8"/></linearGradient>' +
+      '<linearGradient id="usc-dune1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#f5b94f"/></linearGradient>' +
+      '<linearGradient id="usc-dune2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffcf6b"/><stop offset="1" stop-color="#eaa63a"/></linearGradient>' +
+      '<linearGradient id="usc-road" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b424c"/><stop offset=".25" stop-color="#58606b"/><stop offset="1" stop-color="#454c57"/></linearGradient>' +
+      '<linearGradient id="usc-cloud" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d9eefb"/></linearGradient>' +
       '<linearGradient id="usc-trunk" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#a8733c"/><stop offset="1" stop-color="#6e4520"/></linearGradient>' +
       '<pattern id="usc-win" width="12" height="24" patternUnits="userSpaceOnUse"><rect width="7" height="5" fill="#eaf6ff" fill-opacity=".3"/><rect y="12" width="7" height="5" fill="#eaf6ff" fill-opacity=".22"/><rect y="21" width="12" height="2" fill="#0b2a3c" fill-opacity=".1"/></pattern></defs>' +
       '<rect width="1600" height="260" fill="url(#usc-sky)"/>' +
@@ -87,11 +93,11 @@
       [[120, 30, 1.1], [380, 56, .8], [1240, 26, 1.2], [1460, 60, .85], [560, 18, .7]].filter(function (c) { return Math.abs(c[0] + 50 - SUN[0]) > 140 }).map(function (c) { return cloud(c[0], c[1], c[2]) }).join('') +
       T.filter(function (t) { return !(t[0] + 34 < SUN[0] + 70 && t[0] + 34 + t[1] > SUN[0] - 70) }).map(far).join('') +
       '<rect y="120" width="1600" height="88" fill="url(#usc-haze)"/>' +
-      '<path d="M0 206h1600" stroke="#9fbccb" stroke-width="2"/>' + T.map(tower).join('') +
+      '<path d="M0 206h1600" stroke="#b8dcf2" stroke-width="2"/>' + T.map(tower).join('') +
       '<path d="M0 200q200-30 420 6t460-4q240-34 420 2t300 4V230H0z" fill="url(#usc-dune1)"/>' +
-      '<path d="M0 200q200-30 420 6t460-4q240-34 420 2t300 4" fill="none" stroke="#fff1cf" stroke-opacity=".8" stroke-width="2"/>' +
+      '<path d="M0 200q200-30 420 6t460-4q240-34 420 2t300 4" fill="none" stroke="#fff6d6" stroke-opacity=".8" stroke-width="2"/>' +
       '<path d="M0 214q260-18 560 2t620-6q240-10 420 4V232H0z" fill="url(#usc-dune2)"/>' +
-      '<rect y="212" width="1600" height="12" fill="#4a9f4e"/>' +
+      '<rect y="212" width="1600" height="12" fill="#3dbb6b"/><rect y="212" width="1600" height="2" fill="#c9f7c8"/>' +
       [180, 470, 540, 860, 1130, 1420].map(function (x, i) { return palm(x, i % 2 ? 0.86 : 1) }).join('') + acc +
       '<rect y="224" width="1600" height="36" fill="url(#usc-road)"/><path d="M0 242h1600" stroke="#ffd34d" stroke-width="4" stroke-dasharray="34 26"/></svg>'
     var box = document.createElement('div')
