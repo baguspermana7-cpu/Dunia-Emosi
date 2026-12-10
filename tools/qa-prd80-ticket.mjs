@@ -98,6 +98,25 @@ try {
     await p.reload({ waitUntil: 'load' }); await sleep(800)
     const got = await p.evaluate(() => { const pc = document.querySelector('#menu-docs .rl-pct'); return pc ? parseInt(pc.textContent) : null })
     ok(got === want && want > 0, `T3 relokasi 390x844 with 3 Dokumen steps done: big percent ${got} %, want ${want} %`)
+    // the other three tracks with progress: Visa 3 steps, Koper 5 items, SIM 2 steps
+    const wants = await p.evaluate(() => {
+      const F = UAEFlow, K = UAEStore.KEYS, out = {}
+      const fd = UAEFamily.build([{ name: 'Anak 1', stage: 'g2' }, { name: 'Anak 2', stage: 'g2' }])
+      let f = F.migrate(UAEStore.read(K.family, {})); fd.steps.slice(0, 3).forEach(s => { f = F.apply(f, s.id, { status: 'done' }) }); UAEStore.write(K.family, f)
+      out.family = Math.round(3 / fd.steps.length * 100)
+      const items = [].concat(...UAEKoper.groups.map(g => g.items)).filter(x => x.loc !== 'jangan' && x.who !== 'suami')
+      const kv = UAEStore.read(K.koper, {}) || {}, got = Object.assign({}, kv.got); items.slice(0, 5).forEach(x => { got[x.id] = true })
+      UAEStore.write(K.koper, Object.assign({}, kv, { got })); out.koper = Math.round(5 / items.length * 100)
+      const sv = UAEQuiz.migrate(UAEStore.read(K.sim, {})); let sp = sv.process || { steps: {} }
+      UAESim.process.steps.slice(0, 2).forEach(s => { sp = F.apply(sp, s.id, { status: 'done' }) })
+      UAEStore.write(K.sim, Object.assign({}, sv, { process: sp })); out.sim = Math.round(2 / UAESim.process.steps.length * 100)
+      return out
+    })
+    await p.reload({ waitUntil: 'load' }); await sleep(800)
+    for (const k of ['family', 'koper', 'sim']) {
+      const g = await p.evaluate(k => { const pc = document.querySelector('#menu-' + k + ' .rl-pct'); return pc ? parseInt(pc.textContent) : null }, k)
+      ok(g === wants[k] && wants[k] > 0, `T3 relokasi 390x844 with progress on ${k}: big percent ${g} %, want ${wants[k]} %`)
+    }
     await p.close()
   }
 } finally { await b.close() }

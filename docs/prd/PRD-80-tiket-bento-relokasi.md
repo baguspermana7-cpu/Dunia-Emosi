@@ -39,7 +39,7 @@ video referensi dipelajari frame per frame. Referensi itu punya ciri:
 |---|---|
 | T1 tiket: CGK/AUH, tiga tanggal terisi, hari, total sama dengan hitungan tracker, 4 segmen | `tools/qa-prd80-ticket.mjs` |
 | T2 enam halaman: tanpa skyline, tanpa Fredoka, tanpa butiran, tanpa tepi clay (gradien boleh) | sama |
-| T3 bento: 5 kartu tidak bertumpuk, tinggi >= 64 px; persen >= 24 px sama dengan hitungan; 3 langkah Dokumen selesai terbaca 14 % | sama |
+| T3 bento: 5 kartu tidak bertumpuk, tinggi >= 64 px; persen >= 24 px sama dengan hitungan; dengan progres nyata: Dokumen 3 langkah = 14 %, Visa 3 langkah = 7 %, Koper 5 barang = 9 %, SIM 2 langkah = 18 % | sama |
 | T4 teks kepala tiket >= 4,5:1 di titik gradien tergelap dan terterang | sama |
 | T5 label tiket diterjemahkan di EN | sama |
 | T6 0 galat, 0 geser ke samping, 390x844 dan 1280x800 | sama |
@@ -70,6 +70,7 @@ video referensi dipelajari frame per frame. Referensi itu punya ciri:
   skor latihan teori.
 - Video referensi adalah aplikasi desktop. Yang diadopsi adalah bahasa visualnya (bento, angka besar, bar bertumpuk,
   centang bulat), bukan tata letak desktopnya.
+- Persen Visa, Koper, dan SIM dengan progres nyata ditambahkan ke T3 pada 2026-12-11.
 - Selera pemilik belum terbukti sampai pemilik melihat hasilnya di HP.
 
 ## 6. Angka gate
@@ -78,7 +79,7 @@ Semua dijalankan pada kode baru (port 8097), 390x844, 844x390, dan 1280x800 sesu
 
 | Gate | Hasil |
 |---|---|
-| `qa-prd80-ticket` | 44/0 (kode lama v65.82: 12/26) |
+| `qa-prd80-ticket` | 47/0 (kode lama v65.82: 12/26). Mutasi persen Koper ke 0 gagal: "0 %, want 9 %". |
 | `qa-prd59-uae` | 176/0 |
 | `qa-prd59-audit` | 123/0 |
 | `qa-prd59-ux` | 36/0 |
