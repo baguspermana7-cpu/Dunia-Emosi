@@ -279,6 +279,8 @@ if [ "${CI_SMOKE:-}" = "1" ]; then
   run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd76-material.mjs
   echo "== English and UAE pages wear Langit Cerah: no brown or cream, the scene has volume, the classroom is lit, wide English home in two columns (PRD-77)"
   run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd77-cheerful.mjs
+  echo "== Wide UAE pages: list rows reach their list edge, waiting steps are calm not red (PRD-78)"
+  run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd78-rows.mjs
   echo "== English \"Rangkai\": the English sentence built from the Indonesian one, tiers R1-R5, by taps (PRD-66A)"
   run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd66a-compose-page.mjs
   echo "== English home and Kosakata are not flat: a scene, pictures per unit, three hues, locked levels keep their colour (PRD-67)"
