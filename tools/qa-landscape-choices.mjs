@@ -41,7 +41,10 @@ const GAMES = [
   // v65.01: the round the dice gave hid the bug (CI red only on a long word). worstFn sets the longest word in the
   // bank (12 letters) plus the 6 extra tiles of "hard": 18 tiles and 12 slots must fit.
   { n: 8, init: 'initGame8', screen: 'screen-game8', choiceSel: '#g8-letters .g8-letter-btn', worstFn: 'g8State.currentWord="PERPUSTAKAAN";g8State.userInput=[];g8State.availableLetters="PERPUSTAKAANWMQXZB".split("");renderG8Slots();renderG8Letters()' },
-  { n: 11, init: 'initGame11', screen: 'screen-game11', choiceSel: '#g11-choices .sci-choice' },
+  // 2026-12-12: CI went red at random on G11 (answers at y 441 in a 360 px screen): a counting question drew every picture
+  // at min(30vh, 120px), so four stars wrapped to two rows and pushed the answers and the question off screen. worstFn
+  // shows the question with the most pictures in the pool (9), and the question line must be on screen too.
+  { n: 11, init: 'initGame11', screen: 'screen-game11', choiceSel: '#g11-choices .sci-choice', textSel: '#g11-question', worstFn: '(()=>{const q=g11AllQuestions().filter(q=>q.visual&&q.visual.length).sort((a,b)=>b.visual.length-a.visual.length)[0];g11State.pool=[q];g11State.idx=0;g11State.total=1;g11ShowQuestion()})()' },
 ];
 
 const LANDSCAPES = [{ w: 760, h: 360 }, { w: 812, h: 375 }];

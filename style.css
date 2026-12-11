@@ -8499,7 +8499,14 @@ button:disabled, [aria-disabled="true"] {
   #screen-game11.active { display:grid !important; grid-template-columns:minmax(0,1fr) minmax(0,1.2fr); column-gap:20px; row-gap:8px; align-items:center; justify-items:center; align-content:start; }
   #screen-game11 > .game-header, #screen-game11 > .progress-bar-wrap, #screen-game11 > #g11-explain, #screen-game11 > #g11-lanjut { grid-column:1 / -1; width:100%; }
   #screen-game11 > #g11-emoji { grid-column:1; grid-row:3; margin:0; font-size:min(30vh, 110px) !important; }
-  #screen-game11 > #g11-emoji .ui-sprite, #screen-game11 > #g11-emoji img { height:min(30vh, 120px) !important; width:auto !important; }
+  #screen-game11 > #g11-emoji .ui-sprite, #screen-game11 > #g11-emoji img { height:var(--g11-sz, min(30vh, 120px)) !important; width:auto !important; }
+  /* a counting question shows up to 9 pictures: they share one or two short rows, so the answers and the question stay
+     on screen (four stars at 108 px wrapped to two rows and pushed the answers to y 441 in a 360 px screen) */
+  #screen-game11 > #g11-emoji { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; row-gap:4px; max-width:100%; }
+  #screen-game11 > #g11-emoji:has(img:nth-child(2)) { --g11-sz:min(24vh, 88px); }
+  #screen-game11 > #g11-emoji:has(img:nth-child(3)) { --g11-sz:min(17vh, 60px); }
+  #screen-game11 > #g11-emoji:has(img:nth-child(5)) { --g11-sz:min(13vh, 46px); }
+  #screen-game11 > #g11-emoji:has(img:nth-child(7)) { --g11-sz:min(11vh, 40px); }
   #screen-game11 > #g11-question { grid-column:1; grid-row:4; margin:0; }
   #screen-game11 > #g11-choices { grid-column:2; grid-row:3 / span 2; display:grid !important; grid-template-columns:1fr 1fr; gap:10px; width:100%; margin:0; }
   #screen-game11 > #g11-lanjut { width:auto; }

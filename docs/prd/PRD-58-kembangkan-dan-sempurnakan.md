@@ -558,3 +558,16 @@ mudah dilihat dan valid." Dua agen audit read-only; laporan lengkap: `PRD-58-aud
     animals/frog) but these emoji are used on Pokemon pages, where a `lib:` value stays an emoji (owner rule
     2026-09-27). Needs art in the main DB or an owner decision on that rule.
   - full moon, baby chick, volleyball, clover/herb, steam locomotive (364 uses): no correct picture exists. New art.
+
+## G11 Kuis Sains: soal hitung di layar miring (2026-12-12)
+
+CI v65.86 merah secara acak di `qa-landscape-choices` G11 760x360: jawaban di y 441 pada layar 360 px. Commit yang sama
+lolos di run lain. Penyebabnya soal hitung ("Ada berapa bintang?"). Di layar miring setiap gambar dibuat setinggi
+`min(30vh, 120px)` tanpa melihat jumlahnya, sehingga empat bintang turun ke dua baris dan mendorong jawaban serta
+teks soal ke luar layar. Probe 200 ronde menemukan 2 kasus; soal ini muncul di pool secara acak.
+
+- Perbaikan: ukuran gambar mengikuti jumlahnya lewat `--g11-sz`: 1 gambar 120 px, 2 gambar 88 px, 3-4 gambar 60 px,
+  5-6 gambar 46 px, 7-9 gambar 40 px, dalam satu atau dua baris. Jumlah `!important` di `style.css` tidak bertambah.
+- Gate: G11 di `qa-landscape-choices` kini memakai `worstFn` (soal dengan gambar terbanyak di pool, 9 pelampung) dan
+  `textSel` (teks soal wajib di layar). Kode lama gagal 4 dari 4 ukuran miring (jawaban di y 588, soal di y 909).
+  Kode baru 6/6. Probe 300 ronde acak: 0 kasus.
