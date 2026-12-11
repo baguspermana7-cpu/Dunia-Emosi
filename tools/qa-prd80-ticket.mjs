@@ -119,6 +119,28 @@ try {
     }
     await p.close()
   }
+  // T8 tool pages show progress as one huge numeral (owner's reference video: "80 %", "5/5"), the total small beside it;
+  // the whole text still reads "N dari M" (the go-bar and screen readers copy it) and "N of M" in English
+  for (const [pg, id] of [['pindah-abudhabi', 'sum-done'], ['visa-keluarga-uae', 'sum-done'], ['koper-uae', 'kp-done']]) for (const [vw, vh] of [[320, 700], [390, 844]]) {
+    const p = await b.newPage(); await p.setViewport({ width: vw, height: vh, isMobile: true, hasTouch: true })
+    const errs = []; p.on('pageerror', e => errs.push(e.message))
+    await p.goto(BASE + '/games/' + pg + '.html', { waitUntil: 'load' }); await sleep(900)
+    const r = await p.evaluate(id => {
+      const el = document.getElementById(id), n = el && el.querySelector('.rl-n'), tile = el && el.closest('.u-panel')
+      const t = el ? el.textContent.replace(/\s+/g, ' ').trim() : ''
+      const tr = tile && tile.getBoundingClientRect(), nr = n && n.getBoundingClientRect()
+      return { t, px: n ? parseFloat(getComputedStyle(n).fontSize) : 0, n: n ? n.textContent.trim() : null, inTile: !!(tr && nr && nr.right <= tr.right + .5 && nr.left >= tr.left - .5), sx: document.scrollingElement.scrollWidth - innerWidth }
+    }, id)
+    const m = /^(\d+) dari (\d+)/.exec(r.t)
+    ok(!!m && r.n === m[1] && r.px >= 36 && r.inTile && r.sx <= 0 && !errs.length, `T8 ${pg} ${vw}x${vh}: "${r.t}", numeral "${r.n}" ${r.px} px, inside its tile ${r.inTile}, sideways ${r.sx}, errors ${errs.length}`)
+    if (vw === 390) {
+      await p.evaluate(() => window.UAEI18N && window.UAEI18N.set('en')); await sleep(500)
+      const en = await p.evaluate(id => document.getElementById(id).textContent.replace(/\s+/g, ' ').trim(), id)
+      ok(/^\d+ of \d+/.test(en) && !/dari/.test(en), `T8 ${pg} EN: "${en}"`)
+      await p.evaluate(() => window.UAEI18N && window.UAEI18N.set('id'))
+    }
+    await p.close()
+  }
 } finally { await b.close() }
 console.log(`qa-prd80-ticket: ${pass} passed, ${fail} failed`)
 process.exit(fail ? 1 : 0)

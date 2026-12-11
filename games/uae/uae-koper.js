@@ -91,7 +91,8 @@
     }).join('') || '<p class="u-muted u-sec">Semua barang di saringan ini sudah siap.</p>'
     var tb = $('kp-todo'); if (tb) tb.setAttribute('aria-pressed', String(!!saved.todo))
     var pk = all.filter(packable), d = pk.filter(got).length
-    $('kp-done').textContent = d + ' dari ' + pk.length
+    // PRD-80 T8: one huge numeral, the total small beside it; the whole text still reads "N dari M"
+    $('kp-done').innerHTML = '<span class="rl-n">' + d + '</span> <small class="rl-of">dari ' + pk.length + '</small>'
     $('kp-bar').style.setProperty('--p', pk.length ? d / pk.length : 0)
     document.querySelectorAll('#groups [data-part]').forEach(function (e) { e.indeterminate = true })
     var wb = $('kp-who')

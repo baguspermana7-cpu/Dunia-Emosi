@@ -226,6 +226,20 @@ body.rl:not(.rl-home) :is(.u-panel, .u-step, .u-pmap a, .u-pmap li > span, .u-kp
 body.rl .u-stats .u-nw { white-space: normal; }
 body.rl .u-stats > .u-panel > b { display: block; margin-top: 4px; font-size: clamp(18px, 5.6vw, 24px); overflow-wrap: anywhere; line-height: 1.05; font-weight: 900; letter-spacing: -.02em; color: var(--rl-ink); font-variant-numeric: tabular-nums; }
 body.rl .u-stats > .u-stat-wide > b { font-size: 22px; color: var(--u-money, #A94A08); }
+/* PRD-80 T8: progress is one huge numeral with the total small beside it (reference: "80 %", "5/5") */
+body.rl .rl-n { font-size: clamp(36px, 11vw, 44px); line-height: 1; font-weight: 900; letter-spacing: -.03em; color: var(--rl-ink); font-variant-numeric: tabular-nums; }
+body.rl .rl-of { font-size: 15px; font-weight: 700; letter-spacing: 0; color: var(--rl-sub); white-space: nowrap; }
+/* Koper's count row sits above the first tick box: keep the big numeral without pushing that box under the tab bar (qa-prd59-ux U5) */
+body.rl #kp-sum .rl-n { line-height: .8; }
+body.rl #kp-sum > .u-panel:first-child { position: relative; padding-top: 8px; padding-bottom: 18px; }
+body.rl #kp-sum ~ #kp-tips { margin-top: 8px; }
+body.rl #kp-who { margin-bottom: 0; }
+body.rl #kp-who + #kp-sum { margin-top: 4px; }
+/* the date button was the old yellow clay pill spilling out of the card: now an outline pill in the module colour, inside the card */
+body.rl .u-kp-dateb { min-height: 48px; margin: -6px 0 -6px auto; align-self: center; padding: 0 16px; border: 1.5px solid var(--h1, #0B7A7A); border-radius: 999px; background: #fff; box-shadow: none; color: var(--h1, #0B7A7A); }
+body.rl .u-kp-dateb:active { transform: none; box-shadow: none; background: color-mix(in srgb, var(--h1, #0B7A7A) 10%, #fff); }
+body.rl #kp-sum > .u-panel:first-child > .u-progress { position: absolute; left: 12px; right: 12px; bottom: 7px; margin: 0; }
+body.rl #kp-tips + nav { margin-top: 14px; }
 body.rl .u-stats > .u-panel > b.u-empty { font-weight: 600; color: var(--rl-sub); }   /* an empty value is a calm dash (qa-prd69-uae-ui U1e) */
 body.rl .u-stats .u-progress { height: 6px; margin-top: 8px; border-radius: 3px; background: color-mix(in srgb, var(--h1, #1A64C0) 14%, #fff); }
 body.rl .u-stats .u-progress > i { background: var(--h1, #1A64C0); border-radius: 3px; }

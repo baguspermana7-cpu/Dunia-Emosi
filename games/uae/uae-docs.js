@@ -121,7 +121,8 @@
     // money still to prepare counts only steps not done (as its tooltip says); spent and employer-paid count every step
     var p = F.progress(D.steps, saved), mAll = F.money(D.steps, saved, fx()), m = F.money(D.steps, saved, fx(), function (s) { return F.state(saved, s.id).status !== 'done' })
     m.actual = mAll.actual; m.employer = mAll.employer
-    $('sum-done').textContent = p.done + ' dari ' + p.n
+    // PRD-80 T8: one huge numeral, the total small beside it; the whole text still reads "N dari M"
+    $('sum-done').innerHTML = '<span class="rl-n">' + p.done + '</span> <small class="rl-of">dari ' + p.n + '</small>'
     $('sum-bar').style.setProperty('--p', p.n ? p.done / p.n : 0)
     $('sum-items').textContent = p.items.checked + ' dari ' + p.items.total + ' berkas siap'
     $('sum-money').innerHTML = moneyHtml(m)

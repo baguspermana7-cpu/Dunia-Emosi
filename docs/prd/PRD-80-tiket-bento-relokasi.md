@@ -44,6 +44,7 @@ video referensi dipelajari frame per frame. Referensi itu punya ciri:
 | T5 label tiket diterjemahkan di EN | sama |
 | T6 0 galat, 0 geser ke samping, 390x844 dan 1280x800 | sama |
 | T7 kepala halaman alat bergradien modul; teksnya dan teks stub >= 4,5:1 di setiap titik | sama |
+| T8 halaman alat (Dokumen, Visa, Koper): progres tampil sebagai satu angka raksasa (>= 36 px, di dalam ubinnya pada 320 px) dengan "dari N" kecil; teks lengkap tetap "N dari M", dan "N of M" di EN | sama |
 
 ## 4. Hasil
 
@@ -71,6 +72,7 @@ video referensi dipelajari frame per frame. Referensi itu punya ciri:
 - Video referensi adalah aplikasi desktop. Yang diadopsi adalah bahasa visualnya (bento, angka besar, bar bertumpuk,
   centang bulat), bukan tata letak desktopnya.
 - Persen Visa, Koper, dan SIM dengan progres nyata ditambahkan ke T3 pada 2026-12-11.
+- T8 (2026-12-11): angka progres raksasa di halaman alat, ciri "angka besar" dari video referensi yang sebelumnya hanya ada di Beranda. Kode lama gagal 6 dari 6 cek ukuran.
 - Selera pemilik belum terbukti sampai pemilik melihat hasilnya di HP.
 
 ## 6. Angka gate

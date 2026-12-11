@@ -41,6 +41,8 @@ bahasa dokumen perjalanan:
   - "Dikerjakan sekarang" sebagai satu kartu checklist dengan centang bulat;
   - bagian panjang di atas kartu besar.
 - **Kepala halaman alat.** Gradien modul gelap; teks putih minimal 5,15:1 di setiap titik gradien.
+- **Angka progres.** Di halaman alat, progres tampil sebagai satu angka raksasa (`.rl-n`, 36-44 px) dengan "dari N"
+  kecil (`.rl-of`). Teks lengkapnya tetap "N dari M" supaya bilah lanjut dan pembaca layar bisa menyalinnya.
 - **Font.** Judul Nunito 900, tanpa Fredoka.
 - **Ukuran teks.** Minimal 14 px, termasuk label huruf kapital.
 
