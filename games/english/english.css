@@ -99,6 +99,10 @@ button.en-slot { cursor: pointer; }
 @media (max-height: 480px) {
   .en-prompt { grid-template-columns: 112px minmax(0, 1fr); gap: 12px; }
   .en-prompt.en-noart { grid-template-columns: 1fr; }
+  /* three pictures of a plural word need a wider picture column, else they spill over the text (qa-prd60 60D landscape) */
+  .en-prompt:has(.en-pics-n) { grid-template-columns: 224px minmax(0, 1fr); }
+  .en-pics-n { gap: 6px; flex-wrap: nowrap; }
+  .en-pics-n .en-pic { width: 64px; height: 64px; }
   .en-art { min-height: 0; padding: 6px; }
   .en-art-topic .en-topic { width: 64px; height: 64px; }
   .en-art-cap { font-size: 12px; }
@@ -197,7 +201,7 @@ button.en-slot { cursor: pointer; }
   #scr-lesson .ea-leaf-txt { font-size: calc(var(--sz) * .19); }
   #scr-lesson .en-pic { width: clamp(96px, min(70cqh, 80cqw), 280px); height: clamp(96px, min(70cqh, 80cqw), 280px); }
   #scr-lesson .en-art-topic .en-topic { width: clamp(96px, min(60cqh, 70cqw), 200px); height: clamp(96px, min(60cqh, 70cqw), 200px); }
-  #scr-lesson .en-pics-n .en-pic { width: clamp(64px, min(40cqh, 28cqw), 130px); height: clamp(64px, min(40cqh, 28cqw), 130px); }
+  #scr-lesson .en-pics-n .en-pic { width: clamp(64px, min(40cqh, 42cqw), 150px); height: clamp(64px, min(40cqh, 42cqw), 150px); }   /* three pictures fill the panel: 2 + 1 on a tall panel, not three thumbnails in a row (qa-prd60 60D) */
   #scr-lesson .en-pics { flex-wrap: wrap; }
   #scr-lesson .en-art-cap { font-size: clamp(14px, 4cqh, 18px); }
 }

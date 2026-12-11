@@ -719,3 +719,22 @@ kolom, contoh kalimat disembunyikan.
 - 389 dari 649 kata punya klip suara. Suara mesin dimatikan di seluruh aplikasi (PRD-55), jadi 260 kata lain
   tanpa suara: tombol dengar tidak ditampilkan dan soal "dengar" tidak dibuat untuk kata itu.
 - Belum diuji di HP atau tablet sungguhan. Arti kata belum ditinjau penutur asli (lihat 60E).
+
+## 28. Gambar kata jamak, dan gate yang berganti tiap hari (2026-12-11)
+
+CI rilis v65.85 merah di dua cek English padahal kode English tidak berubah. Penyebabnya, soal pelajaran dipilih
+berdasarkan hari kalender (`dayNumber` di `english-engine.js`). Pada 2026-12-11 muncul kata jamak "erasers", dan rilis
+sebelumnya juga gagal pada hari itu. Cek yang gagal ternyata menemukan dua cacat sungguhan:
+
+| Ukuran | Sebelum | Sesudah |
+|---|---|---|
+| 390x844 | tiga gambar 83 px berjajar di panel 320x415, sebagian besar panel kosong | 2 + 1, masing-masing 125 px |
+| 844x390, 740x360 | tiga gambar 80 px di kolom 112 px, meluap ke luar panel dan menimpa "banyak penghapus" | kolom gambar 224 px, tiga gambar 64 px di dalam panel |
+
+Gate:
+- `qa-prd60-english` sekarang berjalan pada hari tetap (2026-12-10; `QA_DAY` untuk mengganti) dengan jam yang tetap
+  berjalan, supaya hasilnya tidak bergeser tiap hari.
+- Hukum baru 60D-P berjalan pada 2026-12-11, hari yang memang memunculkan kata jamak. Di kode lama gagal 3 dari 3
+  ukuran (83 px; di luar panel; menimpa teks). Di kode baru 61/0.
+- Batas: hukum S1 (minimal 8 adegan bergerak) hanya dibuktikan untuk draw tanggal 2026-12-10. Draw 2026-12-11 hanya
+  menghasilkan 6 adegan dari 11 soal karena kalimat yang bisa digambar lebih sedikit; tidak ada adegan yang salah.

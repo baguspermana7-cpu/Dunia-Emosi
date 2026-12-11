@@ -8,8 +8,13 @@ let pass = 0, fail = 0
 const ok = (c, m) => { if (c) { pass++; console.log('  ok ' + m) } else { fail++; console.log('  ✗ ' + m) } }
 const b = await puppeteer.launch({ headless: 'new', args: ['--no-sandbox'] })
 
-async function open (w, h) {
+// The lesson draw follows the calendar day (english-engine dayNumber), so an unpinned run met different words each day:
+// 2026-12-11 drew the plural "erasers" and fewer drawable sentences, and CI went red on unchanged code. Every page runs on
+// a fixed day (time still flows); 60D picks the day that draws a plural word on purpose.
+const DAY = Date.parse(process.env.QA_DAY || '2026-12-10T10:00:00+07:00'), PLURAL_DAY = Date.parse('2026-12-11T10:00:00+07:00')
+async function open (w, h, day = DAY) {
   const ctx = await b.createBrowserContext(), p = await ctx.newPage(), errs = []
+  await p.evaluateOnNewDocument(t => { const R = Date, off = t - R.now(); class D extends R { constructor (...a) { if (a.length) super(...a); else super(R.now() + off) } static now () { return R.now() + off } } window.Date = D }, day)
   p.on('pageerror', e => errs.push(String(e).slice(0, 120)))
   p.on('console', m => { if (m.type() === 'error') errs.push('console: ' + m.text().slice(0, 120)) })
   await p.setViewport({ width: w, height: h, isMobile: true, hasTouch: true })
@@ -136,7 +141,7 @@ try {
 
   // 60D: a small child is asked "which word is this picture" only for a key word that has a picture file
   {
-    const { p, errs } = await open(390, 844)
+    const { p, errs } = await open(390, 844, PLURAL_DAY)
     // level 4 (food) is the first level whose key words mostly have a picture; a placement of 3 opens it
     await pick(p, 'kecil', 'mudah'); await p.evaluate(() => { const st = window.__english.state(); st.placed = Object.assign({}, st.placed, { kecil: 3 }); document.getElementById('en-go').dataset.level = 4 }); await p.click('#en-go'); await p.waitForFunction(() => window.__english.lesson(), { timeout: 20000 })
     const kinds = await p.evaluate(() => window.__english.lesson().list.map(q => ({ t: q.ex.type, pic: !!(window.EnglishPics || {})[q.row.kw] })))
@@ -148,6 +153,27 @@ try {
     ok(nPics >= 116 && kinds.some(k => k.t === 'choose') && kinds.every(k => k.t !== 'choose' || k.pic), `60D pictures for ${nPics} key words; lesson types ${kinds.map(k => k.t).join(',')}; a choose question without a picture: ${kinds.filter(k => k.t === 'choose' && !k.pic).length}`)
     ok(seen && img && img.ok && img.alt === '' && /\.webp$/.test(img.src) && img.w >= 120 && img.inView && !new RegExp('\\b' + seen.answer + '\\b', 'i').test(img.text) && img.opts.every(b => b <= 844), `60D choose "${seen && seen.answer}": picture ${img ? img.src + ' loaded ' + img.ok + ', ' + img.w + 'x' + img.h + ', alt "' + img.alt + '", in view ' + img.inView + ', prompt text "' + img.text.trim().slice(0, 40) + '", lowest choice at ' + Math.max(...img.opts) : 'missing'}`)
     if (seen) { await reply(p, false); const f1 = await fb(p); await reply(p, true); const f2 = await fb(p); ok(/ no$/.test(f1.cls) && / ok$/.test(f2.cls) && f2.text.includes(seen.en) && errs.length === 0, `60D choose answers: wrong "${f1.cls.split(' ').pop()}", right "${f2.cls.split(' ').pop()}", the sentence is shown after (${f2.text.includes(seen.en)}); errors ${errs.length} ${errs[0] || ''}`) } else ok(false, '60D choose answers: no choose question met')
+    await p.close()
+  }
+
+  // 60D-P (2026-12-11): the three pictures of a plural word fill a tall panel (each >= 120 px, the old row of 83 px
+  // thumbnails left most of it empty) and stay inside a short landscape panel (they spilled over the text at 844x390)
+  for (const [w, h] of [[390, 844], [844, 390], [740, 360]]) {
+    const { p, errs } = await open(w, h, PLURAL_DAY)
+    await pick(p, 'kecil', 'mudah'); await p.evaluate(() => { const st = window.__english.state(); st.placed = Object.assign({}, st.placed, { kecil: 3 }); document.getElementById('en-go').dataset.level = 4 }); await p.click('#en-go'); await p.waitForFunction(() => window.__english.lesson(), { timeout: 20000 })
+    let seen = null
+    for (let k = 0; k < 12 && !seen; k++) { const c = await cur(p); if (c.kind === 'choose') { seen = c; break } if (c.i >= c.n - 1) break; await reply(p, true); await p.click('#en-next'); await sleep(80) }
+    await sleep(500)
+    const r = await p.evaluate(() => {
+      const art = document.querySelector('#en-prompt .en-art'), tr = document.getElementById('en-tr'), pics = [...document.querySelectorAll('#en-prompt .en-pics-n .en-pic')]
+      if (!art || !pics.length) return null
+      const a = art.getBoundingClientRect(), t = tr && tr.getBoundingClientRect()
+      const box = pics.map(i => i.getBoundingClientRect())
+      return { n: pics.length, min: Math.round(Math.min(...box.map(b => b.width))), inside: box.every(b => b.left >= a.left - .5 && b.right <= a.right + .5 && b.top >= a.top - .5 && b.bottom <= a.bottom + .5),
+        overText: !!t && box.some(b => b.right > t.left + .5 && b.left < t.right - .5 && b.bottom > t.top + .5 && b.top < t.bottom - .5) }
+    })
+    const want = h >= 560 ? 120 : 56
+    ok(seen && r && r.n === 3 && r.min >= want && r.inside && !r.overText && errs.length === 0, `60D-P ${w}x${h} plural "${seen && seen.answer}": ${r ? r.n + ' pictures, smallest ' + r.min + ' px (want >= ' + want + '), inside the picture panel ' + r.inside + ', over the text ' + r.overText : 'no plural picture'}; errors ${errs.length}`)
     await p.close()
   }
 
