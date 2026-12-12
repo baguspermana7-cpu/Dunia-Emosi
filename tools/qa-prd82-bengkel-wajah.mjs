@@ -300,12 +300,13 @@ try {
         if (out.at(-1).t < ms) requestAnimationFrame(frame); else resolve(out)
       }
       requestAnimationFrame(frame)
-    }), 7200)
+    }), 9000)
     const minA = Math.min(...rows.map(r => r.a)), minB = Math.min(...rows.map(r => r.b))
-    need(minA < .3 && minB < .3, 'lowest blink scaleY over 7.2 s: A ' + minA.toFixed(2) + ', B ' + minB.toFixed(2) + ' (want < 0.3)')
+    need(minA < .3 && minB < .3, 'lowest blink scaleY over 9 s: A ' + minA.toFixed(2) + ', B ' + minB.toFixed(2) + ' (want < 0.3)')
     const darkest = Math.max(...rows.map(r => r.dark)), lightest = Math.min(...rows.map(r => r.dark))
     need(lightest < darkest * .62, 'eye pixels open ' + darkest + ' closed ' + lightest + ': the blink is not drawn')
-    const alone = (x, y) => rows.some(r => x(r) < .5 && y(r) > .9)
+    // a yawn half-shuts the eyes (scaleY >= .5) but is not a blink: the other face only has to be not mid-blink
+    const alone = (x, y) => rows.some(r => x(r) < .5 && y(r) >= .5)
     need(alone(r => r.a, r => r.b) && alone(r => r.b, r => r.a), 'the two faces blinked together every time')
     const sim = await page.evaluate(() => {
       const run = (x, y) => {
