@@ -1,0 +1,522 @@
+/* ============================================================================
+ * gc-engine.js — window.GCEngine. Duel Kartu rules engine (Gym, PRD-81).
+ *
+ * Built on the Garasi Tempur engine design (gt-engine.js): same API, same guarantees.
+ *   var st = GCEngine.create({ seed, p1:{name,team,tier}, p2:{name,team,tier,sig:true}, gymType })
+ *   var r  = GCEngine.apply(st, cmd)   // -> { ok, state, events, reason }
+ *   GCEngine.legal(st) / ai(st, level) / preview(st, attackIdx) / hash(st)
+ * ONE place for every rule and number. The UI only reads state and replays events.
+ * Pure and deterministic (seeded mulberry32), serialisable (card defs live IN the state).
+ * Commands carry an `id`; a repeated id is ignored. An illegal command changes nothing.
+ *
+ * Why a sibling file and not hooks inside gt-engine.js: gt-engine is truck-shaped at 14 places
+ * (fuel, parts, strongVs, 'truck'). Bending it for a second game risks Garasi Tempur; this file
+ * keeps gt-engine.js byte-identical (PRD-81 law K1) and copies only the pure rule shapes.
+ *
+ * FAIR RULES (owner 2026-12-12, "super adil"): a hit is decided ONLY by
+ *   1. the answer: right = full hit, wrong = WRONG_DMG;
+ *   2. the answer's speed: right within SPEED_FAST_MS +2, within SPEED_OK_MS +1 (the 'answer' command carries ms);
+ *   3. a minor element effect: strong type +1 (a weak type takes nothing away).
+ * Both sides get the same HP, the same attacks, the same 4-jagoan count and the same support cards dealt in the
+ * same order; who starts is a coin. No field, weather, combo, boost, signature or skip cards change a number.
+ *
+ * Phases: 'turn' (play cards / attack / end) · 'challenge' (attack question open) ·
+ *         'typequiz' (Tebak Tipe question open) · 'weather' (Ubah Cuaca: pick one) · 'over'.
+ * ==========================================================================*/
+(function () {
+  'use strict'
+  var W = (typeof window !== 'undefined' ? window : globalThis)
+  var C = W.GCCards || (typeof require === 'function' ? require('./data/gc-cards.js') : null)
+  function evoData () { return W.GCEvo || { next: {}, peak: {} } }
+  function title (slug) { return String(slug).split('-').map(function (w) { return w.charAt(0).toUpperCase() + w.slice(1) }).join(' ') }
+  // the look of stage n for a card: the next species when the chain has one, then Mega / Gigantamax, then an aura.
+  // Looks only: every stage adds the same EVO_HP and EVO_DMG for every species (fair).
+  function formOf (d, n) {
+    var E = evoData(), slug = d.slug, name = d.name, look = 'base'
+    for (var i = 0; i < n; i++) {
+      if (E.next[slug]) { slug = E.next[slug]; name = title(slug); look = 'evo' } else if (look !== 'mega' && look !== 'gmax' && look !== 'aura') {
+        look = E.peak[slug] || 'aura'; name = (look === 'mega' ? 'Mega ' : (look === 'gmax' ? 'Raksasa ' : 'Super ')) + name
+      }
+    }
+    return { slug: slug, name: name, look: look }
+  }
+
+  var RULES = { HAND_START: 5, HAND_LIMIT: 7, STAR_MAX: 4, STAR_AUTO: 1, SUPPORT_PER_TURN: 2, LP: 36, WRONG_DMG: 1,
+    SPEED_FAST_MS: 4000, SPEED_OK_MS: 8000, SPEED_FAST: 2, SPEED_OK: 1, TYPE_BONUS: 1, TYPE_WEAK: 0, TYPE_IMMUNE: 0,
+    SWAP_STAR: 1, MAX_TURNS: 30, SHIELD_TURNS: 2, EVO_RIGHTS: 2, EVO_MAX: 2, EVO_HP: 2, EVO_DMG: 1 }
+  // the computer's answer accuracy and answer time range (ms) per level; the child's own time comes from the tap
+  var LEVELS = { pemula: { acc: 0.68, ms: [5500, 10500], sup: 0.6 }, penantang: { acc: 0.7, ms: [4000, 9000], sup: 1 }, juara: { acc: 0.74, ms: [3500, 8000], sup: 1 } }
+  function speedBonus (ms) {
+    if (typeof ms !== 'number' || !(ms >= 0)) return RULES.SPEED_OK   // unknown time: the middle step
+    return ms <= RULES.SPEED_FAST_MS ? RULES.SPEED_FAST : (ms <= RULES.SPEED_OK_MS ? RULES.SPEED_OK : 0)
+  }
+
+  /* ── rng ─────────────────────────────────────────────────────────────── */
+  function rand (st) {
+    var t = (st.rng = (st.rng + 0x6D2B79F5) | 0)
+    t = Math.imul(t ^ (t >>> 15), t | 1)
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61)
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+  }
+  function shuffle (st, a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(rand(st) * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t } return a }
+  function clone (o) { return JSON.parse(JSON.stringify(o)) }
+  function def (st, inst) { var id = st.cards[inst]; return (st.defs && st.defs[id]) || C.get(id) }
+  function cat (st, inst) { var d = def(st, inst); return d ? d.cat : null }
+  function typeMult (a, d) {
+    if (typeof W.calcTypeMult === 'function') return W.calcTypeMult(a, d)
+    return 1
+  }
+
+  /* ── setup ───────────────────────────────────────────────────────────── */
+  function newStatus () { return { stun: 0, resist: 0, down: 0, downT: 0, shield: 0, shieldT: 0 } }
+  function monState (st, inst, P) {
+    var d = def(st, inst), w = (P.wounds && P.wounds[inst]) || 0
+    if (w) delete P.wounds[inst]
+    var ev = (P.evo && P.evo[inst]) || { n: 0, rights: 0 }, extra = ev.n * RULES.EVO_HP
+    return { inst: inst, hp: Math.max(1, d.hp + extra - w), maxHp: d.hp + extra, star: 0, status: newStatus(), evo: ev.n, rights: ev.rights, form: formOf(d, ev.n) }
+  }
+  function create (o) {
+    var gymType = o.gymType || 'normal'
+    var st = { v: 1, lib: 'gc', seed: o.seed >>> 0, rng: o.seed | 0, turn: 1, active: 0, phase: 'setup', winner: null, why: null,
+      gymType: gymType, weather: null, maxTurns: o.maxTurns || RULES.MAX_TURNS, cards: {}, defs: {}, players: [], seen: {},
+      log: [], pending: null, next: 1 }
+    ;[o.p1, o.p2].forEach(function (p, pi) {
+      var dk = C.deck(p.team, p.tier || 1, pi)
+      Object.keys(dk.defs).forEach(function (id) { st.defs[id] = dk.defs[id] })
+      var deck = dk.ids.map(function (id) { var inst = 'c' + (st.next++); st.cards[inst] = id; return inst })
+      st.players.push({ name: p.name || ('Pemain ' + (pi + 1)), deck: deck, hand: [], discard: [], active: null, lp: RULES.LP,
+        skip: 0, skipImmune: false, played: 0, swapped: false, wounds: {}, combo: 0, boost: 0, poison: 0, noSwap: 0,
+        sig: null, sigUsed: false, right: 0, wrong: 0, voltUsed: false, fast: 0, evo: {} })
+    })
+    // one shuffle of slot KINDS, used for both decks: same support card at the same position for both sides,
+    // jagoan at the same positions (each side's own jagoan in its own team order)
+    var order = shuffle(st, st.players[0].deck.map(function (x) { return st.cards[x] }))
+    var ev = []
+    st.players.forEach(function (P, pi) {
+      var mons = P.deck.filter(function (x) { return cat(st, x) === 'mon' }), pool = {}
+      P.deck.forEach(function (x) { if (cat(st, x) !== 'mon') (pool[st.cards[x]] = pool[st.cards[x]] || []).push(x) })
+      var mi = 0
+      P.deck = order.map(function (id) { return id.indexOf('m:') === 0 ? mons[mi++] : pool[id].shift() })
+      P.hand = P.deck.slice(0, RULES.HAND_START); P.deck = P.deck.slice(RULES.HAND_START)
+      // an opening hand always holds a jagoan (same rule as gt-engine)
+      var hasMon = P.hand.some(function (x) { return cat(st, x) === 'mon' })
+      if (!hasMon) {
+        var ti = P.deck.findIndex(function (x) { return cat(st, x) === 'mon' })
+        if (ti >= 0) { var out = P.hand.pop(); P.hand.push(P.deck[ti]); P.deck[ti] = out; ev.push({ t: 'mulligan', p: pi }) }
+      }
+      ev.push({ t: 'deal', p: pi, n: P.hand.length })
+      promote(st, pi, ev)
+    })
+    if (o.first === 1) st.active = 1
+    else if (o.first !== 0) st.active = rand(st) < 0.5 ? 0 : 1
+    ev.push({ t: 'coin', first: st.active })
+    var F = st.players[st.active]
+    if (F.active) { F.active.star = RULES.STAR_AUTO; ev.push({ t: 'star', p: st.active, star: F.active.star }) }
+    st.phase = 'turn'
+    ev.push({ t: 'turnStart', p: st.active, turn: 1 })
+    st.log = ev.slice()
+    return st
+  }
+
+  /* ── field, weather, numbers ─────────────────────────────────────────── */
+  var PLAIN = { plus: [], minus: [], rule: '' }
+  function fieldDef (st) { return PLAIN }          // fair rules: the gym's field is scenery only
+  function fieldMod (st, type) {
+    var f = fieldDef(st)
+    if (f.plus && f.plus.indexOf(type) >= 0) return RULES.FIELD
+    if (f.minus && f.minus.indexOf(type) >= 0) return -RULES.FIELD
+    return 0
+  }
+  function baseField (st) { return PLAIN }   // the gym's own extra rules (heal/shield/quiz/volt) ignore weather
+  function stat (tr) { return (tr && tr.status) || newStatus() }
+
+  function preview (st, idx, forPlayer) {
+    var pi = forPlayer === undefined ? st.active : forPlayer
+    var P = st.players[pi], O = st.players[1 - pi], tr = P.active
+    if (!tr) return null
+    var d = def(st, tr.inst), atk = d.attacks[idx]
+    if (!atk) return null
+    var tgt = O.active ? def(st, O.active.inst) : null
+    var m = tgt ? typeMult(d.type, tgt.type) : 1
+    var out = { base: atk.dmg + (tr.evo || 0) * RULES.EVO_DMG, evo: (tr.evo || 0) * RULES.EVO_DMG, cost: atk.cost, star: tr.star, mult: m,
+      type: m >= 1.5 ? RULES.TYPE_BONUS : 0, weak: m <= 0.5 ? RULES.TYPE_IMMUNE : (m < 1 ? RULES.TYPE_WEAK : 0),
+      field: 0, boost: P.boost, combo: 0, down: 0 }
+    out.total = Math.max(1, out.base + out.type - out.weak + out.boost)   // right answer, slow
+    out.glance = RULES.WRONG_DMG                                          // wrong answer
+    out.right = out.total + RULES.SPEED_FAST                              // right answer, fast (best case)
+    out.rightOk = out.total + RULES.SPEED_OK
+    out.superEff = out.type > 0; out.notEff = m < 1
+    return out
+  }
+
+  /* ── legality ────────────────────────────────────────────────────────── */
+  function check (st, cmd) {
+    if (st.phase === 'over') return 'gameOver'
+    var P = st.players[st.active], O = st.players[1 - st.active]
+    if (cmd.p !== undefined && cmd.p !== st.active) return 'notYourTurn'
+    if (st.phase === 'challenge') return cmd.type === 'answer' ? null : 'answerFirst'
+    if (st.phase === 'typequiz') return cmd.type === 'typeAnswer' ? null : 'answerFirst'
+    if (st.phase === 'weather') return (cmd.type === 'pickWeather' && C.WEATHER[cmd.kind]) ? null : 'pickWeatherFirst'
+    if (cmd.type === 'answer' || cmd.type === 'typeAnswer' || cmd.type === 'pickWeather') return 'noQuestion'
+    var inHand = cmd.card && P.hand.indexOf(cmd.card) >= 0
+    switch (cmd.type) {
+      case 'playMon':
+        if (!inHand || cat(st, cmd.card) !== 'mon') return 'notAMon'
+        if (!P.active) return null
+        if (P.swapped) return 'swapOnce'
+        if (P.noSwap > 0) return 'noSwap'
+        if (P.active.star < RULES.SWAP_STAR) return 'swapStar'
+        return null
+      case 'playSup': {
+        if (!inHand || cat(st, cmd.card) !== 'sup') return 'notASupport'
+        if (!P.active) return 'noMon'
+        if (P.played >= RULES.SUPPORT_PER_TURN) return 'supportLimit'
+        var a = def(st, cmd.card), os = stat(O.active), ms = stat(P.active)
+        if (a.effect === 'heal' && P.active.hp >= P.active.maxHp) return 'fullHP'
+        if (a.effect === 'shield' && ms.shield > 0) return 'alreadyShield'
+        if (a.effect === 'boost' && P.boost > 0) return 'alreadyBoosted'
+        if (a.effect === 'skip' && (O.skip > 0 || O.skipImmune)) return 'justSkipped'
+        if ((a.effect === 'stun' || a.effect === 'down') && !O.active) return 'noTarget'
+        if (a.effect === 'stun' && (os.stun > 0 || os.resist > 0)) return 'alreadyStunned'
+        if (a.effect === 'down' && os.down > 0) return 'alreadyDown'
+        if (a.effect === 'star' && P.active.star >= RULES.STAR_MAX) return 'starFull'
+        if (a.effect === 'weather' && st.weather && st.weather.owner === st.active) return 'weatherOn'
+        if (a.effect === 'revive' && !P.discard.some(function (x) { return cat(st, x) === 'mon' })) return 'noKO'
+        if (a.effect === 'revive' && P.hand.length >= RULES.HAND_LIMIT) return 'handFull'
+        if (a.effect === 'draw' && (P.hand.length >= RULES.HAND_LIMIT - 1 || (!P.deck.length && !P.discard.some(function (x) { return cat(st, x) === 'sup' && x !== cmd.card })))) return 'handFull'
+        if (a.effect === 'swapIn') {
+          if (P.noSwap > 0) return 'noSwap'
+          if (!P.hand.some(function (x) { return cat(st, x) === 'mon' })) return 'noMonInHand'
+          if (cmd.target && (P.hand.indexOf(cmd.target) < 0 || cat(st, cmd.target) !== 'mon')) return 'badTarget'
+        }
+        return null
+      }
+      case 'attack': {
+        if (!P.active) return 'noMon'
+        if (!O.active) return 'noTarget'
+        var atk = def(st, P.active.inst).attacks[cmd.attack]
+        if (!atk) return 'noSuchAttack'
+        if (stat(P.active).stun > 0) return 'stunned'
+        if (P.active.star < atk.cost) return 'needStar'
+        return null
+      }
+      case 'endTurn': return null
+    }
+    return 'unknownCommand'
+  }
+
+  /* ── transitions ─────────────────────────────────────────────────────── */
+  function draw1 (st, P, pi, ev) {
+    if (!P.deck.length) {
+      if (!P.discard.length) { ev.push({ t: 'drawEmpty', p: pi }); return null }
+      P.deck = shuffle(st, P.discard.filter(function (x) { return cat(st, x) === 'sup' })); P.discard = P.discard.filter(function (x) { return cat(st, x) !== 'sup' })
+      ev.push({ t: 'reshuffle', p: pi, n: P.deck.length })
+      if (!P.deck.length) { ev.push({ t: 'drawEmpty', p: pi }); return null }
+    }
+    var c = P.deck.shift(); P.hand.push(c)
+    ev.push({ t: 'draw', p: pi, card: c })
+    return c
+  }
+  function promote (st, pi, ev) {
+    var P = st.players[pi]
+    if (P.active) return true
+    var hi = P.hand.findIndex(function (x) { return cat(st, x) === 'mon' })
+    var src = 'hand', inst
+    if (hi >= 0) { inst = P.hand.splice(hi, 1)[0] } else {
+      var di = P.deck.findIndex(function (x) { return cat(st, x) === 'mon' })
+      if (di < 0) return false
+      inst = P.deck.splice(di, 1)[0]; src = 'deck'
+    }
+    P.active = monState(st, inst, P)
+    ev.push({ t: 'promote', p: pi, card: inst, from: src })
+    return true
+  }
+  function finish (st, ev, winner, why) {
+    st.phase = 'over'; st.winner = winner; st.why = why
+    ev.push({ t: winner === null ? 'draw' : 'win', p: winner, why: why })
+  }
+  function wound (P, t) { if (t.hp < t.maxHp) P.wounds[t.inst] = t.maxHp - t.hp }
+  function hurt (st, pi, n, ev, why) {   // damage that is not an attack (poison, sand): HP and LP, never below 1 HP
+    var P = st.players[pi]
+    if (!P.active || n <= 0) return
+    var take = Math.min(n, P.active.hp - 1)
+    if (take <= 0) return
+    P.active.hp -= take; P.lp = Math.max(0, P.lp - take)
+    ev.push({ t: 'chip', p: pi, card: P.active.inst, amount: take, why: why, hp: P.active.hp, lp: P.lp })
+  }
+  function applySig (st, pi, ev) {
+    var P = st.players[pi], O = st.players[1 - pi], s = C.get(P.sig)
+    P.sigUsed = true
+    if (!s) return
+    ev.push({ t: 'signature', p: pi, card: s.id, name: s.name, text: s.text })
+    s.ops.forEach(function (op) {
+      var k = op[0], v = op[1]
+      if (k === 'oppStar' && O.active) { O.active.star = Math.max(0, O.active.star + v); ev.push({ t: 'star', p: 1 - pi, star: O.active.star }) }
+      if (k === 'star' && P.active) { P.active.star = Math.min(RULES.STAR_MAX, P.active.star + v); ev.push({ t: 'star', p: pi, star: P.active.star }) }
+      if (k === 'boost') { P.boost += v; ev.push({ t: 'status', p: pi, status: 'boost', value: v }) }
+      if (k === 'heal' && P.active) { var h0 = P.active.hp; P.active.hp = Math.min(P.active.maxHp, P.active.hp + v); var hl = P.active.hp - h0; P.lp = Math.min(RULES.LP, P.lp + hl); ev.push({ t: 'heal', p: pi, amount: hl, hp: P.active.hp, lp: P.lp }) }
+      if (k === 'shield' && P.active) { var S = P.active.status; S.shield = Math.max(S.shield, v); S.shieldT = RULES.SHIELD_TURNS; ev.push({ t: 'status', p: pi, card: P.active.inst, status: 'shield', value: S.shield }) }
+      if (k === 'stun' && O.active) { var os = O.active.status; if (!os.stun && !os.resist) { os.stun = 1; ev.push({ t: 'status', p: 1 - pi, card: O.active.inst, status: 'stun' }) } }
+      if (k === 'down' && O.active) { O.active.status.down = Math.max(O.active.status.down, v); O.active.status.downT = 1; ev.push({ t: 'status', p: 1 - pi, card: O.active.inst, status: 'down', value: O.active.status.down }) }
+      if (k === 'skip' && !O.skip && !O.skipImmune) { O.skip = 1; ev.push({ t: 'status', p: 1 - pi, status: 'skip' }) }
+      if (k === 'poison') { O.poison = v; ev.push({ t: 'status', p: 1 - pi, status: 'poison', value: v }) }
+      if (k === 'noSwap') { O.noSwap = v; ev.push({ t: 'status', p: 1 - pi, status: 'noSwap', value: v }) }
+      if (k === 'discard') {
+        var sups = O.hand.filter(function (x) { return cat(st, x) === 'sup' })
+        if (sups.length) { var c = sups[Math.floor(rand(st) * sups.length)]; O.hand.splice(O.hand.indexOf(c), 1); O.discard.push(c); ev.push({ t: 'discard', p: 1 - pi, card: c, forced: true }) }
+      }
+      if (k === 'cleanse' && P.active) { var Q = P.active.status; Q.stun = 0; Q.down = 0; Q.downT = 0; P.poison = 0; ev.push({ t: 'statusEnd', p: pi, status: 'all' }) }
+    })
+  }
+  function tickStatus (st, pi, ev) {
+    var P = st.players[pi], tr = P.active
+    if (P.noSwap > 0) P.noSwap--
+    if (!tr) return
+    var S = tr.status
+    if (S.stun > 0) { S.stun--; if (!S.stun) { S.resist = 1; ev.push({ t: 'statusEnd', p: pi, card: tr.inst, status: 'stun' }) } } else if (S.resist > 0) S.resist--
+    if (S.downT > 0) { S.downT--; if (!S.downT) { S.down = 0; ev.push({ t: 'statusEnd', p: pi, card: tr.inst, status: 'down' }) } }
+    if (S.shieldT > 0) { S.shieldT--; if (!S.shieldT) { S.shield = 0; ev.push({ t: 'statusEnd', p: pi, card: tr.inst, status: 'shield' }) } }
+  }
+
+  function startTurn (st, ev) {
+    st.active = 1 - st.active
+    if (st.active === 0) st.turn++
+    var pi = st.active, P = st.players[pi]
+    P.swapped = false; P.played = 0; P.voltUsed = false
+    ev.push({ t: 'turnStart', p: pi, turn: st.turn })
+    if (st.turn > st.maxTurns) {
+      var a = st.players[0], b = st.players[1]
+      if (a.lp !== b.lp) return finish(st, ev, a.lp > b.lp ? 0 : 1, 'turnLimit')
+      var ha = a.active ? a.active.hp : 0, hb = b.active ? b.active.hp : 0
+      return finish(st, ev, ha === hb ? null : (ha > hb ? 0 : 1), 'turnLimit')
+    }
+    if (!P.active && !promote(st, pi, ev)) return finish(st, ev, 1 - pi, 'noMonsLeft')
+    if (P.hand.length < RULES.HAND_LIMIT) draw1(st, P, pi, ev); else ev.push({ t: 'drawSkip', p: pi })
+    if (P.active.star < RULES.STAR_MAX) { P.active.star++; ev.push({ t: 'star', p: pi, star: P.active.star }) }
+    if (P.poison > 0) { P.poison--; hurt(st, pi, 1, ev, 'poison') }
+    if (st.weather && st.weather.kind === 'sand') {
+      var ty = def(st, P.active.inst).type
+      if (C.WEATHER.sand.plus.indexOf(ty) < 0) hurt(st, pi, C.WEATHER.sand.chip, ev, 'sand')
+    }
+
+    if (P.skip > 0) {
+      P.skip--; P.skipImmune = true
+      ev.push({ t: 'skipTurn', p: pi })
+      return endTurn(st, ev)
+    }
+    P.skipImmune = false
+  }
+  function endTurn (st, ev) {
+    var pi = st.active, P = st.players[pi]
+    P.boost = 0
+    tickStatus(st, pi, ev)
+    if (st.weather && st.weather.owner === pi) {
+      st.weather.t--
+      if (st.weather.t <= 0) { ev.push({ t: 'weatherEnd', kind: st.weather.kind }); st.weather = null }
+    }
+    ev.push({ t: 'turnEnd', p: pi })
+    startTurn(st, ev)
+  }
+
+  function resolveAttack (st, correct, ms, ev) {
+    var pi = st.active, P = st.players[pi], O = st.players[1 - pi], pend = st.pending
+    var pv = preview(st, pend.attack), atk = def(st, P.active.inst).attacks[pend.attack]
+    var finisher = false, sp = correct ? speedBonus(ms) : 0
+    var dmg = correct ? pv.total + sp : pv.glance
+    pv.speed = sp; pv.ms = typeof ms === 'number' ? Math.round(ms) : null
+    P.active.star -= atk.cost
+    if (correct) { P.right++; if (sp === RULES.SPEED_FAST) P.fast = (P.fast || 0) + 1 } else P.wrong++
+    P.boost = 0
+    var evolved = null
+    if (correct) {
+      var A = P.active; A.rights = (A.rights || 0) + 1
+      if ((A.evo || 0) < RULES.EVO_MAX && A.rights >= RULES.EVO_RIGHTS * ((A.evo || 0) + 1)) {
+        A.evo = (A.evo || 0) + 1; A.maxHp += RULES.EVO_HP; A.hp += RULES.EVO_HP; A.form = formOf(def(st, A.inst), A.evo)
+        evolved = { t: 'evolve', p: pi, card: A.inst, stage: A.evo, form: A.form, hp: A.hp, maxHp: A.maxHp }
+      }
+      P.evo[A.inst] = { n: A.evo || 0, rights: A.rights }
+    }
+    var AS = P.active.status; AS.down = 0; AS.downT = 0
+    var DS = O.active.status, absorbed = 0
+    if (DS.shield > 0 && dmg > 0) {
+      var cap = DS.shield + (baseField(st).shield || 0)
+      absorbed = Math.min(cap, dmg); dmg -= absorbed; DS.shield = 0; DS.shieldT = 0
+    }
+    var before = O.active.hp
+    O.active.hp = Math.max(0, O.active.hp - dmg)
+    O.lp = Math.max(0, O.lp - dmg)
+    ev.push({ t: 'attack', p: pi, card: P.active.inst, attack: pend.attack, name: atk.name, correct: !!correct, glancing: !correct,
+      finisher: finisher && !!correct, breakdown: pv, dmg: dmg, absorbed: absorbed, hpBefore: before, hpAfter: O.active.hp,
+      target: O.active.inst, lp: O.lp, combo: P.combo, star: P.active.star })
+    if (evolved) ev.push(evolved)
+    st.pending = null; st.phase = 'turn'
+    if (O.active.hp === 0) {
+      var ko = O.active.inst
+      O.discard.push(ko); O.active = null; delete O.evo[ko]   // a fainted jagoan comes back (Bangkit) in its first form
+      ev.push({ t: 'ko', p: 1 - pi, card: ko, byP: pi, lp: O.lp })
+      if (O.lp > 0 && P.hand.length < RULES.HAND_LIMIT - 1) { var bonus = draw1(st, P, pi, ev); if (bonus) ev.push({ t: 'koReward', p: pi, card: bonus }) }
+    }
+    if (O.lp <= 0) return finish(st, ev, pi, 'lp')
+    endTurn(st, ev)
+  }
+
+  function exec (st, cmd, ev) {
+    var pi = st.active, P = st.players[pi], O = st.players[1 - pi]
+    switch (cmd.type) {
+      case 'playMon': {
+        P.hand.splice(P.hand.indexOf(cmd.card), 1)
+        var nm = monState(st, cmd.card, P)
+        if (!P.active) { P.active = nm; ev.push({ t: 'playMon', p: pi, card: cmd.card }); return }
+        var old = P.active
+        wound(P, old); P.deck.push(old.inst)
+        nm.star = Math.max(0, old.star - RULES.SWAP_STAR); P.active = nm; P.swapped = true
+        ev.push({ t: 'playMon', p: pi, card: cmd.card, swap: old.inst, star: nm.star }); return
+      }
+      case 'playSup': {
+        var a = def(st, cmd.card)
+        P.hand.splice(P.hand.indexOf(cmd.card), 1); P.discard.push(cmd.card); P.played++
+        ev.push({ t: 'support', p: pi, card: cmd.card, effect: a.effect, value: a.value })
+        var S = P.active.status
+        if (a.effect === 'heal') { var v = a.value + (baseField(st).heal || 0); var h0 = P.active.hp; P.active.hp = Math.min(P.active.maxHp, P.active.hp + v); var hl = P.active.hp - h0; P.lp = Math.min(RULES.LP, P.lp + hl); ev.push({ t: 'heal', p: pi, amount: hl, hp: P.active.hp, lp: P.lp }) }
+        if (a.effect === 'shield') { S.shield = a.value; S.shieldT = RULES.SHIELD_TURNS; ev.push({ t: 'status', p: pi, card: P.active.inst, status: 'shield', value: a.value }) }
+        if (a.effect === 'boost') { P.boost += a.value; ev.push({ t: 'status', p: pi, status: 'boost', value: a.value }) }
+        if (a.effect === 'skip') { O.skip = 1; ev.push({ t: 'status', p: 1 - pi, status: 'skip' }) }
+        if (a.effect === 'stun') { O.active.status.stun = 1; ev.push({ t: 'status', p: 1 - pi, card: O.active.inst, status: 'stun' }) }
+        if (a.effect === 'down') { O.active.status.down = a.value; O.active.status.downT = 1; ev.push({ t: 'status', p: 1 - pi, card: O.active.inst, status: 'down', value: a.value }) }
+        if (a.effect === 'star') { P.active.star = Math.min(RULES.STAR_MAX, P.active.star + a.value); ev.push({ t: 'star', p: pi, star: P.active.star }) }
+        if (a.effect === 'swapIn') {
+          var tc = cmd.target && P.hand.indexOf(cmd.target) >= 0 ? cmd.target : P.hand.filter(function (x) { return cat(st, x) === 'mon' })[0]
+          P.hand.splice(P.hand.indexOf(tc), 1)
+          var oldT = P.active, nt = monState(st, tc, P)
+          wound(P, oldT); P.hand.push(oldT.inst); nt.star = oldT.star; P.active = nt
+          ev.push({ t: 'playMon', p: pi, card: tc, swap: oldT.inst, free: true, star: nt.star })
+        }
+        if (a.effect === 'revive') {
+          var ki = -1; for (var q = P.discard.length - 1; q >= 0; q--) if (cat(st, P.discard[q]) === 'mon') { ki = q; break }
+          var back = P.discard.splice(ki, 1)[0], md = def(st, back)
+          P.wounds[back] = Math.floor(md.hp / 2); P.hand.push(back)
+          ev.push({ t: 'revive', p: pi, card: back, hp: md.hp - P.wounds[back] })
+        }
+        if (a.effect === 'draw') { for (var dn = 0; dn < a.value && P.hand.length < RULES.HAND_LIMIT; dn++) draw1(st, P, pi, ev) }
+        if (a.effect === 'weather') { st.phase = 'weather'; st.pending = { card: cmd.card, turns: a.value }; ev.push({ t: 'weatherPick', p: pi }) }
+        if (a.effect === 'typeQuiz') { st.phase = 'typequiz'; st.pending = { card: cmd.card, value: a.value + (baseField(st).quiz || 0) }; ev.push({ t: 'typeQuiz', p: pi }) }
+        return
+      }
+      case 'pickWeather':
+        st.weather = { kind: cmd.kind, t: st.pending.turns, owner: pi }
+        st.pending = null; st.phase = 'turn'
+        ev.push({ t: 'weather', p: pi, kind: cmd.kind, turns: st.weather.t }); return
+      case 'typeAnswer': {
+        var val = st.pending.value
+        st.pending = null; st.phase = 'turn'
+        if (cmd.correct) { P.boost += val; P.right++ } else P.wrong++
+        ev.push({ t: 'typeAnswer', p: pi, correct: !!cmd.correct, value: cmd.correct ? val : 0 }); return
+      }
+      case 'attack':
+        st.pending = { attack: cmd.attack }; st.phase = 'challenge'
+        ev.push({ t: 'challenge', p: pi, attack: cmd.attack, preview: preview(st, cmd.attack) }); return
+      case 'answer': return resolveAttack(st, !!cmd.correct, cmd.ms, ev)
+      case 'endTurn': return endTurn(st, ev)
+    }
+  }
+
+  function apply (state, cmd) {
+    if (!cmd || !cmd.type) return { ok: false, state: state, events: [], reason: 'badCommand' }
+    if (cmd.id && state.seen[cmd.id]) return { ok: true, state: state, events: [], duplicate: true }
+    var why = check(state, cmd)
+    if (why) return { ok: false, state: state, events: [], reason: why }
+    var st = clone(state), ev = []
+    if (cmd.id) st.seen[cmd.id] = 1
+    exec(st, cmd, ev)
+    st.log = st.log.concat(ev)
+    if (st.log.length > 400) st.log = st.log.slice(-400)
+    return { ok: true, state: st, events: ev }
+  }
+
+  function legal (st) {
+    var out = [], P = st.players[st.active], p = st.active
+    var tryCmd = function (c) { c.p = p; if (!check(st, c)) out.push(c) }
+    if (st.phase === 'over') return out
+    if (st.phase === 'challenge') return [{ type: 'answer', correct: true, ms: 3000, p: p }, { type: 'answer', correct: false, ms: 3000, p: p }]
+    if (st.phase === 'typequiz') return [{ type: 'typeAnswer', correct: true, p: p }, { type: 'typeAnswer', correct: false, p: p }]
+    if (st.phase === 'weather') return Object.keys(C.WEATHER).map(function (k) { return { type: 'pickWeather', kind: k, p: p } })
+    P.hand.forEach(function (c) { tryCmd({ type: 'playMon', card: c }); tryCmd({ type: 'playSup', card: c }) })
+    if (P.active) def(st, P.active.inst).attacks.forEach(function (_, i) { tryCmd({ type: 'attack', attack: i }) })
+    tryCmd({ type: 'endTurn' })
+    return out
+  }
+
+  /* ── AI (also the "child" policy in the simulation, with its own accuracy) ── */
+  function bestWeather (st, pi) {
+    var P = st.players[pi], O = st.players[1 - pi], my = def(st, P.active.inst).type, op = O.active ? def(st, O.active.inst).type : null
+    var best = 'rain', bs = -9
+    Object.keys(C.WEATHER).forEach(function (k) {
+      var w = C.WEATHER[k], s = (w.plus.indexOf(my) >= 0 ? 2 : 0) - (w.minus.indexOf(my) >= 0 ? 2 : 0) - (op && w.plus.indexOf(op) >= 0 ? 1 : 0) + (op && w.minus.indexOf(op) >= 0 ? 1 : 0)
+      if (s > bs) { bs = s; best = k }
+    })
+    return best
+  }
+  function strongVs (st, inst, oppInst) { return oppInst ? typeMult(def(st, inst).type, def(st, oppInst).type) : 1 }
+  function aiSupport (st, level, L) {
+    var P = st.players[st.active], O = st.players[1 - st.active], p = st.active, top = level === 'juara'
+    var cands = L.filter(function (c) { return c.type === 'playSup' })
+    if (!cands.length || !P.active) return null
+    var by = function (e) { return cands.filter(function (c) { return def(st, c.card).effect === e })[0] }
+    var roll = function () { return rand(st) < LEVELS[level].sup }
+    var frac = P.active.hp / P.active.maxHp, best = 0
+    if (O.active) def(st, O.active.inst).attacks.forEach(function (a) { best = Math.max(best, a.dmg) })
+    var canAtk = L.some(function (c) { return c.type === 'attack' })
+    var c
+    if ((c = by('heal')) && frac <= (top ? 0.55 : 0.4)) return c
+    if ((c = by('draw')) && roll()) return c
+    if ((c = by('revive')) && roll()) return c
+    if ((c = by('star')) && !canAtk && roll()) return c
+    if ((c = by('swapIn')) && O.active && top) {
+      var mine = strongVs(st, P.active.inst, O.active.inst)
+      var tt = P.hand.filter(function (x) { return cat(st, x) === 'mon' && strongVs(st, x, O.active.inst) > mine })[0]
+      if (tt) return { type: 'playSup', card: c.card, target: tt, p: p }
+    }
+    if ((c = by('shield')) && O.active && best >= 5 && frac < 0.9 && roll()) return c
+    if ((c = by('stun')) && O.active && best >= 5 && roll()) return c
+    if ((c = by('skip')) && O.active && (frac < 0.5 || O.active.hp > P.active.hp) && roll()) return c
+    if ((c = by('down')) && O.active && best >= 4 && roll()) return c
+    if ((c = by('typeQuiz')) && canAtk && roll()) return c
+    if ((c = by('boost')) && canAtk && roll()) return c
+    if ((c = by('weather')) && O.active && roll()) {
+      var w = C.WEATHER[bestWeather(st, p)], my = def(st, P.active.inst).type
+      if (w.plus.indexOf(my) >= 0 && fieldMod(st, my) <= 0) return c
+    }
+    return null
+  }
+  // acc / ms override the level (the simulation's child uses them); ms = [lo, hi] answer time
+  function ai (st, level, acc, ms) {
+    level = LEVELS[level] ? level : 'pemula'
+    var P = st.players[st.active], O = st.players[1 - st.active], L = legal(st), p = st.active
+    var a = acc === undefined ? LEVELS[level].acc : acc, R = ms || LEVELS[level].ms
+    if (st.phase === 'challenge') { var ok = rand(st) < a; return { type: 'answer', correct: ok, ms: Math.round(R[0] + rand(st) * (R[1] - R[0])), p: p } }
+    if (st.phase === 'typequiz') return { type: 'typeAnswer', correct: rand(st) < a, p: p }
+    if (st.phase === 'weather') return { type: 'pickWeather', kind: bestWeather(st, p), p: p }
+    var pick = function (t, f) { return L.filter(function (c) { return c.type === t && (!f || f(c)) })[0] }
+    if (!P.active) return pick('playMon') || { type: 'endTurn', p: p }
+    var sup = aiSupport(st, level, L); if (sup) return sup
+    if (level === 'juara' && O.active && strongVs(st, P.active.inst, O.active.inst) < 1) {
+      var sw = pick('playMon', function (c) { return strongVs(st, c.card, O.active.inst) > 1 })
+      if (sw) return sw
+    }
+    var atks = L.filter(function (c) { return c.type === 'attack' })
+    if (atks.length) {
+      atks.sort(function (x, y) { return preview(st, y.attack).total - preview(st, x.attack).total })
+      // wait for the strong attack when it is one star away and nothing threatens a KO (not for 'pemula')
+      var strong = def(st, P.active.inst).attacks[1]
+      if (level !== 'pemula' && atks[0].attack === 0 && strong && P.active.star + 1 >= strong.cost && P.active.hp > 4 && rand(st) < 0.5) return { type: 'endTurn', p: p }
+      if (O.active) { var ko = atks.filter(function (c) { return preview(st, c.attack).rightOk >= O.active.hp })[0]; if (ko) return ko }
+      return atks[0]
+    }
+    return { type: 'endTurn', p: p }
+  }
+
+  W.GCEngine = { RULES: RULES, LEVELS: LEVELS, speedBonus: speedBonus, formOf: formOf, why: check, stat: stat, create: create, apply: apply, legal: legal, ai: ai,
+    preview: preview, def: def, fieldDef: fieldDef, fieldMod: fieldMod,
+    hash: function (st) { var s = JSON.stringify([st.players, st.turn, st.active, st.phase, st.winner, st.rng, st.weather]); var h = 2166136261; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) } return (h >>> 0).toString(16) } }
+  if (typeof module !== 'undefined' && module.exports) module.exports = W.GCEngine
+})()

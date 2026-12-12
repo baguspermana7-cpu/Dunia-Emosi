@@ -5750,6 +5750,7 @@
    "style.css?v={v}"
   ],
   "13c": [
+   "games/vendor/fastnoiselite/FastNoiseLite.js",
    "Sounds/pokemon%20sounds/attack_move_sfx_manifest.json",
    "Sounds/pokemon%20sounds/pokemon_attack_sfx_manifest.json",
    "assets/Pokemon/pokemondb_hd_alt2/thumb/0001_bulbasaur.webp",

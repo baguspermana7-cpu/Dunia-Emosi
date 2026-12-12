@@ -22,6 +22,10 @@ node tools/qa-local-refs.mjs
 echo "== every page loads the Sakuga core + button module, both precached (PRD-46)"
 node tools/qa-sakuga-wired.mjs
 node tools/test-bengkel-core.mjs
+echo "== Duel Kartu engine: fair rules, evolution, balance, 2,000-seed correctness (PRD-81 K1-K6, K13, K14)"
+SIM=800 node tools/test-gym-card-engine.mjs   # release run: SIM=4000
+echo "== FastNoiseLite vendor pin: sha256, no network/eval, deterministic (PRD-81)"
+node tools/test-vendor-fastnoiselite.mjs
 echo "== style.css: the number of !important may only fall (PRD-63 E4)"
 node tools/test-important-ratchet.mjs
 echo "== image files over 1 MB: the count may only fall (PRD-63 E3)"
@@ -301,6 +305,8 @@ if [ "${CI_SMOKE:-}" = "1" ]; then
   run env QA_BASE="http://127.0.0.1:$port" node tools/qa-bengkel-reward.mjs
   # PRD-82: Bengkel Balok faces (stick, resize, move, living faces), juice, four sizes, budget
   run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd82-bengkel-wajah.mjs
+  echo "== Duel Kartu by real taps: start, modes, full duel, resume, Lawan Teman, no cut text, 48 px, 5 sizes (PRD-81 K7-K12, K14)"
+  run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd81-gym-card.mjs
   echo "== play feel: G8 wrong tile shakes, G18 quiz reports answers, screens fade in, pictures breathe (PRD-63 A)"
   run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd63a-feel.mjs
   run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd63b-smoke.mjs
