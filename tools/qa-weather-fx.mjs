@@ -198,10 +198,17 @@ for (const pg of PAGES) {
       const m1 = await page.metrics(), f1 = await page.evaluate(() => window.DuniaWeather.stats().frames)
       return { fr: f1 - f0, js: (m1.ScriptDuration - m0.ScriptDuration) * 1000 }
     }
-    const on1 = await win(), own = await page.evaluate(() => window.DuniaWeather.stats().avgMs)
-    await page.evaluate(() => document.querySelectorAll('canvas[data-dunia-weather]').forEach(c => c.remove()))
+    // both windows on a SETTLED table (CI 7650cb9d: 'with' was measured during the table's opening banners and the
+    // CPU turn, 'without' on the idle table = 4.5 ms of table work billed to the weather): wait for idle, measure the
+    // table without weather first, then mount the weather again and measure the same idle table with it
+    await page.waitForFunction(() => !GymCard.busy() && !document.querySelector('#gc-root .gc-over, #gc-root .gc-dim'), { timeout: 20000 }).catch(() => {})
+    await sleep(1500)
+    const mode = await page.evaluate(() => { const c = document.querySelector('canvas[data-dunia-weather]'); const m = c && c.getAttribute('data-dunia-weather'); document.querySelectorAll('canvas[data-dunia-weather]').forEach(c => c.remove()); return m || 'waves' })
     await sleep(400)
     const off = await win()
+    await page.evaluate(m => { window.__wx = window.DuniaWeather.mount(document.querySelector('.gc-arena'), { mode: m, band: 0.16 }) }, mode)
+    await sleep(400)
+    const on1 = await win(), own = await page.evaluate(() => window.DuniaWeather.stats().avgMs)
     const per = (on1.js - off.js) / Math.max(on1.fr, 1)
     law(on1.fr >= 30 && per < 3 && own >= 0 && own < 3, `W5 budget gym-pokemon table: ${on1.fr} frames, weather adds ${per.toFixed(2)} ms JS per frame (page ${on1.js.toFixed(0)} ms with, ${off.js.toFixed(0)} ms without, over 3 s), module draw ${own.toFixed(2)} ms`)
   }
