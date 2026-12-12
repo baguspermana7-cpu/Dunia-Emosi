@@ -23,6 +23,12 @@ dokumen ini ikut berubah dalam rilis yang sama.
 | 11 | Hanya 6 Pokémon per kartu/dek, bisa evolusi, Mega, X, dan lainnya | Dek 6 jagoan, evolusi 2 tahap lewat jawaban benar (bagian 5.5) |
 | 12 | Di awal pilih tim (batch) dan mode, misal petualangan atau PvP | Layar mulai: pilih tim, lalu Petualangan atau Lawan Teman (bagian 3) |
 | 13 | Ikon tidak statis, misal api berkobar | Ikon tipe bergerak sesuai unsurnya (bagian 7.10) |
+| 14 | Daftar gym jelek: harus kartu pelatih dengan lencana dan 3 Pokémon kecil | Kartu pelatih: latar gym, wajah pelatih (atau Pokémon utama bila aturan hijab), medali lencana asli, papan nama, 3 Pokémon terkuat, gembok "Kalahkan X" (bagian 3.4) |
+| 15 | Pilih tim jelek, tanpa daftar nama Pokémon | Kotak dek berwarna tipe: 3 Pokémon menumpuk di jendela bercahaya, papan nama, jumlah jagoan, tanda centang emas |
+| 16 | Layar mode harus seperti game AAA | Dua panel poster bergambar (Petualangan: latar gym + tim + pelatih; Lawan Teman: dua tim berhadapan dengan VS), latar arena |
+| 17 | Meja penuh layar, tanpa ruang kosong di samping, tanpa tulisan "4 dtk", "Coba kartu…", "1 Pasang kartu…" | Satu adegan memenuhi layar di semua orientasi: kartu diagonal, HUD melayang berwajah pelatih, baki kartu kipas seperti dipegang (bagian 6) |
+| 18 | Bar HP dan LP kurang animasi | Bar tebal dengan jejak kerusakan yang menyusut, angka menghitung mundur, HUD bergetar saat kena, hijau berkilau saat pulih, kuning dan merah berdenyut saat HP rendah |
+| 19 | Evolusi harus diawali transisi dari pelatih | Cut-in: pita miring meluncur dengan pelatih dan seruan "Ayo, Pikachu! Berevolusi!" (1,6 s), lalu siluet dan cahaya |
 
 ## 1. Masalah dan tujuan
 
@@ -191,6 +197,17 @@ Landscape pendek (tinggi ≤ 520 px): tiga kolom 250 px / arena / 190 px (tangan
 Tablet: kartu membesar menurut ukuran arena (`container-type: size`, ukuran huruf dalam `cqh`/`cqw`).
 Tombol Selesai menempel di kanan tangan sehingga selalu terlihat.
 
+### 6.1 Meja v2 (2026-12-12)
+- Latar gym menutupi seluruh meja. Kartu lawan kanan atas, kartu sendiri kiri bawah (potret dinaikkan 96 px agar
+  tidak tertutup HUD). Bayangan lantai di bawah tiap kartu.
+- HUD melayang: wajah pelatih dalam lingkaran (lawan bingkai emas, sendiri biru), nama, LP dengan bar dan jejak,
+  titik jagoan tersisa, bintang tenaga.
+- Baki kartu di bawah: kartu dikipas mengitari pusat seperti `layoutHand` Garasi Tempur, tiap kartu menyisakan
+  ≥ 48 px, kartu saran terangkat, tombol Selesai emas berdenyut saat tidak ada langkah lain.
+- Ukuran kartu mengikuti tinggi dan lebar arena (`cqh`/`cqw`) dengan batas tablet, sehingga tidak ada tumpang
+  tindih dari 320x568 sampai 1280x800.
+- Teks pelatih tetap ada hanya untuk pembaca layar.
+
 ## 7. Gerak dan efek
 
 Aturan umum: transform/opacity saja, kurva ease-out (`cubic-bezier(.25,1,.5,1)` dan `(.22,1,.36,1)`), tanpa pantul.
@@ -299,6 +316,7 @@ node tools/qa-prd81-gym-card.mjs` (puppeteer, ketukan nyata, 5 ukuran). Hasil di
 | K10 | cahaya kartu mengikuti jari (lapisan ada, `--ry` > 4°, `--lx` > 80 %) | browser |
 | K12 | tidak ada teks terpotong, tidak ada geser samping, target ≥ 48 px, 0 emoji, 0 galat halaman | browser, tiap langkah |
 | K13 | adil: semua jagoan sama, kartu bantuan sama urutannya, skill sama ≈ 50 %, anak akurat+cepat ≥ 85 % lawan juara, anak tidak akurat+lambat ≤ 25 % lawan pemula, kecepatan ≥ 20 poin, benar/salah ≥ 30 poin, elemen 3-25 poin dan lebih kecil dari keduanya | simulasi |
+| K15 | cut-in evolusi menampilkan pelatih (gerak penuh), tanpa cut-in saat gerak dikurangi; HUD menampilkan dua wajah | browser |
 | K14 | evolusi: 2 tahap lewat jawaban benar, +2 HP tiap tahap, bentuk mengikuti rantai → Mega/Gigantamax → aura; terjadi di permainan nyata | mesin + browser |
 
 ## 12. Berkas

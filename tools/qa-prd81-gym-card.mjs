@@ -44,7 +44,7 @@ const probe = page => page.evaluate(EMOJI_SRC => {
   const EM = new RegExp(EMOJI_SRC, 'u')
   const root = document.getElementById('gc-root'); if (!root) return { none: true }
   const vis = e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden' }
-  const cut = [...root.querySelectorAll('.gk-n, .gk-an, .gk-text, .gk-rib, .gc-field, .gc-coach, .gc-steps span, .gc-gym b, .gc-btn, .gc-choice, .gc-ql, .gc-qt')]
+  const cut = [...root.querySelectorAll('.gk-n, .gk-an, .gk-text, .gk-rib, .gc-field, .gc-coach:not(.gc-sr), .gc-steps span, .gt-plate b, .gt-plate small, .gc-pack b, .gm-plate b, .gm-plate small, .gc-btn, .gc-choice, .gc-ql, .gc-qt')]
     .filter(vis).filter(e => e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 2).map(e => e.className + ':' + e.textContent.trim().slice(0, 24))
   const small = [...root.querySelectorAll('button, [role="button"], .gc-hand .gk')].filter(vis).filter(e => !e.disabled)
     .filter(e => { const r = e.getBoundingClientRect(); return r.width < 47.5 || r.height < 47.5 }).map(e => (e.className || e.tagName) + ':' + e.textContent.trim().slice(0, 16))
@@ -79,7 +79,7 @@ for (const size of SIZES) {
   if (shots) await page.screenshot({ path: `${shots}/${tag}-1-list.png` })
   ok(pr.cut.length === 0, `${tag} list: no cut text ${pr.cut.slice(0, 3)}`)
   ok(pr.sw <= 0, `${tag} list: no horizontal scroll (${pr.sw})`)
-  await tap(page, '#gc-root .gc-gym[aria-disabled="false"]'); await sleep(500)
+  await tap(page, '#gc-root .gc-tcard[aria-disabled="false"]'); await sleep(500)
   pr = await probe(page)
   if (shots) await page.screenshot({ path: `${shots}/${tag}-2-vs.png` })
   ok(pr.cut.length === 0 && pr.sw <= 0, `${tag} vs: no cut text / scroll ${pr.cut.slice(0, 3)} ${pr.sw}`)
@@ -87,12 +87,41 @@ for (const size of SIZES) {
   await tap(page, '#gc-root [data-act="start"]'); await sleep(first ? 3000 : 900)
   for (let i = 0; i < 3; i++) { if (await page.$('#gc-root .gc-over .gc-btn')) { await tap(page, '#gc-root .gc-over .gc-btn'); await sleep(250) } }
 
+  // K15 (owner 2026-12-12): an evolution opens with the trainer cut-in; the table HUDs show both trainers' faces
+  {
+    const cut = page.evaluate(() => GymCard.cutIn(0, 'Ayo, Pikachu! Berevolusi!', '#2F7BE0'))
+    await sleep(420)
+    if (shots) await page.screenshot({ path: `${shots}/${tag}-4-cutin.png` })
+    const c = await page.evaluate(() => { const b = document.querySelector('.gc-cutin-band'), i = b && b.querySelector('img'); return b ? { img: !!(i && i.complete && i.naturalWidth), x: b.getBoundingClientRect().left, w: innerWidth } : null })
+    await cut
+
+    const faces = await page.evaluate(() => [...document.querySelectorAll('#gc-root .gc-side .gc-face img')].map(i => i.complete && i.naturalWidth > 0))
+    const rm = await page.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches)
+    ok((rm ? c === null : !!c && c.img) && faces.length === 2 && faces.every(Boolean) && (await page.evaluate(() => !document.querySelector('.gc-cutin'))), `${tag} K15 evolution cut-in with the trainer (${rm ? 'reduced motion: none' : JSON.stringify(c)}), HUD faces ${faces}`)
+  }
+  // K16 (owner "sizenya diatur jangan menumpuk"): both HUDs inside the screen; no card overlaps the other card or a HUD
+  {
+    const f = await page.evaluate(() => {
+      const R = s => document.querySelector(s).getBoundingClientRect(), a = R('.gc-slot.op .gk'), c = R('.gc-slot.me .gk'), hm = R('.gc-side.me'), ho = R('.gc-side.op')
+      const x = (p, q) => Math.max(0, Math.min(p.right, q.right) - Math.max(p.left, q.left)) * Math.max(0, Math.min(p.bottom, q.bottom) - Math.max(p.top, q.top))
+      const inside = [...document.querySelectorAll('#gc-root .gc-side, #gc-root .gc-lpbar')].every(e => { const r = e.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth + 0.5 && r.top >= 0 })
+      return { inside, overlap: Math.round(x(a, c) + x(hm, c) + x(hm, a) + x(ho, a) + x(ho, c)) }
+    })
+    ok(f.inside && f.overlap === 0, `${tag} K16 HUDs inside the screen, cards and HUDs never overlap (${JSON.stringify(f)})`)
+  }
   // K10: cards carry the light layers; a pointer move on my card tilts it toward the finger (full motion only)
   if (first) {
-    const box = await (await page.$('#gc-root .gc-slot.me .gk')).boundingBox()
-    await page.mouse.move(box.x + box.width * 0.9, box.y + box.height * 0.1)
-    await sleep(80)
-    const lit = await page.evaluate(() => { const c = document.querySelector('#gc-root .gc-slot.me .gk'); return { ry: c.style.getPropertyValue('--ry'), lx: c.style.getPropertyValue('--lx'), layers: !!c.querySelector('.gk-light') && !!c.querySelector('.gk-spec') } })
+    // the table re-renders on the rival's turn and replaces the card: move onto the CURRENT card, up to 3 tries
+    let lit = null
+    for (let i = 0; i < 3; i++) {
+      await page.mouse.move(2, 2)
+      const box = await (await page.$('#gc-root .gc-slot.me .gk')).boundingBox()
+      await page.mouse.move(box.x + box.width * 0.9, box.y + box.height * 0.1, { steps: 3 })
+      await sleep(80)
+      lit = await page.evaluate(() => { const c = document.querySelector('#gc-root .gc-slot.me .gk'); return { ry: c.style.getPropertyValue('--ry'), lx: c.style.getPropertyValue('--lx'), layers: !!c.querySelector('.gk-light') && !!c.querySelector('.gk-spec') } })
+      if (parseFloat(lit.ry) > 4) break
+      await sleep(700)
+    }
     ok(lit.layers && parseFloat(lit.ry) > 4 && parseFloat(lit.lx) > 80, `${tag} K10 light follows the pointer ${JSON.stringify(lit)}`)
     await page.mouse.move(2, 2)
   }
@@ -105,6 +134,8 @@ for (const size of SIZES) {
     evolved = Math.max(evolved, await page.evaluate(() => { const s = GymCard.state(); return s ? Math.max(0, ...Object.values(s.players[0].evo || {}).map(e => e.n)) : 0 }))
     const st = await page.evaluate(() => { const s = GymCard.state(); return s ? { phase: s.phase, active: s.active, turn: s.turn } : null })
     if (!st) break
+    // an answered question keeps its buttons for the feedback beat (up to 1.1 s): wait it out, never tap it again
+    if (await page.$('#gc-root .gc-over .gc-choice.right, #gc-root .gc-over .gc-choice.was')) { await sleep(300); continue }
     const choice = await page.$('#gc-root .gc-over .gc-choice')
     if (choice) {
       if (shots && !shotTable) { await page.screenshot({ path: `${shots}/${tag}-4-quiz.png` }) }
