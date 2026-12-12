@@ -610,3 +610,7 @@
   #gc-root .gc-lp b { font-size: 17px; }
   #gc-root .gc-lp small { font-size: 12px; }
 }
+
+/* PRD-83 result line: the legend met in the bonus round (first frame of its sheet) */
+#gc-root .gc-legend-line { display: flex; align-items: center; gap: 10px; justify-content: center; margin-top: 8px; font-weight: 700; font-size: 14px; color: #1D2433; }
+#gc-root .gc-legend-art { width: 56px; height: 48px; background-size: 600% 400%; background-position: 0 0; background-repeat: no-repeat; flex: none; }

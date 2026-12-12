@@ -1,6 +1,7 @@
 # PRD-83: Legenda Mengamuk, babak bonus di akhir Duel Kartu
 
-Status: rancangan (2026-12-12). Aset 25 legenda dari pemilik sudah diterima (bagian 9); kode belum dibangun.
+Status: dibangun (2026-12-13). Kode `games/gym-legend.js` + `gym-legend.css`, sheet `assets/legend/*.webp` +
+`games/data/legend-sheets.js`, gate `tools/qa-prd83-legenda.mjs` (+ L1 dan kristal L6 di `qa-prd81-gym-card`).
 
 Asal permintaan (pemilik, 2026-12-12):
 - seperti Garasi Tempur, di akhir ada monster besar mengamuk, babak bonus soal cepat-cepatan;
@@ -22,7 +23,9 @@ Asal permintaan (pemilik, 2026-12-12):
 Satu dari 25 legenda, dipilih menurut tipe utama gym (Petualangan) atau tipe tim Pemain 1 (Lawan Teman). Kalau ada
 beberapa yang cocok, dipilih bergantian menurut jumlah duel yang sudah dimainkan.
 
-Daftar = 25 legenda di aset pemilik (urutan grid 5×5, baris demi baris).
+Daftar = 25 legenda di aset pemilik. Urutan grid 5×5 di video, baris demi baris: Articuno, Zapdos, Moltres, Mewtwo,
+Raikou / Entei, Suicune, Lugia, Ho-Oh, Regirock / Regice, Registeel, Latias, Latios, Kyogre / Groudon, Rayquaza,
+Dialga, Palkia, Giratina / Reshiram, Zekrom, Zacian, Zamazenta, Eternatus.
 
 | Tipe | Legenda | Efek khas |
 |---|---|---|
@@ -140,8 +143,28 @@ benar hanya memberi kilat pudar 150 ms. Semua efek dibuat dan dihapus (tidak men
   lalu didaftarkan seperti `GTMonsterSheets` Garasi Tempur.
 - Sampai sheet selesai, legenda memakai gambar HD spesies (`pokeSpriteAlt2`), jadi tidak ada gambar rusak.
 
+## 9a. Pemotongan aset (2026-12-13)
+- 24 frame × 25 sel dipotong menjadi sheet 6×4 per legenda, sel maksimal 256 px, WebP q84 (total 7,3 MB, ±290 KB
+  per legenda; hanya legenda yang muncul yang dimuat).
+- Latar dibuang dengan flood dari tepi hanya pada biru tua murni (jarak warna < 16 setelah median 3×3), alfa lembut di
+  pita 3 px, warna tepi dilepas dari biru tua (un-premultiply), bintik kilau < 250 px dibuang. Ambang 60 di percobaan
+  pertama membuat Zekrom dan Eternatus berlubang (bagian gelapnya tersambung ke tepi); ambang 16 tidak.
+- Animasi memakai `GTMonsterAnim` Garasi Tempur (satu loop rAF per legenda, berhenti saat babak ditutup).
+
+## 9b. Hasil (2026-12-13)
+| Hukum | Bukti |
+|---|---|
+| L1 | qa-prd81: babak terlihat sebelum `.gc-result` di permainan nyata, 390x844 dan 844x390 |
+| L2 | legenda 3,01-3,03 × Pokémon pemain di 390x844, 844x390, 1000x656; P1 kiri bawah, P2 kanan atas |
+| L3 | salah: HP 10 → 10; benar: HP 10 → 9, skor 1, 50-68 node proyektil dan benturan |
+| L4/L5 | reruntuhan dan petir Zapdos muncul dalam 6 s tanpa jawaban; pick listrik#0 = Zapdos, api#1 = Entei; 25 sheet ter-decode dengan ukuran benar |
+| L6 | babak selesai sendiri dalam ±24,8 s (20 s + pembuka + kartu akhir); menenangkan legenda menambah 1 Kristal Legenda |
+| L7 | 0 galat, 0 emoji, tombol jawaban ≥ 48 px, tanpa geser samping, node efek maksimal 12 (batas 60) |
+| L8 | gerak dikurangi: 0 reruntuhan dan 0 petir selama 6 s |
+
 ## 10. Batas jujur
-- Gambar legenda saat ini adalah gambar diam spesies; animasinya prosedural (napas, dorong, kilat).
+- Legenda beranimasi dari sheet pemilik (24 frame, 10 fps); napas, dorong, dan kilat tetap prosedural.
+- Komputer menjawab 0,6 × waktu duelnya karena soal bonus lebih pendek; belum diuji pada anak sungguhan.
 - Reruntuhan digambar dengan SVG sederhana (batu dan potongan bangunan), bukan aset.
 - Belum diuji pada anak sungguhan; 20 detik dipilih sama dengan Monster Rush Garasi Tempur (15 s) ditambah 5 s
   karena ada dua jawaban per soal yang lebih panjang.

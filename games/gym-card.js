@@ -542,7 +542,7 @@
   function after () {
     var st = S.st
     if (!st) return
-    if (st.phase === 'over') return result()
+    if (st.phase === 'over') return legend()
     if (S.mode === 'pvp' && st.active !== S.view) return handoff()
     if (st.active === S.view) {
       if (st.phase === 'challenge') return askMath()
@@ -866,6 +866,38 @@
   }
 
   /* ── result ──────────────────────────────────────────────────────────── */
+  // PRD-83: the bonus round "Legenda Mengamuk" runs after every duel, before the result; it never changes the duel
+  function monInfo (pi) {
+    var st = S.st, P = st.players[pi], d = P && P.active ? E.def(st, P.active.inst) : null
+    if (d) { var f = P.active.form || {}; return { img: sprite(f.slug || d.slug), type: d.type } }
+    var card = slotCard(pi), im = card && card.querySelector('.gk-win img')
+    return { img: im ? im.src : '', type: st.gymType || 'normal' }
+  }
+  function legend () {
+    var st = S.st, pvp = S.mode === 'pvp', t = trainer(S.tid)
+    if (!W.GymLegend || S.legendFor === st) return result()
+    S.legendFor = st
+    var lg = S.save.legend = S.save.legend || { n: 0, crystals: 0, seen: [], best: 0 }
+    var a = monInfo(0), b = monInfo(1)
+    var players = [{ name: pvp ? st.players[0].name : 'Kamu', img: a.img, type: a.type },
+      { name: pvp ? st.players[1].name : (t ? t.name : 'Lawan'), img: b.img, type: b.type, cpu: pvp ? null : (E.LEVELS[t ? gymLevel(t) : 'pemula'] || E.LEVELS.pemula) }]
+    ;[].forEach.call(S.root.querySelectorAll('.gc-over'), function (o) { o.parentNode.removeChild(o) })
+    var tb = $('.gc-table'), bg = tb ? tb.style.getPropertyValue('--gc-arena-bg') : ''
+    return W.GymLegend.run({ host: S.root, bg: bg, players: players, type: pvp ? a.type : st.gymType, n: lg.n, pvp: pvp, mathQ: mathQ }).then(function (r) {
+      lg.n++
+      if (lg.seen.indexOf(r.slug) < 0) lg.seen.push(r.slug)
+      lg.best = Math.max(lg.best || 0, r.scores[0] || 0)
+      if (r.calmed && !pvp) lg.crystals++
+      S.legendRes = r
+      return result()
+    })
+  }
+  function legendLine () {
+    var r = S.legendRes, lg = S.save.legend
+    if (!r || !lg) return ''
+    return '<div class="gc-legend-line"><span class="gc-legend-art" style="background-image:url(../assets/legend/' + esc(r.slug) + '.webp)"></span>' +
+      '<span>' + esc(r.name) + (r.calmed ? ' tenang' : ' pergi') + ' · skor bonus ' + r.scores[0] + (S.mode === 'adv' ? ' · Kristal Legenda ' + lg.crystals : '') + '</span></div>'
+  }
   function result () {
     var st = S.st, me = st.players[0], t = trainer(S.tid), win = st.winner === 0, pvp = S.mode === 'pvp'
     var starsN = 0
@@ -884,6 +916,7 @@
       (win ? '<h2>Menang!</h2><div class="gc-muted">Lencana kartu ' + esc(t.name) + '</div><div class="gc-stars">' + stars(starsN, 3) + '</div>'
         : (st.winner === null ? '<h2>Seri!</h2><div class="gc-muted">Sama kuat.</div>' : '<h2>Hampir!</h2><div class="gc-muted">' + esc(tip) + '</div>')) +
       '<div class="gc-muted">Jawaban benar ' + me.right + ' dari ' + (me.right + me.wrong) + ' · cepat ' + (me.fast || 0) + '</div>' +
+      legendLine() +
       '<div class="gc-row" style="margin-top:12px"><button type="button" class="gc-btn ghost" data-act="list">Ganti gym</button><button type="button" class="gc-btn" data-act="again">' + (win ? 'Duel lagi' : 'Coba lagi') + '</button></div></div>')
     if (win && !reduced()) {
       for (var i = 0; i < 18; i++) {
@@ -899,6 +932,7 @@
     S.save.battle = null; store()
     overlay('<div class="gc-result" role="dialog" aria-label="Hasil duel"><h2>' + (w === null ? 'Seri!' : esc(st.players[w].name) + ' menang!') + '</h2>' +
       [a, b].map(function (P) { return '<div class="gc-muted">' + esc(P.name) + ': benar ' + P.right + ' dari ' + (P.right + P.wrong) + ', cepat ' + (P.fast || 0) + '</div>' }).join('') +
+      legendLine() +
       '<div class="gc-row" style="margin-top:12px"><button type="button" class="gc-btn ghost" data-act="list">Menu</button><button type="button" class="gc-btn" data-act="again">Main lagi</button></div></div>')
   }
 

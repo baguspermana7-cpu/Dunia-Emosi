@@ -311,6 +311,8 @@ if [ "${CI_SMOKE:-}" = "1" ]; then
   run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd84-bengkel-polish.mjs
   echo "== Duel Kartu by real taps: start, modes, full duel, resume, Lawan Teman, no cut text, 48 px, 5 sizes (PRD-81 K7-K12, K14)"
   run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd81-gym-card.mjs
+  echo "== Legenda Mengamuk bonus round: 3x legend, P1/P2 corners, projectile lowers HP, debris + lightning, ends in 20 s, reduced motion (PRD-83)"
+  run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd83-legenda.mjs
   echo "== play feel: G8 wrong tile shakes, G18 quiz reports answers, screens fade in, pictures breathe (PRD-63 A)"
   run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd63a-feel.mjs
   run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd63b-smoke.mjs

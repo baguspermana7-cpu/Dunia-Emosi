@@ -1,0 +1,108 @@
+/* gym-legend.css — PRD-83 "Legenda Mengamuk" bonus round (games/gym-legend.js). Lives inside #gc-root over the table. */
+.gl-root { position: absolute; inset: 0; z-index: 60; display: grid; grid-template-rows: auto 1fr auto; gap: 6px;
+  padding: max(8px, env(safe-area-inset-top)) 8px max(8px, env(safe-area-inset-bottom));
+  background: linear-gradient(180deg, rgba(20, 12, 8, .72), rgba(20, 12, 8, .5) 40%, rgba(20, 12, 8, .78)), var(--gc-arena-bg, #2a1f18) center / cover;
+  --pm: clamp(64px, 16vmin, 150px); color: #1D2433; font-family: inherit; overflow: hidden; touch-action: manipulation; }
+.gl-stage { position: relative; min-height: 0; }
+.gl-fx { position: absolute; inset: 0; pointer-events: none; z-index: 4; }
+
+/* the legend: 3x the players' Pokemon, breathing */
+.gl-legend { position: absolute; left: 50%; top: 52%; transform: translate(-50%, -50%); z-index: 2; pointer-events: none; }
+.gl-legend .gl-limg, .gl-legend canvas { display: block; width: min(calc(var(--pm) * 3), 92vw); height: auto; max-width: none;
+  filter: drop-shadow(0 14px 18px rgba(0, 0, 0, .55)); animation: gl-breathe 2.4s ease-in-out infinite; transform-origin: 50% 90%; }
+@keyframes gl-breathe { 50% { scale: 1.03; } }
+.gl-legend::after { content: ''; position: absolute; left: 12%; right: 12%; bottom: -4%; height: 14%; border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(0, 0, 0, .55), transparent); z-index: -1; }
+
+/* the players' Pokemon: P1 bottom-left, P2 top-right */
+.gl-p { position: absolute; width: var(--pm); height: var(--pm); z-index: 3; pointer-events: none; }
+.gl-p img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 8px 10px rgba(0, 0, 0, .5)); }
+.gl-p.p1 { left: 3%; bottom: 3%; }
+.gl-p.p2 { right: 3%; top: 3%; }
+.gl-p.p2 img { transform: scaleX(-1); }
+
+/* legend HP and the 20 s ring */
+.gl-hp { position: absolute; left: 50%; top: 4px; transform: translateX(-50%); z-index: 5; display: grid; gap: 4px; justify-items: center;
+  width: min(420px, 62%); }
+.gl-hp b { color: #fff; font-size: clamp(15px, 2.6vmin, 22px); letter-spacing: .02em; text-shadow: 0 2px 0 rgba(0, 0, 0, .6); }
+.gl-hpbar { width: 100%; height: 14px; border-radius: 8px; background: rgba(0, 0, 0, .55); border: 2px solid rgba(0, 0, 0, .6); overflow: hidden; }
+.gl-hpbar i { display: block; height: 100%; background: linear-gradient(90deg, #E8541E, #F5B400); transform-origin: left; transition: transform .38s cubic-bezier(.22, 1, .36, 1); }
+.gl-timer { --k: 1; position: absolute; left: 3%; top: 3%; z-index: 5; width: 58px; height: 58px; border-radius: 50%; display: grid; place-items: center;
+  background: conic-gradient(var(--lc) calc(var(--k) * 360deg), rgba(0, 0, 0, .5) 0); }
+.gl-timer span { width: 46px; height: 46px; border-radius: 50%; background: #fff; display: grid; place-items: center; font-weight: 800; font-size: 20px; color: #1D2433; }
+.gl-root.pvp .gl-timer { top: 50%; transform: translateY(-50%); }
+
+/* the answer panels: white plates like the table HUDs */
+.gl-panel { position: relative; z-index: 6; background: #fff; border-radius: 16px; padding: 8px 10px; box-shadow: 0 6px 18px rgba(0, 0, 0, .35); }
+.gl-root.pvp .gl-panel.top { transform: rotate(180deg); }
+.gl-root:not(.pvp) .gl-panel.top { justify-self: end; padding: 6px 12px; }
+.gl-q, .gl-cpu { display: flex; align-items: center; gap: 10px; min-height: 30px; }
+.gl-who { font-size: 13px; font-weight: 700; color: #5A6372; }
+.gl-qt { flex: 1; font-size: clamp(20px, 3.4vmin, 30px); font-weight: 800; text-align: center; }
+.gl-score { min-width: 40px; text-align: center; font-weight: 800; font-size: 20px; color: #fff; background: #1866C7; border-radius: 10px; padding: 2px 8px; }
+.gl-combo { display: none; font-size: 12px; font-weight: 800; color: #fff; background: #E8541E; border-radius: 8px; padding: 3px 8px; }
+.gl-panel.combo .gl-combo { display: inline-block; animation: gl-pulse .7s ease-in-out infinite alternate; }
+@keyframes gl-pulse { to { scale: 1.08; } }
+.gl-think::after { content: '...'; }
+.gl-cpu b { font-size: 14px; }
+.gl-think { font-size: 13px; color: #5A6372; }
+.gl-choices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 6px; }
+.gl-choice { min-height: 56px; border: 0; border-radius: 12px; background: #F5B400; color: #1D2433; font: inherit; font-size: clamp(22px, 3.6vmin, 30px); font-weight: 800;
+  box-shadow: 0 4px 0 #B07F00; cursor: pointer; }
+.gl-choice:active { transform: translateY(3px); box-shadow: 0 1px 0 #B07F00; }
+.gl-choice.right { background: #2BB673; box-shadow: 0 4px 0 #18804C; color: #fff; }
+.gl-choice.wrong { background: #E04848; box-shadow: 0 4px 0 #9E2626; color: #fff; }
+
+/* opening banner and end card */
+.gl-banner { position: absolute; left: 50%; top: 46%; transform: translate(-50%, -50%); z-index: 8; pointer-events: none; opacity: 0; text-align: center;
+  transition: opacity .25s ease-out; }
+.gl-banner.show { opacity: 1; }
+.gl-banner b { display: block; padding: 10px 22px; background: #D2341E; color: #fff; font-size: clamp(20px, 4.4vmin, 40px); font-weight: 900; letter-spacing: .03em;
+  transform: skewX(-8deg); box-shadow: 0 8px 0 rgba(0, 0, 0, .35); white-space: nowrap; }
+.gl-banner b.gl-count { background: #F5B400; color: #1D2433; font-size: clamp(48px, 12vmin, 110px); padding: 4px 34px; }
+.gl-banner.end b { background: #1866C7; }
+.gl-banner span { display: inline-block; margin-top: 10px; padding: 6px 14px; border-radius: 10px; background: #fff; font-weight: 800; font-size: 18px; }
+
+/* effects */
+.gl-fx-n { position: absolute; will-change: transform, opacity; }
+.gl-flash { inset: 0; }
+.gl-hurt { inset: 0; }
+.gl-hurt.p1 { background: radial-gradient(circle at 0 100%, rgba(224, 40, 40, .75), transparent 55%); }
+.gl-hurt.p2 { background: radial-gradient(circle at 100% 0, rgba(224, 40, 40, .75), transparent 55%); }
+.gl-dust { width: 60px; height: 30px; border-radius: 50%; background: radial-gradient(closest-side, rgba(150, 132, 110, .9), rgba(150, 132, 110, 0)); }
+.gl-fx .gl-ring { width: 80px; height: 80px; border-radius: 50%; border: 6px solid #fff; }
+.gl-fx .gl-ring.psy { width: 120px; height: 120px; border: 8px dashed #F2547D; }
+.gl-fx .gl-ring.shield { width: 120px; height: 120px; border-color: #F28BC0; }
+.gl-pillar { width: 44px; border-radius: 22px 22px 6px 6px; transform-origin: 50% 100%; background: linear-gradient(0deg, #F0592A, #F5B400 60%, rgba(255, 230, 120, 0)); }
+.gl-ember { width: 9px; height: 9px; border-radius: 50%; background: #F5A623; }
+.gl-rain { width: 3px; height: 34px; border-radius: 2px; background: #9FD4FF; }
+.gl-vortex { width: 100px; height: 40px; border-radius: 50%; border: 6px solid #2D8CF0; border-left-color: transparent; }
+.gl-snow { width: 9px; height: 9px; border-radius: 50%; background: #fff; }
+.gl-shard { width: 18px; height: 18px; background: linear-gradient(135deg, #E8FBFF, #7FD8F0); }
+.gl-crack { transform-origin: 50% 50%; }
+.gl-spike { width: 0; height: 0; border-left: 16px solid transparent; border-right: 16px solid transparent; border-bottom: 44px solid #8C6A44; transform-origin: 50% 100%; }
+.gl-streak { height: 4px; border-radius: 2px; background: #CFF3D9; }
+.gl-smoke { width: 90px; height: 90px; border-radius: 50%; background: radial-gradient(closest-side, rgba(40, 24, 50, .8), rgba(40, 24, 50, 0)); }
+.gl-metal { width: 14px; height: 8px; border-radius: 2px; background: linear-gradient(90deg, #6F8295, #DCE6F0); }
+.gl-glint { width: 12px; height: 12px; background: #FFE3F1; box-shadow: 0 0 0 2px #F28BC0; }
+.gl-orb { border-radius: 50%; box-shadow: 0 0 18px 6px rgba(255, 255, 255, .5); }
+.gl-pop { font-weight: 900; font-size: 30px; text-shadow: 0 2px 0 rgba(0, 0, 0, .55); }
+.gl-root.over .gl-panel { opacity: .5; pointer-events: none; }
+
+/* landscape phone: panels go to the sides so the stage keeps its height */
+@media (orientation: landscape) and (max-height: 520px) {
+  .gl-root { grid-template-rows: 1fr; grid-template-columns: minmax(200px, 30%) 1fr; }
+  .gl-root .gl-stage { grid-column: 2; grid-row: 1; }
+  .gl-root .gl-panel.bot { grid-column: 1; grid-row: 1; align-self: end; }
+  .gl-root .gl-panel.top { position: absolute; right: 8px; top: 8px; }
+  .gl-root.pvp { grid-template-columns: minmax(180px, 26%) 1fr minmax(180px, 26%); }
+  .gl-root.pvp .gl-panel.top { position: relative; right: auto; top: auto; grid-column: 3; grid-row: 1; align-self: start; }
+  .gl-root:not(.pvp) .gl-hp { left: 4%; transform: none; width: 52%; top: 76px; }
+  .gl-root:not(.pvp) .gl-timer { top: 4px; }
+  .gl-root:not(.pvp) .gl-p.p2 { top: 64px; }
+  .gl-choices { grid-template-columns: 1fr; }
+  .gl-choice { min-height: 48px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gl-legend .gl-limg, .gl-legend canvas, .gl-panel.combo .gl-combo { animation: none; }
+}

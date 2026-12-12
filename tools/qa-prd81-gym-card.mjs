@@ -129,8 +129,22 @@ for (const size of SIZES) {
   // K7: play the whole duel by taps. Policy: coach tip card -> use; else tap my card -> an attack; else Selesai.
   const t0 = Date.now()
   let steps = 0, worst = { cut: [], small: [], sw: 0, emoji: false }, resumed = false, shotTable = false, shotPick = false, evolved = 0
+  let legendSeen = false, legendBeforeResult = false, crystals0 = await page.evaluate(() => { const s = GymCard.save(); return s && s.legend ? s.legend.crystals : 0 })
   while (Date.now() - t0 < 420000 && steps++ < 3000) {
     if (await page.$('#gc-root .gc-result')) break
+    // PRD-83 L1: the bonus round sits between the duel's end and the result; the first size calms the legend by
+    // answering right (L6 crystal), the others end it at once
+    if (await page.$('#gc-root .gl-root')) {
+      if (!legendSeen) { legendSeen = true; legendBeforeResult = !(await page.$('#gc-root .gc-result')) }
+      const gs = await page.evaluate(() => GymLegend.state())
+      if (gs && gs.live && first) {
+        const a = await page.evaluate(() => GymLegend.answer(0))
+        const sel = `#gc-root .gl-panel.bot .gl-choice[data-v="${a}"]`
+        if (a !== null && await page.$(sel)) { await page.click(sel).catch(() => {}); await sleep(330); continue }
+      }
+      if (gs && gs.live && !first) await page.evaluate(() => GymLegend.finish())
+      await sleep(300); continue
+    }
     evolved = Math.max(evolved, await page.evaluate(() => { const s = GymCard.state(); return s ? Math.max(0, ...Object.values(s.players[0].evo || {}).map(e => e.n)) : 0 }))
     const st = await page.evaluate(() => { const s = GymCard.state(); return s ? { phase: s.phase, active: s.active, turn: s.turn } : null })
     if (!st) break
@@ -181,6 +195,11 @@ for (const size of SIZES) {
   const res = await page.$('#gc-root .gc-result')
   if (shots) await page.screenshot({ path: `${shots}/${tag}-5-result.png` })
   ok(!!res, `${tag} K7 the duel reaches a result by taps (${steps} steps)`)
+  ok(legendSeen && legendBeforeResult, `${tag} PRD-83 L1 the Legenda Mengamuk round comes after the duel, before the result (seen ${legendSeen})`)
+  if (first) {
+    const lg = await page.evaluate(() => { const s = GymCard.save(); return s && s.legend })
+    ok(!!lg && lg.crystals === crystals0 + 1 && lg.seen.length >= 1 && lg.n >= 1, `${tag} PRD-83 L6 calming the legend saves a Kristal Legenda (${crystals0} -> ${lg && lg.crystals}, seen ${lg && lg.seen})`)
+  }
   ok(resumed, `${tag} K9 resume was exercised`)
   ok(evolved >= 1, `${tag} K14 evolution happens in real play (max stage ${evolved})`)
   if (first) console.log(`${tag}: max evolution stage reached by taps ${evolved}`)
