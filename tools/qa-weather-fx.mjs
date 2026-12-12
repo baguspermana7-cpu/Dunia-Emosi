@@ -170,7 +170,7 @@ async function toTable (page) {   // gym-pokemon: chooser -> Duel Kartu -> team 
   await tap(page, '#gc-root .gc-pack:nth-child(2)'); await sleep(200)
   await tap(page, '#gc-root [data-act="to-mode"]'); await sleep(300)
   await tap(page, '#gc-root [data-act="adv"]'); await sleep(400)
-  await tap(page, '#gc-root .gc-gym[aria-disabled="false"]'); await sleep(500)
+  await tap(page, '#gc-root .gc-tcard[aria-disabled="false"]'); await sleep(500)
   await tap(page, '#gc-root [data-act="start"]'); await sleep(3000)
   return !!(await page.$('.gc-table'))
 }
