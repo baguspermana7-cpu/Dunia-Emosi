@@ -18,7 +18,8 @@ try {
     await p.goto(BASE + '/games/kereta-maze.html', { waitUntil: 'load' })
     await p.waitForFunction(() => window.KeretaQuiz && window.SoalEngine, { timeout: 15000 })
     const seen = {}, bad = []
-    for (let i = 0; i < 400 && Object.keys(seen).length < WANT.length; i++) {
+    // 1500 draws, not 400: CI run 19f4b990 drew 400 cards at 1000x657 without one "kalimat" (rare family); the loop stops as soon as all are seen
+    for (let i = 0; i < 1500 && Object.keys(seen).length < WANT.length; i++) {
       const place = ['sinyal', 'loket', 'muat'][i % 3]
       const kind = await p.evaluate(pl => { document.querySelectorAll('.kq-overlay').forEach(e => e.remove()); window.KeretaQuiz.ask(pl, document.body, () => {}); const q = window.KeretaQuiz.current(); return q && q.kind }, place)
       const f = fam(kind); if (!f || seen[f]) continue
