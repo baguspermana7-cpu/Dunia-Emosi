@@ -357,6 +357,7 @@
       '<button type="button" class="gc-btn ghost gc-quit" data-act="quit">Keluar</button>' +
       '</div></div>'
     try { var bgT = t || trainers()[0]; $('.gc-table').style.setProperty('--gc-arena-bg', "url('" + BG_BASE + bgT.bg + "')") } catch (e) {}
+    try { if (S.wx) S.wx.destroy(); S.wx = window.DuniaWeather ? DuniaWeather.mount($('.gc-arena'), { mode: DuniaWeather.pick({ type: S.st.gymType, seed: S.tid || S.mode }), bgUrl: BG_BASE + (t || trainers()[0]).bg, band: 0.16 }) : null } catch (e) {}   // ambient weather by the gym's main type (dunia-weather.js)
     loadNoise().then(function () { if (S.st) { S.tex = {}; render() } })
     render()
     var intro = !resume

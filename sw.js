@@ -204,6 +204,7 @@ const SHELL = [
   './games/data/session-rhythm.js?v=v65.89-20261212a',
   './games/data/offline-ready.js?v=v65.89-20261212a',
   './games/data/telemetry.js?v=v65.89-20261212a',
+  './games/dunia-weather.js?v=v65.88-20261212a',
   './games/data/offline-manifest.json',   // PRD-23: the badges read it offline too (fetched no-cache, cache fallback)
   './games/data/parent-gate.js?v=v65.89-20261212a',
   './games/data/cek-core.js?v=v65.89-20261212a',

@@ -109,9 +109,19 @@
     el.addEventListener('click', function (e) { FX.SND.cue('click'); fn(e) })
   }
   var FEAT = TR.ALL.filter(function (t) { return t.rarity === 'legenda' })
+  /* ambient weather behind the arena picture (dunia-weather.js): lava / waves / snow / wind by arena */
+  var ARENA_FX = { 'kanyon-lava': 'lava', 'gunung-api': 'lava', 'salju': 'snow', 'pelabuhan': 'waves', 'bawah-laut': 'waves', 'kuil-hutan': 'wind', 'pulau-langit': 'wind', 'permen': 'wind', 'stadion-malam': 'wind' }
+  var WX = {}
+  function weather (host, arena, band) {
+    try {
+      if (WX[host.id]) WX[host.id].destroy()
+      WX[host.id] = window.DuniaWeather ? DuniaWeather.mount(host, { mode: ARENA_FX[arena] || 'wind', seed: arena, z: 1, band: band, intensity: 0.8, bgUrl: lib('gt-arena/' + arena + (innerHeight > innerWidth ? '-port' : '-land')) }) : null
+    } catch (e) {}
+  }
   function home () {
     show('scr-home')
     FX.mountScene($('home-scene'), 'stadion-malam', lib)
+    weather($('home-scene'), 'stadion-malam', 0)
     var hero = TR.get(C.STARTERS[P.starter].trucks[0])
     $('home-hero').src = lib(hero.sprite)
     $('hero1').src = lib('gt-truck/truck-001'); $('hero2').src = lib('gt-truck/truck-004')
@@ -278,6 +288,7 @@
     $('scr-battle').classList.toggle('pv', PV())
     show('scr-battle')
     FX.mountScene($('bt-scene'), M.bg, lib)
+    weather($('bt-scene'), M.bg, 0.16)
     render()
     if (!P.tut) return tutorial(function () { P.tut = true; save(); afterTurnStart(true) })
     afterTurnStart(true)

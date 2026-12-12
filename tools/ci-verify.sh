@@ -236,6 +236,8 @@ if [ "${CI_SMOKE:-}" = "1" ]; then
   run env QA_BASE="http://127.0.0.1:$port" node tools/qa-side-train-per-child.mjs
   echo "== always-on timers rest while the tab is hidden (audit A-15)"
   run env QA_BASE="http://127.0.0.1:$port" node tools/qa-hidden-timers.mjs
+  echo "== ambient weather behind the backgrounds: every mode draws, rAF rests when hidden / destroyed / reduced motion, wired pages 0 errors, < 3 ms per frame (dunia-weather.js)"
+  run env QA_BASE="http://127.0.0.1:$port" node tools/qa-weather-fx.mjs
   echo "== phone on its side: G3/G4/G7 answers and the G3 clue on screen without scrolling at easy and hard, G7 at its longest label (PRD-57, 58A)"
   run node tools/qa-landscape-choices.mjs after
   echo "== the achievement toast is readable on its purple (PRD-57)"

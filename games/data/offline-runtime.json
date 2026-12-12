@@ -2319,6 +2319,7 @@
    "games/dunia-glfx.js?v={v}",
    "games/dunia-home.js?v={v}",
    "games/dunia-music.js?v={v}",
+   "games/dunia-weather.js?v={v}",
    "games/kereta-pack.css?v={v}",
    "games/mojo-board-look.css?v={v}",
    "games/mojo-board-look.js?v={v}",
@@ -4647,6 +4648,7 @@
    "games/dunia-cinema.js?v={v}",
    "games/dunia-home.js?v={v}",
    "games/dunia-icons.js?v={v}",
+   "games/dunia-weather.js?v={v}",
    "games/garasi-tempur.css?v={v}",
    "games/garasi-tempur.html",
    "games/garasi-tempur.js?v={v}",
@@ -5497,6 +5499,7 @@
    "games/dunia-glfx.js?v={v}",
    "games/dunia-home.js?v={v}",
    "games/dunia-music.js?v={v}",
+   "games/dunia-weather.js?v={v}",
    "games/mojo-board-look.css?v={v}",
    "games/mojo-board-look.js?v={v}",
    "games/mojo-board-paint.js?v={v}",
@@ -5750,6 +5753,7 @@
    "style.css?v={v}"
   ],
   "13c": [
+   "games/dunia-weather.js?v={v}",
    "games/vendor/fastnoiselite/FastNoiseLite.js",
    "Sounds/pokemon%20sounds/attack_move_sfx_manifest.json",
    "Sounds/pokemon%20sounds/pokemon_attack_sfx_manifest.json",

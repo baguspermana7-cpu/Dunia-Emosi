@@ -214,6 +214,7 @@
     var svgf = '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="mc-chroma" color-interpolation-filters="sRGB"><feColorMatrix in="SourceGraphic" type="matrix" values="1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0" result="r"/><feOffset in="r" dx="7" result="ro"/><feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 1 0" result="gb"/><feOffset in="gb" dx="-7" result="gbo"/><feBlend in="ro" in2="gbo" mode="screen"/></filter></svg>'
     host.insertAdjacentHTML('beforeend', svgf)
     var canvas = el('canvas', 'mc-cv'); host.appendChild(canvas)
+    try { if (W.DuniaWeather) W.DuniaWeather.mount(host, { mode: 'wind', seed: cfg.seed || 1, z: 0, after: canvas, band: 0, intensity: 0.55 }) } catch (e) {}   // pixel speed lines + leaves between the road and the HUD (dunia-weather.js); the host is rebuilt per race and the canvas goes with it
     var c = canvas.getContext('2d', { alpha: false, willReadFrequently: /[?&]cpu=1/.test(location.search) })
     // the GPU post-process over the finished 2D frame (bloom, grade, boost blur + aberration, heat haze, grain):
     // only at the top quality tier (a slow device drops the tier and with it the shader); ?nogl=1 or no WebGL keeps the plain 2D picture (games/dunia-glfx.js)
