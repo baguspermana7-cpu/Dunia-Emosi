@@ -133,9 +133,10 @@ benar hanya memberi kilat pudar 150 ms. Semua efek dibuat dan dihapus (tidak men
 
 ## 9. Aset dari pemilik (25 legenda, diterima 2026-12-12)
 - Berkas: `Legendary25_v2.mp4`, 2000×2000 px, 24 frame, 10 fps (2,4 s berulang), grid 5×5, sel 400×400 px,
-  latar putih dengan kilau kecil bergerak di sekitar tiap legenda.
-- Rencana pemakaian: potong tiap sel menjadi sprite sheet animasi `assets/legend/<slug>.webp` (24 frame), latar
-  putih dibuang dengan flood dari tepi (bukan colour-key global, supaya badan putih Lugia dan Reshiram tidak bolong),
+  latar biru tua rata `rgb(19,32,58)` (h264, tanpa alfa), legenda bergerak (sayap mengepak) dengan kilau kecil di
+  sekitarnya.
+- Rencana pemakaian: potong tiap sel menjadi sprite sheet animasi `assets/legend/<slug>.webp` (24 frame), latar biru tua dibuang dengan flood dari tepi plus tepi lembut (bukan colour-key global, supaya bagian gelap
+  Zekrom dan Eternatus tidak bolong),
   lalu didaftarkan seperti `GTMonsterSheets` Garasi Tempur.
 - Sampai sheet selesai, legenda memakai gambar HD spesies (`pokeSpriteAlt2`), jadi tidak ada gambar rusak.
 
