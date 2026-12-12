@@ -307,6 +307,8 @@ if [ "${CI_SMOKE:-}" = "1" ]; then
   run env QA_BASE="http://127.0.0.1:$port" node tools/qa-bengkel-reward.mjs
   # PRD-82: Bengkel Balok faces (stick, resize, move, living faces), juice, four sizes, budget
   run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd82-bengkel-wajah.mjs
+  # PRD-84: Bengkel Balok polish: a face dragged from the sheet, screen-reader line, first-face badge, felt undo, celebrated badge, five sizes
+  run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd84-bengkel-polish.mjs
   echo "== Duel Kartu by real taps: start, modes, full duel, resume, Lawan Teman, no cut text, 48 px, 5 sizes (PRD-81 K7-K12, K14)"
   run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd81-gym-card.mjs
   echo "== play feel: G8 wrong tile shakes, G18 quiz reports answers, screens fade in, pictures breathe (PRD-63 A)"

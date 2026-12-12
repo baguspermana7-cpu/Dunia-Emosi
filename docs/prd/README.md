@@ -114,6 +114,7 @@ Owner minta PRD untuk SEMUA sisanya, supaya tiap ide dikerjakan sampai tuntas ‚Ä
 | [PRD-63](PRD-63-sisa-tugas-game.md) | Sisa tugas semua game dalam satu daftar: butir PRD-58 yang belum terbukti selesai, status diukur dari kode, enam gelombang (63A-63F) | owner 2026-12-05 | rancangan; 63A dan 63E dikerjakan dulu |
 | [PRD-81](PRD-81-gym-duel-kartu.md) | Gym punya dua mode: Pertarungan Pok√©mon (tetap) dan Duel Kartu (mesin Garasi Tempur + medan gym, kartu andalan, kombo, paket kartu, 2 pemain) | owner 2026-12-12 | dikerjakan, 19 hukum hijau |
 | [PRD-82](PRD-82-bengkel-wajah-dan-rasa.md) | Bengkel Balok: tombol wajah, 24 wajah siap pakai + racik bagian, ubah ukuran wajah (cubit/tombol), perbaikan rasa main | owner 2026-12-12 | dikerjakan, 19 hukum hijau |
+| [PRD-84](PRD-84-bengkel-poles.md) | Bengkel Balok dipoles: seret wajah dari lembar ke balok, pengumuman pembaca layar, lencana wajah pertama, urungkan dan lencana terasa, tata letak tanpa pot terpotong | owner 2026-12-12 | dikerjakan |
 
 ## Urutan & perkiraan
 | Gelombang | Isi | Perkiraan |

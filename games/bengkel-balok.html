@@ -44,6 +44,7 @@
         <span><span id="coords">0, 0</span> <span id="count"></span></span>
       </div>
       <p id="notice" role="status"></p>
+      <p id="announce" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></p>
     </div>
     <div class="rail" role="group" aria-label="Tampilan">
       <button id="zoom-in" data-icon="plus" data-label="Besar" title="Perbesar" aria-label="Perbesar"></button>
@@ -54,14 +55,16 @@
     </div>
   </section>
   <section class="tray" aria-label="Warna, geser dan karya">
-    <div class="pots" id="pots" role="group" aria-label="Warna balok"></div>
-    <div class="row">
+    <div class="tray-top">
       <div class="dpad" role="group" aria-label="Geser bidang">
         <button id="left" data-icon="left" aria-label="Geser kiri" title="Geser kiri"></button>
         <button id="up" data-icon="up" aria-label="Geser atas" title="Geser atas"></button>
         <button id="down" data-icon="down" aria-label="Geser bawah" title="Geser bawah"></button>
         <button id="right" data-icon="right" aria-label="Geser kanan" title="Geser kanan"></button>
       </div>
+      <div class="pots" id="pots" role="group" aria-label="Warna balok"></div>
+    </div>
+    <div class="row">
       <details class="fine">
         <summary>Atur halus</summary>
         <div class="sliders">

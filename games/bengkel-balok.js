@@ -123,7 +123,7 @@
   ].map(([eye, mouth, brow, topper, name]) => ({ parts: { eye, mouth, brow, topper }, name }))
   const CALM = { blink: 1, pupil: 0, brow: 0, open: 0, mood: 'calm', spin: 0 }
   const TAU = Math.PI * 2
-  const GOLD = '#f59e0b', PURPLE = '#8B5CF6', GREEN = '#22c55e', ROSE = '#ff7d94', MOUTH = '#7a1730'
+  const GOLD = '#f59e0b', SKY = '#2f86d6', GREEN = '#22c55e', ROSE = '#ff7d94', MOUTH = '#7a1730'
 
   function drawEye(g, style, side, x, y, a, look) {
     const r = .155
@@ -207,10 +207,10 @@
     g.strokeStyle = INK; g.lineWidth = .04
     g.beginPath()
     if (style === 'hat') {
-      g.fillStyle = PURPLE
+      g.fillStyle = SKY
       g.rect(.33, -.26, .34, .28); g.fill(); g.stroke()
       g.fillStyle = GOLD; g.fillRect(.33, -.06, .34, .06)
-      g.beginPath(); g.ellipse(.5, .03, .28, .06, 0, 0, TAU); g.fillStyle = PURPLE; g.fill(); g.stroke()
+      g.beginPath(); g.ellipse(.5, .03, .28, .06, 0, 0, TAU); g.fillStyle = SKY; g.fill(); g.stroke()
     } else if (style === 'cap') {
       g.fillStyle = GREEN
       g.arc(.5, .05, .27, Math.PI, TAU); g.closePath(); g.fill(); g.stroke()
@@ -226,7 +226,7 @@
       g.fillStyle = GREEN; g.beginPath(); g.arc(.5, .02, .09, Math.PI, TAU); g.fill(); g.stroke()
       g.beginPath(); g.moveTo(.5, .02); g.lineTo(.5, -.1); g.stroke()
       g.save(); g.translate(.5, -.1); g.scale(Math.cos(a.spin), 1)   // the blades spin: a squash across one axis
-      g.fillStyle = PURPLE
+      g.fillStyle = SKY
       for (const d of [-1, 1]) { g.beginPath(); g.ellipse(d * .14, 0, .13, .035, 0, 0, TAU); g.fill(); g.stroke() }
       g.restore()
     } else if (style === 'headband') {
@@ -588,7 +588,7 @@
       }
       if (gesture.drag.face) {
         const f = lifted[0], ok = core.hitBlock(state, f.x + sx, f.y + sy) >= 0
-        ctx.strokeStyle = ok ? GOLD : '#6b5b7a'; ctx.lineWidth = 3
+        ctx.strokeStyle = ok ? GOLD : '#9a7b62'; ctx.lineWidth = 3
         ctx.strokeRect(camera.x + (f.x + sx) * z + 1.5, camera.y + (f.y + sy) * z + 1.5, z - 3, z - 3)
       }
       ctx.fillStyle = 'rgba(43, 29, 20, .22)'   // a soft shadow says "lifted"
@@ -616,7 +616,7 @@
       ctx.save()
       ctx.globalAlpha = Math.max(0, 1 - k)
       if (e.kind === 'ring') {
-        const grow = calmly ? 1.1 : 1 + .4 * f
+        const grow = calmly ? 1.04 : 1 + .4 * f
         ctx.translate(cx, cy); ctx.scale(grow, grow)
         ctx.strokeStyle = GOLD; ctx.lineWidth = Math.max(2.5, z * .09) / grow
         ctx.beginPath(); ctx.roundRect(-e.w * z / 2, -e.h * z / 2, e.w * z, e.h * z, z * .16); ctx.stroke()
@@ -628,7 +628,7 @@
           ctx.save()
           ctx.translate(cx + Math.cos(angle) * (e.w * z * .5 + reach), cy + Math.sin(angle) * (e.h * z * .5 + reach) - (e.kind === 'burst' ? z * .6 * f : 0))
           ctx.rotate(angle + Math.PI / 4)
-          ctx.fillStyle = [GOLD, ROSE, GREEN, PURPLE][i % 4]
+          ctx.fillStyle = [GOLD, ROSE, GREEN, SKY][i % 4]
           ctx.fillRect(-size, -size, size * 2, size * 2)
           ctx.restore()
         }
@@ -677,6 +677,7 @@
     for (const item of gone) { const k = (now - item.t) / FADE_MS; drawScaled(item.stamp, 1 - .35 * k, 1 - k) }
     drawFx(now)
     drawChip(now)
+    drawMedal(now)
     const ghost = preview()
     if (ghost) {
       ctx.globalAlpha = .54
@@ -781,9 +782,17 @@
 
   function notice(message) {
     clearTimeout(noticeTimer)
-    $('notice').textContent = message
-    noticeTimer = setTimeout(() => { $('notice').textContent = '' }, 2700)
+    const bar = $('notice')
+    bar.textContent = message
+    bar.classList.remove('in'); void bar.offsetWidth; bar.classList.add('in')   // restarts the 160 ms rise (opacity + transform)
+    noticeTimer = setTimeout(() => { bar.textContent = '' }, 2700)
   }
+
+  // PRD-84: a polite live region for screen readers, apart from the visible notice (what a face just did)
+  function say(message) { $('announce').textContent = message }
+  const partWords = parts => 'mata ' + PART_NAMES.eye[parts.eye].toLowerCase() + ', mulut ' + PART_NAMES.mouth[parts.mouth].toLowerCase() +
+    (parts.brow && parts.brow !== 'none' ? ', alis ' + PART_NAMES.brow[parts.brow].toLowerCase() : '') +
+    (parts.topper && parts.topper !== 'none' ? ', ' + PART_NAMES.topper[parts.topper].toLowerCase() : '')
 
   function readSlots() {
     try {
@@ -830,7 +839,7 @@
   const BADGES = {
     balok_pertama: 'Balok pertama terpasang', petak_20: 'Bangunan 20 petak', petak_100: 'Bangunan 100 petak',
     corak_pertama: 'Balok bercorak pertama', tokoh_pertama: 'Tokoh balok pertama', tokoh_tiga: 'Tiga tokoh balok',
-    tokoh_tumbuh: 'Tokoh balok bertambah besar', karya_disimpan: 'Karya pertama disimpan', karya_diunduh: 'Karya diunduh sebagai gambar'
+    tokoh_tumbuh: 'Tokoh balok bertambah besar', wajah_pertama: 'Wajah pertama menempel', karya_disimpan: 'Karya pertama disimpan', karya_diunduh: 'Karya diunduh sebagai gambar'
   }
   function earned() {
     try { const list = JSON.parse(avatarScopedGet(BADGE_KEY, '[]')); return Array.isArray(list) ? list : [] } catch (error) { return [] }
@@ -841,6 +850,8 @@
     avatarScopedSet(BADGE_KEY, JSON.stringify(list.concat(milestone)))
     try { if (globalThis.DuniaEmit) DuniaEmit('reward', { id: 'bengkel_' + milestone, kind: 'badge', src: 'bengkel', title: BADGES[milestone] }) } catch (error) { /* the book is optional: the build stays */ }
     notice('Lencana baru di buku koleksi: ' + BADGES[milestone])
+    say('Lencana baru: ' + BADGES[milestone])
+    celebrate(milestone)
   }
   function milestones(grew) {
     const cells = groups.reduce((n, group) => n + group.length, 0)
@@ -850,6 +861,7 @@
     if (state.stamps.some(stamp => stamp.pattern)) award('corak_pertama')
     if (living.length) award('tokoh_pertama')
     if (living.length >= 3) award('tokoh_tiga')
+    if (state.stamps.some(stamp => stamp.vector === 'face-custom')) award('wajah_pertama')
     if (grew) award('tokoh_tumbuh')
   }
 
@@ -915,6 +927,74 @@
     note.stop(t + .12)
   }
 
+  // PRD-84: a soft wooden "tock" under every landing: 50 ms of low-passed noise (a buffer source, not an oscillator, so the notes stay a clean scale)
+  let knock = null
+  function tock(strength = 1) {
+    if (muted() || !globalThis.AudioContext) return
+    audio ||= new AudioContext()
+    if (!knock) {
+      const length = Math.floor(audio.sampleRate * .05)
+      knock = audio.createBuffer(1, length, audio.sampleRate)
+      const data = knock.getChannelData(0)
+      for (let i = 0; i < length; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / length)
+    }
+    const t = audio.currentTime, source = audio.createBufferSource(), filter = audio.createBiquadFilter(), gain = audio.createGain()
+    filter.type = 'lowpass'
+    filter.frequency.value = 480
+    gain.gain.setValueAtTime(.2 * strength, t)
+    gain.gain.exponentialRampToValueAtTime(.001, t + .05)
+    source.buffer = knock
+    source.connect(filter).connect(gain).connect(audio.destination)
+    source.start(t)
+  }
+
+  // PRD-84: a badge is a small party: a gold medal drops in, sparks fly from the middle of the paper, four rising notes
+  let medal = null, celebrated = 0
+  function celebrate(milestone) {
+    celebrated++
+    medal = { t: performance.now() }
+    kick(reduced() ? 900 : 1900)
+    const z = camera.zoom, cx = (width - 44 - camera.x) / z - .5, cy = (44 - camera.y) / z - .5
+    addFx('burst', cx, cy)
+    if (milestone === 'balok_pertama') return   // the first block already sings its own note
+    ;[523, 659, 784, 1047].forEach((frequency, i) => setTimeout(() => tone(frequency), i * 95))
+  }
+  function drawMedal(now) {
+    if (!medal) return
+    const life = reduced() ? 900 : 1900, k = (now - medal.t) / life
+    if (k >= 1) { medal = null; return }
+    const fall = reduced() ? 1 : ease(Math.min(1, k * 6)), r = Math.max(22, Math.min(32, camera.zoom * .9))
+    const x = width - r - 10, y = 10 + r + (reduced() ? 0 : (fall - 1) * (r * 2 + 20))
+    ctx.save()
+    ctx.globalAlpha = k < .8 ? Math.min(1, k * 10) : 1 - (k - .8) / .2
+    ctx.fillStyle = GOLD; ctx.strokeStyle = INK; ctx.lineWidth = 3
+    ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); ctx.stroke()
+    ctx.strokeStyle = '#ffe9a8'; ctx.lineWidth = 2
+    ctx.beginPath(); ctx.arc(x, y, r * .78, 0, TAU); ctx.stroke()
+    ctx.fillStyle = INK
+    ctx.beginPath()
+    for (let i = 0; i < 10; i++) { const t = i * Math.PI / 5 - Math.PI / 2, d = i % 2 ? r * .22 : r * .5; ctx.lineTo(x + Math.cos(t) * d, y + Math.sin(t) * d + r * .03) }
+    ctx.closePath(); ctx.fill()
+    ctx.restore()
+  }
+
+  // PRD-84: undo is felt: what goes fades out, what comes back pops in, two soft falling notes
+  function undoStep() {
+    const before = state, next = core.undo(state)
+    if (next === before) return
+    const now = performance.now(), had = new Set(before.stamps), has = new Set(next.stamps)
+    if (!reduced()) {
+      for (const stamp of before.stamps) if (!has.has(stamp)) gone.push({ stamp, t: now })
+      for (const stamp of next.stamps) if (!had.has(stamp)) born.set(stamp, now)
+      kick(Math.max(FADE_MS, POP_MS))
+    }
+    if (selectedFace && !has.has(selectedFace)) selectedFace = null
+    change(next)
+    tone(440)
+    setTimeout(() => tone(330), 70)
+    say('Dibatalkan. ' + (next.stamps.length ? next.stamps.length + ' stempel di meja.' : 'Meja kosong.'))
+  }
+
   function pickUp() {
     const { x, y } = cursor()
     const stamp = state.stamps[core.hit(state, x, y)]
@@ -943,6 +1023,7 @@
       change(core.place(state, piece, x, y, hue, brightness, piece.vector === 'block' ? pattern : 0))
       if (!reduced()) { born.set(state.stamps.at(-1), performance.now()); kick(POP_MS) }
       gesture.count = (gesture.count || 0) + 1
+      tock(.8)
       tone(392 + Math.min(gesture.count - 1, 7) * 49)   // each block of one stroke sings a step higher
       landed(state.stamps.at(-1), true)
     } else if (tool === 'erase') {
@@ -1119,9 +1200,10 @@
     const next = core.move(state, drag.idx, dx, dy), moved = drag.idx.map(index => next.stamps[index])
     settle = { set: new Set(moved), ox: drag.ox - dx * z, oy: drag.oy - dy * z, t: now }   // the last bit to the square glides in
     change(next)
-    if (drag.face) selectedFace = moved[0]
+    if (drag.face) { selectedFace = moved[0]; say('Wajah pindah ke balok ' + moved[0].x + ', ' + moved[0].y + '.') }
     cheer(moved)
     landed(moved.find(stamp => stamp.vector === 'block') || moved[0])
+    tock()
     tone(262)
     kick(SETTLE_MS)
   }
@@ -1131,6 +1213,7 @@
     gesture.onFace = !!face
     if (!face) return
     selectedFace = face
+    say('Wajah dipilih: ' + partWords(face.parts) + '. Ukuran ' + Math.round((face.scale || 1) * 100) + ' persen.')
     beginDrag(p, state.stamps.indexOf(face))
   }
 
@@ -1149,7 +1232,9 @@
     cheer([face])
     addFx('ring', c.x, c.y)
     addFx('sparks', c.x, c.y)
+    tock()
     tone(523)
+    say('Wajah ' + pendingFace.name.toLowerCase() + ' menempel di balok ' + c.x + ', ' + c.y + '. ' + partWords(pendingFace.parts) + '.')
   }
 
   function commitResize() {
@@ -1176,6 +1261,7 @@
     selectedFace = null
     change(core.removeAt(state, index))
     tone(196)
+    say('Wajah dihapus.')
   }
 
   // the size handle floats above the selected face (below it when there is no room); it moves by transform only
@@ -1235,10 +1321,83 @@
       button.setAttribute('aria-label', 'Wajah ' + face.name.toLowerCase())
       name.textContent = face.name
       button.append(faceThumb(face.parts, 120, 92), name)
-      button.onclick = () => pickFace(face)
+      button.onclick = () => { if (performance.now() - dragEnded < 400) return; pickFace(face) }   // a drop is not also a tap
+      button.addEventListener('pointerdown', event => beginSheetDrag(event, face, button))
       return button
     }))
   }
+
+  // PRD-84: a face can be dragged from the sheet straight onto a block. Mouse: just drag. Touch: hold a moment (so the
+  // sheet still scrolls), then drag; the face floats above the finger and the block it would stick to lights up.
+  const HOLD_MS = 180, DRAG_PX = 8, GHOST_LIFT = 56
+  let sheetDrag = null, dragEnded = -1e9
+  function beginSheetDrag(event, face, button) {
+    if (event.button !== 0 || sheetDrag) return
+    sheetDrag = { id: event.pointerId, face, button, x: event.clientX, y: event.clientY, x0: event.clientX, y0: event.clientY, on: false, touch: event.pointerType !== 'mouse', ghost: null, before: { tool, pending: pendingFace } }
+    if (sheetDrag.touch) sheetDrag.timer = setTimeout(liftSheetFace, HOLD_MS)
+    button.setPointerCapture(event.pointerId)
+    button.addEventListener('pointermove', moveSheetDrag)
+    button.addEventListener('pointerup', endSheetDrag)
+    button.addEventListener('pointercancel', endSheetDrag)
+  }
+  function liftSheetFace() {
+    const drag = sheetDrag
+    if (!drag || drag.on) return
+    drag.on = true
+    drag.ghost = document.createElement('div')
+    drag.ghost.className = 'face-ghost'
+    drag.ghost.setAttribute('aria-hidden', 'true')
+    drag.ghost.append(faceThumb(drag.face.parts, 120, 92))
+    document.body.append(drag.ghost)
+    pendingFace = { parts: { ...drag.face.parts }, name: drag.face.name }
+    setTool('face')
+    faceDialog.classList.add('lifting')
+    tone(330)
+    say('Menyeret wajah ' + drag.face.name.toLowerCase() + '. Lepas di atas balok.')
+    followSheetDrag()
+  }
+  function dropPoint(drag) {   // the floating face, not the finger, is what aims
+    const rect = canvas.getBoundingClientRect(), y = drag.y - (drag.touch ? GHOST_LIFT : 0)
+    return { x: drag.x - rect.left, y: y - rect.top, inside: drag.x >= rect.left && drag.x <= rect.right && y >= rect.top && y <= rect.bottom }
+  }
+  function followSheetDrag() {
+    const drag = sheetDrag, p = dropPoint(drag)
+    drag.ghost.style.transform = 'translate(' + Math.round(drag.x - 60) + 'px,' + Math.round(drag.y - (drag.touch ? GHOST_LIFT : 0) - 46) + 'px)'
+    pointer = { x: p.x, y: p.y }; gaze = pointer; hovering = p.inside
+    render()
+  }
+  function moveSheetDrag(event) {
+    const drag = sheetDrag
+    if (!drag || event.pointerId !== drag.id) return
+    drag.x = event.clientX; drag.y = event.clientY
+    if (!drag.on && !drag.touch && Math.hypot(drag.x - drag.x0, drag.y - drag.y0) > DRAG_PX) liftSheetFace()
+    if (drag.on) followSheetDrag()
+  }
+  function endSheetDrag(event) {
+    const drag = sheetDrag
+    if (!drag || event.pointerId !== drag.id) return
+    clearTimeout(drag.timer)
+    sheetDrag = null
+    for (const [type, fn] of [['pointermove', moveSheetDrag], ['pointerup', endSheetDrag], ['pointercancel', endSheetDrag]]) drag.button.removeEventListener(type, fn)
+    drag.x = event.clientX; drag.y = event.clientY
+    if (!drag.on) return
+    dragEnded = performance.now()
+    drag.ghost.remove()
+    faceDialog.classList.remove('lifting')
+    hovering = false
+    const p = event.type === 'pointerup' ? dropPoint(drag) : null
+    if (p && p.inside && core.hitBlock(state, cellAt(p).x, cellAt(p).y) >= 0) {
+      faceDialog.close()
+      pointer = { x: p.x, y: p.y }
+      placeFace(pointer)
+    } else {   // dropped on nothing: the sheet stays, nothing changes
+      pendingFace = drag.before.pending
+      setTool(drag.before.tool)
+      if (p) notice('Lepas wajah di atas balok')
+      render()
+    }
+  }
+  document.addEventListener('touchmove', event => { if (sheetDrag?.on) event.preventDefault() }, { passive: false })
 
   function faceMix() {
     for (const [id, kind] of [['mix-eyes', 'eye'], ['mix-mouths', 'mouth'], ['mix-brows', 'brow'], ['mix-toppers', 'topper']]) {
@@ -1428,7 +1587,7 @@
     $('face-handle').addEventListener('pointerdown', event => event.stopPropagation())
     canvas.parentNode.appendChild($('face-handle'))
     $('rotate').onclick = () => { rotation = (rotation + 1) % 4; render() }
-    $('undo').onclick = () => change(core.undo(state))
+    $('undo').onclick = undoStep
     $('prev').onclick = () => select(active - 1)
     $('next').onclick = () => select(active + 1)
     for (const [id, x, y] of [['left', -1, 0], ['right', 1, 0], ['up', 0, -1], ['down', 0, 1]]) {
@@ -1495,6 +1654,7 @@
 
   globalThis.render_game_to_text = () => JSON.stringify({
     camera, cursor: cursor(), ghost: preview(), stamps: state.stamps, active: chosen()?.key,
+    medal: medal ? 1 : 0, celebrated, fading: gone.length, lifting: !!sheetDrag?.on,
     faces: state.stamps.filter(stamp => stamp.vector === 'face-custom').map(stamp => {
       const a = faceState(stamp, performance.now())
       return { x: stamp.x, y: stamp.y, scale: stamp.scale || 1, parts: stamp.parts, blink: Math.round(a.blink * 1000) / 1000, pupil: Math.round(a.pupil * 1000) / 1000, open: Math.round(a.open * 1000) / 1000, brow: a.brow, mood: a.mood,
