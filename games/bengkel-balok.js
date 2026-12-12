@@ -7,16 +7,18 @@
   const ctx = canvas.getContext('2d')
   const catalogue = $('catalog-dialog')
   const saveDialog = $('save-dialog')
+  const faceDialog = $('face-dialog')
   const SAVE_KEY = 'bengkel-balok-v1'
   const SLOT_COUNT = 3
   const ZOOM_MIN = 12, ZOOM_MAX = 72
-  const POP_MS = 160, FADE_MS = 140, GLIDE_MS = 180, BLINK_EVERY = 4200, BLINK_MS = 140
+  const POP_MS = 160, FADE_MS = 140, GLIDE_MS = 180, BLINK_EVERY = 4200, BLINK_MS = 160, SETTLE_MS = 110, FX_MS = 260, TWEEN_MS = 140, CHIP_MS = 1100
   const calm = matchMedia('(prefers-reduced-motion: reduce)')
   const born = new WeakMap()   // stamp -> time it was placed (for the pop)
   const drawAssets = new Map()
   const camera = { x: 0, y: 0, zoom: 20 }
   const pointers = new Map()
-  const toolNames = { erase: 'Penghapus', dropper: 'Penetes', pan: 'Penggeser bidang' }
+  const toolNames = { erase: 'Penghapus', dropper: 'Penetes', pan: 'Penggeser bidang', move: 'Pemindah balok' }
+  const TOOL_BUTTON = { stamp: 'stamp', erase: 'erase', dropper: 'dropper', pan: 'pan', face: 'wajah', move: 'pindah' }
   let state = core.create(), entries = [], active = 0, rotation = 0
   let tool = 'stamp', hue = 12, brightness = 0, grid = true, night = false
   let pointer = null, hovering = false, gesture = null, clearTimer, noticeTimer, audio
@@ -26,6 +28,9 @@
   // PRD-62 section 11: pattern for the next block; living characters (a block group that carries a face)
   const PATTERNS = ['polos', 'garis', 'bintik', 'pelangi', 'kilau']
   let pattern = 0, living = [], alive = new Set(), hops = new WeakMap(), gaze = null, liveRaf = 0
+  // PRD-82: face tool state. selectedFace is a stamp object (stamps are replaced, never edited, so it is re-found after every edit)
+  let selectedFace = null, pendingFace = null, mixParts = { eye: 'round', mouth: 'smile', brow: 'raised', topper: 'none' }
+  let fx = [], settle = null, towerChip = null, tween = null, handleKey = ''
 
   const icons = {
     home: 'M3 11l9-7 9 7M6 10v10h12V10m-8 10v-6h4v6',
@@ -50,7 +55,9 @@
     grid: 'M8 3v18m8-18v18M3 8h18M3 16h18',
     night: 'M20 15A9 9 0 0 1 9 4a9 9 0 1 0 11 11z',
     save: 'M4 4h13l3 3v13H4zM8 4v6h8V4M8 20v-6h8v6',
-    close: 'M6 6l12 12M18 6 6 18'
+    close: 'M6 6l12 12M18 6 6 18',
+    move: 'M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3',
+    face: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M8.5 10v.01M15.5 10v.01M8 15q4 3 8 0'
   }
 
   function icon(element, key) {
@@ -91,6 +98,190 @@
     { eye: 'round', brow: [.4, .4], mouth: 'firm' }                                 // sigap
   ]
   const INK = '#2b1d14', WHITE = '#fffaf0'
+
+  // ---- PRD-82: original faces made of combinable parts, and the way they come alive ---------------------------------
+  // Every part is a vector path in a 0..1 box, drawn with the game's one engine (Canvas 2D), in the app palette.
+  const PART_NAMES = {
+    eye: { round: 'Bulat', oval: 'Oval', sleepy: 'Ngantuk', wink: 'Kedip', star: 'Bintang', glasses: 'Kacamata' },
+    mouth: { smile: 'Senyum', grin: 'Cengar', o: 'O', tongue: 'Lidah', cat: 'Kucing', flat: 'Datar' },
+    brow: { none: 'Tanpa alis', straight: 'Lurus', raised: 'Terangkat', tilted: 'Miring', furrowed: 'Berkerut' },
+    topper: { none: 'Tanpa hiasan', hat: 'Topi', cap: 'Cap', crown: 'Mahkota', flower: 'Bunga', propeller: 'Baling-baling', headband: 'Ikat kepala' }
+  }
+  const FACE_PRESETS = [
+    ['round', 'grin', 'raised', 'none', 'Riang'], ['sleepy', 'smile', 'none', 'none', 'Teduh'],
+    ['round', 'o', 'raised', 'none', 'Penasaran'], ['round', 'o', 'furrowed', 'none', 'Kaget'],
+    ['glasses', 'flat', 'tilted', 'none', 'Jeli'], ['round', 'tongue', 'none', 'none', 'Malu'],
+    ['sleepy', 'o', 'none', 'none', 'Kantuk'], ['round', 'smile', 'straight', 'crown', 'Bangga'],
+    ['wink', 'grin', 'raised', 'none', 'Geli'], ['wink', 'smile', 'none', 'none', 'Santai'],
+    ['round', 'flat', 'furrowed', 'none', 'Bingung'], ['round', 'flat', 'straight', 'cap', 'Sigap'],
+    ['star', 'grin', 'raised', 'propeller', 'Ceria'], ['round', 'cat', 'none', 'headband', 'Kucing'],
+    ['oval', 'smile', 'raised', 'flower', 'Manis'], ['round', 'tongue', 'raised', 'hat', 'Jenaka'],
+    ['sleepy', 'flat', 'none', 'none', 'Bosan'], ['star', 'o', 'raised', 'none', 'Takjub'],
+    ['round', 'grin', 'none', 'crown', 'Raja'], ['oval', 'cat', 'tilted', 'none', 'Cerdik'],
+    ['wink', 'tongue', 'none', 'cap', 'Usil'], ['glasses', 'smile', 'none', 'headband', 'Pintar'],
+    ['round', 'flat', 'raised', 'hat', 'Rapi'], ['star', 'cat', 'tilted', 'flower', 'Unik']
+  ].map(([eye, mouth, brow, topper, name]) => ({ parts: { eye, mouth, brow, topper }, name }))
+  const CALM = { blink: 1, pupil: 0, brow: 0, open: 0, mood: 'calm', spin: 0 }
+  const TAU = Math.PI * 2
+  const GOLD = '#f59e0b', PURPLE = '#8B5CF6', GREEN = '#22c55e', ROSE = '#ff7d94', MOUTH = '#7a1730'
+
+  function drawEye(g, style, side, x, y, a, look) {
+    const r = .155
+    g.strokeStyle = INK; g.lineWidth = .05
+    if (a.mood === 'happy' || (style === 'wink' && side > 0)) {   // a closed, smiling arc
+      g.beginPath(); g.arc(x, y + .07, .12, Math.PI * 1.1, Math.PI * 1.9); g.stroke()
+      return
+    }
+    const sleepy = style === 'sleepy' || a.mood === 'sleepy', wide = a.mood === 'surprised'
+    const rx = style === 'oval' ? r * .82 : r, ry = style === 'oval' ? r * 1.4 : r * (wide ? 1.3 : 1.12)
+    g.save()
+    g.translate(x, y); g.scale(1, a.blink); g.translate(-x, -y)   // a blink is scaleY about the eye's centre
+    g.fillStyle = WHITE
+    g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, TAU); g.fill(); g.stroke()
+    const pr = Math.min(rx, ry) * (wide ? .46 : .68), px = x + look[0] * (rx - pr), py = y + look[1] * (ry - pr) + (sleepy ? ry * .2 : 0)
+    g.fillStyle = INK
+    g.beginPath()
+    if (style === 'star') for (let i = 0; i < 10; i++) { const t = i * Math.PI / 5 - Math.PI / 2, d = i % 2 ? pr * .5 : pr * 1.08; g.lineTo(px + Math.cos(t) * d, py + Math.sin(t) * d) }
+    else g.arc(px, py, pr, 0, TAU)
+    g.closePath(); g.fill()
+    g.fillStyle = WHITE
+    g.beginPath(); g.arc(px - pr * .36, py - pr * .38, pr * .3, 0, TAU); g.fill()
+    if (sleepy) {   // a heavy upper lid
+      g.save()
+      g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, TAU); g.clip()
+      g.fillStyle = '#e3cfa8'; g.fillRect(x - rx, y - ry * 1.2, rx * 2, ry * 1.2 + ry * .12)
+      g.restore()
+      g.lineWidth = .04; g.beginPath(); g.moveTo(x - rx, y + ry * .12); g.lineTo(x + rx, y + ry * .12); g.stroke()
+    }
+    if (style === 'glasses') {
+      g.lineWidth = .04
+      g.beginPath(); g.arc(x, y, r * 1.45, 0, TAU); g.stroke()
+      if (side < 0) { g.beginPath(); g.moveTo(x + r * 1.45, y); g.lineTo(.5, y); g.stroke() }
+    }
+    g.restore()
+  }
+
+  function drawBrow(g, style, side, x, y, a) {
+    if (style === 'none' && a.mood !== 'surprised') return   // a surprised face lifts brows it does not wear
+    if (style === 'none') style = 'raised'
+    const by = y - .21 - a.brow * .06, w = .1
+    g.strokeStyle = INK; g.lineWidth = .05
+    g.beginPath()
+    if (style === 'straight') { g.moveTo(x - w, by); g.lineTo(x + w, by) }
+    else if (style === 'raised') { g.moveTo(x - w, by + .03); g.quadraticCurveTo(x, by - .05, x + w, by + .03) }
+    else if (style === 'tilted') { g.moveTo(x - w, by - side * .04); g.lineTo(x + w, by + side * .04) }
+    else { g.moveTo(x - w, by + side * .04); g.lineTo(x + w, by - side * .04) }
+    g.stroke()
+  }
+
+  function openMouth(g, my, rx, ry) {
+    g.beginPath(); g.ellipse(.5, my + .03, rx, ry, 0, 0, TAU)
+    g.fillStyle = MOUTH; g.fill(); g.stroke()
+  }
+
+  function drawMouth(g, style, a) {
+    const my = .72
+    g.strokeStyle = INK; g.lineWidth = .05
+    if (a.mood === 'surprised') return openMouth(g, my, .085, .11)
+    if (a.open > .04) return openMouth(g, my, .075 + .02 * (1 - a.open), .02 + .1 * a.open)
+    const s = a.mood === 'happy' ? 'grin' : a.mood === 'sleepy' ? 'flat' : style
+    g.beginPath()
+    if (s === 'o') return openMouth(g, my, .085, .11)
+    if (s === 'grin' || s === 'tongue') {
+      const deep = s === 'grin' ? .26 : .2
+      g.moveTo(.27, my - .05); g.quadraticCurveTo(.5, my + deep, .73, my - .05); g.closePath()
+      g.fillStyle = MOUTH; g.fill()
+      g.save(); g.clip()
+      if (s === 'grin') { g.fillStyle = WHITE; g.fillRect(.27, my - .06, .46, .05) }
+      else { g.fillStyle = ROSE; g.beginPath(); g.ellipse(.5, my + .1, .11, .07, 0, 0, TAU); g.fill() }
+      g.restore()
+      g.beginPath(); g.moveTo(.27, my - .05); g.quadraticCurveTo(.5, my + deep, .73, my - .05); g.closePath(); g.stroke()
+    } else if (s === 'cat') { g.moveTo(.3, my - .02); g.quadraticCurveTo(.4, my + .1, .5, my - .01); g.quadraticCurveTo(.6, my + .1, .7, my - .02); g.stroke() }
+    else if (s === 'flat') { g.moveTo(.38, my + .03); g.lineTo(.62, my + .03); g.stroke() }
+    else { g.moveTo(.3, my - .04); g.quadraticCurveTo(.5, my + .15, .7, my - .04); g.stroke() }
+  }
+
+  // toppers sit on the top edge of the block and reach up out of its box
+  function drawTopper(g, style, a) {
+    if (style === 'none') return
+    g.strokeStyle = INK; g.lineWidth = .04
+    g.beginPath()
+    if (style === 'hat') {
+      g.fillStyle = PURPLE
+      g.rect(.33, -.26, .34, .28); g.fill(); g.stroke()
+      g.fillStyle = GOLD; g.fillRect(.33, -.06, .34, .06)
+      g.beginPath(); g.ellipse(.5, .03, .28, .06, 0, 0, TAU); g.fillStyle = PURPLE; g.fill(); g.stroke()
+    } else if (style === 'cap') {
+      g.fillStyle = GREEN
+      g.arc(.5, .05, .27, Math.PI, TAU); g.closePath(); g.fill(); g.stroke()
+      g.beginPath(); g.rect(.5, .0, .38, .06); g.fillStyle = '#15803d'; g.fill(); g.stroke()
+    } else if (style === 'crown') {
+      g.fillStyle = GOLD
+      g.moveTo(.24, .04); g.lineTo(.24, -.2); g.lineTo(.37, -.08); g.lineTo(.5, -.24); g.lineTo(.63, -.08); g.lineTo(.76, -.2); g.lineTo(.76, .04); g.closePath(); g.fill(); g.stroke()
+      g.fillStyle = ROSE; g.beginPath(); g.arc(.5, -.07, .035, 0, TAU); g.fill()
+    } else if (style === 'flower') {
+      for (let i = 0; i < 5; i++) { const t = i * TAU / 5 - Math.PI / 2; g.fillStyle = ROSE; g.beginPath(); g.arc(.74 + Math.cos(t) * .07, -.04 + Math.sin(t) * .07, .055, 0, TAU); g.fill(); g.stroke() }
+      g.fillStyle = GOLD; g.beginPath(); g.arc(.74, -.04, .04, 0, TAU); g.fill()
+    } else if (style === 'propeller') {
+      g.fillStyle = GREEN; g.beginPath(); g.arc(.5, .02, .09, Math.PI, TAU); g.fill(); g.stroke()
+      g.beginPath(); g.moveTo(.5, .02); g.lineTo(.5, -.1); g.stroke()
+      g.save(); g.translate(.5, -.1); g.scale(Math.cos(a.spin), 1)   // the blades spin: a squash across one axis
+      g.fillStyle = PURPLE
+      for (const d of [-1, 1]) { g.beginPath(); g.ellipse(d * .14, 0, .13, .035, 0, 0, TAU); g.fill(); g.stroke() }
+      g.restore()
+    } else if (style === 'headband') {
+      g.lineCap = 'butt'
+      g.beginPath(); g.moveTo(.13, .17); g.quadraticCurveTo(.5, -.1, .87, .17)
+      g.lineWidth = .1; g.strokeStyle = INK; g.stroke()
+      g.lineWidth = .06; g.strokeStyle = ROSE; g.stroke()
+      g.lineCap = 'round'
+    }
+  }
+
+  function drawFaceParts(g, p, a) {
+    const look = [Math.max(-1, Math.min(1, (drawFace.look?.[0] ?? 0) + a.pupil * .7)), drawFace.look?.[1] ?? 0]
+    g.lineCap = g.lineJoin = 'round'
+    g.fillStyle = 'rgba(255, 92, 120, ' + (a.mood === 'happy' ? .8 : .55) + ')'
+    for (const x of [.13, .87]) { g.beginPath(); g.ellipse(x, .64, .1, .065, 0, 0, TAU); g.fill() }
+    for (const side of [-1, 1]) {
+      const x = .5 + side * .2, y = .38
+      drawEye(g, p.eye, side, x, y, a, look)
+      drawBrow(g, p.brow, side, x, y, a)
+    }
+    drawMouth(g, p.mouth, a)
+    drawTopper(g, p.topper, a)
+  }
+
+  // How alive a face is right now. Blink = scaleY of the eyes, glance = a pupil shift, mouth = a small opening;
+  // each face keeps its own beat (a hash of where it stands) so two faces never blink together.
+  const SLEEP_AFTER = Number(new URLSearchParams(location.search).get('sleep')) || 20000
+  const joy = new WeakMap()
+  let lastTouch = performance.now()
+  const cheer = stamps => { const until = performance.now() + 700; for (const s of stamps) if (isFace(s)) joy.set(s, until) }
+  const mix32 = (a, b) => { let h = Math.imul(a | 0, 0x85ebca6b) ^ Math.imul((b | 0) + 0x27d4eb2f, 0xc2b2ae35); h ^= h >>> 15; h = Math.imul(h, 0x2c1b3c6d); h ^= h >>> 13; return h >>> 0 }
+  // the idle schedule, a pure function of where the face stands and the clock
+  function beat(stamp, now) {
+    const seed = mix32(stamp.x, stamp.y)
+    // one blink in every 4 s slot, at a random moment of its first 2 s: gaps between blinks are 2 to 6 s
+    const bt = now + seed % 4000, bs = Math.floor(bt / 4000), bk = bt - (bs * 4000 + mix32(seed, bs) % 2000)
+    let blink = bk >= 0 && bk < BLINK_MS ? 1 - .9 * Math.sin(Math.PI * bk / BLINK_MS) : 1
+    // a glance sideways now and then (700 ms), a few words (1.4 s), a yawn (1.6 s) very rarely
+    const gt = now + seed % 5000, gs = Math.floor(gt / 5000), gk = (gt - (gs * 5000 + mix32(seed, gs + 7) % 3000)) / 700
+    const pupil = gk >= 0 && gk < 1 ? Math.sin(Math.PI * gk) * (mix32(seed, gs + 3) & 1 ? 1 : -1) : 0
+    const tt = now + seed % 7000, ts = Math.floor(tt / 7000), tk = (tt - (ts * 7000 + mix32(seed, ts + 11) % 4500)) / 1400
+    let open = tk >= 0 && tk < 1 ? .38 * Math.sin(Math.PI * tk) * Math.abs(Math.sin(tk * Math.PI * 3)) : 0
+    const yt = now + seed % 17000, ys = Math.floor(yt / 17000), yk = (yt - (ys * 17000 + mix32(seed, ys + 19) % 12000)) / 1600
+    if (yk >= 0 && yk < 1) { open = Math.max(open, .95 * Math.sin(Math.PI * yk)); blink = Math.min(blink, 1 - .5 * Math.sin(Math.PI * yk)) }
+    return { blink, pupil, open }
+  }
+  function faceState(stamp, now) {
+    const mood = gesture?.drag?.set?.has(stamp) ? 'surprised' : (joy.get(stamp) ?? 0) > now ? 'happy' : now - lastTouch > SLEEP_AFTER ? 'sleepy' : 'calm'
+    const brow = mood === 'surprised' ? 1 : mood === 'happy' ? .5 : mood === 'sleepy' ? -.6 : 0
+    if (reduced()) return { ...CALM, brow, mood }   // no idle loops: only the swap of state
+    const b = beat(stamp, now)
+    return { blink: b.blink, pupil: b.pupil, brow, open: mood === 'calm' ? b.open : 0, mood, spin: now / 140 }
+  }
+  globalThis.bengkelBeat = beat   // read by tools/qa-prd82-bengkel-wajah.mjs: the schedule over simulated minutes
 
   function drawFace(g, variant, shut) {
     const f = FACES[variant % FACES.length], look = drawFace.look || f.look || [0, 0]
@@ -172,9 +363,10 @@
   }
 
   const reduced = () => calm.matches
-  const faceNo = stamp => stamp.vector.startsWith('face-') ? Number(stamp.vector.slice(5)) : -1
+  const faceNo = stamp => stamp.vector.startsWith('face-') && stamp.vector !== 'face-custom' ? Number(stamp.vector.slice(5)) : -1
+  const isFace = stamp => stamp.vector === 'face-custom' || stamp.vector.startsWith('face-')
   // each face blinks on its own beat (offset from where it stands), never while motion is reduced
-  const shutNow = (stamp, now = performance.now()) => !reduced() && Number.isInteger(stamp.x) &&
+  const shutNow = (stamp, now = performance.now()) => !reduced() && Number.isInteger(stamp.x) && isFace(stamp) &&
     (now + ((stamp.x * 7 + stamp.y * 13) % 17 + 17) % 17 * 240) % BLINK_EVERY < BLINK_MS
 
   function drawTrim(g, variant) {
@@ -197,9 +389,10 @@
     g.fill()
   }
 
-  function drawMark(g, vector, shut) {
+  function drawMark(g, vector, shut, parts, anim) {
     const glyphs = { plus: '+', minus: '−', times: '×', divide: '÷', equals: '=' }
-    if (vector.startsWith('face-')) drawFace(g, Number(vector.slice(5)), shut)
+    if (vector === 'face-custom') { if (parts) drawFaceParts(g, parts, anim || CALM) }
+    else if (vector.startsWith('face-')) drawFace(g, Number(vector.slice(5)), shut)
     else if (vector.startsWith('trim-')) drawTrim(g, Number(vector.slice(5)))
     else {
       g.fillStyle = '#573328'
@@ -220,12 +413,18 @@
       const h = Math.max(...stamp.cells.map(cell => cell[1])) + 1
       g.drawImage(asset, 0, 0, w, h)
     } else {
-      if (faceNo(stamp) >= 0) {   // a face fills the largest square of its stamp, centred
+      const isFace = stamp.vector === 'face-custom' || stamp.vector.startsWith('face-')
+      if (isFace) {
         const w = Math.max(...stamp.cells.map(cell => cell[0])) + 1, h = Math.max(...stamp.cells.map(cell => cell[1])) + 1, side = Math.min(w, h)
         g.translate((w - side) / 2, (h - side) / 2)
         g.scale(side, side)
+        let scale = stamp.scale || 1
+        if (tween && tween.stamp === stamp) scale = tween.from + (tween.to - tween.from) * ease(Math.min(1, (performance.now() - tween.t) / TWEEN_MS))
+        if (scale !== 1) {   // PRD-82: face size (pinch or buttons), about the face's centre
+          g.translate(.5, .5); g.scale(scale, scale); g.translate(-.5, -.5)
+        }
       }
-      drawMark(g, stamp.vector, shutNow(stamp))
+      drawMark(g, stamp.vector, shutNow(stamp), stamp.parts, stamp.vector === 'face-custom' && !stamp.still ? faceState(stamp, performance.now()) : CALM)
     }
     g.restore()
   }
@@ -311,7 +510,7 @@
 
   const ease = k => 1 - Math.pow(1 - k, 3)
   // a living character: breathes, hops when it grows, waves two arms, stands on two feet
-  function drawBody(body, now, popping) {
+  function drawBody(body, now, skip) {
     const z = camera.zoom, calmly = reduced(), beat = calmly ? 0 : Math.sin(now / 520 + body.x0), hop = now - (hops.get(body.faces[0]) ?? -1e9)
     const lift = (calmly ? 0 : beat * z * .03) - (hop < 420 ? Math.abs(Math.sin(hop / 420 * Math.PI * 2)) * z * .28 * (1 - hop / 420) : 0)
     const cx = camera.x + (body.x0 + body.x1) / 2 * z, foot = camera.y + body.y1 * z, left = camera.x + body.x0 * z, right = camera.x + body.x1 * z
@@ -319,6 +518,8 @@
     const skin = color(body.hue, body.brightness + 4)
     ctx.save()
     ctx.translate(0, lift)
+    const sway = swayOf(body, now)   // a tall tower sways, about its feet
+    ctx.translate(cx, foot); ctx.transform(1, 0, sway, 1, 0, 0); ctx.translate(-cx, -foot)
     ctx.lineCap = 'round'; ctx.strokeStyle = INK; ctx.lineWidth = Math.max(2, z * .09)
     for (const side of [-1, 1]) {   // legs first, so the body covers their tops
       const lx = cx + side * Math.min(z * .28, (right - left) * .28)
@@ -333,7 +534,7 @@
       const fx = camera.x + (face.x + .5) * z, fy = camera.y + (face.y + .4) * z, d = Math.hypot(gaze.x - fx, gaze.y - fy) || 1
       drawFace.look = [(gaze.x - fx) / d * Math.min(1, d / (z * 2)) * .8, (gaze.y - fy) / d * Math.min(1, d / (z * 2)) * .8]
     }
-    drawStamps(ctx, body.stamps.filter(stamp => !popping.includes(stamp)), camera)
+    drawStamps(ctx, body.stamps.filter(stamp => !skip.has(stamp)), camera)
     drawFace.look = null
     ctx.restore()
   }
@@ -366,6 +567,93 @@
     if (performance.now() < animUntil) raf = requestAnimationFrame(frame)
   }
 
+  const swayOf = (body, now) => reduced() || body.y1 - body.y0 < 6 ? 0 : Math.sin(now / 900 + body.x0) * .012 * Math.min(4, body.y1 - body.y0 - 5)
+
+  // what a finger carries (or what is settling into its square): { set, x, y } in pixels
+  function liftedNow(now) {
+    if (gesture?.drag) return { set: gesture.drag.set, x: gesture.drag.ox, y: gesture.drag.oy }
+    if (!settle) return null
+    const k = Math.min(1, (now - settle.t) / SETTLE_MS)
+    if (k >= 1) { settle = null; return null }
+    return { set: settle.set, x: settle.ox * (1 - ease(k)), y: settle.oy * (1 - ease(k)) }
+  }
+
+  function drawLifted(lift, lifted) {
+    const z = camera.zoom, dragging = !!gesture?.drag
+    if (dragging) {   // where it will land
+      const sx = Math.round(lift.x / z), sy = Math.round(lift.y / z)
+      ctx.fillStyle = 'rgba(245, 158, 11, .30)'
+      for (const stamp of lifted) {
+        if (stamp.vector === 'block') for (const [dx, dy] of stamp.cells) ctx.fillRect(camera.x + (stamp.x + dx + sx) * z + 1, camera.y + (stamp.y + dy + sy) * z + 1, z - 2, z - 2)
+      }
+      if (gesture.drag.face) {
+        const f = lifted[0], ok = core.hitBlock(state, f.x + sx, f.y + sy) >= 0
+        ctx.strokeStyle = ok ? GOLD : '#6b5b7a'; ctx.lineWidth = 3
+        ctx.strokeRect(camera.x + (f.x + sx) * z + 1.5, camera.y + (f.y + sy) * z + 1.5, z - 3, z - 3)
+      }
+      ctx.fillStyle = 'rgba(43, 29, 20, .22)'   // a soft shadow says "lifted"
+      for (const stamp of lifted) {
+        if (stamp.vector === 'block') for (const [dx, dy] of stamp.cells) ctx.fillRect(camera.x + (stamp.x + dx) * z + lift.x + 3, camera.y + (stamp.y + dy) * z + lift.y + 5, z, z)
+      }
+    }
+    ctx.save()
+    ctx.translate(lift.x, lift.y)
+    drawStamps(ctx, lifted, camera)
+    ctx.restore()
+  }
+
+  // landing effects: a ring that grows and fades (the ring is gold, never white), a few sparks, a burst every ten blocks
+  function addFx(kind, x, y, w = 1, h = 1) {
+    fx.push({ kind, x, y, w, h, t: performance.now() })
+    kick(kind === 'burst' ? FX_MS * 1.6 : FX_MS)
+  }
+  function drawFx(now) {
+    const z = camera.zoom, calmly = reduced()
+    fx = fx.filter(e => now - e.t < (calmly ? 120 : e.kind === 'burst' ? FX_MS * 1.6 : FX_MS))
+    for (const e of fx) {
+      const k = (now - e.t) / (calmly ? 120 : e.kind === 'burst' ? FX_MS * 1.6 : FX_MS), f = ease(k)
+      const cx = camera.x + (e.x + e.w / 2) * z, cy = camera.y + (e.y + e.h / 2) * z
+      ctx.save()
+      ctx.globalAlpha = Math.max(0, 1 - k)
+      if (e.kind === 'ring') {
+        const grow = calmly ? 1.1 : 1 + .4 * f
+        ctx.translate(cx, cy); ctx.scale(grow, grow)
+        ctx.strokeStyle = GOLD; ctx.lineWidth = Math.max(2.5, z * .09) / grow
+        ctx.beginPath(); ctx.roundRect(-e.w * z / 2, -e.h * z / 2, e.w * z, e.h * z, z * .16); ctx.stroke()
+      } else if (!calmly) {
+        const n = e.kind === 'burst' ? 14 : 7
+        for (let i = 0; i < n; i++) {
+          const angle = i * TAU / n + e.x * .7, reach = (Math.max(e.w, e.h) * .5 + (e.kind === 'burst' ? .5 + .35 * (i % 3) : .25 + .2 * (i % 3))) * z * f
+          const size = Math.max(2.5, z * .085) * (1 - k * .5)
+          ctx.save()
+          ctx.translate(cx + Math.cos(angle) * (e.w * z * .5 + reach), cy + Math.sin(angle) * (e.h * z * .5 + reach) - (e.kind === 'burst' ? z * .6 * f : 0))
+          ctx.rotate(angle + Math.PI / 4)
+          ctx.fillStyle = [GOLD, ROSE, GREEN, PURPLE][i % 4]
+          ctx.fillRect(-size, -size, size * 2, size * 2)
+          ctx.restore()
+        }
+      }
+      ctx.restore()
+    }
+  }
+  // the stack counter: how many blocks the tower holds now, rising a little and fading
+  function drawChip(now) {
+    if (!towerChip) return
+    const life = reduced() ? 700 : CHIP_MS, k = (now - towerChip.t) / life
+    if (k >= 1) { towerChip = null; return }
+    const z = camera.zoom, label = String(towerChip.n), size = Math.max(14, Math.min(22, z * .55))
+    ctx.save()
+    ctx.globalAlpha = k < .7 ? 1 : 1 - (k - .7) / .3
+    ctx.font = '800 ' + size + 'px Nunito, system-ui, sans-serif'
+    const w = ctx.measureText(label).width + size * 1.1, h = size * 1.5
+    const x = camera.x + towerChip.x * z - w / 2, y = camera.y + towerChip.y * z - h - z * .45 - (reduced() ? 0 : z * .35 * ease(Math.min(1, k * 4)))
+    ctx.fillStyle = INK
+    ctx.beginPath(); ctx.roundRect(x, y, w, h, h / 2); ctx.fill()
+    ctx.fillStyle = '#fbf1dc'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'
+    ctx.fillText(label, x + w / 2, y + h / 2 + 1)
+    ctx.restore()
+  }
+
   function render() {
     const now = performance.now()
     if (glide) {
@@ -378,28 +666,48 @@
     ctx.fillStyle = night ? '#211c1b' : '#fbf1dc'
     ctx.fillRect(0, 0, width, height)
     if (grid) drawGrid()
+    const present = new Set(state.stamps), lift = liftedNow(now), lifted = lift ? [...lift.set].filter(stamp => present.has(stamp)) : []
     const popping = state.stamps.filter(stamp => now - (born.get(stamp) ?? -1e9) < POP_MS)
-    drawStamps(ctx, popping.length || alive.size ? state.stamps.filter(stamp => !popping.includes(stamp) && !alive.has(stamp)) : state.stamps, camera)
-    for (const body of living) drawBody(body, now, popping)
+    const skip = new Set(popping.concat(lifted))
+    drawStamps(ctx, skip.size || alive.size ? state.stamps.filter(stamp => !skip.has(stamp) && !alive.has(stamp)) : state.stamps, camera)
+    for (const body of living) drawBody(body, now, skip)
     for (const stamp of popping) drawScaled(stamp, .6 + .4 * ease((now - born.get(stamp)) / POP_MS), 1)
+    if (lifted.length) drawLifted(lift, lifted)
     gone = gone.filter(item => now - item.t < FADE_MS)
     for (const item of gone) { const k = (now - item.t) / FADE_MS; drawScaled(item.stamp, 1 - .35 * k, 1 - k) }
+    drawFx(now)
+    drawChip(now)
     const ghost = preview()
     if (ghost) {
       ctx.globalAlpha = .54
       drawStamps(ctx, [ghost], camera)
       ctx.globalAlpha = 1
     }
+    if (tool === 'face' && pendingFace && hovering && !gesture && core.hitBlock(state, point.x, point.y) >= 0 && !faceAt(pointer)) {   // the block the face would stick to
+      ctx.fillStyle = 'rgba(245, 158, 11, .25)'
+      ctx.fillRect(camera.x + point.x * camera.zoom, camera.y + point.y * camera.zoom, camera.zoom, camera.zoom)
+      ctx.globalAlpha = .62
+      drawStamps(ctx, [{ key: 'face-custom', vector: 'face-custom', x: point.x, y: point.y, hue, brightness, cells: [[0, 0]], parts: pendingFace.parts, still: true }], camera)
+      ctx.globalAlpha = 1
+    }
+    if (tool === 'face' && selectedFace && present.has(selectedFace) && !lifted.includes(selectedFace)) {   // which face the + and - belong to
+      const z = camera.zoom, scale = tween && tween.stamp === selectedFace ? tween.from + (tween.to - tween.from) * ease(Math.min(1, (now - tween.t) / TWEEN_MS)) : selectedFace.scale || 1
+      ctx.strokeStyle = GOLD; ctx.lineWidth = 3; ctx.setLineDash([7, 5])
+      ctx.strokeRect(camera.x + (selectedFace.x + .5 - scale / 2) * z - 3, camera.y + (selectedFace.y + .5 - scale / 2) * z - 3, scale * z + 6, scale * z + 6)
+      ctx.setLineDash([])
+    }
     $('coords').textContent = point.x + ', ' + point.y
     const group = groups.find(cells => cells.some(cell => cell.x === point.x && cell.y === point.y))
     $('count').textContent = group ? group.length + ' kotak' : ''
-    $('stamp-name').textContent = toolNames[tool] || chosen()?.name || 'Memuat katalog'
+    $('stamp-name').textContent = tool === 'face' ? 'Wajah' + (pendingFace ? ': ' + pendingFace.name : '') : toolNames[tool] || chosen()?.name || 'Memuat katalog'
+    updateHandle()
   }
 
-  // faces blink: redraw only when some face opens or shuts its eyes
+  // legacy faces blink and every face changes mood: redraw only when one of those changes
   setInterval(() => {
-    if (document.hidden || reduced()) return
-    const key = state.stamps.filter(stamp => faceNo(stamp) >= 0 && shutNow(stamp)).map(stamp => stamp.x + ',' + stamp.y).join(' ')
+    if (document.hidden) return
+    const now = performance.now()
+    const key = state.stamps.filter(stamp => isFace(stamp)).map(stamp => stamp.vector === 'face-custom' ? faceState(stamp, now).mood : !reduced() && shutNow(stamp) ? 'shut' : '').join(' ')
     if (key !== blinkKey) { blinkKey = key; render() }
   }, 60)
 
@@ -445,9 +753,11 @@
 
   function setTool(next) {
     tool = next
-    for (const id of ['stamp', 'erase', 'dropper', 'pan']) $(id).setAttribute('aria-pressed', id === tool)
+    for (const [name, id] of Object.entries(TOOL_BUTTON)) $(id).setAttribute('aria-pressed', name === tool)
     canvas.toggleAttribute('data-pan', tool === 'pan')
+    canvas.dataset.tool = tool
     $('rotate').disabled = tool !== 'stamp'
+    if (tool !== 'face') selectedFace = null
     render()
   }
 
@@ -499,7 +809,7 @@
 
   // a character = a connected block group with at least one face on it; its stamps move together
   function census() {
-    const faces = state.stamps.filter(stamp => faceNo(stamp) >= 0)
+    const faces = state.stamps.filter(stamp => isFace(stamp))
     living = []; alive = new Set()
     if (!faces.length) return
     for (const cells of groups) {
@@ -551,7 +861,7 @@
     census()
     // a character that just grew hops for joy
     let grew = false
-    for (const body of living) { const old = before.find(b => b.faces.some(face => body.faces.includes(face))); if (old && body.cells.length > old.cells.length) { grew = true; if (!reduced()) hops.set(body.faces[0], performance.now()) } }
+    for (const body of living) { const old = before.find(b => b.faces.some(face => body.faces.includes(face))); if (old && body.cells.length > old.cells.length) { grew = true; cheer(body.faces); if (!reduced()) hops.set(body.faces[0], performance.now()) } }
     live()
     if (!save()) notice('Penyimpanan perangkat tidak tersedia')
     milestones(grew)
@@ -632,7 +942,9 @@
       for (const cell of cells) gesture.cells.add(cell)
       change(core.place(state, piece, x, y, hue, brightness, piece.vector === 'block' ? pattern : 0))
       if (!reduced()) { born.set(state.stamps.at(-1), performance.now()); kick(POP_MS) }
-      tone(392)
+      gesture.count = (gesture.count || 0) + 1
+      tone(392 + Math.min(gesture.count - 1, 7) * 49)   // each block of one stroke sings a step higher
+      landed(state.stamps.at(-1), true)
     } else if (tool === 'erase') {
       const index = core.hit(state, x, y)
       if (index < 0) return
@@ -673,11 +985,16 @@
     if (pointers.size === 1) {
       gesture = { start: pointer, last: pointer, moved: false, t: performance.now(), base: state, cells: new Set(), cell: '' }
       if (stroking()) strokeAt(pointer)
+      else if (tool === 'move') beginDrag(pointer)
+      else if (tool === 'face') beginFaceTouch(pointer)
     }
     if (pointers.size === 2) {   // a second finger soon after the first: that was a pinch, not a placement
+      const onFace = tool === 'face' && selectedFace && state.stamps.includes(selectedFace) && nearFace(selectedFace, pinch().anchor)
       endStroke(performance.now() - (gesture?.t ?? 0) < 250)
       glide = null
-      gesture = { pinch: pinch(), camera: { ...camera }, moved: true }
+      gesture = onFace
+        ? { faceResize: { index: state.stamps.indexOf(selectedFace), base: state, scale0: selectedFace.scale || 1, size0: pinch().size || 1 }, moved: true }
+        : { pinch: pinch(), camera: { ...camera }, moved: true }
     }
     render()
   })
@@ -687,7 +1004,12 @@
     gaze = pointer
     hovering = true
     if (pointers.has(event.pointerId)) pointers.set(event.pointerId, pointer)
-    if (pointers.size >= 2 && gesture?.pinch?.size) {
+    if (pointers.size >= 2 && gesture?.faceResize) {   // a pinch on the selected face: its size follows the fingers 1:1
+      const resize = gesture.faceResize, scale = core.clampScale(resize.scale0 * pinch().size / resize.size0)
+      state = core.patchLive(resize.base, resize.index, { scale })
+      selectedFace = state.stamps[resize.index]
+      census()
+    } else if (pointers.size >= 2 && gesture?.pinch?.size) {
       const next = pinch()
       zoomTo(gesture.camera.zoom * next.size / gesture.pinch.size, gesture.pinch.anchor, next.anchor, gesture.camera)
     } else if (gesture?.start) {
@@ -697,6 +1019,7 @@
         camera.x += pointer.x - gesture.last.x
         camera.y += pointer.y - gesture.last.y
       }
+      if (gesture.drag) { gesture.drag.ox = pointer.x - gesture.start.x; gesture.drag.oy = pointer.y - gesture.start.y }   // 1:1, no easing
       gesture.last = pointer
     }
     render()
@@ -706,7 +1029,11 @@
     if (!pointers.delete(event.pointerId)) return
     pointer = position(event)
     if (!pointers.size) {
-      if (event.type === 'pointerup' && !gesture?.moved && tool === 'dropper') pickUp()
+      const tap = event.type === 'pointerup' && !gesture?.moved
+      if (tap && tool === 'dropper') pickUp()
+      if (tap && tool === 'face' && gesture && !gesture.onFace) placeFace(pointer)
+      endDrag(event.type !== 'pointerup')
+      if (gesture?.faceResize) commitResize()
       endStroke(false)
       gesture = null
     }
@@ -722,6 +1049,229 @@
       render()
     }
   })
+
+  // ---- PRD-82: moving blocks, sticking faces, resizing them ----------------------------------------------------
+  const stampBox = stamp => {
+    const xs = stamp.cells.map(cell => cell[0]), ys = stamp.cells.map(cell => cell[1])
+    return { x: stamp.x + Math.min(...xs), y: stamp.y + Math.min(...ys), w: Math.max(...xs) - Math.min(...xs) + 1, h: Math.max(...ys) - Math.min(...ys) + 1 }
+  }
+
+  // a stamp has landed on its squares: ring; when it joined a tower: sparks, the tower's count and, every ten blocks, a cheer
+  function landed(stamp, inStroke) {
+    const box = stampBox(stamp)
+    addFx('ring', box.x, box.y, box.w, box.h)
+    if (stamp.vector !== 'block') return
+    const first = stamp.cells[0], group = groups.find(cells => cells.some(cell => cell.x === stamp.x + first[0] && cell.y === stamp.y + first[1]))
+    if (!group || group.length <= stamp.cells.length) return   // it stands alone: it joined no tower
+    const n = group.length, xs = group.map(cell => cell.x)
+    addFx('sparks', box.x, box.y, box.w, box.h)
+    towerChip = { n, x: (Math.min(...xs) + Math.max(...xs) + 1) / 2, y: Math.min(...group.map(cell => cell.y)), t: performance.now() }
+    kick(CHIP_MS)
+    if (!inStroke) tone(587)   // inside a stroke the rising notes already say "another one"
+    if (Math.floor(n / 10) > Math.floor((n - stamp.cells.length) / 10)) {
+      addFx('burst', box.x, box.y, box.w, box.h)
+      cheer(state.stamps.filter(face => isFace(face) && group.some(cell => cell.x === face.x && cell.y === face.y)))
+      notice('Hore, ' + n + ' kotak!')
+      setTimeout(() => tone(659), 90)
+      setTimeout(() => tone(784), 180)
+    }
+  }
+
+  function faceAt(p) {
+    if (!p) return null
+    const z = camera.zoom, fx0 = (p.x - camera.x) / z, fy0 = (p.y - camera.y) / z
+    for (let i = state.stamps.length - 1; i >= 0; i--) {
+      const stamp = state.stamps[i]
+      if (stamp.vector !== 'face-custom') continue
+      const half = (stamp.scale || 1) / 2 + .1
+      if (Math.abs(fx0 - (stamp.x + .5)) <= half && Math.abs(fy0 - (stamp.y + .5)) <= half) return stamp
+    }
+    return null
+  }
+  const nearFace = (stamp, p) => Math.hypot((p.x - camera.x) / camera.zoom - (stamp.x + .5), (p.y - camera.y) / camera.zoom - (stamp.y + .5)) <= (stamp.scale || 1) / 2 + 1.5
+
+  function beginDrag(p, faceIndex) {
+    const c = cellAt(p)
+    let indices
+    if (faceIndex !== undefined) indices = [faceIndex]
+    else {
+      const block = core.hitBlock(state, c.x, c.y)
+      if (block < 0) return
+      indices = core.attached(state, block)   // the block and every face / sign on it
+    }
+    gesture.drag = { idx: indices, set: new Set(indices.map(index => state.stamps[index])), ox: 0, oy: 0, face: faceIndex !== undefined }
+    tone(330)
+  }
+
+  function endDrag(cancel) {
+    const drag = gesture?.drag
+    if (!drag) return
+    gesture.drag = null
+    const z = camera.zoom, now = performance.now()
+    const back = () => { settle = { set: drag.set, ox: drag.ox, oy: drag.oy, t: now }; kick(SETTLE_MS) }
+    if (cancel || Math.hypot(drag.ox, drag.oy) < 5) return
+    const dx = Math.round(drag.ox / z), dy = Math.round(drag.oy / z)
+    if (!dx && !dy) return back()
+    if (drag.face) {
+      const face = state.stamps[drag.idx[0]]
+      if (core.hitBlock(state, face.x + dx, face.y + dy) < 0) { notice('Wajah menempel di balok ya'); return back() }
+    }
+    const next = core.move(state, drag.idx, dx, dy), moved = drag.idx.map(index => next.stamps[index])
+    settle = { set: new Set(moved), ox: drag.ox - dx * z, oy: drag.oy - dy * z, t: now }   // the last bit to the square glides in
+    change(next)
+    if (drag.face) selectedFace = moved[0]
+    cheer(moved)
+    landed(moved.find(stamp => stamp.vector === 'block') || moved[0])
+    tone(262)
+    kick(SETTLE_MS)
+  }
+
+  function beginFaceTouch(p) {
+    const face = faceAt(p)
+    gesture.onFace = !!face
+    if (!face) return
+    selectedFace = face
+    beginDrag(p, state.stamps.indexOf(face))
+  }
+
+  function placeFace(p) {
+    const c = cellAt(p)
+    if (core.hitBlock(state, c.x, c.y) < 0) {
+      selectedFace = null
+      notice('Ketuk balok untuk menempelkan wajah')
+      return
+    }
+    if (!pendingFace) return openFaces()
+    change(core.place(state, { key: 'face-custom', vector: 'face-custom', cells: [[0, 0]] }, c.x, c.y, hue, brightness, 0, pendingFace.parts))
+    const face = state.stamps.at(-1)
+    if (!reduced()) { born.set(face, performance.now()); kick(POP_MS) }
+    selectedFace = face
+    cheer([face])
+    addFx('ring', c.x, c.y)
+    addFx('sparks', c.x, c.y)
+    tone(523)
+  }
+
+  function commitResize() {
+    const resize = gesture.faceResize, live = state
+    change(core.merge(resize.base, live))   // the whole pinch is one undo step
+    selectedFace = state.stamps[resize.index] || null
+  }
+
+  function resizeBy(delta) {
+    const index = state.stamps.indexOf(selectedFace)
+    if (index < 0) return
+    const from = selectedFace.scale || 1, scale = core.clampScale(from + delta)
+    if (scale === from) return
+    change(core.patch(state, index, { scale }))
+    selectedFace = state.stamps[index]
+    if (!reduced()) { tween = { stamp: selectedFace, from, to: scale, t: performance.now() }; kick(TWEEN_MS) }
+    tone(delta > 0 ? 494 : 440)
+  }
+
+  function removeFace() {
+    const index = state.stamps.indexOf(selectedFace)
+    if (index < 0) return
+    if (!reduced()) { gone.push({ stamp: selectedFace, t: performance.now() }); kick(FADE_MS) }
+    selectedFace = null
+    change(core.removeAt(state, index))
+    tone(196)
+  }
+
+  // the size handle floats above the selected face (below it when there is no room); it moves by transform only
+  function updateHandle() {
+    const handle = $('face-handle'), face = tool === 'face' && selectedFace && state.stamps.includes(selectedFace) ? selectedFace : null
+    if (!face) {
+      selectedFace = tool === 'face' && selectedFace && state.stamps.includes(selectedFace) ? selectedFace : null
+      if (!handle.hidden) handle.hidden = true
+      return
+    }
+    const scale = face.scale || 1, z = camera.zoom, w = handle.offsetWidth || 230, h = handle.offsetHeight || 62
+    const reach = scale * z / 2, cx = camera.x + (face.x + .5) * z, cy = camera.y + (face.y + .5) * z
+    const roof = face.parts.topper !== 'none' ? .3 * scale * z : 0
+    let ty = cy - reach - roof - h - 8
+    if (ty < 4) ty = cy + reach + 8
+    ty = Math.max(4, Math.min(height - h - 4, ty))
+    const tx = Math.max(4, Math.min(width - w - 4, cx - w / 2))
+    const key = Math.round(tx) + ',' + Math.round(ty) + ',' + scale
+    if (handle.hidden) handle.hidden = false
+    if (key === handleKey) return
+    handleKey = key
+    handle.style.transform = 'translate(' + Math.round(tx) + 'px,' + Math.round(ty) + 'px)'
+    $('face-size').textContent = Math.round(scale * 100) + '%'
+    $('face-smaller').disabled = scale <= core.SCALE_MIN + .001
+    $('face-bigger').disabled = scale >= core.SCALE_MAX - .001
+  }
+
+  // the sheet of faces: 24 ready-made ones and a mixer of parts
+  function faceThumb(parts, w, h) {
+    const thumb = document.createElement('canvas')
+    thumb.width = w
+    thumb.height = h
+    thumb.setAttribute('aria-hidden', 'true')
+    paintFace(thumb, parts)
+    return thumb
+  }
+  function paintFace(thumb, parts) {
+    const g = thumb.getContext('2d'), zoom = Math.min(thumb.width, thumb.height) * .72
+    g.clearRect(0, 0, thumb.width, thumb.height)
+    drawStamps(g, [
+      { key: 'unit', vector: 'block', x: 0, y: 0, hue, brightness, cells: [[0, 0]] },
+      { key: 'face-custom', vector: 'face-custom', x: 0, y: 0, hue, brightness, cells: [[0, 0]], parts, still: true }
+    ], { zoom, x: (thumb.width - zoom) / 2, y: (thumb.height - zoom) / 2 + zoom * .14 })
+  }
+
+  function pickFace(face) {
+    pendingFace = { parts: { ...face.parts }, name: face.name }
+    faceDialog.close()
+    setTool('face')
+    notice('Ketuk balok untuk menempelkan wajah')
+  }
+
+  function facePresets() {
+    $('face-presets').replaceChildren(...FACE_PRESETS.map(face => {
+      const button = document.createElement('button'), name = document.createElement('span')
+      button.type = 'button'
+      button.setAttribute('aria-label', 'Wajah ' + face.name.toLowerCase())
+      name.textContent = face.name
+      button.append(faceThumb(face.parts, 120, 92), name)
+      button.onclick = () => pickFace(face)
+      return button
+    }))
+  }
+
+  function faceMix() {
+    for (const [id, kind] of [['mix-eyes', 'eye'], ['mix-mouths', 'mouth'], ['mix-brows', 'brow'], ['mix-toppers', 'topper']]) {
+      $(id).replaceChildren(...core.FACE_PARTS[kind].map(value => {
+        const button = document.createElement('button')
+        button.type = 'button'
+        button.title = PART_NAMES[kind][value]
+        button.setAttribute('aria-label', PART_NAMES[kind][value])
+        button.setAttribute('aria-pressed', mixParts[kind] === value)
+        button.append(faceThumb({ ...mixParts, [kind]: value }, 76, 76))
+        button.onclick = () => { mixParts = { ...mixParts, [kind]: value }; faceMix() }
+        return button
+      }))
+    }
+    paintFace($('mix-preview'), mixParts)
+  }
+
+  function faceTab(name) {
+    for (const [id, panel] of [['face-tab-presets', 'face-presets'], ['face-tab-mix', 'face-mix']]) {
+      const on = id === 'face-tab-' + name
+      $(id).setAttribute('aria-selected', on)
+      $(panel).hidden = !on
+    }
+    if (name === 'mix') faceMix()
+    else facePresets()
+  }
+
+  function openFaces() {
+    faceTab('presets')
+    faceDialog.showModal()
+    faceDialog.scrollTop = 0
+    DuniaPageMute.tick()
+  }
 
   function thumbnail(entry) {
     const thumb = document.createElement('canvas')
@@ -817,7 +1367,7 @@
       drawAssets.set(entry.key, image)
       return { ...entry, vector: 'asset', cells }
     }
-    if (typeof entry.vector !== 'string' || !/^(block|plus|minus|times|divide|equals|face-\d+|trim-\d+)$/.test(entry.vector)) {
+    if (typeof entry.vector !== 'string' || !/^(block|plus|minus|times|divide|equals|face-\d+|face-custom|trim-\d+)$/.test(entry.vector)) {
       throw new Error('Gambar vektor tidak dikenal')
     }
     return { ...entry, cells }
@@ -866,6 +1416,17 @@
   function bindControls() {
     for (const el of document.querySelectorAll('[data-icon]')) icon(el, el.dataset.icon)
     for (const id of ['stamp', 'erase', 'dropper', 'pan']) $(id).onclick = () => setTool(id)
+    $('pindah').onclick = () => setTool('move')
+    $('wajah').onclick = () => { if (tool === 'face' || !pendingFace) openFaces(); else setTool('face') }
+    $('face-close').onclick = () => faceDialog.close()
+    $('face-tab-presets').onclick = () => faceTab('presets')
+    $('face-tab-mix').onclick = () => faceTab('mix')
+    $('mix-place').onclick = () => pickFace({ parts: mixParts, name: 'Racikan' })
+    $('face-bigger').onclick = () => resizeBy(.2)
+    $('face-smaller').onclick = () => resizeBy(-.2)
+    $('face-remove').onclick = removeFace
+    $('face-handle').addEventListener('pointerdown', event => event.stopPropagation())
+    canvas.parentNode.appendChild($('face-handle'))
     $('rotate').onclick = () => { rotation = (rotation + 1) % 4; render() }
     $('undo').onclick = () => change(core.undo(state))
     $('prev').onclick = () => select(active - 1)
@@ -916,11 +1477,13 @@
     }
     refreshSound(muted())
     addEventListener('storage', event => { if (event.key === 'dunia-emosi-sound') refreshSound(muted()) })
-    for (const dialog of [catalogue, saveDialog]) dialog.addEventListener('close', () => DuniaPageMute.tick())
+    for (const dialog of [catalogue, saveDialog, faceDialog]) dialog.addEventListener('close', () => DuniaPageMute.tick())
+    document.addEventListener('pointerdown', () => { lastTouch = performance.now() }, true)
+    document.addEventListener('keydown', () => { lastTouch = performance.now() }, true)
   }
 
   document.addEventListener('keydown', event => {
-    if (catalogue.open || saveDialog.open || /^(INPUT|SELECT|BUTTON|A)$/.test(event.target.tagName)) return
+    if (catalogue.open || saveDialog.open || faceDialog.open || /^(INPUT|SELECT|BUTTON|A)$/.test(event.target.tagName)) return
     const direction = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down' }[event.key]
     const shortcut = { z: 'undo', e: 'erase', g: 'grid' }[event.key.toLowerCase()]
     if (direction) {
@@ -932,6 +1495,14 @@
 
   globalThis.render_game_to_text = () => JSON.stringify({
     camera, cursor: cursor(), ghost: preview(), stamps: state.stamps, active: chosen()?.key,
+    faces: state.stamps.filter(stamp => stamp.vector === 'face-custom').map(stamp => {
+      const a = faceState(stamp, performance.now())
+      return { x: stamp.x, y: stamp.y, scale: stamp.scale || 1, parts: stamp.parts, blink: Math.round(a.blink * 1000) / 1000, pupil: Math.round(a.pupil * 1000) / 1000, open: Math.round(a.open * 1000) / 1000, brow: a.brow, mood: a.mood,
+        mouth: a.mood === 'surprised' ? 'o' : a.mood === 'happy' ? 'grin' : a.mood === 'sleepy' ? 'flat' : a.open > .04 ? 'open' : stamp.parts.mouth }
+    }),
+    towers: living.map(body => ({ rows: body.y1 - body.y0, sway: Math.round(swayOf(body, performance.now()) * 10000) / 10000 })),
+    pointers: pointers.size,
+    selected: selectedFace ? state.stamps.indexOf(selectedFace) : -1, pending: pendingFace?.name || null, dragging: !!gesture?.drag, effects: fx.length, chip: towerChip?.n || 0, idle: Math.round(performance.now() - lastTouch),
     name: chosen()?.name, tool, grid, night, slot, gliding: !!glide, shut: state.stamps.filter(stamp => faceNo(stamp) >= 0 && shutNow(stamp)).length,
     undo: state.history.length, alive: living.length, pattern: PATTERNS[pattern], popping: state.stamps.filter(stamp => performance.now() - (born.get(stamp) ?? -1e9) < POP_MS).length, count: groups.reduce((n, group) => n + group.length, 0)
   })

@@ -67,6 +67,41 @@ dialog::backdrop { background: #211611c9; }
 #catalog-items button { display: grid; justify-items: center; align-content: center; gap: 4px; min-height: 56px; }
 #catalog-items canvas { width: 84px; height: 64px; }
 .save-options label { grid-column: 1 / -1; }
+/* PRD-82: face sheet, face size handle, tools Wajah and Pindah */
+[hidden] { display: none !important; }
+.rail { flex-wrap: wrap; align-content: flex-start; }
+#world[data-tool="move"] { cursor: grab; }
+#world[data-tool="face"] { cursor: pointer; }
+.face-tabs { display: flex; gap: 6px; padding: 8px 10px 0; }
+.face-tabs button { flex: 1; min-height: 48px; font-size: 14px; }
+.face-tabs button[aria-selected="true"] { background: var(--sun); }
+.face-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); gap: 8px; padding: 10px; }
+.face-grid button { display: grid; justify-items: center; align-content: center; gap: 2px; min-height: 76px; padding: 4px 2px; font-size: 12px; line-height: 1.15; }
+.face-grid canvas { width: 60px; height: 46px; }
+#face-mix { display: grid; gap: 6px; padding: 10px; }
+.mix-row { display: grid; grid-template-columns: 76px 1fr; align-items: center; gap: 8px; }
+.mix-row > span { font-size: 14px; font-weight: 800; line-height: 1.15; }
+.mix-choices { display: flex; gap: 6px; flex-wrap: wrap; }
+.mix-choices button { width: 48px; height: 48px; min-width: 48px; padding: 2px; }
+.mix-choices button[aria-pressed="true"] { background: var(--sun); }
+.mix-choices canvas { width: 38px; height: 38px; display: block; }
+.mix-preview-row { display: flex; align-items: center; gap: 12px; padding-top: 4px; }
+.mix-preview-row canvas { width: 88px; height: 88px; border: 2px solid var(--ink); border-radius: 12px; background: var(--paper); }
+#mix-place { min-width: 120px; background: var(--sun); }
+#face-handle { position: absolute; left: 0; top: 0; z-index: 4; display: flex; align-items: center; gap: 4px; padding: 4px; background: var(--card); border: 2px solid var(--ink); border-radius: 16px; box-shadow: 0 3px 0 var(--ink); transition: opacity .15s cubic-bezier(.23, 1, .32, 1); }
+#face-handle button { padding: 4px; }
+#face-handle #face-remove { padding: 4px 10px; font-size: 14px; }
+#face-size { min-width: 46px; text-align: center; font-size: 14px; font-variant-numeric: tabular-nums; }
+/* the sheet fades and rises 150 ms on open and close (opacity + transform only) */
+#face-dialog { opacity: 0; transform: translateY(12px); transition: opacity .15s cubic-bezier(.23, 1, .32, 1), transform .15s cubic-bezier(.23, 1, .32, 1), overlay .15s allow-discrete, display .15s allow-discrete; }
+#face-dialog[open] { opacity: 1; transform: none; }
+#face-dialog:not([open]) { pointer-events: none; }
+@starting-style { #face-dialog[open] { opacity: 0; transform: translateY(12px); } }
+@media (prefers-reduced-motion: reduce) {
+  #face-dialog { transform: none; transition: opacity .08s linear, overlay .08s allow-discrete, display .08s allow-discrete; }
+  @starting-style { #face-dialog[open] { transform: none; } }
+  #face-handle { transition: opacity .08s linear; }
+}
 @media (max-width: 520px) { #shelf-items button:nth-child(1), #shelf-items button:nth-child(5) { display: none; } }
 /* sideways phone: the tray moves beside the bench */
 @media (max-height: 520px) and (min-width: 640px) {

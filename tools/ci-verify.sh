@@ -299,6 +299,8 @@ if [ "${CI_SMOKE:-}" = "1" ]; then
   run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd62-bengkel.mjs
   # Bengkel Balok gives badges to the shared reward book: the first block adds one, once
   run env QA_BASE="http://127.0.0.1:$port" node tools/qa-bengkel-reward.mjs
+  # PRD-82: Bengkel Balok faces (stick, resize, move, living faces), juice, four sizes, budget
+  run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd82-bengkel-wajah.mjs
   echo "== play feel: G8 wrong tile shakes, G18 quiz reports answers, screens fade in, pictures breathe (PRD-63 A)"
   run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd63a-feel.mjs
   run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd63b-smoke.mjs

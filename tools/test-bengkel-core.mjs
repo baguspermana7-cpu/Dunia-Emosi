@@ -51,6 +51,34 @@ assert.equal(core.undo(history), history)
   assert.equal(core.merge(start, start), start)
   console.log('RED/GREEN stroke — five placements undo as one step only after merge')
 }
+// PRD-82: faces made of parts, sizes 0.4 to 2, moving a block carries its face, one undo step each
+{
+  const unit = { key: 'unit', vector: 'block', cells: [[0, 0]] }, face = { key: 'face-custom', vector: 'face-custom', cells: [[0, 0]] }
+  const parts = { eye: 'star', mouth: 'cat', brow: 'tilted', topper: 'crown' }
+  const board = core.place(core.place(core.create(), unit, 2, 1, 12, 0), face, 2, 1, 12, 0, 0, parts)
+  assert.deepEqual(board.stamps[1].parts, parts)
+  assert.equal('scale' in board.stamps[1], false)
+  assert.deepEqual(core.attached(board, 0), [0, 1])                 // the face is on the block
+  assert.deepEqual(core.attached(board, 1), [1])
+  assert.equal(core.hitBlock(board, 2, 1), 0)
+  assert.equal(core.hitBlock(board, 9, 9), -1)
+  const moved = core.move(board, core.attached(board, 0), 3, -2)
+  assert.deepEqual([moved.stamps[0].x, moved.stamps[0].y, moved.stamps[1].x, moved.stamps[1].y], [5, -1, 5, -1])
+  assert.equal(core.undo(moved).stamps, board.stamps)               // one step brings both back
+  assert.equal(core.clampScale(9), 2)
+  assert.equal(core.clampScale(0.01), 0.4)
+  const big = core.patch(board, 1, { scale: 1.4 }), live = core.patchLive(board, 1, { scale: 1.8 })
+  assert.equal(big.stamps[1].scale, 1.4)
+  assert.equal(live.history, board.history)                         // a pinch in flight adds no undo step
+  assert.equal(core.merge(board, live).history.length, board.history.length + 1)
+  assert.equal(core.removeAt(board, 1).stamps.length, 1)
+  assert.equal(core.restore(core.serialise(big)).stamps[1].scale, 1.4)
+  const bad = fields => core.restore(JSON.stringify({ v: 1, stamps: [{ ...board.stamps[1], ...fields }] })).stamps.length
+  assert.equal(bad({}), 1)
+  for (const fields of [{ scale: 2.5 }, { scale: 0.2 }, { scale: 'x' }, { parts: { eye: 'laser', mouth: 'cat' } }, { parts: { eye: 'star' } }, { parts: { eye: 'star', mouth: 'cat', hat: 1 } }, { parts: undefined }]) assert.equal(bad(fields), 0)
+  assert.equal(bad({ vector: 'block', parts: parts }), 0)           // parts belong to custom faces only
+  console.log('RED/GREEN faces — parts and size 0.4 to 2 kept, 2.5, 0.2, unknown eye, missing mouth refused; a moved block carries its face as one undo step')
+}
 const source = readFileSync(new URL('../games/data/bengkel-balok-core.js', import.meta.url), 'utf8')
 function rejectMutation(law, original, replacement, verify) {
   assert.ok(source.includes(original))

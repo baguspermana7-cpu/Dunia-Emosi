@@ -30,6 +30,8 @@
   <section class="bench" aria-label="Meja kerja">
     <div class="rail" role="group" aria-label="Alat">
       <button id="stamp" data-icon="stamp" data-label="Cap" title="Stempel" aria-label="Stempel"></button>
+      <button id="wajah" data-icon="face" data-label="Wajah" title="Wajah" aria-label="Wajah" aria-pressed="false"></button>
+      <button id="pindah" data-icon="move" data-label="Pindah" title="Pindahkan balok" aria-label="Pindahkan balok" aria-pressed="false"></button>
       <button id="erase" data-icon="erase" data-label="Hapus" title="Penghapus" aria-label="Penghapus"></button>
       <button id="dropper" data-icon="dropper" data-label="Ambil" title="Penetes" aria-label="Penetes"></button>
       <button id="pan" data-icon="pan" data-label="Geser" title="Geser bidang" aria-label="Geser bidang"></button>
@@ -100,5 +102,32 @@
     <button id="export">Unduh PNG</button>
   </div>
 </dialog>
+<dialog id="face-dialog" aria-labelledby="face-title">
+  <div class="dialog-bar">
+    <h2 id="face-title">Wajah</h2>
+    <button id="face-close" data-icon="close" aria-label="Tutup wajah" title="Tutup wajah"></button>
+  </div>
+  <div class="face-tabs" role="tablist">
+    <button id="face-tab-presets" role="tab" aria-selected="true">Siap pakai</button>
+    <button id="face-tab-mix" role="tab" aria-selected="false">Racik</button>
+  </div>
+  <div id="face-presets" class="face-grid" role="tabpanel"></div>
+  <div id="face-mix" hidden>
+    <div class="mix-row"><span>Mata</span><div id="mix-eyes" class="mix-choices"></div></div>
+    <div class="mix-row"><span>Mulut</span><div id="mix-mouths" class="mix-choices"></div></div>
+    <div class="mix-row"><span>Alis</span><div id="mix-brows" class="mix-choices"></div></div>
+    <div class="mix-row"><span>Hiasan kepala</span><div id="mix-toppers" class="mix-choices"></div></div>
+    <div class="mix-preview-row">
+      <canvas id="mix-preview" width="176" height="176" role="img" aria-label="Pratinjau wajah"></canvas>
+      <button id="mix-place">Pasang</button>
+    </div>
+  </div>
+</dialog>
+<div id="face-handle" role="group" aria-label="Ukuran wajah" hidden>
+  <button id="face-smaller" data-icon="minus" aria-label="Perkecil wajah" title="Perkecil wajah"></button>
+  <output id="face-size" aria-live="polite">100%</output>
+  <button id="face-bigger" data-icon="plus" aria-label="Perbesar wajah" title="Perbesar wajah"></button>
+  <button id="face-remove" aria-label="Hapus wajah" title="Hapus wajah">Hapus</button>
+</div>
 </body>
 </html>
