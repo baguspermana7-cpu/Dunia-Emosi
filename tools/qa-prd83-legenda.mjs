@@ -6,7 +6,8 @@
 //   L6 the round ends by itself within 20 s + the opening, then the promise resolves (crystal: qa-prd81 real play)
 //   L7 0 errors, 0 emoji, answer targets >= 48 px, no horizontal scroll, <= 60 effect nodes, at 390x844 and 844x390
 //   L8 reduced motion: no debris and no signature effects
-//   L9 one question on both panels at once; the first right tap takes it; a wrong tap locks only that player out of it
+//   L9 (owner 2026-12-13, second call) each player answers their OWN questions: one player's tap never changes the
+//      other's question or score; both can score on the same moment; the most right answers wins
 // L1 (round comes after the duel, before the result) and the crystal of L6 are proven in real play by qa-prd81-gym-card.
 import puppeteer from 'puppeteer'
 const BASE = (process.env.QA_BASE || 'http://127.0.0.1:8089').replace(/\/$/, '')
@@ -80,7 +81,7 @@ for (const [w, h] of [[390, 844], [844, 390], [1000, 656]]) {
   }
   ok(rock && bolt, `${tag} L4/L5 within 6 s without answers: debris ${rock}, Zapdos lightning ${bolt}`)
   const cq = await page.evaluate(() => ({ top: document.querySelector('#gl-host .gl-panel.top .gl-qt').textContent, bot: document.querySelector('#gl-host .gl-panel.bot .gl-qt').textContent, bar: !!document.querySelector('#gl-host .gl-panel.top .gl-cpu-bar'), btn: document.querySelectorAll('#gl-host .gl-panel.top .gl-choice').length }))
-  ok(cq.top === cq.bot && cq.bar && cq.btn === 0, `${tag} L9 the computer races on the same question (${cq.top} | ${cq.bot}), thinking bar ${cq.bar}, no buttons for it`)
+  ok(!!cq.top && cq.bar && cq.btn === 0, `${tag} L9 the computer answers its own question (${cq.top} | ${cq.bot}), thinking bar ${cq.bar}, no buttons for it`)
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/${tag}-legend.png` })
   // L7 checks on the live round
   const ui = await page.evaluate(() => {
@@ -92,32 +93,38 @@ for (const [w, h] of [[390, 844], [844, 390], [1000, 656]]) {
   await page.waitForFunction(() => window.__glRes, { timeout: 30000 }).catch(() => {})
   const r = await page.evaluate(() => ({ res: window.__glRes, ms: window.__glT1 - window.__glT0, left: !!document.querySelector('#gl-host .gl-root') }))
   ok(!!r.res && r.ms < 20000 + 3200 + 2500 && !r.left, `${tag} L6 ends by itself in ${Math.round(r.ms)} ms (<= 20 s + opening + end card), round removed ${!r.left}, result ${JSON.stringify(r.res)}`)
-  // L3 + L9 on a two-player round (no CPU): ONE question on both panels at once; a wrong tap keeps HP and locks only that
-  // player out of this question; the first right tap takes it, fires and lowers HP; the next question reaches both
+  // L3 + L9 on a two-player round (no CPU): each panel has its own question; a right tap scores and fires for that player
+  // only; a wrong tap costs that player only; both can score on the same moment
   await start(page, { slug: 'zapdos', pvp: true })
   await live(page)
-  const Q = () => page.evaluate(() => ({ q: GymLegend.question(), top: document.querySelector('#gl-host .gl-panel.top .gl-qt').textContent, bot: document.querySelector('#gl-host .gl-panel.bot .gl-qt').textContent,
-    ct: [...document.querySelectorAll('#gl-host .gl-panel.top .gl-choice')].map(b => b.dataset.v).sort().join(','), cb: [...document.querySelectorAll('#gl-host .gl-panel.bot .gl-choice')].map(b => b.dataset.v).sort().join(','),
+  const Q = () => page.evaluate(() => ({ q0: GymLegend.question(0), q1: GymLegend.question(1),
+    ct: [...document.querySelectorAll('#gl-host .gl-panel.top .gl-choice')].map(b => b.dataset.v).length, cb: [...document.querySelectorAll('#gl-host .gl-panel.bot .gl-choice')].map(b => b.dataset.v).length,
+    top: document.querySelector('#gl-host .gl-panel.top .gl-qt').textContent, bot: document.querySelector('#gl-host .gl-panel.bot .gl-qt').textContent,
     hp: GymLegend.state().hp, sc: GymLegend.state().scores }))
   const q0 = await Q()
-  ok(q0.top === q0.bot && q0.top === q0.q.text && q0.ct === q0.cb && q0.ct.split(',').length === 3, `${tag} L9 one question on both panels at once (${q0.top} | ${q0.bot}; choices ${q0.ct} / ${q0.cb})`)
-  const a0 = await page.evaluate(() => GymLegend.answer())
-  const wrongV = await page.evaluate(a => [...document.querySelectorAll('#gl-host .gl-panel.bot .gl-choice')].find(x => x.dataset.v !== a).dataset.v, a0)
-  await page.click(`#gl-host .gl-panel.bot .gl-choice[data-v="${wrongV}"]`); await sleep(300)
-  await page.click(`#gl-host .gl-panel.bot .gl-choice[data-v="${a0}"]`).catch(() => {}); await sleep(300)   // locked out: must not count
-  const q1 = await Q()
+  ok(q0.q0 && q0.q1 && q0.ct === 3 && q0.cb === 3 && q0.top === q0.q1.text && q0.bot === q0.q0.text, `${tag} L9 each panel shows its own question with 3 choices (${q0.bot} | ${q0.top})`)
+  // P2 answers right: P2 scores and fires, P1's question and score stay as they were
   await page.evaluate(() => { window.__added = 0; window.__mo = new MutationObserver(l => l.forEach(m => { window.__added += m.addedNodes.length })); window.__mo.observe(document.body, { childList: true, subtree: true }) })
-  await page.click(`#gl-host .gl-panel.top .gl-choice[data-v="${a0}"]`); await sleep(650)
+  const b0 = await page.evaluate(() => GymLegend.answer(1))
+  await page.click(`#gl-host .gl-panel.top .gl-choice[data-v="${b0}"]`); await sleep(650)
   const added = await page.evaluate(() => { window.__mo.disconnect(); return window.__added })
+  const q1 = await Q()
+  ok(q1.hp === q0.hp - 1 && q1.sc[1] === 1 && q1.sc[0] === 0 && added > 2, `${tag} L3 a right tap fires and lowers HP: HP ${q0.hp}->${q1.hp}, scores ${q1.sc}, projectile/impact nodes ${added}`)
+  ok(q1.q0.n === q0.q0.n && q1.q0.text === q0.q0.text && !q1.q0.done && q1.q1.n === q0.q1.n + 1, `${tag} L9 Player 2's answer leaves Player 1's question alone (#${q0.q0.n}->#${q1.q0.n}) and gives Player 2 the next one (#${q1.q1.n})`)
+  // P1 answers wrong: HP and both scores stay, P2's question is untouched, P1 gets a new question after a short pause
+  const a1 = await page.evaluate(() => GymLegend.answer(0))
+  const wrongV = await page.evaluate(a => [...document.querySelectorAll('#gl-host .gl-panel.bot .gl-choice')].find(x => x.dataset.v !== a).dataset.v, a1)
+  await page.click(`#gl-host .gl-panel.bot .gl-choice[data-v="${wrongV}"]`); await sleep(250)
   const q2 = await Q()
-  ok(q1.hp === q0.hp && q1.sc[0] === 0 && q1.q.n === q0.q.n && q1.q.out[0] && !q1.q.out[1], `${tag} L3 a wrong tap keeps HP ${q0.hp}->${q1.hp} and locks only that player out (a right tap after it scored ${q1.sc[0]}; out ${JSON.stringify(q1.q.out)})`)
-  ok(q2.hp === q0.hp - 1 && q2.sc[1] === 1 && q2.sc[0] === 0 && added > 2, `${tag} L3 the other player's first right tap takes it: HP ${q1.hp}->${q2.hp}, scores ${q2.sc}, projectile/impact nodes ${added}`)
-  ok(q2.q.n === q0.q.n + 1 && q2.top === q2.bot && !q2.q.out[0], `${tag} L9 the next question reaches both panels (#${q2.q.n}: ${q2.top}) and unlocks the player who missed`)
-  const a2 = await page.evaluate(() => GymLegend.answer())
-  await page.click(`#gl-host .gl-panel.bot .gl-choice[data-v="${a2}"]`); await sleep(120)
-  await page.click(`#gl-host .gl-panel.top .gl-choice[data-v="${a2}"]`).catch(() => {}); await sleep(650)   // too late: already taken
+  await sleep(900)
   const q3 = await Q()
-  ok(q3.sc[0] === 1 && q3.sc[1] === 1 && q3.hp === q0.hp - 2, `${tag} L9 fastest right tap wins the point, the slower right tap gets nothing (scores ${q3.sc}, HP ${q3.hp})`)
+  ok(q2.hp === q1.hp && q2.sc[0] === 0 && q2.sc[1] === 1 && q2.q1.n === q1.q1.n && !q2.q1.done, `${tag} L3 a wrong tap keeps HP ${q1.hp}->${q2.hp}, scores ${q2.sc}, and leaves Player 2's question alone`)
+  ok(q3.q0.n === q1.q0.n + 1 && !q3.q0.done, `${tag} L9 after a short pause Player 1 gets the next question (#${q3.q0.n})`)
+  // both right on the same moment: both score (no race between the players)
+  const [x0, x1] = await page.evaluate(() => [GymLegend.answer(0), GymLegend.answer(1)])
+  await page.click(`#gl-host .gl-panel.bot .gl-choice[data-v="${x0}"]`); await page.click(`#gl-host .gl-panel.top .gl-choice[data-v="${x1}"]`); await sleep(700)
+  const q4 = await Q()
+  ok(q4.sc[0] === q3.sc[0] + 1 && q4.sc[1] === q3.sc[1] + 1, `${tag} L9 both right on the same moment: both score (${q3.sc} -> ${q4.sc})`)
   await page.evaluate(() => GymLegend.finish()); await sleep(2200)
   ok(!errors.length, `${tag} L7 0 page errors (${errors.slice(0, 2)})`)
   await page.close()
@@ -129,7 +136,7 @@ for (const [w, h] of [[390, 844], [844, 390], [1000, 656]]) {
   await start(page, { slug: 'kyogre', pvp: true })
   await live(page)
   const t = await page.evaluate(() => { const m = getComputedStyle(document.querySelector('#gl-host .gl-panel.top')).transform; return m })
-  const a1 = await page.evaluate(() => GymLegend.answer())
+  const a1 = await page.evaluate(() => GymLegend.answer(1))
   await page.click(`#gl-host .gl-panel.top .gl-choice[data-v="${a1}"]`); await sleep(700)
   const s = await page.evaluate(() => GymLegend.state().scores)
   ok(/matrix\(-1, ?0, ?0, ?-1/.test(t) && s[1] >= 1, `PvP top panel turned 180 deg (${t}), Player 2 scores ${s[1]}`)

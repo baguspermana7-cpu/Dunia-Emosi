@@ -45,7 +45,7 @@ async function open (size, reduced) {
     window.__plays = []
     const play0 = HTMLMediaElement.prototype.play
     HTMLMediaElement.prototype.play = function () { window.__plays.push({ src: decodeURIComponent(this.src || ''), vol: this.volume, t: Date.now() }); return play0.apply(this, arguments) }
-    new MutationObserver(l => l.forEach(m => m.addedNodes.forEach(n => { if (n.classList && n.classList.contains('gc-pop')) window.__pops = (window.__pops || 0) + 1; if (n.classList && (n.classList.contains('gc-banner') || n.classList.contains('gc-sweep'))) { window.__banners.push(n.textContent); if (n.classList.contains('gc-sweep') && n.classList.contains('ko')) (window.__koSlots = window.__koSlots || []).push([...document.querySelectorAll('#gc-root .gc-slot .gk-hp b')].map(e => +e.textContent)); if (n.classList.contains('gc-sweep')) { const band = n.firstChild, w = band.querySelector('.gc-sw-txt b'), an = [...band.getAnimations(), ...w.parentNode.getAnimations()], ct = an.map(x => x.currentTime); an.forEach(x => { x.currentTime = x.effect.getTiming().duration * 0.5 }); const b = band.getBoundingClientRect(), t = w.getBoundingClientRect(); an.forEach((x, i) => { x.currentTime = ct[i] }); (window.__sweeps = window.__sweeps || []).push({ k: n.className, txt: n.textContent, bw: Math.round(b.width), vw: innerWidth, bl: Math.round(b.left), tl: Math.round(t.left), tr: Math.round(t.right) }) } } })))
+    new MutationObserver(l => l.forEach(m => m.addedNodes.forEach(n => { if (n.classList && n.classList.contains('gc-ring') && window.GymCard) { try { const st = GymCard.state(), a = st.log.filter(e => e.t === 'attack').pop(), side = (1 - a.p) === GymCard.view() ? 'me' : 'op', b = document.querySelector('#gc-root .gc-slot.' + side + ' .gk-hp b'); (window.__impacts = window.__impacts || []).push({ before: a.hpBefore, after: a.hpAfter, shown: b ? +b.textContent : null }) } catch (e) {} } if (n.classList && n.classList.contains('gc-pop')) window.__pops = (window.__pops || 0) + 1; if (n.classList && (n.classList.contains('gc-banner') || n.classList.contains('gc-sweep'))) { window.__banners.push(n.textContent); if (n.classList.contains('gc-sweep') && n.classList.contains('ko')) (window.__koSlots = window.__koSlots || []).push([...document.querySelectorAll('#gc-root .gc-slot .gk-hp b')].map(e => +e.textContent)); if (n.classList.contains('gc-sweep')) { const band = n.firstChild, w = band.querySelector('.gc-sw-txt b'), an = [...band.getAnimations(), ...w.parentNode.getAnimations()], ct = an.map(x => x.currentTime); an.forEach(x => { x.currentTime = x.effect.getTiming().duration * 0.5 }); const b = band.getBoundingClientRect(), t = w.getBoundingClientRect(); an.forEach((x, i) => { x.currentTime = ct[i] }); (window.__sweeps = window.__sweeps || []).push({ k: n.className, txt: n.textContent, bw: Math.round(b.width), vw: innerWidth, bl: Math.round(b.left), tl: Math.round(t.left), tr: Math.round(t.right) }) } } })))
       .observe(document, { childList: true, subtree: true })
   })
   const errors = []
@@ -57,6 +57,17 @@ async function open (size, reduced) {
   if (await page.evaluate(() => { const o = document.getElementById('pkg-overlay'); return !!o && getComputedStyle(o).display !== 'none' })) { await tap(page, '#pkg-grid .pkg-card'); await sleep(700) }
   return { page, errors, w, h }
 }
+// owner 2026-12-13 "kartunya berhadapan lurus, tidak diagonal": centres share one line (column or row) within 4 px and
+// neither card overlaps a HUD, the other card or the Keluar button
+const straight = page => page.evaluate(() => {
+  const R = s => { const e = document.querySelector('#gc-root ' + s); if (!e) return null; const b = e.getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom].map(Math.round) }
+  const m = { op: R('.gc-slot.op .gk'), me: R('.gc-slot.me .gk'), hop: R('.gc-side.op'), hme: R('.gc-side.me'), quit: R('.gc-quit') }
+  if (!m.op || !m.me) return { ok: true, skip: 1 }
+  const ov = (a, b) => a && b && a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3]
+  const dx = Math.abs((m.op[0] + m.op[2]) / 2 - (m.me[0] + m.me[2]) / 2), dy = Math.abs((m.op[1] + m.op[3]) / 2 - (m.me[1] + m.me[3]) / 2)
+  const hit = [['op', 'me'], ['op', 'hop'], ['op', 'hme'], ['me', 'hop'], ['me', 'hme'], ['op', 'quit'], ['me', 'quit']].filter(([a, b]) => ov(m[a], m[b])).map(x => x.join('/'))
+  return { ok: Math.min(dx, dy) <= 4 && !hit.length, dx: Math.round(dx), dy: Math.round(dy), hit }
+})
 async function tap (page, sel) {
   // the table re-renders after every event, so a node can be replaced between query and click: re-query
   for (let i = 0; i < 4; i++) {
@@ -157,6 +168,7 @@ for (const size of SIZES) {
   // K7: play the whole duel by taps. Policy: coach tip card -> use; else tap my card -> an attack; else Selesai.
   const t0 = Date.now()
   let hpBad = [], hpChecks = 0, steps = 0, worst = { cut: [], small: [], sw: 0, emoji: false }, resumed = false, shotTable = false, shotPick = false, evolved = 0
+  const picks = [], layouts = []
   let legendSeen = false, legendBeforeResult = false, shotLegend = false, legendImgs = null, crystals0 = await page.evaluate(() => { const s = GymCard.save(); return s && s.legend ? s.legend.crystals : 0 })
   while (Date.now() - t0 < 420000 && steps++ < 3000) {
     if (await page.$('#gc-root .gc-result')) break
@@ -181,6 +193,18 @@ for (const size of SIZES) {
     evolved = Math.max(evolved, await page.evaluate(() => { const s = GymCard.state(); return s ? Math.max(0, ...Object.values(s.players[0].evo || {}).map(e => e.n)) : 0 }))
     const st = await page.evaluate(() => { const s = GymCard.state(); return s ? { phase: s.phase, active: s.active, turn: s.turn } : null })
     if (!st) break
+    // owner 2026-12-13: after a K.O. the player picks the next jagoan; the gate picks the LAST card (not the old
+    // automatic first) and checks that one comes in
+    if (await page.$('#gc-root .gc-over .gc-pick-card')) {
+      const opts = await page.$$eval('#gc-root .gc-over .gc-pick-card', a => a.map(b => b.dataset.v))
+      if (shots && !picks.length) await page.screenshot({ path: `${shots}/${tag}-3c-choose.png` })
+      pr = await probe(page); for (const k of ['cut', 'small']) if (pr[k].length > worst[k].length) worst[k] = pr[k]
+      const want = opts[opts.length - 1]
+      await tap(page, `#gc-root .gc-over .gc-pick-card[data-v="${want}"]`); await sleep(first ? 1600 : 800)
+      for (let k = 0; k < 20 && await page.evaluate(() => GymCard.busy()); k++) await sleep(250)
+      picks.push({ n: opts.length, want, got: await page.evaluate(() => { const s = GymCard.state(); return s && s.players[0].active ? s.players[0].active.inst : null }) })
+      continue
+    }
     // an answered question keeps its buttons for the feedback beat (up to 1.1 s): wait it out, never tap it again
     if (await page.$('#gc-root .gc-over .gc-choice.right, #gc-root .gc-over .gc-choice.was')) { await sleep(300); continue }
     const choice = await page.$('#gc-root .gc-over .gc-choice')
@@ -198,6 +222,7 @@ for (const size of SIZES) {
     for (const k of ['cut', 'small']) if (pr[k].length > worst[k].length) worst[k] = pr[k]
     worst.sw = Math.max(worst.sw, pr.sw); worst.emoji = worst.emoji || pr.emoji
     if (shots && !shotTable) { await page.screenshot({ path: `${shots}/${tag}-3-table.png` }); shotTable = true }
+    if (layouts.length < 3) layouts.push(await straight(page))
     // K9 once: reload mid-duel, the duel resumes with the same state
     if (!resumed && st.turn >= 3) {
       resumed = true
@@ -223,6 +248,9 @@ for (const size of SIZES) {
       if (await page.$(btn)) { await tap(page, btn); await sleep(400); continue }
       await tap(page, '#gc-root .gc-over [data-act="close"]'); await sleep(200)
     }
+    // with HP 14 a K.O. of the child's jagoan is no longer certain in one duel: on the first size, from turn 4 on, the
+    // gate leaves its jagoan at 1 HP (2+ jagoan in hand) before ending the turn, so the next enemy hit makes the pick
+    if (first && !picks.length && st.turn >= 4) await page.evaluate(() => { const s = GymCard.state(), P = s.players[0]; if (P.active && P.hand.filter(i => GCEngine.def(s, i).cat === 'mon').length >= 2) { P.active.hp = 1; P.active.status.shield = 0 } })
     await tap(page, '#gc-root .gc-end'); await sleep(first ? 900 : 300)
   }
   ok(hpChecks >= 5 && hpBad.length === 0, `${tag} card HP number and HP bar equal the state at every rest (${hpChecks} checks) ${hpBad.slice(0, 3).join(' | ')}`)
@@ -232,6 +260,12 @@ for (const size of SIZES) {
   const pops = await page.evaluate(() => window.__pops || 0)
   ok(pops === 0 && steps > 20, `${tag} an attacking Pokemon never leaves its card (${pops} flying clones in ${steps} steps)`)
   const koSw = sweeps.filter(w => /\bko\b/.test(w.k))
+  // owner 2026-12-13 "pokemon ganti sebelum projectile/perhitungan": when a hit lands, the target still shows its HP from
+  // before the hit (the engine's final state is not drawn ahead of the animation)
+  const impacts = await page.evaluate(() => window.__impacts || [])
+  const early = impacts.filter(x => x.before !== x.after && x.shown !== x.before)
+  // impact rings exist only with full motion: the first size plays with full motion, the others with reduced motion
+  if (first) ok(impacts.length >= 3 && early.length === 0, `${tag} at every impact the target still shows its HP from before the hit (${impacts.length} hits, ${early.length} drawn early ${JSON.stringify(early.slice(0, 2))})`)
   // owner 2026-12-13 "kartunya berganti padahal belum serang": when the K.O. band shows, the fainted Pokemon is still on
   // the arena at HP 0 (not already replaced by the next one)
   const koSlots = await page.evaluate(() => window.__koSlots || [])
@@ -243,6 +277,18 @@ for (const size of SIZES) {
   ok(banners.some(t => /pingsan/.test(t)) && banners.some(t => /maju/.test(t)), `${tag} a KO is told (fainted banner) and the next Pokemon is announced (${banners.filter(t => /pingsan|maju/.test(t)).slice(0, 3).join(' | ')})`)
   const res = await page.$('#gc-root .gc-result')
   if (shots) await page.screenshot({ path: `${shots}/${tag}-5-result.png` })
+  // owner 2026-12-13: after the legend the match is over: a final count (LP + bonus), ~3 s celebration, then the start
+  // menu by itself; no "main lagi" button
+  const fin = await page.evaluate(() => ({ again: !!document.querySelector('#gc-root .gc-result [data-act="again"]'), rows: [...document.querySelectorAll('#gc-root .gc-final .gc-trow')].map(r => r.textContent), btns: document.querySelectorAll('#gc-root .gc-result button').length }))
+  const tRes = Date.now()
+  let backAt = null
+  while (Date.now() - tRes < 6000) { if (await page.$('#gc-root [data-act="adv"]')) { backAt = Date.now() - tRes; break } await sleep(150) }
+  ok(!!res && !fin.again && fin.btns === 0 && fin.rows.length === 2 && fin.rows.every(t => /LP \d+/.test(t) && /bonus \d+/.test(t)), `${tag} the result is a final count (LP + bonus) without a play-again button (${JSON.stringify(fin)})`)
+  ok(backAt !== null && backAt <= 4500, `${tag} after the celebration the start menu comes back by itself (${backAt} ms)`)
+  // a K.O. with 2+ jagoan in hand comes up in the long first-size duel; the engine law K16 covers it over 25+ cases
+  if (first || picks.length) ok(picks.length >= 1 && picks.every(x => x.n >= 2 && x.got === x.want), `${tag} after a K.O. the player picks the next jagoan and that one comes in (${JSON.stringify(picks.slice(0, 3))})`)
+  const lbad = layouts.filter(l => !l.ok)
+  ok(layouts.length >= 1 && lbad.length === 0, `${tag} the two arena cards face each other straight (one column or one row) and touch no HUD or button (${JSON.stringify(lbad[0] || layouts[0])})`)
   ok(!!res, `${tag} K7 the duel reaches a result by taps (${steps} steps)`)
   ok(!!legendImgs && legendImgs.length === 2 && legendImgs.every(Boolean), `${tag} PRD-83 both players' Pokemon show in the bonus round, even after a KO (${JSON.stringify(legendImgs)})`)
   ok(legendSeen && legendBeforeResult, `${tag} PRD-83 L1 the Legenda Mengamuk round comes after the duel, before the result (seen ${legendSeen})`)
@@ -271,10 +317,13 @@ for (const size of SIZES) {
     await tap(page, '#gm-mode [data-gm="card"]'); await sleep(400)
     await tap(page, '#gc-root [data-act="pvp"]'); await sleep(300)
     const nm = await page.evaluate(() => ({ a: !!document.querySelector('#gc-nm-0'), b: !!document.querySelector('#gc-nm-1'), av: document.querySelectorAll('#gc-root .gc-av').length }))
-    ok(nm.a && nm.b && nm.av >= 12, `${tag} PvP: after Lawan Teman come two name boxes and faces (${JSON.stringify(nm)})`)
+    ok(nm.a && nm.b && nm.av === 12, `${tag} PvP: after Lawan Teman come two name boxes and six faces each (${JSON.stringify(nm)})`)
+    // owner 2026-12-13: no girl faces to pick; every face is its own head-and-shoulders crop, never a cut-off body
+    const avs = await page.evaluate(() => [...document.querySelectorAll('#gc-root .gc-av img')].map(i => ({ s: i.getAttribute('src'), c: i.className, w: i.naturalWidth })))
+    ok(avs.every(a => !/hijab|tk-char/.test(a.s) && /\bcrop\b/.test(a.c) && a.w > 0), `${tag} PvP: six boy trainer faces, each with its own crop (${avs.filter(a => /hijab|tk-char/.test(a.s) || !/crop/.test(a.c)).map(a => a.s).slice(0, 2)})`)
     await page.click('#gc-nm-0', { clickCount: 3 }); await page.type('#gc-nm-0', 'Budi')
     await page.click('#gc-nm-1', { clickCount: 3 }); await page.type('#gc-nm-1', 'Ani')
-    await tap(page, '#gc-root .gc-pl1 [data-av="hijab-map"]'); await sleep(200)
+    await tap(page, '#gc-root .gc-pl1 [data-av="goh"]'); await sleep(200)
     const keep = await page.evaluate(() => [document.querySelector('#gc-nm-0').value, document.querySelector('#gc-nm-1').value])
     ok(keep[0] === 'Budi' && keep[1] === 'Ani', `${tag} PvP: picking a face keeps the typed names (${keep})`)
     pr = await probe(page)
@@ -295,17 +344,19 @@ for (const size of SIZES) {
         on: [...document.querySelectorAll('#gc-root .gc-tray.on')].map(t => +t.dataset.p), rot: getComputedStyle(q('.gc-tray.top')).rotate,
         face: img.src.split('/').pop() + ':' + img.naturalWidth, handoff: !!q('.gc-handoff') }
     })
-    const turns = { 0: 0, 1: 0 }, bad = [], qFlip = { 0: [], 1: [] }, pvHp = [], seen = { 0: new Set(), 1: new Set() }
+    const pvLay = [], turns = { 0: 0, 1: 0 }, bad = [], qFlip = { 0: [], 1: [] }, pvHp = [], seen = { 0: new Set(), 1: new Set() }
     let shotP2 = false, wrongSeat = null
     const tp = Date.now()
     while (Date.now() - tp < 150000 && (turns[0] < 3 || turns[1] < 3)) {
       const s = await seat()
       if (!s || s.ph === 'over') break
-      if (s.handoff || s.bottom !== 'Budi' || s.top !== 'Ani' || s.rot !== '180deg' || !/hijab-girl-map\.webp:[1-9]/.test(s.face)) bad.push(JSON.stringify(s))
+      if (s.handoff || s.bottom !== 'Budi' || s.top !== 'Ani' || s.rot !== '180deg' || !/goh\.webp:[1-9]/.test(s.face)) bad.push(JSON.stringify(s))
+      if (await page.$('#gc-root .gc-over .gc-pick-card')) { await tap(page, '#gc-root .gc-over .gc-pick-card'); await sleep(900); continue }
       if (await page.$('#gc-root .gc-over .gc-choice')) { qFlip[s.a].push(await page.$eval('#gc-root .gc-over', o => o.classList.contains('flip'))); await tap(page, '#gc-root .gc-over .gc-choice'); await sleep(700); continue }
       if (s.busy || s.ph !== 'turn') { await sleep(250); continue }
       seen[s.a].add(s.t); turns[0] = seen[0].size; turns[1] = seen[1].size
       pvHp.push(...await hpMismatch(page))
+      if (pvLay.length < 3) pvLay.push(await straight(page))
       if (s.on.length !== 1 || s.on[0] !== s.a) bad.push('live tray ' + s.on + ' active ' + s.a)
       if (wrongSeat === null) {   // a tap on the other seat's card does nothing
         await tap(page, `#gc-root .gc-tray[data-p="${1 - s.a}"] .gc-hand .gk`).catch(() => {}); await sleep(250)
@@ -320,10 +371,11 @@ for (const size of SIZES) {
       }
       await tap(page, `#gc-root .gc-tray[data-p="${s.a}"] .gc-end`); await sleep(600)
     }
-    ok(turns[0] >= 3 && turns[1] >= 3 && bad.length === 0, `${tag} PvP: Budi stays at the bottom and Ani at the top for ${turns[0]} + ${turns[1]} turns, the live tray is the player on turn, Ani's tray is turned, her hijab face shows, no hand-over screen (${bad.slice(0, 2)})`)
+    ok(turns[0] >= 3 && turns[1] >= 3 && bad.length === 0, `${tag} PvP: Budi stays at the bottom and Ani at the top for ${turns[0]} + ${turns[1]} turns, the live tray is the player on turn, Ani's tray is turned, her chosen face shows, no hand-over screen (${bad.slice(0, 2)})`)
     ok(qFlip[1].length >= 1 && qFlip[1].every(Boolean) && qFlip[0].length >= 1 && !qFlip[0].some(Boolean), `${tag} PvP: Ani's questions are turned to her, Budi's are not (${JSON.stringify(qFlip)})`)
     ok(pvHp.length === 0, `${tag} PvP: card HP number and bar equal the state at every rest ${pvHp.slice(0, 3).join(' | ')}`)
     ok(wrongSeat === true, `${tag} PvP: a tap on the other player's cards does nothing`)
+    ok(pvLay.length >= 1 && pvLay.every(l => l.ok), `${tag} PvP: the two arena cards face each other straight and touch no HUD (${JSON.stringify(pvLay.find(l => !l.ok) || pvLay[0])})`)
   }
   ok(errors.length === 0, `${tag} 0 page errors after PvP ${errors.slice(0, 3).join(' | ')}`)
   await page.close()

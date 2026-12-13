@@ -428,3 +428,103 @@ kode lama (mode tidak muncul pertama).
   - 0 klon terbang. Merah pada v65.96: 6 klon dalam 323 langkah.
 - Gate layar: pita K.O. pada setengah waktunya menutup layar dengan katanya di dalam layar, dan ada minimal 2 jenis
   pita. Merah pada v65.96 (tidak ada pita) dan pada easing satu kurva (pita sudah keluar 329 px di tengah waktu).
+
+## 17. Akhir pertandingan, pilih jagoan, kartu lurus, wajah utuh (v65.99, pemilik 2026-12-13)
+
+**Akhir pertandingan**
+
+Pemilik: "setelah melawan pokemon legendaris pertandingannya harusnya sudah selesai, perhitungan akhir + bonus, 2-3 detik
+perayaan pemenang, terus ke menu awal."
+
+- Layar hasil kini adalah hitungan akhir per pemain: LP sisa + bonus Legenda = total.
+- Pemenang ditentukan oleh total. Kalau total seri, pemenang duel yang dipakai.
+- Lencana gym tetap dari kemenangan duel.
+- Perayaan berjalan 3 detik: judul pemenang, konfeti, dan bilah waktu.
+- Sesudah itu menu awal muncul sendiri. Tombol "Main lagi", "Duel lagi", "Ganti gym", dan "Menu" dihapus.
+
+**Pilih jagoan sesudah K.O.**
+
+Pemilik: "saat KO harusnya pemain bisa memilih Pokemon mana yang akan dikeluarkan."
+
+- Kalau di tangan ada 2 jagoan atau lebih, giliran berhenti di fase mesin `promote`.
+- Layar "Pilih jagoan berikutnya" menampilkan kartu tiap jagoan: HP saat masuk, tipe, dan jurus. Nama lawan juga ditampilkan.
+- Kalau hanya ada 1 jagoan, atau jagoan hanya ada di dek, jagoan itu masuk sendiri seperti dulu.
+- Komputer memilih yang pertama, sama dengan aturan lama. Keseimbangan tidak berubah (K2 juara 41,4 %).
+
+**Tidak ada kilasan sebelum serangan**
+
+Pemilik: "pokemon ganti sebelum projectile/perhitungan, sekilas aneh."
+
+- Penyebab: tampilan digambar ulang dengan keadaan akhir mesin sebelum animasi berjalan.
+- Kini tiap kursi menahan tampilannya (HP, LP, kartu arena) sampai event-nya diputar:
+  - HP dan LP turun saat serangan kena;
+  - jagoan yang pingsan tetap di arena dengan HP 0 selama pita K.O.;
+  - slot kosong sampai jagoan baru diumumkan "maju".
+
+**Kartu lurus**
+
+Pemilik: "layout kartunya berhadapan lurus, tidak perlu diagonal; yang diagonal saat sesi bonus."
+
+- Layar tegak: kedua kartu satu kolom di kanan, kedua HUD di kiri. Kolom di tengah akan tertutup HUD di HP 320-390 px.
+- Layar lebar: kedua kartu satu baris pada tinggi yang sama, di kiri dan kanan tengah.
+- Legenda Mengamuk tetap diagonal.
+
+**Avatar**
+
+Pemilik: "avatarnya terpotong nggak bagus, nggak perlu pilihan avatar perempuan."
+
+- Tinggal enam trainer laki-laki. Wajah perempuan yang tersimpan diganti ke wajah bawaan kursinya.
+- Setiap sprite trainer punya kotak kepala-bahu sendiri di `games/data/gc-faces.js`, dibuat oleh
+  `tools/build-gc-faces.py`:
+  - 6 diatur tangan;
+  - 50 diukur dari kepala;
+  - 3 dengan rambut atau topi tinggi digeser ke bawah;
+  - lembar kontaknya sudah diperiksa.
+- Sprite piksel digambar tajam.
+- Wajah gym leader di HUD memakai potongan yang sama.
+
+**Hukum baru**
+
+Hukum qa-prd81 berikut merah di v65.98 (8 gagal) lalu hijau:
+- HP target saat serangan kena (kode lama: 4 dari 8 serangan sudah digambar lebih dulu, termasuk HP 8 pengganti);
+- hitungan akhir tanpa tombol main lagi;
+- kembali ke menu dalam 4,5 detik;
+- pilihan jagoan;
+- kartu lurus di petualangan dan PvP;
+- enam wajah dengan potongannya.
+
+Hukum mesin K16: fase `promote` hanya menerima jagoan di tangan, dan pilihan terakhir benar-benar masuk.
+
+## 18. Mekanik: ruang untuk bertahan dan berevolusi (v65.99, pemilik 2026-12-13)
+
+Pemilik: "HP dan serangan sama, membuat tidak ada kesempatan Pokemon untuk bertahan dan melakukan evolusi. Improve mekanik
+dan meta."
+
+| | Lama | Baru |
+|---|---|---|
+| HP jagoan | 8 | 14 |
+| Jurus | 3 (1 bintang), 8 (2 bintang) | sama |
+| Pukulan terbaik jagoan baru | 8 + 2 cepat = 10 = HP penuh | 8 + 1 tipe + 2 cepat = 11 < 14 |
+| Evolusi | tiap 2 jawaban benar, +2 HP | tiap 1 jawaban benar, +3 HP |
+| LP | 36 | 44 (duel tetap 12-13 giliran) |
+| AI pemula, ketepatan | 0,68 | 0,60 (pemula kembali ke pita 70-85 %) |
+
+Akibatnya (simulasi 300-1.500 duel):
+- K.O. sekali pukul dari HP penuh turun dari 447 dari 1.573 K.O. menjadi 0.
+- Median pukulan sampai tumbang naik dari 2 menjadi 4-5.
+- Rata-rata ada 3,5 evolusi tahap 2 per duel.
+- Lebih banyak jagoan maju per duel, sehingga pilihan jagoan sesudah K.O. benar-benar terpakai.
+- Kecepatan dan jawaban benar tetap menentukan.
+
+Keseimbangan K2 (anak 80 % benar):
+
+| Level | Menang | Pita |
+|---|---|---|
+| pemula | 80,5 % | 70-85 % |
+| penantang | 63,3 % | 55-70 % |
+| juara | 48,3 % | 40-55 % |
+
+Median duel 12-13 giliran, 0 % habis waktu.
+
+Hukum mesin K17: tidak ada K.O. sekali pukul dari HP penuh, median ≥ 3 pukulan sampai tumbang, dan ≥ 2 evolusi
+jagoan anak per duel. K17 merah di angka lama, hijau di angka baru.

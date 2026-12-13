@@ -30,12 +30,16 @@ Dokumen terkait yang tetap berlaku:
   rentang hue, bukan per string hex.
 - Tidak ada efek terangkat saat hover (hover lift). Umpan balik sentuh memakai keadaan tekan (pressed).
 - Perempuan dan anak perempuan hanya tampil berhijab, termasuk avatar, foto, dan wajah pilihan pemain.
+- Wajah pilihan pemain di Duel Kartu hanya trainer laki-laki. Pemilik 2026-12-13: "nggak perlu ada pilihan avatar
+  perempuan".
 - Asal: aturan pemilik di PRD-PRD sebelumnya; ditegaskan lagi 2026-12-13.
 
 ### A2. Pemain dua orang di satu layar: kursi tidak pernah berpindah
 - Setiap pemain punya tempat tetap selama satu permainan. Saat giliran berganti, hanya penanda giliran yang pindah
   (panel menyala, kartu dan soal menghadap pemain aktif). Pemain tidak pernah bertukar tempat duduk.
 - Tidak ada layar "berikan HP ke X" di antara giliran.
+- Dua kartu atau jagoan yang beradu harus berhadapan lurus: satu kolom di layar tegak, satu baris di layar lebar.
+  Diagonal hanya untuk babak bonus Legenda.
 - Tata letak mengikuti game masing-masing:
   - meja berhadapan atas-bawah, dengan sisi atas diputar 180 derajat, untuk game kartu atau papan (contoh: Garasi
     Tempur, Duel Kartu);
@@ -62,6 +66,23 @@ Dokumen terkait yang tetap berlaku:
 - Asal: "kartu saya tiba-tiba ganti", "harusnya saat kalah ada notifnya", "banner lewat K.O. atau event lainnya",
   "kena serangan tapi healthbar tidak berkurang" (2026-12-13).
 - Gate: `qa-prd81` (pita K.O. di tengah waktu, jagoan pingsan masih HP 0 saat K.O.).
+
+### A4b. Akhir pertandingan dan pilihan pemain
+- Kalau ada babak bonus, pertandingan selesai sesudah babak itu. Langkahnya:
+  1. hitungan akhir (skor utama + bonus) menentukan pemenang;
+  2. perayaan pemenang 2-3 detik;
+  3. kembali sendiri ke menu awal.
+- Tidak ada tombol "main lagi" yang melanjutkan permainan.
+- Kalau kehilangan jagoan meninggalkan lebih dari satu pilihan, pemain sendiri yang memilih penggantinya. Komputer
+  memakai aturan lamanya.
+- Soal babak bonus untuk dua pemain berdiri sendiri-sendiri: banyak-banyakan, tidak saling rebut.
+- Asal: komentar pemilik 2026-12-13 (Duel Kartu). Berlaku untuk setiap game dengan babak bonus atau tim jagoan.
+
+### A4c. Ruang untuk bertahan
+- Satu pukulan tidak boleh menumbangkan jagoan yang masih penuh, walau jawabannya benar dan cepat.
+- Evolusi, naik level, atau penguatan harus sempat terjadi selama satu duel.
+- Bukti: simulasi mesin game itu, dengan hukum merah sebelum hijau.
+- Asal: pemilik 2026-12-13 (Duel Kartu, "HP dan serangan sama"). Berlaku untuk setiap game dengan HP dan serangan.
 
 ### A5. Material dan hierarki (brief PRD-87)
 - Kerangka tata letak dan alur tidak diubah. Yang ditingkatkan hanya lapisan visual.
@@ -131,7 +152,7 @@ Keterangan:
 | A1 larangan visual | S (v65.96-97); B: warna tipe ungu, PRD-87 87a | B: audit rona | S | B: audit rona | B: pot ungu dan hijau neon (PRD-88) | B: audit | S |
 | A2 kursi tetap | S v65.96 | - | S (dua panel tetap) | S (acuan) | - | S (TRAIN_PVP_LAYOUT) | - |
 | A3 mode, nama, pilihan | S v65.96 | B: nama tidak ada | - | B: tanpa isian nama | - | B: cek nama | - |
-| A4 pengumuman dan urutan | S v65.97 | B: KO dan ganti jagoan | S (paling cepat) | B | B: umpan balik tiap ketukan, Jatuhkan | B | - |
+| A4 pengumuman dan urutan | S v65.97, tanpa kilasan v65.99 | B: KO dan ganti jagoan | S (paling cepat) | B | B: umpan balik tiap ketukan, Jatuhkan | B | - |
 | A5 material PRD-87 | B: 87a-87f | B | B | B | B: PRD-88 | B | - |
 | A6 gerak mikro dalam bingkai | S v65.97 | B: audit serangan | S | B: audit | S (Jatuhkan transform saja) | - | - |
 | A7 ketepatan isi | S v65.97 | B: Mega dan evolusi | S | B | - | - | - |
@@ -152,7 +173,7 @@ Alasan sel yang tidak relevan:
 ## C. Aturan khusus satu game (jangan dipaksakan ke game lain)
 
 ### Duel Kartu
-- Soal bersama dua pemain di Legenda: cepat-cepatan dan banyak-banyakan.
+- Soal Legenda: masing-masing pemain punya soal sendiri, banyak-banyakan (menggantikan soal bersama, 2026-12-13).
 - Bingkai mengikuti tahap evolusi: perunggu, perak, emas, Mega, Gigantamax.
 - Nama jurus di tangan disembunyikan; tampil saat kartu dibuka.
 - Lagu gym Pertarungan Pokemon.

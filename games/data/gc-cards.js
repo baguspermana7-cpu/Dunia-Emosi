@@ -51,8 +51,8 @@
   // their definitions stay so an old saved duel still loads.
   var MIX = { 'gc-ramuan': 2, 'gc-perisai': 2, 'gc-bintang': 2, 'gc-tukar': 1, 'gc-tebak': 1, 'gc-bangkit': 1, 'gc-cari': 1 }
   var TEAM_SIZE = 6                       // both sides field exactly 6 jagoan (short teams repeat)
-  var MON_HP = 8                          // every jagoan: same HP ...
-  var ATTACKS = [{ cost: 1, dmg: 3 }, { cost: 2, dmg: 8 }]   // ... and the same two attacks (8 = two light hits incl. speed bonus)
+  var MON_HP = 14                         // every jagoan: same HP ... (owner 2026-12-13: 8 = one strong hit, no time to evolve)
+  var ATTACKS = [{ cost: 1, dmg: 3 }, { cost: 2, dmg: 8 }]   // ... and the same two attacks; best hit 8 + 2 speed = 10 < 14, so no jagoan falls to one hit
 
   // signature cards: one per gym type. ops run by gc-engine.js (applySig). self = the gym leader, opp = the child.
   var SIGNATURE = {

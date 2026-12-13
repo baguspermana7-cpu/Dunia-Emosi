@@ -987,7 +987,7 @@ README diperbarui.
 - `notice()` menghindari bangunan dengan kotak batas, bukan bentuk sebenarnya. Bangunan yang memenuhi seluruh kertas
   tetap bisa tertutup sebagian (kasus ketiga di 7.5).
 
-## 15. Keputusan yang menunggu pemilik
+## 15. Keputusan pemilik
 
 | # | Pertanyaan | Bawaan bila tidak dijawab |
 |---|---|---|
@@ -996,6 +996,13 @@ README diperbarui.
 | K3 | Toska (`#1EF6F4`) bukan violet dan bukan hijau, tetapi sangat terang. Tetap, atau diturunkan ke saturasi 70 % (`#20B1B6`)? | tetap |
 | K4 | Nama stempel seperti "Satuan tembaga", "Cincin kosong", "Lencana" sulit untuk anak. Diganti nama yang lebih sederhana di PRD terpisah? | tidak di PRD ini |
 | K5 | Bunyi pendek untuk setiap tombol (8.2). Setuju, atau hanya untuk kertas, pot, dan rak? | setiap tombol |
+
+**Diputuskan 2026-12-13.** Pemilik: "Kamu tentukan yg terbaik."
+- K1: Cokelat.
+- K2: ya, lembar Karya.
+- K3: Toska diturunkan sedikit ke `#20B1B6`, supaya tidak menyilaukan di samping cat lain.
+- K4: nama stempel tidak diubah di PRD ini.
+- K5: bunyi untuk setiap tombol.
 
 ## 16. Berkas
 

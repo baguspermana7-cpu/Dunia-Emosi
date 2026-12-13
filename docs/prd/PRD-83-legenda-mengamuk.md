@@ -179,3 +179,24 @@ Kombo pihak lain putus saat soal direbut. Kartu akhir menyebut siapa paling cepa
 Gerbang L9 (qa-prd83): soal dan pilihan sama di dua panel; salah = terkunci, benar sesudahnya tidak dihitung; ketukan benar
 pemain lain mengambilnya; soal baru membuka kunci; yang lebih cepat dapat poin, yang lambat tidak. Merah di kode lama
 (panel lawan tidak punya soal: `Cannot read properties of null`), hijau 43/0 di 390x844, 844x390, 1000x656.
+
+## 11. Soal masing-masing pemain, tidak berhubungan (pemilik 2026-12-13, menggantikan bagian 10)
+
+Pemilik: "pertanyaan pemain 1 dan 2 saling terhubung, harusnya itu independent, banyak2an tidak berhubungan."
+
+Aturan baru:
+- Setiap pemain punya aliran soalnya sendiri.
+- Jawaban benar memberi poin dan serangan kepada pemain itu saja, lalu soal berikutnya untuknya datang.
+- Jawaban salah hanya membuat pemain itu jeda 0,9 detik.
+- Ketukan satu pemain tidak pernah mengubah soal, skor, atau kombo pemain lain.
+- Kedua pemain bisa mendapat poin pada saat yang sama.
+- Komputer menjawab soalnya sendiri, dengan kecepatan dan ketepatan sesuai level mesinnya.
+- Kartu akhir menyebut siapa paling banyak benar.
+- Celah uji: `GymLegend.answer(pi)` dan `GymLegend.question(pi)`.
+
+Gerbang L9 (qa-prd83):
+- tiap panel punya soalnya sendiri;
+- jawaban benar Pemain 2 tidak mengubah soal Pemain 1;
+- jawaban salah Pemain 1 tidak mengubah soal maupun skor Pemain 2;
+- Pemain 1 mendapat soal baru sesudah jeda;
+- dua jawaban benar pada saat yang sama sama-sama mendapat poin.

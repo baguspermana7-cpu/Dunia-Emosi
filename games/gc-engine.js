@@ -56,11 +56,11 @@
     return n
   }
 
-  var RULES = { HAND_START: 5, HAND_LIMIT: 7, STAR_MAX: 4, STAR_AUTO: 1, SUPPORT_PER_TURN: 2, LP: 36, WRONG_DMG: 1,
+  var RULES = { HAND_START: 5, HAND_LIMIT: 7, STAR_MAX: 4, STAR_AUTO: 1, SUPPORT_PER_TURN: 2, LP: 44, WRONG_DMG: 1,
     SPEED_FAST_MS: 4000, SPEED_OK_MS: 8000, SPEED_FAST: 2, SPEED_OK: 1, TYPE_BONUS: 1, TYPE_WEAK: 0, TYPE_IMMUNE: 0,
-    SWAP_STAR: 1, MAX_TURNS: 30, SHIELD_TURNS: 2, EVO_RIGHTS: 2, EVO_MAX: 2, EVO_HP: 2, EVO_DMG: 1 }
+    SWAP_STAR: 1, MAX_TURNS: 30, SHIELD_TURNS: 2, EVO_RIGHTS: 1, EVO_MAX: 2, EVO_HP: 3, EVO_DMG: 1 }
   // the computer's answer accuracy and answer time range (ms) per level; the child's own time comes from the tap
-  var LEVELS = { pemula: { acc: 0.68, ms: [5500, 10500], sup: 0.6 }, penantang: { acc: 0.7, ms: [4000, 9000], sup: 1 }, juara: { acc: 0.74, ms: [3500, 8000], sup: 1 } }
+  var LEVELS = { pemula: { acc: 0.6, ms: [5500, 10500], sup: 0.6 }, penantang: { acc: 0.7, ms: [4000, 9000], sup: 1 }, juara: { acc: 0.74, ms: [3500, 8000], sup: 1 } }
   function speedBonus (ms) {
     if (typeof ms !== 'number' || !(ms >= 0)) return RULES.SPEED_OK   // unknown time: the middle step
     return ms <= RULES.SPEED_FAST_MS ? RULES.SPEED_FAST : (ms <= RULES.SPEED_OK_MS ? RULES.SPEED_OK : 0)
@@ -172,7 +172,8 @@
     if (st.phase === 'challenge') return cmd.type === 'answer' ? null : 'answerFirst'
     if (st.phase === 'typequiz') return cmd.type === 'typeAnswer' ? null : 'answerFirst'
     if (st.phase === 'weather') return (cmd.type === 'pickWeather' && C.WEATHER[cmd.kind]) ? null : 'pickWeatherFirst'
-    if (cmd.type === 'answer' || cmd.type === 'typeAnswer' || cmd.type === 'pickWeather') return 'noQuestion'
+    if (st.phase === 'promote') return (cmd.type === 'promote' && P.hand.indexOf(cmd.card) >= 0 && cat(st, cmd.card) === 'mon') ? null : 'chooseFirst'
+    if (cmd.type === 'answer' || cmd.type === 'typeAnswer' || cmd.type === 'pickWeather' || cmd.type === 'promote') return 'noQuestion'
     var inHand = cmd.card && P.hand.indexOf(cmd.card) >= 0
     switch (cmd.type) {
       case 'playMon':
@@ -305,7 +306,17 @@
       var ha = a.active ? a.active.hp : 0, hb = b.active ? b.active.hp : 0
       return finish(st, ev, ha === hb ? null : (ha > hb ? 0 : 1), 'turnLimit')
     }
-    if (!P.active && !promote(st, pi, ev)) return finish(st, ev, 1 - pi, 'noMonsLeft')
+    // owner 2026-12-13 "saat KO pemain bisa memilih Pokemon mana yang dikeluarkan": with two or more jagoan in hand the
+    // turn waits for the player's pick (phase 'promote'); one jagoan, or only the deck, comes in by itself as before
+    if (!P.active) {
+      var opts = P.hand.filter(function (x) { return cat(st, x) === 'mon' })
+      if (opts.length >= 2) { st.phase = 'promote'; ev.push({ t: 'choose', p: pi, options: opts.slice() }); return }
+      if (!promote(st, pi, ev)) return finish(st, ev, 1 - pi, 'noMonsLeft')
+    }
+    turnBody(st, ev)
+  }
+  function turnBody (st, ev) {
+    var pi = st.active, P = st.players[pi]
     if (P.hand.length < RULES.HAND_LIMIT) draw1(st, P, pi, ev); else ev.push({ t: 'drawSkip', p: pi })
     if (P.active.star < RULES.STAR_MAX) { P.active.star++; ev.push({ t: 'star', p: pi, star: P.active.star }) }
     if (P.poison > 0) { P.poison--; hurt(st, pi, 1, ev, 'poison') }
@@ -417,6 +428,11 @@
         if (a.effect === 'typeQuiz') { st.phase = 'typequiz'; st.pending = { card: cmd.card, value: a.value + (baseField(st).quiz || 0) }; ev.push({ t: 'typeQuiz', p: pi }) }
         return
       }
+      case 'promote':
+        P.hand.splice(P.hand.indexOf(cmd.card), 1)
+        P.active = monState(st, cmd.card, P); st.phase = 'turn'
+        ev.push({ t: 'promote', p: pi, card: cmd.card, from: 'hand', chosen: true })
+        return turnBody(st, ev)
       case 'pickWeather':
         st.weather = { kind: cmd.kind, t: st.pending.turns, owner: pi }
         st.pending = null; st.phase = 'turn'
@@ -455,6 +471,7 @@
     if (st.phase === 'challenge') return [{ type: 'answer', correct: true, ms: 3000, p: p }, { type: 'answer', correct: false, ms: 3000, p: p }]
     if (st.phase === 'typequiz') return [{ type: 'typeAnswer', correct: true, p: p }, { type: 'typeAnswer', correct: false, p: p }]
     if (st.phase === 'weather') return Object.keys(C.WEATHER).map(function (k) { return { type: 'pickWeather', kind: k, p: p } })
+    if (st.phase === 'promote') return P.hand.filter(function (c) { return cat(st, c) === 'mon' }).map(function (c) { return { type: 'promote', card: c, p: p } })
     P.hand.forEach(function (c) { tryCmd({ type: 'playMon', card: c }); tryCmd({ type: 'playSup', card: c }) })
     if (P.active) def(st, P.active.inst).attacks.forEach(function (_, i) { tryCmd({ type: 'attack', attack: i }) })
     tryCmd({ type: 'endTurn' })
@@ -511,6 +528,7 @@
     if (st.phase === 'challenge') { var ok = rand(st) < a; return { type: 'answer', correct: ok, ms: Math.round(R[0] + rand(st) * (R[1] - R[0])), p: p } }
     if (st.phase === 'typequiz') return { type: 'typeAnswer', correct: rand(st) < a, p: p }
     if (st.phase === 'weather') return { type: 'pickWeather', kind: bestWeather(st, p), p: p }
+    if (st.phase === 'promote') return L[0]   // the first jagoan in hand: the same one the old automatic rule sent in
     var pick = function (t, f) { return L.filter(function (c) { return c.type === t && (!f || f(c)) })[0] }
     if (!P.active) return pick('playMon') || { type: 'endTurn', p: p }
     var sup = aiSupport(st, level, L); if (sup) return sup

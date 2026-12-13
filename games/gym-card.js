@@ -19,7 +19,7 @@
   var KEY = 'dunia-gymcard-v1'
   var S = { mode: 'adv', view: 0, packs: [null, null], save: null, st: null, tid: null, busy: false, root: null, onExit: null, tex: {}, fnl: null, uid: 0, tip: null }
   var WHY = {
-    swapOnce: 'Ganti jagoan cuma sekali tiap giliran.', noSwap: 'Jaring lawan: belum bisa ganti jagoan.',
+    chooseFirst: 'Pilih dulu jagoan berikutnya.', swapOnce: 'Ganti jagoan cuma sekali tiap giliran.', noSwap: 'Jaring lawan: belum bisa ganti jagoan.',
     swapStar: 'Ganti jagoan butuh 1 bintang.', supportLimit: 'Sudah 2 kartu bantuan giliran ini. Ayo serang!',
     fullHP: 'HP jagoanmu masih penuh.', alreadyShield: 'Perisai masih terpasang.', alreadyBoosted: 'Semangat sudah dipakai giliran ini.',
     justSkipped: 'Lawan baru saja lewat giliran.', alreadyStunned: 'Lawan sudah pusing atau baru sembuh dari pusing.',
@@ -73,18 +73,19 @@
     var chosen = S.save && S.save.pack && packById(S.save.pack); if (chosen) return chosen
     try { return typeof getCurrentPackage === 'function' ? getCurrentPackage() : PLAYER_PACKAGES[0] } catch (e) { return { team: [], tier: 'base' } }
   }
-  // owner 2026-12-13: in Lawan Teman each player types a name and picks a trainer face. Girls appear only wearing
-  // hijab (owner rule), so the girl faces are the app's own hijab characters, never a trainer sprite.
+  // owner 2026-12-13: in Lawan Teman each player types a name and picks a trainer face. The owner later dropped the
+  // girl faces ("nggak perlu ada pilihan avatar perempuan"), so the six boy trainers remain.
   var AVATARS = [
     { id: 'player', src: '../assets/Pokemon/trainer/player.webp' }, { id: 'ash', src: '../assets/Pokemon/trainer/ash.webp' },
     { id: 'brock', src: '../assets/Pokemon/trainer/brock.webp' }, { id: 'clemont', src: '../assets/Pokemon/trainer/clemont.webp' },
-    { id: 'hop', src: '../assets/Pokemon/trainer/hop.webp' }, { id: 'goh', src: '../assets/Pokemon/trainer/goh.webp' },
-    { id: 'hijab-book', src: '../assets/db/lib/tk-char/hijab-girl-book.webp' }, { id: 'hijab-camera', src: '../assets/db/lib/tk-char/hijab-girl-camera.webp' },
-    { id: 'hijab-map', src: '../assets/db/lib/tk-char/hijab-girl-map.webp' }]
+    { id: 'hop', src: '../assets/Pokemon/trainer/hop.webp' }, { id: 'goh', src: '../assets/Pokemon/trainer/goh.webp' }]
+  var AV_DEF = ['player', 'ash']
   function avatar (id) { return AVATARS.filter(function (a) { return a.id === id })[0] || AVATARS[0] }
   function pvpCfg () {
     var c = S.save.pvp
-    if (!c || !Array.isArray(c.names) || !Array.isArray(c.av)) c = S.save.pvp = { names: ['Pemain 1', 'Pemain 2'], av: ['player', 'hijab-book'] }
+    if (!c || !Array.isArray(c.names) || !Array.isArray(c.av)) c = S.save.pvp = { names: ['Pemain 1', 'Pemain 2'], av: AV_DEF.slice() }
+    // a face saved before the girl faces were removed falls back to that seat's default
+    ;[0, 1].forEach(function (pi) { if (!AVATARS.some(function (a) { return a.id === c.av[pi] })) c.av[pi] = AV_DEF[pi] })
     return c
   }
   function cleanName (v, def) { v = String(v || '').replace(/[<>"'`]/g, '').replace(/\s+/g, ' ').trim().slice(0, 12); return v || def }
@@ -93,11 +94,15 @@
     ;[0, 1].forEach(function (pi) { var el = S.root.querySelector('#gc-nm-' + pi); if (el) c.names[pi] = cleanName(el.value, 'Pemain ' + (pi + 1)) })
     if (c.names[0].toLowerCase() === c.names[1].toLowerCase()) c.names[1] = cleanName(c.names[1].slice(0, 10) + ' 2', 'Pemain 2')
   }
-  // a face crop per picture kind: trainer sprites are full bodies, the hijab characters are half portraits
+  // owner 2026-12-13 "avatarnya terpotong nggak bagus": the trainer sprites mix styles and sizes, so one zoom cut heads
+  // off. Each trainer has its own head-and-shoulders square (games/data/gc-faces.js, tools/build-gc-faces.py); the
+  // picture is placed so that square fills the circle. Pixel-art sprites keep crisp pixels. Any other picture (a lead
+  // Pokemon standing in for a trainer) is shown whole.
   function faceFit (src) {
-    if (/\/trainer\//.test(src)) return { z: 2.3, oy: '7%' }
-    if (/tk-char\//.test(src)) return { z: 1.45, oy: '22%' }
-    return { z: 1, oy: '50%' }
+    var m = /\/trainer\/([a-z0-9-]+)\.webp/.exec(src || ''), f = m && W.GCFaces && W.GCFaces[m[1]]
+    if (!f) return { cls: 'whole', css: '' }
+    return { cls: 'crop' + (f[3] ? ' px' : ''),
+      css: '--w:' + (10000 / f[2]).toFixed(1) + '%;--l:' + (-(f[0] - f[2] / 2) / f[2] * 100).toFixed(1) + '%;--t:' + (-f[1] / f[2] * 100).toFixed(1) + '%' }
   }
   // owner 2026-12-13: the card duel plays the gym battle track of Pertarungan Pokemon, quieter (25 %), and follows the
   // parent's Suara setting
@@ -297,7 +302,7 @@
             '<div class="gc-avs" role="radiogroup" aria-label="Wajah Pemain ' + (pi + 1) + '">' + AVATARS.map(function (a) {
               var on = cfg.av[pi] === a.id, f = faceFit(a.src)
               return '<button type="button" class="gc-av' + (on ? ' on' : '') + '" role="radio" aria-checked="' + on + '" aria-label="Wajah ' + esc(a.id) + '" data-act="av" data-p="' + pi + '" data-av="' + a.id + '">' +
-                '<img alt="" loading="lazy" src="' + esc(a.src) + '" style="--z:' + f.z + ';--oy:' + f.oy + '"></button>'
+                '<img alt="" loading="lazy" class="' + f.cls + '" src="' + esc(a.src) + '" style="' + f.css + '"></button>'
             }).join('') + '</div></section>'
         }).join('') + '</div>' +
         '<div class="gc-dock"><button type="button" class="gc-btn" data-act="names-next">Lanjut pilih tim</button></div></div>'
@@ -468,19 +473,23 @@
       var side = $('.gc-side.' + x[0]), P = x[1], pi = st.players.indexOf(P)
       side.querySelector('.gc-who').textContent = S.mode === 'adv' && x[0] === 'me' ? 'Kamu' : P.name
       var fimg = side.querySelector('.gc-face img'), fsrc = faceOf(pi), ff = faceFit(fsrc)
-      if (fimg.getAttribute('src') !== fsrc) { fimg.setAttribute('src', fsrc); fimg.style.setProperty('--z', ff.z); fimg.style.setProperty('--oy', ff.oy) }
+      if (fimg.getAttribute('src') !== fsrc) { fimg.setAttribute('src', fsrc); fimg.className = ff.cls; fimg.style.cssText = ff.css }
       side.classList.toggle('live', pvp && pi === st.active && st.phase !== 'over')
       var sbar = side.querySelector('.gc-starbar')
       if (sbar) {
         var sb = ''; for (var si = 0; si < E.RULES.STAR_MAX; si++) sb += '<i class="gc-star' + (P.active && si < P.active.star ? ' on' : '') + '"></i>'
         sbar.innerHTML = sb; sbar.setAttribute('aria-label', 'Bintang Tenaga ' + (P.active ? P.active.star : 0) + ' dari ' + E.RULES.STAR_MAX)
       }
-      lpTo(side, pi, P.lp)
+      var vh = S.vh && S.vh[pi]
+      lpTo(side, pi, vh ? vh.lp : P.lp)
       var left = (P.active ? 1 : 0) + P.hand.concat(P.deck).filter(function (x) { return E.def(st, x).cat === 'mon' }).length, lo = ''
       for (var k = 0; k < C.TEAM_SIZE; k++) lo += '<i class="' + (k < left ? 'on' : '') + '"></i>'
       side.querySelector('.gc-left').innerHTML = lo; side.querySelector('.gc-left').setAttribute('aria-label', 'Jagoan tersisa ' + left)
       var slot = $('.gc-slot.' + x[0])
-      var A = (S.koHold && S.koHold[pi]) || P.active   // a fainted Pokemon stays until its KO is shown
+      // the view hold: until an event is played, this seat shows what it showed before the command (HP, LP, a fainted
+      // Pokemon, an empty slot), never the engine's final state
+      var A = P.active
+      if (vh) A = !vh.act ? null : (P.active && P.active.inst === vh.act.inst ? Object.assign({}, P.active, { hp: vh.act.hp, maxHp: vh.act.maxHp }) : vh.act)
       if (A) {
         var d = E.def(st, A.inst), S0 = A.status, b = []
         S.lastMon = S.lastMon || {}; S.lastMon[pi] = { slug: (A.form && A.form.slug) || d.slug, type: d.type }   // the legend round shows it even after a KO
@@ -493,7 +502,7 @@
         var frac = A.hp / A.maxHp
         var live = A
         if (S.hold && S.hold.inst === live.inst) live = Object.assign({}, live, S.hold.live)   // evolution not revealed yet
-        slot.innerHTML = monCard(d, live, { inst: A.inst, attacks: A === P.active && (pvp ? pi === st.active : x[0] === 'me') }) +
+        slot.innerHTML = monCard(d, live, { inst: A.inst, attacks: !!P.active && A.inst === P.active.inst && (pvp ? pi === st.active : x[0] === 'me') }) +
           '<div class="gc-badges">' + b.join('') + '</div>' + hpBar(x[0], A.inst, frac, live.hp, live.maxHp)
       } else slot.innerHTML = ''
     })
@@ -622,7 +631,7 @@
     snapActives(); var r = E.apply(S.st, cmd)
     if (!r.ok) { $('.gc-coach').textContent = WHY[r.reason] || 'Belum bisa sekarang.'; return Promise.resolve() }
     S.st = r.state; store()
-    S.busy = true; render()
+    S.busy = true; holdView(); render()
     return play(r.events).then(function () {
       S.busy = false
       return after()
@@ -636,6 +645,7 @@
       if (st.phase === 'challenge') return askMath()
       if (st.phase === 'typequiz') return askType()
       if (st.phase === 'weather') return askWeather()
+      if (st.phase === 'promote') return askPromote()
       render(); return
     }
     return aiLoop()
@@ -727,6 +737,32 @@
       })
     })
   }
+  // owner 2026-12-13 "saat KO harusnya pemain bisa memilih Pokemon mana yang akan dikeluarkan": each jagoan in hand as
+  // its own card (HP as it will come in, type, attacks); a tap sends it to the arena
+  function benchLive (P, inst) {
+    var d = E.def(S.st, inst), ev = (P.evo && P.evo[inst]) || { n: 0 }, max = d.hp + ev.n * E.RULES.EVO_HP
+    return { hp: Math.max(1, max - ((P.wounds && P.wounds[inst]) || 0)), maxHp: max, star: 0, status: {}, evo: ev.n, form: E.formOf(d, ev.n) }
+  }
+  function askPromote () {
+    render()
+    var st = S.st, pi = st.active, P = st.players[pi], opts = P.hand.filter(function (x) { return E.def(st, x).cat === 'mon' })
+    var foe = st.players[1 - pi].active, fd = foe && E.def(st, foe.inst)
+    var ov = overlay('<div class="gc-q gc-pick" role="dialog" aria-label="Pilih jagoan berikutnya">' +
+      (S.mode === 'pvp' ? '<div class="gc-ql">' + esc(P.name) + '</div>' : '') +
+      '<div class="gc-qt">Pilih jagoan berikutnya</div>' + (fd ? '<div class="gc-muted">Lawanmu: ' + esc(fd.name) + ' (' + esc(typeName(fd.type)) + ')</div>' : '') +
+      '<div class="gc-pick-row">' + opts.map(function (inst) {
+        var d = E.def(st, inst), lv = benchLive(P, inst)
+        return '<button type="button" class="gc-pick-card" data-v="' + esc(inst) + '" aria-label="' + esc(d.name) + ', HP ' + lv.hp + '">' + monCard(d, lv, { inst: inst }) + '</button>'
+      }).join('') + '</div></div>')
+    fitText(ov)
+    return new Promise(function (res) {
+      ov.addEventListener('click', function h (e) {
+        var b = e.target.closest('.gc-pick-card'); if (!b) return
+        ov.removeEventListener('click', h); ov.remove()
+        res(send({ type: 'promote', card: b.getAttribute('data-v') }))
+      })
+    })
+  }
 
   /* ── event playback (PRD-81 section 7) ───────────────────────────────── */
   function slotCard (p) { return $('.gc-slot.' + (p === S.view ? 'me' : 'op') + ' .gk') }
@@ -798,7 +834,9 @@
     try { if (W.SFXEngine && W.SFXEngine.playMoveByType) W.SFXEngine.playMoveByType(type) } catch (e) {}
     if (ev.glancing) {
       try { if (P && P.whiff) P.whiff(type, from, to) } catch (e) {}
-      return anim(from, [{ transform: 'none' }, { transform: 'translateY(' + (ev.p === S.view ? -16 : 16) + 'px)' }, { transform: 'none' }], 420)
+      // a miss nudges the card toward the target, whichever way the cards face (column on phones, row on wide screens)
+      var gf = from.getBoundingClientRect(), gt = to.getBoundingClientRect(), gx = (gt.left + gt.width / 2) - (gf.left + gf.width / 2), gy = (gt.top + gt.height / 2) - (gf.top + gf.height / 2), gl = Math.hypot(gx, gy) || 1
+      return anim(from, [{ transform: 'none' }, { transform: 'translate(' + (gx / gl * 16).toFixed(1) + 'px,' + (gy / gl * 16).toFixed(1) + 'px)' }, { transform: 'none' }], 420)
         .then(function () { render(); return float(slotCard(1 - ev.p), ev.dmg + ' meleset', 'small') })
     }
     // 1. wind-up: the card charges in its type colour
@@ -929,13 +967,24 @@
       return banner(txt, true)
     })
   }
-  // owner 2026-12-13 "kartunya berganti padahal belum serang": the engine answers with the final state (the fainted
-  // Pokemon already replaced). Until the KO has been shown, each seat that loses its Pokemon keeps drawing it.
-  function snapActives () { S.pre = S.st ? S.st.players.map(function (P) { return P.active ? JSON.parse(JSON.stringify(P.active)) : null }) : null }
+  // owner 2026-12-13 "kartunya berganti padahal belum serang" and "pokemon ganti sebelum projectile": the engine answers
+  // with the final state (damage taken, the fainted Pokemon already replaced). Each seat keeps showing its state from
+  // before the command (S.vh) and each event moves it on: HP and LP drop when the hit lands, a fainted Pokemon stays at
+  // HP 0 through the K.O. band, the slot stays empty until the next Pokemon is announced.
+  function snapActives () { S.pre = S.st ? S.st.players.map(function (P) { return { act: P.active ? JSON.parse(JSON.stringify(P.active)) : null, lp: P.lp } }) : null }
+  function holdView () {
+    S.vh = S.pre ? { 0: { act: S.pre[0].act, lp: S.pre[0].lp }, 1: { act: S.pre[1].act, lp: S.pre[1].lp } } : null
+    S.pre = null
+  }
+  function vhSet (pi, hp, lp, card) {
+    var v = S.vh && S.vh[pi]; if (!v) return
+    if (v.act && hp !== undefined && (!card || v.act.inst === card)) v.act = Object.assign({}, v.act, { hp: hp })
+    if (lp !== undefined) v.lp = lp
+  }
+  function vhFree (pi) { if (S.vh) delete S.vh[pi] }
   function play (events) {
     var i = 0
-    S.koHold = {}
-    events.forEach(function (e) { if (e.t === 'ko' && S.pre && S.pre[e.p] && S.pre[e.p].inst === e.card) S.koHold[e.p] = S.pre[e.p] })
+    if (S.pre) holdView()
     var evo = events.filter(function (e) { return e.t === 'evolve' })[0]
     if (evo) {
       var dd = E.def(S.st, evo.card), pf = E.formOf(dd, evo.stage - 1)
@@ -943,10 +992,10 @@
     }
     function step () {
       if (!S.root || !S.st) return Promise.resolve()
-      if (i >= events.length) { S.koHold = {}; render(); return Promise.resolve() }
+      if (i >= events.length) { S.vh = null; render(); return Promise.resolve() }
       var ev = events[i++], p
       switch (ev.t) {
-        case 'attack': if (S.koHold[1 - ev.p] && S.koHold[1 - ev.p].inst === ev.target) S.koHold[1 - ev.p] = Object.assign({}, S.koHold[1 - ev.p], { hp: ev.hpAfter }); p = hit(ev).then(function () {
+        case 'attack': vhSet(1 - ev.p, ev.hpAfter, ev.lp, ev.target); p = hit(ev).then(function () {
           var fl = S.mode === 'pvp' && ev.p === 1
           if (ev.dmg > 0 && ev.breakdown && ev.breakdown.superEff) return sweep('SANGAT EFEKTIF!', ev.name + ' kena telak', 'super', fl)
           if (ev.correct && ev.combo >= 3) return sweep('KOMBO ' + ev.combo + '!', who(ev.p) + ' benar ' + ev.combo + ' kali berturut-turut', 'combo', fl)
@@ -954,9 +1003,9 @@
         // owner 2026-12-13 "kartu saya tiba-tiba ganti": the fainted card falls grey with a long banner, then the next
         // Pokemon is announced by name before it turns in
         case 'ko': p = koFx(ev); break
-        case 'promote': render(); p = Promise.all([banner(who(ev.p) + ': maju, ' + ((S.st.players[ev.p].active && E.def(S.st, S.st.players[ev.p].active.inst)) || {}).name + '!', false, S.mode === 'pvp' && ev.p === 1),
+        case 'promote': vhFree(ev.p); render(); p = Promise.all([banner(who(ev.p) + ': maju, ' + ((S.st.players[ev.p].active && E.def(S.st, S.st.players[ev.p].active.inst)) || {}).name + '!', false, S.mode === 'pvp' && ev.p === 1),
           anim(slotCard(ev.p), [{ transform: 'rotateY(90deg)', opacity: 0 }, { transform: 'none', opacity: 1 }], 600)]); break
-        case 'playMon': render(); p = anim(slotCard(ev.p), [{ transform: 'translateY(' + (ev.p === S.view ? 60 : -60) + 'px) scale(.85)', opacity: 0 }, { transform: 'none', opacity: 1 }], 520)
+        case 'playMon': vhFree(ev.p); render(); p = anim(slotCard(ev.p), [{ transform: 'translateY(' + (ev.p === S.view ? 60 : -60) + 'px) scale(.85)', opacity: 0 }, { transform: 'none', opacity: 1 }], 520)
           // a swap is said out loud: who went back, who came in (owner 2026-12-13 "kartunya berganti nggak jelas")
           if (ev.swap) p = Promise.all([p, sweep('GANTI JAGOAN!', who(ev.p) + ': ' + ((E.def(S.st, ev.swap) || {}).name || '') + ' mundur, ' + ((E.def(S.st, ev.card) || {}).name || '') + ' maju', 'bonus', S.mode === 'pvp' && ev.p === 1)])
           break
@@ -964,15 +1013,15 @@
           var d = C.get(S.st.cards[ev.card]) || E.def(S.st, ev.card)
           p = banner((ev.p === S.view && S.mode === 'adv' ? '' : who(ev.p) + ': ') + d.name); break
         }
-        case 'heal': render(); p = float(slotCard(ev.p), '+' + ev.amount, 'heal'); try { W.VFX && W.VFX.Poke && W.VFX.Poke.status('heal', slotCard(ev.p)) } catch (e) {} break
+        case 'heal': vhSet(ev.p, ev.hp, ev.lp); render(); p = float(slotCard(ev.p), '+' + ev.amount, 'heal'); try { W.VFX && W.VFX.Poke && W.VFX.Poke.status('heal', slotCard(ev.p)) } catch (e) {} break
         case 'status': render(); if (ev.status === 'shield') { try { W.VFX && W.VFX.Poke && W.VFX.Poke.status('shield', slotCard(ev.p)) } catch (e) {} } p = wait(reduced() ? 60 : 260); break
         case 'signature': render(); p = signature(ev); break
         case 'weather': render(); p = sweep('CUACA ' + C.WEATHER[ev.kind].name.toUpperCase() + '!', 'Medan berubah', 'weather', faceP2()); break
         case 'typeAnswer': render(); p = ev.correct ? float(slotCard(ev.p), 'Jurus +' + ev.value, 'heal') : wait(100); break
-        case 'chip': render(); p = float(slotCard(ev.p), '-' + ev.amount, 'small'); break
+        case 'chip': vhSet(ev.p, ev.hp, ev.lp, ev.card); render(); p = float(slotCard(ev.p), '-' + ev.amount, 'small'); break
         case 'skipTurn': render(); p = sweep('TERTIDUR!', who(ev.p) + ' lewat 1 giliran', 'skip', S.mode === 'pvp' && ev.p === 1); break
         case 'turnStart': render(); p = S.st.phase === 'over' ? wait(40) : (S.mode === 'adv' ? (ev.p === 0 ? banner('Giliranmu!') : wait(reduced() ? 40 : 200)) : banner('Giliran ' + who(ev.p) + '!', false, ev.p === 1)); break
-        case 'evolve': p = evolveFx(ev); break
+        case 'evolve': if (S.vh && S.vh[ev.p] && S.vh[ev.p].act) S.vh[ev.p].act = Object.assign({}, S.vh[ev.p].act, { hp: ev.hp, maxHp: ev.maxHp }); p = evolveFx(ev); break
         case 'revive': render(); p = sweep('BANGKIT!', who(ev.p) + ': ' + (E.def(S.st, ev.card) || {}).name + ' kembali ke tangan', 'revive', S.mode === 'pvp' && ev.p === 1); break
         case 'koReward': render(); p = sweep('BONUS KARTU!', who(ev.p) + ' dapat 1 kartu karena K.O.', 'bonus', S.mode === 'pvp' && ev.p === 1); break
         default: p = Promise.resolve()
@@ -986,7 +1035,7 @@
     var line = name + ' pingsan!' + (pv || ev.p === 1 ? '' : ' Jagoanmu kalah.')
     var drop = card && !reduced() ? anim(card, [{ transform: 'none', filter: 'none', opacity: 1 }, { transform: 'translateY(10px) rotate(-6deg)', filter: 'grayscale(1) brightness(.8)', opacity: 1, offset: 0.4 },
       { transform: 'translateY(40px) rotate(-10deg) scale(.9)', filter: 'grayscale(1) brightness(.6)', opacity: 0 }], 900, 'ease-in') : wait(200)
-    return Promise.all([drop, sweep('K.O.!', line, 'ko', pv && ev.p === 1).then(function () { return wait(reduced() ? 100 : 300) })]).then(function () { if (S.koHold) delete S.koHold[ev.p]; if (card) card.style.opacity = '0'; render() })
+    return Promise.all([drop, sweep('K.O.!', line, 'ko', pv && ev.p === 1).then(function () { return wait(reduced() ? 100 : 300) })]).then(function () { if (S.vh && S.vh[ev.p]) S.vh[ev.p].act = null; if (card) card.style.opacity = '0'; render() })
   }
   function signature (ev) {
     var gt = S.st.gymType
@@ -1037,43 +1086,44 @@
     return '<div class="gc-legend-line"><span class="gc-legend-art" style="background-image:url(../assets/legend/' + esc(r.slug) + '.webp)"></span>' +
       '<span>' + esc(r.name) + (r.calmed ? ' tenang' : ' pergi') + ' · skor bonus ' + r.scores[0] + (S.mode === 'adv' ? ' · Kristal Legenda ' + lg.crystals : '') + '</span></div>'
   }
+  // owner 2026-12-13: after the legend round the match is over. The final count (LP left + the legend bonus) decides
+  // the winner, the winner is celebrated for about 3 s, then the app goes back to the start menu by itself. No "main
+  // lagi" button: the next match starts from the menu.
+  var CELEBRATE_MS = 3000
+  function tally () {
+    var st = S.st, sc = (S.legendRes && S.legendRes.scores) || [0, 0]
+    var rows = st.players.map(function (P, i) { var b = sc[i] || 0; return { name: S.mode === 'adv' && i === 0 ? 'Kamu' : P.name, lp: P.lp, bonus: b, total: P.lp + b } })
+    var w = rows[0].total === rows[1].total ? st.winner : (rows[0].total > rows[1].total ? 0 : 1)
+    return { rows: rows, winner: w }
+  }
   function result () {
     bgm(false)
-    var st = S.st, me = st.players[0], t = trainer(S.tid), win = st.winner === 0, pvp = S.mode === 'pvp'
+    var st = S.st, me = st.players[0], t = trainer(S.tid), pvp = S.mode === 'pvp', fin = tally(), w = fin.winner
     var starsN = 0
-    if (win && !pvp) {
-      // stars come from the same three things that decide the duel: won, mostly right, mostly fast
+    if (st.winner === 0 && !pvp) {
+      // the gym badge still comes from winning the duel itself: won, mostly right, mostly fast
       starsN = 1 + (me.right >= 2 * me.wrong ? 1 : 0) + ((me.fast || 0) * 2 >= me.right && me.right > 0 ? 1 : 0)
       S.save.badges[S.tid] = Math.max(S.save.badges[S.tid] || 0, starsN)
     }
-    if (pvp) return resultPvp()
-    S.st = st; S.save.battle = null
-    var txt = JSON.stringify(S.save); try { if (W.avatarScopedSet) W.avatarScopedSet(KEY, txt); else localStorage.setItem(KEY, txt) } catch (e) {}
-    var tip = 'Jawab lebih cepat: sampai 4 detik dapat +2.'
-    if (me.wrong > me.right) tip = 'Hitung pelan-pelan. Jawaban benar membuat pukulan penuh.'
-    else if (!st.log.some(function (e) { return e.t === 'support' && e.p === 0 })) tip = 'Coba pakai kartu bantuan sebelum menyerang.'
-    var ov = overlay('<div class="gc-result" role="dialog" aria-label="Hasil duel">' +
-      (win ? '<h2>Menang!</h2><div class="gc-muted">Lencana kartu ' + esc(t.name) + '</div><div class="gc-stars">' + stars(starsN, 3) + '</div>'
-        : (st.winner === null ? '<h2>Seri!</h2><div class="gc-muted">Sama kuat.</div>' : '<h2>Hampir!</h2><div class="gc-muted">' + esc(tip) + '</div>')) +
-      '<div class="gc-muted">Jawaban benar ' + me.right + ' dari ' + (me.right + me.wrong) + ' · cepat ' + (me.fast || 0) + '</div>' +
-      legendLine() +
-      '<div class="gc-row" style="margin-top:12px"><button type="button" class="gc-btn ghost" data-act="list">Ganti gym</button><button type="button" class="gc-btn" data-act="again">' + (win ? 'Duel lagi' : 'Coba lagi') + '</button></div></div>')
-    if (win && !reduced()) {
-      for (var i = 0; i < 18; i++) {
-        var c = document.createElement('i'); c.style.cssText = 'position:absolute;top:30%;left:' + (10 + Math.random() * 80) + '%;width:10px;height:14px;border-radius:2px;pointer-events:none;background:' + ['#F5B400', '#1866C7', '#2BB673', '#E8541E'][i % 4]
+    S.save.battle = null; store()
+    var head = w === null ? 'Seri!' : esc(fin.rows[w].name) + ' menang!'
+    var ov = overlay('<div class="gc-result gc-final" role="dialog" aria-label="Hasil akhir" aria-live="polite">' +
+      '<div class="gc-muted">Hasil akhir</div><h2>' + head + '</h2>' +
+      '<div class="gc-tally">' + fin.rows.map(function (r, i) {
+        return '<div class="gc-trow' + (i === w ? ' win' : '') + '"><b>' + esc(r.name) + '</b><span>LP ' + r.lp + ' + bonus ' + r.bonus + '</span><strong>' + r.total + '</strong></div>'
+      }).join('') + '</div>' +
+      (starsN ? '<div class="gc-muted">Lencana kartu ' + esc(t.name) + '</div><div class="gc-stars">' + stars(starsN, 3) + '</div>' : '') +
+      legendLine() + '<div class="gc-final-bar" aria-hidden="true"><i></i></div></div>')
+    if (!reduced()) {
+      for (var i = 0; i < 28; i++) {
+        var c = document.createElement('i'); c.className = 'gc-confetti'; c.style.cssText = 'position:absolute;top:2%;left:' + (6 + Math.random() * 88) + '%;width:10px;height:14px;border-radius:2px;pointer-events:none;background:' + ['#F5B400', '#1866C7', '#2BB673', '#E8541E'][i % 4]
         ov.appendChild(c)
-        ;(function (el) { anim(el, [{ transform: 'translateY(0) rotate(0)', opacity: 1 }, { transform: 'translateY(' + (180 + Math.random() * 160) + 'px) rotate(' + (Math.random() * 540) + 'deg)', opacity: 0 }], 1500).then(function () { el.remove() }) })(c)
+        ;(function (el, d) { anim(el, [{ transform: 'translateY(0) rotate(0)', opacity: 1 }, { transform: 'translateY(' + (200 + Math.random() * 200) + 'px) rotate(' + (Math.random() * 600) + 'deg)', opacity: 0 }], 1600 + d).then(function () { el.remove() }) })(c, Math.random() * 900)
       }
     }
-  }
-
-  function resultPvp () {
-    var st = S.st, a = st.players[0], b = st.players[1], w = st.winner
-    S.save.battle = null; store()
-    overlay('<div class="gc-result" role="dialog" aria-label="Hasil duel"><h2>' + (w === null ? 'Seri!' : esc(st.players[w].name) + ' menang!') + '</h2>' +
-      [a, b].map(function (P) { return '<div class="gc-muted">' + esc(P.name) + ': benar ' + P.right + ' dari ' + (P.right + P.wrong) + ', cepat ' + (P.fast || 0) + '</div>' }).join('') +
-      legendLine() +
-      '<div class="gc-row" style="margin-top:12px"><button type="button" class="gc-btn ghost" data-act="list">Menu</button><button type="button" class="gc-btn" data-act="again">Main lagi</button></div></div>')
+    var bar = ov.querySelector('.gc-final-bar i')
+    if (bar) anim(bar, [{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], CELEBRATE_MS, 'linear')
+    setTimeout(function () { if (ov.isConnected && S.root) showStart('mode') }, CELEBRATE_MS)
   }
 
   /* ── open ────────────────────────────────────────────────────────────── */

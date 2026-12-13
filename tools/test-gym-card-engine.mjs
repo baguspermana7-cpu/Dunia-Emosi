@@ -70,7 +70,7 @@ ok(gtDiff === '', 'K1 gt-engine.js and gt-cards.js unchanged vs HEAD')
   ok(w.dmg + w.absorbed === R.WRONG_DMG, `K3 a fast WRONG answer is still ${R.WRONG_DMG} (${w.dmg})`)
 }
 
-// ── K14: evolution: 2 right answers per stage, same gain for every species ─
+// ── K14: evolution: one right answer per stage (owner 2026-12-13, was 2), same gain for every species ─
 {
   let st = setup(21, PACKS[0], TRAINERS[0]), stages = [], gains = [], guard = 0
   while (st.phase !== 'over' && guard++ < 600 && stages.length < 2) {
@@ -235,5 +235,53 @@ for (const lvl of Object.keys(BANDS)) {
   ok(worst <= 0.08, `K5 removing one card kind moves the win rate <= 8 points (${(worst * 100).toFixed(1)}, ${worstK})`)
 }
 
+// owner 2026-12-13 "saat KO pemain bisa memilih Pokemon mana yang dikeluarkan": with 2+ jagoan in hand the KO'd seat
+// waits in phase 'promote'; only those jagoan are legal; the one picked (here the LAST, not the old automatic first)
+// comes in and the turn goes on; any other command is refused
+{
+  let seen = 0, wrong = [], uid = 0
+  for (let seed = 1; seed <= 60 && seen < 25; seed++) {
+    let st = setup(seed, PACKS[seed % PACKS.length], TRAINERS[(seed * 7) % TRAINERS.length])
+    for (let k = 0; k < 600 && st.phase !== 'over'; k++) {
+      if (st.phase === 'promote') {
+        const P = st.players[st.active], opts = E.legal(st)
+        const mons = P.hand.filter(x => E.def(st, x).cat === 'mon')
+        const bad = E.apply(st, { type: 'endTurn', p: st.active, id: 'x' + (++uid) })
+        const pick = opts[opts.length - 1]
+        const r = E.apply(st, { type: 'promote', card: pick.card, p: st.active, id: 'x' + (++uid) })
+        if (!(opts.length >= 2 && opts.length === mons.length && opts.every(o => o.type === 'promote') && !bad.ok && bad.reason === 'chooseFirst' &&
+          r.ok && r.state.players[st.active].active && r.state.players[st.active].active.inst === pick.card && r.state.phase !== 'promote' &&
+          r.events.some(e => e.t === 'promote' && e.chosen))) wrong.push(seed)
+        seen++; st = r.state; continue
+      }
+      const r = E.apply(st, Object.assign(E.ai(st, 'penantang'), { id: 'y' + (++uid) }))
+      st = r.state
+    }
+  }
+  ok(seen >= 10 && wrong.length === 0, `K16 a KO with 2+ jagoan in hand waits for the player's pick, the pick comes in, nothing else is legal (${seen} picks, wrong at seeds ${wrong.slice(0, 5)})`)
+}
+// owner 2026-12-13 "HP dan serangan sama, tidak ada kesempatan bertahan dan evolusi": a jagoan at full HP never falls to
+// one hit, it takes 3+ hits (median) to fall, and a typical duel sees 2+ evolutions of the child's own jagoan
+{
+  let kos = 0, oneShot = 0, hits = [], evo = 0, uid = 0, n = 300
+  const pool = TRAINERS.filter(t => gymLevel(t) === 'juara')
+  for (let s = 1; s <= n; s++) {
+    let st = setup(300000 + s, PACKS[s % PACKS.length], pool[s % pool.length]), k = 0
+    const got = {}
+    while (st.phase !== 'over' && k++ < 3000) {
+      const maxBefore = [0, 1].map(i => st.players[i].active ? st.players[i].active.maxHp : 0)
+      const r = E.apply(st, Object.assign(st.active === 0 ? E.ai(st, 'penantang', 0.8, KID_MS) : E.ai(st, 'juara'), { id: 'z' + (++uid) }))
+      for (const e of r.events) {
+        if (e.t === 'attack' && e.dmg > 0) { got[e.target] = (got[e.target] || 0) + 1; if (e.hpAfter === 0 && e.hpBefore >= maxBefore[1 - e.p]) oneShot++ }
+        if (e.t === 'ko') { kos++; hits.push(got[e.card] || 0); delete got[e.card] }
+        if (e.t === 'evolve' && e.p === 0) evo++
+      }
+      st = r.state
+    }
+  }
+  hits.sort((a, b) => a - b)
+  const med = hits[hits.length >> 1]
+  ok(oneShot === 0 && med >= 3 && evo / n >= 2, `K17 room to hold on and evolve: ${oneShot} of ${kos} K.O.s from full HP in one hit, median ${med} hits to fall, ${(evo / n).toFixed(1)} evolutions of the child's jagoan per duel`)
+}
 console.log(`gym-card-engine: ${pass} passed, ${fail} failed`)
 process.exit(fail ? 1 : 0)
