@@ -1,0 +1,1031 @@
+# PRD-88: Bengkel Balok, material kayu dan logam, dan permainan yang lebih jelas untuk anak
+
+Status: rancangan (2026-12-13). Belum ada kode. Dasar: kode v65.98 (`games/bengkel-balok.css?v=v65.98-20261213a`).
+Asal: permintaan pemilik 2026-12-13 (bagian 0). Aturan umum diambil dari [PRD-87](PRD-87-duel-kartu-material.md),
+termasuk keputusan pemiliknya di PRD-87 bagian 15. Lanjutan dari PRD-62, PRD-82, PRD-84, PRD-85, PRD-86.
+
+Isi:
+- 0. Permintaan pemilik
+- 1. Aturan pemilik yang mengalahkan permintaan
+- 2. Keadaan sekarang (diukur)
+- 3. Tujuan
+- 4. Bukan tujuan
+- 5. Berkas token bersama dan tambahan untuk Bengkel
+- 6. Aturan komposisi lapisan
+- 7. Komponen satu per satu
+- 8. Perbaikan produk
+- 9. Gerak
+- 10. Anggaran performa
+- 11. Hukum
+- 12. Rilis bertahap
+- 13. Risiko
+- 14. Batas jujur
+- 15. Keputusan yang menunggu pemilik
+- 16. Berkas
+
+## 0. Permintaan pemilik (2026-12-13)
+
+"yang game balok deliver better, semua comment-comment general untuk improvement itu berlaku untuk semua game yang
+sedang dikerjakan."
+
+Artinya: semua butir umum PRD-87 (P1-P10) berlaku juga untuk Bengkel Balok, dan Bengkel Balok harus lebih baik
+sebagai produk, tidak hanya lebih bagus dilihat.
+
+| # | Butir umum dari PRD-87 | Arti untuk Bengkel Balok | Dijawab di |
+|---|---|---|---|
+| P1 | Pertahankan tata letak, posisi dan alur | Header, dua rel alat, kertas di tengah, baki (pot, panah, tombol, rak) tetap di tempatnya di ketiga ukuran. Urutan tombol tetap. | 4, 11 (N10) |
+| P2 | Tidak ada ruang mati, tidak ada kotak kosong | Rel yang separuh kosong, celah 294 px di baki 1280x800, kartu map katalog tanpa gambar, tombol rak yang lebar dengan gambar kecil | 2.4, 7.2, 7.8, 7.9, 7.10, 11 (N9) |
+| P3 | Wadah berbingkai menjangkar rel, baki, rak, header | Rel = rak kayu berbingkai, baki = meja kayu, rak = papan rak dengan rel kuningan, header = papan kayu | 7.1, 7.2, 7.8, 7.9 |
+| P4 | Hierarki fokus: kertas dan balok paling depan | Bingkai dan serat kayu rendah kontras; kertas paling terang; balok paling jenuh | 6, 11 (N11) |
+| P5 | Material berlapis: permukaan, bingkai kayu atau logam, bevel, bayangan dalam | Kayu berserat, perkamen, logam perunggu, besi, emas dari token PRD-87 | 5, 6, 7 |
+| P6 | Tombol tebal berbevel dengan keadaan tertekan | Semua tombol: muka perkamen atau logam, bibir 4 px, turun 3 px saat ditekan | 7, 11 (N6) |
+| P7 | Cahaya aktif dan terpilih | Alat terpilih, pot terpilih, stempel terpilih di rak, kartu karya yang sedang dibuka | 7, 9 |
+| P8 | Lencana angka kontras tinggi | Jumlah kotak di papan baca, angka menara, jumlah kotak per karya, ukuran wajah, lencana koleksi | 7.4, 8.6 |
+| P9 | Token dulu, dalam satu berkas bersama | `games/data/dunia-material.css` (dibuat oleh fase 87a); Bengkel menambah blok `--bb-*` di berkas yang sama | 5 |
+| P10 | Komposisi berlapis per elemen | Lima lapisan L1-L5 yang sama dengan PRD-87 bagian 6 | 6 |
+
+"Deliver better" (permintaan kedua) dijawab di bagian 8: kejelasan alat, umpan balik setiap ketukan, rasa
+Jatuhkan, panduan saat pertama dibuka, simpan dan buka karya, rak, alur hadiah, suara, ukuran sentuh, performa.
+
+## 1. Aturan pemilik yang mengalahkan permintaan
+
+| Aturan pemilik | Bertabrakan dengan | Jalan keluar di PRD ini |
+|---|---|---|
+| Tanpa emoji | tidak ada | Ikon tetap SVG garis di `icons` (`games/bengkel-balok.js:35`); gate emoji PRD-86 G2-button tetap. |
+| Tanpa garis putih di sekeliling apa pun | sorot bevel | Sorot memakai krem `rgba(255,236,190,a)` (L 87 %, bukan putih). Fokus keyboard tetap cincin biru `#1d6fd6` (bukan putih, bukan dongker). Hukum N4. |
+| Tanpa hover lift | tidak ada | 0 aturan `:hover` di `bengkel-balok.css` dan di `dunia-material.css` (sekarang 0, dijaga). Stempel terpilih di rak sekarang naik 5 px (`translateY(-5px)`); itu bukan hover, tetapi diganti cahaya supaya satu bahasa dengan PRD-87. Hukum N5, N19. |
+| Tanpa violet/ungu, dongker, glassmorphism, hijau neon, aurora | pot warna | Pot "Ungu" (`rgb(148,30,246)`, hue 272) dibuang, diganti "Cokelat". Pot "Hijau" (`rgb(73,246,30)`, hue 108, saturasi 92 %) diturunkan ke saturasi 58 %. Penggeser warna tidak bisa lagi menghasilkan rona 235-300. Lihat 8.9. Hukum N2, N3. |
+| Perempuan dan anak perempuan hanya berhijab | tidak ada | Bengkel tidak punya gambar orang. Wajah balok tetap abstrak (`FACE_PARTS` tidak berubah). Tidak ada gambar orang baru. Hukum N24 (0 gambar baru). |
+| Pakai ulang kode yang ada | panduan, karya, Jatuhkan | `drawStamps`, `thumbnail`, `tone`, `tock`, `notice`, `say`, `award`, `kick`, `core.settle`, `DuniaEmit`, `dunia-sakuga.js`, token PRD-87. Tidak ada pustaka baru. |
+| Target sentuh >= 48 px, kontras >= 4,5 | bingkai dan bibir | Bingkai dan bibir di dalam kotak sentuh yang sama (`box-sizing: border-box`); teks di atas kayu terang (`--bb-wood-hi`, krem 3,67) dilarang. Hukum N7, N8. |
+| Hormati gerak dikurangi | panduan berdenyut, jatuh, pantul mendarat | Gerak dikurangi: panduan diam, jatuh langsung, tanpa pantul, tanpa debu. Tekanan tombol tetap (umpan balik wajib, gerak 3 px). Hukum N23. |
+| Luring, tanpa build, JS/CSS biasa | berkas token baru | `dunia-material.css` dimuat dengan `<link>` biasa dan didaftarkan di `games/data/offline-manifest.json` untuk halaman Bengkel. Serat kayu dari gradien CSS. Hukum N24. |
+| Aset lokal saja | ornamen | Paku dan sekrup dari gradien radial CSS (keputusan PRD-87 bagian 15 butir 4 mengizinkan SVG buatan sendiri; di fase ini tidak perlu). 0 berkas gambar baru. |
+
+## 2. Keadaan sekarang (diukur 2026-12-13 pada kode v65.98)
+
+### 2.1 Cara mengukur
+Server statis `python3 -m http.server 8347 --bind 127.0.0.1` dari worktree ini. Puppeteer tanpa kepala di bawah kunci
+`/tmp/claude-1000/kereta-browser.lock`, `hasTouch: true`, profil anak `qa-alpha`, suara mati. Skrip ukur sekali
+pakai di scratchpad (`measure88.mjs`, `measure88b.mjs`), bukan gate. Ukuran: U1 390x844, U2 844x390, U3 1280x800
+(sama dengan `qa-prd86-bengkel-jatuh.mjs`). Screenshot kosong, sesudah membangun 5 kotak, dialog simpan, katalog,
+lembar wajah; semuanya saya lihat.
+
+### 2.2 Kotak tata letak (px, [kiri, atas, lebar, tinggi])
+
+| Bagian | U1 390x844 | U2 844x390 | U3 1280x800 |
+|---|---|---|---|
+| header | [0,0,390,68] | [0,0,844,60] | [0,0,1280,68] |
+| bench | [0,68,390,450] | [0,60,526,330] | [0,68,1280,582] |
+| rel kiri | [0,70,62,446], 8 tombol 1 kolom | [0,62,110,326], 8 tombol 2 kolom (4+4), tanpa label | [0,70,66,578], 8 tombol 52 px |
+| kertas `#world` | [62,70,266,446] | [110,62,358,326] | [66,70,1148,578] |
+| rel kanan | [328,70,62,446], 6 tombol | [468,62,58,326], 6 tombol | [1214,70,66,578], 6 tombol |
+| papan baca `.readout` | [70,78,144,51] | [118,70,144,51] | [74,78,144,51] |
+| baki `.tray` | [0,518,390,326] | [526,60,318,330] (di samping) | [0,650,1280,150] |
+| pot | 8 x 88x48, 2 baris | 8 x 70x48, 2 baris | 8 x 48x48 lingkaran, sebaris dengan panah |
+| panah `.dpad` | [8,634,204,48] | [536,172,204,48] | [8,658,204,48] |
+| rak `.shelf` | [0,744,390,100], 3 stempel 85x82, gambar 56x40 | [528,328,316,60], 3 stempel 60x52, gambar 38x24 | [0,714,1280,86], 5 stempel 226x68, gambar 56x40 |
+| bagian kertas dari layar | 36 % | 35 % | 65 % |
+
+Semua 42-44 kontrol yang terlihat berukuran >= 48 px (daftar "kecil" kosong di ketiga ukuran). 223 elemen DOM.
+Label rel 11 px, tinta `#2B1D14` di atas krem, rasio 10,6. Judul header krem di atas kayu, 5,45. Papan baca 14,5.
+
+### 2.3 Permukaan dan warna sekarang
+
+| Bagian | Selector | Nilai sekarang |
+|---|---|---|
+| Header | `header` (css 12) | datar `--wood #8a5a33`, `inset 0 -6px 0 --wood-2` |
+| Tombol umum | `button, .control, select, summary` (16-20) | muka datar `--card #fffdf6`, garis 2 px tinta, bibir `0 3px 0` tinta, tertekan `translateY(2px)` + bibir 1 px |
+| Terpilih | `button[aria-pressed="true"]` (25) | latar `--sun #ffc93c` datar, tanpa cahaya, tanpa bevel |
+| Bench | `.bench` (27) | `--paper`, `border-block: 2px solid` tinta |
+| Rel | `.rail` (28-31) | `--strip #f3e3c2` datar, garis 2 px tinta di sisi kertas |
+| Kertas | `#world` (canvas) | `#fbf1dc` diisi di `render()` (`bengkel-balok.js:682`), kisi `#e7d8b8`, pita lantai `rgba(138,90,51,.16)` + garis 3 px `#8a5a33` |
+| Papan baca | `.readout` (36-38) | pil tinta `#2b1d14` dengan teks kertas, radius 12 |
+| Pemberitahuan | `#notice` (39) | pil `--sun` di dasar kertas, `left/right 8px`, garis 2 px tinta |
+| Baki | `.tray` (41) | `--strip` datar |
+| Pot | `.pots button` (44-45) | lingkaran (U3) atau kotak 14 px (U1, U2) warna `color(h, 0)` datar, bibir `0 4px 0 --pot-2`; terpilih = `outline 3px` tinta |
+| Rak | `.shelf` (64-70) | papan `--wood` datar, `inset 0 6px 0 --wood-2`; stempel terpilih naik 5 px |
+| Dialog | `dialog` (71-73) | `--strip`, garis 2 px tinta, radius 18, bilah atas `--strip` |
+| Latar dialog | `dialog::backdrop` | `#211611c9` (cokelat hangat, bukan dongker) |
+
+Tidak ada tekstur, bevel, bayangan dalam, atau bingkai logam di mana pun. Semua permukaan satu warna datar dengan garis
+tinta 2 px. Itu bahasa "mainan kartun" yang bersih, tetapi datar dibanding Duel Kartu setelah PRD-87.
+
+### 2.4 Ruang mati dan kotak kosong yang terukur
+
+| Tempat | U1 | U2 | U3 |
+|---|---|---|---|
+| Rel kiri, ruang di bawah tombol terakhir | 28 px (6 %) | 118 px (36 %) | 105 px (18 %) |
+| Rel kanan, ruang di bawah tombol terakhir | 132 px (30 %) | 14 px (4 %) | 223 px (39 %) |
+| Baki, celah antara Simpan dan pot | tidak ada | kira-kira 130 px kosong di kiri "Hapus semua" | 294 px (x 594 sampai 888) |
+| Stempel rak: luas gambar dibanding luas tombol | 32 % | 29 % | 15 % (56x40 di tombol 226x68) |
+| Katalog: kartu map dengan gambar | 1 dari 25 (hanya "Wajah") | sama | sama |
+| Katalog: kartu "0" dan "1" setinggi kartu "Wajah" tetapi hanya berisi angka | ya | ya | ya |
+
+### 2.5 Warna yang melanggar aturan pemilik
+
+| Sumber | Nilai | HSL | Masalah |
+|---|---|---|---|
+| Pot "Ungu" (`POTS`, `bengkel-balok.js:1555`, hue 76) | `#941EF6` | 273, 92 %, 54 % | violet |
+| Pot "Hijau" (hue 30) | `#4AF61E` | 108, 92 %, 54 % | hijau neon; tepat di bawah ambang L 55 % PRD-87 M4, di atasnya begitu kecerahan dinaikkan 2 |
+| `color(h, b)` (`bengkel-balok.js:71`) | `hsl(h*3.59, 92%, 54+b*.7%)` | semua rona | penggeser "Warna" 66-83 menghasilkan violet; rona 21-46 dengan kecerahan > 1 menghasilkan hijau neon |
+| Pot "Toska" (hue 50) | `#1EF6F4` | 180, 92 %, 54 % | bukan violet, bukan hijau (di luar 75-165). Tetap. Dicatat di 15, K3. |
+
+### 2.6 Rasa main yang terukur
+
+| Hal | Sekarang |
+|---|---|
+| Pertama dibuka | Kertas kosong, pemberitahuan kosong, papan baca "Satuan tembaga / 0, 0". Tidak ada petunjuk apa yang harus diketuk. |
+| Kotak kisi pertama | `zoom = clamp(min(w,h)/9, 26, 52)` (`bengkel-balok.js:746`): U1 30 px, U2 36 px, U3 52 px. Di HP tegak satu kotak 30 px, di bawah 48 px target jari. |
+| Tekan tombol (mouse ditahan, U3, `#erase`) | `translateY(2px)`, bibir 3 px -> 1 px. Sentuhan CDP yang ditahan tidak memicu `:active` di Chrome tanpa kepala (transform tetap `none`); gate memakai mouse untuk keadaan tertekan. |
+| Hover di atas pot | transform `none` (tidak ada hover lift) |
+| Bunyi | Menaruh: nada naik per stempel dalam satu sapuan + ketukan kayu. Urungkan: dua nada turun. Lencana: empat nada naik. Jatuhkan: satu nada saat diketuk dan satu ketukan kayu di 420 ms. Memilih alat, pot, stempel di rak, perbesar, panah: tidak berbunyi (0 sumber suara). |
+| Jatuhkan | Semua balok yang melayang memakai waktu yang sama 420 ms (`FALL_MS`), apa pun jaraknya; satu ketukan kayu untuk semuanya; tidak ada pantul mendarat. |
+| Pemberitahuan lencana | "Lencana baru di buku koleksi: Balok pertama terpasang". Di U2 pil ini [118,324,340,56] menutupi dasar bangunan di baris lantai (terlihat di screenshot). |
+| Dialog simpan | `<select>` Karya 1-3, "Simpan", "Unduh PNG". Mengganti pilihan langsung membuka karya itu (`slot.onchange`, `bengkel-balok.js:1717`), walau judul dialognya "Simpan". Tidak ada gambar karya. Karya sudah tersimpan otomatis di setiap perubahan (`change()` memanggil `save()`), jadi "Simpan" hanya konfirmasi. |
+| Unduh PNG | Gambar seukuran kertas yang terlihat (`exportPNG`, `bengkel-balok.js:906`), bukan seluruh karya: balok di luar layar hilang. |
+| Katalog | 25 map; 24 hanya berupa angka atau kata. 83 stempel. |
+
+### 2.7 Performa yang terukur (headless, compositing perangkat lunak)
+
+Diukur dengan CDP `Performance.getMetrics`, selisih 4 detik, adegan 39 kotak dengan satu tokoh hidup (wajah di
+balok), U3:
+
+| Keadaan | Waktu tugas utas utama per detik | Waktu skrip per detik | Layout dalam 4 dtk | Hitung gaya dalam 4 dtk |
+|---|---|---|---|---|
+| Kertas kosong, CPU normal | 37 ms | 5 ms | 2 | 31 |
+| 39 kotak + 1 tokoh, CPU normal | 314 ms | 48 ms | 156 | 160 |
+| 39 kotak + 1 tokoh, CPU 4x | 711 ms | 97 ms | 120 | 120 |
+
+Satu tokoh hidup membuat utas utama sibuk 31 % (CPU normal) dan 71 % (CPU 4x) saat anak tidak menyentuh apa pun.
+Sebabnya terlihat di kode: `render()` dijalankan kira-kira 30 kali per detik oleh `live()` dan setiap kali menulis
+`textContent` ke `#coords`, `#count`, `#stamp-name` (`bengkel-balok.js:723-726`), walau isinya sama; tiap tulisan
+mengganti simpul teks dan memaksa hitung gaya dan layout (kira-kira 39 layout per detik). `updateHandle()` sudah
+memakai kunci `handleKey` dan keluar cepat bila alat bukan Wajah, tetapi saat gagang wajah tampil ia membaca
+`offsetWidth`/`offsetHeight` setiap bingkai (layout paksa). Seluruh kisi dan
+semua balok juga digambar ulang tiap bingkai.
+
+Jatuhkan 13 balok sejauh 1 baris, CPU 4x: 26 bingkai dalam 700 ms, p95 jarak bingkai 33 ms, jarak terpanjang 67 ms
+(satu kali jalan).
+
+Laju rAF di adegan yang sama (3 kali, 4 dtk): 241 bingkai, p50 16,7 ms, p95 16,8 ms di CPU normal dan 4x. Angka ini
+tidak menunjukkan beban karena rAF tanpa kepala tetap 60 Hz bila satu bingkai murah; beban terlihat di waktu tugas.
+
+## 3. Tujuan
+
+1. Bengkel Balok terasa seperti meja kerja kayu sungguhan dengan perkakas logam: papan kayu berserat, rak alat
+   berbingkai, kertas yang dijepit di dalam bingkai, pot cat berkilau, rak stempel dengan rel kuningan. Tata letak
+   sama.
+2. Tidak ada ruang mati: rel, baki, rak, katalog terisi rapi oleh kontrol atau oleh wadah yang dirancang.
+3. Anak 4-7 tahun yang membuka pertama kali tahu harus mengetuk di mana tanpa membaca.
+4. Setiap ketukan pada kontrol memberi tiga tanda: muka tombol turun, keadaan berubah, dan (bila suara nyala) satu
+   bunyi pendek.
+5. Jatuhkan terasa seperti balok jatuh: yang lebih tinggi jatuh lebih lama, mendarat dengan pantul kecil dan bunyi.
+6. Karya bisa dilihat, dibuka dan diunduh utuh tanpa kebingungan "simpan" vs "buka".
+7. Semua pelanggaran warna di 2.5 hilang; satu berkas token dipakai Duel Kartu dan Bengkel.
+8. Utas utama di adegan diam dengan tokoh hidup turun di bawah batas di bagian 10.
+
+## 4. Bukan tujuan
+
+- Mengubah mekanik inti: `games/data/bengkel-balok-core.js` tidak diubah kecuali tidak ada (git diff kosong).
+  Format simpan `{ v: 1, stamps }` tetap; karya lama terbuka sama.
+- Mengubah urutan atau posisi tombol, ukuran kertas (+-6 px), jumlah slot karya (3), daftar 83 stempel, 24 wajah,
+  10 lencana.
+- Suara bicara. PRD-55: tanpa suara bicara. Panduan memakai gambar dan teks pendek.
+- Fisika yang berjalan sendiri (PRD-85 bagian 5 tetap: Jatuhkan satu ketukan, satu hitungan).
+- Duel Kartu. Berkas token bersama dibuat oleh fase 87a; PRD ini hanya menambah blok Bengkel dan menyebut token PRD-87
+  yang dipakai.
+- Mengganti nama stempel ("Satuan tembaga", "Cincin kosong"). Dicatat di 15, K4.
+
+## 5. Berkas token bersama dan tambahan untuk Bengkel
+
+### 5.1 Berkas
+`games/data/dunia-material.css`. Berkas ini dibuat oleh fase 87a (PRD-87 bagian 5) dan berisi token PRD-87. PRD ini
+tidak membuat berkas token kedua. Yang dilakukan PRD-88:
+1. memuat berkas itu di `games/bengkel-balok.html` sebelum `bengkel-balok.css`;
+2. menambah satu blok `/* PRD-88 Bengkel Balok: kayu, kertas, pot */` di akhir berkas yang sama, berisi token
+   `--bb-*` di 5.4;
+3. memastikan token PRD-87 yang dipakai Bengkel terdefinisi pada `:root` halaman Bengkel. PRD-87 bagian 5 menulis
+   tokennya pada selector `#gm-mode, #gc-root, .gk`. Bila fase 87a mempertahankan selector itu, fase 88a memperluasnya
+   menjadi `:root, #gm-mode, #gc-root, .gk` (satu baris, tidak mengubah nilai). Hukum N1 membaca nilai terhitung pada
+   `document.documentElement` di halaman Bengkel.
+
+Nama token PRD-87 di bawah ditulis seperti di PRD-87 bagian 5 (`--gc-*`). Bila 87a memberi awalan lain di berkas,
+PRD-88 mengikuti berkas; gate N1 membaca nama dari berkas, bukan dari teks PRD ini.
+
+### 5.2 Token PRD-87 yang dipakai Bengkel (44)
+
+| Kelompok | Token | Dipakai Bengkel untuk |
+|---|---|---|
+| Logam emas (4) | `--gc-gold-1..4` | alat terpilih, pot terpilih, stempel terpilih, tombol Simpan, medali, karya yang terbuka |
+| Logam perunggu (4) | `--gc-bronze-1..4` | bingkai tombol umum, trim dalam bingkai kertas, bingkai papan baca |
+| Logam besi (4) | `--gc-iron-1..4` | bibir pot, paku dan sekrup, tombol panah, tombol mati |
+| Logam merah tembaga (4) | `--gc-crimson-1..4` | "Hapus semua" saat menunggu ketukan kedua, papan baca saat alat Hapus |
+| Gradien (5) | `--gc-bevel-gold`, `--gc-bevel-bronze`, `--gc-bevel-iron`, `--gc-bevel-crimson`, `--gc-brush` | bingkai lewat `border-box` (L3), guratan sikat di logam |
+| Bayangan (7) | `--gc-emboss`, `--gc-emboss-dark`, `--gc-inset-deep`, `--gc-inset-soft`, `--gc-drop`, `--gc-lip-gold`, `--gc-lip-stone` | bevel timbul, ceruk, bayangan jatuh panel, bibir tombol |
+| Cahaya (2) | `--gc-glow-active`, `--gc-glow-tip` | terpilih (alat, rak, karya); panduan pertama |
+| Permukaan (4) | `--gc-parch`, `--gc-parch-lo`, `--gc-lacquer`, `--gc-lacquer-lo` | muka tombol dan dialog (perkamen); papan baca, gagang wajah, lencana angka (pernis) |
+| Teks (5) | `--gc-ink`, `--gc-cream`, `--gc-goldtext`, `--gc-mute`, `--gc-mute-lt` | semua huruf; pasangan yang diizinkan = PRD-87 5.6 |
+| Gerak dan ukuran (5) | `--gc-dur-press`, `--gc-dur-glow`, `--gc-dur-breath`, `--gc-target`, `--gc-ease` | tekan 90 ms, cahaya 180 ms, denyut panduan, 48 px, kurva |
+
+`--gc-ease` sekarang ada di `games/gym-card.css`, bukan di daftar 5.11 PRD-87. Supaya Bengkel bisa memakainya, 88a
+memindahkannya ke `dunia-material.css` (nilai sama: dibaca dari `gym-card.css` saat itu, tidak ditebak di sini), dan
+`gym-card.css` tetap membacanya lewat `var()`. Token batu, perak, mawar, kursi, bar HP, tipe, status, rarity,
+ukuran lencana kartu tidak dipakai Bengkel.
+
+### 5.3 Pasangan teks yang dipakai Bengkel (rasio dari nilai token)
+
+| Teks di atas | Rasio |
+|---|---|
+| krem `#FFF4DC` di kayu `#8A5A33` | 5,35 |
+| krem di kayu gelap `#6E4526` | 7,56 |
+| krem di kayu dalam `#4A2E19` | 11,34 |
+| emas-teks `#FFD66B` di kayu dalam | 8,89 |
+| tinta `#2B1D14` di kertas `#FBF1DC` | 14,53 |
+| tinta di ceruk rel `#E9D3A8` | 11,13 |
+| tinta `#1A1410` di perkamen `#F4E9D2` | 15,14 |
+| tinta di perkamen bawah `#E6D5B0` | 12,60 |
+| tinta di emas-2 `#F2C14E` | 10,87 |
+| tinta di emas-3 `#B8861B` | 5,61 |
+| tinta di perunggu-2 `#C98A4B` | 6,27 |
+| krem di pernis `#2A2420` | 14,02 |
+| emas-teks di pernis | 11,00 |
+| krem di merah-tembaga-3 `#8E1A12` | 8,33 |
+| redup-terang `#5A4A3A` di ceruk bawah `#DCC08A` | 4,83 |
+| malam: krem `#FFF0DF` di ceruk malam `#3A2D27` | 11,85 |
+
+Dilarang: krem di kayu terang `#A8743F` (3,67); teks apa pun di atas pot; krem di emas mana pun (PRD-87 5.6).
+Aturan: teks di atas kayu selalu krem atau emas-teks dan hanya di stop `--bb-wood` atau lebih gelap; teks di atas
+perkamen, kertas, ceruk, atau logam selalu tinta.
+
+### 5.4 Tambahan Bengkel di berkas yang sama (32 token `--bb-*`)
+
+Kayu (8):
+
+| Token | Nilai siang | Nilai malam (`:root[data-night]`) | Dipakai untuk |
+|---|---|---|---|
+| `--bb-wood-hi` | `#A8743F` | `#5A4030` | sorot atas papan; tidak pernah di bawah teks |
+| `--bb-wood` | `#8A5A33` | `#3B2A20` | badan papan (header, rak, baki samping) |
+| `--bb-wood-lo` | `#6E4526` | `#2A1D15` | sisi bawah papan, celah papan |
+| `--bb-wood-deep` | `#4A2E19` | `#1E1510` | ceruk gelap: soket rak, dasar plat judul |
+| `--bb-wood-grain` | `repeating-linear-gradient(92deg, rgba(74,46,25,.10) 0 2px, transparent 2px 9px), repeating-linear-gradient(88deg, rgba(255,236,190,.05) 0 1px, transparent 1px 17px)` | sama, alpha 0,07 / 0,03 | serat kayu (L1), CSS murni |
+| `--bb-bevel-wood` | `linear-gradient(180deg, var(--bb-wood-hi) 0, var(--bb-wood) 30%, var(--bb-wood-lo) 100%)` | sama | bingkai kayu lewat `border-box` (L3), papan header |
+| `--bb-plank-edge` | `inset 0 -6px 0 var(--bb-wood-lo)` | sama | tebal papan (pola header sekarang, dijadikan token) |
+| `--bb-groove` | `inset 0 2px 0 rgba(74,46,25,.35), inset 0 -1px 0 rgba(255,236,190,.55)` | `inset 0 2px 0 rgba(0,0,0,.45), inset 0 -1px 0 rgba(255,236,190,.18)` | alur pahat pemisah kelompok alat dan celah rak |
+
+Ceruk dan kertas (9):
+
+| Token | Siang | Malam | Dipakai untuk |
+|---|---|---|---|
+| `--bb-strip` | `#F3E3C2` | `#2F2420` | dasar baki dan rel (nilai `--strip` sekarang) |
+| `--bb-well` | `#E9D3A8` | `#3A2D27` | ceruk rel, sumur panah, rak pot |
+| `--bb-well-lo` | `#DCC08A` | `#2A1D15` | bawah ceruk (gradien L1), tombol mati |
+| `--bb-paper` | `#FBF1DC` | `#211C1B` | kertas (diisi kanvas) |
+| `--bb-paper-line` | `#E7D8B8` | `#443631` | garis kisi |
+| `--bb-ground-line` | `#8A5A33` | `#6E4526` | garis lantai 3 px |
+| `--bb-ground-fill` | `rgba(138,90,51,.16)` | `rgba(110,69,38,.28)` | pita lantai |
+| `--bb-ink` | `#2B1D14` | `#FFF0DF` | tinta kanvas dan teks rel (nilai `--ink` sekarang) |
+| `--bb-on-wood` | `#FFF6E5` | `#FFF6E5` | teks di atas kayu (nilai `--on-wood` sekarang) |
+
+Pot cat (5):
+
+| Token | Nilai | Dipakai untuk |
+|---|---|---|
+| `--bb-pot-shine` | `radial-gradient(circle at 34% 28%, rgba(255,236,190,.6) 0 18%, transparent 46%)` | kilap glasir di atas warna (L4 di atas L1) |
+| `--bb-pot-depth` | `inset 0 -6px 10px rgba(0,0,0,.22), inset 0 2px 0 rgba(255,236,190,.35)` | cat terlihat cekung di dalam pot (L2) |
+| `--bb-pot-rim` | `var(--gc-bevel-iron)` | bibir besi pot 3 px (L3) |
+| `--bb-pot-lip` | `0 4px 0 var(--pot-2)` | tebal pot; `--pot-2` tetap dihitung JS |
+| `--bb-pot-on` | `0 0 0 3px var(--gc-gold-2), 0 0 0 5px var(--gc-gold-4), 0 0 14px rgba(242,193,78,.55)` | pot terpilih (menggantikan `outline 3px` tinta) |
+
+Bingkai dan ornamen (6):
+
+| Token | Nilai | Dipakai untuk |
+|---|---|---|
+| `--bb-frame-paper` | `6px` (U1: `4px`) | tebal bingkai kertas |
+| `--bb-frame-rail` | `3px` | tebal bingkai rel dan baki |
+| `--bb-nail` | `radial-gradient(circle, var(--gc-iron-1) 0 1.5px, var(--gc-iron-3) 2.5px, transparent 3px)` | paku sudut (`::before`, `background-position` per sudut) |
+| `--bb-brass-rail` | `linear-gradient(180deg, var(--gc-gold-1), var(--gc-gold-3) 60%, var(--gc-gold-4))` | rel kuningan 4 px di tepi depan rak |
+| `--bb-paper-shade` | `inset 0 3px 8px rgba(74,46,25,.35), inset 0 0 0 1px var(--gc-bronze-3)` | kertas terbenam di dalam bingkai |
+| `--bb-plate` | `linear-gradient(180deg, var(--gc-lacquer), var(--gc-lacquer-lo))` | plat pernis (papan baca, gagang wajah, lencana angka) |
+
+Efek kanvas (4), dibaca JS sekali per pergantian siang/malam:
+
+| Token | Nilai | Sekarang di JS |
+|---|---|---|
+| `--bb-fx-gold` | `#F59E0B` | `GOLD` |
+| `--bb-fx-rose` | `#FF7D94` | `ROSE` |
+| `--bb-fx-green` | `#22C55E` (142, 71 %, 45 %: bukan neon menurut ambang L >= 55 %) | `GREEN` |
+| `--bb-fx-sky` | `#2F86D6` | `SKY` |
+
+Jumlah: 8 + 9 + 5 + 6 + 4 = 32 token `--bb-*`.
+
+Alias lama di `bengkel-balok.css` (`--ink`, `--paper`, `--card`, `--line`, `--wood`, `--wood-2`, `--strip`, `--sun`,
+`--on-wood`) tetap ada selama transisi tetapi nilainya menjadi `var(--bb-...)` atau `var(--gc-...)`, supaya tidak ada
+hex lepas di `bengkel-balok.css` (hukum N1). `--sun` (`#ffc93c`) tidak dipakai lagi oleh aturan baru; terpilih memakai
+emas PRD-87.
+
+Kanvas tidak bisa memakai `var()`. `render()`, `drawGrid()`, `drawGround()`, `exportPNG()`, `drawFx()` membaca token
+lewat satu fungsi `paint()` yang memanggil `getComputedStyle(document.documentElement)` saat mulai dan saat tombol
+Malam diketuk, lalu menyimpan nilainya. Tidak dibaca per bingkai.
+
+## 6. Aturan komposisi lapisan
+
+Sama dengan PRD-87 bagian 6. Lapisan dipetakan ke mekanisme CSS pada elemen yang sudah ada; DOM tidak bertambah
+kecuali yang disebut di bagian 7 dan 8.
+
+| Lapisan | Isi di Bengkel | Mekanisme |
+|---|---|---|
+| L1 tekstur dasar | serat kayu, perkamen, ceruk, warna cat | lapisan `background` paling bawah pada `padding-box` |
+| L2 bayangan dalam / bevel | ceruk, timbul, kertas terbenam, cat cekung | `box-shadow: inset ...` |
+| L3 bingkai | kayu berbevel, logam berbevel, paku, rel kuningan | `border: <tebal> solid transparent` + `background: <isi> padding-box, var(--bevel) border-box`; paku di `::before`, `pointer-events: none` |
+| L4 isi | ikon, label, gambar stempel, angka | anak yang ada |
+| L5 cahaya | terpilih, panduan | `box-shadow` luar statis yang ditukar per kelas atau atribut; denyut hanya `opacity` pada `::after` |
+
+Batas per elemen: paling banyak 4 lapisan `background`, 4 entri `box-shadow`, 2 pseudo-elemen. 0 `mix-blend-mode`,
+0 `backdrop-filter`, 0 `filter` di kontrol (Bengkel tidak butuh satu pun).
+
+Hierarki fokus:
+- kertas paling terang (L 96 %) dan balok paling jenuh; semua bingkai dan papan lebih gelap dan kurang jenuh dari balok;
+- serat kayu alpha <= 0,10; kontras luminans maksimum-minimum serat dalam sampel 64x64 px header <= 0,12;
+- bingkai kertas hanya menutupi 4-6 px tepi kertas, digambar di atas kanvas dengan `pointer-events: none`;
+- tidak ada ornamen di atas kertas selain bingkai, papan baca, pemberitahuan, gagang wajah.
+
+## 7. Komponen satu per satu
+
+Ukuran: U1 390x844, U2 844x390 (cabang `max-height: 520px` dan `min-width: 640px`), U3 1280x800. Regresi tetap diuji
+di 800x1280 dan 1000x656 lewat `qa-prd84` P6. Semua bingkai di dalam kotak yang sama (`box-sizing: border-box`), jadi
+kotak di 2.2 tidak berubah lebih dari 6 px (hukum N10).
+
+Keadaan yang ditulis per komponen: diam, terpilih/aktif, tertekan, mati, khusus. "Tidak berlaku" ditulis bila keadaan
+itu tidak ada.
+
+### 7.1 Header
+
+Sekarang: papan `--wood` datar, `inset 0 -6px 0` gelap, judul krem, 4 tombol putih bergaris tinta.
+
+| Lapisan | Isi |
+|---|---|
+| L1 | `--bb-wood-grain` di atas `--bb-bevel-wood` |
+| L2 | `--bb-plank-edge` (tebal papan), `--gc-emboss-dark` |
+| L3 | tidak ada bingkai luar (header menempel di tepi layar); plat judul: `h1` mendapat dasar `--bb-wood-deep` radius 10, `--gc-inset-soft`, paku `--bb-nail` di kiri dan kanan |
+| L4 | judul krem `--bb-on-wood` di `--bb-wood-deep` (11,3); tombol menurut 7.6 |
+| L5 | tombol Suara saat mati: tidak bercahaya, ikon berubah (sudah ada) |
+
+Ukuran: tinggi tetap 68 (U1, U3) dan 60 (U2). Plat judul tinggi 40, padding 12 px kiri-kanan, tetap terpotong elipsis
+bila sempit (aturan sekarang). Keadaan: diam saja; tombol punya keadaan sendiri (7.6).
+
+### 7.2 Rel alat (kiri: Cap, Wajah, Pindah, Menara, Hapus, Ambil, Geser, Putar; kanan: Jatuh, Besar, Kecil, Tengah, Kisi, Malam)
+
+Sekarang: `--strip` datar, garis 2 px tinta di sisi kertas, tombol menumpuk dari atas, sisa ruang kosong (2.4).
+
+Struktur baru tanpa mengubah urutan:
+- Rel = rak kayu berbingkai. Badan rel = ceruk `--bb-well`; bingkai `--bb-frame-rail` kayu.
+- Tombol dikelompokkan dengan alur pahat `--bb-groove` setinggi 6 px di antara kelompok. Kelompok kiri: Buat (Cap,
+  Wajah), Pindah (Pindah, Menara), Ubah (Hapus, Ambil), Lihat (Geser, Putar). Kelompok kanan: Aksi (Jatuh), Lihat
+  (Besar, Kecil, Tengah), Tampilan (Kisi, Malam). Alur adalah `::before` pada tombol pertama tiap kelompok (kelas
+  `rail-group-start` di HTML), tidak menambah elemen.
+- Sisa ruang dibagi rata: `justify-content: space-between` per kelompok di dalam rel, jarak antar tombol di dalam
+  kelompok tetap 4-7 px, jarak antar kelompok mengambil sisanya (paling banyak 32 px). Bila sisanya masih lebih dari
+  64 px (rel kanan U1 dan U3), dasar rel menampilkan **sumur stempel aktif** (7.2a). Hasilnya: ruang di bawah tombol
+  terakhir <= 16 px atau <= 5 % tinggi rel (hukum N9).
+
+| Lapisan | Rel | Tombol alat |
+|---|---|---|
+| L1 | `--bb-well` -> `--bb-well-lo` (gradien vertikal), serat sangat tipis | muka `--gc-parch` -> `--gc-parch-lo` |
+| L2 | `--gc-inset-deep` di sisi kertas (rel terlihat lebih dalam dari kertas) | `--gc-emboss` |
+| L3 | bingkai 3 px `--bb-bevel-wood`, paku di dua sudut luar | bingkai 2 px `--gc-bevel-bronze` lewat `border-box`, bibir `0 4px 0 var(--gc-bronze-4)` |
+| L4 | tombol | ikon tinta 24 px, label 12 px berat 800 (sekarang 11 px) |
+| L5 | tidak ada | terpilih (`aria-pressed="true"`): muka `--gc-bevel-gold` + `--gc-brush`, bingkai `--gc-gold-4`, bibir `--gc-lip-gold`, cahaya `--gc-glow-active` statis |
+
+Keadaan tombol alat:
+- diam: bibir 4 px;
+- terpilih: seperti L5; satu alat terpilih pada satu waktu (sudah begitu di `setTool`);
+- tertekan (`:active`): muka turun 3 px (`translateY(3px)`), bibir 4 -> 1 px, sorot dalam meredup; 90 ms masuk,
+  140 ms keluar;
+- mati (Putar saat alat bukan Cap, `disabled`): muka `--bb-well-lo` datar tanpa bevel, ikon `--gc-mute-lt`
+  (4,83), tanpa bibir, `opacity` 1 (sekarang `.5`, yang membuat label 11 px kabur);
+- khusus: Jatuh adalah aksi (tanpa `aria-pressed`), muka `--gc-bevel-iron` dengan ikon krem (7,87 di besi-3) supaya
+  terbaca beda dari alat; Kisi dan Malam adalah sakelar (terpilih = emas seperti alat).
+
+Ukuran per layar:
+
+| | U1 | U2 | U3 |
+|---|---|---|---|
+| lebar rel | 62 (kiri dan kanan) | 110 kiri (2 kolom), 58 kanan | 66 |
+| tombol | 48x48, label 12 px | 48x48, tanpa label (seperti sekarang) | 52x52, label 12 px |
+| alur antar kelompok | 6 px + jarak sisa | 6 px | 6 px + jarak sisa |
+| sumur stempel aktif | rel kanan, 48x56 | tidak ada (rel kanan penuh) | rel kanan, 52x64 |
+| sisa di bawah tombol terakhir (target) | <= 16 px | <= 16 px | <= 16 px |
+
+U2 rel kiri: sisa 118 px dibagi ke 4 baris kelompok (alur 6 px + jarak) sehingga 2 kolom x 4 baris memenuhi tinggi;
+tetap 4 + 4, tidak ada yatim (PRD-84 P6 tetap).
+
+### 7.2a Sumur stempel aktif (rel kanan, U1 dan U3)
+
+Satu elemen baru `<button id="active-well">` di akhir rel kanan, hanya tampil bila sisa ruang >= 64 px (diatur CSS
+dengan `@media` per ukuran, bukan JS). Isinya kanvas kecil dari `thumbnail(chosen())` dalam warna dan corak sekarang,
+jadi anak melihat "yang akan saya taruh". Mengetuknya membuka katalog (sama dengan tombol Katalog di header). Label
+aria "Stempel sekarang: <nama>, buka katalog". Ini isi yang berguna, bukan kotak kosong.
+
+| Lapisan | Isi |
+|---|---|
+| L1 | `--gc-parch` |
+| L2 | `--gc-inset-deep` (sumur) |
+| L3 | bingkai 2 px `--gc-bevel-gold` |
+| L4 | kanvas stempel, lebar 80 % sumur |
+| L5 | tidak ada |
+
+Keadaan: diam, tertekan (seperti tombol), mati saat katalog belum termuat (`disabled`, seperti `#catalogue`).
+
+### 7.3 Bingkai kertas
+
+Sekarang: kertas menempel ke rel dengan garis tinta 2 px; `.bench` punya `border-block` tinta.
+
+Struktur: `.workspace::after` (baru, pseudo, `pointer-events: none`, `z-index` di atas kanvas dan di bawah papan baca,
+pemberitahuan, gagang wajah) menggambar bingkai di atas tepi kertas. Kanvas tidak mengecil; koordinat ketukan tidak
+berubah.
+
+| Lapisan | Isi |
+|---|---|
+| L1 | kertas dari kanvas (`--bb-paper`), kisi `--bb-paper-line`, pita lantai `--bb-ground-fill`, garis lantai `--bb-ground-line` |
+| L2 | `--bb-paper-shade` di `::after` (kertas terbenam 3 px) |
+| L3 | bingkai `--bb-frame-paper` `--bb-bevel-wood` lewat `border` transparan + `border-box` pada `::after`; trim dalam 1 px `--gc-bronze-3`; paku di 4 sudut |
+| L4 | balok, wajah, tokoh, efek (kanvas) |
+| L5 | tidak ada di bingkai; cahaya panduan ada di kanvas (8.4) |
+
+`.bench` kehilangan `border-block` tinta (diganti bingkai). Rel kehilangan garis tinta di sisi kertas (bingkai kertas
+yang memisahkan).
+
+Ukuran bingkai: U1 4 px, U2 5 px, U3 6 px. Bingkai menutupi paling banyak 6 px tepi kertas; satu kotak kisi pertama
+tetap >= 40 px (8.10), jadi yang tertutup < 15 % satu kotak.
+
+Keadaan: siang dan malam (token malam). Tidak ada keadaan tekan.
+
+### 7.4 Papan baca (`.readout`)
+
+Sekarang: pil tinta 144x51 di kiri atas kertas, nama stempel 15 px, koordinat 13 px, jumlah kotak sebagai teks biasa.
+
+| Lapisan | Isi |
+|---|---|
+| L1 | `--bb-plate` (pernis) |
+| L2 | `--gc-emboss-dark` |
+| L3 | bingkai 2 px `--gc-bevel-bronze`; saat alat Hapus: `--gc-bevel-crimson`; saat alat Pindah, Menara, Geser, Ambil: `--gc-bevel-iron` |
+| L4 | baris 1: ikon alat aktif 18 px (SVG dari `icons`, krem) + nama krem 15 px; baris 2: koordinat `--gc-mute` 13 px (5,64 di pernis) + lencana jumlah kotak |
+| L5 | tidak ada |
+
+Lencana jumlah kotak (P8): pil `--gc-bevel-gold`, angka tinta 14 px berat 800, tinggi 20 px, lebar minimal 28 px,
+`font-variant-numeric: tabular-nums`. Hanya tampil bila jari di atas kelompok balok (aturan sekarang); bila tidak,
+tidak ada pil kosong.
+
+Ukuran: lebar mengikuti isi, paling banyak `calc(100% - 16px)`; tinggi 54 (U1, U3), 50 (U2). Posisi tetap kiri atas.
+`pointer-events: none` tetap.
+
+Keadaan: menurut alat (bingkai berubah warna, jadi anak yang "terjebak" di alat Hapus melihat papan merah tembaga).
+Lain tidak berlaku.
+
+### 7.5 Pemberitahuan (`#notice`)
+
+Sekarang: pil kuning di dasar kertas, kiri-kanan 8 px, bisa menutupi bangunan (2.6).
+
+| Lapisan | Isi |
+|---|---|
+| L1 | `--gc-parch` |
+| L2 | `--gc-emboss` |
+| L3 | bingkai 2 px `--gc-bevel-gold`, paku kiri dan kanan |
+| L4 | teks tinta 15 px berat 800, tengah, paling banyak 2 baris |
+| L5 | tidak ada; masuk 160 ms (aturan `notice-in` yang ada) |
+
+Penempatan (perubahan perilaku kecil): `notice()` menghitung kotak bangunan (batas semua sel balok di layar dari
+`state.stamps` dan `camera`). Pemberitahuan ditaruh di dasar kertas bila tidak berpotongan dengan kotak itu; kalau
+berpotongan, ditaruh di atas, di bawah papan baca (`top: 8px + tinggi papan baca + 6px`); kalau dua-duanya
+berpotongan, di dasar dengan lebar sependek teks di sisi yang lebih sepi. Atribut `data-at="bottom|top"` dipakai gate.
+Hukum N18.
+
+Ukuran: tinggi 1 baris 40 px, 2 baris 62 px; lebar `min(100% - 16px, 520px)` di tengah. Keadaan: kosong =
+`display: none` (sekarang), tampil, panduan (8.4: tetap tampil sampai balok pertama, tanpa batas 2,7 dtk).
+
+### 7.6 Tombol header, tombol baki, tombol dialog (tombol umum)
+
+Berlaku untuk: Beranda, Urungkan, Katalog, Suara, Atur halus (`summary`), Corak, Hapus semua, Simpan (ikon), panah
+rak (Sebelumnya, Berikutnya), tombol dialog, tombol gagang wajah.
+
+| Lapisan | Umum | Utama (Simpan di lembar karya, Pasang di Racik) | Bahaya (Hapus semua menunggu) |
+|---|---|---|---|
+| L1 | `--gc-parch` -> `--gc-parch-lo` | `--gc-bevel-gold` + `--gc-brush` | `--gc-bevel-crimson` |
+| L2 | `--gc-emboss` | `--gc-emboss` | `--gc-emboss-dark` |
+| L3 | bingkai 2 px `--gc-bevel-bronze`, bibir `0 4px 0 var(--gc-bronze-4)` | bingkai 2 px `--gc-gold-4`, bibir `--gc-lip-gold` | bingkai 2 px `--gc-crimson-4`, bibir `0 4px 0 var(--gc-crimson-4)` |
+| L4 | ikon atau teks tinta | tinta | teks krem "Ketuk lagi" (8,33 di crimson-3) |
+| L5 | tidak ada | tidak ada | tidak ada (tanpa denyut; batas 2,4 dtk tetap) |
+
+Keadaan semua: diam (bibir 4 px), tertekan (turun 3 px, bibir 1 px, 90/140 ms), mati (muka `--bb-well-lo`, isi
+`--gc-mute-lt`, tanpa bibir, tanpa bevel), terpilih hanya untuk `summary` Atur halus yang terbuka (`[open]`: muka emas
+seperti alat terpilih). Radius 14 px tetap. Ukuran tidak berubah (>= 48 px, tinggi 48, Hapus semua lebar mengikuti teks).
+
+Tombol "Corak" mendapat contoh corak: kanvas 28x20 di kiri teks, digambar dengan `drawStamps` satu balok 1x1 dalam
+warna dan corak sekarang (pakai ulang `thumbnail` dengan ukuran kecil). Teks tetap "Corak: <nama>". Lebar naik paling
+banyak 34 px; di U1 baris tombol tetap muat (diukur N9).
+
+### 7.7 Pot warna
+
+Sekarang: delapan bidang warna datar dengan bibir warna gelap; terpilih = outline tinta 3 px.
+
+| Lapisan | Isi |
+|---|---|
+| L1 | warna cat `var(--pot)` (dihitung `color(h, b)`) |
+| L2 | `--bb-pot-depth` (cat terlihat cekung) |
+| L3 | bibir besi 3 px `--bb-pot-rim` lewat `border-box`, tebal `--bb-pot-lip` |
+| L4 | `--bb-pot-shine` sebagai lapisan background paling atas (kilap glasir); tanpa teks |
+| L5 | terpilih: `--bb-pot-on` (cincin emas + cahaya), pengganti `outline` tinta |
+
+Rak pot (wadah): `#pots` mendapat dasar `--bb-well`, `--gc-inset-deep`, bingkai 2 px `--bb-bevel-wood`, radius 16.
+Di U3 rak pot mengisi seluruh sisa baris baki (`flex: 1 1 auto`), pot di tengah rak dengan jarak rata; ini menutup
+celah 294 px (2.4). Pot tumbuh sampai 56 px di U3 bila ruang ada (tetap lingkaran).
+
+Delapan pot baru (lihat 8.9 untuk alasan):
+
+| Pot | `[hue, nama, kecerahan]` | Warna (b = 0 kecuali disebut) | Bibir `--pot-2` |
+|---|---|---|---|
+| Merah | `[0, 'Merah', 0]` | `#F61E1E` | `#AF0707` |
+| Jingga | `[8, 'Jingga', 0]` | `#F6851E` | `#AF5807` |
+| Kuning | `[14, 'Kuning', 0]` | `#F6D31E` | `#AF9407` |
+| Hijau | `[30, 'Hijau', 0]` | `#62CE46` (108, 58 %, 54 %) | `#3C9026` |
+| Toska | `[50, 'Toska', 0]` | `#1EF6F4` | `#07AFAE` |
+| Biru | `[60, 'Biru', 0]` | `#1E76F6` | `#074CAF` |
+| Cokelat (baru, ganti Ungu) | `[6, 'Cokelat', -26]` | `#AF4407` (21, 92 %, 36 %) | `#582204` |
+| Merah muda | `[90, 'Merah muda', 0]` | `#F61EA3` | `#AF076F` |
+
+`POTS` mendapat elemen ketiga (kecerahan); `ink(h, b)` dipanggil dengan kecerahan pot bila pot punya kecerahan
+sendiri, kalau tidak kecerahan sekarang dipertahankan (perilaku sekarang). Pot dianggap terpilih bila hue sama dan
+(untuk Cokelat) kecerahan sama.
+
+Keadaan: diam, terpilih (L5), tertekan (turun 3 px, bibir 4 -> 1 px), mati tidak berlaku.
+
+Ukuran:
+
+| | U1 | U2 | U3 |
+|---|---|---|---|
+| pot | 88x48, radius 14, 4 x 2 | 70x48, radius 14, 4 x 2 | 48-56 px lingkaran, 8 x 1 |
+| rak pot | 390 lebar baki x 112 | 318 x 112 | sisa baris baki, tinggi 64 |
+
+### 7.8 Bantalan panah (`.dpad`)
+
+Sekarang: empat tombol putih 48x48 sebaris.
+
+| Lapisan | Sumur panah | Tombol panah |
+|---|---|---|
+| L1 | `--bb-well` | `--gc-bevel-iron` |
+| L2 | `--gc-inset-deep` | `--gc-emboss-dark` |
+| L3 | bingkai 2 px `--bb-bevel-wood`, radius 16 | bingkai 2 px `--gc-iron-4`, bibir `--gc-lip-stone` |
+| L4 | tombol | panah krem `--gc-cream` 24 px (7,87 di besi-3) |
+| L5 | tidak ada | tidak ada |
+
+Keadaan: diam, tertekan (3 px), mati tidak berlaku. Ukuran: tombol 48x48 tetap; sumur menambah 4 px padding, kotak
+`.dpad` dari 204x48 jadi 212x56 (+-8 px; hukum N10 memberi pengecualian tertulis untuk `.dpad` dan `#pots`, bukan
+untuk kertas).
+
+### 7.9 Rak stempel (`.shelf`)
+
+Sekarang: papan kayu datar, 3 atau 5 tombol putih, gambar 56x40 (U1, U3) atau 38x24 (U2), terpilih naik 5 px.
+
+| Lapisan | Papan rak | Tombol stempel |
+|---|---|---|
+| L1 | `--bb-wood-grain` di atas `--bb-bevel-wood` | `--gc-parch` -> `--gc-parch-lo` |
+| L2 | `--bb-plank-edge` di atas (seperti sekarang `inset 0 6px 0`) | `--gc-emboss` |
+| L3 | rel kuningan 4 px `--bb-brass-rail` di tepi depan (`::after` di dasar papan), paku di ujung rel | bingkai 2 px `--gc-bevel-bronze`, bibir `0 4px 0 var(--gc-bronze-4)` |
+| L4 | tombol | gambar stempel + nama 12 px (2 baris di U1, U3; 1 baris di U2) |
+| L5 | tidak ada | terpilih: bingkai `--gc-bevel-gold` + `--gc-glow-active`, tanpa `translateY` |
+
+Gambar stempel mengikuti tombol: tinggi kanvas `min(72 %, 64px)` tinggi tombol, lebar `min(90 %, 120px)`; kanvas
+sumber tetap 120x92 dari `thumbnail()`. Hasil: U1 kira-kira 59x45, U2 43x33, U3 120x49 (luas gambar >= 30 % luas
+tombol di ketiga ukuran, hukum N9).
+
+Keadaan: diam, terpilih, tertekan (3 px). Panah Sebelumnya/Berikutnya = tombol umum 7.6. Jumlah stempel yang tampil
+tetap (3 di U1 dan U2, 5 di U3).
+
+### 7.10 Dialog: Katalog, Karya (pengganti "Simpan karya"), Wajah
+
+Sekarang: panel `--strip` bergaris tinta 2 px, bilah atas `--strip` bergaris bawah.
+
+| Lapisan | Panel | Bilah atas | Kartu isi (map, wajah, slot karya) |
+|---|---|---|---|
+| L1 | `--gc-parch` -> `--gc-parch-lo` | `--bb-wood-grain` di atas `--bb-bevel-wood` | `--gc-parch` |
+| L2 | `--gc-emboss` | `--bb-plank-edge` | `--gc-emboss` |
+| L3 | bingkai 4 px `--bb-bevel-wood`, paku 4 sudut, radius 18 | tidak ada (bagian dari bingkai) | bingkai 2 px `--gc-bevel-bronze`, bibir `0 4px 0 var(--gc-bronze-4)` |
+| L4 | isi | judul krem `--bb-on-wood` di kayu (5,35; judul 22 px Fredoka, teks besar) | gambar + nama tinta |
+| L5 | tidak ada | tidak ada | terpilih (tab wajah aktif, map terbuka, karya yang sedang dibuka): emas + `--gc-glow-active` |
+
+Latar `dialog::backdrop` tetap `#211611c9`, tanpa blur (tanpa glassmorphism).
+
+Katalog: setiap kartu map mendapat gambar stempel pertama di map itu (`thumbnail(first)`, aturan yang sekarang hanya
+dipakai untuk "Wajah", `bengkel-balok.js:1585`), jadi 25 dari 25 kartu bergambar. Kartu map angka menampilkan stempel
+angka itu (misalnya map "7" menampilkan balok 7). Tinggi kartu disamakan 96 px (sekarang baris pertama 100 px, sisanya
+56 px, yang membuat "0" dan "1" terlihat seperti kotak kosong).
+
+Karya: lihat 8.5. Wajah: struktur sama (tab, kisi 24 wajah, Racik), hanya material. Gagang ukuran wajah
+(`#face-handle`) = plat `--bb-plate` dengan bingkai `--gc-bevel-bronze` dan tombol umum 7.6; angka ukuran "100%" =
+lencana emas seperti 7.4.
+
+Ukuran dialog tetap `min(650px, 100% - 20px)`, tinggi `86dvh`. Bilah atas 64 px. Kartu: katalog `minmax(96px, 1fr)`
+x 96 px; wajah 88 x 76 (sekarang); karya 3 kolom di U3 dan U2, 1 kolom di U1 (8.5).
+
+## 8. Perbaikan produk
+
+Setiap butir punya hukum di bagian 11.
+
+### 8.1 Alat yang jelas untuk anak 4-7 tahun
+
+Masalah: 14 tombol ikon dengan label 11 px (di U2 tanpa label). Anak belum lancar membaca. Alat yang tertinggal
+terpilih (misalnya Hapus) membuat ketukan berikutnya menghapus, dan anak tidak tahu kenapa.
+
+Perubahan:
+1. Kelompok alat dengan alur pahat (7.2): bentuk rel menunjukkan "ini membuat, ini memindah, ini mengubah, ini melihat".
+2. Papan baca menunjukkan ikon alat aktif dan berganti warna bingkai per jenis alat (7.4): Hapus = merah tembaga.
+3. Label rel 12 px (dari 11), berat 800, tinta di perkamen (15,1).
+4. Petunjuk sekali per alat (8.3).
+5. Kembali ke Cap: setelah alat Ambil dipakai sekali (warna dan bentuk diambil), alat kembali ke Cap secara otomatis.
+   Sekarang `pickUp()` sudah memanggil `select(index)` yang memanggil `setTool('stamp')` bila stempel dikenal; aturan
+   ini dijadikan pasti untuk semua hasil Ambil yang berhasil. Alat lain tetap terpilih sampai diganti (anak memang
+   bisa ingin menghapus beberapa balok).
+
+### 8.2 Umpan balik pada setiap ketukan
+
+Tabel kontrol: sekarang dan sesudah. "Visual" = tekan 3 px + perubahan keadaan. "Bunyi" = satu sumber suara (bila
+suara nyala). "Pengumuman" = `#announce`.
+
+| Kontrol | Sekarang | Sesudah |
+|---|---|---|
+| Alat di rel (8 + Kisi, Malam) | tekan 2 px, latar kuning, tanpa bunyi | tekan 3 px, emas + cahaya, bunyi "klik" (`tock(.35)` dengan pelolos rendah 900 Hz), pengumuman nama alat |
+| Jatuh | tekan, jatuh atau pesan "Semua balok sudah berdiri", nada 262 | sama + jatuh baru 8.7 |
+| Besar, Kecil, Tengah | tekan, kamera meluncur 180 ms, tanpa bunyi | + nada pendek naik (Besar 523) atau turun (Kecil 392), Tengah 440 |
+| Panah | tekan, kamera meluncur, tanpa bunyi | + `tock(.3)` |
+| Pot | tekan, outline tinta, tanpa bunyi | tekan, cincin emas, bunyi "celup": nada 330 -> 494 dalam 90 ms (osilator yang sama dengan `tone`, frekuensi diubah `linearRampToValueAtTime`) |
+| Stempel di rak | tekan, naik 5 px, tanpa bunyi | tekan, bingkai emas, `tone(587)` |
+| Corak | teks berganti, tanpa bunyi | + contoh corak berganti (7.6), `tone(659)` |
+| Urungkan | memudar/muncul, dua nada turun (ada) | sama |
+| Hapus semua | "Ketuk lagi", tanpa bunyi; ketukan kedua menghapus tanpa bunyi | ketukan pertama: muka merah tembaga + `tone(294)`; kedua: semua balok memudar 140 ms (pakai `gone`) + dua nada turun |
+| Katalog, Karya, Wajah (buka dialog) | dialog muncul, tanpa bunyi | + `tock(.35)` |
+| Kertas (Cap) | balok muncul, nada naik, ketukan kayu, cincin emas (ada) | sama |
+| Kertas (Hapus) | balok memudar, nada 196 (ada) | sama |
+
+Aturan: satu ketukan = paling banyak satu bunyi pendek (kecuali urutan yang sudah ada: urungkan dua nada, lencana
+empat nada). Volume puncak `tone` tetap 0,075, `tock` paling banyak 0,2. Suara mati = 0 sumber suara (fungsi
+`muted()` yang ada). Hukum N14.
+
+### 8.3 Petunjuk sekali per alat
+
+Saat anak memilih sebuah alat untuk pertama kalinya (per anak, kunci avatar `bengkel-balok-hints`, daftar nama alat),
+`notice()` menampilkan satu kalimat pendek dan `say()` mengucapkannya ke pembaca layar:
+
+| Alat | Kalimat |
+|---|---|
+| Cap | "Ketuk kertas untuk menaruh balok" |
+| Wajah | "Pilih wajah, lalu ketuk balok" |
+| Pindah | "Seret satu balok ke tempat baru" |
+| Menara | "Seret menara, semua balok ikut" |
+| Hapus | "Ketuk balok untuk menghapusnya" |
+| Ambil | "Ketuk balok untuk mengambil warna dan bentuknya" |
+| Geser | "Seret kertas untuk melihat ke samping" |
+
+Pilihan kedua dan seterusnya: tidak ada petunjuk. Putar, Jatuh, Besar, Kecil, Tengah, Kisi, Malam adalah aksi dengan
+hasil yang langsung terlihat; tidak diberi petunjuk. Hukum N13.
+
+### 8.4 Panduan saat pertama dibuka
+
+Masalah: kertas kosong, tidak ada yang memberi tahu apa yang diketuk (2.6).
+
+Perubahan: bila slot sekarang kosong dan anak belum pernah menaruh balok (kunci avatar `bengkel-balok-guided` belum
+ada):
+- kanvas menggambar bayangan stempel aktif di sel (0, 2) (tepat di atas lantai) dengan cahaya emas di sekelilingnya
+  (`--gc-glow-tip` diterjemahkan ke `shadowBlur` kanvas 0 di siang hari: tidak; cahaya digambar sebagai cincin emas
+  2 px alpha 0,6, bukan blur, supaya murah);
+- sebuah jari sederhana (jalur kanvas: lingkaran ujung jari dan badan jari, tinta dengan isi krem, bukan putih)
+  mengetuk sel itu setiap 1600 ms: turun 6 px, bayangan stempel berkedip ke alpha 0,8, naik lagi;
+- pemberitahuan "Ketuk kertas untuk menaruh balok" tetap tampil (tidak hilang setelah 2,7 dtk);
+- bayangan stempel memakai warna dan corak yang sedang dipilih, jadi memilih pot langsung terlihat di panduan.
+
+Selesai: balok pertama ditaruh di mana pun -> panduan berhenti, kunci disimpan, pemberitahuan biasa (lencana balok
+pertama) mengambil alih. Muat ulang tidak menampilkan panduan lagi. "Hapus semua" tidak menghidupkan panduan lagi.
+
+Gerak dikurangi: jari dan bayangan diam (tanpa ketukan berulang), pemberitahuan tetap. Panduan memakai loop 30
+bingkai per detik yang sudah ada (`live()`) hanya selama panduan tampil, dan berhenti saat tab tersembunyi.
+
+`render_game_to_text()` mendapat bidang `guide: 0|1`. Hukum N12.
+
+### 8.5 Menyimpan dan membuka karya
+
+Masalah: dialog "Simpan karya" berisi `<select>` yang sebenarnya membuka karya; tidak ada gambar karya; "Simpan"
+hanya konfirmasi; unduhan memotong karya (2.6).
+
+Perubahan: tombol Simpan (ikon, di baki) membuka lembar **Karya** (dialog yang sama, `#save-dialog`, judul "Karya"):
+- tiga kartu karya (pengganti `<select>`), masing-masing: gambar karya (kanvas 160x110, karya digambar utuh dan pas
+  di kartu dengan `drawStamps` pada kamera yang menghitung batas semua stempel), lencana jumlah kotak (7.4), nama
+  "Karya 1/2/3";
+- kartu karya yang sedang dibuka: bingkai emas + cahaya + tulisan kecil "Sedang dibuka" tinta;
+- kartu karya kosong: gambar kertas kosong dengan garis lantai dan tanda tambah tinta, tulisan "Karya baru". Ini
+  tindakan (membuka slot kosong untuk mulai baru), bukan kotak kosong;
+- mengetuk kartu lain: karya sekarang sudah tersimpan otomatis (`change()` -> `save()`), lalu karya itu dibuka
+  (logika `slot.onchange` yang sekarang dipindah ke fungsi `openSlot(n)`), dialog tertutup, pemberitahuan
+  "Karya 2 dibuka", `tock()`;
+- tombol "Simpan" (utama, emas): menyimpan (sudah otomatis, tetap dipanggil), kartu yang sedang dibuka berkilau 400 ms
+  (opacity), pemberitahuan "Karya tersimpan", lencana `karya_disimpan` (aturan sekarang);
+- tombol "Unduh gambar": 8.6;
+- baris lencana bengkel (8.8).
+
+Elemen `<select id="slot">` dihapus. `slot`, `slots`, `SAVE_KEY`, format simpan tidak berubah; data lama terbuka sama.
+Hukum N16.
+
+### 8.6 Unduh gambar utuh
+
+`exportPNG()` menggambar seluruh karya: batas semua sel stempel + 1 sel tepi, dengan ukuran sel `camera.zoom`
+(paling sedikit 24 px, paling besar 48 px) dan sisi terpanjang paling banyak 2048 px (sel diperkecil bila perlu).
+Latar kertas `--bb-paper`, kisi tidak digambar (sekarang juga tidak), garis lantai digambar bila lantai ada di dalam
+batas. Karya kosong: tombol "Unduh gambar" mati dengan teks "Belum ada balok". Nama berkas tetap `bengkel-balok.png`.
+Hukum N17.
+
+### 8.7 Rasa Jatuhkan (PRD-86)
+
+Masalah: semua balok jatuh 420 ms apa pun jaraknya, mendarat bersamaan tanpa pantul, satu ketukan kayu (2.6).
+
+Perubahan (hanya tampilan dan bunyi; `core.settle` tidak berubah, satu langkah urungkan tetap):
+- waktu jatuh per stempel `t = 220 ms x sqrt(baris turun)`, paling lama 600 ms (1 baris 220 ms, 4 baris 440 ms,
+  7 baris 582 ms); gerak tetap `k * k` (makin cepat) dan tetap `translate` di kanvas;
+- mendarat: balok memampat 120 ms (`scale(1.06, .9)` dari kaki balok, lalu kembali dengan `ease`), wajah ikut
+  memampat (sudah satu stempel dengan baloknya di `drawStamps`);
+- debu: 4 partikel kotak kecil warna `--bb-wood-hi` alpha 0,6 di kedua kaki balok, 260 ms (pakai `addFx` dengan jenis
+  baru `dust`, gaya yang sama dengan percikan);
+- bunyi: satu `tock()` per waktu mendarat yang berbeda (balok yang mendarat dalam 30 ms yang sama digabung), kekuatan
+  `0,5 + 0,1 x baris` paling banyak 1; nada 262 saat diketuk tetap;
+- kamera tidak bergerak;
+- `render_game_to_text().falling` tetap 1 selama ada yang jatuh (gate PRD-86 G2-motion); bidang baru `landings`
+  (jumlah pendaratan yang sudah terjadi pada ketukan terakhir) dan `squash` (jumlah balok yang sedang memampat).
+
+Gerak dikurangi: langsung, tanpa pampat, tanpa debu, satu `tock()`. PRD-86 G2-motion: total 300-700 ms termasuk
+ketukan; jatuh terpanjang di adegan gate PRD-86 adalah 2 baris (311 ms) + pampat 120 ms = 431 ms, tetap di dalam
+batas. Hukum N15.
+
+### 8.8 Alur hadiah
+
+Sekarang: 10 lencana (`BADGES`); lencana baru = pemberitahuan + medali emas jatuh di kanan atas kertas + percikan +
+empat nada + kiriman `DuniaEmit('reward')` ke buku koleksi bersama (PRD-22). Anak tidak bisa melihat lencana Bengkel
+di dalam Bengkel.
+
+Perubahan:
+1. Pemberitahuan lencana tidak menutupi bangunan (7.5).
+2. Medali yang sudah ada mendapat bingkai `--gc-gold-4` 3 px (dari tinta) dan sorot krem (dari `#ffe9a8`, sudah krem).
+3. Lembar Karya punya baris "Lencana bengkel": 10 medali kecil 36 px dalam satu baris yang membungkus. Yang sudah
+   didapat: medali emas dengan bintang tinta; yang belum: medali besi `--gc-bevel-iron` dengan bintang `--gc-iron-3`,
+   tanpa gembok. Angka "3 dari 10" sebagai lencana emas (7.4). Mengetuk medali menampilkan namanya di pemberitahuan
+   (`BADGES[id]`) dan `tone(659)`. Ini hanya membaca `earned()` yang sudah ada.
+4. Tidak ada lencana baru, tidak ada angka yang berubah.
+
+Hukum N16 (baris lencana) dan N18 (pemberitahuan).
+
+### 8.9 Warna cat dan penggeser warna
+
+Keputusan:
+- **Ungu dibuang**, diganti **Cokelat** (`#AF4407`). Alasan: aturan pemilik tanpa violet menang. Cokelat dipilih
+  karena delapan pot tetap delapan (tata letak 4 x 2 dan 8 x 1 tetap), cokelat belum ada di palet, dan cocok dengan
+  meja kayu (balok kayu, tanah, batang pohon untuk karya anak). Merah muda tetap ada sebagai warna "ungu-ish" yang
+  sah (hue 323, di luar 235-300).
+- **Hijau diturunkan saturasinya** dari 92 % ke 58 % untuk rona 75-165 di `color()`. Alasan: aturan tanpa hijau neon.
+  Ambang PRD-87 M4 (hue 75-165, saturasi >= 70 %, L >= 55 %) dipakai sama. Dengan 58 % tidak ada kecerahan yang
+  melewati ambang. Hijau tetap hijau daun terang (`#62CE46`), tinta di atasnya 9,06.
+- **Penggeser "Warna"** tidak bisa lagi memilih rona 235-300: `max` penggeser menjadi 82; nilai penggeser `v`
+  disimpan sebagai `hue = v < 66 ? v : v + 18` (66 -> 84, 82 -> 100); keluaran angka tetap menunjukkan `v`.
+  Balok lama yang tersimpan dengan `hue` 66-83 tetap sah (`validStamp` tidak diubah) dan digambar dengan rona yang
+  dijepit: di bawah 267,5 derajat menjadi 230 (biru), di atasnya 305 (magenta). Jadi karya lama yang ungu terlihat
+  biru atau magenta, tidak hilang dan tidak rusak.
+- **Toska** tetap (hue 180, di luar pita hijau dan violet). Lihat 15, K3.
+
+`color(h, b)` baru (satu fungsi, dipakai pot, balok, thumbnail, ekspor):
+`deg = h * 3.59`; `deg` di [235, 267.5) -> 230; di [267.5, 300) -> 305; `sat = 75 <= deg < 165 ? 58 : 92`;
+`L = clamp(54 + b * .7, 18, 92)`. Hukum N2, N3 menguji seluruh 101 x 101 pasangan `(h, b)`.
+
+### 8.10 Ukuran sentuh
+
+- Semua kontrol tetap >= 48 px (sekarang sudah; dijaga).
+- Kotak kisi pertama di HP: `zoom` awal = `clamp(round(min(w, h) / 9), 40, 52)` di layar dengan sisi pendek kertas
+  < 360 px (U1: 266 / 9 = 30 -> 40), aturan sekarang di layar lain (U2 36 -> 40 juga karena sisi pendek 326 < 360;
+  U3 52 tetap). Satu kotak 40 px = jari anak masih kena dengan toleransi 1 kotak; kertas U1 tetap menampilkan
+  6,6 kotak mendatar dan 11 tegak. Penggeser perbesaran tetap 12-72. Gate PRD-86 memakai kolom -1..2 (4 kotak
+  = 160 px < 266) dan tetap jalan.
+- Tombol medali di lembar karya 36 px berada di dalam baris yang bisa diketuk 48 px tinggi (kotak sentuh 48 x 48,
+  medali digambar 36 di tengah).
+
+### 8.11 Performa tablet Android murah
+
+Masalah terukur di 2.7: satu tokoh hidup = 31-71 % utas utama, kira-kira 39 layout per detik.
+
+Perubahan (tanpa mengubah tampilan):
+1. `render()` menulis `#coords`, `#count`, `#stamp-name` hanya bila teksnya berubah (simpan teks terakhir).
+   `updateHandle()` menyimpan lebar dan tinggi gagang setelah tampil atau berubah ukuran (bukan membaca
+   `offsetWidth`/`offsetHeight` tiap bingkai); kunci `handleKey` yang ada tetap dipakai.
+2. Lapisan diam disimpan: kisi, lantai, dan semua stempel yang bukan bagian tokoh hidup digambar ke satu kanvas
+   luar layar (`OffscreenCanvas` bila ada, kalau tidak `document.createElement('canvas')`), dengan kunci
+   `state.stamps` (identitas), `camera`, `night`, `grid`, ukuran, `pattern` animasi (stempel `pattern === 4` kilau
+   tetap digambar per bingkai, bukan dari cache). Bingkai tokoh hidup = `drawImage(cache)` + tokoh + efek.
+3. `devicePixelRatio` dibatasi 2 untuk kanvas utama (`Math.min(devicePixelRatio, 2)`). HP dengan DPR 3 tetap tajam
+   cukup; kanvas U3 di DPR 3 sekarang 3444 x 1734 px per bingkai.
+4. CSS material statis: 0 animasi berulang di CSS. Satu-satunya denyut (panduan) ada di kanvas dan hanya selama
+   panduan tampil.
+5. Interval 60 ms untuk kedip wajah (`setInterval`, `bengkel-balok.js:731`) tetap, tetapi berhenti bila tidak ada
+   wajah (sekarang tetap berjalan dan memfilter stempel tiap 60 ms).
+
+Hukum N20, N21, N22.
+
+## 9. Gerak
+
+Hanya `transform` dan `opacity` di CSS; di kanvas hanya posisi, skala dan alpha. `box-shadow` dan `filter` tidak
+dianimasikan berulang.
+
+| Apa | Kapan | Properti | Durasi | Kurva | Ulang | Gerak dikurangi |
+|---|---|---|---|---|---|---|
+| Tombol tertekan | `:active` | transform 3 px, box-shadow bibir | 90 ms masuk, 140 ms keluar | `--gc-ease` | sekali per tekan | sama (umpan balik wajib) |
+| Cahaya terpilih masuk/keluar | ganti `aria-pressed` | opacity `::after` cahaya | 180 ms | `--gc-ease` | sekali | langsung |
+| Pemberitahuan masuk | `notice()` | opacity + translateY 8 px (ada) | 160 ms | `cubic-bezier(.23,1,.32,1)` | sekali | opacity saja |
+| Lembar dialog | buka/tutup | opacity + translateY 12 px (ada untuk Wajah, diperluas ke Katalog dan Karya) | 150 ms | sama | sekali | opacity 80 ms |
+| Panduan (kanvas) | pertama dibuka | jari turun 6 px, alpha bayangan .45 -> .8 | 1600 ms | ease-in-out | sampai balok pertama | diam |
+| Balok muncul (ada) | menaruh | skala .6 -> 1 | 160 ms | `ease` kubik | sekali | langsung |
+| Jatuh (baru) | Jatuhkan | translate, `k*k` | 220 ms x sqrt(baris), <= 600 ms | percepatan | sekali | langsung |
+| Pampat mendarat (baru) | akhir jatuh | skala 1,06 x 0,9 -> 1 | 120 ms | `ease` | sekali | tidak ada |
+| Debu (baru) | akhir jatuh | posisi, alpha | 260 ms | `ease` | sekali | tidak ada |
+| Kilau karya tersimpan | Simpan | opacity `::after` | 400 ms | `--gc-ease` | sekali | tidak ada |
+| Medali, percikan, angka menara, tokoh hidup (ada) | seperti sekarang | seperti sekarang | seperti sekarang | seperti sekarang | seperti sekarang | seperti sekarang (sudah ada) |
+
+Batas: paling banyak 1 loop kanvas berjalan (loop `live()` yang ada, 30 bingkai per detik) dan hanya bila ada tokoh,
+balok kilau, atau panduan. 0 animasi CSS berulang di halaman diam (`document.getAnimations()` kosong saat tidak ada
+pemberitahuan dan dialog).
+
+## 10. Anggaran performa
+
+Target perangkat: tablet Android murah (4 inti Cortex-A53, GPU Mali kelas bawah). `adb devices` kosong (README PRD),
+jadi wakilnya Chrome tanpa kepala dengan CPU diperlambat 4x, ditambah angka struktural.
+
+| Ukuran | Sekarang (2.7) | Batas |
+|---|---|---|
+| Waktu tugas utas utama, adegan 39 kotak + 1 tokoh, diam 4 dtk, CPU normal | 314 ms/dtk | <= 120 ms/dtk |
+| Sama, CPU 4x | 711 ms/dtk | <= 350 ms/dtk |
+| Layout dalam 4 dtk diam dengan tokoh | 120-156 | <= 2 |
+| Hitung gaya dalam 4 dtk diam dengan tokoh | 120-160 | <= 8 |
+| Waktu tugas, kertas kosong tanpa panduan, CPU normal | 37 ms/dtk | <= 40 ms/dtk |
+| Waktu tugas, panduan tampil, CPU 4x | belum ada | <= 200 ms/dtk |
+| Jatuhkan 13 balok 1 baris, CPU 4x: p95 jarak bingkai / terpanjang | 33 / 67 ms (1 kali jalan) | <= 34 / <= 50 ms (median 3 jalan) |
+| Animasi CSS berjalan di halaman diam | 0 | 0 |
+| `mix-blend-mode`, `backdrop-filter`, `filter` di kontrol | 0 | 0 |
+| Lapisan `background` per elemen / entri `box-shadow` per elemen | 1 / 1 | <= 4 / <= 4 |
+| Elemen DOM halaman | 223 | <= 240 (sumur stempel, kartu karya, medali lencana di dialog tertutup) |
+| Berkas baru yang diunduh | 0 | 1 (`dunia-material.css`, dipakai bersama Duel Kartu); 0 gambar |
+| Backing store kanvas utama U3 di DPR 3 | 3444 x 1734 | <= 2296 x 1156 (DPR dibatasi 2) |
+
+Cara mengukur (gate N20-N22): server statis di port bebas, satu browser, kunci browser bersama; adegan dibangun dengan
+ketukan sentuh nyata; CDP `Performance.getMetrics` selisih 4 dtk; `Emulation.setCPUThrottlingRate` 1 dan 4; tiga
+kali, median; kode lama diukur di menit yang sama dari worktree terpisah (A/B), karena satu angka lepas tidak cukup.
+
+## 11. Hukum
+
+Gate baru: `tools/qa-prd88-bengkel-material.mjs` (puppeteer, ketukan sentuh nyata untuk kertas, mouse ditahan untuk
+keadaan tertekan karena sentuhan CDP yang ditahan tidak memicu `:active` di Chrome tanpa kepala, ukuran U1-U3 + 800x1280
++ 1000x656, `QA_BASE`, satu baris PASS/FAIL per hukum, gaya `qa-prd86`). Bagian statis: `--static` (tanpa browser).
+Dijalankan dari `tools/ci-verify.sh` di samping gate Bengkel yang ada dan dari `tools/run-gates.mjs`. Rekaman kotak
+tata letak v65.98: `tools/qa-prd88-layout-baseline.json`.
+
+Setiap hukum harus merah dulu: di kode v65.98, atau (bila v65.98 sudah memenuhinya) pada mutasi sengaja yang ditulis
+di kolom terakhir.
+
+| Hukum | Klaim | Perintah / bukti | Merah dulu |
+|---|---|---|---|
+| N1 | 44 token PRD-87 di 5.2 dan 32 token `--bb-*` di 5.4 terdefinisi (nilai terhitung tidak kosong) pada `document.documentElement` halaman Bengkel, siang dan malam; `dunia-material.css` dimuat sekali sebelum `bengkel-balok.css`; 0 hex lepas di `bengkel-balok.css` di luar blok alias; warna kertas kanvas pada piksel (5, 5) dari tepi dalam bingkai sama dengan `--bb-paper` (+-2 per kanal) | `node tools/qa-prd88-bengkel-material.mjs --static` + probe `getPropertyValue` + sampel piksel | v65.98: berkas tidak ada, 0 dari 76 token |
+| N2 | Tidak ada violet: untuk semua `h` 0-100 dan `b` -50..50, `color(h, b)` tidak di hue 235-300 dengan saturasi >= 25 %; tidak ada warna terhitung, stop gradien, atau box-shadow violet di halaman (pemindai pita hue `qa-prd74-shell-palette.mjs`); `POTS` tidak punya hue 66-83; penggeser "Warna" pada setiap nilai menghasilkan `hue` di luar 66-83 | evaluasi `color` lewat test seam `BengkelView.color` + pemindai | v65.98: pot Ungu `#941EF6` (273 derajat); `color(76, 0)` violet |
+| N3 | Tidak ada hijau neon: `color(h, b)` untuk semua pasangan dan semua warna terhitung tidak di hue 75-165 dengan saturasi >= 70 % dan L >= 55 % | sama | v65.98: `color(30, 2)` = hsl(108, 92 %, 55,4 %) |
+| N4 | Tidak ada garis putih: tidak ada `box-shadow` spread, `border`, atau `outline` (kecuali `:focus-visible`) dengan warna L >= 90 %, saturasi <= 20 %, alpha >= 0,5 pada elemen terlihat; pada kanvas, cincin efek dan medali tidak memakai warna L >= 90 % saturasi <= 20 % (pindai `drawFx`, `drawMedal` lewat `getImageData` di tepi cincin) ; `node tools/qa-white-outline.mjs` tetap lulus | probe + gate yang ada | Mutasi: tanam `.pots button { box-shadow: 0 0 0 3px #fff }`, gate harus gagal |
+| N5 | Tidak ada hover lift: `grep -c ':hover'` = 0 di `bengkel-balok.css` dan `dunia-material.css`; mouse di atas setiap tombol tidak mengubah `transform` atau `box-shadow` | grep + probe | Mutasi: tanam `button:hover { transform: translateY(-2px) }`, gate harus gagal |
+| N6 | Tertekan jelas: mouse ditahan di setiap tombol rel, header, baki, pot, rak, panah, dialog: kotak turun >= 3 px (dari `transform`) dan bibir bawah berkurang >= 2 px; dilepas, kembali dalam <= 200 ms | probe `page.mouse.down` | v65.98: turun 2 px (`translateY(2px)`), gagal batas 3 px |
+| N7 | Target sentuh >= 48 px untuk semua kontrol terlihat di 5 ukuran dan di 3 dialog terbuka; kotak kisi awal >= 40 px di U1 dan U2 | probe + `render_game_to_text().camera.zoom` | v65.98: zoom awal U1 30, U2 36 |
+| N8 | Kontras teks >= 4,5 dari piksel render (metode `qa-game-a11y`: screenshot kedua dengan teks transparan) untuk semua teks di header, rel, papan baca, pemberitahuan, baki, rak, dialog, siang dan malam; objek grafis (pot terhadap rak pot, ikon) >= 3 | fungsi kontras `qa-game-a11y` | Mutasi: label rel krem di `--bb-wood-hi` (3,67), gate harus gagal |
+| N9 | Tidak ada ruang mati: setiap rel, ruang di bawah tombol terakhir <= 16 px atau <= 5 % tinggi rel; setiap baris baki, kontrol + wadah berbingkai menutup >= 92 % lebar dalam baki; luas gambar stempel rak >= 30 % luas tombolnya; 25 dari 25 kartu map katalog punya kanvas | probe | v65.98: rel kanan U1 132 px, rel kiri U2 118 px, rel kanan U3 223 px; celah baki U3 294 px; gambar rak U3 15 %; katalog 1 dari 25 |
+| N10 | Tata letak tetap: kotak `header`, `.rail` x 2, `#world`, `.readout`, `.tray`, `.shelf`, `#shelf-items` di 5 ukuran dalam +-6 px dari rekaman v65.98; `.dpad` dan `#pots` dalam +-10 px (pengecualian tertulis 7.7, 7.8); urutan tombol di DOM sama; `qa-prd84` P6 tetap hijau | probe vs `tools/qa-prd88-layout-baseline.json` | Mutasi: `#world` digeser 20 px, gate harus gagal |
+| N11 | Lapisan ada: header, rel, bingkai kertas, papan baca, rak pot, rak, panel dialog masing-masing punya >= 2 lapisan `background-image` (tekstur atau gradien + bevel `border-box`) dan >= 1 `box-shadow` inset; setiap elemen <= 4 lapisan background, <= 4 box-shadow; kontras luminans serat kayu dalam sampel 64x64 header <= 0,12; bingkai kertas `pointer-events: none` dan ketukan di sel tepi (kolom pertama yang terlihat) tetap menaruh balok | probe computed style + sampel piksel + ketukan | v65.98: header 0 `background-image` |
+| N12 | Panduan pertama: anak baru, slot kosong -> `guide: 1`, pemberitahuan "Ketuk kertas untuk menaruh balok" tetap ada setelah 4 dtk, piksel bayangan stempel di sel (0, 2) berbeda dari kertas; ketukan pertama di mana pun -> `guide: 0`, kunci `bengkel-balok-guided` tersimpan per avatar; muat ulang -> `guide: 0`; anak kedua (avatar lain) -> `guide: 1`; gerak dikurangi -> dua screenshot berjarak 800 ms identik di area panduan | probe + `render_game_to_text` | v65.98: tidak ada bidang `guide`, pemberitahuan kosong saat dibuka |
+| N13 | Petunjuk alat: memilih Hapus pertama kali menampilkan "Ketuk balok untuk menghapusnya"; memilih lagi tidak; 7 alat di 8.3 masing-masing tepat sekali per anak; tersimpan lintas muat ulang | probe | v65.98: memilih Hapus tidak menampilkan apa pun |
+| N14 | Umpan balik: setiap kontrol di tabel 8.2, diketuk dengan suara nyala, memulai tepat jumlah sumber suara yang tertulis (hitung panggilan `start` pada `AudioScheduledSourceNode` lewat pembungkus prototipe), dan mengubah keadaan yang terbaca di DOM atau `render_game_to_text` dalam <= 100 ms; suara mati -> 0 sumber suara | probe | v65.98: memilih alat 0 sumber, pot 0, Besar 0, panah 0 |
+| N15 | Jatuhkan: adegan dengan satu balok melayang 1 baris dan satu 4 baris: balok 1 baris mendarat lebih dulu (`landings` 1 sebelum 2); jatuh terpanjang <= 600 ms + 120 ms pampat; `squash` > 0 pada bingkai setelah mendarat; 2 `tock` terdengar (pembungkus audio) pada waktu yang berbeda >= 80 ms; gerak dikurangi: langsung, `squash` 0, 1 `tock`; semua hukum `qa-prd86` dan G1 `test-bengkel-core` tetap hijau | probe + gate yang ada | v65.98: kedua balok selesai di 420 ms yang sama, tidak ada `landings`/`squash`, 1 `tock` |
+| N16 | Karya: lembar Karya tanpa `<select>`; 3 kartu; kartu karya berisi balok punya piksel bukan-kertas > 0 di kanvasnya, kartu kosong bertuliskan "Karya baru"; membuka karya 2 lalu karya 1 mengembalikan stempel karya 1 identik byte (`JSON.stringify`); kartu yang sedang dibuka bercahaya emas; baris lencana menampilkan 10 medali dan angka yang sama dengan `earned().length` | probe | v65.98: dialog punya `<select id="slot">`, 0 kanvas |
+| N17 | Unduhan utuh: karya dengan satu balok digeser ke luar layar (panah 20 kali) -> PNG yang diunduh (ditangkap lewat `URL.createObjectURL`) berukuran >= batas sel x zoom dan piksel di posisi balok itu bukan warna kertas | probe | v65.98: PNG seukuran kertas, balok di luar layar tidak ada |
+| N18 | Pemberitahuan tidak menutupi bangunan: setelah membangun 5 kotak di lantai dan memicu lencana, kotak `#notice` tidak berpotongan dengan kotak layar semua sel balok, di 5 ukuran | probe (kotak sel dihitung dari `stamps` + `camera`) | v65.98 U2: `#notice` [118,324,340,56] memotong sel baris 2 |
+| N19 | Rak: stempel terpilih ditandai bingkai emas dan cahaya, `transform` `none`; >= 3 stempel utuh di layar (P6 tetap) | probe | v65.98: terpilih `translateY(-5px)` |
+| N20 | Performa diam: adegan 39 kotak + 1 tokoh, CPU 4x, waktu tugas <= 350 ms/dtk; CPU normal <= 120 ms/dtk; layout <= 2 dan hitung gaya <= 8 dalam 4 dtk; median 3 jalan; tidak lebih buruk dari kode lama di menit yang sama | CDP `Performance.getMetrics` | v65.98: 711 dan 314 ms/dtk, 120-156 layout |
+| N21 | Performa jatuh: 13 balok jatuh 1 baris, CPU 4x, p95 jarak bingkai <= 34 ms, terpanjang <= 50 ms (median 3); kanvas utama `width <= 2 x lebar CSS` | rAF + CDP | v65.98: terpanjang 67 ms (1 jalan; dikunci setelah median 3 di 88a); di DPR 3 lebar kanvas 3 x |
+| N22 | Halaman diam ringan: 0 animasi CSS berjalan (`document.getAnimations()`) saat tidak ada pemberitahuan atau dialog; 0 elemen dengan `mix-blend-mode`, `backdrop-filter`, atau `filter` di luar dialog | probe | Mutasi: tanam `.rail { animation: x 2s infinite }`, gate harus gagal |
+| N23 | Gerak dikurangi: dengan `prefers-reduced-motion: reduce`, 0 animasi berulang, panduan diam, jatuh langsung tanpa pampat dan debu, dialog tanpa geser; tekan tombol tetap 3 px | probe | Mutasi: hapus blok reduced-motion baru, gate harus gagal |
+| N24 | Luring: 0 permintaan ke luar origin selama sesi gate; `games/data/dunia-material.css` (dengan token cache yang sama) ada di daftar halaman `games/bengkel-balok.html` di `games/data/offline-manifest.json`; `git diff --stat` 0 berkas gambar baru; `games/data/bengkel-balok-core.js` git diff kosong | log CDP + `grep` manifes + `git diff` | v65.98 sesudah berkas 87a ada: Bengkel tidak memuatnya dan manifes tidak mendaftarnya; mutasi: tanam `url(https://...)` di `--bb-wood-grain`, gate harus gagal |
+| N25 | Malam: dengan Malam nyala, tidak ada permukaan dongker (luas >= 600 px persegi, L <= 25 %, hue 200-250, saturasi >= 25 %); N8 diulang di mode malam | pemindai PRD-87 M3 + N8 | Mutasi: `--bb-well` malam = `#1B2A3D`, gate harus gagal |
+| N26 | Mata: screenshot 3 ukuran x 8 keadaan (pertama dibuka, panduan, bangunan + lencana, alat Hapus aktif, Jatuhkan di tengah jatuh, Katalog, Karya, Wajah) + siang/malam di U1, semuanya dilihat sendiri, temuan dicatat di bagian Hasil | `QA_SHOTS=<dir> node tools/qa-prd88-bengkel-material.mjs` | tidak berlaku (bukti visual) |
+
+Regresi yang wajib tetap lulus: `node tools/test-bengkel-core.mjs`, `qa-prd62-bengkel.mjs`, `qa-bengkel-reward.mjs`,
+`qa-prd82-bengkel-wajah.mjs`, `qa-prd84-bengkel-polish.mjs` (12/12), `qa-prd85-bengkel-selesai.mjs` (7/7),
+`qa-prd86-bengkel-jatuh.mjs` (20/20), `qa-game-a11y.mjs` (ratchet tidak naik), `qa-white-outline.mjs`, `qa-no-emoji`,
+`bash tools/ci-verify.sh`. Gate Duel Kartu `qa-prd87-material.mjs` M1 juga dijalankan setelah 88a karena 88a menyentuh
+`dunia-material.css`.
+
+Test seam baru (satu baris di akhir `bengkel-balok.js`): `globalThis.BengkelView = { color, paint }` untuk N2/N3 dan
+N1. Tidak mengubah perilaku.
+
+## 12. Rilis bertahap
+
+Satu fase = satu rilis = satu token bump. Fase berikutnya tidak dimulai sebelum fase sekarang live dan dicek di
+github.io dan Vercel. Setiap fase: hukumnya merah di kode lama (atau pada mutasi), hijau di kode baru; screenshot U1-U3
+dilihat. 88a menunggu fase 87a (berkas token) sudah ada di `main`.
+
+| Fase | Isi | Hukum yang dibuktikan | Kira-kira ukuran |
+|---|---|---|---|
+| 88a Fondasi | muat `dunia-material.css`; blok `--bb-*`; selector token `:root` (5.1); alias lama jadi `var()`; `paint()` membaca token untuk kanvas; `color()` baru, pot Cokelat, penggeser tanpa violet; test seam; gate dengan N1-N5, N22, N24, rekaman N10; manifes luring | N1, N2, N3, N4, N5, N10 (rekam), N22, N24, N25 | CSS ~40, JS ~30, data 1 baris |
+| 88b Performa | tulis DOM hanya bila berubah; cache lapisan diam; DPR <= 2; interval kedip berhenti tanpa wajah; ukur A/B median 3 | N20, N21 | JS ~50 |
+| 88c Bingkai | header, rel dengan kelompok dan alur, sumur stempel aktif, bingkai kertas, papan baca, pemberitahuan dan penempatannya, tombol umum dengan tekan 3 px | N6, N8, N9 (rel), N10, N11, N18 | CSS ~110, JS ~30, HTML 8 kelas + 1 tombol |
+| 88d Baki | pot (material, rak pot, ukuran U3), panah, tombol baki, Corak dengan contoh, rak stempel dan gambar yang mengikuti tombol | N6, N7 (target), N9 (baki, rak), N19 | CSS ~80, JS ~15 |
+| 88e Dialog dan karya | material dialog, katalog bergambar, lembar Karya (kartu, Simpan, baris lencana), unduh utuh | N9 (katalog), N16, N17 | CSS ~60, JS ~80, HTML dialog Karya |
+| 88f Panduan dan umpan balik | panduan pertama, petunjuk alat, bunyi per kontrol, kotak kisi awal 40 px, kembali ke Cap setelah Ambil, Hapus semua berbunyi | N7 (zoom), N12, N13, N14, N23 | JS ~90 |
+| 88g Jatuh | waktu jatuh per jarak, pampat, debu, tock per pendaratan, bidang `landings`/`squash` | N15, N21 ulang, N23 | JS ~40 |
+
+Performa (88b) sengaja sebelum material (88c-88e): material dan panduan diukur terhadap batas yang sudah tercapai,
+bukan terhadap angka lama yang sudah buruk. Setelah 88g: N1-N26 hijau, bagian Hasil ditambahkan ke PRD ini, status
+README diperbarui.
+
+## 13. Risiko
+
+| Risiko | Akibat | Penanganan |
+|---|---|---|
+| Fase 87a belum selesai atau namanya berubah | 88a tertahan | 88a hanya mulai setelah berkas ada di `main`; N1 membaca nama dari berkas; bila 87a terlambat, 88b (performa) bisa dikerjakan dulu karena tidak butuh token |
+| Selector token PRD-87 terbatas ke `#gc-root` | token tidak ada di Bengkel | 5.1 butir 3: perluasan selector satu baris di 88a, `qa-prd87` M1 dijalankan ulang |
+| Anak yang suka ungu kehilangan warnanya | keluhan | aturan pemilik menang; Merah muda tetap ada; karya lama ungu tetap terlihat (biru/magenta), tidak hilang; keputusan di 15, K1 |
+| Bingkai kertas menutupi balok di tepi | balok di tepi sulit dilihat | bingkai <= 6 px dan ketukan tembus (`pointer-events: none`); N11 menguji ketukan di sel tepi |
+| Rel berkelompok mengubah jarak tombol | jari anak yang hafal posisi meleset | urutan dan kolom tetap; hanya jarak antar kelompok; N10 |
+| Kayu dan logam terasa berat di layar kecil | pemilik menolak | contoh satu layar (U1) dilihat pemilik sebelum 88c (FigCraft atau HTML statis); selera pemilik menang |
+| Cache lapisan diam basi | balok tidak muncul atau muncul dua kali | kunci cache memakai identitas `state.stamps` (selalu objek baru setelah edit, `core.edit`), kamera, malam, kisi, ukuran; gate PRD-62 sampai PRD-86 menangkap balok yang hilang |
+| Bunyi per ketukan terlalu ramai | anak atau orang tua terganggu | satu bunyi pendek per ketukan, volume <= 0,075 nada, tombol suara tetap; pemilik bisa minta dikurangi |
+| Panduan dianggap mengganggu oleh anak yang sudah bisa | jengkel | hanya sampai balok pertama, sekali per anak |
+| Headless bukan tablet | angka performa salah arah | angka struktural (layout, gaya, animasi) tidak bergantung mesin; A/B menit yang sama; tablet diukur saat `adb` tersambung |
+| Sesi lain memakai headless bersamaan | angka frame palsu | kunci browser; median 3 |
+| Gate PRD-86 bergantung pada zoom awal | G2 gagal setelah zoom 40 | kolom -1..2 tetap di dalam kertas U1 (4 x 40 = 160 < 266); dijalankan di 88f |
+
+## 14. Batas jujur
+
+- Performa diukur di Chrome tanpa kepala dengan compositing perangkat lunak dan CPU 4x. Itu wakil, bukan tablet.
+- Angka jatuh di 2.7 satu kali jalan. Batas N21 dikunci setelah median 3 jalan di 88a; bila angka median v65.98 sudah
+  di bawah batas, hukum N21 dijadikan "tidak lebih buruk dari v65.98" dan merahnya lewat mutasi (tambah 30 ms kerja per
+  bingkai saat jatuh).
+- Keadaan tertekan diuji dengan mouse yang ditahan. Sentuhan CDP yang ditahan tidak memicu `:active` di Chrome tanpa
+  kepala (diukur: `transform` tetap `none`). Di HP sungguhan `:active` pada sentuh bergantung pada peramban.
+- Kontras di 5.3 dihitung dari nilai token. Serat kayu dan gradien menggeser warna di bawah teks; N8 memakai piksel
+  render dan angkanya bisa berbeda.
+- Anak 4-5 tahun mungkin belum bisa membaca petunjuk alat. Panduan pertama (gambar jari dan bayangan) tidak butuh
+  membaca; petunjuk alat butuh. Suara bicara di luar lingkup (PRD-55).
+- "Kayu" dan "logam" dibuat dari gradien CSS. Hasilnya lebih sederhana dari ilustrasi kayu sungguhan.
+- Satu ukuran 30 px kotak kisi diganti 40 px di HP. Itu mengurangi luas bangunan yang terlihat sekaligus; anak bisa
+  memperkecil dengan tombol Kecil.
+- Karya lama dengan hue 66-83 berubah warna (biru atau magenta). Datanya tidak berubah; bila aturan violet suatu saat
+  dicabut, warnanya kembali.
+- `notice()` menghindari bangunan dengan kotak batas, bukan bentuk sebenarnya. Bangunan yang memenuhi seluruh kertas
+  tetap bisa tertutup sebagian (kasus ketiga di 7.5).
+
+## 15. Keputusan yang menunggu pemilik
+
+| # | Pertanyaan | Bawaan bila tidak dijawab |
+|---|---|---|
+| K1 | Pot Ungu diganti Cokelat (8.9)? Pilihan lain: Hitam arang, Putih krem, atau Abu batu. | Cokelat |
+| K2 | Tombol Simpan membuka lembar "Karya" dengan gambar tiga karya (8.5), menggantikan dialog dengan daftar pilihan. Setuju? | ya |
+| K3 | Toska (`#1EF6F4`) bukan violet dan bukan hijau, tetapi sangat terang. Tetap, atau diturunkan ke saturasi 70 % (`#20B1B6`)? | tetap |
+| K4 | Nama stempel seperti "Satuan tembaga", "Cincin kosong", "Lencana" sulit untuk anak. Diganti nama yang lebih sederhana di PRD terpisah? | tidak di PRD ini |
+| K5 | Bunyi pendek untuk setiap tombol (8.2). Setuju, atau hanya untuk kertas, pot, dan rak? | setiap tombol |
+
+## 16. Berkas
+
+Diubah:
+- `games/data/dunia-material.css` (dibuat oleh 87a): blok `--bb-*` (5.4); selector token `:root` (5.1); `--gc-ease`
+  dipindah ke sini.
+- `games/bengkel-balok.html`: `<link>` ke `dunia-material.css`; kelas `rail-group-start` pada 7 tombol; tombol
+  `#active-well`; isi `#save-dialog` menjadi lembar Karya (kartu, Simpan, Unduh gambar, baris lencana), `<select>`
+  dihapus; token cache.
+- `games/bengkel-balok.css`: alias lama jadi `var()`; semua aturan komponen bagian 7; blok gerak dikurangi baru;
+  hapus aturan yang digantikan (`outline` pot terpilih, `translateY(-5px)` rak, `opacity .5` tombol mati, garis tinta
+  rel dan bench).
+- `games/bengkel-balok.js`: `paint()`, `color()` baru, `POTS` dengan Cokelat dan kecerahan, penggeser tanpa violet,
+  tulis DOM hanya bila berubah, cache lapisan diam, DPR <= 2, interval kedip berhenti tanpa wajah, penempatan
+  `notice()`, panduan pertama, petunjuk alat, bunyi kontrol, zoom awal 40, kembali ke Cap setelah Ambil, lembar Karya
+  (`openSlot`, kartu, baris lencana), `exportPNG` utuh, jatuh per jarak, pampat, debu, `landings`/`squash`,
+  test seam `BengkelView`.
+- `games/data/offline-manifest.json`: `dunia-material.css` di daftar halaman Bengkel.
+- `tools/ci-verify.sh`, `tools/run-gates.mjs`: sambungan gate baru.
+- `docs/prd/README.md`: baris PRD-88 dan status per fase.
+
+Baru:
+- `tools/qa-prd88-bengkel-material.mjs`: gate N1-N26.
+- `tools/qa-prd88-layout-baseline.json`: rekaman kotak tata letak v65.98 untuk N10.
+
+Tidak berubah (dibuktikan dengan `git diff` kosong): `games/data/bengkel-balok-core.js`,
+`games/assets/bengkel-balok/manifest.json`, `games/data/save-engine.js`, `games/data/dunia-sakuga.js`,
+`games/vendor/sakuga/core.js`, semua berkas gambar.
+
+Dipakai ulang: `drawStamps`, `thumbnail`, `tone`, `tock`, `addFx`, `kick`, `live`, `notice`, `say`, `award`,
+`earned`, `celebrate`, `core.settle`, `core.restore`, `core.serialise`, `avatarScopedGet/Set`, `DuniaEmit`,
+`DuniaPageMute`, `dunia-sakuga.js`, token PRD-87, pemindai pita hue `qa-prd74-shell-palette.mjs`, metode kontras
+`qa-game-a11y.mjs`, `qa-white-outline.mjs`, pola gate `qa-prd86-bengkel-jatuh.mjs`.
