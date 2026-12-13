@@ -1,5 +1,9 @@
 # Dunia Emosi — DESIGN
 
+> Aturan pemilik lintas game (kursi tetap, alur mode-nama-pilihan, pengumuman kejadian, material, gerak mikro,
+> ketepatan isi, musik latar) ada di `documentation and standarization/OWNER_RULES_ALL_GAMES.md`, lengkap dengan
+> matriks per game.
+
 > Diturunkan dari kode yang sudah berjalan (`style.css`, `games/du-buttons.css`,
 > `games/du-hud.css`, `games/g14-hud.css`), bukan dari palet baru. Kalau berkas
 > ini berbeda dari kode, kode yang benar dan berkas ini yang harus diperbarui.
