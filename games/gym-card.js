@@ -67,6 +67,44 @@
     var chosen = S.save && S.save.pack && packById(S.save.pack); if (chosen) return chosen
     try { return typeof getCurrentPackage === 'function' ? getCurrentPackage() : PLAYER_PACKAGES[0] } catch (e) { return { team: [], tier: 'base' } }
   }
+  // owner 2026-12-13: in Lawan Teman each player types a name and picks a trainer face. Girls appear only wearing
+  // hijab (owner rule), so the girl faces are the app's own hijab characters, never a trainer sprite.
+  var AVATARS = [
+    { id: 'player', src: '../assets/Pokemon/trainer/player.webp' }, { id: 'ash', src: '../assets/Pokemon/trainer/ash.webp' },
+    { id: 'brock', src: '../assets/Pokemon/trainer/brock.webp' }, { id: 'clemont', src: '../assets/Pokemon/trainer/clemont.webp' },
+    { id: 'hop', src: '../assets/Pokemon/trainer/hop.webp' }, { id: 'goh', src: '../assets/Pokemon/trainer/goh.webp' },
+    { id: 'hijab-book', src: '../assets/db/lib/tk-char/hijab-girl-book.webp' }, { id: 'hijab-camera', src: '../assets/db/lib/tk-char/hijab-girl-camera.webp' },
+    { id: 'hijab-map', src: '../assets/db/lib/tk-char/hijab-girl-map.webp' }]
+  function avatar (id) { return AVATARS.filter(function (a) { return a.id === id })[0] || AVATARS[0] }
+  function pvpCfg () {
+    var c = S.save.pvp
+    if (!c || !Array.isArray(c.names) || !Array.isArray(c.av)) c = S.save.pvp = { names: ['Pemain 1', 'Pemain 2'], av: ['player', 'hijab-book'] }
+    return c
+  }
+  function cleanName (v, def) { v = String(v || '').replace(/[<>"'`]/g, '').replace(/\s+/g, ' ').trim().slice(0, 12); return v || def }
+  function readNames () {
+    var c = pvpCfg()
+    ;[0, 1].forEach(function (pi) { var el = S.root.querySelector('#gc-nm-' + pi); if (el) c.names[pi] = cleanName(el.value, 'Pemain ' + (pi + 1)) })
+    if (c.names[0].toLowerCase() === c.names[1].toLowerCase()) c.names[1] = cleanName(c.names[1].slice(0, 10) + ' 2', 'Pemain 2')
+  }
+  // a face crop per picture kind: trainer sprites are full bodies, the hijab characters are half portraits
+  function faceFit (src) {
+    if (/\/trainer\//.test(src)) return { z: 2.3, oy: '7%' }
+    if (/tk-char\//.test(src)) return { z: 1.45, oy: '22%' }
+    return { z: 1, oy: '50%' }
+  }
+  // owner 2026-12-13: the card duel plays the gym battle track of Pertarungan Pokemon, quieter (25 %), and follows the
+  // parent's Suara setting
+  var BGM_SRC = '../assets/Pokemon/sound/18 Pok\u00e9mon Gym\uff08\uff11\uff19\uff19\uff17\uff0d\uff11\uff19\uff19\uff18\uff5c\uff2d\uff15\uff17\uff22\uff09 - Satoshi Sakai No Masta - SoundLoadMate.com.mp3', BGM_VOL = 0.25
+  function soundOn () { try { return !(W.DuniaProfile && W.DuniaProfile.soundOn) || W.DuniaProfile.soundOn() } catch (e) { return true } }
+  function bgm (on) {
+    if (on && soundOn()) {
+      if (!S.bgm) { S.bgm = new Audio(BGM_SRC); S.bgm.loop = true }
+      S.bgm.volume = BGM_VOL
+      try { var pl = S.bgm.play(); if (pl && pl.catch) pl.catch(function () {}) } catch (e) {}
+    } else if (S.bgm) S.bgm.pause()
+  }
+  if (W.document) W.document.addEventListener('visibilitychange', function () { if (S.bgm) { if (W.document.hidden) S.bgm.pause(); else if (S.st && S.st.phase !== 'over' && S.root) bgm(true) } })
   function who (p) { return S.mode === 'adv' && p === 0 ? 'Kamu' : S.st.players[p].name }
   var TIER = { base: 1, final: 2, mega: 3 }
   function groupOf (t) { return trainers().filter(function (x) { return x.group === t.group }) }
@@ -218,6 +256,7 @@
     S.root.addEventListener('pointerleave', function () { onMove({ target: S.root }) })
   }
   function exit () {
+    bgm(false)
     if (S.root) { S.root.remove(); S.root = null }
     S.st = null
     if (S.onExit) S.onExit()
@@ -236,19 +275,37 @@
       '<b>' + esc(p.label) + '</b>' +
       (sel ? '<span class="gc-pack-ok" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9.5 16.2 5.3 12l-1.4 1.4 5.6 5.6L21.1 7.4 19.7 6z"/></svg></span>' : '') + '</button>'
   }
+  // owner 2026-12-13: Duel Kartu opens on the mode (Petualangan or Lawan Teman). Petualangan: pick a team, then a gym.
+  // Lawan Teman: both players type a name and pick a face, then player 1 picks a team, then player 2.
   function showStart (step) {
-    S.st = null; step = step || 'team'
-    var cur = step === 'team2' ? S.packs[1] : (S.save.pack || (pack() && pack().id))
+    S.st = null; bgm(false); step = step || 'mode'
+    var pv = S.mode === 'pvp', cfg = pvpCfg()
+    if (step === 'names') {
+      S.root.innerHTML = '<div class="gc-screen" data-scr="names"><div class="gc-bar"><button type="button" class="gc-btn ghost" data-act="start-mode">Kembali</button><h2>Lawan Teman</h2></div>' +
+        '<div class="gc-names">' + [0, 1].map(function (pi) {
+          return '<section class="gc-pl gc-pl' + pi + '"><label class="gc-pl-h" for="gc-nm-' + pi + '">Pemain ' + (pi + 1) + '</label>' +
+            '<input id="gc-nm-' + pi + '" class="gc-nm" type="text" maxlength="12" autocomplete="off" enterkeyhint="done" value="' + esc(cfg.names[pi]) + '">' +
+            '<div class="gc-avs" role="radiogroup" aria-label="Wajah Pemain ' + (pi + 1) + '">' + AVATARS.map(function (a) {
+              var on = cfg.av[pi] === a.id, f = faceFit(a.src)
+              return '<button type="button" class="gc-av' + (on ? ' on' : '') + '" role="radio" aria-checked="' + on + '" aria-label="Wajah ' + esc(a.id) + '" data-act="av" data-p="' + pi + '" data-av="' + a.id + '">' +
+                '<img alt="" loading="lazy" src="' + esc(a.src) + '" style="--z:' + f.z + ';--oy:' + f.oy + '"></button>'
+            }).join('') + '</div></section>'
+        }).join('') + '</div>' +
+        '<div class="gc-dock"><button type="button" class="gc-btn" data-act="names-next">Lanjut pilih tim</button></div></div>'
+      fitText(S.root); return
+    }
     if (step === 'team' || step === 'team2') {
-      S.root.innerHTML = '<div class="gc-screen" data-scr="' + step + '"><div class="gc-bar"><button type="button" class="gc-btn ghost" data-act="' + (step === 'team' ? 'exit' : 'start-back') + '">Kembali</button>' +
-        '<h2>' + (step === 'team' ? 'Pilih timmu' : 'Pemain 2: pilih tim') + '</h2></div>' +
-        (step === 'team' && S.save.battle ? '<div class="gc-dock" style="position:static"><button type="button" class="gc-btn" data-act="resume">Lanjutkan duel ' + esc(S.save.battle.mode === 'pvp' ? 'Lawan Teman' : 'melawan ' + trainer(S.save.battle.tid).name) + '</button></div>' : '') +
+      var cur = step === 'team2' ? S.packs[1] : (S.save.pack || (pack() && pack().id))
+      var title = step === 'team2' ? cfg.names[1] + ': pilih tim' : (pv ? cfg.names[0] + ': pilih tim' : 'Pilih timmu')
+      S.root.innerHTML = '<div class="gc-screen" data-scr="' + step + '"><div class="gc-bar"><button type="button" class="gc-btn ghost" data-act="' + (step === 'team2' ? 'start-team' : (pv ? 'start-names' : 'start-mode')) + '">Kembali</button>' +
+        '<h2>' + esc(title) + '</h2></div>' +
         '<div class="gc-packs">' + packs().map(function (p) { return packTile(p, p.id === cur) }).join('') + '</div>' +
-        '<div class="gc-dock"><button type="button" class="gc-btn" data-act="' + (step === 'team' ? 'to-mode' : 'pvp-go') + '"' + (cur ? '' : ' disabled') + '>' + (step === 'team' ? 'Lanjut' : 'Mulai duel') + '</button></div></div>'
+        '<div class="gc-dock"><button type="button" class="gc-btn" data-act="' + (step === 'team' ? 'team-next' : 'pvp-go') + '"' + (cur ? '' : ' disabled') + '>' + (step === 'team' ? 'Lanjut' : 'Mulai duel') + '</button></div></div>'
       fitText(S.root); return
     }
     var pk = pack()
-    S.root.innerHTML = '<div class="gc-screen gc-modes" data-scr="mode"><div class="gc-bar"><button type="button" class="gc-btn ghost" data-act="start-team">Ganti tim</button><h2>' + esc(pk.label) + '</h2></div>' +
+    S.root.innerHTML = '<div class="gc-screen gc-modes" data-scr="mode"><div class="gc-bar"><button type="button" class="gc-btn ghost" data-act="exit">Kembali</button><h2>Duel Kartu</h2></div>' +
+      (S.save.battle ? '<div class="gc-dock" style="position:static"><button type="button" class="gc-btn" data-act="resume">Lanjutkan duel ' + esc(S.save.battle.mode === 'pvp' ? 'Lawan Teman' : 'melawan ' + trainer(S.save.battle.tid).name) + '</button></div>' : '') +
       '<div class="gc-mode-list">' + modePanels(pk) + '</div>' +
       '</div>'
     fitText(S.root)
@@ -299,12 +356,12 @@
       }).join('') + '</span></button>'
   }
   function showList () {
-    S.st = null
+    S.st = null; bgm(false)
     var groups = [], seen = {}
     trainers().forEach(function (t) { if (!seen[t.group]) { seen[t.group] = 1; groups.push(t.group) } })
     var NAMES = { kanto: 'Kanto', johto: 'Johto', hoenn: 'Hoenn', sinnoh: 'Sinnoh', unova: 'Unova', kalos: 'Kalos', alola: 'Alola', galar: 'Galar', paldea: 'Paldea', hisui: 'Hisui', orange: 'Kepulauan Oranye', anime: 'Petualangan', rivals: 'Rival', rockets: 'Tim Roket' }
     var got = Object.keys(S.save.badges).length
-    S.root.innerHTML = '<div class="gc-screen" data-scr="list"><div class="gc-bar"><button type="button" class="gc-btn ghost" data-act="exit">Kembali</button>' +
+    S.root.innerHTML = '<div class="gc-screen" data-scr="list"><div class="gc-bar"><button type="button" class="gc-btn ghost" data-act="start-team">Kembali</button>' +
       '<h2>Duel Kartu</h2><span class="gc-muted" style="margin-left:auto">Lencana kartu ' + got + ' / ' + trainers().length + '</span></div>' +
       (S.save.battle && S.save.battle.mode !== 'pvp' ? '<div style="padding:12px 14px 0"><button type="button" class="gc-btn" data-act="resume">Lanjutkan duel melawan ' + esc(trainer(S.save.battle.tid).name) + '</button></div>' : '') +
       groups.map(function (g) {
@@ -336,23 +393,27 @@
       var pk = pack(), seed = (Date.now() ^ (Math.random() * 1e9)) >>> 0
       if (S.mode === 'pvp') {
         var p2 = packById(S.packs[1]) || pk
-        S.st = E.create({ seed: seed, p1: { name: 'Pemain 1', team: pk.team, tier: TIER[pk.tier] || 1 }, p2: { name: 'Pemain 2', team: p2.team, tier: TIER[p2.tier] || 1 }, gymType: C.mainType(pk.team) })
+        var nm = pvpCfg().names
+        S.st = E.create({ seed: seed, p1: { name: nm[0], team: pk.team, tier: TIER[pk.tier] || 1 }, p2: { name: nm[1], team: p2.team, tier: TIER[p2.tier] || 1 }, gymType: C.mainType(pk.team) })
       } else {
         S.st = E.create({ seed: seed, p1: { name: 'Kamu', team: pk.team, tier: TIER[pk.tier] || 1 },
           p2: { name: t.name, team: t.team, tier: gymTier(t) }, gymType: C.mainType(t.team) })
       }
       S.save.played = 1
     }
-    S.view = S.mode === 'pvp' ? S.st.active : 0
+    S.view = 0   // owner 2026-12-13: player 1 always sits at the bottom, player 2 at the top; only the live half changes
     store()
-    S.root.innerHTML = '<div class="gc-screen" data-scr="table"><div class="gc-table">' +
-      '<div class="gc-side op"><span class="gc-face"><img alt=""></span><span class="gc-hud"><span class="gc-who"></span><span class="gc-lp"><b></b><small>LP</small><span class="gc-lpbar"><i class="tr"></i><i class="fl"></i></span></span><span class="gc-left" aria-label="Jagoan tersisa"></span></span></div>' +
+    bgm(true)
+    var pvpT = S.mode === 'pvp'
+    S.root.innerHTML = '<div class="gc-screen" data-scr="table"><div class="gc-table' + (pvpT ? ' pvp' : '') + '">' +
+      (pvpT ? '<div class="gc-tray top" data-p="1"><div class="gc-hand" data-p="1" aria-label="Kartu di tangan ' + esc(S.st.players[1].name) + '"></div><button type="button" class="gc-btn gc-end" data-act="end" data-p="1">Selesai</button></div>' : '') +
+      '<div class="gc-side op"><span class="gc-face"><img alt=""></span><span class="gc-hud"><span class="gc-who"></span><span class="gc-lp"><b></b><small>LP</small><span class="gc-lpbar"><i class="tr"></i><i class="fl"></i></span></span><span class="gc-hud-row"><span class="gc-left" aria-label="Jagoan tersisa"></span><span class="gc-starbar" aria-label="Bintang Tenaga"></span></span></span></div>' +
       '<div class="gc-field"></div>' +
       '<div class="gc-arena"><div class="gc-slot op"></div><div class="gc-slot me"></div><div class="gc-mid"></div></div>' +
       // owner 2026-12-12: no coach line and no "1 Pasang kartu / 2 Serang / 3 Selesai" on the table: the glowing card
       // shows the next move; the coach text stays for screen readers only
       '<div class="gc-coach gc-sr" aria-live="polite"></div>' +
-      '<div class="gc-tray"><div class="gc-hand" aria-label="Kartu di tanganmu"></div><button type="button" class="gc-btn gc-end" data-act="end">Selesai</button></div>' +
+      '<div class="gc-tray" data-p="0"><div class="gc-hand" data-p="0" aria-label="Kartu di tangan' + (pvpT ? ' ' + esc(S.st.players[0].name) : 'mu') + '"></div><button type="button" class="gc-btn gc-end" data-act="end" data-p="0">Selesai</button></div>' +
       '<div class="gc-side me"><span class="gc-face"><img alt=""></span><span class="gc-hud"><span class="gc-who"></span><span class="gc-lp"><b></b><small>LP</small><span class="gc-lpbar"><i class="tr"></i><i class="fl"></i></span></span><span class="gc-hud-row"><span class="gc-left" aria-label="Jagoan tersisa"></span><span class="gc-starbar" aria-label="Bintang Tenaga"></span></span></span></div>' +
       '<button type="button" class="gc-btn ghost gc-quit" data-act="quit">Keluar</button>' +
       '</div></div>'
@@ -386,17 +447,25 @@
       el.style.zIndex = String(10 + i)
     }
   }
-  if (W.addEventListener) W.addEventListener('resize', function () { if (S.root && S.st) layoutHand(S.root.querySelector('.gc-hand')) })
+  if (W.addEventListener) W.addEventListener('resize', function () { if (S.root && S.st) Array.prototype.forEach.call(S.root.querySelectorAll('.gc-hand'), layoutHand) })
   function render () {
     var st = S.st; if (!st || !S.root || !$('.gc-table')) return
-    var me = st.players[S.view], op = st.players[1 - S.view], myTurn = st.active === S.view && st.phase === 'turn' && !S.busy
-    var L = myTurn ? E.legal(st) : []
+    var pvp = S.mode === 'pvp', me = st.players[S.view], op = st.players[1 - S.view]
+    var turnP = st.phase === 'turn' && !S.busy && (pvp || st.active === S.view) ? st.active : -1   // the seat that may move now
+    var L = turnP >= 0 ? E.legal(st) : []
+    $('.gc-table').classList.toggle('p2turn', pvp && st.active === 1 && st.phase !== 'over')
     S.lpSeen = S.lpSeen || {}
     ;[['op', op], ['me', me]].forEach(function (x) {
       var side = $('.gc-side.' + x[0]), P = x[1], pi = st.players.indexOf(P)
       side.querySelector('.gc-who').textContent = S.mode === 'adv' && x[0] === 'me' ? 'Kamu' : P.name
-      var fimg = side.querySelector('.gc-face img'), fsrc = faceOf(pi)
-      if (fimg.getAttribute('src') !== fsrc) fimg.setAttribute('src', fsrc)
+      var fimg = side.querySelector('.gc-face img'), fsrc = faceOf(pi), ff = faceFit(fsrc)
+      if (fimg.getAttribute('src') !== fsrc) { fimg.setAttribute('src', fsrc); fimg.style.setProperty('--z', ff.z); fimg.style.setProperty('--oy', ff.oy) }
+      side.classList.toggle('live', pvp && pi === st.active && st.phase !== 'over')
+      var sbar = side.querySelector('.gc-starbar')
+      if (sbar) {
+        var sb = ''; for (var si = 0; si < E.RULES.STAR_MAX; si++) sb += '<i class="gc-star' + (P.active && si < P.active.star ? ' on' : '') + '"></i>'
+        sbar.innerHTML = sb; sbar.setAttribute('aria-label', 'Bintang Tenaga ' + (P.active ? P.active.star : 0) + ' dari ' + E.RULES.STAR_MAX)
+      }
       lpTo(side, pi, P.lp)
       var left = (P.active ? 1 : 0) + P.hand.concat(P.deck).filter(function (x) { return E.def(st, x).cat === 'mon' }).length, lo = ''
       for (var k = 0; k < C.TEAM_SIZE; k++) lo += '<i class="' + (k < left ? 'on' : '') + '"></i>'
@@ -414,39 +483,39 @@
         var frac = P.active.hp / P.active.maxHp
         var live = P.active
         if (S.hold && S.hold.inst === live.inst) live = Object.assign({}, live, S.hold.live)   // evolution not revealed yet
-        slot.innerHTML = monCard(d, live, { inst: P.active.inst, attacks: x[0] === 'me' }) +
-          '<div class="gc-badges">' + b.join('') + '</div>' + hpBar(x[0], P.active.inst, frac)
+        slot.innerHTML = monCard(d, live, { inst: P.active.inst, attacks: pvp ? pi === st.active : x[0] === 'me' }) +
+          '<div class="gc-badges">' + b.join('') + '</div>' + hpBar(x[0], P.active.inst, frac, live.hp, live.maxHp)
       } else slot.innerHTML = ''
     })
     drainTrails()
-    var sb = ''; for (var i = 0; i < E.RULES.STAR_MAX; i++) sb += '<i class="gc-star' + (me.active && i < me.active.star ? ' on' : '') + '"></i>'
-    $('.gc-starbar').innerHTML = sb
-    $('.gc-starbar').setAttribute('aria-label', 'Bintang Tenaga ' + (me.active ? me.active.star : 0) + ' dari ' + E.RULES.STAR_MAX)
     var fd = E.fieldDef(st)
     var fl = $('.gc-field')
     fl.innerHTML = ''   // owner 2026-12-12: no "4 dtk +2" strip on the table; the answer timer bar shows it
-    // hand
-    var tip = myTurn ? coachTip(L) : null
+    // hands: one tray per seat in Lawan Teman (player 2's tray at the top, turned to face them); only the live seat's
+    // cards and Selesai answer, the other tray rests dimmed
+    var tip = turnP >= 0 ? coachTip(L) : null
     S.tip = tip
-    $('.gc-hand').innerHTML = me.hand.map(function (inst) {
-      var can = L.some(function (c) { return c.card === inst })
-      return cardHTML(inst, {}).replace('class="gk ', 'class="gk ' + (can ? 'can ' : 'no ') + (tip && tip.card === inst ? 'tip ' : ''))
-    }).join('')
-    $('.gc-end').disabled = !myTurn
-    $('.gc-end').classList.toggle('tip', !!(myTurn && !tip))
-    layoutHand($('.gc-hand'))
-    // my card is the attack button
-    var mc = $('.gc-slot.me .gk')
+    Array.prototype.forEach.call(S.root.querySelectorAll('.gc-tray'), function (tray) {
+      var pi = +tray.getAttribute('data-p'), P = st.players[pi], on = pi === turnP, hand = tray.querySelector('.gc-hand'), end = tray.querySelector('.gc-end')
+      tray.classList.toggle('on', on)
+      hand.innerHTML = P.hand.map(function (inst) {
+        var can = on && L.some(function (c) { return c.card === inst })
+        return cardHTML(inst, {}).replace('class="gk ', 'class="gk ' + (can ? 'can ' : 'no ') + (on && tip && tip.card === inst ? 'tip ' : ''))
+      }).join('')
+      end.disabled = !on
+      end.classList.toggle('tip', !!(on && !tip))
+      layoutHand(hand)
+    })
+    // the live seat's card is its attack button
+    var mc = turnP >= 0 ? slotCard(turnP) : null
     if (mc) { var canA = L.some(function (c) { return c.type === 'attack' }); mc.classList.toggle('can-atk', canA); mc.classList.toggle('tip', !!(tip && tip.type === 'attack')) }
     // steps + coach
-    var step = !myTurn ? 0 : (me.played > 0 || me.swapped ? 2 : 1)
-    if (myTurn && !L.some(function (c) { return c.type === 'attack' })) step = 3
-    $('.gc-coach').textContent = st.active !== S.view ? op.name + ' sedang berpikir...' : (tip ? tip.text : '')
+    $('.gc-coach').textContent = !pvp && st.active !== S.view ? op.name + ' sedang berpikir...' : (tip ? (pvp ? st.players[st.active].name + ': ' : '') + tip.text : '')
     fitText(S.root)
   }
 
   function coachTip (L) {
-    var st = S.st, me = st.players[S.view], op = st.players[1 - S.view]
+    var st = S.st, me = st.players[st.active], op = st.players[1 - st.active]
     var c = E.ai(JSON.parse(JSON.stringify(st)), 'juara', 1)
     if (!c) return null
     if (c.type === 'attack') {
@@ -477,11 +546,14 @@
     var act = b.getAttribute('data-act')
     if (act === 'exit') return exit()
     if (act === 'pack') { var two = !!S.root.querySelector('[data-scr="team2"]'), pid = b.getAttribute('data-pid'); if (two) S.packs[1] = pid; else { S.save.pack = pid; store() } return showStart(two ? 'team2' : 'team') }
-    if (act === 'to-mode') return showStart('mode')
+    if (act === 'team-next' || act === 'to-mode') { if (S.mode !== 'pvp') return showList(); S.packs[1] = S.packs[1] || pack().id; return showStart('team2') }
     if (act === 'start-team') return showStart('team')
-    if (act === 'start-back') return showStart('mode')
-    if (act === 'adv') { S.mode = 'adv'; return showList() }
-    if (act === 'pvp') { S.packs[1] = S.packs[1] || pack().id; return showStart('team2') }
+    if (act === 'start-mode' || act === 'start-back') return showStart('mode')
+    if (act === 'start-names') return showStart('names')
+    if (act === 'adv') { S.mode = 'adv'; return showStart('team') }
+    if (act === 'pvp') { S.mode = 'pvp'; return showStart('names') }
+    if (act === 'av') { readNames(); pvpCfg().av[+b.getAttribute('data-p')] = b.getAttribute('data-av'); store(); return showStart('names') }
+    if (act === 'names-next') { readNames(); store(); return showStart('team') }
     if (act === 'pvp-go') return startDuel(null, false, 'pvp')
     if (act === 'pick') { var ai2 = +b.getAttribute('data-i'); b.closest('.gc-over').remove(); return send({ type: 'attack', attack: ai2 }) }
     if (act === 'list') return S.mode === 'pvp' ? showStart('mode') : showList()
@@ -491,15 +563,22 @@
     if (act === 'again') return startDuel(S.tid, false, S.mode)
     if (act === 'quit') { store(); return S.mode === 'pvp' ? showStart('mode') : showList() }
     if (act === 'close') { var ov = b.closest('.gc-over'); if (ov) ov.remove(); return }
-    if (!S.st || S.busy || S.st.active !== S.view) return
+    if (!S.st || S.busy) return
+    if (S.mode === 'pvp') { var seat = seatOf(b); if (seat !== null && seat !== S.st.active) return } else if (S.st.active !== S.view) return
     if (act === 'atk') return attackPick(b)
     if (act === 'end') return send({ type: 'endTurn' })
     if (act === 'use') { var inst = b.getAttribute('data-inst'), kind = b.getAttribute('data-kind'); b.closest('.gc-over').remove(); return send({ type: kind, card: inst }) }
     if (b.matches('.gc-hand .gk[data-inst]')) return preview(b.getAttribute('data-inst'), b)
   }
+  // which seat a table control belongs to: a tray's own cards and Selesai, or a seat's card on the arena
+  function seatOf (el) {
+    var tray = el.closest('.gc-tray'); if (tray) return +tray.getAttribute('data-p')
+    var slot = el.closest('.gc-slot'); if (slot) return slot.classList.contains('me') ? S.view : 1 - S.view
+    return null
+  }
   // tap my card: big attack buttons (the card's own rows are labels, too small for a finger)
   function attackPick (el) {
-    var st = S.st, me = st.players[S.view], d = E.def(st, me.active.inst), f = me.active.form || {}, tip = S.tip
+    var st = S.st, me = st.players[st.active], d = E.def(st, me.active.inst), f = me.active.form || {}, tip = S.tip
     var L = E.legal(st).filter(function (c) { return c.type === 'attack' })
     if (!L.length) return refuse(el, E.why(st, { type: 'attack', attack: 0, p: st.active }) || 'needStar')
     var ov = overlay('<div class="gc-atkpick" role="dialog" aria-label="Pilih jurus"><div class="gc-ql" style="color:#fff">' + esc(f.name || d.name) + ' · Bintang ' + me.active.star + '</div>' +
@@ -518,11 +597,10 @@
     var d = E.def(S.st, inst), kind = d.cat === 'mon' ? 'playMon' : 'playSup'
     var why = E.why(S.st, { type: kind, card: inst, p: S.st.active })
     if (why) return refuse(el, why)
-    var label = d.cat === 'mon' ? (S.st.players[S.view].active ? 'Ganti ke jagoan ini' : 'Turunkan ke arena') : 'Pakai kartu'
-    var ov = document.createElement('div'); ov.className = 'gc-over'
-    ov.innerHTML = cardHTML(inst, {}) + '<div class="gc-row"><button type="button" class="gc-btn ghost" data-act="close">Batal</button>' +
-      '<button type="button" class="gc-btn" data-act="use" data-kind="' + kind + '" data-inst="' + inst + '">' + label + '</button></div>'
-    S.root.appendChild(ov); fitText(ov)
+    var label = d.cat === 'mon' ? (S.st.players[S.st.active].active ? 'Ganti ke jagoan ini' : 'Turunkan ke arena') : 'Pakai kartu'
+    var ov = overlay(cardHTML(inst, {}) + '<div class="gc-row"><button type="button" class="gc-btn ghost" data-act="close">Batal</button>' +
+      '<button type="button" class="gc-btn" data-act="use" data-kind="' + kind + '" data-inst="' + inst + '">' + label + '</button></div>')
+    fitText(ov)
     var t = ov.querySelector('[data-act="use"]'); if (t) t.focus()
     if (W.speak && d.text) { try { W.speak(d.name + '. ' + d.text) } catch (e) {} }
   }
@@ -544,22 +622,13 @@
     var st = S.st
     if (!st) return
     if (st.phase === 'over') return legend()
-    if (S.mode === 'pvp' && st.active !== S.view) return handoff()
-    if (st.active === S.view) {
+    if (S.mode === 'pvp' || st.active === S.view) {
       if (st.phase === 'challenge') return askMath()
       if (st.phase === 'typequiz') return askType()
       if (st.phase === 'weather') return askWeather()
       render(); return
     }
     return aiLoop()
-  }
-  function handoff () {
-    var P = S.st.players[S.st.active]
-    S.root.querySelectorAll('.gc-over').forEach(function (o) { o.remove() })
-    var ov = overlay('<div class="gc-q gc-handoff" role="dialog" aria-label="Ganti pemain"><div class="gc-ql">Giliran berikutnya</div><div class="gc-qt">' + esc(P.name) + '</div><div class="gc-ql">Berikan HP ke ' + esc(P.name) + ', lalu ketuk Siap.</div><button type="button" class="gc-btn">Siap</button></div>')
-    return new Promise(function (res) {
-      ov.querySelector('.gc-btn').addEventListener('click', function () { ov.remove(); S.view = S.st.active; render(); res(after()) })
-    })
   }
   function aiLoop () {
     var t = trainer(S.tid), lvl = t ? gymLevel(t) : 'pemula'
@@ -587,7 +656,8 @@
     var a = 1 + Math.floor(Math.random() * 5), b = 1 + Math.floor(Math.random() * 5), ans = a + b
     return { q: a + ' + ' + b + ' = ?', ans: ans, choices: [ans, ans + 1, ans - 1, ans + 2].sort(function () { return Math.random() - 0.5 }) }
   }
-  function overlay (html) { var ov = document.createElement('div'); ov.className = 'gc-over'; ov.innerHTML = html; S.root.appendChild(ov); return ov }
+  function faceP2 () { return !!(S.st && S.mode === 'pvp' && S.st.active === 1 && S.st.phase !== 'over') }
+  function overlay (html) { var ov = document.createElement('div'); ov.className = 'gc-over' + (faceP2() ? ' flip' : ''); ov.innerHTML = html; S.root.appendChild(ov); return ov }
   function askMath () {
     var q = mathQ(); S.ans = String(q.ans)   // test seam: GymCard.answer()
     var pv = E.preview(S.st, S.st.pending.attack), d = E.def(S.st, S.st.players[S.st.active].active.inst), atk = d.attacks[S.st.pending.attack]
@@ -658,9 +728,9 @@
     S.root.appendChild(f)
     return anim(f, [{ transform: 'translateY(8px) scale(.8)', opacity: 0 }, { transform: 'translateY(-20px) scale(1)', opacity: 1, offset: 0.25 }, { transform: 'translateY(-48px)', opacity: 0 }], 900).then(function () { f.remove() })
   }
-  function banner (text, gold) {
+  function banner (text, gold, flip) {
     if (!S.root) return Promise.resolve()
-    var b = document.createElement('div'); b.className = 'gc-banner' + (gold ? ' gold' : ''); b.innerHTML = '<span>' + esc(text) + '</span>'
+    var b = document.createElement('div'); b.className = 'gc-banner' + (gold ? ' gold' : '') + (flip ? ' flip' : ''); b.innerHTML = '<span>' + esc(text) + '</span>'
     S.root.appendChild(b)
     return anim(b, [{ transform: 'translateX(-30%)', opacity: 0 }, { transform: 'none', opacity: 1, offset: 0.3 }, { transform: 'none', opacity: 1, offset: 0.75 }, { transform: 'translateX(20%)', opacity: 0 }], 1000).then(function () { b.remove() })
   }
@@ -737,7 +807,11 @@
       var dir = ev.p === S.view ? -1 : 1
       anim(to, [{ transform: 'none' }, { transform: 'translate(' + (dir * -16) + 'px,' + (dir * -10) + 'px) rotate(' + (dir * 5) + 'deg)', filter: 'brightness(2)' }, { transform: 'none', filter: 'none' }], 420)
       var tag = ev.breakdown.superEff ? 'SUPER!' : (ev.breakdown.speed === 2 ? 'CEPAT!' : '')
-      var fp = float(to, ev.absorbed ? ev.dmg + ' (diserap ' + ev.absorbed + ')' : String(ev.dmg), big ? 'big' : '', tag)
+      // owner 2026-12-13 "kena serangan tapi healthbar tidak berkurang": a Perisai that takes the whole hit is said in
+      // words, so an unchanged HP bar is never a mystery
+      var tname = ((S.st.players[1 - ev.p].active && E.def(S.st, ev.target)) || {}).name || ''
+      var fp = ev.absorbed && !ev.dmg ? Promise.all([float(to, 'Perisai!', '', ''), banner('Perisai ' + tname + ' menahan serangan!', false, S.mode === 'pvp' && ev.p === 1)])
+        : float(to, ev.absorbed ? '-' + ev.dmg + ' (perisai tahan ' + ev.absorbed + ')' : String(ev.dmg), big ? 'big' : '', tag)
       // 5. the Pokemon returns into its card
       var back = pop ? anim(pop, [{ transform: getComputedStyle(pop).transform, opacity: 1 }, { transform: 'translate(0,0) scale(1)', opacity: 1 }], 360, EASE).then(function () { pop.remove(); if (art) art.style.opacity = '' }) : Promise.resolve()
       return Promise.all([fp, back]).then(function () { render() })
@@ -746,6 +820,7 @@
   // evolution: white-out silhouette, light column, the new form fades in, banner
   /* ── HUD: trainer face, LP with a damage trail, card HP bar ───────────── */
   function faceOf (pi) {
+    if (S.mode === 'pvp') return avatar(pvpCfg().av[pi]).src
     var P = S.st.players[pi], t = S.mode === 'adv' && pi === 1 ? trainer(S.tid) : null
     try { if (t && W.trainerFaceSrc) return W.trainerFaceSrc(t) } catch (e) {}
     if (S.mode === 'adv' && pi === 0) return '../assets/Pokemon/trainer/player.webp'
@@ -770,12 +845,13 @@
       if (k < 1) requestAnimationFrame(tick)
     })()
   }
-  function hpBar (who, inst, frac) {
+  function hpBar (who, inst, frac, hp, max) {
     S.hpSeen = S.hpSeen || {}
     var was = S.hpSeen[inst], lvl = frac > 0.5 ? 'ok' : (frac > 0.25 ? 'mid' : 'low')
     S.hpSeen[inst] = frac
     var trail = was !== undefined && was > frac && !reduced() ? was : frac
-    return '<div class="gc-hpbar ' + lvl + '" data-who="' + who + '"><i class="tr" style="transform:scaleX(' + trail + ')"' + (trail !== frac ? ' data-to="' + frac + '"' : '') + '></i><i class="fl" style="transform:scaleX(' + frac + ')"></i></div>'
+    return '<div class="gc-hpbar ' + lvl + '" data-who="' + who + '"><i class="tr" style="transform:scaleX(' + trail + ')"' + (trail !== frac ? ' data-to="' + frac + '"' : '') + '></i><i class="fl" style="transform:scaleX(' + frac + ')"></i>' +
+      (max ? '<span class="gc-hpn">HP ' + hp + ' / ' + max + '</span>' : '') + '</div>'
   }
   function drainTrails () {
     var t = S.root && S.root.querySelectorAll('.gc-hpbar .tr[data-to]')
@@ -830,8 +906,11 @@
       var ev = events[i++], p
       switch (ev.t) {
         case 'attack': p = hit(ev); break
-        case 'ko': render(); p = banner((E.def(S.st, ev.card) || {}).name + ' pingsan!'); break
-        case 'promote': render(); p = anim(slotCard(ev.p), [{ transform: 'rotateY(90deg)', opacity: 0 }, { transform: 'none', opacity: 1 }], 500); break
+        // owner 2026-12-13 "kartu saya tiba-tiba ganti": the fainted card falls grey with a long banner, then the next
+        // Pokemon is announced by name before it turns in
+        case 'ko': p = koFx(ev); break
+        case 'promote': render(); p = Promise.all([banner(who(ev.p) + ': maju, ' + ((S.st.players[ev.p].active && E.def(S.st, S.st.players[ev.p].active.inst)) || {}).name + '!', false, S.mode === 'pvp' && ev.p === 1),
+          anim(slotCard(ev.p), [{ transform: 'rotateY(90deg)', opacity: 0 }, { transform: 'none', opacity: 1 }], 600)]); break
         case 'playMon': render(); p = anim(slotCard(ev.p), [{ transform: 'translateY(' + (ev.p === S.view ? 60 : -60) + 'px) scale(.85)', opacity: 0 }, { transform: 'none', opacity: 1 }], 520); break
         case 'support': {
           var d = C.get(S.st.cards[ev.card]) || E.def(S.st, ev.card)
@@ -844,7 +923,7 @@
         case 'typeAnswer': render(); p = ev.correct ? float(slotCard(ev.p), 'Jurus +' + ev.value, 'heal') : wait(100); break
         case 'chip': render(); p = float(slotCard(ev.p), '-' + ev.amount, 'small'); break
         case 'skipTurn': render(); p = banner(who(ev.p) + ' tertidur, lewat 1 giliran'); break
-        case 'turnStart': render(); p = S.mode === 'adv' && ev.p === 0 && S.st.phase !== 'over' ? banner('Giliranmu!') : wait(reduced() ? 40 : 200); break
+        case 'turnStart': render(); p = S.st.phase === 'over' ? wait(40) : (S.mode === 'adv' ? (ev.p === 0 ? banner('Giliranmu!') : wait(reduced() ? 40 : 200)) : banner('Giliran ' + who(ev.p) + '!', false, ev.p === 1)); break
         case 'evolve': p = evolveFx(ev); break
         case 'revive': render(); p = banner(who(ev.p) + ': ' + (E.def(S.st, ev.card) || {}).name + ' bangkit lagi!'); break
         case 'koReward': render(); p = wait(200); break
@@ -853,6 +932,13 @@
       return p.then(step)
     }
     return step()
+  }
+  function koFx (ev) {
+    var card = slotCard(ev.p), name = (E.def(S.st, ev.card) || {}).name, pv = S.mode === 'pvp'
+    var line = name + ' pingsan!' + (pv || ev.p === 1 ? '' : ' Jagoanmu kalah.')
+    var drop = card && !reduced() ? anim(card, [{ transform: 'none', filter: 'none', opacity: 1 }, { transform: 'translateY(10px) rotate(-6deg)', filter: 'grayscale(1) brightness(.8)', opacity: 1, offset: 0.4 },
+      { transform: 'translateY(40px) rotate(-10deg) scale(.9)', filter: 'grayscale(1) brightness(.6)', opacity: 0 }], 900, 'ease-in') : wait(200)
+    return Promise.all([drop, banner(line, false, pv && ev.p === 1).then(function () { return wait(reduced() ? 100 : 500) })]).then(function () { render() })
   }
   function signature (ev) {
     var gt = S.st.gymType
@@ -904,6 +990,7 @@
       '<span>' + esc(r.name) + (r.calmed ? ' tenang' : ' pergi') + ' · skor bonus ' + r.scores[0] + (S.mode === 'adv' ? ' · Kristal Legenda ' + lg.crystals : '') + '</span></div>'
   }
   function result () {
+    bgm(false)
     var st = S.st, me = st.players[0], t = trainer(S.tid), win = st.winner === 0, pvp = S.mode === 'pvp'
     var starsN = 0
     if (win && !pvp) {
@@ -950,7 +1037,7 @@
     mount()
     loadNoise()
     try { W.VFX && W.VFX.Poke && W.VFX.Poke.prime && W.VFX.Poke.prime() } catch (e) {}
-    showStart('team')
+    showStart('mode')
   }
   W.GymCard = { open: open, state: function () { return S.st }, save: function () { return S.save }, send: function (c) { return send(c) },
     busy: function () { return S.busy }, view: function () { return S.view }, answer: function () { return S.ans }, cutIn: function (pi, line, col) { return cutIn(pi, line, col) }, noiseReady: function () { return !!S.fnl } }

@@ -52,6 +52,9 @@
       set('gym-mode', k)
       el.remove()
       if (k === 'card' && W.GymCard) W.GymCard.open({ onExit: show })
+      // first visit, Pertarungan Pokemon: the team picker that used to open on page load opens now
+      var firstPoke = false; try { firstPoke = k === 'poke' && !localStorage.getItem('g13c_lastPackage') } catch (e) {}
+      if (firstPoke && typeof openPackageSelector === 'function') openPackageSelector()
     })
   }
   W.GymMode = { show: show }

@@ -351,3 +351,38 @@ node tools/qa-prd81-gym-card.mjs` (puppeteer, ketukan nyata, 5 ukuran). Hasil di
 - Merah dulu: gate layar gagal di versi sebelum perbaikan (target 44 px tombol Keluar, baris jurus 28 px, duel tidak
   selesai dalam 400 langkah); gate mesin K2 gagal pada angka awal (menang 67/41/31 %) dan K13 elemen gagal pada ±1
   untuk tipe lemah (26,3 poin) sebelum tipe lemah dibuat 0.
+
+## 15. Perbaikan pemilik 2026-12-13 (v65.96)
+Keluhan pemilik dan jawabannya:
+- "pemain 1 tetap di bawah dan pemain 2 di atas": Lawan Teman memakai kursi tetap seperti Garasi Tempur. Pemain 1 di
+  bawah, pemain 2 di atas dengan baki kartu, HUD dan kartunya diputar 180 derajat. Saat giliran ganti, hanya baki
+  yang menyala yang berganti, dan soal serta banner diputar ke pemain yang sedang main. Layar "Berikan HP" dihapus.
+  Ketukan pada kartu pemain lain tidak berbuat apa-apa.
+- "setelah mode kartu langsung pilihan pvp atau adventure": Duel Kartu dibuka di pilihan mode. Petualangan: tim,
+  lalu gym. Lawan Teman: nama pemain 1 dan 2 (maks 12 huruf) dan wajah, lalu tim pemain 1, lalu tim pemain 2.
+  Nama dan wajah disimpan di `save.pvp`.
+- "tidak ada gambar avatar trainer": wajah dipilih dari 6 trainer dan 3 tokoh berhijab milik aplikasi (aturan
+  hijab). Wajah dipotong ke kepala.
+- "healthbar sangat kurang": bar HP kartu lebih tebal dan bertulis "HP x / y"; bintang tenaga di kedua HUD.
+- "kartu saya tiba-tiba ganti": KO jatuh abu-abu dengan banner "X pingsan!", lalu "<pemain>: maju, Y!".
+- "kena serangan tapi healthbar tidak berkurang": mesin benar (simulasi 400 duel, 5639 serangan, 0 selisih HP).
+  Sekitar 3 % serangan ditahan penuh oleh Perisai, dan dulu hanya tertulis "0 (diserap 1)". Sekarang ada banner
+  "Perisai X menahan serangan!". Kasus lain yang sama tampaknya adalah KO lalu jagoan baru penuh HP, dan itu
+  sekarang diumumkan.
+- "tidak ada backsound": duel memakai lagu gym Pertarungan Pokemon dengan volume 25 %, mengikuti setelan Suara,
+  berhenti di layar hasil, saat keluar, dan saat tab disembunyikan.
+- Pemilih tim lama tidak lagi muncul otomatis di atas pilihan mode. Pada kunjungan pertama, ia dibuka saat
+  Pertarungan Pokemon dipilih.
+
+Gate `qa-prd81`: 146 lolos, 0 gagal di 5 ukuran. Hukum baru dan buktinya:
+- Mode muncul pertama.
+- Nama dan wajah, lalu tim per pemain.
+- Kursi tetap selama minimal 3+3 giliran tanpa layar serah.
+- Soal pemain 2 diputar.
+- Kartu pemain lain mati.
+- Angka dan bar HP sama dengan state di setiap jeda.
+- Ada banner KO dan "maju".
+- Lagu gym diputar dengan volume 20-30 %.
+
+Semua hukum baru merah pada mutasi (volume 0,6, teks KO diganti, soal tidak diputar, bar HP dipaku penuh) atau pada
+kode lama (mode tidak muncul pertama).

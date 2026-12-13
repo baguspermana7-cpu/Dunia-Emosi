@@ -15,11 +15,39 @@ const ok = (c, m) => { if (c) pass++; else { fail++; console.log('FAIL', m) } }
 const sleep = ms => new Promise(r => setTimeout(r, ms))
 const browser = await puppeteer.launch({ headless: true, args: ['--no-sandbox', '--mute-audio', '--autoplay-policy=no-user-gesture-required'] })
 
+// owner 2026-12-13 "kena serangan tapi healthbar tidak berkurang": when the table rests, both cards' HP number and HP
+// bar equal the engine state (the bar read after its 240 ms transition)
+async function hpMismatch (page) {
+  await sleep(350)
+  return page.evaluate(() => {
+    const st = GymCard.state(), v = GymCard.view(), out = []
+    if (!st || GymCard.busy()) return out
+    ;[['me', v], ['op', 1 - v]].forEach(([side, pi]) => {
+      const P = st.players[pi], slot = document.querySelector('#gc-root .gc-slot.' + side)
+      if (!P.active) return
+      const num = slot.querySelector('.gk-hp b'), fl = slot.querySelector('.gc-hpbar .fl')
+      const m = fl && getComputedStyle(fl).transform.match(/matrix\(([^,]+)/), sx = m ? +m[1] : (fl ? 1 : NaN)
+      const want = P.active.hp / P.active.maxHp
+      if (!num || +num.textContent !== P.active.hp || Math.abs(sx - want) > 0.02) out.push(side + ' ' + P.name + ': card ' + (num && num.textContent) + ' bar ' + sx.toFixed(2) + ', state ' + P.active.hp + '/' + P.active.maxHp)
+    })
+    return out
+  })
+}
 async function open (size, reduced) {
   const [w, h] = size.split('x').map(Number)
   const page = await browser.newPage()
   await page.setViewport({ width: w, height: h, hasTouch: true, isMobile: w < 900 })
   if (reduced) await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }])
+  // every banner the table shows (a KO must be told, owner 2026-12-13)
+  await page.evaluateOnNewDocument(() => {
+    window.__banners = []
+    // every sound the page starts (owner 2026-12-13: the card duel plays the gym battle track, quietly)
+    window.__plays = []
+    const play0 = HTMLMediaElement.prototype.play
+    HTMLMediaElement.prototype.play = function () { window.__plays.push({ src: decodeURIComponent(this.src || ''), vol: this.volume, t: Date.now() }); return play0.apply(this, arguments) }
+    new MutationObserver(l => l.forEach(m => m.addedNodes.forEach(n => { if (n.classList && n.classList.contains('gc-banner')) window.__banners.push(n.textContent) })))
+      .observe(document, { childList: true, subtree: true })
+  })
   const errors = []
   page.on('pageerror', e => errors.push(e.message))
   page.on('console', m => { if (m.type() === 'error' && !/favicon|Failed to load resource/.test(m.text())) errors.push(m.text()) })
@@ -64,17 +92,17 @@ for (const size of SIZES) {
   }
   if (shots) await page.screenshot({ path: `${shots}/${tag}-0-mode.png` })
   await tap(page, '#gm-mode [data-gm="card"]'); await sleep(500)
-  // start: team (batch) screen, then the mode
-  ok(await page.$$eval('#gc-root .gc-pack', a => a.length) >= 10, `${tag} start: team batches listed`)
+  // start (owner 2026-12-13): the mode first (Petualangan / Lawan Teman), then Petualangan picks a team, then a gym
   let pr = await probe(page)
+  ok(!!(await page.$('#gc-root [data-act="adv"]')) && !!(await page.$('#gc-root [data-act="pvp"]')) && !(await page.$('#gc-root .gc-pack')) && pr.cut.length === 0, `${tag} start: the mode comes first, Petualangan + Lawan Teman ${pr.cut.slice(0, 3)}`)
+  if (shots) await page.screenshot({ path: `${shots}/${tag}-0c-mode.png` })
+  await tap(page, '#gc-root [data-act="adv"]'); await sleep(400)
+  ok(await page.$$eval('#gc-root .gc-pack', a => a.length) >= 10, `${tag} Petualangan: team batches listed after the mode`)
+  pr = await probe(page)
   ok(pr.cut.length === 0 && pr.sw <= 0, `${tag} team screen: no cut text / scroll ${pr.cut.slice(0, 3)} ${pr.sw}`)
   if (shots) await page.screenshot({ path: `${shots}/${tag}-0b-team.png` })
   await tap(page, '#gc-root .gc-pack:nth-child(2)'); await sleep(200)
-  await tap(page, '#gc-root [data-act="to-mode"]'); await sleep(300)
-  pr = await probe(page)
-  ok(!!(await page.$('#gc-root [data-act="adv"]')) && !!(await page.$('#gc-root [data-act="pvp"]')) && pr.cut.length === 0, `${tag} mode screen: Petualangan + Lawan Teman ${pr.cut.slice(0, 3)}`)
-  if (shots) await page.screenshot({ path: `${shots}/${tag}-0c-mode.png` })
-  await tap(page, '#gc-root [data-act="adv"]'); await sleep(400)
+  await tap(page, '#gc-root [data-act="team-next"]'); await sleep(400)
   pr = await probe(page)
   if (shots) await page.screenshot({ path: `${shots}/${tag}-1-list.png` })
   ok(pr.cut.length === 0, `${tag} list: no cut text ${pr.cut.slice(0, 3)}`)
@@ -128,7 +156,7 @@ for (const size of SIZES) {
 
   // K7: play the whole duel by taps. Policy: coach tip card -> use; else tap my card -> an attack; else Selesai.
   const t0 = Date.now()
-  let steps = 0, worst = { cut: [], small: [], sw: 0, emoji: false }, resumed = false, shotTable = false, shotPick = false, evolved = 0
+  let hpBad = [], hpChecks = 0, steps = 0, worst = { cut: [], small: [], sw: 0, emoji: false }, resumed = false, shotTable = false, shotPick = false, evolved = 0
   let legendSeen = false, legendBeforeResult = false, shotLegend = false, legendImgs = null, crystals0 = await page.evaluate(() => { const s = GymCard.save(); return s && s.legend ? s.legend.crystals : 0 })
   while (Date.now() - t0 < 420000 && steps++ < 3000) {
     if (await page.$('#gc-root .gc-result')) break
@@ -165,6 +193,7 @@ for (const size of SIZES) {
       await tap(page, (await page.$(want)) ? want : '#gc-root .gc-over .gc-choice'); await sleep(first ? 1400 : 600); continue
     }
     if (st.active !== 0 || st.phase !== 'turn' || await page.evaluate(() => GymCard.busy())) { await sleep(250); continue }
+    hpBad.push(...(await hpMismatch(page)).map(x => 'turn ' + st.turn + ' ' + x)); hpChecks++
     pr = await probe(page)
     for (const k of ['cut', 'small']) if (pr[k].length > worst[k].length) worst[k] = pr[k]
     worst.sw = Math.max(worst.sw, pr.sw); worst.emoji = worst.emoji || pr.emoji
@@ -175,9 +204,8 @@ for (const size of SIZES) {
       const h0 = await page.evaluate(() => JSON.stringify(GymCard.state()))
       await page.reload({ waitUntil: 'networkidle2' }); await sleep(1500)
       await tap(page, '#gm-mode [data-gm="card"]'); await sleep(500)
-      if (!(await page.$('#gc-root [data-act="resume"]'))) { await tap(page, '#gc-root [data-act="to-mode"]'); await sleep(200); await tap(page, '#gc-root [data-act="adv"]'); await sleep(300) }
       const hasResume = !!(await page.$('#gc-root [data-act="resume"]'))
-      ok(hasResume, `${tag} K9 list offers "Lanjutkan duel" after reload`)
+      ok(hasResume, `${tag} K9 the start screen offers "Lanjutkan duel" after reload`)
       if (!hasResume) break
       await tap(page, '#gc-root [data-act="resume"]'); await sleep(900)
       ok(await page.evaluate(() => JSON.stringify(GymCard.state())) === h0, `${tag} K9 resumed state equals the saved state`)
@@ -197,6 +225,11 @@ for (const size of SIZES) {
     }
     await tap(page, '#gc-root .gc-end'); await sleep(first ? 900 : 300)
   }
+  ok(hpChecks >= 5 && hpBad.length === 0, `${tag} card HP number and HP bar equal the state at every rest (${hpChecks} checks) ${hpBad.slice(0, 3).join(' | ')}`)
+  const banners = await page.evaluate(() => window.__banners || [])
+  const music = await page.evaluate(() => (window.__plays || []).filter(p => /Pok\u00e9mon Gym/.test(p.src)))
+  ok(music.length >= 1 && music.every(p => p.vol >= 0.2 && p.vol <= 0.3), `${tag} the duel plays the gym battle track at 20-30 % (${music.length} plays, volume ${music.map(p => p.vol)[0]})`)
+  ok(banners.some(t => /pingsan/.test(t)) && banners.some(t => /maju/.test(t)), `${tag} a KO is told (fainted banner) and the next Pokemon is announced (${banners.filter(t => /pingsan|maju/.test(t)).slice(0, 3).join(' | ')})`)
   const res = await page.$('#gc-root .gc-result')
   if (shots) await page.screenshot({ path: `${shots}/${tag}-5-result.png` })
   ok(!!res, `${tag} K7 the duel reaches a result by taps (${steps} steps)`)
@@ -220,27 +253,66 @@ for (const size of SIZES) {
   ok(errors.length === 0, `${tag} 0 page errors ${errors.slice(0, 3).join(' | ')}`)
   console.log(`${tag}: ${steps} steps, result ${!!res}`)
   if (first) {
-    // Lawan Teman: both pick a team, the screen hands over each turn and shows that player's hand
+    // Lawan Teman (owner 2026-12-13): names and faces first, then each player's team; player 1 always sits at the
+    // bottom and player 2 at the top (their tray, HUD and card turned to face them); a turn change lights the other
+    // half and turns the question to that player; nobody changes seats and there is no hand-over screen
     await page.reload({ waitUntil: 'networkidle2' }); await sleep(1500)
     await tap(page, '#gm-mode [data-gm="card"]'); await sleep(400)
-    await tap(page, '#gc-root [data-act="to-mode"]'); await sleep(300)
     await tap(page, '#gc-root [data-act="pvp"]'); await sleep(300)
+    const nm = await page.evaluate(() => ({ a: !!document.querySelector('#gc-nm-0'), b: !!document.querySelector('#gc-nm-1'), av: document.querySelectorAll('#gc-root .gc-av').length }))
+    ok(nm.a && nm.b && nm.av >= 12, `${tag} PvP: after Lawan Teman come two name boxes and faces (${JSON.stringify(nm)})`)
+    await page.click('#gc-nm-0', { clickCount: 3 }); await page.type('#gc-nm-0', 'Budi')
+    await page.click('#gc-nm-1', { clickCount: 3 }); await page.type('#gc-nm-1', 'Ani')
+    await tap(page, '#gc-root .gc-pl1 [data-av="hijab-map"]'); await sleep(200)
+    const keep = await page.evaluate(() => [document.querySelector('#gc-nm-0').value, document.querySelector('#gc-nm-1').value])
+    ok(keep[0] === 'Budi' && keep[1] === 'Ani', `${tag} PvP: picking a face keeps the typed names (${keep})`)
+    pr = await probe(page)
+    ok(pr.cut.length === 0 && pr.small.length === 0 && pr.sw <= 0, `${tag} PvP names screen: no cut text, 48 px targets, no scroll ${pr.cut.slice(0, 2)} ${pr.small.slice(0, 2)} ${pr.sw}`)
+    if (shots) await page.screenshot({ path: `${shots}/${tag}-6-names.png` })
+    await tap(page, '#gc-root [data-act="names-next"]'); await sleep(300)
+    const t1 = await page.$eval('#gc-root .gc-bar h2', e => e.textContent)
+    await tap(page, '#gc-root .gc-pack:nth-child(3)'); await sleep(200)
+    await tap(page, '#gc-root [data-act="team-next"]'); await sleep(300)
+    const t2 = await page.$eval('#gc-root .gc-bar h2', e => e.textContent)
+    ok(/Budi/.test(t1) && /Ani/.test(t2), `${tag} PvP: Budi picks a team, then Ani (${t1} / ${t2})`)
     await tap(page, '#gc-root .gc-pack:nth-child(4)'); await sleep(200)
     await tap(page, '#gc-root [data-act="pvp-go"]'); await sleep(2500)
     for (let i = 0; i < 3; i++) if (await page.$('#gc-root .gc-over .gc-btn')) { await tap(page, '#gc-root .gc-over .gc-btn'); await sleep(250) }
-    let handoffs = 0, views = new Set(), q = 0
+    const seat = () => page.evaluate(() => {
+      const s = GymCard.state(), q = sel => document.querySelector('#gc-root ' + sel), img = q('.gc-side.op .gc-face img')
+      return { t: s.turn, a: s.active, ph: s.phase, busy: GymCard.busy(), bottom: q('.gc-side.me .gc-who').textContent, top: q('.gc-side.op .gc-who').textContent,
+        on: [...document.querySelectorAll('#gc-root .gc-tray.on')].map(t => +t.dataset.p), rot: getComputedStyle(q('.gc-tray.top')).rotate,
+        face: img.src.split('/').pop() + ':' + img.naturalWidth, handoff: !!q('.gc-handoff') }
+    })
+    const turns = { 0: 0, 1: 0 }, bad = [], qFlip = { 0: [], 1: [] }, pvHp = [], seen = { 0: new Set(), 1: new Set() }
+    let shotP2 = false, wrongSeat = null
     const tp = Date.now()
-    while (Date.now() - tp < 120000 && handoffs < 3) {
-      if (await page.$('#gc-root .gc-handoff')) { if (shots && !handoffs) await page.screenshot({ path: `${shots}/${tag}-6-handoff.png` }); await tap(page, '#gc-root .gc-handoff .gc-btn'); handoffs++; await sleep(500); continue }
-      const s = await page.evaluate(() => { const s = GymCard.state(); return s && { a: s.active, ph: s.phase, busy: GymCard.busy(), v: GymCard.view() } })
-      if (!s) break
-      views.add(s.v)
-      if (await page.$('#gc-root .gc-over .gc-choice')) { await tap(page, '#gc-root .gc-over .gc-choice'); q++; await sleep(700); continue }
+    while (Date.now() - tp < 150000 && (turns[0] < 3 || turns[1] < 3)) {
+      const s = await seat()
+      if (!s || s.ph === 'over') break
+      if (s.handoff || s.bottom !== 'Budi' || s.top !== 'Ani' || s.rot !== '180deg' || !/hijab-girl-map\.webp:[1-9]/.test(s.face)) bad.push(JSON.stringify(s))
+      if (await page.$('#gc-root .gc-over .gc-choice')) { qFlip[s.a].push(await page.$eval('#gc-root .gc-over', o => o.classList.contains('flip'))); await tap(page, '#gc-root .gc-over .gc-choice'); await sleep(700); continue }
       if (s.busy || s.ph !== 'turn') { await sleep(250); continue }
-      if (await page.$('#gc-root .gc-slot.me .gk.can-atk')) { await tap(page, '#gc-root .gc-slot.me .gk.can-atk'); await sleep(250); if (await page.$('#gc-root .gc-atkbtn:not([disabled])')) { await tap(page, '#gc-root .gc-atkbtn:not([disabled])'); await sleep(400); continue } await tap(page, '#gc-root .gc-over [data-act="close"]') }
-      await tap(page, '#gc-root .gc-end'); await sleep(500)
+      seen[s.a].add(s.t); turns[0] = seen[0].size; turns[1] = seen[1].size
+      pvHp.push(...await hpMismatch(page))
+      if (s.on.length !== 1 || s.on[0] !== s.a) bad.push('live tray ' + s.on + ' active ' + s.a)
+      if (wrongSeat === null) {   // a tap on the other seat's card does nothing
+        await tap(page, `#gc-root .gc-tray[data-p="${1 - s.a}"] .gc-hand .gk`).catch(() => {}); await sleep(250)
+        wrongSeat = !(await page.$('#gc-root .gc-over'))
+      }
+      if (shots && s.a === 1 && !shotP2) { await page.screenshot({ path: `${shots}/${tag}-6-pvp-p2.png` }); shotP2 = true }
+      const slot = s.a === 0 ? 'me' : 'op'
+      if (await page.$(`#gc-root .gc-slot.${slot} .gk.can-atk`)) {
+        await tap(page, `#gc-root .gc-slot.${slot} .gk.can-atk`); await sleep(250)
+        if (await page.$('#gc-root .gc-atkbtn:not([disabled])')) { await tap(page, '#gc-root .gc-atkbtn:not([disabled])'); await sleep(500); continue }
+        if (await page.$('#gc-root .gc-over [data-act="close"]')) { await tap(page, '#gc-root .gc-over [data-act="close"]'); await sleep(200) }
+      }
+      await tap(page, `#gc-root .gc-tray[data-p="${s.a}"] .gc-end`); await sleep(600)
     }
-    ok(handoffs >= 3 && views.size === 2, `${tag} PvP: hand-over screen between turns, both players see their own side (${handoffs} handoffs, views ${[...views]})`)
+    ok(turns[0] >= 3 && turns[1] >= 3 && bad.length === 0, `${tag} PvP: Budi stays at the bottom and Ani at the top for ${turns[0]} + ${turns[1]} turns, the live tray is the player on turn, Ani's tray is turned, her hijab face shows, no hand-over screen (${bad.slice(0, 2)})`)
+    ok(qFlip[1].length >= 1 && qFlip[1].every(Boolean) && qFlip[0].length >= 1 && !qFlip[0].some(Boolean), `${tag} PvP: Ani's questions are turned to her, Budi's are not (${JSON.stringify(qFlip)})`)
+    ok(pvHp.length === 0, `${tag} PvP: card HP number and bar equal the state at every rest ${pvHp.slice(0, 3).join(' | ')}`)
+    ok(wrongSeat === true, `${tag} PvP: a tap on the other player's cards does nothing`)
   }
   ok(errors.length === 0, `${tag} 0 page errors after PvP ${errors.slice(0, 3).join(' | ')}`)
   await page.close()

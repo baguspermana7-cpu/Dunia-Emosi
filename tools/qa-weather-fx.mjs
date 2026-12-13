@@ -164,12 +164,12 @@ async function tap (page, sel) {
   }
   return false
 }
-async function toTable (page) {   // gym-pokemon: chooser -> Duel Kartu -> team -> mode -> first gym -> the table
+async function toTable (page) {   // gym-pokemon: chooser -> Duel Kartu -> mode -> team -> first gym -> the table
   if (await page.evaluate(() => { const o = document.getElementById('pkg-overlay'); return !!o && getComputedStyle(o).display !== 'none' })) { await tap(page, '#pkg-grid .pkg-card'); await sleep(700) }
   await tap(page, '#gm-mode [data-gm="card"]'); await sleep(500)
+  await tap(page, '#gc-root [data-act="adv"]'); await sleep(400)   // the mode first (owner 2026-12-13), then the team
   await tap(page, '#gc-root .gc-pack:nth-child(2)'); await sleep(200)
-  await tap(page, '#gc-root [data-act="to-mode"]'); await sleep(300)
-  await tap(page, '#gc-root [data-act="adv"]'); await sleep(400)
+  await tap(page, '#gc-root [data-act="team-next"]'); await sleep(400)
   await tap(page, '#gc-root .gc-tcard[aria-disabled="false"]'); await sleep(500)
   await tap(page, '#gc-root [data-act="start"]'); await sleep(3000)
   return !!(await page.$('.gc-table'))
