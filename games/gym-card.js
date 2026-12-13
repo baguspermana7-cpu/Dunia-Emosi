@@ -58,7 +58,13 @@
     }
   }
   // Mega / Gigantamax forms have no local art: fall back to the base species' HD picture, never a Poke Ball
-  function sprite (slug) { try { return (typeof pokeSpriteAlt2 === 'function' && (pokeSpriteAlt2(slug) || pokeSpriteAlt2(String(slug).replace(/-(mega|gmax|primal)(-[xy])?$/, '')))) || (typeof pokeSpriteSVG === 'function' && pokeSpriteSVG(slug)) || '../assets/Pokemon/others/pokeball.svg' } catch (e) { return '' } }
+  // Mega / Gigantamax forms draw their own picture (assets/Pokemon/forms, owner 2026-12-13 "ada mega tapi gambar nggak berubah")
+  var FORM_ART = null
+  function formArt (slug) {
+    if (!FORM_ART) { FORM_ART = {}; var F = W.GCForms || {}; Object.keys(F).forEach(function (k) { FORM_ART[F[k][0]] = 1 }) }
+    return FORM_ART[slug] ? '../assets/Pokemon/forms/' + slug + '.webp' : ''
+  }
+  function sprite (slug) { var fa = formArt(slug); if (fa) return fa; try { return (typeof pokeSpriteAlt2 === 'function' && (pokeSpriteAlt2(slug) || pokeSpriteAlt2(String(slug).replace(/-(mega|gmax|primal)(-[xy])?$/, '')))) || (typeof pokeSpriteSVG === 'function' && pokeSpriteSVG(slug)) || '../assets/Pokemon/others/pokeball.svg' } catch (e) { return '' } }
   function trainers () { try { return TRAINERS } catch (e) { return [] } }
   function trainer (id) { return trainers().filter(function (t) { return t.id === id })[0] || null }
   function packs () { try { return PLAYER_PACKAGES } catch (e) { return [] } }
@@ -196,17 +202,20 @@
       (good.length ? '<span class="gk-sym gk-good">' + good.map(typeIcon).join('') + '<b>+</b></span>' : '') +
       (bad.length ? '<span class="gk-sym gk-bad">' + bad.map(typeIcon).join('') + '<b>&minus;</b></span>' : '') + '</span>'
   }
-  function evoPips (n, live) {
-    if (!live) return '<span class="gk-evo" aria-hidden="true"><i></i><i></i></span>'
+  // one pip per growth stage (a real evolution, or more power for a species at the end of its chain)
+  function evoPips (n, live, max) {
+    if (!max) return ''
+    if (!live) return '<span class="gk-evo" aria-hidden="true">' + new Array(max + 1).join('<i></i>') + '</span>'
     var r = live.rights || 0, need = E.RULES.EVO_RIGHTS, o = ''
-    for (var i = 0; i < E.RULES.EVO_MAX; i++) o += '<i class="' + (i < n ? 'on' : (i === n ? 'part' : '')) + '" style="--k:' + (i === n ? ((r - n * need) / need) : 0) + '"></i>'
-    return '<span class="gk-evo" role="img" aria-label="Evolusi ' + n + ' dari ' + E.RULES.EVO_MAX + '">' + o + '</span>'
+    for (var i = 0; i < max; i++) o += '<i class="' + (i < n ? 'on' : (i === n ? 'part' : '')) + '" style="--k:' + (i === n ? ((r - n * need) / need) : 0) + '"></i>'
+    return '<span class="gk-evo" role="img" aria-label="Evolusi ' + n + ' dari ' + max + '">' + o + '</span>'
   }
   function rarity (n) { var o = ''; for (var i = 0; i < n; i++) o += '<i></i>'; return '<span class="gk-r" aria-label="' + n + ' bintang">' + o + '</span>' }
   function monCard (d, live, o) {
     o = o || {}
     var tex = texture(d.type), hp = live ? live.hp : d.hp, max = live ? live.maxHp : d.hp
     var f = (live && live.form) || { slug: d.slug, name: d.name, look: 'base' }, evo = (live && live.evo) || 0
+    var emax = E.RULES.EVO_MAX
     d = Object.assign({}, d, { name: f.name, slug: f.slug })
     return '<div class="gk gk-mon gk-idle gk-look-' + f.look + '"' + (o.attacks ? ' data-act="atk" role="button" tabindex="0"' : '') + ' style="--t:' + (C.TYPE_COLOR[d.type] || '#8A8F6A') + (tex ? ';--gk-tex:' + tex : '') + '"' + (o.inst ? ' data-inst="' + o.inst + '"' : '') + ' aria-label="' + esc(d.name + ', tipe ' + typeName(d.type) + ', HP ' + hp) + '">' +
       '<div class="gk-head">' + typeIcon(d.type) + '<span class="gk-n">' + esc(d.name) + '</span><span class="gk-hp' + (hp <= max / 3 ? ' low' : '') + '"><small>HP</small><b>' + hp + '</b></span></div>' +
@@ -215,7 +224,7 @@
         return '<div class="gk-atk" data-i="' + i + '">' +
           '<span class="gk-cost">' + pips(a.cost) + '</span><span class="gk-an">' + esc(a.name) + '</span><b class="gk-d">' + (a.dmg + evo * E.RULES.EVO_DMG) + '</b></div>'
       }).join('') + '</div>' +
-      '<div class="gk-foot">' + symbols(d.type) + evoPips(evo, live) + '</div><div class="gk-holo"></div><div class="gk-light"></div><div class="gk-spec"></div></div>'
+      '<div class="gk-foot">' + symbols(d.type) + evoPips(evo, live, emax) + '</div><div class="gk-holo"></div><div class="gk-light"></div><div class="gk-spec"></div></div>'
   }
   var SUP_COLOR = { revive: '#C0392B', draw: '#1F7A8C', heal: '#2EAA4E', shield: '#2B66B8', boost: '#E8601C', skip: '#5B6FD0', stun: '#C99A00', down: '#6B5B4B', swapIn: '#1F9AA0', star: '#E09A00', weather: '#2F86D8', typeQuiz: '#D2478F' }
   var SUP_RIB = { revive: 'BANGKIT', draw: 'AMBIL KARTU', heal: 'PULIH', shield: 'BERTAHAN', boost: 'POWER-UP', skip: 'LAWAN LEWAT', stun: 'LAWAN DIAM', down: 'LAWAN LEMAH', swapIn: 'GANTI JAGOAN', star: 'TENAGA', weather: 'CUACA', typeQuiz: 'TEBAK' }
@@ -471,20 +480,21 @@
       for (var k = 0; k < C.TEAM_SIZE; k++) lo += '<i class="' + (k < left ? 'on' : '') + '"></i>'
       side.querySelector('.gc-left').innerHTML = lo; side.querySelector('.gc-left').setAttribute('aria-label', 'Jagoan tersisa ' + left)
       var slot = $('.gc-slot.' + x[0])
-      if (P.active) {
-        var d = E.def(st, P.active.inst), S0 = P.active.status, b = []
-        S.lastMon = S.lastMon || {}; S.lastMon[pi] = { slug: (P.active.form && P.active.form.slug) || d.slug, type: d.type }   // the legend round shows it even after a KO
+      var A = (S.koHold && S.koHold[pi]) || P.active   // a fainted Pokemon stays until its KO is shown
+      if (A) {
+        var d = E.def(st, A.inst), S0 = A.status, b = []
+        S.lastMon = S.lastMon || {}; S.lastMon[pi] = { slug: (A.form && A.form.slug) || d.slug, type: d.type }   // the legend round shows it even after a KO
         if (S0.shield) b.push('<span class="gc-badge shield">Perisai ' + S0.shield + '</span>')
         if (S0.stun) b.push('<span class="gc-badge stun">Pusing</span>')
         if (S0.down) b.push('<span class="gc-badge down">Lemas -' + S0.down + '</span>')
         if (P.boost) b.push('<span class="gc-badge boost">Jurus +' + P.boost + '</span>')
         if (P.poison) b.push('<span class="gc-badge poison">Racun ' + P.poison + '</span>')
         if (P.skip) b.push('<span class="gc-badge">Ngantuk</span>')
-        var frac = P.active.hp / P.active.maxHp
-        var live = P.active
+        var frac = A.hp / A.maxHp
+        var live = A
         if (S.hold && S.hold.inst === live.inst) live = Object.assign({}, live, S.hold.live)   // evolution not revealed yet
-        slot.innerHTML = monCard(d, live, { inst: P.active.inst, attacks: pvp ? pi === st.active : x[0] === 'me' }) +
-          '<div class="gc-badges">' + b.join('') + '</div>' + hpBar(x[0], P.active.inst, frac, live.hp, live.maxHp)
+        slot.innerHTML = monCard(d, live, { inst: A.inst, attacks: A === P.active && (pvp ? pi === st.active : x[0] === 'me') }) +
+          '<div class="gc-badges">' + b.join('') + '</div>' + hpBar(x[0], A.inst, frac, live.hp, live.maxHp)
       } else slot.innerHTML = ''
     })
     drainTrails()
@@ -609,7 +619,7 @@
   function send (cmd) {
     if (S.busy) return Promise.resolve()
     cmd.p = S.st.active; cmd.id = 'u' + (++S.uid) + '-' + S.st.turn
-    var r = E.apply(S.st, cmd)
+    snapActives(); var r = E.apply(S.st, cmd)
     if (!r.ok) { $('.gc-coach').textContent = WHY[r.reason] || 'Belum bisa sekarang.'; return Promise.resolve() }
     S.st = r.state; store()
     S.busy = true; render()
@@ -637,7 +647,7 @@
     var cmd = E.ai(S.st, lvl)
     var pre = S.st.phase === 'challenge' ? thinking(t.name + ' menjawab...') : wait(reduced() ? 120 : 520)
     return pre.then(function () {
-      cmd.id = 'a' + (++S.uid); var r = E.apply(S.st, cmd)
+      cmd.id = 'a' + (++S.uid); snapActives(); var r = E.apply(S.st, cmd)
       if (!r.ok) { r = E.apply(S.st, { type: 'endTurn', p: 1, id: 'a' + (++S.uid) }) }
       S.st = r.state; store(); S.busy = true
       return play(r.events)
@@ -734,6 +744,22 @@
     S.root.appendChild(b)
     return anim(b, [{ transform: 'translateX(-30%)', opacity: 0 }, { transform: 'none', opacity: 1, offset: 0.3 }, { transform: 'none', opacity: 1, offset: 0.75 }, { transform: 'translateX(20%)', opacity: 0 }], 1000).then(function () { b.remove() })
   }
+  // owner 2026-12-13 "ada pokemon kalah itu ada banner lewat K.O, atau event-event lainnya": a wide slanted band with
+  // speed stripes sweeps across the arena, big word plus one line. kind = ko | super | shield | combo | revive | bonus | weather | skip
+  function sweep (big, sub, kind, flip) {
+    if (!S.root) return Promise.resolve()
+    var b = document.createElement('div'); b.className = 'gc-sweep ' + kind + (flip ? ' flip' : '')
+    b.setAttribute('role', 'status')
+    b.innerHTML = '<div class="gc-sw-band"><i class="gc-sw-lines" aria-hidden="true"></i><span class="gc-sw-txt"><b>' + esc(big) + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</span></div>'
+    S.root.appendChild(b)
+    var band = b.firstChild, txt = band.lastChild
+    if (reduced()) return anim(b, [{ opacity: 0 }, { opacity: 1, offset: 0.2 }, { opacity: 1, offset: 0.8 }, { opacity: 0 }], 1100).then(function () { b.remove() })
+    // easing per segment (in fast, hold, out fast); a whole-timeline ease-out would start the exit early
+    var IN = 'cubic-bezier(.2,.8,.2,1)', OUT = 'cubic-bezier(.6,0,.9,.4)'
+    anim(txt, [{ transform: 'translateX(-40px) scale(1.25)', opacity: 0, easing: IN }, { transform: 'none', opacity: 1, offset: 0.25 }, { transform: 'none', opacity: 1, offset: 0.82, easing: OUT }, { transform: 'translateX(40px)', opacity: 0 }], 1400, 'linear')
+    return anim(band, [{ transform: 'translateX(-110%) skewY(-6deg)', easing: IN }, { transform: 'translateX(0) skewY(-6deg)', offset: 0.2 }, { transform: 'translateX(1.5%) skewY(-6deg)', offset: 0.82, easing: OUT }, { transform: 'translateX(110%) skewY(-6deg)' }], 1400, 'linear')
+      .then(function () { b.remove() })
+  }
   function coin () {
     var first = S.st.active, mid = $('.gc-mid'); if (!mid) return Promise.resolve()
     mid.innerHTML = '<div class="gc-coin">' + esc(who(first)) + '</div>'
@@ -778,15 +804,16 @@
     // 1. wind-up: the card charges in its type colour
     try { if (P && P.windup) P.windup(type, from) } catch (e) {}
     var charge = anim(from, [{ transform: 'none', filter: 'none' }, { transform: 'scale(1.06)', filter: 'brightness(1.25) drop-shadow(0 0 18px ' + col + ')' }], 260, EASE)
-    // 2. the Pokemon leaves its card: a fixed clone flies toward the target and back
+    // 2. owner 2026-12-13 "pokemon jangan keluar dari frame saat menyerang, micro movement aja": the Pokemon stays inside
+    // its card window and makes a small lunge toward the target (a few px, a slight scale), then settles back
     var pop = null, ra = art && art.getBoundingClientRect(), rt = to.getBoundingClientRect()
     return charge.then(function () {
       if (ra && !reduced()) {
-        pop = document.createElement('img'); pop.className = 'gc-pop'; pop.src = art.currentSrc || art.src; pop.alt = ''
-        pop.style.cssText = 'left:' + ra.left + 'px;top:' + ra.top + 'px;width:' + ra.width + 'px;height:' + ra.height + 'px'
-        document.body.appendChild(pop); art.style.opacity = '0'
-        var dx = (rt.left + rt.width / 2) - (ra.left + ra.width / 2), dy = (rt.top + rt.height / 2) - (ra.top + ra.height / 2)
-        return anim(pop, [{ transform: 'translate(0,0) scale(1)' }, { transform: 'translate(' + dx * 0.15 + 'px,' + (dy * 0.15 - 30) + 'px) scale(1.7)', offset: 0.45 }, { transform: 'translate(' + dx * 0.42 + 'px,' + dy * 0.42 + 'px) scale(1.55)' }], 380, EASE5)
+        var dx = (rt.left + rt.width / 2) - (ra.left + ra.width / 2), dy = (rt.top + rt.height / 2) - (ra.top + ra.height / 2), L = Math.hypot(dx, dy) || 1
+        var ux = dx / L * 7, uy = dy / L * 7
+        anim(art, [{ transform: 'none' }, { transform: 'translate(' + (-ux * 0.4) + 'px,' + (-uy * 0.4) + 'px) scale(.97)', offset: 0.3 },
+          { transform: 'translate(' + ux + 'px,' + uy + 'px) scale(1.06)', offset: 0.6 }, { transform: 'none' }], 520, EASE)
+        return wait(300)
       }
     }).then(function () {
       // 3. the attack itself (shared VFX grammar) or a type ring as fallback
@@ -810,7 +837,7 @@
       // owner 2026-12-13 "kena serangan tapi healthbar tidak berkurang": a Perisai that takes the whole hit is said in
       // words, so an unchanged HP bar is never a mystery
       var tname = ((S.st.players[1 - ev.p].active && E.def(S.st, ev.target)) || {}).name || ''
-      var fp = ev.absorbed && !ev.dmg ? Promise.all([float(to, 'Perisai!', '', ''), banner('Perisai ' + tname + ' menahan serangan!', false, S.mode === 'pvp' && ev.p === 1)])
+      var fp = ev.absorbed && !ev.dmg ? Promise.all([float(to, 'Perisai!', '', ''), sweep('DITAHAN!', 'Perisai ' + tname + ' menahan serangan', 'shield', S.mode === 'pvp' && ev.p === 1)])
         : float(to, ev.absorbed ? '-' + ev.dmg + ' (perisai tahan ' + ev.absorbed + ')' : String(ev.dmg), big ? 'big' : '', tag)
       // 5. the Pokemon returns into its card
       var back = pop ? anim(pop, [{ transform: getComputedStyle(pop).transform, opacity: 1 }, { transform: 'translate(0,0) scale(1)', opacity: 1 }], 360, EASE).then(function () { pop.remove(); if (art) art.style.opacity = '' }) : Promise.resolve()
@@ -867,10 +894,19 @@
     return anim(band, [{ transform: 'translateX(-110%) skewX(-12deg)' }, { transform: 'translateX(0) skewX(-12deg)', offset: .18 }, { transform: 'translateX(3%) skewX(-12deg)', offset: .84 }, { transform: 'translateX(115%) skewX(-12deg)' }], 1600, 'cubic-bezier(.22,1,.36,1)')
       .then(function () { el.remove() })
   }
+  function pi0 (ev) { return typeof ev.p === 'number' ? ev.p : S.st.active }
   function evolveFx (ev) {
     var card = slotCard(ev.p), f = ev.form || {}
     var oldName = (S.hold && S.hold.live.form.name) || (E.def(S.st, ev.card) || {}).name
     if (!card) { S.hold = null; render(); return Promise.resolve() }
+    // owner 2026-12-13: a stage that is not a new species is not called an evolution and does not pretend to change
+    // the picture; it is a power-up, said as such
+    if (f.look === 'power') {
+      S.hold = null; render()
+      var pc = slotCard(ev.p), pr = pc && pc.getBoundingClientRect()
+      if (pr && !reduced()) sparks(pr.left + pr.width / 2, pr.top + pr.height / 2, '#F5B400', 20, true)
+      return sweep('KEKUATAN NAIK!', f.name + ': HP +' + E.RULES.EVO_HP + ', jurus +' + E.RULES.EVO_DMG, 'combo', S.mode === 'pvp' && pi0(ev) === 1)
+    }
     var img = card.querySelector('.gk-win img'), c = card.getBoundingClientRect()
     var col = f.look === 'mega' ? '#FFE27A' : (f.look === 'gmax' ? '#FF4D6D' : (f.look === 'aura' ? '#FFD23F' : '#FFFFFF'))
     var pi = typeof ev.p === 'number' ? ev.p : S.st.active
@@ -893,8 +929,13 @@
       return banner(txt, true)
     })
   }
+  // owner 2026-12-13 "kartunya berganti padahal belum serang": the engine answers with the final state (the fainted
+  // Pokemon already replaced). Until the KO has been shown, each seat that loses its Pokemon keeps drawing it.
+  function snapActives () { S.pre = S.st ? S.st.players.map(function (P) { return P.active ? JSON.parse(JSON.stringify(P.active)) : null }) : null }
   function play (events) {
     var i = 0
+    S.koHold = {}
+    events.forEach(function (e) { if (e.t === 'ko' && S.pre && S.pre[e.p] && S.pre[e.p].inst === e.card) S.koHold[e.p] = S.pre[e.p] })
     var evo = events.filter(function (e) { return e.t === 'evolve' })[0]
     if (evo) {
       var dd = E.def(S.st, evo.card), pf = E.formOf(dd, evo.stage - 1)
@@ -902,16 +943,23 @@
     }
     function step () {
       if (!S.root || !S.st) return Promise.resolve()
-      if (i >= events.length) { render(); return Promise.resolve() }
+      if (i >= events.length) { S.koHold = {}; render(); return Promise.resolve() }
       var ev = events[i++], p
       switch (ev.t) {
-        case 'attack': p = hit(ev); break
+        case 'attack': if (S.koHold[1 - ev.p] && S.koHold[1 - ev.p].inst === ev.target) S.koHold[1 - ev.p] = Object.assign({}, S.koHold[1 - ev.p], { hp: ev.hpAfter }); p = hit(ev).then(function () {
+          var fl = S.mode === 'pvp' && ev.p === 1
+          if (ev.dmg > 0 && ev.breakdown && ev.breakdown.superEff) return sweep('SANGAT EFEKTIF!', ev.name + ' kena telak', 'super', fl)
+          if (ev.correct && ev.combo >= 3) return sweep('KOMBO ' + ev.combo + '!', who(ev.p) + ' benar ' + ev.combo + ' kali berturut-turut', 'combo', fl)
+        }); break
         // owner 2026-12-13 "kartu saya tiba-tiba ganti": the fainted card falls grey with a long banner, then the next
         // Pokemon is announced by name before it turns in
         case 'ko': p = koFx(ev); break
         case 'promote': render(); p = Promise.all([banner(who(ev.p) + ': maju, ' + ((S.st.players[ev.p].active && E.def(S.st, S.st.players[ev.p].active.inst)) || {}).name + '!', false, S.mode === 'pvp' && ev.p === 1),
           anim(slotCard(ev.p), [{ transform: 'rotateY(90deg)', opacity: 0 }, { transform: 'none', opacity: 1 }], 600)]); break
-        case 'playMon': render(); p = anim(slotCard(ev.p), [{ transform: 'translateY(' + (ev.p === S.view ? 60 : -60) + 'px) scale(.85)', opacity: 0 }, { transform: 'none', opacity: 1 }], 520); break
+        case 'playMon': render(); p = anim(slotCard(ev.p), [{ transform: 'translateY(' + (ev.p === S.view ? 60 : -60) + 'px) scale(.85)', opacity: 0 }, { transform: 'none', opacity: 1 }], 520)
+          // a swap is said out loud: who went back, who came in (owner 2026-12-13 "kartunya berganti nggak jelas")
+          if (ev.swap) p = Promise.all([p, sweep('GANTI JAGOAN!', who(ev.p) + ': ' + ((E.def(S.st, ev.swap) || {}).name || '') + ' mundur, ' + ((E.def(S.st, ev.card) || {}).name || '') + ' maju', 'bonus', S.mode === 'pvp' && ev.p === 1)])
+          break
         case 'support': {
           var d = C.get(S.st.cards[ev.card]) || E.def(S.st, ev.card)
           p = banner((ev.p === S.view && S.mode === 'adv' ? '' : who(ev.p) + ': ') + d.name); break
@@ -919,14 +967,14 @@
         case 'heal': render(); p = float(slotCard(ev.p), '+' + ev.amount, 'heal'); try { W.VFX && W.VFX.Poke && W.VFX.Poke.status('heal', slotCard(ev.p)) } catch (e) {} break
         case 'status': render(); if (ev.status === 'shield') { try { W.VFX && W.VFX.Poke && W.VFX.Poke.status('shield', slotCard(ev.p)) } catch (e) {} } p = wait(reduced() ? 60 : 260); break
         case 'signature': render(); p = signature(ev); break
-        case 'weather': render(); p = banner('Cuaca ' + C.WEATHER[ev.kind].name + '!'); break
+        case 'weather': render(); p = sweep('CUACA ' + C.WEATHER[ev.kind].name.toUpperCase() + '!', 'Medan berubah', 'weather', faceP2()); break
         case 'typeAnswer': render(); p = ev.correct ? float(slotCard(ev.p), 'Jurus +' + ev.value, 'heal') : wait(100); break
         case 'chip': render(); p = float(slotCard(ev.p), '-' + ev.amount, 'small'); break
-        case 'skipTurn': render(); p = banner(who(ev.p) + ' tertidur, lewat 1 giliran'); break
+        case 'skipTurn': render(); p = sweep('TERTIDUR!', who(ev.p) + ' lewat 1 giliran', 'skip', S.mode === 'pvp' && ev.p === 1); break
         case 'turnStart': render(); p = S.st.phase === 'over' ? wait(40) : (S.mode === 'adv' ? (ev.p === 0 ? banner('Giliranmu!') : wait(reduced() ? 40 : 200)) : banner('Giliran ' + who(ev.p) + '!', false, ev.p === 1)); break
         case 'evolve': p = evolveFx(ev); break
-        case 'revive': render(); p = banner(who(ev.p) + ': ' + (E.def(S.st, ev.card) || {}).name + ' bangkit lagi!'); break
-        case 'koReward': render(); p = wait(200); break
+        case 'revive': render(); p = sweep('BANGKIT!', who(ev.p) + ': ' + (E.def(S.st, ev.card) || {}).name + ' kembali ke tangan', 'revive', S.mode === 'pvp' && ev.p === 1); break
+        case 'koReward': render(); p = sweep('BONUS KARTU!', who(ev.p) + ' dapat 1 kartu karena K.O.', 'bonus', S.mode === 'pvp' && ev.p === 1); break
         default: p = Promise.resolve()
       }
       return p.then(step)
@@ -938,7 +986,7 @@
     var line = name + ' pingsan!' + (pv || ev.p === 1 ? '' : ' Jagoanmu kalah.')
     var drop = card && !reduced() ? anim(card, [{ transform: 'none', filter: 'none', opacity: 1 }, { transform: 'translateY(10px) rotate(-6deg)', filter: 'grayscale(1) brightness(.8)', opacity: 1, offset: 0.4 },
       { transform: 'translateY(40px) rotate(-10deg) scale(.9)', filter: 'grayscale(1) brightness(.6)', opacity: 0 }], 900, 'ease-in') : wait(200)
-    return Promise.all([drop, banner(line, false, pv && ev.p === 1).then(function () { return wait(reduced() ? 100 : 500) })]).then(function () { render() })
+    return Promise.all([drop, sweep('K.O.!', line, 'ko', pv && ev.p === 1).then(function () { return wait(reduced() ? 100 : 300) })]).then(function () { if (S.koHold) delete S.koHold[ev.p]; if (card) card.style.opacity = '0'; render() })
   }
   function signature (ev) {
     var gt = S.st.gymType

@@ -45,7 +45,7 @@ async function open (size, reduced) {
     window.__plays = []
     const play0 = HTMLMediaElement.prototype.play
     HTMLMediaElement.prototype.play = function () { window.__plays.push({ src: decodeURIComponent(this.src || ''), vol: this.volume, t: Date.now() }); return play0.apply(this, arguments) }
-    new MutationObserver(l => l.forEach(m => m.addedNodes.forEach(n => { if (n.classList && n.classList.contains('gc-banner')) window.__banners.push(n.textContent) })))
+    new MutationObserver(l => l.forEach(m => m.addedNodes.forEach(n => { if (n.classList && n.classList.contains('gc-pop')) window.__pops = (window.__pops || 0) + 1; if (n.classList && (n.classList.contains('gc-banner') || n.classList.contains('gc-sweep'))) { window.__banners.push(n.textContent); if (n.classList.contains('gc-sweep') && n.classList.contains('ko')) (window.__koSlots = window.__koSlots || []).push([...document.querySelectorAll('#gc-root .gc-slot .gk-hp b')].map(e => +e.textContent)); if (n.classList.contains('gc-sweep')) { const band = n.firstChild, w = band.querySelector('.gc-sw-txt b'), an = [...band.getAnimations(), ...w.parentNode.getAnimations()], ct = an.map(x => x.currentTime); an.forEach(x => { x.currentTime = x.effect.getTiming().duration * 0.5 }); const b = band.getBoundingClientRect(), t = w.getBoundingClientRect(); an.forEach((x, i) => { x.currentTime = ct[i] }); (window.__sweeps = window.__sweeps || []).push({ k: n.className, txt: n.textContent, bw: Math.round(b.width), vw: innerWidth, bl: Math.round(b.left), tl: Math.round(t.left), tr: Math.round(t.right) }) } } })))
       .observe(document, { childList: true, subtree: true })
   })
   const errors = []
@@ -227,6 +227,17 @@ for (const size of SIZES) {
   }
   ok(hpChecks >= 5 && hpBad.length === 0, `${tag} card HP number and HP bar equal the state at every rest (${hpChecks} checks) ${hpBad.slice(0, 3).join(' | ')}`)
   const banners = await page.evaluate(() => window.__banners || [])
+  const sweeps = await page.evaluate(() => window.__sweeps || [])
+  // owner 2026-12-13 "pokemon jangan keluar dari frame saat menyerang": no flying clone leaves the card
+  const pops = await page.evaluate(() => window.__pops || 0)
+  ok(pops === 0 && steps > 20, `${tag} an attacking Pokemon never leaves its card (${pops} flying clones in ${steps} steps)`)
+  const koSw = sweeps.filter(w => /\bko\b/.test(w.k))
+  // owner 2026-12-13 "kartunya berganti padahal belum serang": when the K.O. band shows, the fainted Pokemon is still on
+  // the arena at HP 0 (not already replaced by the next one)
+  const koSlots = await page.evaluate(() => window.__koSlots || [])
+  ok(koSlots.length >= 1 && koSlots.every(h => h.includes(0)), `${tag} at every K.O. the fainted Pokemon is still on the arena at HP 0 (${JSON.stringify(koSlots.slice(0, 4))})`)
+  ok(koSw.length >= 1 && koSw.every(w => /K\.O\.!/.test(w.txt) && /pingsan/.test(w.txt) && w.bw >= w.vw * 0.98 && Math.abs(w.bl) <= w.vw * 0.05 && w.tl >= -2 && w.tr <= w.vw + 2), `${tag} a KO sweeps a full-width K.O. band across the arena; at mid-time the band covers the screen and its word is on screen (${JSON.stringify(koSw[0] || null)})`)
+  ok(new Set(sweeps.map(w => w.k.split(' ')[1])).size >= 2, `${tag} more events sweep than the KO (${[...new Set(sweeps.map(w => w.k.split(' ')[1]))]})`)
   const music = await page.evaluate(() => (window.__plays || []).filter(p => /Pok\u00e9mon Gym/.test(p.src)))
   ok(music.length >= 1 && music.every(p => p.vol >= 0.2 && p.vol <= 0.3), `${tag} the duel plays the gym battle track at 20-30 % (${music.length} plays, volume ${music.map(p => p.vol)[0]})`)
   ok(banners.some(t => /pingsan/.test(t)) && banners.some(t => /maju/.test(t)), `${tag} a KO is told (fainted banner) and the next Pokemon is announced (${banners.filter(t => /pingsan|maju/.test(t)).slice(0, 3).join(' | ')})`)

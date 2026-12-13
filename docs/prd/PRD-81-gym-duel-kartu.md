@@ -386,3 +386,45 @@ Gate `qa-prd81`: 146 lolos, 0 gagal di 5 ukuran. Hukum baru dan buktinya:
 
 Semua hukum baru merah pada mutasi (volume 0,6, teks KO diganti, soal tidak diputar, bar HP dipaku penuh) atau pada
 kode lama (mode tidak muncul pertama).
+
+## 16. Banner lewat dan evolusi asli (v65.97, owner 2026-12-13)
+- "ada pokemon kalah itu ada banner lewat K.O, atau event-event lainnya": pita miring selebar layar dengan garis
+  laju lewat dari kiri ke kanan, berisi kata besar dan satu baris keterangan. Ada untuk:
+  - K.O. (merah);
+  - SANGAT EFEKTIF (jingga);
+  - DITAHAN (perisai, biru);
+  - KOMBO x (3 benar berturut-turut);
+  - BANGKIT;
+  - BONUS KARTU (sesudah K.O.);
+  - CUACA;
+  - TERTIDUR.
+  Di Lawan Teman tulisannya diputar ke pemain yang bersangkutan.
+- "jangan evolusinya sekedar super" dan "ada mega tapi gambar nggak berubah": tahap evolusi kini selalu punya
+  gambar baru:
+  - spesies berikutnya yang asli, atau
+  - bentuk Mega atau Gigantamax spesies itu, dengan gambar resminya.
+  - Sumbernya PokeAPI/sprites official-artwork, diunduh dengan izin pemilik 2026-12-13: 111 bentuk (85 Mega, 26
+    Gigantamax), webp di `assets/Pokemon/forms/`, 2,9 MB. Datanya `games/data/gc-forms.js`, dibuat oleh
+    `tools/build-gc-forms.mjs`.
+
+  Kalau tidak ada bentuk lagi, tahapnya jadi "KEKUATAN NAIK!" dengan nama dan gambar tetap (tidak disebut evolusi).
+  Kekuatan per tahap tetap sama untuk semua spesies, jadi keseimbangan tidak berubah (K2 juara 41,4 %).
+  "Super X" dan "Raksasa X" dihapus. Enam kartu tim Mega (Charizard X, Venusaur, Blastoise, Gardevoir, Lucario,
+  Gengar) kini memakai gambar Mega aslinya.
+- "kartunya berganti padahal belum serang": mesin memberi keadaan akhir, jagoan pengganti sudah di arena, dan dulu
+  tampilan menggambarnya sebelum K.O. ditampilkan. Kini jagoan yang pingsan tetap di arena dengan HP 0 sampai pita
+  K.O. selesai, baru penggantinya maju. Pergantian jagoan oleh pemain atau lawan diumumkan dengan pita "GANTI JAGOAN!".
+- "pokemon jangan keluar dari frame saat menyerang": klon yang terbang keluar kartu dihapus. Pokemon menyentak
+  sedikit di dalam jendela kartunya, 7 px ke arah lawan.
+- Hukum mesin K14:
+  - rantai Charmander, Charmeleon, Charizard, lalu Mega Charizard X;
+  - setiap nama baru membawa gambar yang ada;
+  - 6 kartu tim Mega punya gambar.
+
+  Merah ketika folder gambar disingkirkan: 6 kartu hilang.
+- Hukum layar:
+  - saat setiap K.O., arena masih menampilkan jagoan dengan HP 0. Merah ketika penahan dimatikan: HP 8, pengganti
+    sudah tampil;
+  - 0 klon terbang. Merah pada v65.96: 6 klon dalam 323 langkah.
+- Gate layar: pita K.O. pada setengah waktunya menutup layar dengan katanya di dalam layar, dan ada minimal 2 jenis
+  pita. Merah pada v65.96 (tidak ada pita) dan pada easing satu kurva (pita sudah keluar 329 px di tengah waktu).

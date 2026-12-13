@@ -686,3 +686,26 @@
   #gc-root .gc-table:not(.pvp) .gc-slot.me { left: 38%; bottom: 20px; }
   #gc-root .gc-table.pvp .gc-slot.me { bottom: 20px; }
 }
+
+/* ── event sweep (owner 2026-12-13 "banner lewat K.O"): a slanted band crosses the whole arena ── */
+#gc-root .gc-sweep { position: absolute; inset: 0; z-index: 26; pointer-events: none; display: grid; align-items: center; overflow: hidden; }
+#gc-root .gc-sw-band { --c1: #E8541E; --c2: #B8300C; position: relative; width: 100%; min-height: clamp(84px, 22vh, 170px); display: grid; place-items: center;
+  background: linear-gradient(180deg, var(--c2) 0 7px, var(--c1) 7px calc(100% - 7px), var(--c2) calc(100% - 7px));
+  box-shadow: 0 10px 30px rgba(10, 25, 45, .45); will-change: transform; }
+#gc-root .gc-sw-lines { position: absolute; inset: 7px 0; opacity: .22;
+  background: repeating-linear-gradient(100deg, transparent 0 34px, #fff 34px 40px, transparent 40px 74px, #fff 74px 76px); }
+#gc-root .gc-sw-txt { position: relative; display: grid; justify-items: center; gap: 2px; text-align: center; color: #fff; padding: 6px 16px; }
+#gc-root .gc-sw-txt b { font: 900 clamp(52px, 14vw, 112px)/1 'Nunito', system-ui, sans-serif; letter-spacing: .02em; font-style: italic;
+  -webkit-text-stroke: 6px #13233A; paint-order: stroke fill; text-shadow: 0 6px 0 rgba(19, 35, 58, .55); }
+#gc-root .gc-sw-txt small { font: 900 clamp(14px, 2.6vw, 22px)/1.2 'Nunito', system-ui, sans-serif; -webkit-text-stroke: 3px #13233A; paint-order: stroke fill; }
+#gc-root .gc-sweep.flip .gc-sw-txt { rotate: 180deg; }
+#gc-root .gc-sweep.ko .gc-sw-band { --c1: #E23A2E; --c2: #8E1A12; }
+#gc-root .gc-sweep.ko .gc-sw-txt b { color: #FFE07A; }
+#gc-root .gc-sweep.super .gc-sw-band { --c1: #F5A300; --c2: #B86B00; }
+#gc-root .gc-sweep.shield .gc-sw-band { --c1: #2B7BD8; --c2: #12508F; }
+#gc-root .gc-sweep.combo .gc-sw-band { --c1: #F0C21B; --c2: #A87D00; }
+#gc-root .gc-sweep.revive .gc-sw-band { --c1: #2BAA5E; --c2: #146B37; }
+#gc-root .gc-sweep.bonus .gc-sw-band { --c1: #1F9AA0; --c2: #0F6266; }
+#gc-root .gc-sweep.weather .gc-sw-band { --c1: #2F86D8; --c2: #1B5A99; }
+#gc-root .gc-sweep.skip .gc-sw-band { --c1: #6B7A8C; --c2: #3F4B59; }
+@media (orientation: landscape) and (max-height: 520px) { #gc-root .gc-sw-txt b { font-size: clamp(32px, 9vh, 54px); } }

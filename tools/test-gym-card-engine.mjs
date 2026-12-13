@@ -20,6 +20,7 @@ const load = f => vm.runInContext(readFileSync(path.join(ROOT, f), 'utf8'), ctx,
 load('games/data/poke-type-chart.js')
 load('games/data/gc-cards.js')
 load('games/data/gc-evo.js')
+load('games/data/gc-forms.js')
 load('games/gc-engine.js')
 const html = readFileSync(path.join(ROOT, 'games/gym-pokemon.html'), 'utf8')
 const grab = name => { const i = html.indexOf('const ' + name + ' = ['); const j = html.indexOf('\n];', i); return vm.runInContext('(' + html.slice(i + ('const ' + name + ' = ').length, j + 2) + ')', ctx) }
@@ -81,8 +82,22 @@ ok(gtDiff === '', 'K1 gt-engine.js and gt-cards.js unchanged vs HEAD')
   }
   ok(stages.join() === '1,2', `K14 two stages reached by right answers (${stages})`)
   ok(gains.every(g => g[0] === E.RULES.EVO_HP), `K14 each stage +${E.RULES.EVO_HP} max HP (${JSON.stringify(gains)})`)
-  const forms = ['charmander', 'charizard', 'pikachu', 'tauros', 'eevee'].map(slug => [0, 1, 2].map(n => E.formOf({ slug, name: slug }, n).look).join('>'))
-  ok(forms[0] === 'base>evo>evo' && forms[1] === 'base>mega>mega' && forms[3] === 'base>aura>aura', `K14 looks follow the chain, then Mega/Gigantamax, then aura (${forms})`)
+  // owner 2026-12-13 "jangan evolusinya sekedar super" + "ada mega tapi gambar nggak berubah": a stage is a real next
+  // species, or the species' Mega/Gigantamax form WITH its own picture, else a power stage that keeps name and picture
+  const fs = await import('node:fs')
+  const show = slug => [0, 1, 2].map(n => { const f = E.formOf({ slug, name: slug }, n); return f.name.toLowerCase() + ':' + f.look }).join('>')
+  const names = ['charmander', 'charizard', 'pikachu', 'tauros', 'sudowoodo', 'lapras'].map(show)
+  ok(names[0] === 'charmander:base>charmeleon:evo>charizard:evo' && names[1] === 'charizard:base>mega charizard x:mega>mega charizard x:power' && names[2] === 'pikachu:base>raichu:evo>mega raichu x:mega' && names[4] === 'sudowoodo:base>sudowoodo:power>sudowoodo:power' && names[5] === 'lapras:base>gigantamax lapras:gmax>gigantamax lapras:power', `K14 chain, then Mega/Gigantamax with its own name, then power (${names})`)
+  let wrong = [], n = 0
+  for (const pk of PACKS) for (const m of pk.team) for (let k = 1; k <= E.RULES.EVO_MAX; k++) {
+    n++; const f = E.formOf({ slug: m.slug, name: m.name }, k), prev = E.formOf({ slug: m.slug, name: m.name }, k - 1)
+    const changes = f.slug !== prev.slug, art = /-(mega|gmax)/.test(f.slug) ? fs.existsSync('assets/Pokemon/forms/' + f.slug + '.webp') : true
+    if ((f.look === 'power') === changes || !art || (f.look === 'power' && f.name !== prev.name) || (/^(Super|Raksasa) /.test(f.name))) wrong.push(m.slug + '@' + k + ':' + f.name)
+  }
+  ok(n > 100 && wrong.length === 0, `K14 every stage of every pack card: a new name always comes with a new picture that exists (${n} stages, wrong ${wrong.slice(0, 4)})`)
+  const packMega = PACKS.flatMap(p => p.team).filter(m => /-(mega|gmax)/.test(m.slug)).map(m => m.slug)
+  const miss = packMega.filter(sl => !fs.existsSync('assets/Pokemon/forms/' + sl + '.webp'))
+  ok(packMega.length >= 6 && miss.length === 0, `K14 every Mega/Gigantamax team card has its own picture (${packMega.length} cards, missing ${miss})`)
 }
 
 // ── K4: type rule follows calcTypeMult for every pair ───────────────────

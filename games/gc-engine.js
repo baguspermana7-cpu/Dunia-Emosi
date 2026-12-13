@@ -28,17 +28,32 @@
   var W = (typeof window !== 'undefined' ? window : globalThis)
   var C = W.GCCards || (typeof require === 'function' ? require('./data/gc-cards.js') : null)
   function evoData () { return W.GCEvo || { next: {}, peak: {} } }
+  // 'charizard-mega-x' -> 'Mega Charizard X', 'lapras-gmax' -> 'Gigantamax Lapras'
+  function formName (slug) {
+    var m = /^(.+?)-(mega|gmax)(?:-([xy]))?$/.exec(slug); if (!m) return title(slug)
+    return (m[2] === 'mega' ? 'Mega ' : 'Gigantamax ') + title(m[1]) + (m[3] ? ' ' + m[3].toUpperCase() : '')
+  }
   function title (slug) { return String(slug).split('-').map(function (w) { return w.charAt(0).toUpperCase() + w.slice(1) }).join(' ') }
-  // the look of stage n for a card: the next species when the chain has one, then Mega / Gigantamax, then an aura.
-  // Looks only: every stage adds the same EVO_HP and EVO_DMG for every species (fair).
+  // the look of stage n for a card: the next species when the chain has one, then its Mega/Gigantamax form (real art),
+  // then the same card grows stronger ('power') without a new name. Every stage adds the same EVO_HP and EVO_DMG (fair).
   function formOf (d, n) {
     var E = evoData(), slug = d.slug, name = d.name, look = 'base'
+    // owner 2026-12-13 "jangan evolusinya sekedar super, bentuknya nggak berubah": a stage past the end of the chain
+    // keeps the species' own name and picture (look 'power'); only a real next species is an evolution
+    // past the chain: the species' Mega or Gigantamax form when its picture exists (games/data/gc-forms.js), then power
+    var F = W.GCForms || {}
     for (var i = 0; i < n; i++) {
-      if (E.next[slug]) { slug = E.next[slug]; name = title(slug); look = 'evo' } else if (look !== 'mega' && look !== 'gmax' && look !== 'aura') {
-        look = E.peak[slug] || 'aura'; name = (look === 'mega' ? 'Mega ' : (look === 'gmax' ? 'Raksasa ' : 'Super ')) + name
-      }
+      if (E.next[slug]) { slug = E.next[slug]; name = title(slug); look = 'evo' }
+      else if (look !== 'mega' && look !== 'gmax' && F[slug]) { look = F[slug][1]; slug = F[slug][0]; name = formName(slug) }
+      else look = 'power'
     }
     return { slug: slug, name: name, look: look }
+  }
+  // how many of the stages are real evolutions (a new species)
+  function evoMax (d) {
+    var E = evoData(), slug = d.slug, n = 0
+    while (n < RULES.EVO_MAX && E.next[slug]) { slug = E.next[slug]; n++ }
+    return n
   }
 
   var RULES = { HAND_START: 5, HAND_LIMIT: 7, STAR_MAX: 4, STAR_AUTO: 1, SUPPORT_PER_TURN: 2, LP: 36, WRONG_DMG: 1,
@@ -332,7 +347,7 @@
       var A = P.active; A.rights = (A.rights || 0) + 1
       if ((A.evo || 0) < RULES.EVO_MAX && A.rights >= RULES.EVO_RIGHTS * ((A.evo || 0) + 1)) {
         A.evo = (A.evo || 0) + 1; A.maxHp += RULES.EVO_HP; A.hp += RULES.EVO_HP; A.form = formOf(def(st, A.inst), A.evo)
-        evolved = { t: 'evolve', p: pi, card: A.inst, stage: A.evo, form: A.form, hp: A.hp, maxHp: A.maxHp }
+        evolved = { t: 'evolve', p: pi, card: A.inst, stage: A.evo, form: A.form, hp: A.hp, maxHp: A.maxHp, real: A.form.look !== 'power' }
       }
       P.evo[A.inst] = { n: A.evo || 0, rights: A.rights }
     }
@@ -515,7 +530,7 @@
     return { type: 'endTurn', p: p }
   }
 
-  W.GCEngine = { RULES: RULES, LEVELS: LEVELS, speedBonus: speedBonus, formOf: formOf, why: check, stat: stat, create: create, apply: apply, legal: legal, ai: ai,
+  W.GCEngine = { RULES: RULES, LEVELS: LEVELS, speedBonus: speedBonus, formOf: formOf, evoMax: evoMax, why: check, stat: stat, create: create, apply: apply, legal: legal, ai: ai,
     preview: preview, def: def, fieldDef: fieldDef, fieldMod: fieldMod,
     hash: function (st) { var s = JSON.stringify([st.players, st.turn, st.active, st.phase, st.winner, st.rng, st.weather]); var h = 2166136261; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) } return (h >>> 0).toString(16) } }
   if (typeof module !== 'undefined' && module.exports) module.exports = W.GCEngine
