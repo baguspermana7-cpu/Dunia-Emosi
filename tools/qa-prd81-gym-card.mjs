@@ -197,6 +197,7 @@ for (const size of SIZES) {
     // automatic first) and checks that one comes in
     if (await page.$('#gc-root .gc-over .gc-pick-card')) {
       const opts = await page.$$eval('#gc-root .gc-over .gc-pick-card', a => a.map(b => b.dataset.v))
+      await sleep(450)   // the names are refitted after layout and font load (CI cut text on the first frame)
       if (shots && !picks.length) await page.screenshot({ path: `${shots}/${tag}-3c-choose.png` })
       pr = await probe(page); for (const k of ['cut', 'small']) if (pr[k].length > worst[k].length) worst[k] = pr[k]
       const want = opts[opts.length - 1]
@@ -223,6 +224,9 @@ for (const size of SIZES) {
     worst.sw = Math.max(worst.sw, pr.sw); worst.emoji = worst.emoji || pr.emoji
     if (shots && !shotTable) { await page.screenshot({ path: `${shots}/${tag}-3-table.png` }); shotTable = true }
     if (layouts.length < 3) layouts.push(await straight(page))
+    // with HP 14 a K.O. of the child's jagoan is no longer certain in one duel: on the first size, from turn 4 on, the
+    // gate sets its jagoan to 1 HP (2+ jagoan in hand) at the start of its turn, after the resting checks, so the next enemy hit makes the pick
+    if (first && !picks.length && st.turn >= 4) await page.evaluate(() => { const s = GymCard.state(), P = s.players[0]; if (P.active && P.hand.filter(i => GCEngine.def(s, i).cat === 'mon').length >= 2) { P.active.hp = 1; P.active.status.shield = 0 } })
     // K9 once: reload mid-duel, the duel resumes with the same state
     if (!resumed && st.turn >= 3) {
       resumed = true
@@ -248,9 +252,6 @@ for (const size of SIZES) {
       if (await page.$(btn)) { await tap(page, btn); await sleep(400); continue }
       await tap(page, '#gc-root .gc-over [data-act="close"]'); await sleep(200)
     }
-    // with HP 14 a K.O. of the child's jagoan is no longer certain in one duel: on the first size, from turn 4 on, the
-    // gate leaves its jagoan at 1 HP (2+ jagoan in hand) before ending the turn, so the next enemy hit makes the pick
-    if (first && !picks.length && st.turn >= 4) await page.evaluate(() => { const s = GymCard.state(), P = s.players[0]; if (P.active && P.hand.filter(i => GCEngine.def(s, i).cat === 'mon').length >= 2) { P.active.hp = 1; P.active.status.shield = 0 } })
     await tap(page, '#gc-root .gc-end'); await sleep(first ? 900 : 300)
   }
   ok(hpChecks >= 5 && hpBad.length === 0, `${tag} card HP number and HP bar equal the state at every rest (${hpChecks} checks) ${hpBad.slice(0, 3).join(' | ')}`)

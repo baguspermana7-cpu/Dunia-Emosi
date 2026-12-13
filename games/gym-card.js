@@ -754,7 +754,10 @@
         var d = E.def(st, inst), lv = benchLive(P, inst)
         return '<button type="button" class="gc-pick-card" data-v="' + esc(inst) + '" aria-label="' + esc(d.name) + ', HP ' + lv.hp + '">' + monCard(d, lv, { inst: inst }) + '</button>'
       }).join('') + '</div></div>')
-    fitText(ov)
+    // fit the names now, again once laid out, and again when the web font arrives (CI: names cut when fitted early)
+    var refit = function () { if (ov.isConnected) fitText(ov) }
+    refit(); requestAnimationFrame(refit); setTimeout(refit, 300)
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(refit)
     return new Promise(function (res) {
       ov.addEventListener('click', function h (e) {
         var b = e.target.closest('.gc-pick-card'); if (!b) return

@@ -756,8 +756,11 @@
 #gc-root .gc-pick { width: min(720px, 100%); }
 #gc-root .gc-pick .gc-qt { font-size: 24px; }
 #gc-root .gc-pick-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(108px, 1fr)); gap: 10px; margin-top: 12px; }
-#gc-root .gc-pick-card { border: 0; padding: 4px; background: transparent; border-radius: 14px; cursor: pointer; min-height: 48px; font-size: min(13px, 3.2vw); }
+#gc-root .gc-pick-card { border: 0; background: transparent; border-radius: 14px; cursor: pointer; min-height: 48px; font-size: min(13px, 3.2vw); }
 #gc-root .gc-pick-card .gk { width: 100%; animation: none; }
+/* HP 14 is two digits: on the narrow pick cards the HP block shrinks so the name keeps its room (CI cut 'Venusaur') */
+#gc-root .gc-pick-card .gk-hp { font-size: .82em; } #gc-root .gc-pick-card .gk-hp small { display: none; }
+#gc-root .gc-pick-card { padding: 2px; }
 #gc-root .gc-pick-card:active { scale: .97; }
 #gc-root .gc-pick-card:focus-visible { outline: 3px solid #1866C7; outline-offset: 2px; }
 @media (max-height: 500px) { #gc-root .gc-pick-row { grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); } #gc-root .gc-pick-card { font-size: 10px; } }
