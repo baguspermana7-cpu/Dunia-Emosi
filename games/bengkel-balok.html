@@ -7,16 +7,16 @@
 <title>Bengkel Balok</title>
 <link rel="icon" href="data:,">
 <link rel="manifest" href="../manifest.json">
-<link rel="stylesheet" href="../assets/fonts/fonts.css?v=v65.99-20261213d">
-<link rel="stylesheet" href="bengkel-balok.css?v=v65.99-20261213d">
-<script src="data/speak.js?v=v65.99-20261213d"></script>
-<script src="data/freeze-watchdog.js?v=v65.99-20261213d"></script>
-<script defer src="data/save-engine.js?v=v65.99-20261213d"></script>
-<script defer src="data/bengkel-balok-core.js?v=v65.99-20261213d"></script>
-<script defer src="bengkel-balok.js?v=v65.99-20261213d"></script>
-<script defer src="data/page-mute.js?v=v65.99-20261213d" data-native="#sound" data-own="#sound"></script>
-<script src="vendor/sakuga/core.js?v=v65.99-20261213d" defer></script>
-<script src="data/dunia-sakuga.js?v=v65.99-20261213d" defer></script>
+<link rel="stylesheet" href="../assets/fonts/fonts.css?v=v65.99-20261214a">
+<link rel="stylesheet" href="bengkel-balok.css?v=v65.99-20261214a">
+<script src="data/speak.js?v=v65.99-20261214a"></script>
+<script src="data/freeze-watchdog.js?v=v65.99-20261214a"></script>
+<script defer src="data/save-engine.js?v=v65.99-20261214a"></script>
+<script defer src="data/bengkel-balok-core.js?v=v65.99-20261214a"></script>
+<script defer src="bengkel-balok.js?v=v65.99-20261214a"></script>
+<script defer src="data/page-mute.js?v=v65.99-20261214a" data-native="#sound" data-own="#sound"></script>
+<script src="vendor/sakuga/core.js?v=v65.99-20261214a" defer></script>
+<script src="data/dunia-sakuga.js?v=v65.99-20261214a" defer></script>
 </head>
 <body>
 <header>
@@ -75,14 +75,13 @@
           <label><span>Kecerahan</span> <output id="brightness-value">0</output><input id="brightness" type="range" min="-50" max="50" value="0"></label>
         </div>
       </details>
-      <button id="corak" title="Ganti corak balok">Corak: polos</button>
+      <button id="corak" title="Pilih corak balok" aria-haspopup="dialog">Corak: polos</button>
       <button id="clear">Hapus semua</button>
       <button id="save" data-icon="save" aria-label="Simpan karya" title="Simpan karya"></button>
     </div>
     <div class="shelf" aria-label="Rak stempel">
-      <button id="prev" data-icon="prev" aria-label="Stempel sebelumnya" title="Stempel sebelumnya"></button>
       <div id="shelf-items"></div>
-      <button id="next" data-icon="next" aria-label="Stempel berikutnya" title="Stempel berikutnya"></button>
+      <button id="shelf-all" data-icon="grid" data-label="Semua" aria-label="Semua stempel" title="Semua stempel" aria-haspopup="dialog"></button>
     </div>
   </section>
 </main>
@@ -93,6 +92,20 @@
     <button id="catalog-close" data-icon="close" aria-label="Tutup katalog" title="Tutup katalog"></button>
   </div>
   <div id="catalog-items"></div>
+</dialog>
+<dialog id="pick-dialog" aria-labelledby="pick-title">
+  <div class="dialog-bar">
+    <h2 id="pick-title">Pilih stempel</h2>
+    <button id="pick-close" data-icon="close" aria-label="Tutup pilihan stempel" title="Tutup"></button>
+  </div>
+  <div id="pick-items" class="pick-grid"></div>
+</dialog>
+<dialog id="corak-dialog" aria-labelledby="corak-title">
+  <div class="dialog-bar">
+    <h2 id="corak-title">Pilih corak</h2>
+    <button id="corak-close" data-icon="close" aria-label="Tutup pilihan corak" title="Tutup"></button>
+  </div>
+  <div id="corak-items" class="pick-grid"></div>
 </dialog>
 <dialog id="save-dialog" aria-labelledby="save-title">
   <div class="dialog-bar">
@@ -122,6 +135,7 @@
     <div class="mix-row"><span>Mulut</span><div id="mix-mouths" class="mix-choices"></div></div>
     <div class="mix-row"><span>Alis</span><div id="mix-brows" class="mix-choices"></div></div>
     <div class="mix-row"><span>Hiasan kepala</span><div id="mix-toppers" class="mix-choices"></div></div>
+    <div class="mix-row"><span>Pipi</span><div id="mix-cheeks" class="mix-choices"></div></div>
     <div class="mix-preview-row">
       <canvas id="mix-preview" width="176" height="176" role="img" aria-label="Pratinjau wajah"></canvas>
       <button id="mix-place">Pasang</button>

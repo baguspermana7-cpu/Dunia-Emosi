@@ -7,12 +7,14 @@
   const HISTORY_LIMIT = 100
   const STAMP_LIMIT = 5000
   const pointKey = (x, y) => x + ',' + y
-  // PRD-82: the parts a face is made of. 'none' is allowed for brows and toppers only.
+  // PRD-82: the parts a face is made of. 'none' is allowed for brows, toppers and cheeks only.
+  // PRD-88 17.2 (owner 2026-12-14, "karakter yang bervariasi"): more parts and a cheek part; a face without one is 'blush'.
   const FACE_PARTS = {
-    eye: ['round', 'oval', 'sleepy', 'wink', 'star', 'glasses'],
-    mouth: ['smile', 'grin', 'o', 'tongue', 'cat', 'flat'],
-    brow: ['none', 'straight', 'raised', 'tilted', 'furrowed'],
-    topper: ['none', 'hat', 'cap', 'crown', 'flower', 'propeller', 'headband']
+    eye: ['round', 'oval', 'sleepy', 'wink', 'star', 'glasses', 'heart', 'sparkle', 'dot', 'bold'],
+    mouth: ['smile', 'grin', 'o', 'tongue', 'cat', 'flat', 'bunny', 'laugh', 'frown', 'mustache', 'whistle'],
+    brow: ['none', 'straight', 'raised', 'tilted', 'furrowed', 'thick'],
+    topper: ['none', 'hat', 'cap', 'crown', 'flower', 'propeller', 'headband', 'spiky', 'beanie', 'hardhat', 'antenna'],
+    cheek: ['blush', 'none', 'freckles', 'nose', 'plaster']
   }
   const SCALE_MIN = 0.4, SCALE_MAX = 2
   const GROUND_Y = 3   // PRD-86: the top edge of the ground row; blocks rest on row GROUND_Y - 1
@@ -168,7 +170,7 @@
   function validParts(parts) {
     return !!parts && typeof parts === 'object' && !Array.isArray(parts) &&
       FACE_PARTS.eye.includes(parts.eye) && FACE_PARTS.mouth.includes(parts.mouth) &&
-      FACE_PARTS.brow.includes(parts.brow ?? 'none') && FACE_PARTS.topper.includes(parts.topper ?? 'none') &&
+      FACE_PARTS.brow.includes(parts.brow ?? 'none') && FACE_PARTS.topper.includes(parts.topper ?? 'none') && FACE_PARTS.cheek.includes(parts.cheek ?? 'blush') &&
       Object.keys(parts).every(key => key in FACE_PARTS)
   }
   function validStamp(stamp) {

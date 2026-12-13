@@ -29,7 +29,7 @@
   const PATTERNS = ['polos', 'garis', 'bintik', 'pelangi', 'kilau']
   let pattern = 0, living = [], alive = new Set(), hops = new WeakMap(), gaze = null, liveRaf = 0
   // PRD-82: face tool state. selectedFace is a stamp object (stamps are replaced, never edited, so it is re-found after every edit)
-  let selectedFace = null, pendingFace = null, mixParts = { eye: 'round', mouth: 'smile', brow: 'raised', topper: 'none' }
+  let selectedFace = null, pendingFace = null, mixParts = { eye: 'round', mouth: 'smile', brow: 'raised', topper: 'none', cheek: 'blush' }
   let fx = [], settle = null, fall = null, towerChip = null, tween = null, handleKey = ''
 
   const icons = {
@@ -108,8 +108,14 @@
     eye: { round: 'Bulat', oval: 'Oval', sleepy: 'Ngantuk', wink: 'Kedip', star: 'Bintang', glasses: 'Kacamata' },
     mouth: { smile: 'Senyum', grin: 'Cengar', o: 'O', tongue: 'Lidah', cat: 'Kucing', flat: 'Datar' },
     brow: { none: 'Tanpa alis', straight: 'Lurus', raised: 'Terangkat', tilted: 'Miring', furrowed: 'Berkerut' },
-    topper: { none: 'Tanpa hiasan', hat: 'Topi', cap: 'Cap', crown: 'Mahkota', flower: 'Bunga', propeller: 'Baling-baling', headband: 'Ikat kepala' }
+    topper: { none: 'Tanpa hiasan', hat: 'Topi', cap: 'Cap', crown: 'Mahkota', flower: 'Bunga', propeller: 'Baling-baling', headband: 'Ikat kepala' },
+    cheek: { blush: 'Merona', none: 'Tanpa pipi', freckles: 'Bintik', nose: 'Hidung bulat', plaster: 'Plester' }
   }
+  // PRD-88 17.2: the new parts' names
+  Object.assign(PART_NAMES.eye, { heart: 'Hati', sparkle: 'Berbinar', dot: 'Titik', bold: 'Tegas' })
+  Object.assign(PART_NAMES.mouth, { bunny: 'Gigi kelinci', laugh: 'Tertawa', frown: 'Cemberut', mustache: 'Kumis', whistle: 'Siul' })
+  Object.assign(PART_NAMES.brow, { thick: 'Tebal' })
+  Object.assign(PART_NAMES.topper, { spiky: 'Rambut jabrik', beanie: 'Kupluk', hardhat: 'Helm proyek', antenna: 'Antena' })
   const FACE_PRESETS = [
     ['round', 'grin', 'raised', 'none', 'Riang'], ['sleepy', 'smile', 'none', 'none', 'Teduh'],
     ['round', 'o', 'raised', 'none', 'Penasaran'], ['round', 'o', 'furrowed', 'none', 'Kaget'],
@@ -122,11 +128,19 @@
     ['sleepy', 'flat', 'none', 'none', 'Bosan'], ['star', 'o', 'raised', 'none', 'Takjub'],
     ['round', 'grin', 'none', 'crown', 'Raja'], ['oval', 'cat', 'tilted', 'none', 'Cerdik'],
     ['wink', 'tongue', 'none', 'cap', 'Usil'], ['glasses', 'smile', 'none', 'headband', 'Pintar'],
-    ['round', 'flat', 'raised', 'hat', 'Rapi'], ['star', 'cat', 'tilted', 'flower', 'Unik']
-  ].map(([eye, mouth, brow, topper, name]) => ({ parts: { eye, mouth, brow, topper }, name }))
+    ['round', 'flat', 'raised', 'hat', 'Rapi'], ['star', 'cat', 'tilted', 'flower', 'Unik'],
+    // PRD-88 17.2: twelve characters made with the new parts
+    ['round', 'smile', 'thick', 'hardhat', 'Tukang', 'none'], ['dot', 'flat', 'none', 'antenna', 'Robot', 'none'],
+    ['sleepy', 'mustache', 'thick', 'none', 'Kakek', 'nose'], ['bold', 'grin', 'furrowed', 'headband', 'Jagoan', 'plaster'],
+    ['round', 'bunny', 'raised', 'none', 'Kelinci', 'blush'], ['heart', 'smile', 'none', 'flower', 'Penyayang', 'blush'],
+    ['round', 'frown', 'tilted', 'none', 'Sedih', 'none'], ['wink', 'laugh', 'raised', 'none', 'Tertawa', 'blush'],
+    ['oval', 'whistle', 'straight', 'beanie', 'Bersiul', 'freckles'], ['sparkle', 'o', 'raised', 'none', 'Berbinar', 'blush'],
+    ['bold', 'smile', 'straight', 'spiky', 'Petualang', 'freckles'], ['dot', 'cat', 'none', 'beanie', 'Lucu', 'nose']
+  ].map(([eye, mouth, brow, topper, name, cheek]) => ({ parts: cheek ? { eye, mouth, brow, topper, cheek } : { eye, mouth, brow, topper }, name }))
   const CALM = { blink: 1, pupil: 0, brow: 0, open: 0, mood: 'calm', spin: 0 }
   const TAU = Math.PI * 2
   const GOLD = '#f59e0b', SKY = '#2f86d6', GREEN = '#22c55e', ROSE = '#ff7d94', MOUTH = '#7a1730'
+  const HEART = '#e0405a', HAIR = '#6b4423', SKIN_LID = '#e3cfa8'   // PRD-88 17.2
 
   function drawEye(g, style, side, x, y, a, look) {
     const r = .155
@@ -139,6 +153,17 @@
     const rx = style === 'oval' ? r * .82 : r, ry = style === 'oval' ? r * 1.4 : r * (wide ? 1.3 : 1.12)
     g.save()
     g.translate(x, y); g.scale(1, a.blink); g.translate(-x, -y)   // a blink is scaleY about the eye's centre
+    if (style === 'heart') {   // PRD-88 17.2: a heart for an eye
+      const h = r * 1.15
+      g.fillStyle = HEART
+      g.beginPath(); g.moveTo(x, y + h * .9)
+      g.bezierCurveTo(x - h * 1.5, y - h * .1, x - h * .6, y - h * 1.1, x, y - h * .35)
+      g.bezierCurveTo(x + h * .6, y - h * 1.1, x + h * 1.5, y - h * .1, x, y + h * .9)
+      g.closePath(); g.fill(); g.stroke(); g.restore(); return
+    }
+    if (style === 'dot') {   // a small black dot, no white
+      g.fillStyle = INK; g.beginPath(); g.arc(x + look[0] * .03, y + look[1] * .03, r * .48, 0, TAU); g.fill(); g.restore(); return
+    }
     g.fillStyle = WHITE
     g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, TAU); g.fill(); g.stroke()
     const pr = Math.min(rx, ry) * (wide ? .46 : .68), px = x + look[0] * (rx - pr), py = y + look[1] * (ry - pr) + (sleepy ? ry * .2 : 0)
@@ -148,7 +173,12 @@
     else g.arc(px, py, pr, 0, TAU)
     g.closePath(); g.fill()
     g.fillStyle = WHITE
-    g.beginPath(); g.arc(px - pr * .36, py - pr * .38, pr * .3, 0, TAU); g.fill()
+    g.beginPath(); g.arc(px - pr * .36, py - pr * .38, pr * (style === 'sparkle' ? .42 : .3), 0, TAU); g.fill()
+    if (style === 'sparkle') { g.beginPath(); g.arc(px + pr * .38, py + pr * .34, pr * .18, 0, TAU); g.fill() }
+    if (style === 'bold') {   // a firm lid across the top of the eye
+      g.save(); g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, TAU); g.clip(); g.fillStyle = SKIN_LID; g.beginPath(); g.moveTo(x - rx * 1.1, y - ry * (side < 0 ? .75 : .35)); g.lineTo(x + rx * 1.1, y - ry * (side < 0 ? .35 : .75)); g.lineTo(x + rx * 1.1, y - ry * 1.3); g.lineTo(x - rx * 1.1, y - ry * 1.3); g.closePath(); g.fill(); g.restore()
+      g.lineWidth = .05; g.beginPath(); g.moveTo(x - rx * 1.05, y - ry * (side < 0 ? .72 : .38)); g.lineTo(x + rx * 1.05, y - ry * (side < 0 ? .38 : .72)); g.stroke()
+    }
     if (sleepy) {   // a heavy upper lid
       g.save()
       g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, TAU); g.clip()
@@ -168,9 +198,10 @@
     if (style === 'none' && a.mood !== 'surprised') return   // a surprised face lifts brows it does not wear
     if (style === 'none') style = 'raised'
     const by = y - .21 - a.brow * .06, w = .1
-    g.strokeStyle = INK; g.lineWidth = .05
+    g.strokeStyle = INK; g.lineWidth = style === 'thick' ? .1 : .05
     g.beginPath()
-    if (style === 'straight') { g.moveTo(x - w, by); g.lineTo(x + w, by) }
+    if (style === 'thick') { g.moveTo(x - w * 1.1, by + .01); g.quadraticCurveTo(x, by - .03, x + w * 1.1, by + .01) }
+    else if (style === 'straight') { g.moveTo(x - w, by); g.lineTo(x + w, by) }
     else if (style === 'raised') { g.moveTo(x - w, by + .03); g.quadraticCurveTo(x, by - .05, x + w, by + .03) }
     else if (style === 'tilted') { g.moveTo(x - w, by - side * .04); g.lineTo(x + w, by + side * .04) }
     else { g.moveTo(x - w, by + side * .04); g.lineTo(x + w, by - side * .04) }
@@ -187,9 +218,30 @@
     g.strokeStyle = INK; g.lineWidth = .05
     if (a.mood === 'surprised') return openMouth(g, my, .085, .11)
     if (a.open > .04) return openMouth(g, my, .075 + .02 * (1 - a.open), .02 + .1 * a.open)
-    const s = a.mood === 'happy' ? 'grin' : a.mood === 'sleepy' ? 'flat' : style
+    const s = a.mood === 'happy' && style !== 'mustache' ? 'grin' : a.mood === 'sleepy' ? 'flat' : style
     g.beginPath()
     if (s === 'o') return openMouth(g, my, .085, .11)
+    if (s === 'whistle') return openMouth(g, my - .01, .045, .05)
+    if (s === 'frown') { g.moveTo(.32, my + .08); g.quadraticCurveTo(.5, my - .08, .68, my + .08); g.stroke(); return }
+    if (s === 'bunny') {   // a smile with two front teeth
+      g.fillStyle = WHITE; g.lineWidth = .03
+      g.beginPath(); g.rect(.44, my + .02, .06, .08); g.rect(.5, my + .02, .06, .08); g.fill(); g.stroke()
+      g.lineWidth = .05; g.beginPath(); g.moveTo(.3, my - .04); g.quadraticCurveTo(.5, my + .08, .7, my - .04); g.stroke(); return
+    }
+    if (s === 'laugh') {   // a wide open D with a tongue
+      g.moveTo(.24, my - .07); g.lineTo(.76, my - .07); g.quadraticCurveTo(.74, my + .26, .5, my + .26); g.quadraticCurveTo(.26, my + .26, .24, my - .07); g.closePath()
+      g.fillStyle = MOUTH; g.fill()
+      g.save(); g.clip(); g.fillStyle = ROSE; g.beginPath(); g.ellipse(.5, my + .22, .14, .08, 0, 0, TAU); g.fill(); g.restore()
+      g.beginPath(); g.moveTo(.24, my - .07); g.lineTo(.76, my - .07); g.quadraticCurveTo(.74, my + .26, .5, my + .26); g.quadraticCurveTo(.26, my + .26, .24, my - .07); g.closePath(); g.stroke(); return
+    }
+    if (s === 'mustache') {   // a small smile under a brown moustache
+      g.moveTo(.38, my + .04); g.quadraticCurveTo(.5, my + .12, .62, my + .04); g.stroke()
+      g.fillStyle = HAIR; g.lineWidth = .03
+      g.beginPath(); g.moveTo(.5, my - .06)
+      g.bezierCurveTo(.42, my - .13, .26, my - .1, .22, my + .02); g.bezierCurveTo(.3, my - .01, .42, my + .02, .5, my - .02)
+      g.bezierCurveTo(.58, my + .02, .7, my - .01, .78, my + .02); g.bezierCurveTo(.74, my - .1, .58, my - .13, .5, my - .06)
+      g.closePath(); g.fill(); g.stroke(); return
+    }
     if (s === 'grin' || s === 'tongue') {
       const deep = s === 'grin' ? .26 : .2
       g.moveTo(.27, my - .05); g.quadraticCurveTo(.5, my + deep, .73, my - .05); g.closePath()
@@ -232,6 +284,23 @@
       g.fillStyle = SKY
       for (const d of [-1, 1]) { g.beginPath(); g.ellipse(d * .14, 0, .13, .035, 0, 0, TAU); g.fill(); g.stroke() }
       g.restore()
+    } else if (style === 'spiky') {   // PRD-88 17.2: short spiky hair
+      g.fillStyle = HAIR
+      g.moveTo(.14, .1); for (let i = 0; i < 5; i++) { const x0 = .14 + i * .144; g.lineTo(x0 + .072, -.16 + (i % 2) * .06); g.lineTo(x0 + .144, .1) }
+      g.closePath(); g.fill(); g.stroke()
+    } else if (style === 'beanie') {   // a knitted cap with a bobble
+      g.fillStyle = SKY; g.arc(.5, .1, .3, Math.PI, TAU); g.closePath(); g.fill(); g.stroke()
+      g.beginPath(); g.rect(.19, .04, .62, .09); g.fillStyle = GOLD; g.fill(); g.stroke()
+      g.beginPath(); g.arc(.5, -.22, .06, 0, TAU); g.fillStyle = GOLD; g.fill(); g.stroke()
+    } else if (style === 'hardhat') {   // a yellow site helmet with a brim and a ridge
+      g.fillStyle = GOLD; g.arc(.5, .08, .27, Math.PI, TAU); g.closePath(); g.fill(); g.stroke()
+      g.beginPath(); g.rect(.15, .05, .7, .06); g.fill(); g.stroke()
+      g.beginPath(); g.moveTo(.5, -.19); g.lineTo(.5, .05); g.stroke()
+    } else if (style === 'antenna') {   // two antennae with round tips
+      for (const d of [-1, 1]) {
+        g.beginPath(); g.moveTo(.5 + d * .12, .04); g.lineTo(.5 + d * .2, -.2); g.stroke()
+        g.beginPath(); g.arc(.5 + d * .2, -.22, .05, 0, TAU); g.fillStyle = d < 0 ? ROSE : GOLD; g.fill(); g.stroke()
+      }
     } else if (style === 'headband') {
       g.lineCap = 'butt'
       g.beginPath(); g.moveTo(.13, .17); g.quadraticCurveTo(.5, -.1, .87, .17)
@@ -244,14 +313,23 @@
   function drawFaceParts(g, p, a) {
     const look = [Math.max(-1, Math.min(1, (drawFace.look?.[0] ?? 0) + a.pupil * .7)), drawFace.look?.[1] ?? 0]
     g.lineCap = g.lineJoin = 'round'
-    g.fillStyle = 'rgba(255, 92, 120, ' + (a.mood === 'happy' ? .8 : .55) + ')'
-    for (const x of [.13, .87]) { g.beginPath(); g.ellipse(x, .64, .1, .065, 0, 0, TAU); g.fill() }
+    const cheek = p.cheek || 'blush'   // a face saved before PRD-88 has no cheek part and keeps its blush
+    if (cheek === 'blush' || a.mood === 'happy') {
+      g.fillStyle = 'rgba(255, 92, 120, ' + (a.mood === 'happy' ? .8 : .55) + ')'
+      for (const x of [.13, .87]) { g.beginPath(); g.ellipse(x, .64, .1, .065, 0, 0, TAU); g.fill() }
+    }
+    if (cheek === 'freckles') { g.fillStyle = HAIR; for (const x of [.12, .2, .8, .88]) for (const dy of [0, .06]) { g.beginPath(); g.arc(x + dy * .5, .6 + dy, .018, 0, TAU); g.fill() } }
+    if (cheek === 'plaster') {
+      g.save(); g.translate(.84, .6); g.rotate(-.5); g.fillStyle = '#e8b98a'; g.strokeStyle = INK; g.lineWidth = .025
+      g.beginPath(); g.rect(-.1, -.035, .2, .07); g.fill(); g.stroke(); g.strokeRect(-.03, -.035, .06, .07); g.restore()
+    }
     for (const side of [-1, 1]) {
       const x = .5 + side * .2, y = .38
       drawEye(g, p.eye, side, x, y, a, look)
       drawBrow(g, p.brow, side, x, y, a)
     }
     drawMouth(g, p.mouth, a)
+    if (cheek === 'nose') { g.fillStyle = ROSE; g.strokeStyle = INK; g.lineWidth = .04; g.beginPath(); g.arc(.5, .56, .065, 0, TAU); g.fill(); g.stroke() }
     drawTopper(g, p.topper, a)
   }
 
@@ -525,12 +603,27 @@
   }
 
   const ease = k => 1 - Math.pow(1 - k, 3)
+  // the cells a body really has in one row: [left, right) in cells. Owner 2026-12-13: on a shape that is not a box
+  // the hands floated in the air, because they hung on the bounding box. The nearest row with cells is used.
+  function rowSpan(body, row) {
+    for (let d = 0; d <= body.y1 - body.y0; d++) for (const r of d ? [row + d, row - d] : [row]) {
+      const xs = body.cells.filter(cell => cell.y === r).map(cell => cell.x)
+      if (xs.length) return [Math.min(...xs), Math.max(...xs) + 1]
+    }
+    return [body.x0, body.x1]
+  }
+  // where the limbs join the body, in cells: two shoulders on the arm row, two hips over the bottom row
+  function limbs(body) {
+    const armAt = Math.min(body.faces[0].y + 1.1, body.y1 - .35), arm = rowSpan(body, Math.floor(armAt)), base = rowSpan(body, body.y1 - 1)
+    const mid = (base[0] + base[1]) / 2, spread = Math.min(.28, (base[1] - base[0]) * .28)
+    return { armAt, shoulders: [[arm[0], armAt], [arm[1], armAt]], feet: [[mid - spread, body.y1], [mid + spread, body.y1]] }
+  }
   // a living character: breathes, hops when it grows, waves two arms, stands on two feet
   function drawBody(body, now, skip) {
     const z = camera.zoom, calmly = reduced(), beat = calmly ? 0 : Math.sin(now / 520 + body.x0), hop = now - (hops.get(body.faces[0]) ?? -1e9)
     const lift = (calmly ? 0 : beat * z * .03) - (hop < 420 ? Math.abs(Math.sin(hop / 420 * Math.PI * 2)) * z * .28 * (1 - hop / 420) : 0)
-    const cx = camera.x + (body.x0 + body.x1) / 2 * z, foot = camera.y + body.y1 * z, left = camera.x + body.x0 * z, right = camera.x + body.x1 * z
-    const face = body.faces[0], armY = camera.y + Math.min(face.y + 1.1, body.y1 - .35) * z, swing = calmly ? .2 : Math.sin(now / 380 + body.x0) * .35
+    const cx = camera.x + (body.x0 + body.x1) / 2 * z, foot = camera.y + body.y1 * z
+    const face = body.faces[0], joints = limbs(body), armY = camera.y + joints.armAt * z, swing = calmly ? .2 : Math.sin(now / 380 + body.x0) * .35
     const skin = color(body.hue, body.brightness + 4)
     ctx.save()
     ctx.translate(0, lift)
@@ -538,10 +631,10 @@
     ctx.translate(cx, foot); ctx.transform(1, 0, sway, 1, 0, 0); ctx.translate(-cx, -foot)
     ctx.lineCap = 'round'; ctx.strokeStyle = INK; ctx.lineWidth = Math.max(2, z * .09)
     for (const side of [-1, 1]) {   // legs first, so the body covers their tops
-      const lx = cx + side * Math.min(z * .28, (right - left) * .28)
+      const lx = camera.x + joints.feet[side < 0 ? 0 : 1][0] * z
       ctx.beginPath(); ctx.moveTo(lx, foot - z * .1); ctx.lineTo(lx, foot + z * .22 - lift); ctx.stroke()
       ctx.fillStyle = INK; ctx.beginPath(); ctx.ellipse(lx + side * z * .07, foot + z * .25 - lift, z * .15, z * .08, 0, 0, Math.PI * 2); ctx.fill()
-      const sx = side < 0 ? left : right, hx = sx + side * z * .38, hy = armY - z * (.12 + (side < 0 ? swing : -swing) * .5)
+      const sx = camera.x + joints.shoulders[side < 0 ? 0 : 1][0] * z, hx = sx + side * z * .38, hy = armY - z * (.12 + (side < 0 ? swing : -swing) * .5)
       ctx.beginPath(); ctx.moveTo(sx - side * z * .05, armY); ctx.quadraticCurveTo(sx + side * z * .2, armY + z * .1, hx, hy); ctx.stroke()
       ctx.fillStyle = skin; ctx.beginPath(); ctx.arc(hx, hy, z * .1, 0, Math.PI * 2); ctx.fill(); ctx.stroke()
     }
@@ -815,7 +908,8 @@
   function say(message) { $('announce').textContent = message }
   const partWords = parts => 'mata ' + PART_NAMES.eye[parts.eye].toLowerCase() + ', mulut ' + PART_NAMES.mouth[parts.mouth].toLowerCase() +
     (parts.brow && parts.brow !== 'none' ? ', alis ' + PART_NAMES.brow[parts.brow].toLowerCase() : '') +
-    (parts.topper && parts.topper !== 'none' ? ', ' + PART_NAMES.topper[parts.topper].toLowerCase() : '')
+    (parts.topper && parts.topper !== 'none' ? ', ' + PART_NAMES.topper[parts.topper].toLowerCase() : '') +
+    (parts.cheek && parts.cheek !== 'blush' && parts.cheek !== 'none' ? ', ' + PART_NAMES.cheek[parts.cheek].toLowerCase() : '')
 
   function readSlots() {
     try {
@@ -1476,7 +1570,7 @@
   document.addEventListener('touchmove', event => { if (sheetDrag?.on) event.preventDefault() }, { passive: false })
 
   function faceMix() {
-    for (const [id, kind] of [['mix-eyes', 'eye'], ['mix-mouths', 'mouth'], ['mix-brows', 'brow'], ['mix-toppers', 'topper']]) {
+    for (const [id, kind] of [['mix-eyes', 'eye'], ['mix-mouths', 'mouth'], ['mix-brows', 'brow'], ['mix-toppers', 'topper'], ['mix-cheeks', 'cheek']]) {
       $(id).replaceChildren(...core.FACE_PARTS[kind].map(value => {
         const button = document.createElement('button')
         button.type = 'button'
@@ -1533,6 +1627,50 @@
     drawStamps(thumb.getContext('2d'), [...(face ? [{ ...entry, key: 'unit', vector: 'block', x: 0, y: 0, hue, brightness }] : []), { ...entry, x: 0, y: 0, hue, brightness, ...(pattern && entry.vector === 'block' ? { pattern } : {}) }],
       { zoom, x: (120 - entry.width * zoom) / 2, y: (86 - entry.height * zoom) / 2 })
     return thumb
+  }
+
+  // PRD-88 17.3 (owner 2026-12-14): every choice in one pop-up, instead of stepping left and right through the shelf
+  function pickStamps() {
+    $('pick-items').replaceChildren(...entries.map((entry, index) => {
+      const button = document.createElement('button'), name = document.createElement('span')
+      button.type = 'button'
+      button.dataset.key = entry.key
+      button.setAttribute('aria-pressed', index === active)
+      name.textContent = entry.name
+      button.append(thumbnail(entry), name)
+      button.onclick = () => { select(index); $('pick-dialog').close() }
+      return button
+    }))
+    $('pick-dialog').showModal()
+    $('pick-items').querySelector('[aria-pressed="true"]')?.scrollIntoView({ block: 'center' })
+    DuniaPageMute.tick()
+  }
+  // a 2 x 2 block in the current colour, wearing one pattern
+  function patternThumb(p) {
+    const thumb = document.createElement('canvas')
+    thumb.width = 120; thumb.height = 92; thumb.setAttribute('aria-hidden', 'true')
+    drawStamps(thumb.getContext('2d'), [[0, 0], [1, 0], [0, 1], [1, 1]].map(([x, y]) => ({ key: 'unit', vector: 'block', cells: [[0, 0]], width: 1, height: 1, x, y, hue, brightness, ...(p ? { pattern: p } : {}) })),
+      { zoom: 36, x: 24, y: 10 })
+    return thumb
+  }
+  function setPattern(p) {
+    pattern = p
+    $('corak').textContent = 'Corak: ' + PATTERNS[pattern]
+    shelf(); render()
+  }
+  function pickPattern() {
+    $('corak-items').replaceChildren(...PATTERNS.map((word, p) => {
+      const button = document.createElement('button'), name = document.createElement('span')
+      button.type = 'button'
+      button.dataset.pattern = word
+      button.setAttribute('aria-pressed', p === pattern)
+      name.textContent = word[0].toUpperCase() + word.slice(1)
+      button.append(patternThumb(p), name)
+      button.onclick = () => { setPattern(p); $('corak-dialog').close() }
+      return button
+    }))
+    $('corak-dialog').showModal()
+    DuniaPageMute.tick()
   }
 
   // the shelf: the active stamp with its two neighbours on each side, drawn in the current colour
@@ -1684,8 +1822,9 @@
     canvas.parentNode.appendChild($('face-handle'))
     $('rotate').onclick = () => { rotation = (rotation + 1) % 4; render() }
     $('undo').onclick = undoStep
-    $('prev').onclick = () => select(active - 1)
-    $('next').onclick = () => select(active + 1)
+    $('shelf-all').onclick = pickStamps
+    $('pick-close').onclick = () => $('pick-dialog').close()
+    $('corak-close').onclick = () => $('corak-dialog').close()
     for (const [id, x, y] of [['left', -1, 0], ['right', 1, 0], ['up', 0, -1], ['down', 0, 1]]) {
       $(id).onclick = () => pan(x, y)
     }
@@ -1700,7 +1839,7 @@
       render()
     }
     $('clear').onclick = confirmClear
-    $('corak').onclick = () => { pattern = (pattern + 1) % PATTERNS.length; $('corak').textContent = 'Corak: ' + PATTERNS[pattern]; shelf(); render() }
+    $('corak').onclick = pickPattern
     $('zoom').oninput = () => zoomTo(Number($('zoom').value), { x: width / 2, y: height / 2 })
     $('hue').oninput = $('brightness').oninput = () => ink(Number($('hue').value), Number($('brightness').value))
     $('catalogue').onclick = () => { openFolder(null); catalogue.showModal(); DuniaPageMute.tick() }
@@ -1732,7 +1871,7 @@
     }
     refreshSound(muted())
     addEventListener('storage', event => { if (event.key === 'dunia-emosi-sound') refreshSound(muted()) })
-    for (const dialog of [catalogue, saveDialog, faceDialog]) dialog.addEventListener('close', () => DuniaPageMute.tick())
+    for (const dialog of [catalogue, saveDialog, faceDialog, $('pick-dialog'), $('corak-dialog')]) dialog.addEventListener('close', () => DuniaPageMute.tick())
     document.addEventListener('pointerdown', () => { lastTouch = performance.now() }, true)
     document.addEventListener('keydown', () => { lastTouch = performance.now() }, true)
   }
@@ -1748,6 +1887,7 @@
     } else if (shortcut && !event.ctrlKey && !event.metaKey) $(shortcut).click()
   })
 
+  globalThis.BengkelView = { limbs: () => living.map(body => ({ ...limbs(body), cells: body.cells.map(cell => [cell.x, cell.y]) })) }   // PRD-88 N27 test seam
   globalThis.render_game_to_text = () => JSON.stringify({
     camera, cursor: cursor(), ghost: preview(), stamps: state.stamps, active: chosen()?.key,
     falling: fall ? 1 : 0, ground: core.GROUND_Y, medal: medal ? 1 : 0, celebrated, fading: gone.length, lifting: !!sheetDrag?.on,

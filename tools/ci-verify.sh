@@ -312,6 +312,8 @@ if [ "${CI_SMOKE:-}" = "1" ]; then
   run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd85-bengkel-selesai.mjs
   # PRD-86: Bengkel Balok Jatuhkan: floating blocks (and faces) settle in one tap, one undo step, saved, 3 sizes, reduced motion
   run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd86-bengkel-jatuh.mjs
+  # PRD-88 17 (88-0): limbs join the body on L/T/stair shapes, 36 faces + new parts, stamp and pattern pickers in a pop-up
+  run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd88-bengkel-material.mjs
   echo "== Duel Kartu by real taps: start, modes, full duel, resume, Lawan Teman, no cut text, 48 px, 5 sizes (PRD-81 K7-K12, K14)"
   run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd81-gym-card.mjs
   echo "== Legenda Mengamuk bonus round: 3x legend, P1/P2 corners, projectile lowers HP, debris + lightning, ends in 20 s, reduced motion (PRD-83)"

@@ -74,6 +74,13 @@ dialog::backdrop { background: #211611c9; }
 #catalog-items, .save-options { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 10px; padding: 12px; }
 #catalog-items button { display: grid; justify-items: center; align-content: center; gap: 4px; min-height: 56px; }
 #catalog-items canvas { width: 84px; height: 64px; }
+/* PRD-88 17.3: the stamp and pattern pickers, one grid, scrolled up and down only */
+.pick-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; padding: 12px; }
+.pick-grid button { display: grid; justify-items: center; align-content: center; gap: 2px; min-height: 88px; padding: 4px 2px; font-size: 12px; line-height: 1.15; }
+.pick-grid button span { max-width: 100%; overflow-wrap: anywhere; }
+.pick-grid canvas { width: 72px; height: 55px; }
+.pick-grid button[aria-pressed="true"] { background: var(--sun); }
+#shelf-all { min-width: 64px; min-height: 48px; }
 .save-options label { grid-column: 1 / -1; }
 /* PRD-82: face sheet, face size handle, tools Wajah and Pindah */
 [hidden] { display: none !important; }

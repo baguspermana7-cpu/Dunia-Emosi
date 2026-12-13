@@ -107,7 +107,7 @@ try {
     painted.at(-1).hue, painted.at(-1).brightness], [true, true, previous, 73, -20],
   [false, true, previous, 73, -20], 'ghost changed immediately and the 20 existing stamps retained their colours')
 
-  await click('next')
+  { const key = await page.$eval('#shelf-items button[aria-pressed="true"] + button', b => b.title); await click('shelf-all'); await new Promise(r => setTimeout(r, 120)); const i = await page.$$eval('#pick-items button', (bs, k) => bs.findIndex(b => b.textContent === k), key); await page.click('#pick-items button:nth-child(' + (i + 1) + ')'); await new Promise(r => setTimeout(r, 80)) }   // PRD-88 17.3: the next stamp, picked in the pop-up
   await tap(350, 190)
   const beforeErase = (await state()).stamps
   await click('erase')
@@ -202,7 +202,7 @@ try {
     await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: reduce ? 'reduce' : 'no-preference' }])
     await page.reload(); await ready(); await sleep(150)
     if ((await state()).stamps.length) { await click('clear'); await click('clear'); await sleep(2600) }
-    for (let k = 0; k < 90 && (await state()).active !== 'unit'; k++) await click('prev')
+    if ((await state()).active !== 'unit') { await click('shelf-all'); await sleep(120); await page.click('#pick-items button[data-key="unit"]'); await sleep(80) }   // PRD-88 17.3: the picker replaced the arrows
   }
   const centre = async (cx, cy) => { const r = await rect(), { camera } = await state(); return [r.left + camera.x + (cx + .5) * camera.zoom, r.top + camera.y + (cy + .5) * camera.zoom] }
   const drag = async (from, to, steps = 12) => {
@@ -355,12 +355,12 @@ try {
   for (let t = 0; t < 5 && liveFrames < 3; t++) { await sleep(800); liveFrames = await frames() }
   f('H-c', stillFrames === 1 && liveFrames >= 3, 'the character over 0.7 s: ' + liveFrames + ' different pictures with motion on, ' + stillFrames + ' with motion reduced')
   await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]); await sleep(200)
-  for (let k = 0; k < 90 && (await state()).active !== 'unit'; k++) await click('prev')
+  if ((await state()).active !== 'unit') { await click('shelf-all'); await sleep(120); await page.click('#pick-items button[data-key="unit"]'); await sleep(80) }   // PRD-88 17.3: the picker replaced the arrows
   const looks = []
   for (let i = 0; i < 5; i++) {
     await tapCell(2 + i, 2); await sleep(60)
     looks.push({ name: (await state()).pattern, stored: (await state()).stamps.at(-1).pattern, h: (await region(2 + i + .1, 2.1, 2 + i + .9, 2.9)).h })
-    await click('corak')
+    await click('corak'); await sleep(120); await page.click('#corak-items button:nth-child(' + ((i + 1) % 5 + 1) + ')'); await sleep(80)   // PRD-88 17.3: Corak opens a picker
   }
   await page.reload(); await ready()
   const keptPat = (await state()).stamps.filter(s => s.vector === 'block').map(s => s.pattern).slice(-5)

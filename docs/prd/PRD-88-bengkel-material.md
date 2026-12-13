@@ -1036,3 +1036,84 @@ Dipakai ulang: `drawStamps`, `thumbnail`, `tone`, `tock`, `addFx`, `kick`, `live
 `earned`, `celebrate`, `core.settle`, `core.restore`, `core.serialise`, `avatarScopedGet/Set`, `DuniaEmit`,
 `DuniaPageMute`, `dunia-sakuga.js`, token PRD-87, pemindai pita hue `qa-prd74-shell-palette.mjs`, metode kontras
 `qa-game-a11y.mjs`, `qa-white-outline.mjs`, pola gate `qa-prd86-bengkel-jatuh.mjs`.
+
+## 17. Permintaan pemilik 2026-12-14 (dirilis lebih dulu sebagai fase 88-0)
+
+Pemilik: "Yang balok game sudah? Kok kayak nggak berubah. Wajahnya improved more agar ada karakter yang bervariasi. Dan
+saat kotak tidak simetri tangannya tidak menempel di balok. Dan buat beberapa pilihan itu dalam modal yang pop up saat
+pilihan. Saat ini kan slide harus klik kanan-kiri lihat opsinya. Sempurnakan PRD-nya."
+
+Jawaban jujur: sampai v65.99d, PRD-88 baru berupa dokumen. Belum ada fase yang dirilis, jadi halaman memang belum
+berubah. Tiga permintaan di bawah ini paling terasa oleh anak, sehingga dirilis sebagai fase 88-0 sebelum 88a. 88a-88g
+tetap berjalan sesudahnya, dengan urutan di bagian 12.
+
+### 17.1 Tangan dan kaki menempel pada balok
+
+Penyebab (diukur dari kode `drawBody`):
+- Bahu digantung di tepi kotak pembatas tokoh (`x0`, `x1`), dan kaki di tengah kotak pembatas.
+- Pada bentuk L, T, atau tangga, baris lengan tidak punya sel di tepi itu, jadi tangan melayang di udara. Kaki pun bisa
+  berdiri di bawah ruang kosong.
+
+Aturan baru:
+- Bahu menempel di sel paling kiri dan paling kanan yang benar-benar ada di baris lengan. Kalau baris itu kosong,
+  dipakai baris terdekat yang berisi sel.
+- Kaki berdiri di tengah rentang sel baris paling bawah.
+- Jarak kaki dibatasi oleh lebar baris itu, bukan oleh lebar kotak pembatas.
+
+### 17.2 Wajah lebih beragam
+
+Wajah tetap digambar sendiri dari bagian-bagian vektor (PRD-82), tanpa gambar unduhan.
+
+Pilihan yang ditambahkan:
+
+| Bagian | Sekarang | Tambahan |
+|---|---|---|
+| Mata | 6 | Hati, Berbinar, Titik, Tegas (10 total) |
+| Mulut | 6 | Gigi kelinci, Tertawa, Cemberut, Kumis, Siul (11 total) |
+| Alis | 5 | Tebal (6 total) |
+| Hiasan kepala | 7 | Rambut jabrik, Kupluk, Helm proyek, Antena (11 total) |
+| Pipi (bagian baru) | selalu merona | Merona (bawaan, sama dengan wajah lama), Tanpa, Bintik, Hidung bulat, Plester (5) |
+
+- Hasilnya 10 x 11 x 6 x 11 x 5 = 36.300 racikan, naik dari 1.260.
+- Wajah siap pakai naik dari 24 menjadi 36. Dua belas tokoh baru memakai bagian baru, misalnya Tukang (Helm proyek), Robot
+  (Antena, mata Titik), Kakek (Kumis), Jagoan (mata Tegas), Kelinci (Gigi kelinci), Penyayang (mata Hati), dan Sedih
+  (Cemberut).
+- Tidak ada hiasan yang menandai anak perempuan (aturan hijab: tanpa rambut panjang dan tanpa pita).
+- Wajah tersimpan tanpa bagian `cheek` tetap digambar Merona, sama seperti sebelumnya.
+
+### 17.3 Pilihan dalam modal, bukan geser kiri-kanan
+
+Rak stempel saat ini menampilkan 5 stempel dan tombol sebelum/berikutnya, sehingga anak harus mengetuk berkali-kali untuk
+melihat pilihan lain.
+
+Aturan baru:
+- Tombol sebelum dan berikutnya diganti satu tombol "Semua" (ikon kisi, minimal 48 px).
+- Tombol "Semua" membuka modal "Pilih stempel" yang menampilkan semua stempel di rak dalam kisi bergambar sekaligus.
+- Mengetuk satu stempel memilihnya, menutup modal, dan membuat rak menampilkan stempel itu.
+- Tombol "Corak: polos" tidak lagi berputar di setiap ketukan. Tombol ini membuka modal "Pilih corak" berisi contoh
+  setiap corak yang digambar dengan warna balok saat ini.
+- Kedua modal memakai `<dialog>` seperti Katalog: tombol tutup, Escape menutup, dan fokus kembali ke tombol pembuka.
+
+### 17.4 Hukum fase 88-0 (gate `tools/qa-prd88-bengkel-material.mjs`)
+
+| Hukum | Klaim | Merah dulu |
+|---|---|---|
+| N27 | Pada tokoh berbentuk L, T, dan tangga, kedua pangkal lengan dan kedua kaki berada di dalam atau di tepi sel tokoh: ditaruh lewat `render_game_to_text`, posisi pangkal dari test seam `BengkelView.limbs()`, dan jarak ke sel terdekat paling besar 0,1 sel | v65.99d: bentuk L, pangkal lengan kanan 1 sel di luar |
+| N28 | Wajah beragam: 36 wajah siap pakai dengan 36 nama berbeda; setiap pilihan di tabel 17.2 muncul di Racik; gambar mini setiap pilihan berbeda satu sama lain (hash piksel); wajah tersimpan lama tanpa `cheek` menggambar piksel yang sama seperti v65.99d | v65.99d: 24 wajah, 0 pilihan Pipi |
+| N29 | Modal pilihan: tidak ada tombol `#prev`/`#next`; tombol Semua membuka `dialog[open]` berisi semua stempel rak (83) dalam satu kisi yang hanya digulir ke bawah: tidak ada geser ke samping, dan semua kotak tombol berada di dalam lebar dialog; mengetuk stempel ke-n memilihnya dan menutup dialog; Corak membuka dialog berisi semua corak; Escape menutup; semua target >= 48 px di 5 ukuran | v65.99d: `#prev` ada, Corak berputar |
+
+Regresi yang wajib tetap lulus: qa-prd62, qa-prd82, qa-prd84, qa-prd85, qa-prd86, qa-bengkel-reward, test-bengkel-core.
+
+### 17.5 Hasil fase 88-0 (v65.99-20261214a)
+
+| Hukum | v65.98 (8476) | v65.99-20261214a | Bukti tambahan |
+|---|---|---|---|
+| N27 | FAIL (seam `BengkelView.limbs` belum ada) | PASS: jarak terbesar ke sel L 0,00, T 0,00, tangga 0,00 | Mutasi `rowSpan` kembali ke kotak pembatas: FAIL, bentuk L bahu kanan di x 2, 0,90 sel dari badan |
+| N28 | FAIL (24 wajah) | PASS: 36 wajah; Mata 10, Mulut 11, Alis 6, Hiasan 11, Pipi 5, semua gambar berbeda | Hash gambar 24 wajah lama `e7099e561d` sama persis di v65.98 dan rilis ini |
+| N29 | FAIL (`#prev` ada) | PASS di 390x844, 844x390, 800x1280, 1280x800, 1000x657: 83 stempel, tidak ada geser samping, target >= 48 px, Corak 5 pilihan | Screenshot pemilih stempel dan corak di 390 px dilihat |
+
+Gate lama yang mengunci perilaku lama diperbarui ke spesifikasi ini:
+- `qa-prd82` K1 sekarang menghitung 36 wajah dan bagian baru.
+- `qa-prd62` memilih stempel dan corak lewat pemilih, bukan lewat `#next` dan ketukan Corak berulang.
+
+Regresi: qa-prd62 lulus semua, qa-prd82 19/19, qa-prd84 12/12, qa-prd85 7/7, qa-prd86 20/20, qa-bengkel-reward 2/2, test-bengkel-core lulus.
