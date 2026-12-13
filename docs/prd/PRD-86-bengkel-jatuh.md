@@ -36,3 +36,14 @@ G3: gerbang lama tetap hijau (`test-bengkel-core`, qa-prd62, qa-prd82, qa-prd84,
 - Tidak jatuh sendiri: kalau anak menghapus balok bawah, balok di atasnya tetap melayang sampai tombol diketuk.
 - Diuji dengan ketukan sentuh di Chrome tanpa kepala; perangkat sentuh nyata belum.
 - Berkas: `games/bengkel-balok.{html,js,css}`, `games/data/bengkel-balok-core.js`, `tools/test-bengkel-core.mjs`, `tools/qa-prd86-bengkel-jatuh.mjs` (dipasang di `tools/ci-verify.sh`), `docs/prd/README.md`, PRD ini, dan satu baris di PRD-85. Token cache, `sw.js`, dan manifes luring tidak diubah di cabang ini.
+
+## Penempatan tombol (2026-12-13, rilis v65.98)
+Tombol Jatuhkan ada di rel kanan, di atas Besar. Di rel kiri, alat kesembilan membuat rel itu jadi dua kolom di HP
+tegak, sehingga PRD-84 P6 gagal (`rail columns [[5,4],[5]]`). Di rel kanan masih ada ruang, jadi semua gate tetap
+hijau:
+- qa-prd84 12/12;
+- qa-prd86 20/20;
+- qa-prd85 7/7;
+- qa-prd82 19/19;
+- qa-prd62;
+- qa-bengkel-reward.
