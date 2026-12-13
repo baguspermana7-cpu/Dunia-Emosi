@@ -226,3 +226,6 @@ body[data-kid="1"] .kv-letter { border: 6px solid #fff;
   box-shadow: 0 8px 0 hsl(var(--h) 72% calc(var(--l, 40%) - 12%)), 0 14px 22px rgb(13 40 80 / .18); }
 @media (prefers-reduced-motion: reduce) { #kv-lesson[data-deco="1"] .kv-stage::before { animation: none; } }
 @media (max-height: 520px) { #kv-lesson[data-deco="1"] .kv-stage::before { height: 30%; } }
+/* owner 2026-12-13: the Beranda button joins the top bar; on a phone the bar tightens so "Kosakata" stays whole */
+@media (max-width: 420px) { .u-top-in { gap: 6px; } .kv-chip { padding-left: 7px; padding-right: 7px; } }
+@media (max-width: 379px) { body:not([data-scr="kv-lesson"]) #kv-title { display: none; } body:not([data-scr="kv-lesson"]) #kv-streak { margin-left: auto; } }

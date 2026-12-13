@@ -95,6 +95,13 @@ Dokumen terkait yang tetap berlaku:
   - Ejaan Inggris dan Mojo: menolak huruf salah.
 - Asal: pemilik 2026-12-13, "nggak ada tombol clear atau kembalikan huruf yang salah".
 
+### A4e. Selalu ada jalan ke Beranda
+- Setiap halaman game dan halaman menu game punya tombol Beranda (ikon rumah, 48 px) di bilah atas, di samping
+  tombol kembali. Tombol ini membuka `../index.html`.
+- Judul yang tidak muat disembunyikan, bukan dipotong.
+- Asal: pemilik 2026-12-13, English Adventure, "g ada tombol home".
+- Ditambahkan di English Adventure dan Kosakata, v65.99d.
+
 ### A5. Material dan hierarki (brief PRD-87)
 - Kerangka tata letak dan alur tidak diubah. Yang ditingkatkan hanya lapisan visual.
 - Tidak ada ruang mati atau kotak kosong. Zona dek, tangan, HUD dan rel memakai wadah berbingkai.
