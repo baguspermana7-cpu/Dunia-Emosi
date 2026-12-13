@@ -251,16 +251,22 @@ try {
     return { popping: s.popping, inset }
   }, cx, cy)
   let pop = null
+  // the grow lasts POP_MS (160 ms): on a slow CI runner the tap and the read took longer than that, so no block was ever
+  // caught growing (2026-12-13, red on two CI runs, green locally). Slow the page clock 50x for this law only and poll.
+  await page.evaluate(() => { const real = performance.now.bind(performance), t0 = real(); globalThis.__realNow = real; performance.now = () => t0 + (real() - t0) * 0.02 })
   for (let k = 0; k < 7 && !pop; k++) {   // a late first frame shows the block almost grown: try the next square
     const p = await centre(-6 + k * 2, -3)
     await page.touchscreen.tap(p[0], p[1])
-    const early = await edge(-6 + k * 2, -3)
-    await sleep(400)
-    const late = await edge(-6 + k * 2, -3)
+    let early = await edge(-6 + k * 2, -3)
+    for (let t = 0; t < 40 && !(early.popping === 1 && early.inset >= 1); t++) { await sleep(50); early = await edge(-6 + k * 2, -3) }   // 2 s real = 40 ms on the page clock
+    let late = await edge(-6 + k * 2, -3)
+    for (let t = 0; t < 120 && late.popping; t++) { await sleep(100); late = await edge(-6 + k * 2, -3) }   // the grow ends at 8 s real
+    await sleep(300); late = await edge(-6 + k * 2, -3)
     if (early.popping === 1 && early.inset >= 1) pop = { early: early.inset, late: late.inset, done: late.popping }
   }
+  await page.evaluate(() => { performance.now = globalThis.__realNow })
   f('F5', pop && pop.late === 0 && pop.done === 0 && still[0] === 0,
-    pop ? 'while the block grows its left side is drawn ' + pop.early + ' px inside the square; 400 ms later ' + pop.late + ' px; with motion reduced a new block is growing: ' + still[0] : 'no block was caught growing; with motion reduced: ' + still[0])
+    pop ? 'while the block grows its left side is drawn ' + pop.early + ' px inside the square; after the grow ' + pop.late + ' px; with motion reduced a new block is growing: ' + still[0] : 'no block was caught growing; with motion reduced: ' + still[0])
   let glide = null
   for (let k = 0; k < 4 && !glide; k++) {
     const z0 = (await state()).camera.zoom

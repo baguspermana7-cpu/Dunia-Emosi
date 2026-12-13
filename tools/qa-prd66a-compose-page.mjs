@@ -24,6 +24,15 @@ const b = await puppeteer.launch({ headless: 'new', args: ['--no-sandbox', '--di
 
 async function open (q, w, h) {
   const ctx = await b.createBrowserContext(), p = await ctx.newPage()
+  // the lesson seed is the calendar day (english-page.js start(): today * 100 + runs), so which rows a lesson draws, and
+  // whether one of them fits a compose sentence, changes every day. Pin the page clock so the gate is the same every day
+  // (2026-12-13: C5 went red on CI and locally with no English change). QA_DAY=YYYY-MM-DD checks another day.
+  const day = (process.env.QA_DAY || '2026-12-12').split('-').map(Number)
+  await p.evaluateOnNewDocument((y, m, d) => {
+    const Real = Date, off = new Real(y, m - 1, d, 12).getTime() - Real.now()
+    class Fixed extends Real { constructor (...a) { super(...(a.length ? a : [Real.now() + off])) } static now () { return Real.now() + off } }
+    globalThis.Date = Fixed
+  }, day[0], day[1], day[2])
   p.on('pageerror', e => errs.push(String(e).slice(0, 140)))
   p.on('console', m => { if (m.type() === 'error') errs.push('console: ' + m.text().slice(0, 140)) })
   p.on('requestfailed', r => { if (!/\.(mp3|m4a|ogg|wav)(\?|$)/.test(r.url()) || !/ERR_ABORTED/.test((r.failure() || {}).errorText || '')) failed.push(r.url().slice(-80) + ' ' + ((r.failure() || {}).errorText || '')) })
