@@ -12,7 +12,7 @@ Gerbang: `tools/qa-prd84-bengkel-polish.mjs` (dipasang di `tools/ci-verify.sh` b
   dipindah, dihapus, dan pembatalan, dengan nama bagian wajah ("mata bulat, mulut senyum, mahkota").
 - Lencana buku koleksi `wajah_pertama`: wajah kustom pertama yang menempel, sekali per anak.
 
-Tetap "nanti": memindah seluruh menara, memutar atau membalik wajah, panah papan ketik di tab lembar, menara yang bisa roboh (fisika).
+Tetap "nanti": menara yang bisa roboh (fisika). Memindah menara, membalik wajah, dan panah papan ketik di tab lembar selesai di PRD-85.
 
 ## 2. Rasa
 - Menaruh balok: ketukan kayu lembut (derau 50 ms lewat pelolos rendah, bukan osilator, jadi tangga nada tetap bersih) di bawah nada naik.

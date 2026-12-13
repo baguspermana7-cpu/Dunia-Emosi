@@ -97,6 +97,7 @@ dialog::backdrop { background: #211611c9; }
 .mix-preview-row canvas { width: 88px; height: 88px; border: 2px solid var(--ink); border-radius: 12px; background: var(--paper); }
 #mix-place { min-width: 120px; background: var(--sun); }
 #face-handle { position: absolute; left: 0; top: 0; z-index: 4; display: flex; align-items: center; gap: 4px; padding: 4px; background: var(--card); border: 2px solid var(--ink); border-radius: 16px; box-shadow: 0 3px 0 var(--ink); transition: opacity .15s cubic-bezier(.23, 1, .32, 1); }
+#face-handle { flex-wrap: wrap; justify-content: center; max-width: calc(100% - 8px); }   /* PRD-85: with the flip button it is 284 px; on a narrow paper it wraps to two rows instead of spilling over a rail */
 #face-handle button { padding: 4px; }
 #face-handle #face-remove { padding: 4px 10px; font-size: 14px; }
 #face-size { min-width: 46px; text-align: center; font-size: 14px; font-variant-numeric: tabular-nums; }
@@ -111,6 +112,8 @@ dialog::backdrop { background: #211611c9; }
   #face-handle { transition: opacity .08s linear; }
 }
 @media (max-width: 429px) {
+  .rail { gap: 4px; padding: 6px; }   /* PRD-85: 8 tools still fit one column of the short upright-phone bench */
+  .rail button { width: 48px; height: 48px; }
   .pots { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; padding-bottom: 0; }
   .pots button { width: 100%; border-radius: 14px; }
 }

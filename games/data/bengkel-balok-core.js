@@ -129,6 +129,7 @@
       integer(stamp.x, -1000000, 1000000) && integer(stamp.y, -1000000, 1000000) &&
       integer(stamp.hue, 0, 100) && integer(stamp.brightness, -50, 50) &&
       (stamp.pattern === undefined || integer(stamp.pattern, 1, 4)) &&
+      (stamp.flip === undefined || typeof stamp.flip === 'boolean') &&   // PRD-85 mirrored face
       (stamp.scale === undefined || (typeof stamp.scale === 'number' && stamp.scale >= SCALE_MIN && stamp.scale <= SCALE_MAX)) &&
       (stamp.parts === undefined ? stamp.vector !== 'face-custom' : (stamp.vector === 'face-custom' && validParts(stamp.parts))) &&
       Array.isArray(stamp.cells) && stamp.cells.length > 0 && stamp.cells.length <= 100 &&

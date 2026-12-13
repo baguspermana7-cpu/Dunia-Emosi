@@ -157,7 +157,7 @@ try {
     await tap(0, 0)
     need(!(await page.$eval('#face-handle', e => e.hidden)), 'handle hidden after placing a face')
     const sizes = await page.$$eval('#face-handle button', buttons => buttons.map(b => { const r = b.getBoundingClientRect(); return Math.floor(Math.min(r.width, r.height)) }))
-    need(sizes.length === 3 && Math.min(...sizes) >= 48, 'handle buttons ' + sizes)
+    need(sizes.length === 4 && Math.min(...sizes) >= 48, 'handle buttons ' + sizes)   // smaller, bigger, remove + flip (PRD-85)
     const up = [], down = []
     for (let i = 0; i < 7; i++) { await tapButton('face-bigger'); up.push((await S()).faces[0].scale) }
     need(await page.$eval('#face-bigger', e => e.disabled), 'bigger is not disabled at the limit')

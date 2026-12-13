@@ -116,6 +116,7 @@ Owner minta PRD untuk SEMUA sisanya, supaya tiap ide dikerjakan sampai tuntas â€
 | [PRD-82](PRD-82-bengkel-wajah-dan-rasa.md) | Bengkel Balok: tombol wajah, 24 wajah siap pakai + racik bagian, ubah ukuran wajah (cubit/tombol), perbaikan rasa main | owner 2026-12-12 | dikerjakan, 19 hukum hijau |
 | [PRD-83](PRD-83-legenda-mengamuk.md) | Legenda Mengamuk: babak bonus 20 detik setelah setiap Duel Kartu, 25 legenda beranimasi dari aset pemilik (3x PokÃ©mon pemain), proyektil, reruntuhan, efek khas per legenda, Kristal Legenda | owner 2026-12-12 | dikerjakan, 28 hukum hijau + L1/L6 di qa-prd81 |
 | [PRD-84](PRD-84-bengkel-poles.md) | Bengkel Balok dipoles: seret wajah dari lembar ke balok, pengumuman pembaca layar, lencana wajah pertama, urungkan dan lencana terasa, tata letak tanpa pot terpotong | owner 2026-12-12 | dikerjakan |
+| [PRD-85](PRD-85-bengkel-selesai.md) | Bengkel Balok selesai: pindah seluruh menara, balik wajah kiri-kanan, panah papan ketik di tab lembar wajah | sisa "nanti" PRD-84 | dikerjakan |
 
 ## Urutan & perkiraan
 | Gelombang | Isi | Perkiraan |

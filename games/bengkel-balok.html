@@ -7,16 +7,16 @@
 <title>Bengkel Balok</title>
 <link rel="icon" href="data:,">
 <link rel="manifest" href="../manifest.json">
-<link rel="stylesheet" href="../assets/fonts/fonts.css?v=v65.94-20261213a">
-<link rel="stylesheet" href="bengkel-balok.css?v=v65.94-20261213a">
-<script src="data/speak.js?v=v65.94-20261213a"></script>
-<script src="data/freeze-watchdog.js?v=v65.94-20261213a"></script>
-<script defer src="data/save-engine.js?v=v65.94-20261213a"></script>
-<script defer src="data/bengkel-balok-core.js?v=v65.94-20261213a"></script>
-<script defer src="bengkel-balok.js?v=v65.94-20261213a"></script>
-<script defer src="data/page-mute.js?v=v65.94-20261213a" data-native="#sound" data-own="#sound"></script>
-<script src="vendor/sakuga/core.js?v=v65.94-20261213a" defer></script>
-<script src="data/dunia-sakuga.js?v=v65.94-20261213a" defer></script>
+<link rel="stylesheet" href="../assets/fonts/fonts.css?v=v65.95-20261213a">
+<link rel="stylesheet" href="bengkel-balok.css?v=v65.95-20261213a">
+<script src="data/speak.js?v=v65.95-20261213a"></script>
+<script src="data/freeze-watchdog.js?v=v65.95-20261213a"></script>
+<script defer src="data/save-engine.js?v=v65.95-20261213a"></script>
+<script defer src="data/bengkel-balok-core.js?v=v65.95-20261213a"></script>
+<script defer src="bengkel-balok.js?v=v65.95-20261213a"></script>
+<script defer src="data/page-mute.js?v=v65.95-20261213a" data-native="#sound" data-own="#sound"></script>
+<script src="vendor/sakuga/core.js?v=v65.95-20261213a" defer></script>
+<script src="data/dunia-sakuga.js?v=v65.95-20261213a" defer></script>
 </head>
 <body>
 <header>
@@ -32,6 +32,7 @@
       <button id="stamp" data-icon="stamp" data-label="Cap" title="Stempel" aria-label="Stempel"></button>
       <button id="wajah" data-icon="face" data-label="Wajah" title="Wajah" aria-label="Wajah" aria-pressed="false"></button>
       <button id="pindah" data-icon="move" data-label="Pindah" title="Pindahkan balok" aria-label="Pindahkan balok" aria-pressed="false"></button>
+      <button id="menara" data-icon="tower" data-label="Menara" title="Pindahkan seluruh menara" aria-label="Pindahkan menara" aria-pressed="false"></button>
       <button id="erase" data-icon="erase" data-label="Hapus" title="Penghapus" aria-label="Penghapus"></button>
       <button id="dropper" data-icon="dropper" data-label="Ambil" title="Penetes" aria-label="Penetes"></button>
       <button id="pan" data-icon="pan" data-label="Geser" title="Geser bidang" aria-label="Geser bidang"></button>
@@ -111,8 +112,8 @@
     <button id="face-close" data-icon="close" aria-label="Tutup wajah" title="Tutup wajah"></button>
   </div>
   <div class="face-tabs" role="tablist">
-    <button id="face-tab-presets" role="tab" aria-selected="true">Siap pakai</button>
-    <button id="face-tab-mix" role="tab" aria-selected="false">Racik</button>
+    <button id="face-tab-presets" role="tab" aria-selected="true" aria-controls="face-presets" tabindex="0">Siap pakai</button>
+    <button id="face-tab-mix" role="tab" aria-selected="false" aria-controls="face-mix" tabindex="-1">Racik</button>
   </div>
   <div id="face-presets" class="face-grid" role="tabpanel"></div>
   <div id="face-mix" hidden>
@@ -130,6 +131,7 @@
   <button id="face-smaller" data-icon="minus" aria-label="Perkecil wajah" title="Perkecil wajah"></button>
   <output id="face-size" aria-live="polite">100%</output>
   <button id="face-bigger" data-icon="plus" aria-label="Perbesar wajah" title="Perbesar wajah"></button>
+  <button id="face-flip" data-icon="flip" aria-label="Balik wajah" title="Balik wajah kiri ke kanan"></button>
   <button id="face-remove" aria-label="Hapus wajah" title="Hapus wajah">Hapus</button>
 </div>
 </body>

@@ -17,8 +17,8 @@
   const drawAssets = new Map()
   const camera = { x: 0, y: 0, zoom: 20 }
   const pointers = new Map()
-  const toolNames = { erase: 'Penghapus', dropper: 'Penetes', pan: 'Penggeser bidang', move: 'Pemindah balok' }
-  const TOOL_BUTTON = { stamp: 'stamp', erase: 'erase', dropper: 'dropper', pan: 'pan', face: 'wajah', move: 'pindah' }
+  const toolNames = { erase: 'Penghapus', dropper: 'Penetes', pan: 'Penggeser bidang', move: 'Pemindah balok', tower: 'Pemindah menara' }
+  const TOOL_BUTTON = { stamp: 'stamp', erase: 'erase', dropper: 'dropper', pan: 'pan', face: 'wajah', move: 'pindah', tower: 'menara' }
   let state = core.create(), entries = [], active = 0, rotation = 0
   let tool = 'stamp', hue = 12, brightness = 0, grid = true, night = false
   let pointer = null, hovering = false, gesture = null, clearTimer, noticeTimer, audio
@@ -57,7 +57,9 @@
     save: 'M4 4h13l3 3v13H4zM8 4v6h8V4M8 20v-6h8v6',
     close: 'M6 6l12 12M18 6 6 18',
     move: 'M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3',
-    face: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M8.5 10v.01M15.5 10v.01M8 15q4 3 8 0'
+    tower: 'M5 20h14M7 20v-5h10v5M9 15v-5h6v5M11 10V6h2v4M12 2v2',
+    face: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M8.5 10v.01M15.5 10v.01M8 15q4 3 8 0',
+    flip: 'M12 3v18M8 7l-4 5 4 5M16 7l4 5-4 5'
   }
 
   function icon(element, key) {
@@ -422,6 +424,9 @@
         if (tween && tween.stamp === stamp) scale = tween.from + (tween.to - tween.from) * ease(Math.min(1, (performance.now() - tween.t) / TWEEN_MS))
         if (scale !== 1) {   // PRD-82: face size (pinch or buttons), about the face's centre
           g.translate(.5, .5); g.scale(scale, scale); g.translate(-.5, -.5)
+        }
+        if (stamp.flip) {   // L2 PRD-85: mirror left-right, about the face's centre
+          g.translate(.5, .5); g.scale(-1, 1); g.translate(-.5, -.5)
         }
       }
       drawMark(g, stamp.vector, shutNow(stamp), stamp.parts, stamp.vector === 'face-custom' && !stamp.still ? faceState(stamp, performance.now()) : CALM)
@@ -1066,7 +1071,7 @@
     if (pointers.size === 1) {
       gesture = { start: pointer, last: pointer, moved: false, t: performance.now(), base: state, cells: new Set(), cell: '' }
       if (stroking()) strokeAt(pointer)
-      else if (tool === 'move') beginDrag(pointer)
+      else if (tool === 'move' || tool === 'tower') beginDrag(pointer, undefined, tool === 'tower')
       else if (tool === 'face') beginFaceTouch(pointer)
     }
     if (pointers.size === 2) {   // a second finger soon after the first: that was a pinch, not a placement
@@ -1171,14 +1176,42 @@
   }
   const nearFace = (stamp, p) => Math.hypot((p.x - camera.x) / camera.zoom - (stamp.x + .5), (p.y - camera.y) / camera.zoom - (stamp.y + .5)) <= (stamp.scale || 1) / 2 + 1.5
 
-  function beginDrag(p, faceIndex) {
+  function beginDrag(p, faceIndex, tower) {
     const c = cellAt(p)
     let indices
     if (faceIndex !== undefined) indices = [faceIndex]
     else {
       const block = core.hitBlock(state, c.x, c.y)
       if (block < 0) return
-      indices = core.attached(state, block)   // the block and every face / sign on it
+      if (!tower) indices = core.attached(state, block)   // the block and every face / sign on it
+      else {
+      // PRD-85: the whole tower. Every block connected to the touched one moves together, with every face and sign
+      // stuck on any of them. One core.move call, so one undo step restores all.
+      const occupied = core.occupied(state)
+      const seen = new Set()
+      const queue = [c.x + ',' + c.y]
+      while (queue.length) {
+        const key = queue.pop()
+        if (seen.has(key)) continue
+        seen.add(key)
+        const [sx, sy] = key.split(',').map(Number)
+        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+          const nk = (sx + dx) + ',' + (sy + dy)
+          if (occupied.has(nk) && !seen.has(nk)) queue.push(nk)
+        }
+      }
+      const blockKeys = seen
+      indices = []
+      state.stamps.forEach((stamp, i) => {
+        if (stamp.vector === 'block') {
+          if (stamp.cells.some(([dx, dy]) => blockKeys.has((stamp.x + dx) + ',' + (stamp.y + dy)))) indices.push(i)
+        } else {
+          // a decoration belongs to the block under its first cell
+          const cell = stamp.cells[0]
+          if (blockKeys.has((stamp.x + cell[0]) + ',' + (stamp.y + cell[1]))) indices.push(i)
+        }
+      })
+      }
     }
     gesture.drag = { idx: indices, set: new Set(indices.map(index => state.stamps[index])), ox: 0, oy: 0, face: faceIndex !== undefined }
     tone(330)
@@ -1252,6 +1285,15 @@
     selectedFace = state.stamps[index]
     if (!reduced()) { tween = { stamp: selectedFace, from, to: scale, t: performance.now() }; kick(TWEEN_MS) }
     tone(delta > 0 ? 494 : 440)
+  }
+
+  function flipFace() {
+    const index = state.stamps.indexOf(selectedFace)
+    if (index < 0) return
+    change(core.patch(state, index, { flip: !selectedFace.flip }))
+    selectedFace = state.stamps[index]
+    tone(392)
+    say(selectedFace.flip ? 'Wajah dibalik.' : 'Wajah dikembalikan.')
   }
 
   function removeFace() {
@@ -1415,14 +1457,29 @@
     paintFace($('mix-preview'), mixParts)
   }
 
+  const FACE_TAB_ORDER = ['presets', 'mix']
   function faceTab(name) {
     for (const [id, panel] of [['face-tab-presets', 'face-presets'], ['face-tab-mix', 'face-mix']]) {
       const on = id === 'face-tab-' + name
       $(id).setAttribute('aria-selected', on)
+      $(id).setAttribute('tabindex', on ? '0' : '-1')
       $(panel).hidden = !on
     }
     if (name === 'mix') faceMix()
     else facePresets()
+  }
+  function faceTabKey(event) {
+    const tabs = FACE_TAB_ORDER.map(n => $('face-tab-' + n))
+    const current = tabs.indexOf(event.currentTarget)
+    let next = -1
+    if (event.key === 'ArrowRight') next = (current + 1) % tabs.length
+    else if (event.key === 'ArrowLeft') next = (current - 1 + tabs.length) % tabs.length
+    else if (event.key === 'Home') next = 0
+    else if (event.key === 'End') next = tabs.length - 1
+    if (next < 0) return
+    event.preventDefault()
+    tabs[next].focus()
+    faceTab(FACE_TAB_ORDER[next])
   }
 
   function openFaces() {
@@ -1576,13 +1633,17 @@
     for (const el of document.querySelectorAll('[data-icon]')) icon(el, el.dataset.icon)
     for (const id of ['stamp', 'erase', 'dropper', 'pan']) $(id).onclick = () => setTool(id)
     $('pindah').onclick = () => setTool('move')
+    $('menara').onclick = () => setTool('tower')
     $('wajah').onclick = () => { if (tool === 'face' || !pendingFace) openFaces(); else setTool('face') }
     $('face-close').onclick = () => faceDialog.close()
     $('face-tab-presets').onclick = () => faceTab('presets')
     $('face-tab-mix').onclick = () => faceTab('mix')
+    $('face-tab-presets').addEventListener('keydown', faceTabKey)
+    $('face-tab-mix').addEventListener('keydown', faceTabKey)
     $('mix-place').onclick = () => pickFace({ parts: mixParts, name: 'Racikan' })
     $('face-bigger').onclick = () => resizeBy(.2)
     $('face-smaller').onclick = () => resizeBy(-.2)
+    $('face-flip').onclick = flipFace
     $('face-remove').onclick = removeFace
     $('face-handle').addEventListener('pointerdown', event => event.stopPropagation())
     canvas.parentNode.appendChild($('face-handle'))
@@ -1657,7 +1718,7 @@
     medal: medal ? 1 : 0, celebrated, fading: gone.length, lifting: !!sheetDrag?.on,
     faces: state.stamps.filter(stamp => stamp.vector === 'face-custom').map(stamp => {
       const a = faceState(stamp, performance.now())
-      return { x: stamp.x, y: stamp.y, scale: stamp.scale || 1, parts: stamp.parts, blink: Math.round(a.blink * 1000) / 1000, pupil: Math.round(a.pupil * 1000) / 1000, open: Math.round(a.open * 1000) / 1000, brow: a.brow, mood: a.mood,
+      return { x: stamp.x, y: stamp.y, scale: stamp.scale || 1, flip: !!stamp.flip, parts: stamp.parts, blink: Math.round(a.blink * 1000) / 1000, pupil: Math.round(a.pupil * 1000) / 1000, open: Math.round(a.open * 1000) / 1000, brow: a.brow, mood: a.mood,
         mouth: a.mood === 'surprised' ? 'o' : a.mood === 'happy' ? 'grin' : a.mood === 'sleepy' ? 'flat' : a.open > .04 ? 'open' : stamp.parts.mouth }
     }),
     towers: living.map(body => ({ rows: body.y1 - body.y0, sway: Math.round(swayOf(body, performance.now()) * 10000) / 10000 })),
