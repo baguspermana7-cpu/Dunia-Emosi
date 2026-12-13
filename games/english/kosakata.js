@@ -270,7 +270,8 @@
       ans.innerHTML = '<div class="kv-opts kv-n' + s.opts.length + '">' + s.opts.map(function (o) { return '<button type="button" class="u-btn kv-opt" data-opt="' + esc(o) + '">' + esc(o) + '</button>' }).join('') + '</div>'
     } else if (s.t === 'spell') {
       stage.innerHTML = art(w) + '<p class="kv-ask">' + esc(w.id) + '</p>'
-      ans.innerHTML = '<div class="kv-slots" id="kv-slots">' + s.letters.map(function () { return '<span class="kv-slot"></span>' }).join('') + '</div><div class="kv-bank" id="kv-bank">' + s.letters.map(function (c, i) { return '<button type="button" class="kv-tile" data-tile="' + i + '">' + esc(c) + '</button>' }).join('') + '</div>'
+      // owner 2026-12-13: tap a placed letter to send it back; "Hapus" empties the word
+      ans.innerHTML = '<div class="kv-slotrow"><div class="kv-slots" id="kv-slots">' + s.letters.map(function (c, k) { return '<button type="button" class="kv-slot" data-slot="' + k + '" disabled aria-label="Kotak ' + (k + 1) + ', kosong"></button>' }).join('') + '</div><button type="button" class="kv-clear" id="kv-clear" disabled aria-label="Hapus semua huruf">Hapus</button></div><div class="kv-bank" id="kv-bank">' + s.letters.map(function (c, i) { return '<button type="button" class="kv-tile" data-tile="' + i + '">' + esc(c) + '</button>' }).join('') + '</div>'
       les.pick = []
     } else if (s.t === 'typed') {
       stage.innerHTML = art(w) + '<p class="kv-ask">' + esc(w.id) + '</p>'
@@ -385,10 +386,12 @@
     if (t.dataset.truth) return kilatAnswer(t.dataset.truth === '1')
     if (t.dataset.opt != null) { les.pick = t.dataset.opt; document.querySelectorAll('.kv-opt').forEach(function (b) { b.classList.toggle('sel', b === t) }); foot('Periksa', true, null); return }
     if (t.dataset.side) return pair(t)
-    if (t.dataset.tile != null) {
-      var i = +t.dataset.tile, at = les.pick.indexOf(i)
-      if (at >= 0) les.pick.splice(at, 1); else les.pick.push(i)
-      var slots = document.querySelectorAll('.kv-slot'); slots.forEach(function (el, k) { el.textContent = les.pick[k] != null ? s.letters[les.pick[k]] : ''; el.classList.toggle('full', les.pick[k] != null) })
+    if (t.dataset.tile != null || t.dataset.slot != null || t.id === 'kv-clear') {
+      if (t.id === 'kv-clear') les.pick = []
+      else if (t.dataset.slot != null) { if (les.pick[+t.dataset.slot] == null) return; les.pick.splice(+t.dataset.slot, 1) }
+      else { var i = +t.dataset.tile, at = les.pick.indexOf(i); if (at >= 0) les.pick.splice(at, 1); else les.pick.push(i) }
+      var slots = document.querySelectorAll('.kv-slot'); slots.forEach(function (el, k) { var on = les.pick[k] != null; el.textContent = on ? s.letters[les.pick[k]] : ''; el.classList.toggle('full', on); el.disabled = !on; el.setAttribute('aria-label', 'Kotak ' + (k + 1) + (on ? ', huruf ' + s.letters[les.pick[k]] + ', ketuk untuk mengembalikan' : ', kosong')) })
+      $('kv-clear').disabled = !les.pick.length
       document.querySelectorAll('.kv-tile').forEach(function (b) { b.classList.toggle('used', les.pick.indexOf(+b.dataset.tile) >= 0) })
       foot('Periksa', les.pick.length === s.letters.length, null)
     }

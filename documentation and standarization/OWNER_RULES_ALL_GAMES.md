@@ -84,6 +84,17 @@ Dokumen terkait yang tetap berlaku:
 - Bukti: simulasi mesin game itu, dengan hukum merah sebelum hijau.
 - Asal: pemilik 2026-12-13 (Duel Kartu, "HP dan serangan sama"). Berlaku untuk setiap game dengan HP dan serangan.
 
+### A4d. Huruf yang sudah ditaruh bisa diambil lagi
+- Setiap game susun huruf atau kata yang menerima huruf salah ke kotak jawaban wajib punya dua cara memperbaiki:
+  - ketuk huruf di kotak untuk mengembalikannya ke bank;
+  - tombol "Hapus" (minimal 48 px) untuk mengosongkan semuanya.
+- Game yang menolak huruf salah sebelum ditaruh boleh tanpa tombol ini.
+- Status 2026-12-13:
+  - Kosakata: ditambah di v65.99c, gate qa-prd60 K8.
+  - tk-quiz: sudah ada, ketuk kotak.
+  - Ejaan Inggris dan Mojo: menolak huruf salah.
+- Asal: pemilik 2026-12-13, "nggak ada tombol clear atau kembalikan huruf yang salah".
+
 ### A5. Material dan hierarki (brief PRD-87)
 - Kerangka tata letak dan alur tidak diubah. Yang ditingkatkan hanya lapisan visual.
 - Tidak ada ruang mati atau kotak kosong. Zona dek, tangan, HUD dan rel memakai wadah berbingkai.

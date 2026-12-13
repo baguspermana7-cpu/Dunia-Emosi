@@ -738,3 +738,19 @@ Gate:
   ukuran (83 px; di luar panel; menimpa teks). Di kode baru 61/0.
 - Batas: hukum S1 (minimal 8 adegan bergerak) hanya dibuktikan untuk draw tanggal 2026-12-10. Draw 2026-12-11 hanya
   menghasilkan 6 adegan dari 11 soal karena kalimat yang bisa digambar lebih sedikit; tidak ada adegan yang salah.
+
+## Kosakata: memperbaiki ejaan (v65.99c, pemilik 2026-12-13)
+
+Pemilik: "nggak ada tombol clear atau mau kembalikan huruf yang salah, itu kan bisa fitur diketuk hurufnya."
+
+Pada langkah "Susun hurufnya":
+- Kotak jawaban sekarang berupa tombol. Mengetuk huruf di kotak mengembalikannya ke bank, dan huruf sesudahnya bergeser
+  maju.
+- Tombol "Hapus" (72x52 px) mengosongkan kata. Tombol ini mati selama kata masih kosong.
+- Tombol Periksa terkunci lagi sampai kata penuh.
+
+Gate qa-prd60 K8:
+- urutan "a, p" diketuk menjadi "p" saja;
+- Hapus mengosongkan semua kotak dan bank.
+
+Merah di v65.99b (`#kv-clear` tidak ada), hijau 16/0 di 390x844, 1000x657 dan 844x390.

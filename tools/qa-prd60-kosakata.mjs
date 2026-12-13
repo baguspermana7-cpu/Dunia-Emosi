@@ -8,6 +8,7 @@
 //   K4 progress survives a reload; switching the learner changes the number of levels
 //   K5 a late level (stage 3 or 4) asks to spell or type and runs a speed round that ends by itself
 //   K6 due words come back two days later as one review session that changes no level
+//   K8 spelling: tap a placed letter to send it back; Hapus empties the word
 // at 390x844, 1000x657 and 844x390
 import puppeteer from 'puppeteer'
 const BASE = (process.env.QA_BASE || 'http://127.0.0.1:8089').replace(/\/$/, '')
@@ -17,6 +18,7 @@ let pass = 0, fail = 0
 const ok = (c, m) => { c ? pass++ : fail++; console.log((c ? '  ok ' : '  ✗ ') + m) }
 const b = await puppeteer.launch({ headless: 'new', args: ['--no-sandbox'] })
 const st = p => p.evaluate(() => window.__kosakata.state())
+let spellUndo = 0
 
 // answer the step on screen; right = give the right answer
 async function answer (p, right) {
@@ -34,6 +36,21 @@ async function answer (p, right) {
   else if (s.t === 'spell') {
     const order = []; const used = new Set()
     for (const ch of (right ? s.en : s.en.split('').reverse().join(''))) { const i = s.letters.findIndex((c, k) => c === ch && !used.has(k)); used.add(i); order.push(i) }
+    // K8 (owner 2026-12-13 "nggak ada tombol clear atau kembalikan huruf yang salah"): a placed letter goes back with a
+    // tap on it, the others close up; Hapus empties the word and Periksa locks again
+    if (right && order.length >= 2) {
+      await p.click(`.kv-tile[data-tile="${order[1]}"]`); await p.click(`.kv-tile[data-tile="${order[0]}"]`)
+      const look = () => p.evaluate(() => ({ slots: [...document.querySelectorAll('.kv-slot')].map(e => e.textContent), used: [...document.querySelectorAll('.kv-tile.used')].map(e => +e.dataset.tile), clear: !document.getElementById('kv-clear').disabled, go: !document.getElementById('kv-go').disabled }))
+      const a = await look()
+      if (SHOTS && !spellUndo) await p.screenshot({ path: `${SHOTS}/kv-spell-undo-${p.viewport().width}.png` })
+      await p.click('.kv-slot[data-slot="0"]'); const b1 = await look()
+      await p.click('#kv-clear'); const c1 = await look()
+      const L = s.letters
+      const good = a.slots[0] === L[order[1]] && a.slots[1] === L[order[0]] && a.clear &&
+        b1.slots[0] === L[order[0]] && b1.slots[1] === '' && !b1.used.includes(order[1]) && b1.used.includes(order[0]) &&
+        c1.slots.every(x => x === '') && c1.used.length === 0 && !c1.clear && !c1.go
+      if (!spellUndo++ || !good) ok(good, `K8 tap a placed letter: it goes back (${a.slots.join('')} -> ${b1.slots.join('')}), Hapus empties the word (${JSON.stringify(c1)})`)
+    }
     for (const i of order) await p.click(`.kv-tile[data-tile="${i}"]`)
   } else if (s.t === 'typed') await p.type('#kv-type', right ? s.en : 'zzz')
   await p.click('#kv-go')                                   // Periksa
@@ -165,6 +182,7 @@ try {
     await c.close()
   }
 } catch (e) { fail++; console.log('  ✗ gate crashed: ' + String(e.stack || e).slice(0, 400)) }
+ok(spellUndo >= 1, `K8 the letter undo was played (${spellUndo} spell steps)`)
 await b.close()
 console.log(`qa-prd60-kosakata: ${pass} passed, ${fail} failed`)
 process.exit(fail ? 1 : 0)

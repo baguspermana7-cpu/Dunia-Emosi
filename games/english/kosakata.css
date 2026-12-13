@@ -103,6 +103,14 @@ body:not([data-scr="kv-lesson"]) #kv-title { flex: 1 1 auto; }   /* no progress 
 .kv-slots, .kv-bank { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
 .kv-slot { width: 52px; height: 56px; border-radius: 12px; border: 2px dashed var(--u-line); display: grid; place-items: center; font: 400 28px var(--u-display); }
 .kv-slot.full { border-style: solid; border-color: var(--dp-sky); background: #E2EDF6; }
+/* owner 2026-12-13: a placed letter is a button (tap = back to the bank); Hapus empties the word */
+.kv-slot { background: transparent; color: var(--u-ink); padding: 0; }
+.kv-slot.full { cursor: pointer; }
+.kv-slot:disabled { cursor: default; color: inherit; }
+.kv-slot:focus-visible, .kv-clear:focus-visible { outline: 3px solid var(--dp-sky); outline-offset: 2px; }
+.kv-slotrow { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px; }
+.kv-clear { min-width: 72px; min-height: 52px; padding: 0 14px; border-radius: 12px; border: 2px solid var(--u-line); background: var(--u-surface); color: var(--u-ink); font: 800 16px var(--u-font); cursor: pointer; box-shadow: 0 3px 0 var(--u-line); }
+.kv-clear:disabled { opacity: .4; cursor: default; box-shadow: none; }
 .kv-bank { margin-top: 10px; }
 .kv-tile { width: 54px; height: 58px; border-radius: 14px; border: 2px solid var(--u-line); background: var(--u-surface); box-shadow: 0 4px 0 var(--u-line); font: 400 28px var(--u-display); cursor: pointer; color: var(--u-ink); }
 .kv-tile.used { opacity: .28; box-shadow: none; transform: translateY(3px); }
