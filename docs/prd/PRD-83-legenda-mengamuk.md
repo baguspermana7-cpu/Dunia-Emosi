@@ -161,6 +161,7 @@ benar hanya memberi kilat pudar 150 ms. Semua efek dibuat dan dihapus (tidak men
 | L6 | babak selesai sendiri dalam ±24,8 s (20 s + pembuka + kartu akhir); menenangkan legenda menambah 1 Kristal Legenda |
 | L7 | 0 galat, 0 emoji, tombol jawaban ≥ 48 px, tanpa geser samping, node efek maksimal 12 (batas 60) |
 | L8 | gerak dikurangi: 0 reruntuhan dan 0 petir selama 6 s |
+| P2 setelah KO | duel sering berakhir dengan jagoan lawan KO (tidak ada yang aktif): babak memakai jagoan terakhir sisi itu; sebelumnya gambar P2 rusak (merah di 390x844 dan 1000x656, `[true,false]`), sekarang kedua gambar termuat di 5 ukuran |
 
 ## 10. Batas jujur
 - Legenda beranimasi dari sheet pemilik (24 frame, 10 fps); napas, dorong, dan kilat tetap prosedural.
@@ -168,3 +169,13 @@ benar hanya memberi kilat pudar 150 ms. Semua efek dibuat dan dihapus (tidak men
 - Reruntuhan digambar dengan SVG sederhana (batu dan potongan bangunan), bukan aset.
 - Belum diuji pada anak sungguhan; 20 detik dipilih sama dengan Monster Rush Garasi Tempur (15 s) ditambah 5 s
   karena ada dua jawaban per soal yang lebih panjang.
+
+## 10. Satu soal untuk dua pemain (pemilik 2026-12-13)
+"Kedua pemain muncul pertanyaannya bareng. Cepet2an dan banyak2an jawab." Babak bonus kini memakai SATU soal yang tampil di
+kedua panel pada saat yang sama. Ketukan benar pertama mengambil soal (poin, serangan, HP legenda turun); yang lebih lambat
+tidak dapat apa-apa. Ketukan salah mengunci pemain itu dari soal itu saja; bila keduanya salah, soal berikutnya datang.
+Komputer berlomba pada soal yang sama dengan kecepatan dan ketepatan level mesinnya, dengan bilah berpikir di panelnya.
+Kombo pihak lain putus saat soal direbut. Kartu akhir menyebut siapa paling cepat.
+Gerbang L9 (qa-prd83): soal dan pilihan sama di dua panel; salah = terkunci, benar sesudahnya tidak dihitung; ketukan benar
+pemain lain mengambilnya; soal baru membuka kunci; yang lebih cepat dapat poin, yang lambat tidak. Merah di kode lama
+(panel lawan tidak punya soal: `Cannot read properties of null`), hijau 43/0 di 390x844, 844x390, 1000x656.

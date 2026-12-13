@@ -43,9 +43,6 @@
 .gl-combo { display: none; font-size: 12px; font-weight: 800; color: #fff; background: #E8541E; border-radius: 8px; padding: 3px 8px; }
 .gl-panel.combo .gl-combo { display: inline-block; animation: gl-pulse .7s ease-in-out infinite alternate; }
 @keyframes gl-pulse { to { scale: 1.08; } }
-.gl-think::after { content: '...'; }
-.gl-cpu b { font-size: 14px; }
-.gl-think { font-size: 13px; color: #5A6372; }
 .gl-choices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 6px; }
 .gl-choice { min-height: 56px; border: 0; border-radius: 12px; background: #F5B400; color: #1D2433; font: inherit; font-size: clamp(22px, 3.6vmin, 30px); font-weight: 800;
   box-shadow: 0 4px 0 #B07F00; cursor: pointer; }
@@ -106,3 +103,12 @@
 @media (prefers-reduced-motion: reduce) {
   .gl-legend .gl-limg, .gl-legend canvas, .gl-panel.combo .gl-combo { animation: none; }
 }
+
+/* one shared question (owner 2026-12-13): the computer's thinking bar, who took it, who is locked out */
+.gl-cpu-bar { height: 8px; margin-top: 6px; border-radius: 4px; background: #E4E8EE; overflow: hidden; }
+.gl-cpu-bar i { display: block; height: 100%; background: #1866C7; transform-origin: left; transform: scaleX(0); }
+.gl-panel { transition: box-shadow .2s ease-out, opacity .2s ease-out; }
+.gl-panel.won { box-shadow: 0 0 0 4px #2BB673, 0 6px 18px rgba(0, 0, 0, .35); }
+.gl-panel.lost .gl-choice:not(.right), .gl-panel.out .gl-choice:not(.wrong) { opacity: .45; }
+.gl-panel.out .gl-choice { pointer-events: none; }
+.gl-banner .gl-best { display: block; width: max-content; margin: 8px auto 0; background: #F5B400; color: #1D2433; }

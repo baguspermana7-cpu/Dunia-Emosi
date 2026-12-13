@@ -404,6 +404,7 @@
       var slot = $('.gc-slot.' + x[0])
       if (P.active) {
         var d = E.def(st, P.active.inst), S0 = P.active.status, b = []
+        S.lastMon = S.lastMon || {}; S.lastMon[pi] = { slug: (P.active.form && P.active.form.slug) || d.slug, type: d.type }   // the legend round shows it even after a KO
         if (S0.shield) b.push('<span class="gc-badge shield">Perisai ' + S0.shield + '</span>')
         if (S0.stun) b.push('<span class="gc-badge stun">Pusing</span>')
         if (S0.down) b.push('<span class="gc-badge down">Lemas -' + S0.down + '</span>')
@@ -870,8 +871,12 @@
   function monInfo (pi) {
     var st = S.st, P = st.players[pi], d = P && P.active ? E.def(st, P.active.inst) : null
     if (d) { var f = P.active.form || {}; return { img: sprite(f.slug || d.slug), type: d.type } }
-    var card = slotCard(pi), im = card && card.querySelector('.gk-win img')
-    return { img: im ? im.src : '', type: st.gymType || 'normal' }
+    // the duel ended on a KO: the last Pokemon this side had in play, else the first one in its deck/hand
+    var m = S.lastMon && S.lastMon[pi]
+    if (m) return { img: sprite(m.slug), type: m.type }
+    var all = P ? P.hand.concat(P.deck) : [], i
+    for (i = 0; i < all.length; i++) { var dd = E.def(st, all[i]); if (dd && dd.cat === 'mon') return { img: sprite(dd.slug), type: dd.type } }
+    return { img: '', type: st.gymType || 'normal' }
   }
   function legend () {
     var st = S.st, pvp = S.mode === 'pvp', t = trainer(S.tid)

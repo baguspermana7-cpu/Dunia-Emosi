@@ -129,13 +129,18 @@ for (const size of SIZES) {
   // K7: play the whole duel by taps. Policy: coach tip card -> use; else tap my card -> an attack; else Selesai.
   const t0 = Date.now()
   let steps = 0, worst = { cut: [], small: [], sw: 0, emoji: false }, resumed = false, shotTable = false, shotPick = false, evolved = 0
-  let legendSeen = false, legendBeforeResult = false, crystals0 = await page.evaluate(() => { const s = GymCard.save(); return s && s.legend ? s.legend.crystals : 0 })
+  let legendSeen = false, legendBeforeResult = false, shotLegend = false, legendImgs = null, crystals0 = await page.evaluate(() => { const s = GymCard.save(); return s && s.legend ? s.legend.crystals : 0 })
   while (Date.now() - t0 < 420000 && steps++ < 3000) {
     if (await page.$('#gc-root .gc-result')) break
     // PRD-83 L1: the bonus round sits between the duel's end and the result; the first size calms the legend by
     // answering right (L6 crystal), the others end it at once
     if (await page.$('#gc-root .gl-root')) {
       if (!legendSeen) { legendSeen = true; legendBeforeResult = !(await page.$('#gc-root .gc-result')) }
+      if (!legendImgs && await page.evaluate(() => GymLegend.state() && GymLegend.state().live)) {
+        await sleep(600)
+        legendImgs = await page.evaluate(() => [...document.querySelectorAll('#gc-root .gl-p img')].map(i => i.complete && i.naturalWidth > 0 && getComputedStyle(i).visibility !== 'hidden'))
+      }
+      if (shots && !shotLegend && await page.evaluate(() => GymLegend.state() && GymLegend.state().live)) { shotLegend = true; await sleep(1800); await page.screenshot({ path: `${shots}/${tag}-6-legend.png` }) }
       const gs = await page.evaluate(() => GymLegend.state())
       if (gs && gs.live && first) {
         const a = await page.evaluate(() => GymLegend.answer(0))
@@ -195,6 +200,7 @@ for (const size of SIZES) {
   const res = await page.$('#gc-root .gc-result')
   if (shots) await page.screenshot({ path: `${shots}/${tag}-5-result.png` })
   ok(!!res, `${tag} K7 the duel reaches a result by taps (${steps} steps)`)
+  ok(!!legendImgs && legendImgs.length === 2 && legendImgs.every(Boolean), `${tag} PRD-83 both players' Pokemon show in the bonus round, even after a KO (${JSON.stringify(legendImgs)})`)
   ok(legendSeen && legendBeforeResult, `${tag} PRD-83 L1 the Legenda Mengamuk round comes after the duel, before the result (seen ${legendSeen})`)
   if (first) {
     const lg = await page.evaluate(() => { const s = GymCard.save(); return s && s.legend })

@@ -163,35 +163,58 @@
   }
 
   /* ── answering ──────────────────────────────────────────────────────── */
+  // owner 2026-12-13: ONE question shown to both players at the same moment; the first right tap takes it (fastest wins
+  // the point) and the most taken wins the round. A wrong tap locks that player out of this question only; when both
+  // miss, the next question comes. The computer races on the same question at its engine level's speed and accuracy.
   function panelHtml (pi) {
     var P = L.players[pi]
-    if (P.cpu) return '<div class="gl-cpu"><b>' + esc(P.name) + '</b><span class="gl-think">sedang berpikir</span><span class="gl-score">0</span></div>'
-    return '<div class="gl-q"><span class="gl-who">' + esc(P.name) + '</span><b class="gl-qt"></b><span class="gl-score">0</span><span class="gl-combo">KOMBO</span></div><div class="gl-choices"></div>'
+    return '<div class="gl-q"><span class="gl-who">' + esc(P.name) + '</span><b class="gl-qt"></b><span class="gl-score">0</span><span class="gl-combo">KOMBO</span></div>' +
+      (P.cpu ? '<div class="gl-cpu-bar" aria-hidden="true"><i></i></div>' : '<div class="gl-choices"></div>')
   }
-  function ask (pi) {
-    var P = L.players[pi], pan = L.panels[pi]
-    if (L.done) return
-    if (P.cpu) {
-      var ms = rnd(P.cpu.ms[0], P.cpu.ms[1]) * 0.6   // bonus round questions are shorter than the duel's
-      later(function () { answered(pi, Math.random() < P.cpu.acc); ask(pi) }, ms)
+  function newQ () {
+    if (!L || L.done || !L.live) return
+    var q = L.mathQ(), ans = String(q.ans), ch = q.choices.slice(0, 3).map(String)
+    if (ch.indexOf(ans) < 0) ch[Math.floor(Math.random() * ch.length)] = ans   // 3 choices (PRD-83), the right one always among them
+    var Q = L.q = { n: (L.q ? L.q.n : 0) + 1, ans: ans, text: String(q.q).replace(/\s*=\s*\?\s*$/, '') + ' = ?', out: [false, false], done: false }
+    L.players.forEach(function (P, pi) {
+      var pan = L.panels[pi]
+      pan.querySelector('.gl-qt').textContent = Q.text
+      pan.classList.remove('won', 'lost', 'out')
+      if (P.cpu) { cpuTurn(pi, Q); return }
+      var box = pan.querySelector('.gl-choices'); box.innerHTML = ''
+      ch.forEach(function (c) { var b = el('button', 'gl-choice', '', box); b.type = 'button'; b.textContent = c; b.setAttribute('data-v', c) })
+    })
+  }
+  function cpuTurn (pi, Q) {
+    var P = L.players[pi], ms = rnd(P.cpu.ms[0], P.cpu.ms[1]) * 0.6, bar = L.panels[pi].querySelector('.gl-cpu-bar i')   // bonus questions are shorter than the duel's
+    if (bar) { if (L.reduced) bar.style.transform = 'scaleX(.5)'; else anim(bar, [{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], ms, 'linear') }
+    later(function () { if (L.q === Q && !Q.done) take(pi, Q, Math.random() < P.cpu.acc) }, ms)
+  }
+  function take (pi, Q, ok) {
+    if (!L || Q.done || Q.out[pi]) return
+    if (!ok) {
+      Q.out[pi] = true; L.panels[pi].classList.add('out')
+      answered(pi, false)
+      if (Q.out.every(function (o, i) { return o || !L.players[i] })) { Q.done = true; later(newQ, 600) }
       return
     }
-    var q = L.mathQ(); P.ans = String(q.ans)
-    pan.querySelector('.gl-qt').textContent = String(q.q).replace(/\s*=\s*\?\s*$/, '') + ' = ?'
-    var box = pan.querySelector('.gl-choices'); box.innerHTML = ''
-    q.choices.slice(0, 3).forEach(function (c) {   // 3 choices (PRD-83); the right one is put back below if it was 4th
-      var b = el('button', 'gl-choice', '', box); b.type = 'button'; b.textContent = c; b.setAttribute('data-v', c)
+    Q.done = true
+    L.panels.forEach(function (pan, i) {
+      pan.classList.add(i === pi ? 'won' : 'lost')
+      ;[].forEach.call(pan.querySelectorAll('.gl-choice'), function (b) { if (b.getAttribute('data-v') === Q.ans) b.classList.add('right') })
     })
-    if (![].some.call(box.children, function (b) { return b.getAttribute('data-v') === P.ans })) { var b0 = box.children[Math.floor(Math.random() * box.children.length)]; b0.textContent = P.ans; b0.setAttribute('data-v', P.ans) }
+    var other = L.players[1 - pi]
+    if (other && other.streak) { other.streak = 0; L.panels[1 - pi].classList.remove('combo') }   // the other side's run is broken
+    answered(pi, true)
+    later(newQ, 520)
   }
   function onTap (e) {
-    var b = e.target.closest && e.target.closest('.gl-choice'); if (!b || !L || L.done || !L.live) return
-    var pi = +b.closest('.gl-panel').getAttribute('data-p'), P = L.players[pi]
-    if (P.lock) return
-    var ok = b.getAttribute('data-v') === P.ans
-    b.classList.add(ok ? 'right' : 'wrong'); P.lock = true
-    answered(pi, ok)
-    later(function () { P.lock = false; ask(pi) }, ok ? 280 : 520)
+    var b = e.target.closest && e.target.closest('.gl-choice'); if (!b || !L || L.done || !L.live || !L.q) return
+    var pi = +b.closest('.gl-panel').getAttribute('data-p'), Q = L.q
+    if (Q.done || Q.out[pi]) return
+    var ok = b.getAttribute('data-v') === Q.ans
+    if (!ok) b.classList.add('wrong')
+    take(pi, Q, ok)
   }
   function answered (pi, ok) {
     var P = L.players[pi], pan = L.panels[pi]
@@ -254,7 +277,9 @@
     R.root.classList.add('over')
     var msg = calmed ? R.name + ' tenang!' : R.name + ' pergi...'
     var scores = R.players.map(function (P) { return P.score })
-    R.banner.innerHTML = '<b>' + esc(msg) + '</b><span>' + R.players.map(function (P) { return esc(P.name) + ' ' + P.score }).join(' · ') + '</span>'
+    var best = scores[0] === scores[1] ? '' : R.players[scores[0] > scores[1] ? 0 : 1].name + ' paling cepat!'
+    R.banner.innerHTML = '<b>' + esc(msg) + '</b><span>' + R.players.map(function (P) { return esc(P.name) + ' ' + P.score }).join(' · ') + '</span>' +
+      (best ? '<span class="gl-best">' + esc(best) + '</span>' : '<span class="gl-best">Sama cepat!</span>')
     R.banner.className = 'gl-banner show end'
     if (calmed && !R.reduced) anim(R.legend, [{ opacity: 1, transform: 'translate(-50%,-50%) scale(1)' }, { opacity: 0, transform: 'translate(-50%,-30%) scale(.7)' }], 900)
     setTimeout(function () { close({ slug: R.slug, name: R.name, calmed: calmed, scores: scores }) }, R.reduced ? 900 : 1800)
@@ -292,7 +317,12 @@
         legendImg: root.querySelector('.gl-limg'), hpFill: root.querySelector('.gl-hpbar i'), ring: root.querySelector('.gl-timer'),
         ringNum: root.querySelector('.gl-timer span'), banner: root.querySelector('.gl-banner'),
         panels: [root.querySelector('.gl-panel.bot'), root.querySelector('.gl-panel.top')], pEl: [root.querySelector('.gl-p.p1'), root.querySelector('.gl-p.p2')] }
-      players.forEach(function (P, i) { L.pEl[i].querySelector('img').src = P.img || ''; L.panels[i].innerHTML = panelHtml(i) })
+      players.forEach(function (P, i) {
+        var im = L.pEl[i].querySelector('img')
+        im.onerror = function () { im.style.visibility = 'hidden' }   // never a broken-image box
+        if (P.img) im.src = P.img; else im.style.visibility = 'hidden'
+        L.panels[i].innerHTML = panelHtml(i)
+      })
       var still = ''
       try { still = typeof W.pokeSpriteAlt2 === 'function' ? W.pokeSpriteAlt2(slug) : '' } catch (e) {}
       L.legendImg.src = still || ('../assets/legend/' + slug + '.webp')
@@ -309,7 +339,7 @@
       steps.forEach(function (s, i) { later(function () { R.banner.innerHTML = '<b class="gl-count">' + s + '</b>' }, t + i * 450) })
       later(function () {
         R.banner.className = 'gl-banner'; R.live = true; R.t0 = performance.now()
-        R.players.forEach(function (P, i) { ask(i) })
+        newQ()
         chaos(); tick()
       }, t + steps.length * 450)
     })
@@ -317,6 +347,7 @@
 
   W.GymLegend = { run: run, pick: pick, LIST: LIST, KIND: KIND, BY_TYPE: BY_TYPE, ROUND_MS: ROUND_MS, HP: LEGEND_HP,
     state: function () { return L && { slug: L.slug, kind: L.kind, hp: L.hp, live: L.live, scores: L.players.map(function (P) { return P.score }), fx: L.fxLayer.childElementCount } },
-    answer: function (pi) { return L && L.players[pi] ? L.players[pi].ans : null },
+    answer: function () { return L && L.q ? L.q.ans : null },
+    question: function () { return L && L.q ? { n: L.q.n, text: L.q.text, done: L.q.done, out: L.q.out.slice() } : null },
     finish: function () { if (L) { if (!L.live) { L.live = true } end(false) } } }
 })()
