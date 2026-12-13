@@ -11,7 +11,7 @@
   const SAVE_KEY = 'bengkel-balok-v1'
   const SLOT_COUNT = 3
   const ZOOM_MIN = 12, ZOOM_MAX = 72
-  const POP_MS = 160, FADE_MS = 140, GLIDE_MS = 180, BLINK_EVERY = 4200, BLINK_MS = 160, SETTLE_MS = 110, FX_MS = 260, TWEEN_MS = 140, CHIP_MS = 1100
+  const POP_MS = 160, FADE_MS = 140, GLIDE_MS = 180, BLINK_EVERY = 4200, BLINK_MS = 160, SETTLE_MS = 110, FALL_MS = 420, FX_MS = 260, TWEEN_MS = 140, CHIP_MS = 1100
   const calm = matchMedia('(prefers-reduced-motion: reduce)')
   const born = new WeakMap()   // stamp -> time it was placed (for the pop)
   const drawAssets = new Map()
@@ -30,7 +30,7 @@
   let pattern = 0, living = [], alive = new Set(), hops = new WeakMap(), gaze = null, liveRaf = 0
   // PRD-82: face tool state. selectedFace is a stamp object (stamps are replaced, never edited, so it is re-found after every edit)
   let selectedFace = null, pendingFace = null, mixParts = { eye: 'round', mouth: 'smile', brow: 'raised', topper: 'none' }
-  let fx = [], settle = null, towerChip = null, tween = null, handleKey = ''
+  let fx = [], settle = null, fall = null, towerChip = null, tween = null, handleKey = ''
 
   const icons = {
     home: 'M3 11l9-7 9 7M6 10v10h12V10m-8 10v-6h4v6',
@@ -59,7 +59,8 @@
     move: 'M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3',
     tower: 'M5 20h14M7 20v-5h10v5M9 15v-5h6v5M11 10V6h2v4M12 2v2',
     face: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M8.5 10v.01M15.5 10v.01M8 15q4 3 8 0',
-    flip: 'M12 3v18M8 7l-4 5 4 5M16 7l4 5-4 5'
+    flip: 'M12 3v18M8 7l-4 5 4 5M16 7l4 5-4 5',
+    gravity: 'M12 3v12m-5-5 5 5 5-5M4 21h16'
   }
 
   function icon(element, key) {
@@ -507,6 +508,16 @@
     ctx.stroke()
   }
 
+  // PRD-86: the ground row. Blocks rest on the row above this line; the band says where the floor is.
+  function drawGround() {
+    const y = camera.y + core.GROUND_Y * camera.zoom
+    if (y >= height) return
+    ctx.fillStyle = night ? 'rgba(110, 69, 38, .28)' : 'rgba(138, 90, 51, .16)'
+    ctx.fillRect(0, Math.max(0, y), width, height - Math.max(0, y))
+    ctx.strokeStyle = night ? '#6e4526' : '#8a5a33'; ctx.lineWidth = 3
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(width, y); ctx.stroke()
+  }
+
   function preview() {
     const entry = chosen()
     return hovering && tool === 'stamp' && entry && !gesture
@@ -671,11 +682,18 @@
     ctx.fillStyle = night ? '#211c1b' : '#fbf1dc'
     ctx.fillRect(0, 0, width, height)
     if (grid) drawGrid()
+    drawGround()
     const present = new Set(state.stamps), lift = liftedNow(now), lifted = lift ? [...lift.set].filter(stamp => present.has(stamp)) : []
     const popping = state.stamps.filter(stamp => now - (born.get(stamp) ?? -1e9) < POP_MS)
-    const skip = new Set(popping.concat(lifted))
+    if (fall && now - fall.t >= FALL_MS) fall = null
+    const dropping = fall ? state.stamps.filter(stamp => fall.dy.has(stamp)) : []
+    const skip = new Set(popping.concat(lifted, dropping))
     drawStamps(ctx, skip.size || alive.size ? state.stamps.filter(stamp => !skip.has(stamp) && !alive.has(stamp)) : state.stamps, camera)
     for (const body of living) drawBody(body, now, skip)
+    if (dropping.length) {   // PRD-86: the fall is a translate only, accelerating like a dropped block
+      const k = Math.min(1, (now - fall.t) / FALL_MS), left = 1 - k * k
+      for (const stamp of dropping) { ctx.save(); ctx.translate(0, -fall.dy.get(stamp) * camera.zoom * left); drawStamps(ctx, [stamp], camera); ctx.restore() }
+    }
     for (const stamp of popping) drawScaled(stamp, .6 + .4 * ease((now - born.get(stamp)) / POP_MS), 1)
     if (lifted.length) drawLifted(lift, lifted)
     gone = gone.filter(item => now - item.t < FADE_MS)
@@ -998,6 +1016,22 @@
     tone(440)
     setTimeout(() => tone(330), 70)
     say('Dibatalkan. ' + (next.stamps.length ? next.stamps.length + ' stempel di meja.' : 'Meja kosong.'))
+  }
+
+  // PRD-86: one tap = one settle pass = one undo step. Floating blocks (and their faces) drop to rest; nothing floating, nothing changes.
+  function dropAll() {
+    const before = state, next = core.settle(state)
+    if (next === before) { notice('Semua balok sudah berdiri'); say('Semua balok sudah berdiri.'); return }
+    if (!reduced()) {
+      const dy = new Map()
+      next.stamps.forEach((stamp, i) => { if (stamp.y !== before.stamps[i].y) dy.set(stamp, stamp.y - before.stamps[i].y) })
+      fall = { t: performance.now(), dy }
+      kick(FALL_MS)
+      setTimeout(() => tock(.8), FALL_MS)
+    }
+    change(next)
+    tone(262)
+    say('Balok jatuh dan berdiri. ' + next.stamps.filter((stamp, i) => stamp.y !== before.stamps[i].y && stamp.vector === 'block').length + ' balok turun.')
   }
 
   function pickUp() {
@@ -1634,6 +1668,7 @@
     for (const id of ['stamp', 'erase', 'dropper', 'pan']) $(id).onclick = () => setTool(id)
     $('pindah').onclick = () => setTool('move')
     $('menara').onclick = () => setTool('tower')
+    $('jatuh').onclick = dropAll
     $('wajah').onclick = () => { if (tool === 'face' || !pendingFace) openFaces(); else setTool('face') }
     $('face-close').onclick = () => faceDialog.close()
     $('face-tab-presets').onclick = () => faceTab('presets')
@@ -1715,7 +1750,7 @@
 
   globalThis.render_game_to_text = () => JSON.stringify({
     camera, cursor: cursor(), ghost: preview(), stamps: state.stamps, active: chosen()?.key,
-    medal: medal ? 1 : 0, celebrated, fading: gone.length, lifting: !!sheetDrag?.on,
+    falling: fall ? 1 : 0, ground: core.GROUND_Y, medal: medal ? 1 : 0, celebrated, fading: gone.length, lifting: !!sheetDrag?.on,
     faces: state.stamps.filter(stamp => stamp.vector === 'face-custom').map(stamp => {
       const a = faceState(stamp, performance.now())
       return { x: stamp.x, y: stamp.y, scale: stamp.scale || 1, flip: !!stamp.flip, parts: stamp.parts, blink: Math.round(a.blink * 1000) / 1000, pupil: Math.round(a.pupil * 1000) / 1000, open: Math.round(a.open * 1000) / 1000, brow: a.brow, mood: a.mood,

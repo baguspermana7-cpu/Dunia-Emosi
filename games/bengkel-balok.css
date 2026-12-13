@@ -112,7 +112,8 @@ dialog::backdrop { background: #211611c9; }
   #face-handle { transition: opacity .08s linear; }
 }
 @media (max-width: 429px) {
-  .rail { gap: 4px; padding: 6px; }   /* PRD-85: 8 tools still fit one column of the short upright-phone bench */
+  .rail { gap: 4px; padding: 6px; }
+  .rail:first-child { display: grid; grid-template-columns: repeat(2, 48px); align-content: start; }   /* PRD-86: nine tools do not fit one column of the short upright-phone bench; 5 + 4, never 8 + 1 */
   .rail button { width: 48px; height: 48px; }
   .pots { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; padding-bottom: 0; }
   .pots button { width: 100%; border-radius: 14px; }
@@ -127,7 +128,7 @@ dialog::backdrop { background: #211611c9; }
   .pots { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; padding-bottom: 2px; }
   .pots button { width: 100%; border-radius: 14px; }
   .rail { gap: 4px; padding: 4px; }
-  .rail:first-child { display: grid; grid-template-columns: repeat(2, 48px); align-content: start; }   /* 4 + 3, never 6 + 1 */
+  .rail:first-child { display: grid; grid-template-columns: repeat(2, 48px); align-content: start; }   /* 5 + 4 (PRD-86), never 8 + 1 */
   .rail button { width: 48px; height: 48px; }
   [data-label]::after { content: none; }
   #shelf-items button:nth-child(1), #shelf-items button:nth-child(5) { display: none; }

@@ -33,8 +33,7 @@ L4 tiga ukuran (390x844, 844x390, 1280x800): semua tombol rel dan tombol balik b
 - `restore()` kini menolak simpanan dengan `flip` yang bukan boolean (`games/data/bengkel-balok-core.js`).
 - PRD-82 K4 menghitung tombol gagang: kini 4 (kecil, besar, hapus, balik), semua minimal 48 px.
 - Alat kedelapan membuat rel kiri membungkus jadi dua kolom di HP tegak; CSS di bawah 430 px kini memakai tombol 48 px dengan jarak 4 px (satu kolom). Bilah ukuran wajah membungkus jadi dua baris di kertas sempit.
-- Fisika roboh tidak dibuat. Balok menempel di kisi tanpa gaya, jadi "roboh" berarti menambah mesin baru (gravitasi, titik berat, animasi jatuh,
-  aturan urungkan untuk keadaan yang berubah sendiri) yang membuat urungkan dan simpan tidak lagi deterministik. Bukan perubahan kecil, jadi ditunda.
+- Fisika roboh tidak dibuat sebagai mesin yang berjalan sendiri: itu membuat urungkan dan simpan tidak lagi deterministik. Bentuk yang pasti dikerjakan di [PRD-86](PRD-86-bengkel-jatuh.md): satu ketukan, satu hitungan, satu langkah urungkan.
 - Menara yang dipindah boleh menimpa balok lain di tujuan, sama seperti Pindah satu balok sejak PRD-82.
 - Seret diuji dengan mouse asli dan papan ketik asli di Chrome tanpa kepala; perangkat sentuh nyata belum.
 - Berkas: `games/bengkel-balok.{html,js,css}`, `games/data/bengkel-balok-core.js`, `tools/qa-prd85-bengkel-selesai.mjs` (dipasang di `tools/ci-verify.sh`), `tools/qa-prd82-bengkel-wajah.mjs` (K4), `docs/prd/README.md`, PRD ini. Rilis v65.95-20261213a.

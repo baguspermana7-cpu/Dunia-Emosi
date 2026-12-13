@@ -118,6 +118,7 @@ Owner minta PRD untuk SEMUA sisanya, supaya tiap ide dikerjakan sampai tuntas â€
 | [PRD-84](PRD-84-bengkel-poles.md) | Bengkel Balok dipoles: seret wajah dari lembar ke balok, pengumuman pembaca layar, lencana wajah pertama, urungkan dan lencana terasa, tata letak tanpa pot terpotong | owner 2026-12-12 | dikerjakan |
 | [PRD-85](PRD-85-bengkel-selesai.md) | Bengkel Balok selesai: pindah seluruh menara, balik wajah kiri-kanan, panah papan ketik di tab lembar wajah | sisa "nanti" PRD-84 | dikerjakan |
 | [PRD-87](PRD-87-duel-kartu-material.md) | Duel Kartu dipoles material: meja batu pahat, bingkai logam per tingkat (perunggu, perak, emas, Mega, Gigantamax, bantuan), lencana angka perisai/lambang/permata, tombol berbevel dengan keadaan tertekan, warna tipe tanpa violet, anggaran performa; tata letak tetap | owner 2026-12-13 | rancangan, 20 hukum, 6 fase (87a-87f) |
+| [PRD-86](PRD-86-bengkel-jatuh.md) | Bengkel Balok jatuh: tombol "Jatuhkan" menjatuhkan balok yang melayang ke lantai atau ke balok di bawahnya, wajah ikut, satu langkah urungkan | butir "roboh" PRD-85 | dikerjakan |
 
 ## Urutan & perkiraan
 | Gelombang | Isi | Perkiraan |

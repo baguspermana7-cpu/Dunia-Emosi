@@ -105,4 +105,75 @@ rejectMutation(3, 'const HISTORY_LIMIT = 100', 'const HISTORY_LIMIT = 99', model
 rejectMutation(6, 'data.stamps.every(validStamp)', 'true', model => {
   assert.equal(model.restore('{"v":1,"stamps":[null]}').stamps.length, 0)
 })
-console.log('PASS Bengkel core — placement, colours, connected cells, whole-stamp erase, round-trip, corrupt data, 100 undo steps')
+// PRD-86 G1: settle drops floating blocks, keeps supported ones, is idempotent, never mutates, keeps count, carries faces
+{
+  const GROUND_Y = 8
+  const unit = { key: 'unit', vector: 'block', cells: [[0, 0]] }
+  const face = { key: 'face-custom', vector: 'face-custom', cells: [[0, 0]] }
+  const parts = { eye: 'star', mouth: 'smile', brow: 'raised', topper: 'none' }
+
+  // a floating block drops to the ground
+  let s = core.place(core.create(), unit, 0, 2, 12, 0)
+  let settled = core.settle(s, GROUND_Y)
+  assert.equal(settled.stamps[0].y, GROUND_Y - 1, 'floating block did not drop to ground: y=' + settled.stamps[0].y)
+
+  // a block drops onto the block under its column
+  s = core.place(core.place(core.create(), unit, 0, GROUND_Y - 1, 12, 0), unit, 0, 3, 40, 0)
+  settled = core.settle(s, GROUND_Y)
+  assert.deepEqual([settled.stamps[0].y, settled.stamps[1].y], [GROUND_Y - 1, GROUND_Y - 2], 'block did not land on the one below')
+
+  // a supported tower is unchanged (deep-equal)
+  const tower = core.place(core.place(core.create(), unit, 0, GROUND_Y - 1, 12, 0), unit, 0, GROUND_Y - 2, 30, 0)
+  settled = core.settle(tower, GROUND_Y)
+  assert.deepEqual(settled.stamps, tower.stamps, 'supported tower changed')
+
+  // idempotent: settle(settle(x)) deep-equals settle(x)
+  assert.deepEqual(core.settle(settled, GROUND_Y).stamps, settled.stamps, 'settle not idempotent')
+
+  // never mutates the input
+  s = core.place(core.create(), unit, 0, 2, 12, 0)
+  const beforeJson = JSON.stringify(s)
+  core.settle(s, GROUND_Y)
+  assert.equal(JSON.stringify(s), beforeJson, 'settle mutated its input')
+
+  // keeps the block count
+  s = core.place(core.place(core.create(), unit, 3, 2, 12, 0), unit, 7, 1, 40, 0)
+  settled = core.settle(s, GROUND_Y)
+  assert.equal(settled.stamps.length, s.stamps.length, 'settle changed stamp count')
+
+  // faces move with their block
+  s = core.place(core.place(core.create(), unit, 0, 2, 12, 0), face, 0, 2, 12, 0, 0, parts)
+  settled = core.settle(s, GROUND_Y)
+  assert.deepEqual([settled.stamps[0].y, settled.stamps[1].y], [GROUND_Y - 1, GROUND_Y - 1], 'face did not follow its block')
+
+  // frozen input: a mutation would throw in strict mode; an L-shaped stamp rests by ANY cell, not only its lowest row
+  const deepFreeze = o => { Object.values(o).forEach(v => { if (v && typeof v === 'object') deepFreeze(v) }); return Object.freeze(o) }
+  const siku = { key: 'siku', vector: 'block', cells: [[0, 0], [1, 0], [0, 1]] }
+  const bent = deepFreeze(core.place(core.create(), siku, 0, 0, 12, 0))
+  assert.equal(core.settle(bent, GROUND_Y).stamps[0].y, GROUND_Y - 2, 'L stamp should rest by its lowest cell')
+  // a floating stack of two drops together and keeps its shape; a block already on the ground row stays
+  const stack = deepFreeze(core.place(core.place(core.place(core.create(), unit, 5, GROUND_Y - 1, 12, 0), unit, 0, 0, 12, 0), unit, 0, -1, 40, 0))
+  const stacked = core.settle(stack, GROUND_Y)
+  assert.deepEqual(stacked.stamps.map(stamp => stamp.y), [GROUND_Y - 1, GROUND_Y - 1, GROUND_Y - 2])
+  // nothing floats: the very same state comes back, so a tap adds no undo step
+  assert.equal(core.settle(stacked, GROUND_Y), stacked)
+  assert.equal(core.settle(core.create(), GROUND_Y).stamps.length, 0)
+  // one pass is one undo step
+  assert.equal(stacked.history.length, stack.history.length + 1)
+  assert.equal(core.undo(stacked).stamps, stack.stamps)
+  // saved like any edit
+  assert.deepEqual(core.restore(core.serialise(stacked)).stamps, stacked.stamps)
+  console.log('RED/GREEN settle — drops to ground, lands on block below, supported tower unchanged, idempotent, no mutation, count kept, face follows')
+}
+
+rejectMutation(7, 'row < lowest ? row : lowest, groundY)', 'row < lowest ? row : lowest, Infinity)', model => {   // a block over empty space lands on the ground
+  const unit = { key: 'unit', vector: 'block', cells: [[0, 0]] }
+  assert.equal(model.settle(model.place(model.create(), unit, 4, -2, 12, 0)).stamps[0].y, model.GROUND_Y - 1)
+})
+rejectMutation(8, 'moving.has(home)', 'false', model => {   // faces must ride with the block
+  const unit = { key: 'unit', vector: 'block', cells: [[0, 0]] }, face = { key: 'face-custom', vector: 'face-custom', cells: [[0, 0]] }
+  const board = model.place(model.place(model.create(), unit, 0, 0, 12, 0), face, 0, 0, 12, 0, 0, { eye: 'round', mouth: 'smile' })
+  const landed = model.settle(board)
+  assert.equal(landed.stamps[1].y, landed.stamps[0].y)
+})
+console.log('PASS Bengkel core — placement, colours, connected cells, whole-stamp erase, round-trip, corrupt data, 100 undo steps, settle')

@@ -15,6 +15,7 @@
     topper: ['none', 'hat', 'cap', 'crown', 'flower', 'propeller', 'headband']
   }
   const SCALE_MIN = 0.4, SCALE_MAX = 2
+  const GROUND_Y = 3   // PRD-86: the top edge of the ground row; blocks rest on row GROUND_Y - 1
   const clampScale = n => Math.round(Math.min(SCALE_MAX, Math.max(SCALE_MIN, n)) * 100) / 100
   const create = () => ({ stamps: [], history: [] })
   const edit = (state, stamps) => ({
@@ -98,6 +99,53 @@
     return cells
   }
 
+  // PRD-86: settle, one deterministic gravity pass. The ground is the row GROUND_Y: a block cell on row GROUND_Y - 1
+  // (or lower) rests on it. A block is supported when one of its cells rests on the ground or sits directly on a
+  // supported block. Everything else floats; it drops straight down, rigidly, by the gap to the nearest support,
+  // and the pass repeats until nothing floats. Faces and trims ride with the block under their first cell.
+  // Returns a new state, never mutates the input, and returns the very same state when nothing floats.
+  function settle(state, groundY = GROUND_Y) {
+    let stamps = state.stamps
+    for (;;) {
+      const owner = new Map()
+      stamps.forEach((stamp, i) => {
+        if (stamp.vector === 'block') for (const [dx, dy] of stamp.cells) owner.set(pointKey(stamp.x + dx, stamp.y + dy), i)
+      })
+      const cellsOf = i => stamps[i].cells.map(([dx, dy]) => [stamps[i].x + dx, stamps[i].y + dy])
+      const supported = new Set()
+      const queue = []
+      for (const i of new Set(owner.values())) {
+        if (cellsOf(i).some(([, y]) => y + 1 >= groundY)) { supported.add(i); queue.push(i) }
+      }
+      for (let head = 0; head < queue.length; head++) {   // whatever sits on a supported block is supported
+        for (const [x, y] of cellsOf(queue[head])) {
+          const above = owner.get(pointKey(x, y - 1))
+          if (above !== undefined && !supported.has(above)) { supported.add(above); queue.push(above) }
+        }
+      }
+      const floating = [...new Set(owner.values())].filter(i => !supported.has(i))
+      if (!floating.length) break
+      const top = new Map()   // column -> rows held by a supported block
+      for (const i of supported) for (const [x, y] of cellsOf(i)) top.set(x, (top.get(x) || []).concat(y))
+      let drop = Infinity
+      for (const i of floating) {
+        for (const [x, y] of cellsOf(i)) {
+          const floor = (top.get(x) || []).reduce((lowest, row) => row > y && row < lowest ? row : lowest, groundY)
+          drop = Math.min(drop, floor - y - 1)
+        }
+      }
+      if (!(drop >= 1)) break
+      const moving = new Set(floating)
+      stamps.forEach((stamp, i) => {   // a decoration travels with the block under its first cell
+        if (stamp.vector === 'block') return
+        const home = owner.get(pointKey(stamp.x + stamp.cells[0][0], stamp.y + stamp.cells[0][1]))
+        if (home !== undefined && moving.has(home)) moving.add(i)
+      })
+      stamps = stamps.map((stamp, i) => moving.has(i) ? { ...stamp, y: stamp.y + drop } : stamp)
+    }
+    return stamps === state.stamps ? state : edit(state, stamps)
+  }
+
   function groups(state) {
     const pending = occupied(state)
     const result = []
@@ -151,7 +199,7 @@
   }
 
   return { create, place, hit, erase, clear, undo, merge, occupied, groups,
-    FACE_PARTS, SCALE_MIN, SCALE_MAX, clampScale, validParts, hitBlock, attached, move, patch, patchLive, removeAt,
+    FACE_PARTS, SCALE_MIN, SCALE_MAX, GROUND_Y, settle, clampScale, validParts, hitBlock, attached, move, patch, patchLive, removeAt,
     count: state => occupied(state).size,
     serialise: state => JSON.stringify({ v: 1, stamps: state.stamps }), restore }
 })
