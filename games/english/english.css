@@ -180,9 +180,9 @@ button.en-slot { cursor: pointer; }
    card takes the spare height, the picture grows with it, the answer and the check button sit at the bottom edge. */
 @media (min-height: 560px) {
   /* no fixed offsets: the page is a column (top bar, then the lesson), so the lesson gets exactly the height the device leaves */
-  body:has(#scr-lesson:not([hidden])) { min-height: 100dvh; display: flex; flex-direction: column; }
-  body:has(#scr-lesson:not([hidden])) > main.u-wrap { flex: 1 1 auto; display: flex; flex-direction: column; width: 100%; box-sizing: border-box; padding-bottom: max(12px, env(safe-area-inset-bottom)); }
-  #scr-lesson:not([hidden]) { display: flex; flex-direction: column; flex: 1 1 auto; }
+  body:has(#scr-lesson:not([hidden])) { min-height: auto; display: flex; flex-direction: column; }
+  body:has(#scr-lesson:not([hidden])) > main.u-wrap { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; width: 100%; box-sizing: border-box; padding-bottom: max(12px, env(safe-area-inset-bottom)); }
+  #scr-lesson:not([hidden]) { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }
   #scr-lesson > .en-prompt { flex: 1 1 auto; grid-template-rows: minmax(0, 1fr); align-items: center; }
   #scr-lesson .en-art { min-height: 128px; align-self: stretch; }
   #scr-lesson > .en-prompt > :not(.en-art):only-child, #scr-lesson > .en-prompt.en-noart > * { align-self: center; }
