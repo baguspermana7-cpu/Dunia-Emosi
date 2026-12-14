@@ -531,6 +531,24 @@
     // steps + coach
     $('.gc-coach').textContent = !pvp && st.active !== S.view ? op.name + ' sedang berpikir...' : (tip ? (pvp ? st.players[st.active].name + ': ' : '') + tip.text : '')
     fitText(S.root)
+    // CI 2026-12-14 (v65.99e, f): Venusaur / Penyembur Api cut at 1280x800 on the CI runner only. The fit is measured
+    // once per render; a card that changes width afterwards (layout settling, a late font) keeps text sized for the old
+    // width. Fit again whenever a card's size or the fonts change.
+    watchFit()
+  }
+  var fitWatch = null, fitQueued = false
+  function refitSoon () {
+    if (fitQueued) return
+    fitQueued = true
+    requestAnimationFrame(function () { fitQueued = false; if (S.root && S.root.isConnected) fitText(S.root) })
+  }
+  function watchFit () {
+    if (typeof ResizeObserver === 'function') {
+      if (!fitWatch) fitWatch = new ResizeObserver(refitSoon)
+      fitWatch.disconnect()
+      Array.prototype.forEach.call(S.root.querySelectorAll('.gk'), function (card) { fitWatch.observe(card) })
+    }
+    if (document.fonts && document.fonts.status !== 'loaded') document.fonts.ready.then(refitSoon)
   }
 
   function coachTip (L) {

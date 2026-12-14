@@ -36,6 +36,11 @@ async function hpMismatch (page) {
 async function open (size, reduced) {
   const [w, h] = size.split('x').map(Number)
   const page = await browser.newPage()
+  // QA_FONT_DELAY=<ms>: hold font files back, as a slow CI runner does (K12 cut text after a late font, 2026-12-14)
+  if (process.env.QA_FONT_DELAY) {
+    await page.setRequestInterception(true)
+    page.on('request', request => /\.(woff2?|ttf|otf)(\?|$)/.test(request.url()) ? setTimeout(() => request.continue().catch(() => {}), +process.env.QA_FONT_DELAY) : request.continue().catch(() => {}))
+  }
   await page.setViewport({ width: w, height: h, hasTouch: true, isMobile: w < 900 })
   if (reduced) await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }])
   // every banner the table shows (a KO must be told, owner 2026-12-13)
@@ -80,11 +85,12 @@ async function tap (page, sel) {
 }
 // layout probe: cut text, horizontal scroll, small targets, emoji
 const probe = page => page.evaluate(EMOJI_SRC => {
+  const process_detail = true
   const EM = new RegExp(EMOJI_SRC, 'u')
   const root = document.getElementById('gc-root'); if (!root) return { none: true }
   const vis = e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden' }
   const cut = [...root.querySelectorAll('.gk-n, .gk-an, .gk-text, .gk-rib, .gc-field, .gc-coach:not(.gc-sr), .gc-steps span, .gt-plate b, .gt-plate small, .gc-pack b, .gm-plate b, .gm-plate small, .gc-btn, .gc-choice, .gc-ql, .gc-qt')]
-    .filter(vis).filter(e => e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 2).map(e => e.className + ':' + e.textContent.trim().slice(0, 24))
+    .filter(vis).filter(e => e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 2).map(e => e.className + ':' + e.textContent.trim().slice(0, 24) + (process_detail ? ' [' + (e.closest('.gc-hand') ? 'hand' : e.closest('.gc-slot') ? 'slot' : e.closest('.gc-over') ? 'over' : 'other') + ' w' + e.clientWidth + '/' + e.scrollWidth + ' h' + e.clientHeight + '/' + e.scrollHeight + ' f' + getComputedStyle(e).fontSize + ' ' + (e.style.fontSize || '-') + (e.classList.contains('gk-fitwrap') ? ' wrap' : '') + ']' : ''))
   const small = [...root.querySelectorAll('button, [role="button"], .gc-hand .gk')].filter(vis).filter(e => !e.disabled)
     .filter(e => { const r = e.getBoundingClientRect(); return r.width < 47.5 || r.height < 47.5 }).map(e => (e.className || e.tagName) + ':' + e.textContent.trim().slice(0, 16))
   return { cut, small, sw: document.documentElement.scrollWidth - innerWidth, emoji: EM.test(root.innerText) }
@@ -215,7 +221,7 @@ for (const size of SIZES) {
       // the child answers right 4 times in 5 (math only; the type quiz stays a guess)
       const ans = await page.evaluate(() => document.querySelector('#gc-root .gc-timer') ? GymCard.answer() : null)
       const want = ans !== null && steps % 5 !== 0 ? `#gc-root .gc-over .gc-choice[data-v="${ans}"]` : `#gc-root .gc-over .gc-choice:nth-child(${1 + (steps % n)})`
-      await tap(page, (await page.$(want)) ? want : '#gc-root .gc-over .gc-choice'); await sleep(first ? 1400 : 600); continue
+      await tap(page, (await page.$(want)) ? want : '#gc-root .gc-over .gc-choice').catch(() => {}); await sleep(first ? 1400 : 600); continue
     }
     if (st.active !== 0 || st.phase !== 'turn' || await page.evaluate(() => GymCard.busy())) { await sleep(250); continue }
     hpBad.push(...(await hpMismatch(page)).map(x => 'turn ' + st.turn + ' ' + x)); hpChecks++
@@ -352,8 +358,9 @@ for (const size of SIZES) {
       const s = await seat()
       if (!s || s.ph === 'over') break
       if (s.handoff || s.bottom !== 'Budi' || s.top !== 'Ani' || s.rot !== '180deg' || !/goh\.webp:[1-9]/.test(s.face)) bad.push(JSON.stringify(s))
-      if (await page.$('#gc-root .gc-over .gc-pick-card')) { await tap(page, '#gc-root .gc-over .gc-pick-card'); await sleep(900); continue }
-      if (await page.$('#gc-root .gc-over .gc-choice')) { qFlip[s.a].push(await page.$eval('#gc-root .gc-over', o => o.classList.contains('flip'))); await tap(page, '#gc-root .gc-over .gc-choice'); await sleep(700); continue }
+      if (await page.$('#gc-root .gc-over .gc-pick-card')) { await tap(page, '#gc-root .gc-over .gc-pick-card').catch(() => {}); await sleep(900); continue }
+      // the question can close between the two reads: read the overlay once, skip if it is gone
+      if (await page.$('#gc-root .gc-over .gc-choice')) { const flip = await page.evaluate(() => document.querySelector('#gc-root .gc-over')?.classList.contains('flip')); if (flip === undefined) continue; qFlip[s.a].push(flip); await tap(page, '#gc-root .gc-over .gc-choice').catch(() => {}); await sleep(700); continue }
       if (s.busy || s.ph !== 'turn') { await sleep(250); continue }
       seen[s.a].add(s.t); turns[0] = seen[0].size; turns[1] = seen[1].size
       pvHp.push(...await hpMismatch(page))
