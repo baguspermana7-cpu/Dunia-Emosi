@@ -71,7 +71,7 @@ const straight = page => page.evaluate(() => {
   const ov = (a, b) => a && b && a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3]
   const dx = Math.abs((m.op[0] + m.op[2]) / 2 - (m.me[0] + m.me[2]) / 2), dy = Math.abs((m.op[1] + m.op[3]) / 2 - (m.me[1] + m.me[3]) / 2)
   const hit = [['op', 'me'], ['op', 'hop'], ['op', 'hme'], ['me', 'hop'], ['me', 'hme'], ['op', 'quit'], ['me', 'quit']].filter(([a, b]) => ov(m[a], m[b])).map(x => x.join('/'))
-  return { ok: Math.min(dx, dy) <= 4 && !hit.length, dx: Math.round(dx), dy: Math.round(dy), hit }
+  return { ok: Math.min(dx, dy) <= 4 && !hit.length, dx: Math.round(dx), dy: Math.round(dy), hit, opAbove: m.op[3] <= m.me[1] }
 })
 async function tap (page, sel) {
   // the table re-renders after every event, so a node can be replaced between query and click: re-query
@@ -383,7 +383,10 @@ for (const size of SIZES) {
     ok(qFlip[1].length >= 1 && qFlip[1].every(Boolean) && qFlip[0].length >= 1 && !qFlip[0].some(Boolean), `${tag} PvP: Ani's questions are turned to her, Budi's are not (${JSON.stringify(qFlip)})`)
     ok(pvHp.length === 0, `${tag} PvP: card HP number and bar equal the state at every rest ${pvHp.slice(0, 3).join(' | ')}`)
     ok(wrongSeat === true, `${tag} PvP: a tap on the other player's cards does nothing`)
-    ok(pvLay.length >= 1 && pvLay.every(l => l.ok), `${tag} PvP: the two arena cards face each other straight and touch no HUD (${JSON.stringify(pvLay.find(l => !l.ok) || pvLay[0])})`)
+    // owner 2026-12-14 "berhadapan (vertical) bukan samping2an": in Lawan Teman the cards stand in ONE COLUMN, player 2's
+    // above player 1's, on every screen; one row (side by side) is no longer accepted here
+    const pvBad = pvLay.find(l => !(l.ok && (l.skip || (l.dx <= 4 && l.opAbove))))
+    ok(pvLay.length >= 1 && !pvBad, `${tag} PvP: the two arena cards face each other in one column (player 2 above) and touch no HUD (${JSON.stringify(pvBad || pvLay[0])})`)
   }
   ok(errors.length === 0, `${tag} 0 page errors after PvP ${errors.slice(0, 3).join(' | ')}`)
   await page.close()

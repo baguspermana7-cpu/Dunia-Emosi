@@ -663,7 +663,7 @@
     snapActives(); var r = E.apply(S.st, cmd)
     if (!r.ok) { $('.gc-coach').textContent = WHY[r.reason] || 'Belum bisa sekarang.'; return Promise.resolve() }
     S.st = r.state; store()
-    S.busy = true; holdView(); render()
+    S.busy = true; holdView(); holdEvolution(r.events); render()
     return play(r.events).then(function () {
       S.busy = false
       return after()
@@ -691,7 +691,7 @@
     return pre.then(function () {
       cmd.id = 'a' + (++S.uid); snapActives(); var r = E.apply(S.st, cmd)
       if (!r.ok) { r = E.apply(S.st, { type: 'endTurn', p: 1, id: 'a' + (++S.uid) }) }
-      S.st = r.state; store(); S.busy = true
+      S.st = r.state; store(); S.busy = true; holdEvolution(r.events)
       return play(r.events)
     }).then(function () { S.busy = false; return aiLoop() })
   }
@@ -1017,14 +1017,19 @@
     if (lp !== undefined) v.lp = lp
   }
   function vhFree (pi) { if (S.vh) delete S.vh[pi] }
+  // owner 2026-12-14 "berubah sekilas ke mega, lalu balik, lalu evolusi": the engine state already holds the new form,
+  // so the evolution hold must be in place before the FIRST render after a command, not only once the events play
+  function holdEvolution (events) {
+    if (S.hold) return
+    var evo = events.filter(function (e) { return e.t === 'evolve' })[0]
+    if (!evo) return
+    var dd = E.def(S.st, evo.card), pf = E.formOf(dd, evo.stage - 1)
+    S.hold = { inst: evo.card, live: { form: pf, evo: evo.stage - 1, maxHp: evo.maxHp - E.RULES.EVO_HP, hp: Math.max(1, evo.hp - E.RULES.EVO_HP) } }
+  }
   function play (events) {
     var i = 0
     if (S.pre) holdView()
-    var evo = events.filter(function (e) { return e.t === 'evolve' })[0]
-    if (evo) {
-      var dd = E.def(S.st, evo.card), pf = E.formOf(dd, evo.stage - 1)
-      S.hold = { inst: evo.card, live: { form: pf, evo: evo.stage - 1, maxHp: evo.maxHp - E.RULES.EVO_HP, hp: Math.max(1, evo.hp - E.RULES.EVO_HP) } }
-    }
+    holdEvolution(events)
     function step () {
       if (!S.root || !S.st) return Promise.resolve()
       if (i >= events.length) { S.vh = null; render(); return Promise.resolve() }

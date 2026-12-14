@@ -767,3 +767,14 @@
 #gc-root .gc-pick-card:active { scale: .97; }
 #gc-root .gc-pick-card:focus-visible { outline: 3px solid #1866C7; outline-offset: 2px; }
 @media (max-height: 500px) { #gc-root .gc-pick-row { grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); } #gc-root .gc-pick-card { font-size: 10px; } }
+
+/* Lawan Teman (owner 2026-12-14 "berhadapan (vertical) bukan samping2an"): the two active cards face each other
+   across the table, player 2's card at the top centre (turned to them), player 1's at the bottom centre, on every
+   landscape screen (portrait already stacks them). Earlier landscape rules put them side by side at the same height. Card size follows the arena height so
+   both cards and their HP bars fit one above the other. */
+@media (orientation: landscape) {
+  #gc-root .gc-table.pvp .gc-arena .gc-slot.op, #gc-root .gc-table.pvp .gc-arena .gc-slot.me { left: 50%; right: auto; translate: -50% 0; }
+  #gc-root .gc-table.pvp .gc-arena .gc-slot.op { top: 6%; bottom: auto; }
+  #gc-root .gc-table.pvp .gc-arena .gc-slot.me { bottom: 6%; top: auto; }
+  #gc-root .gc-table.pvp .gc-arena .gc-slot.op .gk, #gc-root .gc-table.pvp .gc-arena .gc-slot.me .gk { font-size: min(16px, 2.95cqh, 5cqw); }
+}
