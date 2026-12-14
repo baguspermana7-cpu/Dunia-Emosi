@@ -155,6 +155,28 @@ await law('N29', 'stamp and pattern choices in a pop-up, no left-right arrows, t
   return notes.join('; ')
 })
 
+await law('N30', 'a + pot opens 7 more colours (white, black, bright purple ...), a picked one paints and survives a reload', async () => {
+  await fresh(390, 844)
+  need(await page.$('#pots #pot-more'), 'no + pot')
+  const box = await page.$eval('#pot-more', e => e.getBoundingClientRect().toJSON())
+  need(box.width >= 48 && box.height >= 48, '+ pot is ' + Math.round(box.width) + 'x' + Math.round(box.height))
+  await press('#pot-more'); await sleep(150)
+  need(await open('paint-dialog'), '+ did not open the colour picker')
+  const names = await page.$$eval('#paint-items button', bs => bs.map(b => b.getAttribute('aria-label')))
+  for (const want of ['Warna putih', 'Warna hitam', 'Warna ungu terang']) need(names.includes(want), 'missing ' + want + ' in ' + names.join(', '))
+  need(names.length >= 5 && names.length <= 7, names.length + ' extra colours (owner: 5-7)')
+  await press('#paint-items button[aria-label="Warna putih"]'); await sleep(150)
+  need(!(await open('paint-dialog')), 'picking a colour left the picker open')
+  await press('#stamp'); await tap(0, 2); await sleep(150)
+  const placed = (await S()).stamps.at(-1)
+  await page.reload(); await page.waitForFunction(() => globalThis.render_game_to_text && JSON.parse(render_game_to_text()).active); await sleep(200)
+  const kept = (await S()).stamps.at(-1)
+  need(kept && kept.hue === placed.hue && kept.brightness === placed.brightness, 'after a reload the white block is ' + JSON.stringify(kept && [kept.hue, kept.brightness]))
+  const px = await page.evaluate(() => { const c = document.getElementById('world'), s = JSON.parse(render_game_to_text()), d = devicePixelRatio || 1, g = c.getContext('2d').getImageData(Math.round((s.camera.x + .5 * s.camera.zoom) * d), Math.round((s.camera.y + 2.5 * s.camera.zoom) * d), 1, 1).data; return [g[0], g[1], g[2]] })
+  need(Math.min(...px) >= 225 && Math.max(...px) - Math.min(...px) <= 12, 'white block pixel ' + px.join(','))
+  return names.length + ' extra colours; white block hue ' + kept.hue + ' brightness ' + kept.brightness + ' kept after reload, pixel ' + px.join(',')
+})
+
 await browser.close()
 const failed = results.filter(([, ok]) => !ok).length
 console.log((failed ? 'FAIL ' : 'PASS ') + 'qa-prd88-bengkel-material: ' + (results.length - failed) + '/' + results.length + (errors.length ? ' | errors: ' + errors.slice(0, 3).join(' ; ') : ''))

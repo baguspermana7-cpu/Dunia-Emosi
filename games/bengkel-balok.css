@@ -43,6 +43,11 @@ button[aria-pressed="true"] { background: var(--sun); }
 .pots { order: -1; flex: 1 0 100%; display: flex; gap: 4px; justify-content: space-between; padding: 0 2px 4px; }
 .pots button { flex: none; width: 48px; height: 48px; min-width: 48px; padding: 0; border-radius: 50%; background: var(--pot); box-shadow: 0 4px 0 var(--pot-2); }
 .pots button[aria-pressed="true"] { background: var(--pot); outline: 3px solid var(--ink); outline-offset: 2px; }
+/* PRD-88 17.6: the + pot opens seven more colours; once one is chosen the + wears it */
+#pot-more { background: var(--card); color: var(--ink); box-shadow: 0 4px 0 var(--ink); }
+#pot-more.worn { background: var(--pot); color: var(--ink); }
+#pot-more svg { width: 26px; height: 26px; }
+#paint-items i { display: block; width: 52px; height: 52px; border-radius: 50%; background: var(--pot); box-shadow: inset 0 -5px 0 var(--pot-2), 0 0 0 2px var(--ink); }
 .dpad { display: flex; gap: 4px; }
 #clear { margin-left: auto; }
 .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
@@ -121,7 +126,7 @@ dialog::backdrop { background: #211611c9; }
 @media (max-width: 429px) {
   .rail { gap: 4px; padding: 6px; }   /* PRD-85: 8 tools still fit one column of the short upright-phone bench (Jatuhkan sits in the right rail, PRD-86) */
   .rail button { width: 48px; height: 48px; }
-  .pots { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; padding-bottom: 0; }
+  .pots { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; padding-bottom: 0; }
   .pots button { width: 100%; border-radius: 14px; }
 }
 #shelf-items button span { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
@@ -131,7 +136,7 @@ dialog::backdrop { background: #211611c9; }
   header { padding: 4px 10px 8px; }
   main { flex-direction: row; }
   .tray { width: 318px; flex: none; gap: 6px; overflow-y: auto; padding-top: 4px; border-left: 2px solid var(--ink); }
-  .pots { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; padding-bottom: 2px; }
+  .pots { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; padding-bottom: 2px; }
   .pots button { width: 100%; border-radius: 14px; }
   .rail { gap: 4px; padding: 4px; }
   .rail:first-child { display: grid; grid-template-columns: repeat(2, 48px); align-content: start; }   /* 4 + 4, never 7 + 1 */
@@ -157,4 +162,10 @@ dialog::backdrop { background: #211611c9; }
   .pots { order: 5; flex: 1 1 384px; justify-content: flex-end; padding: 0; gap: 0; }
   .shelf { order: 9; }
   #clear { margin-left: 0; }
+}
+/* PRD-88 17.6: nine pots (with +) on one line from 980 px: the text buttons of the tray tighten until 1100 px */
+@media (min-width: 980px) and (max-width: 1099px) and (min-height: 521px) {
+  .tray { column-gap: 2px; }
+  .dpad { gap: 2px; }
+  .fine summary, #corak, #clear { padding-inline: 5px; font-size: 14px; }
 }

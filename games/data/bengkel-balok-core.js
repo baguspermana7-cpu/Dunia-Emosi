@@ -177,7 +177,7 @@
     return stamp && typeof stamp.key === 'string' && /^[a-z0-9-]{1,64}$/.test(stamp.key) &&
       typeof stamp.vector === 'string' && /^[a-z0-9-]{1,64}$/.test(stamp.vector) &&
       integer(stamp.x, -1000000, 1000000) && integer(stamp.y, -1000000, 1000000) &&
-      integer(stamp.hue, 0, 100) && integer(stamp.brightness, -50, 50) &&
+      integer(stamp.hue, 0, 101) && integer(stamp.brightness, -50, 50)   /* hue 101 = neutral (white, grey, black), PRD-88 17.6 */ &&
       (stamp.pattern === undefined || integer(stamp.pattern, 1, 4)) &&
       (stamp.flip === undefined || typeof stamp.flip === 'boolean') &&   // PRD-85 mirrored face
       (stamp.scale === undefined || (typeof stamp.scale === 'number' && stamp.scale >= SCALE_MIN && stamp.scale <= SCALE_MAX)) &&

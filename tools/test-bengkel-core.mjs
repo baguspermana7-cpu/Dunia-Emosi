@@ -77,6 +77,11 @@ assert.equal(core.undo(history), history)
   assert.equal(bad({}), 1)
   for (const fields of [{ scale: 2.5 }, { scale: 0.2 }, { scale: 'x' }, { parts: { eye: 'laser', mouth: 'cat' } }, { parts: { eye: 'star' } }, { parts: { eye: 'star', mouth: 'cat', hat: 1 } }, { parts: undefined }]) assert.equal(bad(fields), 0)
   assert.equal(bad({ vector: 'block', parts: parts }), 0)           // parts belong to custom faces only
+  // PRD-88 17.6: hue 101 is the neutral pot (white, grey, black); 102 and -1 are still refused; a cheek part is a part
+  assert.equal(bad({ vector: 'block', parts: undefined, hue: 101, brightness: 47 }), 1)
+  for (const hue of [102, -1, 100.5]) assert.equal(bad({ vector: 'block', parts: undefined, hue }), 0)
+  assert.equal(bad({ parts: { ...parts, cheek: 'freckles' } }), 1)
+  assert.equal(bad({ parts: { ...parts, cheek: 'beard' } }), 0)
   console.log('RED/GREEN faces — parts and size 0.4 to 2 kept, 2.5, 0.2, unknown eye, missing mouth refused; a moved block carries its face as one undo step')
 }
 const source = readFileSync(new URL('../games/data/bengkel-balok-core.js', import.meta.url), 'utf8')

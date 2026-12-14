@@ -68,7 +68,9 @@
   }
 
   const clamp = (n, min, max) => Math.min(max, Math.max(min, n))
-  const color = (h, b) => 'hsl(' + Math.round(h * 3.59) + ' 92% ' + clamp(54 + b * .7, 18, 92) + '%)'   // PRD-62 section 12: saturated, toy-bright
+  // hue 101 = neutral (PRD-88 17.6, owner 2026-12-14: white and black pots): no saturation, a wider lightness range
+  const NEUTRAL = 101
+  const color = (h, b) => h === NEUTRAL ? 'hsl(30 6% ' + clamp(50 + b, 6, 97) + '%)' : 'hsl(' + Math.round(h * 3.59) + ' 92% ' + clamp(54 + b * .7, 18, 92) + '%)'   // PRD-62 section 12: saturated, toy-bright
   const cellAt = (p, view = camera) => ({
     x: Math.floor((p.x - view.x) / view.zoom),
     y: Math.floor((p.y - view.y) / view.zoom)
@@ -881,7 +883,7 @@
   function ink(nextHue, nextBrightness) {
     hue = nextHue
     brightness = nextBrightness
-    $('hue').value = $('hue-value').value = hue
+    $('hue').value = Math.min(hue, 100); $('hue-value').value = hue === NEUTRAL ? 'netral' : hue
     $('brightness').value = $('brightness-value').value = brightness
     pots()
     shelf()
@@ -1691,7 +1693,31 @@
 
   // paint pots: seven fixed colours; the fine sliders can still mix any other
   const POTS = [[0, 'Merah'], [8, 'Jingga'], [14, 'Kuning'], [30, 'Hijau'], [50, 'Toska'], [60, 'Biru'], [76, 'Ungu'], [90, 'Merah muda']]
+  // PRD-88 17.6 (owner 2026-12-14): seven more pots behind a + button, shown in a pop-up like the other pickers
+  const MORE_POTS = [[NEUTRAL, 47, 'Putih'], [NEUTRAL, -44, 'Hitam'], [NEUTRAL, 0, 'Abu-abu'], [78, 22, 'Ungu terang'], [7, -32, 'Cokelat'], [56, 26, 'Biru muda'], [33, -26, 'Hijau tua']]
+  function morePots() {
+    $('paint-items').replaceChildren(...MORE_POTS.map(([h, b, name]) => {
+      const button = document.createElement('button'), label = document.createElement('span'), dot = document.createElement('i')
+      button.type = 'button'
+      button.setAttribute('aria-label', 'Warna ' + name.toLowerCase())
+      button.setAttribute('aria-pressed', h === hue && b === brightness)
+      dot.style.setProperty('--pot', color(h, b)); dot.style.setProperty('--pot-2', color(h, b - 26))
+      label.textContent = name
+      button.append(dot, label)
+      button.onclick = () => { ink(h, b); $('paint-dialog').close() }
+      return button
+    }))
+    $('paint-dialog').showModal()
+    DuniaPageMute.tick()
+  }
   function pots() {
+    const more = document.createElement('button')
+    more.type = 'button'; more.id = 'pot-more'; more.dataset.icon = 'plus'
+    more.title = 'Warna lain'; more.setAttribute('aria-label', 'Warna lain'); more.setAttribute('aria-haspopup', 'dialog')
+    icon(more, 'plus')
+    more.setAttribute('aria-pressed', MORE_POTS.some(([h, b]) => h === hue && b === brightness))
+    if (MORE_POTS.some(([h, b]) => h === hue && b === brightness)) { more.style.setProperty('--pot', color(hue, brightness)); more.classList.add('worn') }
+    more.onclick = morePots
     $('pots').replaceChildren(...POTS.map(([h, name]) => {
       const button = document.createElement('button')
       button.type = 'button'
@@ -1700,9 +1726,9 @@
       button.setAttribute('aria-pressed', h === hue)
       button.style.setProperty('--pot', color(h, 0))
       button.style.setProperty('--pot-2', color(h, -26))
-      button.onclick = () => ink(h, brightness)
+      button.onclick = () => ink(h, MORE_POTS.some(([mh, mb]) => mh === hue && mb === brightness) ? 0 : brightness)   // leaving white or black starts the colour at its middle tone
       return button
-    }))
+    }), more)
   }
 
   function itemButton(text, click) {
@@ -1825,6 +1851,7 @@
     $('shelf-all').onclick = pickStamps
     $('pick-close').onclick = () => $('pick-dialog').close()
     $('corak-close').onclick = () => $('corak-dialog').close()
+    $('paint-close').onclick = () => $('paint-dialog').close()
     for (const [id, x, y] of [['left', -1, 0], ['right', 1, 0], ['up', 0, -1], ['down', 0, 1]]) {
       $(id).onclick = () => pan(x, y)
     }
@@ -1871,7 +1898,7 @@
     }
     refreshSound(muted())
     addEventListener('storage', event => { if (event.key === 'dunia-emosi-sound') refreshSound(muted()) })
-    for (const dialog of [catalogue, saveDialog, faceDialog, $('pick-dialog'), $('corak-dialog')]) dialog.addEventListener('close', () => DuniaPageMute.tick())
+    for (const dialog of [catalogue, saveDialog, faceDialog, $('pick-dialog'), $('corak-dialog'), $('paint-dialog')]) dialog.addEventListener('close', () => DuniaPageMute.tick())
     document.addEventListener('pointerdown', () => { lastTouch = performance.now() }, true)
     document.addEventListener('keydown', () => { lastTouch = performance.now() }, true)
   }

@@ -7,16 +7,16 @@
 <title>Bengkel Balok</title>
 <link rel="icon" href="data:,">
 <link rel="manifest" href="../manifest.json">
-<link rel="stylesheet" href="../assets/fonts/fonts.css?v=v65.99-20261214a">
-<link rel="stylesheet" href="bengkel-balok.css?v=v65.99-20261214a">
-<script src="data/speak.js?v=v65.99-20261214a"></script>
-<script src="data/freeze-watchdog.js?v=v65.99-20261214a"></script>
-<script defer src="data/save-engine.js?v=v65.99-20261214a"></script>
-<script defer src="data/bengkel-balok-core.js?v=v65.99-20261214a"></script>
-<script defer src="bengkel-balok.js?v=v65.99-20261214a"></script>
-<script defer src="data/page-mute.js?v=v65.99-20261214a" data-native="#sound" data-own="#sound"></script>
-<script src="vendor/sakuga/core.js?v=v65.99-20261214a" defer></script>
-<script src="data/dunia-sakuga.js?v=v65.99-20261214a" defer></script>
+<link rel="stylesheet" href="../assets/fonts/fonts.css?v=v65.99-20261214b">
+<link rel="stylesheet" href="bengkel-balok.css?v=v65.99-20261214b">
+<script src="data/speak.js?v=v65.99-20261214b"></script>
+<script src="data/freeze-watchdog.js?v=v65.99-20261214b"></script>
+<script defer src="data/save-engine.js?v=v65.99-20261214b"></script>
+<script defer src="data/bengkel-balok-core.js?v=v65.99-20261214b"></script>
+<script defer src="bengkel-balok.js?v=v65.99-20261214b"></script>
+<script defer src="data/page-mute.js?v=v65.99-20261214b" data-native="#sound" data-own="#sound"></script>
+<script src="vendor/sakuga/core.js?v=v65.99-20261214b" defer></script>
+<script src="data/dunia-sakuga.js?v=v65.99-20261214b" defer></script>
 </head>
 <body>
 <header>
@@ -106,6 +106,13 @@
     <button id="corak-close" data-icon="close" aria-label="Tutup pilihan corak" title="Tutup"></button>
   </div>
   <div id="corak-items" class="pick-grid"></div>
+</dialog>
+<dialog id="paint-dialog" aria-labelledby="paint-title">
+  <div class="dialog-bar">
+    <h2 id="paint-title">Warna lain</h2>
+    <button id="paint-close" data-icon="close" aria-label="Tutup warna lain" title="Tutup"></button>
+  </div>
+  <div id="paint-items" class="pick-grid"></div>
 </dialog>
 <dialog id="save-dialog" aria-labelledby="save-title">
   <div class="dialog-bar">

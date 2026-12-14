@@ -1117,3 +1117,22 @@ Gate lama yang mengunci perilaku lama diperbarui ke spesifikasi ini:
 - `qa-prd62` memilih stempel dan corak lewat pemilih, bukan lewat `#next` dan ketukan Corak berulang.
 
 Regresi: qa-prd62 lulus semua, qa-prd82 19/19, qa-prd84 12/12, qa-prd85 7/7, qa-prd86 20/20, qa-bengkel-reward 2/2, test-bengkel-core lulus.
+
+### 17.6 Warna tambahan di balik tombol + (permintaan pemilik 2026-12-14)
+
+Pemilik: "tambahkan palet warna putih dan hitam, ungu terang dll, kasih tanda + untuk memunculkan beberapa warna lain,
+5-7 warna tambahan."
+
+- Rak pot mendapat pot kesembilan bertanda +. Pot itu membuka modal "Warna lain" dengan 7 warna: Putih, Hitam,
+  Abu-abu, Ungu terang, Cokelat, Biru muda, Hijau tua.
+- Memilih satu warna akan mewarnai balok berikutnya, menutup modal, dan membuat pot + memakai warna itu.
+- Putih, hitam, dan abu-abu tidak bisa dibuat dari hue dan kecerahan yang sudah ada, karena saturasinya selalu 92 %.
+  Karena itu hue 101 berarti "netral": saturasi 6 %, kecerahan 6-97 %. Tidak ada kolom baru di data simpanan.
+  Validasi core menerima hue 0-101. Karya lama tidak berubah.
+- Ungu terang dipakai sebagai cat balok atas permintaan pemilik. Larangan violet tetap berlaku untuk permukaan
+  antarmuka, bukan untuk warna balok yang dipilih anak.
+- Di ponsel, rak pot memakai 5 kolom sehingga 9 pot muat dalam 2 baris, masing-masing minimal 48 px.
+
+| Hukum | Klaim | Merah dulu |
+|---|---|---|
+| N30 | Pot + (minimal 48 px) membuka dialog berisi 5-7 warna, termasuk Putih, Hitam, dan Ungu terang. Memilih Putih lalu mengetuk kertas menaruh balok yang pikselnya putih (min RGB >= 225, selisih kanal <= 12) dan tetap putih setelah muat ulang. | v65.99e: tidak ada `#pot-more` |
