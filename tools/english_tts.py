@@ -4,6 +4,7 @@ PRD-60C stage 1: one spoken clip per English Adventure key word, each PROVED by 
     ~/.venvs/kokoro/bin/python tools/english_tts.py            # render what is missing
     ~/.venvs/kokoro/bin/python tools/english_tts.py --check    # verify what is on disk, write nothing
     ~/.venvs/kokoro/bin/python tools/english_tts.py tea salt   # only these
+    ~/.venvs/kokoro/bin/python tools/english_tts.py --list tools/english-place-words.json   # the size-test sample
 
 Same voice, speed, carrier sentence, codec and Whisper round trip as tools/spelling_tts.py (G27), whose functions are
 reused. A word that G27 already speaks (assets/spelling/audio/words) is not rendered again. A clip that Whisper does not
@@ -68,9 +69,12 @@ def hears(key, text):
 
 def main():
     from faster_whisper import WhisperModel
-    args = [a for a in sys.argv[1:] if not a.startswith('--')]
+    argv = sys.argv[1:]
+    # --list FILE: another word list (tools/english-place-words.json = the Kosakata size-test sample, owner 2026-12-14)
+    lst = argv[argv.index('--list') + 1] if '--list' in argv else os.path.join(ROOT, 'tools', 'english-words.json')
+    args = [a for i, a in enumerate(argv) if not a.startswith('--') and not (i and argv[i - 1] == '--list')]
     check = '--check' in sys.argv
-    words = json.load(open(os.path.join(ROOT, 'tools', 'english-words.json'), encoding='utf-8'))
+    words = json.load(open(lst, encoding='utf-8'))
     jobs = [w for w in words if not os.path.exists(os.path.join(G27, w + '.webm'))]
     if args:
         jobs = [w for w in jobs if w in args]

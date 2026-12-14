@@ -119,6 +119,19 @@ while ((t = tileRe.exec(index))) {
       }
     }
   })
+  // a data file the code loads by name (Bengkel Balok fetches 'assets/bengkel-balok/manifest.json'; without it the
+  // stamp catalogue said "Katalog tidak tersedia" offline, found 2026-12-15)
+  files.filter(f => /\.(js|html)$/.test(f.split('?')[0])).forEach(f => {
+    const src = path.join(ROOT, decodeURIComponent(f.split('?')[0])); if (!fs.existsSync(src)) return
+    const txt = fs.readFileSync(src, 'utf8'), re = /['"`]((?:\.\.\/|\.\/)*assets\/[\w./-]+\.json)['"`]/g
+    let m
+    while ((m = re.exec(txt))) {
+      for (const b of [path.posix.dirname(f.split('?')[0]), path.posix.dirname(file), '.']) {
+        const d = path.posix.normalize(path.posix.join(b, m[1]))
+        if (fs.existsSync(path.join(ROOT, d))) { put(d, true); break }
+      }
+    }
+  })
   games[id] = { page, files: files.sort() }
 }
 // PRD-60: English Adventure has no beranda tile (it opens from G27 and G28), so no loop above reaches it. Listed here so

@@ -732,7 +732,7 @@
         ov.removeEventListener('click', h); cancelAnimationFrame(raf)
         var ms = Math.round(performance.now() - t0)
         var right = String(b.getAttribute('data-v')) === String(q.ans)
-        ov.querySelectorAll('.gc-choice').forEach(function (x) { if (String(x.getAttribute('data-v')) === String(q.ans)) x.classList.add('right'); else if (x === b) x.classList.add('was') })
+        ov.querySelectorAll('.gc-choice').forEach(function (x) { if (String(x.getAttribute('data-v')) === String(q.ans)) x.classList.add('right'); else if (x === b) x.classList.add('wrong') })   // owner 2026-12-14: a wrong pick is red, in every game
         if (!right) ov.querySelector('.gc-ql').textContent = 'Jawabannya ' + q.ans + '. Hampir!'
         if (right) { var sp = E.speedBonus(ms); ov.querySelector('.gc-ql').textContent = sp === 2 ? 'Cepat sekali! +2' : (sp === 1 ? 'Benar! +1' : 'Benar!') }
         wait(right ? 420 : 1100).then(function () { ov.remove(); res(send({ type: 'answer', correct: right, ms: ms })) })
@@ -752,7 +752,7 @@
         var b = e.target.closest('.gc-choice'); if (!b) return
         ov.removeEventListener('click', h)
         var ok = b.getAttribute('data-v') === right
-        ov.querySelectorAll('.gc-choice').forEach(function (x) { if (x.getAttribute('data-v') === right) x.classList.add('right'); else x.classList.add('was') })
+        ov.querySelectorAll('.gc-choice').forEach(function (x) { if (x.getAttribute('data-v') === right) x.classList.add('right'); else x.classList.add(x === b ? 'wrong' : 'was') })
         ov.querySelector('.gc-ql').textContent = ok ? 'Benar! Jurusmu +1 giliran ini.' : typeName(right) + ' menang lawan ' + typeName(target) + '. Ingat ya!'
         wait(ok ? 600 : 1300).then(function () { ov.remove(); res(send({ type: 'typeAnswer', correct: ok })) })
       })

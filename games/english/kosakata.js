@@ -183,7 +183,7 @@
       '<button type="button" class="u-btn en-btn-ter" id="kv-place">Tes ulang</button></div>'
   }
   function placeStart () {
-    les = { place: true, items: AP.items(BANK, SHIP, (Date.now() & 0x7fffffff) || 1), i: 0, ans: {}, t0: Date.now(), steps: [], log: [], done: true }
+    les = { place: true, items: AP.items(BANK, SHIP, (Date.now() & 0x7fffffff) || 1, function (en) { return !!AUD[en.toLowerCase()] }), i: 0, ans: {}, t0: Date.now(), steps: [], log: [], done: true }
     $('kv-title').textContent = 'Tes ukuran kosakata'; $('kv-bar').hidden = false; $('kv-streak').hidden = true; $('kv-xp').hidden = true; $('kv-go').hidden = true
     decorate(null)
     show('kv-lesson'); placeStep()
@@ -192,14 +192,34 @@
     var it = les.items[les.i]
     $('kv-bar').firstElementChild.style.setProperty('--p', (les.i / les.items.length).toFixed(3))
     $('kv-kind').textContent = 'Apa artinya? (' + (les.i + 1) + ' dari ' + les.items.length + ')'; $('kv-lesson').dataset.kind = 'place'
-    $('kv-stage').innerHTML = '<div class="kv-word"><b class="kv-en">' + esc(it.en) + '</b></div>'
+    // owner 2026-12-14: "kok nggak ada sound button utk ini agar bisa tahu pronouncenya"
+    var hear = AUD[it.en.toLowerCase()] ? '<button type="button" class="kv-say" data-say="' + esc(it.en) + '" aria-label="Dengar katanya">' + ICON.say + '</button>' : ''
+    $('kv-stage').innerHTML = '<div class="kv-word"><b class="kv-en">' + esc(it.en) + '</b>' + hear + '</div>'
+    les.marking = false; say(it.en)
     $('kv-answer').innerHTML = '<div class="kv-opts kv-n4">' + it.opts.map(function (o) { return '<button type="button" class="u-btn kv-opt" data-place="' + esc(o) + '">' + esc(o) + '</button>' }).join('') + '</div>' +
       '<button type="button" class="u-btn en-btn-ter kv-skip" data-place="">Belum tahu</button>'
   }
-  // PRD-70A2: a meaning is chosen, nothing is self-rated; no right/wrong mark (the test measures, it does not teach)
+  // PRD-70A2: a meaning is chosen, nothing is self-rated. Owner 2026-12-14 overrode "no right/wrong mark": "Saat jawab
+  // harusnya ada indikasi hijau atau merah ... Kamu itu sangat tidak konsisten". Every answer now shows green on the
+  // right meaning and red on a wrong pick (as in the lessons), then the next word follows.
   function placeAnswer (pick) {
+    if (les.marking) return
     var it = les.items[les.i]
     les.ans[it.en] = !pick ? 'skip' : pick === it.answer ? 'right' : 'wrong'
+    les.marking = true
+    document.querySelectorAll('#kv-answer [data-place]').forEach(function (b) {
+      b.disabled = true
+      if (b.dataset.place === it.answer) b.classList.add('right')
+      else if (pick && b.dataset.place === pick) b.classList.add('wrong')
+    })
+    var res = les.ans[it.en]
+    foot('', false, { cls: res === 'right' ? 'ok' : 'no', title: res === 'right' ? 'Benar!' : res === 'wrong' ? 'Belum tepat' : 'Tidak apa-apa', text: it.en + ' = ' + it.answer })
+    $('kv-go').hidden = true
+    var at = les.i
+    setTimeout(function () { if (les && les.place && les.i === at) placeNext() }, res === 'right' ? 750 : 1400)
+  }
+  function placeNext () {
+    foot('', false, null); $('kv-go').hidden = true
     var stop = AP.stopAfter(les.items, les.ans, les.i)
     les.i++
     if (les.i < les.items.length && !stop) return placeStep()

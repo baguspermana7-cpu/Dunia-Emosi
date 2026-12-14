@@ -8,7 +8,9 @@
 //   L10 fewer than 3 islands: the IQ card says "3 pulau"; after 6 the number equals CekProfile.iq of the saved results
 //   L11 the device board ranks a seeded child above, highlights the active child; the online tab without a cloud says
 //       offline and keeps the device rows; per child storage (Bima sees none of Ana's results)
-//   L12 scored items fire no right/wrong cue (SFXEngine.correct/wrong spies); practice right fires correct; an island
+//   L12 (owner 2026-12-14, replaces "no cue on scored items") every scored answer is marked: exactly one right/wrong
+//       cue (SFXEngine.correct/wrong spies) and the stage flashes green or red (#stage.cek-ok / .cek-no); practice
+//       right fires correct; an island
 //       end fires SFXEngine.levelup once and VFX.Moment.celebrate
 //   L13 at 390x844, 844x390, 800x1280: 0 page errors, no emoji, every image loaded, buttons >= 48 px and on screen,
 //       text contrast >= 4.5; screenshots of every screen (QA_SHOTS=dir)
@@ -95,11 +97,13 @@ async function toMap (p) {
     await sleep(500)
   }
 }
-// the right answer must not be announced while a scored item is on screen
+// every scored answer is marked green or red (owner 2026-12-14); `leak` now lists the answers left unmarked
 let leak = []
+const marked = (a, z) => (z.correct - a.correct) + (z.wrong - a.wrong) === 1
+const flash = p => p.evaluate(() => { const s = document.getElementById('stage'); return !!s && (s.classList.contains('cek-ok') || s.classList.contains('cek-no')) })
 async function scoredTap (p, el, isle) {
   const a = await fx(p); await tapEl(p, el); await sleep(180); const z = await fx(p)
-  if (z.correct !== a.correct || z.wrong !== a.wrong) leak.push(isle)
+  if (!marked(a, z) || !(await flash(p))) leak.push(isle)
 }
 async function enter (p, isle, tag, worst) {
   await tap(p, `.isle[data-isle="${isle}"]`); await p.waitForSelector('#s-intro.on', { timeout: 8000 }).catch(() => {})
@@ -176,7 +180,7 @@ async function angka (p, tag, worst) {
       await p.waitForFunction(() => window.__cek.since() > 900, { timeout: 5000 }).catch(() => {})
     const bx = await (await p.$('#nline')).boundingBox(), x = bx.x + (40 + t / it.max * 520) / 600 * bx.width, y = bx.y + bx.height * 70 / 120
       const a = await fx(p); await p.touchscreen.tap(x, y); await sleep(180); const z = await fx(p)
-      if (!it.practice && (z.correct !== a.correct || z.wrong !== a.wrong)) leak.push('angka-line')
+      if (!it.practice && (!marked(a, z) || !(await flash(p)))) leak.push('angka-line')
     } else {
       await check(p, tag, 'angka-story', worst)
       const right = it.practice || stories < 5, el = await p.$(`.nums [data-i="${right ? it.answer : (it.answer + 1) % 3}"]`)
@@ -254,7 +258,7 @@ for (const size of SIZES) {
   await angka(p, tag, worst)
   s = await store(p); const ar = lastRec(s, 'angka')
   ok(ar.banyak === 2 && ar.titik >= 4 && ar.titik <= 8 && Math.abs(ar.garis - 12) <= 1.5 && ar.hitung === 5, `L2 ${tag} Angka: dots level ${ar.banyak}, dots right ${ar.titik} of 8, line error ${ar.garis} %, stories ${ar.hitung}`)
-  ok(!leak.length && pracRight >= 2, `L12 ${tag}: scored answers with a right/wrong cue [${leak}]; practice right answers with the correct cue ${pracRight}`)
+  ok(!leak.length && pracRight >= 2, `L12 ${tag}: scored answers left without a green/red mark [${leak}]; practice right answers with the correct cue ${pracRight}`)
   await toMap(p); await tap(p, '#btn-iq'); await p.waitForSelector('#s-iq.on', { timeout: 8000 }).catch(() => {}); await sleep(1500)
   // PRD-54: the number counts up inside a staged reveal; give a loaded machine up to 5 s for it to land
   await p.waitForFunction(() => { const e = window.CekProfile.iq(window.__cek.load().res, window.__cek.months()); return !e || document.getElementById('iq-num').textContent === String(e.iq) }, { timeout: 5000 }).catch(() => {})

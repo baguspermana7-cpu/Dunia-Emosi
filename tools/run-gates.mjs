@@ -45,6 +45,7 @@ TAGS.fit57 = /^qa-(landscape-choices|prd57-toast)\.mjs$/   // PRD-57: landscape 
 TAGS.lvl58 = /^qa-(prd58a-levels|soal-arcade|landscape-choices)\.mjs$/   // PRD-58A: level map, G9 letters, G10 limits, arcade grade cap
 TAGS.feel58 = /^qa-prd58b-feel\.mjs$/   // PRD-58B: wrong-answer shake, win moment, reduced motion
 TAGS.cek53 = /^qa-prd53-cek\.mjs$/   // PRD-53: Cek Kemampuan 6 islands, Perkiraan IQ, board (unit: test-cek-items.mjs in ci-verify)
+TAGS.marks = /^qa-(answer-marks|prd53-cek|prd70-adult)\.mjs$/   // owner 2026-12-14: every answer marked solid green / red, in every game
 TAGS.next20 = /^qa-prd20-next\.mjs$/   // PRD-20: "main berikutnya" card on the beranda (weakest skill, not played today)
 TAGS.g7prd50 = /^qa-prd50-g7\.mjs$/   // PRD-50: G7 sprite bank >= 150, decoys one group, listen rounds, no repeats
 TAGS.g4prd51 = /^qa-prd51-g4\.mjs$/   // PRD-51: G4 sprites, 3 round kinds, number hint, landscape two columns

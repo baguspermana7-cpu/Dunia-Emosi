@@ -3,7 +3,7 @@
  * cepat". Owner 2026-12-07 on the yes/no test: "Lgsung aja opsi jawabannya arti indo" -> the test asks the meaning.
  * Pure logic (no DOM), so node tests drive it with made-up answers.
  *
- *   AdultPlan.items(bank, shipped, seed)   PER words per shipped level, level 1 first (shuffled inside a level). Each
+ *   AdultPlan.items(bank, shipped, seed, spoken?)   PER words per shipped level, level 1 first (shuffled inside a level). Each
  *                                          item: { en, level, answer, opts: [4 Indonesian meanings] }. The 3 wrong
  *                                          options are meanings of other words of the same level (same part of speech
  *                                          when there are enough) sharing no word with the answer or each other.
@@ -35,11 +35,14 @@
     return out.length === OPTS ? shuffle(out, rnd) : null
   }
 
-  function items (bank, shipped, seed) {
+  function items (bank, shipped, seed, spoken) {
     var rnd = rng(seed || 1), out = []
     for (var l = 1; l <= shipped.length; l++) {
       var pool = bank.words({ level: l, audience: 'dewasa' }).filter(function (w) { return /^[a-z]+$/.test(w.en) && w.id })   // single plain words: a phrase gives itself away
-      var picked = 0, cand = shuffle(pool, rnd)
+      // owner 2026-12-14: every test word can be heard. The question word comes from the level's spoken sample
+      // (tools/vocab/10-place-audio-words.mjs) when it has enough words; the wrong options still use the whole level.
+      var heard = spoken ? pool.filter(function (w) { return spoken(w.en) }) : []
+      var picked = 0, cand = shuffle(heard.length >= PER * 2 ? heard : pool, rnd)
       for (var i = 0; i < cand.length && picked < PER; i++) {
         var o = options(cand[i], pool, rnd)
         if (o) { out.push({ en: cand[i].en, level: l, answer: cand[i].id, opts: o }); picked++ }

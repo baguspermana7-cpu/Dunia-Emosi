@@ -52,7 +52,8 @@
       '#boss-round .br-c:nth-child(3){background:#059669}#boss-round .br-c:nth-child(4){background:#d97706}' +
       '#boss-round .br-c.qc-col{background:var(--qc);color:var(--qc-ink);box-shadow:0 5px 0 var(--qc-edge)}' +
       '#boss-round .br-c:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.35)}' +
-      '#boss-round .br-c.ok{background:#16a34a;outline:4px solid #bbf7d0}#boss-round .br-c.no{opacity:.45}' +
+      '#boss-round .br-c.ok{background:#15803d;color:#fff;outline:4px solid #bbf7d0}#boss-round .br-c.no{opacity:.45}' +
+      '#boss-round .br-c.no.bad{opacity:1;background:#b3261e;color:#fff;outline:4px solid #fecaca}' +   // owner 2026-12-14: the wrong pick turns red
       '#boss-round .br-banner{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);font-weight:900;font-size:clamp(28px,8vw,52px);' +
       'color:#fde68a;text-shadow:0 4px 0 #7c2d12,0 0 24px rgba(251,191,36,.6);pointer-events:none;white-space:nowrap}' +
       '@media (orientation:landscape) and (max-height:500px){#boss-round{flex-direction:row;gap:16px;align-items:stretch}' +
@@ -136,6 +137,7 @@
       var ok = String(v) === String(cur.ans)
       try { if (W.DuniaAnswerQ) W.DuniaAnswerQ(cur.q, ok, Date.now() - shownAt) } catch (e) {}
       root.querySelectorAll('.br-c').forEach(function (b) { if (String(b.textContent) === String(cur.ans)) b.classList.add('ok'); else b.classList.add('no') })
+      if (!ok) btn.classList.add('bad')
       if (ok) {
         st.right++; st.hp = Math.max(0, st.hp - 1)
         try { if (W.HitFeel) HitFeel.hit(boss, { big: st.hp === 0 }) } catch (e) {}

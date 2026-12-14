@@ -7,6 +7,8 @@ import { createHash } from 'node:crypto'
 import { mkdir } from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
+import fs from 'node:fs'
+const ROOT88 = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..')
 
 let puppeteer
 try { puppeteer = (await import('puppeteer')).default } catch { puppeteer = (await import('/home/baguspermana7/rz-work/node_modules/puppeteer/lib/esm/puppeteer/puppeteer.js')).default }
@@ -56,6 +58,10 @@ async function tap(cx, cy) {
   await page.touchscreen.tap(r.left + camera.x + (cx + .5) * camera.zoom, r.top + camera.y + (cy + .5) * camera.zoom); await sleep(70)
 }
 async function press(selector) {
+  if (/^#(belah|musik|tantang)$/.test(selector) && !(await page.$eval('#main-dialog', d => d.open))) { await pressRaw('#main-menu'); await page.waitForFunction(() => document.getElementById('main-dialog').open); await sleep(150) }
+  return pressRaw(selector)
+}
+async function pressRaw(selector) {
   const box = await page.$eval(selector, element => { const r = element.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 } })
   await page.touchscreen.tap(box.x, box.y); await sleep(120)
 }
@@ -176,6 +182,193 @@ await law('N30', 'a + pot opens 7 more colours (white, black, bright purple ...)
   const px = await page.evaluate(() => { const c = document.getElementById('world'), s = JSON.parse(render_game_to_text()), d = devicePixelRatio || 1, g = c.getContext('2d').getImageData(Math.round((s.camera.x + .5 * s.camera.zoom) * d), Math.round((s.camera.y + 2.5 * s.camera.zoom) * d), 1, 1).data; return [g[0], g[1], g[2]] })
   need(Math.min(...px) >= 225 && Math.max(...px) - Math.min(...px) <= 12, 'white block pixel ' + px.join(','))
   return names.length + ' extra colours; white block hue ' + kept.hue + ' brightness ' + kept.brightness + ' kept after reload, pixel ' + px.join(',')
+})
+
+// ---- PRD-88 section 18 (phases 88-1 to 88-5)
+await law('N31', 'no face sheet: the Bengkel asset folders hold no picture at all, faces stay vector code (the numbered sheet was declined 2026-12-14)', async () => {
+  const exts = /\.(png|jpe?g|webp|gif|avif|svg)$/i, found = []
+  for (const dir of ['games/assets/bengkel-balok', 'assets/bengkel-balok']) {
+    const full = path.join(ROOT88, dir)
+    if (fs.existsSync(full)) for (const f of fs.readdirSync(full, { recursive: true })) if (exts.test(String(f))) found.push(dir + '/' + f)
+  }
+  need(!found.length, 'pictures in the Bengkel asset folders: ' + found.slice(0, 5).join(', '))
+  return '0 pictures in games/assets/bengkel-balok and assets/bengkel-balok'
+})
+
+const view = () => page.evaluate(() => globalThis.BengkelView)
+const lum = rgb => (Math.max(...rgb) + Math.min(...rgb)) / 2 / 255 * 100
+async function px(x, y) {   // canvas pixel at a css point of the world canvas
+  return page.evaluate((x, y) => { const c = document.getElementById('world'), d = devicePixelRatio || 1; return [...c.getContext('2d').getImageData(Math.round(x * d), Math.round(y * d), 1, 1).data].slice(0, 3) }, x, y)
+}
+async function cells(list) { for (const [x, y] of list) await tap(x, y) }
+async function giveFace(x, y) {
+  await press('#wajah')
+  await page.waitForFunction(() => document.getElementById('face-dialog').open); await sleep(250)
+  await page.$eval('#face-presets button[aria-label="Wajah riang"]', element => element.click())
+  await page.waitForFunction(() => !document.getElementById('face-dialog').open); await sleep(150)
+  await tap(x, y); await sleep(150)
+}
+const noticeText = () => page.$eval('#notice', e => e.textContent)
+
+await law('N32', 'bevel, seams and floor shadow: seam differs >= 12 L from the cell centre, top face >= 8 L lighter than the bottom face, a shadow under a grounded column and none under a floating block', async () => {
+  await fresh()
+  await press('#grid')   // grid lines off: the samples read the blocks only
+  await press('#stamp'); await cells([[0, 2], [1, 2], [3, -1]]); await sleep(300)
+  const { camera } = await S(), z = camera.zoom, bev = Math.max(1.5, z * .13), gy = camera.y + 3 * z
+  const seam = lum(await px(camera.x + z, camera.y + 2.5 * z)), centre = lum(await px(camera.x + .5 * z, camera.y + 2.5 * z))
+  const top = lum(await px(camera.x + .5 * z, camera.y + 2 * z + bev * .85)), bottom = lum(await px(camera.x + .5 * z, camera.y + 3 * z - bev * .5))
+  const under = lum(await px(camera.x + .5 * z, gy + z * .22)), bare = lum(await px(camera.x - 3.5 * z, gy + z * .22)), floatCol = lum(await px(camera.x + 3.5 * z, gy + z * .22))
+  if (process.env.QA_SHOTS) await page.screenshot({ path: path.join(shots, 'n32-bevel.png') })
+  need(Math.abs(seam - centre) >= 12, 'seam L ' + seam.toFixed(1) + ' vs centre ' + centre.toFixed(1))
+  need(top - bottom >= 8, 'top face L ' + top.toFixed(1) + ' vs bottom face ' + bottom.toFixed(1))
+  need(bare - under >= 3, 'no floor shadow: under the column L ' + under.toFixed(1) + ', bare floor ' + bare.toFixed(1))
+  need(Math.abs(floatCol - bare) < 1.5, 'a floating block casts a shadow: ' + floatCol.toFixed(1) + ' vs bare ' + bare.toFixed(1))
+  return 'seam ' + seam.toFixed(1) + ' / centre ' + centre.toFixed(1) + ' L; top ' + top.toFixed(1) + ' / bottom ' + bottom.toFixed(1) + ' L; floor under column ' + under.toFixed(1) + ', bare ' + bare.toFixed(1) + ', under floating block ' + floatCol.toFixed(1)
+})
+
+const row = (x0, x1, y) => Array.from({ length: x1 - x0 + 1 }, (_, i) => [x0 + i, y])
+await law('N33', 'counting: a tap on a 13-cell character numbers 1..13 in order, then "13 kotak: 1 puluhan 3 satuan"; no block is added', async () => {
+  await fresh()
+  await press('#stamp'); await cells([...row(0, 6, 2), ...row(0, 5, 1)])
+  await giveFace(0, 1)
+  await press('#stamp')
+  const before = (await S()).stamps.length
+  await tap(3, 2)
+  need(await page.waitForFunction(() => BengkelView.counting && BengkelView.counting(), { timeout: 2000 }).then(() => true, () => false), 'no counting started (seam BengkelView.counting)')
+  const seen = []
+  for (let i = 0; i < 40; i++) { const c = await page.evaluate(() => BengkelView.counting()); if (c && seen.at(-1) !== c.shown) seen.push(c.shown); if (c && c.said) break; await sleep(60) }
+  await sleep(200)
+  const after = (await S()).stamps.length, text = await noticeText()
+  const ordered = seen.every((v, i) => !i || v > seen[i - 1]) && seen.at(-1) === 13
+  need(ordered, 'numbers shown ' + seen.join(','))
+  need(/13 kotak: 1 puluhan 3 satuan/.test(text), 'reading line "' + text + '"')
+  need(after === before, 'a tap added ' + (after - before) + ' stamps')
+  return 'numbers ' + seen[0] + '..' + seen.at(-1) + ' in ' + seen.length + ' steps; "' + text + '"; stamps ' + before + ' -> ' + after
+})
+
+await law('N34', 'magic shapes: 2x2 "Persegi 2 x 2 = 4" with <= 12 sparks, stair "Tangga 1 + 2 + 3 = 6", 2x3 "Persegi panjang 2 x 3 = 6", the same shape not twice in a row', async () => {
+  const out = []
+  for (const [name, list, want] of [
+    ['square', [[0, 2], [1, 2], [0, 1], [1, 1]], 'Persegi 2 x 2 = 4'],
+    ['stair', [[0, 2], [1, 2], [2, 2], [1, 1], [2, 1], [2, 0]], 'Tangga 1 + 2 + 3 = 6'],
+    ['rect', [[0, 2], [1, 2], [2, 2], [0, 1], [1, 1], [2, 1]], 'Persegi panjang 2 x 3 = 6']]) {
+    await fresh()
+    await press('#stamp'); await cells(list); await sleep(120)
+    const sh = await page.evaluate(() => BengkelView.shape ? BengkelView.shape() : null)
+    need(sh && sh.last === want, name + ': label "' + (sh && sh.last) + '" (want "' + want + '")')
+    need(sh.sparks >= 8 && sh.sparks <= 12, name + ': ' + sh.sparks + ' sparks')
+    out.push(want + ' (' + sh.sparks + ' sparks)')
+    if (name === 'square') {
+      await sleep(1700)
+      await press('#erase'); await tap(1, 1); await press('#stamp'); await tap(1, 1); await sleep(120)
+      const again = await page.evaluate(() => BengkelView.shape())
+      need(!again.label, 'the same square was celebrated again: "' + again.label + '"')
+      out.push('rebuilt square not celebrated again')
+    }
+  }
+  return out.join('; ')
+})
+
+async function dragCells(from, to) {
+  const r = await page.$eval('#world', element => element.getBoundingClientRect().toJSON()), { camera } = await S(), z = camera.zoom
+  const at = ([x, y]) => [r.left + camera.x + (x + .5) * z, r.top + camera.y + (y + .5) * z], [ax, ay] = at(from), [bx, by] = at(to)
+  await page.touchscreen.touchStart(ax, ay)
+  for (let i = 1; i <= 10; i++) { await page.touchscreen.touchMove(ax + (bx - ax) * i / 10, ay + (by - ay) * i / 10); await sleep(16) }
+  await page.touchscreen.touchEnd(); await sleep(300)
+}
+await law('N35', 'join and split: character 5 dropped against character 3 -> one character, one face, "5 + 3 = 8"; Belah -> two characters 4 and 4, each with a face, "8 = 4 + 4"; one undo restores each step exactly', async () => {
+  await fresh()
+  await press('#stamp'); await cells([...row(-6, -2, 2), ...row(1, 3, 2)])
+  await giveFace(-6, 2); await giveFace(1, 2)
+  const start = JSON.stringify((await S()).stamps)
+  await press('#menara'); await dragCells([-4, 2], [-2, 2])
+  const joined = await S(), faces = joined.stamps.filter(s => /^face/.test(s.vector)).length, bodies = await page.evaluate(() => BengkelView.limbs())
+  const label = (await page.evaluate(() => BengkelView.shape())).last, text = await noticeText()
+  need(bodies.length === 1 && bodies[0].cells.length === 8, 'after the drop ' + bodies.length + ' characters of ' + bodies.map(b => b.cells.length).join('/'))
+  need(faces === 1, faces + ' faces after the join')
+  need(/5 \+ 3 = 8/.test(text), 'reading line "' + text + '"')
+  await press('#undo'); await sleep(150)
+  need(JSON.stringify((await S()).stamps) === start, 'undo after the join does not restore the two characters')
+  await press('#menara'); await dragCells([-4, 2], [-2, 2])
+  const merged = JSON.stringify((await S()).stamps)
+  await press('#belah'); await tap(0, 2); await sleep(200)
+  const split = await page.evaluate(() => BengkelView.limbs()), st = await S(), stext = await noticeText()
+  need(split.length === 2 && split.every(b => b.cells.length === 4), 'after Belah ' + split.length + ' characters of ' + split.map(b => b.cells.length).join('/'))
+  need(st.stamps.filter(s => /^face/.test(s.vector)).length === 2, 'faces after Belah ' + st.stamps.filter(s => /^face/.test(s.vector)).length)
+  need(/8 = 4 \+ 4/.test(stext), 'reading line "' + stext + '"')
+  await press('#undo'); await sleep(150)
+  need(JSON.stringify((await S()).stamps) === merged, 'undo after Belah does not restore the joined character')
+  return 'join: 1 character of 8, 1 face, "' + text + '"; split: 2 x 4 cells, 2 faces, "' + stext + '"; undo exact both times (label ' + label + ')'
+})
+
+await law('N36', 'even/odd and party: a double tap on a 7-cell character -> "Ganjil, sisa 1", stamps unchanged; Musik plays 8 beats with every character hopping; reduced motion: no hop', async () => {
+  await fresh()
+  await press('#stamp'); await cells(row(0, 6, 2)); await giveFace(0, 2)
+  await press('#stamp')
+  const before = JSON.stringify((await S()).stamps)
+  await tap(3, 2); await tap(3, 2); await sleep(250)
+  const pr = await page.evaluate(() => BengkelView.pairs && BengkelView.pairs()), text = await noticeText()
+  need(pr && pr.n === 7, 'pairs view ' + JSON.stringify(pr))
+  need(/Ganjil, sisa 1/.test(text), 'reading line "' + text + '"')
+  need(JSON.stringify((await S()).stamps) === before, 'the double tap changed the stamps')
+  await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'no-preference' }])
+  await press('#musik'); await sleep(2700)
+  const party = await page.evaluate(() => BengkelView.party())
+  await press('#musik'); await sleep(100)
+  need(party && party.beats >= 8 && party.hopped >= 1, 'party ' + JSON.stringify(party))
+  await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }])
+  await press('#musik'); await sleep(1000)
+  const calmParty = await page.evaluate(() => BengkelView.party())
+  await press('#musik')
+  need(calmParty && calmParty.hopped === 0 && calmParty.beats >= 3, 'reduced motion party ' + JSON.stringify(calmParty))
+  return '"' + text + '", stamps unchanged; party ' + party.beats + ' beats, ' + party.hopped + ' character hopped; reduced motion ' + calmParty.beats + ' beats, 0 hops'
+})
+
+await law('N37', 'button VFX: every rail button (and Main) press gets the shared sakuga press effect (dunia-sakuga, PRD-46) exactly once, no element per press; reduced motion: none', async () => {
+  await fresh()
+  await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'no-preference' }])
+  await press('#centre')   // the shared effect makes its one overlay canvas on the first press
+  await pressRaw('#main-menu'); await sleep(200); await page.evaluate(() => document.getElementById('main-dialog').close()); await sleep(200)   // and the page mute icon is drawn once on the first dialog
+  const ids = ['stamp', 'pindah', 'menara', 'erase', 'dropper', 'pan', 'jatuh', 'zoom-in', 'zoom-out', 'centre', 'grid', 'night', 'main-menu']
+  const n0 = await page.evaluate(() => document.getElementsByTagName('*').length), bad = [], grew = []
+  for (const id of ids) {
+    const a = await page.evaluate(() => DuniaSakuga.stats.press), e0 = await page.evaluate(() => document.getElementsByTagName('*').length)
+    await press('#' + id)
+    const b = await page.evaluate(() => DuniaSakuga.stats.press), e1 = await page.evaluate(() => document.getElementsByTagName('*').length)
+    if (b - a !== 1) bad.push(id + ' ' + (b - a))
+    if (e1 !== e0) grew.push(id + ' +' + (e1 - e0))
+  }
+  await page.evaluate(() => document.getElementById('main-dialog').close())
+  const n1 = await page.evaluate(() => document.getElementsByTagName('*').length)
+  await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }])
+  const c0 = await page.evaluate(() => DuniaSakuga.stats.squash + DuniaSakuga.stats.wedge)
+  await press('#centre'); await press('#grid')
+  const c1 = await page.evaluate(() => DuniaSakuga.stats.squash + DuniaSakuga.stats.wedge)
+  need(!bad.length, 'presses without exactly one effect: ' + bad.join('; '))
+  need(n1 === n0, 'elements ' + n0 + ' -> ' + n1 + ' (' + grew.join('; ') + ')')
+  need(c1 === c0, 'reduced motion still draws ' + (c1 - c0) + ' effects')
+  return ids.length + ' buttons, 1 press effect each, elements ' + n0 + ' -> ' + n1 + '; reduced motion 0 effects'
+})
+
+await law('N38', 'performance at CPU 4x: a 40-block scene with a living face idles <= 350 ms of main-thread work a second (N20), and counting it keeps every frame callback (JS) p95 <= 24 ms (a 30 fps frame at 4x leaves 9 ms for raster)', async () => {
+  await fresh()
+  await press('#stamp')
+  for (let y = 2; y >= -2; y--) for (let x = -4; x <= 3; x++) await tap(x, y)
+  await giveFace(-4, 2)
+  await press('#stamp')
+  const cdp = await page.target().createCDPSession()
+  await cdp.send('Performance.enable'); await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 })
+  try {
+    await sleep(1200)
+    const work = async ms => { const get = async () => (await cdp.send('Performance.getMetrics')).metrics.find(m => m.name === 'TaskDuration').value; const a = await get(); await sleep(ms); return (await get() - a) * 1000 / (ms / 1000) }
+    const idle = [await work(3000), await work(3000), await work(3000)].sort((a, b) => a - b)[1]
+    await page.evaluate(() => { const raf = window.requestAnimationFrame.bind(window); window.__cb = []; window.requestAnimationFrame = f => raf(t => { const a = performance.now(); f(t); window.__cb.push(performance.now() - a) }) })
+    await tap(0, 0); await sleep(2500)
+    const [p95, n] = await page.evaluate(() => { const d = window.__cb.slice().sort((a, b) => a - b); return [d[Math.floor(d.length * .95)] || 0, d.length] })
+    need(idle <= 350, 'idle main-thread work ' + Math.round(idle) + ' ms a second')
+    need(n >= 20 && p95 <= 24, 'frame callbacks while counting: p95 ' + p95.toFixed(1) + ' ms over ' + n)
+    return 'idle ' + Math.round(idle) + ' ms/s (median of 3); counting ' + n + ' frame callbacks, p95 ' + p95.toFixed(1) + ' ms'
+  } finally { await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 }) }
 })
 
 await browser.close()

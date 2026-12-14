@@ -120,6 +120,7 @@ Owner minta PRD untuk SEMUA sisanya, supaya tiap ide dikerjakan sampai tuntas â€
 | [PRD-86](PRD-86-bengkel-jatuh.md) | Bengkel Balok jatuh: tombol "Jatuhkan" menjatuhkan balok yang melayang ke lantai atau ke balok di bawahnya, wajah ikut, satu langkah urungkan | butir "roboh" PRD-85 | dikerjakan |
 | [PRD-87](PRD-87-duel-kartu-material.md) | Duel Kartu dipoles material: meja batu pahat, bingkai logam per tingkat (perunggu, perak, emas, Mega, Gigantamax, bantuan), lencana angka perisai/lambang/permata, tombol berbevel dengan keadaan tertekan, warna tipe tanpa violet, anggaran performa; tata letak tetap | owner 2026-12-13 | rancangan, 20 hukum, 6 fase (87a-87f) |
 | [PRD-88](PRD-88-bengkel-material.md) | Bengkel Balok dipoles material dan dibuat lebih jelas: meja kayu berserat, rel alat berbingkai berkelompok, kertas di bingkai kayu, pot cat berglasir tanpa ungu dan hijau neon, tombol berbevel dengan tekan 3 px, token di `games/data/dunia-material.css` bersama PRD-87; panduan pertama, petunjuk alat, bunyi tiap ketukan, lembar Karya bergambar, unduh utuh, Jatuhkan per jarak dengan pampat, performa diam (711 -> <= 350 ms/dtk di CPU 4x); tata letak tetap | owner 2026-12-13 | rancangan, 26 hukum, 7 fase (88a-88g) |
+| [PRD-89](PRD-89-tanda-jawaban.md) | Tanda jawaban sama di semua game: benar hijau pekat, salah merah pekat, menang atas warna pilihan, soal warna, dan chip tipe; gate `qa-answer-marks` | owner 2026-12-14 |
 
 ## Urutan & perkiraan
 | Gelombang | Isi | Perkiraan |

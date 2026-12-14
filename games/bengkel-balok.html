@@ -7,16 +7,16 @@
 <title>Bengkel Balok</title>
 <link rel="icon" href="data:,">
 <link rel="manifest" href="../manifest.json">
-<link rel="stylesheet" href="../assets/fonts/fonts.css?v=v65.99-20261214i">
-<link rel="stylesheet" href="bengkel-balok.css?v=v65.99-20261214i">
-<script src="data/speak.js?v=v65.99-20261214i"></script>
-<script src="data/freeze-watchdog.js?v=v65.99-20261214i"></script>
-<script defer src="data/save-engine.js?v=v65.99-20261214i"></script>
-<script defer src="data/bengkel-balok-core.js?v=v65.99-20261214i"></script>
-<script defer src="bengkel-balok.js?v=v65.99-20261214i"></script>
-<script defer src="data/page-mute.js?v=v65.99-20261214i" data-native="#sound" data-own="#sound"></script>
-<script src="vendor/sakuga/core.js?v=v65.99-20261214i" defer></script>
-<script src="data/dunia-sakuga.js?v=v65.99-20261214i" defer></script>
+<link rel="stylesheet" href="../assets/fonts/fonts.css?v=v65.99-20261215a">
+<link rel="stylesheet" href="bengkel-balok.css?v=v65.99-20261215a">
+<script src="data/speak.js?v=v65.99-20261215a"></script>
+<script src="data/freeze-watchdog.js?v=v65.99-20261215a"></script>
+<script defer src="data/save-engine.js?v=v65.99-20261215a"></script>
+<script defer src="data/bengkel-balok-core.js?v=v65.99-20261215a"></script>
+<script defer src="bengkel-balok.js?v=v65.99-20261215a"></script>
+<script defer src="data/page-mute.js?v=v65.99-20261215a" data-native="#sound" data-own="#sound"></script>
+<script src="vendor/sakuga/core.js?v=v65.99-20261215a" defer></script>
+<script src="data/dunia-sakuga.js?v=v65.99-20261215a" defer></script>
 </head>
 <body>
 <header>
@@ -43,7 +43,9 @@
       <div class="readout">
         <strong id="stamp-name">Memuat katalog</strong>
         <span><span id="coords">0, 0</span> <span id="count"></span></span>
+        <span id="challenge" class="challenge" hidden></span>
       </div>
+      <button id="main-menu" class="play-fab" data-icon="star" aria-label="Main: belah, musik, tantangan" aria-haspopup="dialog" title="Main"></button>
       <p id="notice" role="status"></p>
       <p id="announce" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></p>
     </div>
@@ -92,6 +94,17 @@
     <button id="catalog-close" data-icon="close" aria-label="Tutup katalog" title="Tutup katalog"></button>
   </div>
   <div id="catalog-items"></div>
+</dialog>
+<dialog id="main-dialog" aria-labelledby="main-title">
+  <div class="dialog-bar">
+    <h2 id="main-title">Main dengan balok</h2>
+    <button id="main-close" data-icon="close" aria-label="Tutup menu main" title="Tutup"></button>
+  </div>
+  <div class="main-items">
+    <button id="belah" data-icon="split" aria-pressed="false"><span>Belah tokoh</span><small>Ketuk tokoh untuk membaginya dua</small></button>
+    <button id="musik" data-icon="music" aria-pressed="false"><span>Pesta musik</span><small>Semua tokoh melompat ikut lagu</small></button>
+    <button id="tantang" data-icon="star" aria-pressed="false"><span>Tantangan</span><small>Buat bentuk yang diminta</small></button>
+  </div>
 </dialog>
 <dialog id="pick-dialog" aria-labelledby="pick-title">
   <div class="dialog-bar">

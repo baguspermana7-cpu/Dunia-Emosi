@@ -281,6 +281,8 @@ if [ "${CI_SMOKE:-}" = "1" ]; then
   run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd74-shell-palette.mjs
   echo "== Compose questions offer their English sentence as sound only, clips checked by Whisper (PRD-75)"
   run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd75-sentence-hint.mjs
+  echo "== Every game marks an answer solid green when right and solid red when picked wrong, over option and colour paint (owner 2026-12-14)"
+  run env QA_BASE="http://127.0.0.1:$port" node tools/qa-answer-marks.mjs
   echo "== Clay surfaces carry grain and light from the top; the UAE scene is lit; white text on dark faces >= 4.5:1 measured on pixels (PRD-76)"
   run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd76-material.mjs
   echo "== English and UAE pages wear Langit Cerah: no brown or cream, the scene has volume, the classroom is lit, wide English home in two columns (PRD-77)"

@@ -17,8 +17,8 @@
   const drawAssets = new Map()
   const camera = { x: 0, y: 0, zoom: 20 }
   const pointers = new Map()
-  const toolNames = { erase: 'Penghapus', dropper: 'Penetes', pan: 'Penggeser bidang', move: 'Pemindah balok', tower: 'Pemindah menara' }
-  const TOOL_BUTTON = { stamp: 'stamp', erase: 'erase', dropper: 'dropper', pan: 'pan', face: 'wajah', move: 'pindah', tower: 'menara' }
+  const toolNames = { erase: 'Penghapus', dropper: 'Penetes', pan: 'Penggeser bidang', move: 'Pemindah balok', tower: 'Pemindah menara', split: 'Pembelah tokoh' }
+  const TOOL_BUTTON = { stamp: 'stamp', erase: 'erase', dropper: 'dropper', pan: 'pan', face: 'wajah', move: 'pindah', tower: 'menara', split: 'belah' }
   let state = core.create(), entries = [], active = 0, rotation = 0
   let tool = 'stamp', hue = 12, brightness = 0, grid = true, night = false
   let pointer = null, hovering = false, gesture = null, clearTimer, noticeTimer, audio
@@ -60,10 +60,14 @@
     tower: 'M5 20h14M7 20v-5h10v5M9 15v-5h6v5M11 10V6h2v4M12 2v2',
     face: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M8.5 10v.01M15.5 10v.01M8 15q4 3 8 0',
     flip: 'M12 3v18M8 7l-4 5 4 5M16 7l4 5-4 5',
-    gravity: 'M12 3v12m-5-5 5 5 5-5M4 21h16'
+    gravity: 'M12 3v12m-5-5 5 5 5-5M4 21h16',
+    split: 'M12 3v4m0 3v4m0 3v4M4 7h5v10H4zM15 7h5v10h-5z',
+    star: 'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z',
+    music: 'M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z'
   }
 
   function icon(element, key) {
+    if (element.children.length && !element.querySelector('svg')) return element.insertAdjacentHTML('afterbegin', '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="' + icons[key] + '"/></svg>')   // a labelled menu button keeps its words
     element.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="' + icons[key] + '"/></svg>'
   }
 
@@ -503,6 +507,8 @@
   const joy = new WeakMap()
   let lastTouch = performance.now()
   const cheer = stamps => { const until = performance.now() + 700; for (const s of stamps) if (isFace(s)) joy.set(s, until) }
+  // PRD-88 F7: a face that was just split looks surprised for a moment; a face that is counting talks
+  const shock = new WeakMap(), talk = new WeakMap()
   const mix32 = (a, b) => { let h = Math.imul(a | 0, 0x85ebca6b) ^ Math.imul((b | 0) + 0x27d4eb2f, 0xc2b2ae35); h ^= h >>> 15; h = Math.imul(h, 0x2c1b3c6d); h ^= h >>> 13; return h >>> 0 }
   // the idle schedule, a pure function of where the face stands and the clock
   function beat(stamp, now) {
@@ -520,11 +526,12 @@
     return { blink, pupil, open }
   }
   function faceState(stamp, now) {
-    const mood = gesture?.drag?.set?.has(stamp) ? 'surprised' : (joy.get(stamp) ?? 0) > now ? 'happy' : now - lastTouch > SLEEP_AFTER ? 'sleepy' : 'calm'
+    const mood = gesture?.drag?.set?.has(stamp) || (shock.get(stamp) ?? 0) > now ? 'surprised' : (joy.get(stamp) ?? 0) > now ? 'happy' : (talk.get(stamp) ?? 0) > now ? 'calm' : now - lastTouch > SLEEP_AFTER ? 'sleepy' : 'calm'
+    const talking = (talk.get(stamp) ?? 0) > now
     const brow = mood === 'surprised' ? 1 : mood === 'happy' ? .5 : mood === 'sleepy' ? -.6 : 0
-    if (reduced()) return { ...CALM, brow, mood }   // no idle loops: only the swap of state
+    if (reduced()) return { ...CALM, brow, mood, ...(talking ? { open: .3 } : {}) }   // no idle loops: only the swap of state
     const b = beat(stamp, now)
-    return { blink: b.blink, pupil: b.pupil, brow, open: mood === 'calm' ? b.open : 0, mood, spin: now / 140 }
+    return { blink: b.blink, pupil: b.pupil, brow, open: talking ? .15 + .35 * Math.abs(Math.sin(now / 95)) : mood === 'calm' ? b.open : 0, mood: talking ? 'talk' : mood, spin: now / 140 }
   }
   globalThis.bengkelBeat = beat   // read by tools/qa-prd82-bengkel-wajah.mjs: the schedule over simulated minutes
 
@@ -678,6 +685,32 @@
   }
 
   // a pressed tile: a side wall under the lowest cells, a face, a light along the top, a soft shade at the foot
+  // PRD-88 section 18.4 steps 3, 5, 6 (phase 88-1): every cell is a bevelled tile lit from the top left: the top and
+  // left faces about 10 % L lighter, the bottom and right faces about 14 % L darker, a thin highlight on the top edge
+  // and a 3 % grain. A tile is drawn once per (colour, zoom) into a small canvas and stamped after that, so the bevel
+  // costs one drawImage per cell per frame (it replaced three fills per cell).
+  const tiles = new Map()
+  function tile(h, b, z) {
+    const key = h + '|' + b + '|' + z.toFixed(2)
+    let t = tiles.get(key)
+    if (t) return t
+    if (tiles.size > 600) tiles.clear()
+    const r = Math.min(3, devicePixelRatio || 1), n = Math.ceil((z + .25) * r)
+    t = document.createElement('canvas'); t.width = t.height = n
+    const g = t.getContext('2d'), bev = Math.max(1.5, z * .13)
+    g.scale(r, r)
+    g.fillStyle = color(h, b); g.fillRect(0, 0, z + .25, z + .25)
+    g.fillStyle = color(h, b + 14)   // light faces: top and left
+    g.beginPath(); g.moveTo(0, 0); g.lineTo(z, 0); g.lineTo(z - bev, bev); g.lineTo(bev, bev); g.lineTo(bev, z - bev); g.lineTo(0, z); g.closePath(); g.fill()
+    g.fillStyle = color(h, b - 20)   // shade faces: bottom and right
+    g.beginPath(); g.moveTo(z + .25, 0); g.lineTo(z + .25, z + .25); g.lineTo(0, z + .25); g.lineTo(bev, z - bev); g.lineTo(z - bev, z - bev); g.lineTo(z - bev, bev); g.closePath(); g.fill()
+    g.fillStyle = color(h, b + 24)   // the top-edge highlight: a light band inside the cell, never a white outline
+    g.fillRect(bev * .6, bev * .35, z - bev * 1.2, Math.max(1, z * .035))
+    g.fillStyle = 'rgba(43, 29, 20, .03)'   // grain: the same 14 specks in every tile (seeded, so nothing shimmers)
+    for (let i = 0; i < 14; i++) { const a = (i * 7919) % 97 / 97, c = (i * 104729) % 89 / 89; g.fillRect(bev + a * (z - bev * 2), bev + c * (z - bev * 2), Math.max(1, z * .05), Math.max(1, z * .05)) }
+    tiles.set(key, t)
+    return t
+  }
   function drawBlocks(g, cells, view) {
     const z = view.zoom, wall = Math.max(2, z * .16)
     for (const { x, y, stamp } of cells.values()) {
@@ -687,8 +720,8 @@
     }
     for (const { x, y, stamp } of cells.values()) {
       const px = view.x + x * z, py = view.y + y * z
-      g.fillStyle = stamp.pattern === 3 ? color((stamp.hue + (x + y) * 9 + 1000) % 100, stamp.brightness) : color(stamp.hue, stamp.brightness)
-      g.fillRect(px, py, z + .25, z + .25)
+      const t = tile(stamp.pattern === 3 ? (stamp.hue + (x + y) * 9 + 1000) % 100 : stamp.hue, stamp.brightness, z)
+      g.drawImage(t, px, py, z + .25, z + .25)
       if (stamp.pattern === 1 || stamp.pattern === 4) {   // stripes; shimmer = one bright band that travels
         g.save(); g.beginPath(); g.rect(px, py, z, z); g.clip()
         g.strokeStyle = stamp.pattern === 1 ? color(stamp.hue, stamp.brightness + 22) : '#ffffffaa'
@@ -703,10 +736,8 @@
         g.fillStyle = color(stamp.hue, stamp.brightness + 24)
         for (const [dx, dy] of [[.27, .3], [.73, .3], [.5, .56], [.27, .8], [.73, .8]]) { g.beginPath(); g.arc(px + dx * z, py + dy * z, z * .075, 0, Math.PI * 2); g.fill() }
       }
-      g.fillStyle = '#ffffff70'
-      g.beginPath(); g.roundRect(px + z * .13, py + z * .1, z * .74, Math.max(1.5, z * .12), z * .06); g.fill()
-      g.fillStyle = '#00000018'
-      g.fillRect(px, py + z * .84, z, z * .16)
+      // step 4, contact shade: a cell with a neighbour above or to the left darkens its inner corner a little
+      if (cells.has(x + ',' + (y - 1)) || cells.has((x - 1) + ',' + y)) { g.fillStyle = 'rgba(43, 29, 20, .08)'; g.fillRect(px, py, z * .22, z * .22) }
     }
     for (const { x, y } of cells.values()) {
       const px = view.x + x * z, py = view.y + y * z
@@ -716,14 +747,22 @@
       ]) {
         const adjacent = cells.has((x + dx) + ',' + (y + dy))
         if (adjacent && (dx < 0 || dy < 0)) continue
-        g.strokeStyle = adjacent ? '#2b1d1455' : '#2b1d14'
-        g.lineWidth = adjacent ? .8 : Math.max(1.6, z * .07)
+        g.strokeStyle = adjacent ? '#2b1d14b0' : '#2b1d14'   // G2: the seam between two cells of one block stays countable
+        g.lineWidth = adjacent ? Math.max(1.4, z * .045) : Math.max(1.6, z * .07)
         g.beginPath()
         g.moveTo(px + sx * z, py + sy * z)
         g.lineTo(px + ex * z, py + ey * z)
         g.stroke()
       }
     }
+  }
+  // G4: a soft floor shadow under every column that stands on the ground; a floating block casts none
+  function drawShadows(stamps) {
+    const z = camera.zoom, gy = camera.y + core.GROUND_Y * z, cols = new Set()
+    for (const { x, y } of core.occupied({ stamps }).values()) if (y === core.GROUND_Y - 1) cols.add(x)
+    if (!cols.size || gy > height + z) return
+    ctx.fillStyle = night ? 'rgba(0, 0, 0, .30)' : 'rgba(80, 52, 30, .22)'
+    for (const x of cols) { ctx.beginPath(); ctx.ellipse(camera.x + (x + .5) * z, gy + z * .1, z * .62, z * .16, 0, 0, TAU); ctx.fill() }
   }
 
   function drawStamps(g, stamps, view) {
@@ -878,13 +917,14 @@
   // landing effects: a ring that grows and fades (the ring is gold, never white), a few sparks, a burst every ten blocks
   function addFx(kind, x, y, w = 1, h = 1) {
     fx.push({ kind, x, y, w, h, t: performance.now() })
-    kick(kind === 'burst' ? FX_MS * 1.6 : FX_MS)
+    kick(kind === 'sparkle' ? 700 : kind === 'burst' ? FX_MS * 1.6 : FX_MS)
   }
   function drawFx(now) {
     const z = camera.zoom, calmly = reduced()
-    fx = fx.filter(e => now - e.t < (calmly ? 120 : e.kind === 'burst' ? FX_MS * 1.6 : FX_MS))
+    const life = e => e.kind === 'sparkle' ? (calmly ? 400 : 700) : calmly ? 120 : e.kind === 'burst' ? FX_MS * 1.6 : FX_MS
+    fx = fx.filter(e => now - e.t < life(e))
     for (const e of fx) {
-      const k = (now - e.t) / (calmly ? 120 : e.kind === 'burst' ? FX_MS * 1.6 : FX_MS), f = ease(k)
+      const k = (now - e.t) / life(e), f = ease(k)
       const cx = camera.x + (e.x + e.w / 2) * z, cy = camera.y + (e.y + e.h / 2) * z
       ctx.save()
       ctx.globalAlpha = Math.max(0, 1 - k)
@@ -893,6 +933,16 @@
         ctx.translate(cx, cy); ctx.scale(grow, grow)
         ctx.strokeStyle = GOLD; ctx.lineWidth = Math.max(2.5, z * .09) / grow
         ctx.beginPath(); ctx.roundRect(-e.w * z / 2, -e.h * z / 2, e.w * z, e.h * z, z * .16); ctx.stroke()
+      } else if (e.kind === 'sparkle') {   // F2: 10 sparks, from the four corners of the shape (at most 12)
+        const corners = [[0, 0], [e.w, 0], [0, e.h], [e.w, e.h]]
+        for (let i = 0; i < 10; i++) {
+          const [ox, oy] = corners[i % 4], angle = Math.atan2(oy - e.h / 2, ox - e.w / 2) + (i - 4.5) * .22, reach = (calmly ? 0 : .7 * f) * z
+          const size = Math.max(2.5, z * .09) * (1 - k * .5)
+          ctx.save()
+          ctx.translate(camera.x + (e.x + ox) * z + Math.cos(angle) * reach, camera.y + (e.y + oy) * z + Math.sin(angle) * reach)
+          ctx.rotate(Math.PI / 4); ctx.fillStyle = [GOLD, GREEN, SKY, ROSE][i % 4]; ctx.fillRect(-size, -size, size * 2, size * 2)
+          ctx.restore()
+        }
       } else if (!calmly) {
         const n = e.kind === 'burst' ? 14 : 7
         for (let i = 0; i < n; i++) {
@@ -927,6 +977,115 @@
     ctx.restore()
   }
 
+  // ---- PRD-88 phase 88-2: count a character (F1), magic shapes (F2) ---------------------------------------------
+  // F1: a tap on a character with the Cap tool lights its cells one by one, bottom-left first, with a number in each
+  // and a note a step higher each time; the reading line then says "13 kotak: 1 puluhan 3 satuan". No block is placed.
+  let counting = null
+  const SCALE = [0, 2, 4, 5, 7, 9, 11]
+  function placeValue(n) { const t = Math.floor(n / 10), o = n % 10; return t ? t + ' puluhan ' + o + ' satuan' : o + ' satuan' }
+  function startCount(body) {
+    const cells = body.cells.slice().sort((a, b) => b.y - a.y || a.x - b.x), step = cells.length > 20 ? 90 : 160, t = performance.now()
+    counting = { cells, step, t, n: cells.length, faces: body.faces, said: false }
+    for (const face of body.faces) talk.set(face, t + cells.length * step + 300)
+    cells.forEach((cell, k) => setTimeout(() => { if (counting && counting.t === t) tone(262 * Math.pow(2, (Math.floor(k / 7) * 12 + SCALE[k % 7]) / 12 % 3)) }, k * step))
+    kick(cells.length * step + 1600)
+  }
+  function drawCount(now) {
+    if (!counting) return
+    const z = camera.zoom, k = Math.floor((now - counting.t) / counting.step) + 1, shown = Math.min(counting.n, k)
+    if (shown >= counting.n && !counting.said) {
+      counting.said = true
+      const line = counting.n + ' kotak: ' + placeValue(counting.n)
+      notice(line); say(line)
+    }
+    if (now - counting.t > counting.n * counting.step + 1400) { counting = null; return }
+    ctx.save()
+    ctx.font = '800 ' + Math.max(11, Math.round(z * .42)) + 'px Nunito, system-ui, sans-serif'
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'
+    for (let i = 0; i < shown; i++) {
+      const c = counting.cells[i], x = camera.x + c.x * z, y = camera.y + c.y * z, fresh = i === shown - 1 && shown < counting.n
+      ctx.fillStyle = fresh ? 'rgba(245, 158, 11, .55)' : 'rgba(251, 241, 220, .62)'
+      ctx.beginPath(); ctx.roundRect(x + z * .12, y + z * .12, z * .76, z * .76, z * .18); ctx.fill()
+      ctx.fillStyle = INK
+      ctx.fillText(String(i + 1), x + z / 2, y + z / 2 + 1)
+    }
+    ctx.restore()
+  }
+
+  // F2: after every change each block group is checked for a square n x n (n >= 2), a rectangle a x b, or a stair
+  // 1..k (k >= 3) standing on its lowest row. A new shape gets a label for 1.6 s and 10 sparkles from its corners; the
+  // same shape is not celebrated twice in a row; each kind gives its badge the first time.
+  let shapeChip = null, lastShape = '', shapesBefore = new Set()
+  function shapeOf(cells) {
+    const xs = cells.map(c => c.x), ys = cells.map(c => c.y), x0 = Math.min(...xs), x1 = Math.max(...xs) + 1, y0 = Math.min(...ys), y1 = Math.max(...ys) + 1
+    const w = x1 - x0, h = y1 - y0, n = cells.length
+    if (n === w * h && w >= 2 && h >= 2) {
+      const a = Math.min(w, h), b = Math.max(w, h)
+      return w === h ? { kind: 'persegi', text: 'Persegi ' + w + ' x ' + w + ' = ' + n, x0, y0, w, h }
+        : { kind: 'persegi_panjang', text: 'Persegi panjang ' + a + ' x ' + b + ' = ' + n, x0, y0, w, h }
+    }
+    if (w >= 3 && n === w * (w + 1) / 2 && h === w) {
+      const keys = new Set(cells.map(c => c.x + ',' + c.y))
+      const col = x => { let k = 0; while (keys.has(x + ',' + (y1 - 1 - k))) k++; return k }
+      const up = Array.from({ length: w }, (_, i) => col(x0 + i))
+      const rising = up.every((v, i) => v === i + 1), falling = up.every((v, i) => v === w - i)
+      if (rising || falling) return { kind: 'tangga', text: 'Tangga ' + Array.from({ length: w }, (_, i) => i + 1).join(' + ') + ' = ' + n, x0, y0, w, h }
+    }
+    return null
+  }
+  function checkShapes() {
+    const now = new Set(), found = []
+    for (const cells of groups) {
+      const sh = shapeOf(cells)
+      if (!sh) continue
+      const sig = sh.text + '@' + sh.x0 + ',' + sh.y0
+      now.add(sig)
+      if (!shapesBefore.has(sig)) found.push(sh)
+    }
+    shapesBefore = now
+    const sh = found[0]
+    if (!sh || sh.text === lastShape) return
+    lastShape = sh.text
+    shapeChip = { text: sh.text, x: sh.x0 + sh.w / 2, y: sh.y0, t: performance.now() }
+    addFx('sparkle', sh.x0, sh.y0, sh.w, sh.h)
+    notice(sh.text); say(sh.text)
+    setTimeout(() => tone(784), 60); setTimeout(() => tone(988), 150)
+    challengeCheck(sh.text)
+    award('bentuk_' + sh.kind)
+    kick(1600)
+  }
+  function drawShapeChip(now) {
+    if (!shapeChip) return
+    const k = (now - shapeChip.t) / 1600
+    if (k >= 1) { shapeChip = null; return }
+    const z = camera.zoom, size = Math.max(14, Math.min(20, z * .5))
+    ctx.save()
+    ctx.globalAlpha = k < .75 ? 1 : 1 - (k - .75) / .25
+    ctx.font = '800 ' + size + 'px Nunito, system-ui, sans-serif'
+    const w = ctx.measureText(shapeChip.text).width + size * 1.2, h = size * 1.6
+    const x = Math.max(4, Math.min(width - w - 4, camera.x + shapeChip.x * z - w / 2)), y = Math.max(4, camera.y + shapeChip.y * z - h - z * .5)
+    ctx.fillStyle = '#1e7a3c'
+    ctx.beginPath(); ctx.roundRect(x, y, w, h, h / 2); ctx.fill()
+    ctx.fillStyle = '#fbf1dc'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'
+    ctx.fillText(shapeChip.text, x + w / 2, y + h / 2 + 1)
+    ctx.restore()
+  }
+
+  // ---- PRD-88 phase 88-5 ------------------------------------------------------------------------------------
+  // F8 (button VFX, 2026-11-17 sakuga style) is the shared press feedback of games/data/dunia-sakuga.js (PRD-46), which
+  // already decorates every Bengkel button from one overlay canvas: a second burst here would draw two effects per press.
+  // step 8: a faint vignette at the paper's edges (opacity .06) and, at night, the warm pool of a desk lamp
+  function drawFinish() {
+    const g = ctx.createRadialGradient(width / 2, height / 2, Math.min(width, height) * .35, width / 2, height / 2, Math.hypot(width, height) * .6)
+    g.addColorStop(0, 'rgba(43, 29, 20, 0)'); g.addColorStop(1, 'rgba(43, 29, 20, .06)')
+    ctx.fillStyle = g; ctx.fillRect(0, 0, width, height)
+    if (night) {
+      const l = ctx.createRadialGradient(width * .15, 0, 0, width * .15, 0, Math.max(width, height) * .8)
+      l.addColorStop(0, 'rgba(255, 201, 60, .10)'); l.addColorStop(1, 'rgba(255, 201, 60, 0)')
+      ctx.fillStyle = l; ctx.fillRect(0, 0, width, height)
+    }
+  }
+
   function render() {
     const now = performance.now()
     if (glide) {
@@ -940,6 +1099,7 @@
     ctx.fillRect(0, 0, width, height)
     if (grid) drawGrid()
     drawGround()
+    drawShadows(state.stamps)
     const present = new Set(state.stamps), lift = liftedNow(now), lifted = lift ? [...lift.set].filter(stamp => present.has(stamp)) : []
     const popping = state.stamps.filter(stamp => now - (born.get(stamp) ?? -1e9) < POP_MS)
     if (fall && now - fall.t >= FALL_MS) fall = null
@@ -955,8 +1115,12 @@
     if (lifted.length) drawLifted(lift, lifted)
     gone = gone.filter(item => now - item.t < FADE_MS)
     for (const item of gone) { const k = (now - item.t) / FADE_MS; drawScaled(item.stamp, 1 - .35 * k, 1 - k) }
+    drawFinish()
     drawFx(now)
+    drawCount(now)
+    drawPairs(now)
     drawChip(now)
+    drawShapeChip(now)
     drawMedal(now)
     const ghost = preview()
     if (ghost) {
@@ -1090,6 +1254,7 @@
     state = core.restore(slots[slot])
     groups = core.groups(state)
     census()
+    shapesBefore = new Set(groups.map(shapeOf).filter(Boolean).map(sh => sh.text + '@' + sh.x0 + ',' + sh.y0))   // shapes already built are not celebrated again
   }
 
   function save() {
@@ -1120,7 +1285,8 @@
   const BADGES = {
     balok_pertama: 'Balok pertama terpasang', petak_20: 'Bangunan 20 petak', petak_100: 'Bangunan 100 petak',
     corak_pertama: 'Balok bercorak pertama', tokoh_pertama: 'Tokoh balok pertama', tokoh_tiga: 'Tiga tokoh balok',
-    tokoh_tumbuh: 'Tokoh balok bertambah besar', wajah_pertama: 'Wajah pertama menempel', karya_disimpan: 'Karya pertama disimpan', karya_diunduh: 'Karya diunduh sebagai gambar'
+    tokoh_tumbuh: 'Tokoh balok bertambah besar', wajah_pertama: 'Wajah pertama menempel', karya_disimpan: 'Karya pertama disimpan', karya_diunduh: 'Karya diunduh sebagai gambar',
+    bentuk_persegi: 'Persegi pertama', bentuk_persegi_panjang: 'Persegi panjang pertama', bentuk_tangga: 'Tangga pertama', tantangan_pertama: 'Tantangan balok pertama'
   }
   function earned() {
     try { const list = JSON.parse(avatarScopedGet(BADGE_KEY, '[]')); return Array.isArray(list) ? list : [] } catch (error) { return [] }
@@ -1158,6 +1324,7 @@
     live()
     if (!save()) notice('Penyimpanan perangkat tidak tersedia')
     milestones(grew)
+    checkShapes()
     render()
   }
 
@@ -1245,7 +1412,7 @@
     const life = reduced() ? 900 : 1900, k = (now - medal.t) / life
     if (k >= 1) { medal = null; return }
     const fall = reduced() ? 1 : ease(Math.min(1, k * 6)), r = Math.max(22, Math.min(32, camera.zoom * .9))
-    const x = width - r - 10, y = 10 + r + (reduced() ? 0 : (fall - 1) * (r * 2 + 20))
+    const x = width - r - 72, y = 10 + r + (reduced() ? 0 : (fall - 1) * (r * 2 + 20))   // left of the Main button
     ctx.save()
     ctx.globalAlpha = k < .8 ? Math.min(1, k * 10) : 1 - (k - .8) / .2
     ctx.fillStyle = GOLD; ctx.strokeStyle = INK; ctx.lineWidth = 3
@@ -1310,6 +1477,7 @@
 
   // one step of a finger stroke at a canvas point: place the stamp (Cap) or remove what is there (Hapus)
   function strokeAt(point) {
+    if (gesture.countBody && !gesture.moved) return
     const { x, y } = cellAt(point), key = x + ',' + y
     if (gesture.cell === key) return
     gesture.cell = key
@@ -1362,7 +1530,9 @@
     canvas.setPointerCapture(event.pointerId)
     if (pointers.size === 1) {
       gesture = { start: pointer, last: pointer, moved: false, t: performance.now(), base: state, cells: new Set(), cell: '' }
-      if (stroking()) strokeAt(pointer)
+      const at = cellAt(pointer), body = tool === 'stamp' ? living.find(b => b.keys.has(at.x + ',' + at.y)) : null
+      if (body) gesture.countBody = body   // F1: a tap on a character counts it; only a drag off it stamps
+      else if (stroking()) strokeAt(pointer)
       else if (tool === 'move' || tool === 'tower') beginDrag(pointer, undefined, tool === 'tower')
       else if (tool === 'face') beginFaceTouch(pointer)
     }
@@ -1409,6 +1579,8 @@
     if (!pointers.size) {
       const tap = event.type === 'pointerup' && !gesture?.moved
       if (tap && tool === 'dropper') pickUp()
+      if (tap && gesture?.countBody) tapBody(gesture.countBody)
+      if (tap && tool === 'split') splitAt(pointer)
       if (tap && tool === 'face' && gesture && !gesture.onFace) placeFace(pointer)
       endDrag(event.type !== 'pointerup')
       if (gesture?.faceResize) commitResize()
@@ -1509,6 +1681,163 @@
     tone(330)
   }
 
+  // ---- PRD-88 phase 88-4: even or odd (F4), party (F5), small challenges (F6) -----------------------------------
+  // one tap counts (F1); a second tap within 320 ms shows the pairs instead (F4): the view, never the data, regroups
+  // the cells two per row for 2 s, a lone cell wobbles, the label says "Genap" or "Ganjil, sisa 1"
+  let tapWait = null, pairing = null
+  function tapBody(body) {
+    const key = body.faces[0]
+    if (tapWait && tapWait.key === key) { clearTimeout(tapWait.timer); tapWait = null; return showPairs(body) }
+    if (tapWait) clearTimeout(tapWait.timer)
+    tapWait = { key, timer: setTimeout(() => { tapWait = null; startCount(body) }, 320) }
+  }
+  function showPairs(body) {
+    counting = null
+    const n = body.cells.length, odd = n % 2 === 1, text = odd ? 'Ganjil, sisa 1' : 'Genap'
+    pairing = { n, x: (body.x0 + body.x1) / 2, y: body.y0, t: performance.now(), keys: body.keys }
+    notice(n + ' kotak: ' + text); say(n + ' kotak: ' + text)
+    tone(odd ? 440 : 523)
+    kick(2100)
+  }
+  function drawPairs(now) {
+    if (!pairing) return
+    const k = (now - pairing.t) / 2000
+    if (k >= 1) { pairing = null; return }
+    const z = camera.zoom, s = Math.max(10, Math.min(z * .7, 40)), rows = Math.ceil(pairing.n / 2), w = s * 2 + s * .3, h = rows * (s * 1.15)
+    const x0 = Math.max(4, Math.min(width - w - 8, camera.x + pairing.x * z - w / 2)), y0 = Math.max(4, camera.y + pairing.y * z - h - z * .3)
+    ctx.save()
+    ctx.globalAlpha = k > .85 ? (1 - k) / .15 : 1
+    ctx.fillStyle = 'rgba(251, 241, 220, .92)'; ctx.strokeStyle = INK; ctx.lineWidth = 2
+    ctx.beginPath(); ctx.roundRect(x0 - 8, y0 - 8, w + 16, h + 16, 12); ctx.fill(); ctx.stroke()
+    for (let i = 0; i < pairing.n; i++) {
+      const lone = pairing.n % 2 === 1 && i === pairing.n - 1, wob = lone && !reduced() ? Math.sin(now / 70) * s * .08 : 0
+      ctx.fillStyle = lone ? ROSE : GREEN
+      ctx.beginPath(); ctx.roundRect(x0 + (i % 2) * (s * 1.3) + wob, y0 + Math.floor(i / 2) * s * 1.15, s, s, s * .2); ctx.fill(); ctx.stroke()
+    }
+    ctx.restore()
+  }
+
+  // F5 Pesta: an 8-beat tune (WebAudio through tone(), no file); the characters hop in turn on the beat. Pressing
+  // Musik again stops it. Reduced motion: the tune only.
+  const TUNE = [523, 659, 784, 659, 587, 698, 784, 1047]
+  let party = null
+  function toggleParty() {
+    if (party) { clearInterval(party.timer); party = null; $('musik').setAttribute('aria-pressed', 'false'); $('main-menu').setAttribute('aria-pressed', 'false'); notice('Musik berhenti'); return }
+    let beat = 0
+    party = { beats: 0, hopped: new Set(), timer: setInterval(() => {
+      tone(TUNE[beat % 8])
+      if (!reduced() && living.length) { const body = living[beat % living.length]; hops.set(body.faces[0], performance.now()); party.hopped.add(body.faces[0]); kick(450) }
+      beat++; party.beats = beat
+      if (beat >= 32) toggleParty()   // four rounds of the tune, then quiet again
+    }, 300) }
+    $('musik').setAttribute('aria-pressed', 'true'); $('main-menu').setAttribute('aria-pressed', 'true')
+    notice('Pesta balok!'); say('Musik menyala')
+  }
+
+  // F6: an optional challenge card in the reading box; the shape check (F2) or a join (F3) finishes it. No timer, no fail.
+  const CHALLENGES = [
+    { text: 'Buat persegi 2 x 2', done: t => /^Persegi 2 x 2 = 4$/.test(t) },
+    { text: 'Buat tangga 3', done: t => /^Tangga 1 \+ 2 \+ 3 = 6$/.test(t) },
+    { text: 'Buat persegi panjang', done: t => /^Persegi panjang /.test(t) },
+    { text: 'Buat 10 dengan dua tokoh', done: t => /^\d+ \+ \d+ = 10$/.test(t) },
+    { text: 'Buat persegi 3 x 3', done: t => /^Persegi 3 x 3 = 9$/.test(t) }
+  ]
+  let challenge = -1
+  function nextChallenge() {
+    challenge = (challenge + 1) % CHALLENGES.length
+    $('challenge').textContent = 'Tantangan: ' + CHALLENGES[challenge].text
+    $('challenge').hidden = false
+    $('tantang').setAttribute('aria-pressed', 'true')
+    say('Tantangan: ' + CHALLENGES[challenge].text)
+  }
+  function challengeCheck(text) {
+    if (challenge < 0 || !CHALLENGES[challenge].done(text)) return
+    notice('Tantangan selesai: ' + CHALLENGES[challenge].text + '!'); say('Tantangan selesai')
+    if (shapeChip) addFx('burst', shapeChip.x - 1, shapeChip.y, 2, 1)
+    award('tantangan_pertama')
+    $('challenge').hidden = true; $('tantang').setAttribute('aria-pressed', 'false')   // the next press offers the next card
+  }
+
+  // ---- PRD-88 phase 88-3: join and split (F3) ----------------------------------------------------------------
+  // the characters of a state: per connected group with a face, its size and the indices of its faces
+  function bodiesOf(st) {
+    const faces = st.stamps.map((stamp, i) => [stamp, i]).filter(([stamp]) => isFace(stamp))
+    return core.groups(st).map(cells => {
+      const keys = new Set(cells.map(c => c.x + ',' + c.y))
+      return { n: cells.length, cells, faces: faces.filter(([f]) => f.cells.some(([fx, fy]) => keys.has((f.x + fx) + ',' + (f.y + fy)))).map(([, i]) => i) }
+    }).filter(b => b.faces.length)
+  }
+  // a character dropped (Menara) against another: one character, the highest face stays, "5 + 3 = 8"
+  function joinBodies(before, after, dragged) {
+    const old = bodiesOf(before)
+    for (const body of bodiesOf(after)) {
+      const from = old.filter(o => o.faces.some(i => body.faces.includes(i)))
+      if (from.length < 2) continue
+      const mine = from.find(o => o.faces.some(i => dragged.includes(i))) || from[0], rest = from.filter(o => o !== mine)
+      const keep = body.faces.slice().sort((a, b) => after.stamps[a].y - after.stamps[b].y)[0]
+      const drop = new Set(body.faces.filter(i => i !== keep))
+      return { state: { stamps: after.stamps.filter((_, i) => !drop.has(i)), history: after.history }, keep: after.stamps[keep],
+        text: [mine, ...rest].map(o => o.n).join(' + ') + ' = ' + body.n, cells: body.cells }
+    }
+    return null
+  }
+  function joinedFx(j) {
+    const xs = j.cells.map(c => c.x), ys = j.cells.map(c => c.y)
+    shapeChip = { text: j.text, x: (Math.min(...xs) + Math.max(...xs) + 1) / 2, y: Math.min(...ys), t: performance.now() }
+    joy.set(j.keep, performance.now() + 1400)
+    addFx('sparkle', Math.min(...xs), Math.min(...ys), Math.max(...xs) - Math.min(...xs) + 1, Math.max(...ys) - Math.min(...ys) + 1)
+    notice('Gabung: ' + j.text); say('Gabung: ' + j.text)
+    challengeCheck(j.text)
+    setTimeout(() => tone(523), 60); setTimeout(() => tone(659), 140); setTimeout(() => tone(784), 220)
+    kick(1600)
+  }
+  // Belah: a tap on a character cuts it in the middle of its longer side; the two halves stand one cell apart, a half
+  // without a face gets a ready face, and the reading line says "8 = 4 + 4". Blocks that cross the cut become unit blocks.
+  function splitAt(p) {
+    const c = cellAt(p), body = bodiesOf(state).find(b => b.cells.some(cell => cell.x === c.x && cell.y === c.y))
+    if (!body) { notice('Ketuk tokoh yang mau dibelah'); return }
+    if (body.n < 2) { notice('Satu kotak tidak bisa dibelah'); return }
+    const xs = body.cells.map(k => k.x), ys = body.cells.map(k => k.y), w = Math.max(...xs) - Math.min(...xs) + 1, h = Math.max(...ys) - Math.min(...ys) + 1
+    const across = w >= h, lo = across ? Math.min(...xs) : Math.min(...ys), size = across ? w : h
+    const cut = lo + Math.floor(size / 2)
+    if (size < 2) { notice('Tokoh ini terlalu kecil untuk dibelah'); return }
+    const keys = new Set(body.cells.map(k => k.x + ',' + k.y)), side = (x, y) => (across ? x : y) < cut ? 0 : 1
+    const stamps = [], fixed = []
+    state.stamps.forEach(stamp => {
+      const cells = stamp.cells.map(([dx, dy]) => [stamp.x + dx, stamp.y + dy]), mineCells = cells.filter(([x, y]) => keys.has(x + ',' + y))
+      if (!mineCells.length || isFace(stamp) && !keys.has((stamp.x + stamp.cells[0][0]) + ',' + (stamp.y + stamp.cells[0][1]))) { stamps.push(stamp); return }
+      if (stamp.vector !== 'block' || new Set(cells.map(([x, y]) => side(x, y))).size === 1) { stamps.push(stamp); return }
+      for (const [x, y] of cells) stamps.push({ key: 'unit', vector: 'block', x, y, hue: stamp.hue, brightness: stamp.brightness, ...(stamp.pattern ? { pattern: stamp.pattern } : {}), cells: [[0, 0]] })
+      fixed.push(stamp)
+    })
+    const halves = [[], []]
+    for (const stamp of stamps) {
+      const [x, y] = [stamp.x + stamp.cells[0][0], stamp.y + stamp.cells[0][1]]
+      if (keys.has(x + ',' + y)) halves[side(x, y)].push(stamp)
+    }
+    const away = halves[0].map(stamp => ({ ...stamp, x: stamp.x - (across ? 1 : 0), y: stamp.y - (across ? 0 : 1) }))
+    let next = stamps.map(stamp => { const k = halves[0].indexOf(stamp); return k >= 0 ? away[k] : stamp })
+    const counts = [0, 1].map(h => body.cells.filter(k => side(k.x, k.y) === h).length)
+    for (const h of [0, 1]) {
+      const list = h ? halves[1] : away
+      if (list.some(stamp => isFace(stamp))) continue
+      const blocks = list.filter(stamp => stamp.vector === 'block')
+      if (!blocks.length) continue
+      const top = blocks.map(b => b.cells.map(([dx, dy]) => [b.x + dx, b.y + dy])).flat().sort((a, b) => a[1] - b[1] || a[0] - b[0])[0]
+      const preset = FACE_PRESETS[Math.floor(Math.random() * FACE_PRESETS.length)]
+      next.push({ key: 'face-custom', vector: 'face-custom', x: top[0], y: top[1], hue: blocks[0].hue, brightness: blocks[0].brightness, cells: [[0, 0]], parts: { ...preset.parts } })
+    }
+    const before = state
+    change({ stamps: next, history: before.history.concat([before.stamps]).slice(-100) })   // one undo step, like core.edit
+    for (const stamp of state.stamps) if (isFace(stamp) && !before.stamps.includes(stamp)) shock.set(stamp, performance.now() + 900)
+    for (const stamp of before.stamps) if (isFace(stamp) && state.stamps.includes(stamp) && keys.has(stamp.x + ',' + stamp.y)) shock.set(stamp, performance.now() + 900)
+    const text = body.n + ' = ' + counts[0] + ' + ' + counts[1]
+    shapeChip = { text, x: (Math.min(...xs) + Math.max(...xs) + 1) / 2, y: Math.min(...ys), t: performance.now() }
+    notice('Belah: ' + text); say('Belah: ' + text)
+    tone(659); setTimeout(() => tone(523), 90)
+    kick(1600)
+  }
+
   function endDrag(cancel) {
     const drag = gesture?.drag
     if (!drag) return
@@ -1522,9 +1851,14 @@
       const face = state.stamps[drag.idx[0]]
       if (core.hitBlock(state, face.x + dx, face.y + dy) < 0) { notice('Wajah menempel di balok ya'); return back() }
     }
-    const next = core.move(state, drag.idx, dx, dy), moved = drag.idx.map(index => next.stamps[index])
+    let next = core.move(state, drag.idx, dx, dy)
+    const shifted = drag.idx.map(index => next.stamps[index])
+    const joined = tool === 'tower' && !drag.face ? joinBodies(state, next, drag.idx) : null
+    if (joined) next = joined.state   // the same history step as the move: one undo restores both
+    const moved = shifted.filter(stamp => next.stamps.includes(stamp))
     settle = { set: new Set(moved), ox: drag.ox - dx * z, oy: drag.oy - dy * z, t: now }   // the last bit to the square glides in
     change(next)
+    if (joined) joinedFx(joined)
     if (drag.face) { selectedFace = moved[0]; say('Wajah pindah ke balok ' + moved[0].x + ', ' + moved[0].y + '.') }
     cheer(moved)
     landed(moved.find(stamp => stamp.vector === 'block') || moved[0])
@@ -1994,7 +2328,12 @@
     for (const id of ['stamp', 'erase', 'dropper', 'pan']) $(id).onclick = () => setTool(id)
     $('pindah').onclick = () => setTool('move')
     $('menara').onclick = () => setTool('tower')
+    $('belah').onclick = () => { $('main-dialog').close(); setTool('split'); notice('Ketuk tokoh yang mau dibelah') }
     $('jatuh').onclick = dropAll
+    $('main-menu').onclick = () => $('main-dialog').showModal()
+    $('main-close').onclick = () => $('main-dialog').close()
+    $('musik').onclick = () => { $('main-dialog').close(); toggleParty() }
+    $('tantang').onclick = () => { $('main-dialog').close(); nextChallenge() }
     $('wajah').onclick = () => { if (tool === 'face' || !pendingFace) openFaces(); else setTool('face') }
     $('face-close').onclick = () => faceDialog.close()
     $('face-tab-presets').onclick = () => faceTab('presets')
@@ -2060,7 +2399,7 @@
     }
     refreshSound(muted())
     addEventListener('storage', event => { if (event.key === 'dunia-emosi-sound') refreshSound(muted()) })
-    for (const dialog of [catalogue, saveDialog, faceDialog, $('pick-dialog'), $('corak-dialog'), $('paint-dialog')]) dialog.addEventListener('close', () => DuniaPageMute.tick())
+    for (const dialog of [catalogue, saveDialog, faceDialog, $('pick-dialog'), $('corak-dialog'), $('paint-dialog'), $('main-dialog')]) dialog.addEventListener('close', () => DuniaPageMute.tick())
     document.addEventListener('pointerdown', () => { lastTouch = performance.now() }, true)
     document.addEventListener('keydown', () => { lastTouch = performance.now() }, true)
   }
@@ -2076,7 +2415,14 @@
     } else if (shortcut && !event.ctrlKey && !event.metaKey) $(shortcut).click()
   })
 
-  globalThis.BengkelView = { limbs: () => living.map(body => ({ ...limbs(body), cells: body.cells.map(cell => [cell.x, cell.y]) })) }   // PRD-88 N27 test seam
+  globalThis.BengkelView = {   // PRD-88 test seams (N27 limbs, N33 counting, N34 shapes)
+    limbs: () => living.map(body => ({ ...limbs(body), cells: body.cells.map(cell => [cell.x, cell.y]) })),
+    counting: () => counting && { n: counting.n, shown: Math.min(counting.n, Math.floor((performance.now() - counting.t) / counting.step) + 1), said: counting.said },
+    shape: () => ({ label: shapeChip ? shapeChip.text : '', last: lastShape, sparks: fx.filter(e => e.kind === 'sparkle').length * 10 }),
+    pairs: () => pairing && { n: pairing.n },
+    party: () => party && { beats: party.beats, hopped: party.hopped.size },
+    challenge: () => challenge >= 0 && !$('challenge').hidden ? CHALLENGES[challenge].text : ''
+  }
   globalThis.render_game_to_text = () => JSON.stringify({
     camera, cursor: cursor(), ghost: preview(), stamps: state.stamps, active: chosen()?.key,
     falling: fall ? 1 : 0, ground: core.GROUND_Y, medal: medal ? 1 : 0, celebrated, fading: gone.length, lifting: !!sheetDrag?.on,

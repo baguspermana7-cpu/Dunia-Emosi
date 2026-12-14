@@ -173,6 +173,10 @@
 #gc-root .gc-choice:active { transform: scale(.96); }
 #gc-root .gc-choice.right { border-color: var(--gc-ok); background: #E3F6EA; box-shadow: 0 0 0 4px rgba(30, 142, 74, .25); }
 #gc-root .gc-choice.was { border-color: #C9D6E6; opacity: .7; }
+/* owner 2026-12-14: solid green for the right answer, solid red for a wrong pick, in every game. !important because a
+   type question paints each option its type colour inline (fire red, grass green), which beat the old pale mark. */
+#gc-root .gc-choice.right { border-color: #bbf7d0; background: #15803d !important; color: #fff; box-shadow: 0 0 0 4px #15803d; opacity: 1; }
+#gc-root .gc-choice.wrong { border-color: #fecaca; background: #b3261e !important; color: #fff; box-shadow: 0 0 0 4px #b3261e; opacity: 1; }
 #gc-root .gc-choice.type { font-size: 18px; display: flex; align-items: center; justify-content: center; gap: 8px; color: #fff; border: 0; }
 #gc-root .gc-result { background: #fff; border-radius: 24px; padding: 22px; text-align: center; width: min(460px, 100%); box-sizing: border-box; animation: gcPop 360ms var(--gc-ease5) both; }
 #gc-root .gc-result .gc-stars { display: flex; gap: 8px; justify-content: center; margin: 10px 0; }

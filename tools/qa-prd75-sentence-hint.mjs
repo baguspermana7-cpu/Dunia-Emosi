@@ -9,6 +9,8 @@
 //   H4 a sentence without a clip shows no button (index emptied)
 //   H5 the index is current (tools/build-english-sentence-audio.mjs --check) and every listed clip exists,
 //      matches its sha1 and is <= 40 kB (PRD-71 S8)
+//   H7 (owner 2026-12-14 "Suara itu harusnya utk 1 kalimat") after the answer, the result box offers "Dengar kalimatnya"
+//      for a sentence with a clip, and a tap plays that sentence's clip (not the key word)
 //   H6 0 page errors, 0 sideways scroll at 390x844 and 844x390
 import puppeteer from 'puppeteer'
 import fs from 'node:fs'
@@ -53,7 +55,8 @@ const cur = p => p.evaluate(() => { const L = window.__english.lesson(); return 
 
 try {
   for (const [vw, vh] of [[390, 844], [844, 390]]) {
-    const tag = `${vw}x${vh}`, seen = [], missed = [], leaked = [], played = [], kept = [], helps = []
+    const tag = `${vw}x${vh}`, seen = [], missed = [], leaked = [], played = [], kept = [], helps = [], fbBad = []
+    let fbOk = 0
     let errs = 0, sx = 0, tested = 0
     for (let tier = 1; tier <= 5; tier++) {
       const o = await open('?ex=compose&tier=' + tier, vw, vh)
@@ -78,6 +81,10 @@ try {
             document.getElementById('en-check').click() })
           await sleep(400)
           if (!(await o.p.$('#en-listen[data-sent]'))) kept.push(s.en)
+          const fbBtn = await o.p.$('#en-fb #en-hear-s[data-sent="' + s.key + '"]'), closed = !!(await o.p.$('#en-next:not([hidden])'))
+          if (!closed) { /* the scripted answer did not close the question (a retry is open): nothing to offer yet */ }
+          else if (!fbBtn) fbBad.push(s.en + ': no "Dengar kalimatnya" after the answer')
+          else { await fbBtn.click(); await sleep(400); const pl2 = await o.p.evaluate(() => window.__played.slice(-1)[0] || ''); if (pl2.includes('/sentences/' + s.key + '.webm')) fbOk++; else fbBad.push(s.en + ': played ' + (pl2.split('/').pop() || 'nothing')) }
         } else {
           await o.p.evaluate(() => { const L = window.__english.lesson(); L.q.built = []; document.getElementById('en-check').disabled = false; document.getElementById('en-check').click() })
           await sleep(300)
@@ -95,6 +102,7 @@ try {
     ok(tested >= 5 && !missed.length && !played.length, `H1 ${tag}: ${seen.length} compose questions, ${tested} with a clip played while muted; button without clip or clip without button ${missed.length} ${missed[0] || ''}; wrong or failed play ${played.length} ${played[0] || ''}`)
     ok(!leaked.length, `H2 ${tag}: English sentence shown as text before checking ${leaked.length} ${leaked[0] || ''}`)
     ok(!helps.length && !kept.length, `H3 ${tag}: Bantuan used by the hint ${helps.length} ${helps[0] || ''}; button gone after the answer ${kept.length} ${kept[0] || ''}`)
+    ok(fbOk >= 5 && !fbBad.length, `H7 ${tag}: after the answer ${fbOk} sentences offered and played whole from the result box; bad ${fbBad.length} ${fbBad[0] || ''}`)
     ok(!errs && sx <= 0, `H6 ${tag}: page errors ${errs}, sideways scroll ${sx}`)
   }
   const e = await open('?ex=compose&tier=1', 390, 844, true)

@@ -1137,7 +1137,7 @@ Pemilik: "tambahkan palet warna putih dan hitam, ungu terang dll, kasih tanda + 
 |---|---|---|
 | N30 | Pot + (minimal 48 px) membuka dialog berisi 5-7 warna, termasuk Putih, Hitam, dan Ungu terang. Memilih Putih lalu mengetuk kertas menaruh balok yang pikselnya putih (min RGB >= 225, selisih kanal <= 12) dan tetap putih setelah muat ulang. | v65.99e: tidak ada `#pot-more` |
 
-## 18. Gaya balok bernilai, lebih interaktif, efek (permintaan pemilik 2026-12-14, rancangan; belum dikerjakan)
+## 18. Gaya balok bernilai, lebih interaktif, efek (permintaan pemilik 2026-12-14; dikerjakan v65.99-20261214j, hasil di 18.9)
 
 ### 18.0 Permintaan
 
@@ -1240,8 +1240,8 @@ Anggaran:
 | N34 | Bentuk ajaib: 4 kotak 2x2 -> label "Persegi 2 x 2 = 4" dan <= 12 partikel; tangga 1+2+3 -> "Tangga 1 + 2 + 3 = 6"; 2x3 -> "Persegi panjang 2 x 3 = 6"; bentuk yang sama tidak dirayakan dua kali berturut-turut | v65.99f: tidak ada label |
 | N35 | Gabung dan belah: tokoh 5 dijatuhkan menempel tokoh 3 -> 1 tokoh, 1 wajah, label "5 + 3 = 8"; Belah tokoh 8 -> 2 tokoh 4 dan 4, masing-masing berwajah, label "8 = 4 + 4"; satu urungkan mengembalikan keadaan sebelumnya identik | v65.99f: tidak ada alat Belah |
 | N36 | Genap/ganjil dan Pesta: ketuk dua kali tokoh 7 -> "Ganjil, sisa 1", data stamps tidak berubah; Musik -> 8 ketuk, setiap tokoh melompat >= 1 kali; dengan gerak dikurangi tidak ada lompatan | v65.99f: tidak ada |
-| N37 | VFX tombol: menekan setiap tombol rel memulai tepat 1 ledakan (seam `BengkelView.fx()`), selesai <= 260 ms, 0 elemen DOM baru, 0 piksel putih murni; gerak dikurangi -> 0 ledakan | v65.99f: tidak ada |
-| N38 | Performa: N20 dan N21 tetap lulus setelah 18.4; 40 partikel + 3 tokoh menghitung, CPU 4x, p95 bingkai <= 34 ms | diukur di fase 88-1 |
+| N37 | VFX tombol: menekan setiap tombol rel dan tombol Main memberi tepat 1 efek tekan bersama `dunia-sakuga.js` (PRD-46, `DuniaSakuga.stats.press`), 0 elemen DOM baru per tekan; gerak dikurangi -> 0 efek. Diubah saat dikerjakan: Bengkel sudah memuat efek tekan gaya sakuga PRD-46 di semua tombolnya, jadi ledakan kedua dari Bengkel akan menggambar dua efek per tekan | v65.99f: tidak ada |
+| N38 | Performa, CPU 4x: adegan 40 balok + 1 tokoh hidup diam <= 350 ms kerja utas utama per detik (N20); saat tokoh dihitung, p95 callback bingkai (JS) <= 24 ms | Mutasi: loop kerja 2e6 di `drawCount` -> p95 96,8 ms, gagal |
 
 ### 18.6 Fase
 
@@ -1292,3 +1292,31 @@ Owner: "Lebih bervariasi dan diverse bener2 berbeda tambahkan 20-30 variasi waja
   - pipi: kumis kucing, keringat, air mata, pipi bintang.
 - Hukum N28 sekarang menuntut 72 gambar preset yang semuanya berbeda (hash piksel), bukan hanya nama berbeda. Hitungan bagian: 18/17/7/29/10.
 - Anggaran K15 naik dari 450 ke 520 node. Alasannya: tambahan 60 tombol, masing-masing tombol + kanvas. Terukur 474 node.
+
+### 18.9 Hasil (v65.99-20261214j)
+
+Semua fase 88-1 sampai 88-5 dikerjakan dalam satu rilis. Gate `qa-prd88-bengkel-material.mjs` 12/12.
+
+| Hukum | Bukti |
+|---|---|
+| N31 | 0 gambar di folder aset Bengkel. Mutasi: satu png di `games/assets/bengkel-balok` -> gagal |
+| N32 | Garis antarsel L 28,4 vs tengah 54,1; muka atas 62,5 vs bawah 40,0; lantai di bawah kolom 69,8, lantai kosong 82,4, di bawah balok melayang 82,4 |
+| N33 | Angka 1..13 dalam 13 langkah; "13 kotak: 1 puluhan 3 satuan"; balok 14 -> 14 |
+| N34 | Persegi 2 x 2 = 4, Tangga 1 + 2 + 3 = 6, Persegi panjang 2 x 3 = 6, masing-masing 10 kilau; persegi yang dibangun ulang tidak dirayakan lagi |
+| N35 | "Gabung: 5 + 3 = 8" (1 tokoh, 1 wajah); "Belah: 8 = 4 + 4" (2 tokoh 4 kotak, 2 wajah); satu urungkan mengembalikan keadaan identik, dua kali |
+| N36 | "7 kotak: Ganjil, sisa 1", data tidak berubah; pesta 9 ketuk, tokoh melompat; gerak dikurangi 3 ketuk, 0 lompatan |
+| N37 | 13 tombol, tepat 1 efek tekan masing-masing, elemen 277 -> 277; gerak dikurangi 0 efek |
+| N38 | Diam 79-98 ms/dtk; menghitung p95 callback 8 ms. Bandingan beban sama (zoom bolak-balik 2,5 dtk, CPU 4x): p95 jarak bingkai lama 33/33/17 ms, baru 33/17/17 ms |
+
+Perubahan dari rancangan:
+- Belah, Musik, dan Tantangan tidak ditaruh di rel. Rel kiri sudah 8 tombol dan rel kanan 6. Tombol ketujuh di rel kanan
+  membungkus rel 844x390 dan memperkecil kertas (PRD-84 P6 gagal: kertas 0,30 dari jendela, batas 0,34). Ketiganya
+  ada di tombol "Main" (bintang emas, pojok kanan atas kertas) yang membuka satu dialog berisi tiga tombol berlabel.
+- F8: efek tekan memakai `dunia-sakuga.js` yang sudah ada (lihat N37). Vignette tipis dan cahaya lampu malam (langkah
+  pipeline 8) digambar di kanvas.
+
+Batas jujur:
+- Di headless, jarak bingkai saat menghitung 59-83 ms p95 pada CPU 4x, sedangkan JS-nya hanya 8-9 ms. Sisanya raster
+  perangkat lunak headless (profil: 2,4 dtk "(program)" dari 2,5 dtk). Ini bukan ukuran perangkat. Karena itu N38
+  mengukur JS, dan bandingan beban yang sama menunjukkan tidak ada regresi.
+

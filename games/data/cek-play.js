@@ -2,7 +2,7 @@
  *   ingat  picture span forward, backward, then Corsi blocks (CekCore.span rules, CekIngat sequences)
  *   cepat  "Sama atau beda?" for 85 s (CekCepat pairs); value = right answers per minute
  *   angka  dot sets (CekAngka.dots, shown 1.5 s then covered by a cloud), number line, story sums (ladder)
- * Each island: a short intro per part, practice with full feedback, scored items with only the neutral tap (api.tapped).
+ * Each island: a short intro per part, practice with full feedback, scored items marked green/red (api.tapped).
  * api comes from cek-page (st, item, later, hint, trail, finish, next, feedback, tapped, lock, shown, since).
  */
 ;(function (W) {
@@ -93,7 +93,7 @@
     a.lock(true)
     var right = it.got.every(function (x, i) { return x === it.want[i] }), ms = a.since()
     if (it.practice) { st.practiced = true; a.feedback(right, $('stage')); if (!right) a.hint('Belum tepat. Tidak apa-apa, ayo mulai.'); return a.later(a.next, 1500) }
-    st.ms.push(Math.round(ms / it.want.length)); C.spanAnswer(st.span, right, ms); a.tapped(); a.later(a.next, 500)
+    st.ms.push(Math.round(ms / it.want.length)); C.spanAnswer(st.span, right, ms); a.tapped(right, $('stage')); a.later(a.next, right ? 700 : 1100)
   }
 
   // ---------- Cepat ----------
@@ -117,7 +117,7 @@
         if (a.lock() || a.since() < 300) return; a.lock(true)
         var right = (b.getAttribute('data-v') === '1') === it.same
         if (it.practice) { st.prac++; a.feedback(right, b); return a.later(a.next, right ? 800 : 1700) }
-        st.ms.push(a.since()); if (right) st.right++; else st.wrong++; a.tapped(); a.later(a.next, 120)
+        st.ms.push(a.since()); if (right) st.right++; else st.wrong++; a.tapped(right, b); a.later(a.next, 120)   // timed: the stage flash carries the mark
       }
     })
     a.shown()
@@ -172,7 +172,7 @@
   function after (a, right, btn) {   // one answer in Angka: practice gets feedback, scored only the neutral tap
     var st = a.st(), it = a.item()
     if (it.practice) { st.practiced = true; a.feedback(right, btn); return a.later(a.next, right ? 900 : 1900) }
-    st.ms.push(a.since()); st.k++; a.tapped(); a.later(a.next, 300)
+    st.ms.push(a.since()); st.k++; a.tapped(right, btn); a.later(a.next, right ? 600 : 1000)
   }
   function drawDots (a, it, prac) {
     it.practice = prac; a.setItem(it)

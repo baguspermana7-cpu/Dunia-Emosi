@@ -201,6 +201,10 @@
 .mcq-btn.right,.mcq-btn.show{background:#e8f5e8;color:#2f6b2f;border-color:#4ade80;-webkit-text-stroke:0;box-shadow:0 5px 0 #84b884,0 0 0 4px #fbbf24,0 0 22px rgba(74,222,128,.7)}
 .mcq-btn.right{animation:mcq-pop .4s cubic-bezier(.23,1,.32,1)}
 .mcq-btn.bad{animation:mcq-shake .4s ease}
+/* owner 2026-12-14: solid green for the right answer, solid red for a wrong pick, in every game. The pale marks above
+   were the same paint as option 3 (#e8f5e8) and nearly option 2's (#fce8e8). */
+.mcq-btn.right,.mcq-btn.right:nth-child(n),.mcq-btn.show,.mcq-btn.show:nth-child(n){background:#15803d;color:#fff;border-color:#bbf7d0;-webkit-text-stroke:0}
+.mcq-btn.bad,.mcq-btn.bad:nth-child(n),.mcq-btn.bad.dim{background:#b3261e;color:#fff;border-color:#fecaca;-webkit-text-stroke:0;opacity:1;box-shadow:0 5px 0 #6e1410,0 0 0 4px #fecaca}
 @keyframes mcq-shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}50%{transform:translateX(8px)}80%{transform:translateX(-5px)}}
 .mcq.win .mcq-plank{animation:mcq-glow .6s ease-out}
 @keyframes mcq-glow{0%{box-shadow:0 0 0 3px #fbbf24,0 0 26px rgba(251,191,36,.35)}40%{box-shadow:0 0 0 5px #4ade80,0 0 60px rgba(74,222,128,.8)}100%{box-shadow:0 0 0 3px #fbbf24,0 0 26px rgba(251,191,36,.35)}}

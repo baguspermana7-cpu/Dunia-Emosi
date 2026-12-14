@@ -5,6 +5,8 @@
 //      with "Perkiraan: 2.000 kata" and start at Kata umum 4; no made-up word and no "kata buatan" text anywhere
 //   A2 "Mulai sesi hari ini" plays 20 new words from level 4 on, none seen before, and the session ends
 //   A3 after it: 20 words are in the review schedule, the map says "Sesi hari ini selesai", and both survive a reload
+//   A5 (owner 2026-12-14) every test word has a listen button with a clip; after a tap the right meaning turns green
+//      (.right) and a wrong pick red (.wrong), the result line says Benar / Belum tepat, then the next word follows
 //   A4 0 page errors, 0 speechSynthesis calls, 0 sideways scroll, every visible button of the panel and the test >= 48 px
 // at 390x844 and 844x390
 import puppeteer from 'puppeteer'
@@ -38,14 +40,23 @@ try {
 
     // A1: the size test with real taps
     await p.click('#kv-place'); await p.waitForSelector('[data-place]')
-    let n = 0, tooSmall = new Set(s0), shape = null, fake = 0
+    let n = 0, tooSmall = new Set(s0), shape = null, fake = 0, mute = [], marks = [], wrongDone = false
     for (;;) {
       if (!(await p.$('#kv-done[hidden]'))) break
       const it = await p.evaluate(() => { const w = document.querySelector('.kv-en').textContent, b = window.EnglishBank.lookup(w); return { w, level: b ? b.level : 0, answer: b ? b.id : null, opts: [...document.querySelectorAll('[data-place]')].map(e => e.dataset.place), text: document.getElementById('kv-lesson').innerText } })
       if (!it.answer) fake++
       if (n === 0) { (await small(p)).forEach(x => tooSmall.add(x)); shape = it }
-      const pick = it.level <= 3 ? it.answer : ''
+      const say = await p.evaluate(() => { const b = document.querySelector('#kv-stage .kv-say'); return !!(b && window.EnglishAudio[b.dataset.say.toLowerCase()]) })
+      if (!say) mute.push(it.w)
+      // one wrong pick on level 4 (scores 0 there like "Belum tahu", so the estimate law below is unchanged)
+      const wrong = !wrongDone && it.level === 4 ? it.opts.find(o => o && o !== it.answer) : null
+      if (wrong) wrongDone = true
+      const pick = wrong || (it.level <= 3 ? it.answer : '')
       await p.evaluate(v => [...document.querySelectorAll('[data-place]')].find(e => e.dataset.place === v).click(), pick); n++
+      const m = await p.evaluate((ans, pk) => { const by = v => [...document.querySelectorAll('[data-place]')].find(e => e.dataset.place === v), fb = document.getElementById('kv-fb')
+        return { right: !!(by(ans) && by(ans).classList.contains('right')), wrong: pk ? !!(by(pk) && by(pk).classList.contains('wrong')) : null, fb: fb && !fb.hidden ? fb.innerText : '' } }, it.answer, pick && pick !== it.answer ? pick : '')
+      marks.push({ w: it.w, kind: pick === it.answer ? 'right' : pick ? 'wrong' : 'skip', ...m })
+      await p.waitForFunction(prev => !document.getElementById('kv-done').hidden || ((document.querySelector('.kv-en') || {}).textContent !== prev), { timeout: 5000 }, it.w)
       if (n > 60) break
     }
     await p.waitForSelector('#kv-done:not([hidden])')
@@ -55,6 +66,10 @@ try {
       `A1 ${tag}: the first item "${shape && shape.w}" asks "Apa artinya?" with ${shape && shape.opts.filter(o => o).length} meanings (${shape && shape.opts.filter(o => o).join(' / ')}) + "Belum tahu"`)
     ok(n === 40 && !fake && !/kata buatan/i.test(body + (shape ? shape.text : '')) && r.place && r.place.known === 2000 && r.place.start === 4 && /2\.000 kata/.test(r.h),
       `A1 ${tag}: ${n} taps (want 40, stopped after level 5), made-up words ${fake}; "${r.h}", start Kata umum ${r.place && r.place.start}`)
+
+    const badMark = marks.filter(x => !x.right || (x.kind === 'wrong' && !x.wrong) || !(x.kind === 'right' ? /Benar/ : x.kind === 'wrong' ? /Belum tepat/ : /./).test(x.fb))
+    ok(!mute.length && !badMark.length && marks.some(x => x.kind === 'wrong'),
+      `A5 ${tag}: ${n - mute.length}/${n} test words have a listen button with a clip${mute.length ? ' (none: ' + mute.slice(0, 5).join(' ') + ')' : ''}; ${marks.length - badMark.length}/${marks.length} answers marked (right meaning green, wrong pick red, result line)${badMark.length ? ' first bad ' + JSON.stringify(badMark[0]) : ''}; a wrong pick tried ${marks.some(x => x.kind === 'wrong')}`)
 
     // A2: today's session
     await p.click('#kv-next'); await p.waitForFunction(() => window.__kosakata.adult().les && window.__kosakata.adult().les.daily)

@@ -169,3 +169,18 @@ dialog::backdrop { background: #211611c9; }
   .dpad { gap: 2px; }
   .fine summary, #corak, #clear { padding-inline: 5px; font-size: 14px; }
 }
+
+/* PRD-88 F6: the challenge card inside the reading box */
+.readout .challenge { font-size: 14px; font-weight: 800; color: var(--sun); opacity: 1; }
+.readout .challenge[hidden] { display: none; }
+/* PRD-88 88-3/88-4: Belah, Musik and Tantangan live behind one "Main" button on the paper (the rails are full: a
+   seventh button wraps the 844x390 view rail and shrinks the paper, PRD-84 P6) */
+.play-fab { position: absolute; top: 8px; right: 8px; width: 52px; height: 52px; z-index: 2; background: var(--sun); color: #2b1d14; border: 2px solid var(--ink); border-radius: 16px; }
+.play-fab[aria-pressed="true"] { box-shadow: 0 0 0 4px var(--sun); }
+.main-items { display: grid; gap: 10px; padding: 12px; }
+.main-items button { display: grid; grid-template-columns: 40px 1fr; grid-template-rows: auto auto; column-gap: 10px; align-items: center; text-align: left; min-height: 64px; padding: 8px 12px; }
+.main-items button svg { grid-row: span 2; width: 34px; height: 34px; }
+.main-items button span { font-weight: 800; font-size: 17px; }
+.main-items button small { font-size: 13px; opacity: .85; }
+.main-items button[aria-pressed="true"] { background: var(--sun); color: #2b1d14; }
+.main-items button span, .main-items button small { justify-self: start; text-align: left; }

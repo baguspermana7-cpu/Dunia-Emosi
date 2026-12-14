@@ -2,9 +2,11 @@
  * saving, Perkiraan IQ, Papan Juara Otak. Items come from CekPola / CekBentuk / CekKata (ladder islands, here) and
  * CekPlay (Ingat, Cepat, Angka flows). Saved per child under avatarScoped 'cek-kemampuan' =
  *   { res: { isle: [prev, last] }, stars: { isle: best }, best: { iq, islands, at }, pause: {...} }
- * Scored items give NO right/wrong feedback (standard test practice, so the estimate stays honest): only a neutral
- * tap sound, the progress trail and owl cheers that never depend on the answer. Practice items and the end of an
- * island get the full effects (sparkles, cues, celebration).
+ * Owner 2026-12-14 ("Saat jawab harusnya ada indikasi hijau atau merah ... Kamu itu sangat tidak konsisten"): every
+ * scored answer is marked too: the right choice green, a wrong pick red, the stage edge flashes green or red. The
+ * score is unchanged (the answer is recorded before the mark); only the pause before the next item grows, and the
+ * timed Cepat island keeps its short pause so its rate stays comparable. Practice items and the end of an island
+ * keep the full effects (sparkles, cues, celebration).
  */
 ;(function (W) {
   'use strict'
@@ -213,8 +215,15 @@
     var r = D.querySelector('#stage [data-right]'); if (r) r.classList.add('right')
     hint('Lihat, yang ini jawabannya.')
   }
-  function tapped () {   // every scored answer: neutral sound, trail, owl cheer every 5 (never depends on the answer)
-    U.sfx('click'); st.n++
+  function mark (right, btn) {   // every scored answer: green on the right choice, red on a wrong pick, stage edge flash
+    U.sfx(right ? 'correct' : 'wrong')
+    var stg = $('stage'); if (stg) { stg.classList.remove('cek-ok', 'cek-no'); void stg.offsetWidth; stg.classList.add(right ? 'cek-ok' : 'cek-no') }
+    var r = D.querySelector('#stage [data-right]'); if (r) r.classList.add('right')
+    if (btn && !right && btn !== stg && btn.tagName === 'BUTTON') btn.classList.add('wrong')
+  }
+  function tapped (right, btn) {   // every scored answer: its mark, trail, owl cheer every 5
+    if (right != null) mark(right, btn); else U.sfx('click')
+    st.n++
     if (W.CekSea) W.CekSea.tide(Math.min(1, st.n / 16))   // PRD-54 A4: the tide rises with answers given, never with right ones
     if (st.n % 5 === 0) U.cheer()
   }
@@ -222,7 +231,7 @@
     if (lock || Date.now() - shownAt < 300) return; lock = true
     var ms = Date.now() - shownAt, s = st.sess
     if (item.practice) { C.answer(s, right, ms); feedback(right, btn); return later(next, right ? 900 : 1900) }
-    st.ms.push(ms); C.answer(s, right, ms); tapped(); later(next, 250)
+    st.ms.push(ms); C.answer(s, right, ms); tapped(right, btn); later(next, right ? 600 : 1000)
   }
   function choices (list, ans, draw, cls) {
     return '<div class="' + cls + '" role="group" aria-label="Pilihan">' + list.map(function (c, i) {

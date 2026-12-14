@@ -15,7 +15,7 @@ const BASE = (process.env.QA_BASE || 'http://127.0.0.1:8089').replace(/\/$/, '')
 const sleep = ms => new Promise(r => setTimeout(r, ms))
 let pass = 0, fail = 0
 const ok = (c, m) => { if (c) pass++; else fail++; console.log((c ? '  ok ' : '  ✗ ') + m) }
-const GAMES = [['pokemon-birds', 'g19'], ['pokemon-run', 'g23'], ['pokemon-bawah-laut', 'g24']]
+const GAMES = [['pokemon-birds', 'g19'], ['pokemon-run', 'g23'], ['pokemon-bawah-laut', 'g24']].filter(([g]) => !process.env.QA_GAMES || process.env.QA_GAMES.split(',').includes(g))
 
 const b = await puppeteer.launch({ headless: 'new', args: ['--no-sandbox', '--disable-audio-output', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] })
 async function open (game, id, level, [w, h], errs) {
@@ -81,6 +81,7 @@ for (const [game, id] of GAMES) {
     let seed = 7, rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647
     const t0 = Date.now(), phases = new Set()
     let shot = false, taps = 0
+    const wrongMarks = []   // owner 2026-12-14: a wrong pick turns solid red (it used to fade like the other options)
     while (Date.now() - t0 < 180000) {
       const st = await p.evaluate(() => window.BossRound && BossRound.state())
       if (!st || !st.on) break
@@ -88,12 +89,17 @@ for (const [game, id] of GAMES) {
       const btns = await p.$$('#boss-round .br-c:not(.ok):not(.no)')
       if (btns.length < 2) { await sleep(150); continue }
       const labels = await Promise.all(btns.map(x => x.evaluate(e => e.textContent.trim())))
+      st.answer = await p.evaluate(() => BossRound.state().answer)   // the question may have changed since st was read
+      if (!labels.includes(String(st.answer))) { await sleep(150); continue }
       const right = rnd() < 0.7
       let i = right ? labels.indexOf(st.answer) : labels.findIndex(l => l !== st.answer)
       if (i < 0) i = 0
       if (SH && !shot && st.phase === 2) { shot = true; fs.mkdirSync(SH, { recursive: true }); await p.screenshot({ path: path.join(SH, `boss-${game}-${size[0]}x${size[1]}.png`) }) }
       const bx = await btns[i].boundingBox(); if (!bx) { await sleep(150); continue }
       await p.touchscreen.tap(bx.x + bx.width / 2, bx.y + bx.height / 2); taps++
+      const taken = await p.evaluate(n => BossRound.state().asked > n, st.asked)   // a tap during the answer lock is not an answer
+      const mark = taken && labels[i] !== st.answer ? await btns[i].evaluate(e => { if (!e.isConnected) return null; const c = (getComputedStyle(e).backgroundColor.match(/\d+/g) || []).map(Number); return c[0] > 150 && c[1] < 80 && c[2] < 80 && getComputedStyle(e).opacity === '1' ? true : e.className + ' ' + getComputedStyle(e).backgroundColor + ' ' + getComputedStyle(e).opacity }) : null
+      if (mark !== null) wrongMarks.push(mark)   // null: not a wrong answer, or the next question already replaced it
       await sleep(400)
     }
     const secs = Math.round((Date.now() - t0) / 1000)
@@ -101,6 +107,7 @@ for (const [game, id] of GAMES) {
     const end = await p.evaluate(() => ({ boss: !!document.getElementById('boss-round'), st: BossRound.state(), saves: window.__saves.map(s => s.slice(0, 2).join(':')), over: (typeof S !== "undefined" && !!S.gameOver) }))
     ok(!end.boss && end.st.hp === 0 && phases.size === 3 && secs <= 180, `L2 ${tag}: boss beaten in ${secs} s with ${end.st.right}/${end.st.asked} right (${taps} taps), phases ${[...phases].join(',')}`)
     ok(end.saves.length === 1 && end.saves[0] === id + ':10' && end.over, `L3 ${tag}: saved once after the boss (${end.saves.join(',')}), win screen ${end.over}`)
+    ok(wrongMarks.length > 0 && wrongMarks.every(m => m === true), `L5 ${tag}: wrong picks marked solid red ${wrongMarks.filter(m => m === true).length}/${wrongMarks.length} ${wrongMarks.filter(m => m !== true).slice(0, 2).join(' | ')}`)
     ok(!errs.length, `L4 ${tag}: page errors ${errs.slice(0, 2).join(' | ') || 0}`)
     await c.close()
   }

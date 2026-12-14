@@ -24,6 +24,11 @@ if (process.argv.includes('--words')) {
   process.exit(0)
 }
 const read = p => { try { return JSON.parse(fs.readFileSync(path.join(root, p), 'utf8')) } catch (e) { return {} } }
+// owner 2026-12-14: the Kosakata size test's spoken sample (tools/vocab/10-place-audio-words.mjs) is spoken too
+const place = (() => { try { return JSON.parse(fs.readFileSync(path.join(root, 'tools/english-place-words.json'), 'utf8')) } catch (e) { return [] } })()
+for (const k of place) if (!list.includes(k)) list.push(k)
+list.sort()
+for (const k of place) words.add(k)
 const g27 = read('assets/spelling/audio/verified.json'), own = read('assets/english/audio/verified.json')
 const sha = p => crypto.createHash('sha1').update(fs.readFileSync(path.join(root, p))).digest('hex')
 const out = {}

@@ -336,11 +336,19 @@
     if (u) V.play('../' + u + (TOKEN ? '?v=' + TOKEN : ''), { force: !!force })   // a missing or blocked clip is silence, never an error
   }
   var EAR = '<svg aria-hidden="true" class="u-icon" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 8.5a5 5 0 010 7"/></svg>'
+  // owner 2026-12-14 ("Suara itu harusnya utk 1 kalimat"): after an answer the whole sentence is spoken when it has a
+  // clip checked by Whisper (PRD-75 clips); the key-word button stays beside it. Without a sentence clip: the word.
   function offerHear (row) {
-    var w = String(row.kw || '').toLowerCase()
-    if (!AUD[w]) return
-    $('en-fb').insertAdjacentHTML('beforeend', '<button type="button" class="u-btn en-hear" id="en-hear" data-hear="' + esc(w) + '">' + EAR + '<span>Dengar: <span class="en-hear-w" lang="en">' + esc(w) + '</span></span></button>')
-    if (V.autoplay(state.mode !== 'dewasa')) hear(w)
+    var w = String(row.kw || '').toLowerCase(), mine = L && L.list[L.i], auto = V.autoplay(state.mode !== 'dewasa')
+    if (AUD[w]) $('en-fb').insertAdjacentHTML('beforeend', '<button type="button" class="u-btn en-hear" id="en-hear" data-hear="' + esc(w) + '">' + EAR + '<span>Dengar: <span class="en-hear-w" lang="en">' + esc(w) + '</span></span></button>')
+    sha12(row.en).then(function (k) {
+      if (!L || L.list[L.i] !== mine || !$('en-fb') || $('en-hear-s')) return   // the child already moved on
+      if (k && sentKeys()[k]) {
+        var b = '<button type="button" class="u-btn en-hear en-hear-s" id="en-hear-s" data-sent="' + k + '">' + EAR + '<span>Dengar kalimatnya</span></button>'
+        var wb = $('en-hear'); if (wb) wb.insertAdjacentHTML('beforebegin', b); else $('en-fb').insertAdjacentHTML('beforeend', b)
+        if (auto) V.play('../assets/english/audio/sentences/' + k + '.webm')
+      } else if (auto && AUD[w]) hear(w)
+    })
   }
   /* PRD-75 (owner 2026-12-07: "soalnya sulit perlu di kasih hint tapi bentuknya suara aja. Jadi sekalian belajar
      listening"): a compose question offers its English sentence as sound only, never as text. The button shows only
@@ -549,6 +557,7 @@
   $('en-check').addEventListener('click', function () { answer(response()) })
   $('en-fb').addEventListener('click', function (e) {
     var b = e.target.closest('[data-hear]'); if (b) hear(b.dataset.hear, true)
+    var sb = e.target.closest('[data-sent]'); if (sb) hearSentence(sb.dataset.sent)
     var m = e.target.closest('[data-mean]'), out = $('en-rk-mean')
     if (m && out) { out.innerHTML = '<b lang="en">' + esc(E.stripPunct(m.textContent)) + '</b> = ' + esc(meaningOf(m.textContent)); [].forEach.call($('en-fb').querySelectorAll('[data-mean]'), function (x) { x.setAttribute('aria-pressed', String(x === m)) }) }
   })

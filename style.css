@@ -1703,10 +1703,10 @@ body:has(#screen-result.active) .achievement-toast.show { transform:translate(-5
   background: rgba(255,255,255,0.10) !important;
 }
 
-/* Correct state — soft mint glow + green letter chip */
+/* Correct state — solid green + green letter chip (owner 2026-12-14, PRD-89: one green/red for every game) */
 .sci-choice.correct {
-  background: rgba(16,185,129,0.18) !important;
-  border-color: rgba(110,231,183,0.65) !important;
+  background: #15803d !important;
+  border-color: #bbf7d0 !important;
   box-shadow: 0 12px 36px rgba(16,185,129,0.35),
               0 0 0 1px rgba(110,231,183,0.45),
               inset 0 1px 0 rgba(255,255,255,0.18) !important;
@@ -1724,18 +1724,18 @@ body:has(#screen-result.active) .achievement-toast.show { transform:translate(-5
   100% { transform: scale(1); }
 }
 
-/* Wrong state — soft amber (NOT harsh red) + shake */
+/* Wrong state — solid red + shake (owner 2026-12-14, PRD-89: the old soft amber read as "not marked") */
 .sci-choice.wrong {
-  background: rgba(251,146,60,0.16) !important;
-  border-color: rgba(253,186,116,0.55) !important;
+  background: #b3261e !important;
+  border-color: #fecaca !important;
   box-shadow: 0 12px 32px rgba(251,146,60,0.28),
               inset 0 1px 0 rgba(255,255,255,0.10) !important;
   animation: sciWrongShake 420ms ease !important;
 }
 .sci-choice.wrong::before {
   content: '✕' !important;
-  background: linear-gradient(140deg, #FB923C, #C2410C) !important;
-  box-shadow: 0 4px 14px rgba(251,146,60,0.50),
+  background: linear-gradient(140deg, #dc2626, #991b1b) !important;
+  box-shadow: 0 4px 14px rgba(220,38,38,0.50),
               inset 0 1px 0 rgba(255,255,255,0.30) !important;
 }
 @keyframes sciWrongShake {
@@ -7466,10 +7466,10 @@ button:disabled, [aria-disabled="true"] {
   background: rgba(255,255,255,0.10) !important;
 }
 
-/* Correct state — soft mint glow + green letter chip */
+/* Correct state — solid green + green letter chip (owner 2026-12-14, PRD-89: one green/red for every game) */
 .mq-choice.correct {
-  background: rgba(16,185,129,0.18) !important;
-  border-color: rgba(110,231,183,0.65) !important;
+  background: #15803d !important;
+  border-color: #bbf7d0 !important;
   box-shadow: 0 12px 36px rgba(16,185,129,0.35),
               0 0 0 1px rgba(110,231,183,0.45),
               inset 0 1px 0 rgba(255,255,255,0.18) !important;
@@ -7487,18 +7487,18 @@ button:disabled, [aria-disabled="true"] {
   100% { transform: scale(1); }
 }
 
-/* Wrong state — soft amber (NOT harsh red) + shake */
+/* Wrong state — solid red + shake (owner 2026-12-14, PRD-89: the old soft amber read as "not marked") */
 .mq-choice.wrong {
-  background: rgba(251,146,60,0.16) !important;
-  border-color: rgba(253,186,116,0.55) !important;
+  background: #b3261e !important;
+  border-color: #fecaca !important;
   box-shadow: 0 12px 32px rgba(251,146,60,0.28),
               inset 0 1px 0 rgba(255,255,255,0.10) !important;
   animation: mqWrongShake 420ms ease !important;
 }
 .mq-choice.wrong::before {
   content: '✕' !important;
-  background: linear-gradient(140deg, #FB923C, #C2410C) !important;
-  box-shadow: 0 4px 14px rgba(251,146,60,0.50),
+  background: linear-gradient(140deg, #dc2626, #991b1b) !important;
+  box-shadow: 0 4px 14px rgba(220,38,38,0.50),
               inset 0 1px 0 rgba(255,255,255,0.30) !important;
 }
 @keyframes mqWrongShake {
@@ -8652,3 +8652,11 @@ body:has(#settings-overlay[style*="flex"]) .dcine { visibility: hidden; }
 .set-done { width: 100%; min-height: 52px; margin-top: 4px; border: 0; border-radius: 14px; background: var(--kp-primary); color: #fff;
   font: 400 19px/1 var(--font-display); letter-spacing: .3px; cursor: pointer; box-shadow: 0 4px 0 var(--kp-primary-press); }
 .set-done:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--kp-primary-press); }
+
+/* Owner 2026-12-14 ("tidak konsisten"): every answer in every game is marked SOLID green when right and SOLID red when
+   picked wrong (PRD-89). The move buttons and drop slots had half-transparent fills, weaker than the options around
+   them; .sci-choice is changed in place above. */
+.g13c-move-btn.correct { background: #15803d; border-color: #bbf7d0; color: #fff; }
+.g13c-move-btn.wrong { background: #b3261e; border-color: #fecaca; color: #fff; }
+.g15-slot.correct { background: #15803d; border-color: #bbf7d0; }
+.g15-slot.wrong { background: #b3261e; border-color: #fecaca; }
