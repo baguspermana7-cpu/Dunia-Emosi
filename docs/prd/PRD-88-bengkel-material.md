@@ -1136,3 +1136,122 @@ Pemilik: "tambahkan palet warna putih dan hitam, ungu terang dll, kasih tanda + 
 | Hukum | Klaim | Merah dulu |
 |---|---|---|
 | N30 | Pot + (minimal 48 px) membuka dialog berisi 5-7 warna, termasuk Putih, Hitam, dan Ungu terang. Memilih Putih lalu mengetuk kertas menaruh balok yang pikselnya putih (min RGB >= 225, selisih kanal <= 12) dan tetap putih setelah muat ulang. | v65.99e: tidak ada `#pot-more` |
+
+## 18. Gaya balok bernilai, lebih interaktif, efek (permintaan pemilik 2026-12-14, rancangan; belum dikerjakan)
+
+### 18.0 Permintaan
+
+Pemilik mengirim empat pesan:
+1. "Improve more UIUX-nya, lebih interaktif, lebih bagus dan ada fitur-fitur yang bagus pada game balok."
+2. Komentar yang sama untuk game lain (Duel Kartu, Stinky Dirty, kereta, balapan Blippi, Mojo) berlaku juga di sini:
+   - partikel, elemen, cahaya, dan detail shader;
+   - VFX tombol gaya sakuga (2026-11-17);
+   - pipeline visual 8 langkah (2026-12-06).
+3. Sebuah riset gaya serial balok angka (warna, gerak, cahaya), dengan pesan "jangan merusak, tidak semua
+   diimplementasi, ambil yang bagus-bagus".
+4. Lembar 100 wajah serial itu, dengan permintaan untuk dipotong dan dimasukkan sebagai wajah tambahan.
+
+### 18.1 Batas isi (tetap, PRD-62 bagian 0 dan PRD-82 bagian 0)
+
+Lembar 100 wajah itu adalah karakter milik pembuat serialnya. Wajah dari lembar itu tidak dipotong, tidak dijiplak,
+dan tidak digambar ulang ke dalam game. Ini juga berlaku untuk ciri yang menandai tokoh serial:
+- satu mata besar untuk angka 1;
+- satu warna tetap per angka (1 merah, 2 jingga, 3 kuning, dan seterusnya) beserta kode hex komunitasnya;
+- aksesori khas per angka, misalnya rambut pelangi untuk 7, kacamata kotak, atau mahkota bergerigi;
+- nama tokoh.
+
+Yang boleh diambil adalah prinsip umum mainan balok dan pendidikan matematika. Prinsip seperti ini tidak dimiliki
+siapa pun, misalnya: 1 kotak = 1, garis antarunit, cahaya lembut, bayangan lantai, pampat saat mendarat, menghitung
+maju, persegi, tangga, dan pasangan genap.
+
+Wajah tambahan tetap dibuat dari bagian vektor sendiri (17.2 sudah menambah 12 tokoh, total 36 wajah).
+
+### 18.2 Analisa riset gaya: yang diambil dan yang tidak
+
+| # | Butir riset | Keputusan | Wujud di Bengkel |
+|---|---|---|---|
+| G1 | 1 kotak = 1 unit, skala seragam | Ambil (sudah) | Satu sel = satu kotak; tidak berubah |
+| G2 | Garis antarunit dalam satu balok panjang supaya bisa dihitung | Ambil | Lekuk tipis di setiap batas sel pada stempel multi-sel (Petak 2-17), dari `--bb-seam`, terlihat siang dan malam |
+| G3 | Bevel tumpul dan highlight tepi halus, material semi-doff | Ambil | Sel digambar dengan bevel 4 sisi: atas terang, bawah gelap, sudut membulat 12 % sel. Tanpa kilau kaca |
+| G4 | Bayangan lembut di lantai | Ambil | Elips bayangan di bawah setiap kolom yang menyentuh tanah, makin samar bila balok makin tinggi |
+| G5 | Latar terang dan bersih, tidak bersaing dengan balok | Ambil (sudah: kertas krem) | Kisi lantai diperhalus; tidak ada dekorasi baru di kertas |
+| G6 | Satuan pekat, kelompok sepuluh lebih lembut (nilai tempat) | Ambil sebagai bantuan hitung, bukan sebagai warna tokoh | Papan baca menulis "1 puluhan 3 satuan" untuk tokoh 13 kotak; tidak mengubah warna balok |
+| G7 | Satu warna tetap per angka 1-10 dan kelipatan 10 | Tidak | Warna tetap pilihan anak lewat pot |
+| G8 | Wajah di blok teratas | Ambil (sudah) | Wajah ditempel di mana pun anak mau; tokoh menoleh ke jari |
+| G9 | Lengan situasional, kaki kecil | Ambil (sudah, 17.1 menempel) | Tetap |
+| G10 | Squash and stretch saat mendarat | Ambil (88g) | Pampat 120 ms setelah jatuh |
+| G11 | Snap saat dua bagian bergabung | Ambil | Fitur F3 |
+| G12 | Antisipasi sebelum hasil | Ambil | Jeda 120 ms dan tarikan 4 % sebelum gabung, belah, dan perayaan bentuk |
+| G13 | Kilau minimal saat bentuk khusus | Ambil | Fitur F2, maksimal 12 partikel |
+| G14 | Kamera stabil, zoom lembut ke detail | Ambil | Tengah dan Besar meluncur 240 ms (sudah ada `glide`); tidak ada kamera bergerak sendiri |
+| G15 | Menghitung maju | Ambil | Fitur F1 |
+| G16 | Subitizing, persegi n x n, persegi panjang baris x kolom, tangga, ganjil dan genap, pelengkap 10, setengah dan dua kali | Ambil | Fitur F2 dan F4 |
+| G17 | Bunyi pop, slide, chime selaras gerak | Ambil | Nada per kotak saat menghitung naik satu langkah tangga nada |
+| G18 | Koreografi musik | Ambil, ringan | Fitur F5 |
+| G19 | Isometrik 3D | Tidak | Kanvas 2D datar tetap; kedalaman hanya dari bevel dan bayangan (aturan performa tablet) |
+| G20 | Lingkungan bernama dari serial | Tidak | Tidak ada |
+
+### 18.3 Fitur interaktif baru
+
+| Fitur | Perilaku | Alat / pemicu |
+|---|---|---|
+| F1 Hitung | Mengetuk tokoh (alat Cap, ketukan tanpa geser di tubuhnya) membuat setiap kotak menyala satu per satu, dari bawah-kiri ke atas-kanan. Angka 1..n muncul di tengah kotak, 160 ms per kotak (90 ms bila n > 20). Nada naik setiap kotak. Tokoh menyebut hasil di papan baca: "13 kotak: 1 puluhan 3 satuan". Mulut tokoh bergerak selama hitungan. | Ketuk tokoh; tidak menaruh balok di atasnya |
+| F2 Bentuk ajaib | Setelah setiap perubahan, kelompok balok diperiksa. Persegi n x n (n >= 2), persegi panjang a x b, tangga 1..k (k >= 3), dan pasangan genap. Bentuk baru memicu kilau 8-12 partikel dari sudut bentuk dan label 1,6 detik, misalnya "Persegi 3 x 3 = 9" atau "Tangga 1 + 2 + 3 = 6". Setiap jenis bentuk memberi lencana pertama kali. | Otomatis |
+| F3 Gabung dan belah | Alat Menara yang menjatuhkan satu tokoh tepat menempel tokoh lain menggabungkan keduanya. Tampilannya: tarikan 4 %, snap, satu wajah tetap (yang lebih tinggi), dan label "5 + 3 = 8". Alat baru "Belah" (rel kiri) membelah tokoh di garis tengah kolom atau baris. Kedua bagian bergeser 1 sel menjauh, bagian tanpa wajah mendapat wajah siap pakai acak, dan label berbunyi "8 = 4 + 4". | Alat Menara, alat Belah |
+| F4 Genap atau ganjil | Ketukan dua kali pada tokoh menata ulang tampilan (bukan data) menjadi pasangan 2 per baris selama 2 detik. Sisa satu kotak bergoyang. Labelnya "Genap" atau "Ganjil, sisa 1". Setelah itu tampilan kembali. | Ketuk dua kali |
+| F5 Pesta | Tombol baru Musik di rel kanan. Lagu pendek 8 ketuk (WebAudio, tanpa berkas) dan semua tokoh melompat bergantian per ketuk. Tekan lagi untuk berhenti. Gerak dikurangi: tidak melompat, hanya lagu. | Tombol Musik |
+| F6 Tantangan kecil | Kartu tantangan opsional di papan baca, misalnya "Buat persegi 2 x 2", "Buat tangga 3", "Buat 10 dengan dua tokoh". Bentuk yang terdeteksi F2 menyelesaikannya. Tidak ada waktu dan tidak ada gagal. | Tombol bintang yang sudah ada |
+| F7 Wajah ikut emosi | Tokoh yang baru dibelah tampak kaget sebentar. Tokoh yang baru digabung tampak senang. Saat dihitung, tokoh berbicara (mulut terbuka-tutup). | Otomatis |
+
+### 18.4 Efek, cahaya, dan partikel (komentar lintas game)
+
+Pipeline 8 langkah (2026-12-06) dijalankan pada kanvas Bengkel, urut, satu langkah satu ukur performa:
+
+1. Blokir bentuk: lapisan kanvas tetap (kertas, bayangan, balok, wajah, efek, UI).
+2. Warna dasar: pot tetap, ditambah 17.6.
+3. Cahaya kunci: dari kiri atas, 30 derajat. Sisi atas dan kiri sel +10 % L, sisi bawah dan kanan -14 % L.
+4. Bayangan dan oklusi: bayangan lantai G4, dan gelap 8 % di sudut dalam tempat dua balok bersentuhan.
+5. Tekstur: serat halus 3 % pada muka sel dari satu pola kanvas 64 px yang dicache.
+6. Highlight tepi: garis 1 px L +22 % di tepi atas tiap sel (G3).
+7. Efek: partikel debu saat mendarat (88g), kilau F2, cincin tekan tombol F8.
+8. Polesan akhir: vignette tipis di tepi kertas (opacity 0,06) dan cahaya mode malam dari lampu meja.
+
+F8, VFX tombol (2026-11-17, gaya sakuga):
+- Setiap tombol Bengkel mendapat ledakan tekan 220 ms: cincin yang meluas dari titik sentuh dan 4 garis kecepatan
+  pendek.
+- Efek digambar di satu kanvas lapisan atas, tidak dengan elemen DOM per tombol.
+- Efek berjalan dengan transform dan opacity saja, dan dimatikan untuk gerak dikurangi.
+- Tanpa warna putih murni (aturan garis putih). Cincin memakai emas `--gc-gold-2`.
+
+Anggaran:
+- Semua efek berbagi satu loop rAF yang sudah ada (`live()`), maksimal 30 fps saat diam.
+- Partikel maksimal 40 sekaligus.
+- Sel yang dibevel dicache per (warna, corak, ukuran zoom) ke kanvas kecil, jadi biaya bevel sekali per warna, bukan
+  per bingkai.
+- N20/N21 (bagian 11) tetap berlaku: diam <= 350 ms/detik pada CPU 4x.
+
+### 18.5 Hukum (gate `qa-prd88-bengkel-material.mjs`)
+
+| Hukum | Klaim | Merah dulu |
+|---|---|---|
+| N31 | Lembar wajah serial tidak dipakai: tidak ada berkas gambar baru di `assets/bengkel-balok` atau `games/assets/bengkel-balok` (`git diff --stat` 0 gambar), wajah tetap dari kode vektor | Mutasi: tambah png wajah, gate gagal |
+| N32 | Garis antarunit dan bevel: pada Petak 5, piksel di batas antarsel berbeda >= 12 L dari tengah sel; muka atas sel lebih terang dari muka bawah >= 8 L; bayangan lantai ada di bawah balok di tanah dan tidak ada di bawah balok melayang | v65.99f: Petak 5 satu warna rata |
+| N33 | Hitung: ketukan tokoh 13 kotak memunculkan angka 1..13 berurutan (seam `BengkelView.counting()`), 13 nada naik (pembungkus audio), papan baca "13 kotak: 1 puluhan 3 satuan", tidak ada balok baru | v65.99f: ketukan menaruh balok |
+| N34 | Bentuk ajaib: 4 kotak 2x2 -> label "Persegi 2 x 2 = 4" dan <= 12 partikel; tangga 1+2+3 -> "Tangga 1 + 2 + 3 = 6"; 2x3 -> "Persegi panjang 2 x 3 = 6"; bentuk yang sama tidak dirayakan dua kali berturut-turut | v65.99f: tidak ada label |
+| N35 | Gabung dan belah: tokoh 5 dijatuhkan menempel tokoh 3 -> 1 tokoh, 1 wajah, label "5 + 3 = 8"; Belah tokoh 8 -> 2 tokoh 4 dan 4, masing-masing berwajah, label "8 = 4 + 4"; satu urungkan mengembalikan keadaan sebelumnya identik | v65.99f: tidak ada alat Belah |
+| N36 | Genap/ganjil dan Pesta: ketuk dua kali tokoh 7 -> "Ganjil, sisa 1", data stamps tidak berubah; Musik -> 8 ketuk, setiap tokoh melompat >= 1 kali; dengan gerak dikurangi tidak ada lompatan | v65.99f: tidak ada |
+| N37 | VFX tombol: menekan setiap tombol rel memulai tepat 1 ledakan (seam `BengkelView.fx()`), selesai <= 260 ms, 0 elemen DOM baru, 0 piksel putih murni; gerak dikurangi -> 0 ledakan | v65.99f: tidak ada |
+| N38 | Performa: N20 dan N21 tetap lulus setelah 18.4; 40 partikel + 3 tokoh menghitung, CPU 4x, p95 bingkai <= 34 ms | diukur di fase 88-1 |
+
+### 18.6 Fase
+
+| Fase | Isi | Hukum |
+|---|---|---|
+| 88-1 Cahaya dan bevel | Pipeline langkah 1-6 di kanvas, cache sel, bayangan lantai, garis antarunit | N31, N32, N38 |
+| 88-2 Hitung dan bentuk | F1, F2, F7, lencana bentuk | N33, N34 |
+| 88-3 Gabung dan belah | F3, alat Belah, label persamaan | N35 |
+| 88-4 Ritme | F4, F5, F6 | N36 |
+| 88-5 VFX | F8, langkah pipeline 7-8 | N37, N38 |
+
+Urutan setelah 88-0: 88-1 sampai 88-5, kemudian fase material lama 88a-88g. 88a menunggu berkas token dari
+PRD-87 87a. Setiap fase memakai resep rilis yang sama dan screenshot yang dilihat sendiri.
