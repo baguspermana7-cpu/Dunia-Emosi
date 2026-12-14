@@ -114,10 +114,11 @@
     cheek: { blush: 'Merona', none: 'Tanpa pipi', freckles: 'Bintik', nose: 'Hidung bulat', plaster: 'Plester' }
   }
   // PRD-88 17.2: the new parts' names
-  Object.assign(PART_NAMES.eye, { heart: 'Hati', sparkle: 'Berbinar', dot: 'Titik', bold: 'Tegas' })
+  Object.assign(PART_NAMES.eye, { heart: 'Hati', sparkle: 'Berbinar', dot: 'Titik', bold: 'Tegas', shades: 'Kacamata hitam', bigsmall: 'Besar kecil' })
   Object.assign(PART_NAMES.mouth, { bunny: 'Gigi kelinci', laugh: 'Tertawa', frown: 'Cemberut', mustache: 'Kumis', whistle: 'Siul' })
-  Object.assign(PART_NAMES.brow, { thick: 'Tebal' })
-  Object.assign(PART_NAMES.topper, { spiky: 'Rambut jabrik', beanie: 'Kupluk', hardhat: 'Helm proyek', antenna: 'Antena' })
+  Object.assign(PART_NAMES.brow, { thick: 'Tebal', wavy: 'Bergelombang' })
+  Object.assign(PART_NAMES.topper, { spiky: 'Rambut jabrik', beanie: 'Kupluk', hardhat: 'Helm proyek', antenna: 'Antena', tophat: 'Topi tinggi', bowler: 'Topi bundar', beret: 'Baret', ranger: 'Topi rimba' })
+  Object.assign(PART_NAMES.cheek, { clown: 'Hidung badut' })
   const FACE_PRESETS = [
     ['round', 'grin', 'raised', 'none', 'Riang'], ['sleepy', 'smile', 'none', 'none', 'Teduh'],
     ['round', 'o', 'raised', 'none', 'Penasaran'], ['round', 'o', 'furrowed', 'none', 'Kaget'],
@@ -137,15 +138,27 @@
     ['round', 'bunny', 'raised', 'none', 'Kelinci', 'blush'], ['heart', 'smile', 'none', 'flower', 'Penyayang', 'blush'],
     ['round', 'frown', 'tilted', 'none', 'Sedih', 'none'], ['wink', 'laugh', 'raised', 'none', 'Tertawa', 'blush'],
     ['oval', 'whistle', 'straight', 'beanie', 'Bersiul', 'freckles'], ['sparkle', 'o', 'raised', 'none', 'Berbinar', 'blush'],
-    ['bold', 'smile', 'straight', 'spiky', 'Petualang', 'freckles'], ['dot', 'cat', 'none', 'beanie', 'Lucu', 'nose']
+    ['bold', 'smile', 'straight', 'spiky', 'Petualang', 'freckles'], ['dot', 'cat', 'none', 'beanie', 'Lucu', 'nose'],
+    // PRD-88 18.7: general parts drawn in our own vectors
+    ['shades', 'grin', 'none', 'bowler', 'Keren', 'none'], ['round', 'smile', 'wavy', 'tophat', 'Pesulap', 'blush'],
+    ['bigsmall', 'o', 'raised', 'none', 'Heran', 'none'], ['oval', 'grin', 'straight', 'beret', 'Pelukis', 'blush'],
+    ['round', 'laugh', 'wavy', 'none', 'Badut', 'clown'], ['sleepy', 'smile', 'thick', 'ranger', 'Penjelajah', 'freckles']
   ].map(([eye, mouth, brow, topper, name, cheek]) => ({ parts: cheek ? { eye, mouth, brow, topper, cheek } : { eye, mouth, brow, topper }, name }))
   const CALM = { blink: 1, pupil: 0, brow: 0, open: 0, mood: 'calm', spin: 0 }
   const TAU = Math.PI * 2
   const GOLD = '#f59e0b', SKY = '#2f86d6', GREEN = '#22c55e', ROSE = '#ff7d94', MOUTH = '#7a1730'
   const HEART = '#e0405a', HAIR = '#6b4423', SKIN_LID = '#e3cfa8'   // PRD-88 17.2
+  const HAT = '#2e2925', BERET = '#c0392b', RANGER = '#3e6b34'   // PRD-88 18.7
 
   function drawEye(g, style, side, x, y, a, look) {
-    const r = .155
+    if (style === 'shades') {   // PRD-88 18.7: dark rounded lenses with a bridge; they hide the blink
+      g.fillStyle = INK; g.strokeStyle = INK; g.lineWidth = .04
+      g.beginPath(); g.roundRect(x - .15, y - .1, .3, .2, .07); g.fill()
+      g.fillStyle = 'rgba(255, 236, 190, .55)'; g.beginPath(); g.ellipse(x - .06, y - .045, .05, .022, -.4, 0, TAU); g.fill()
+      if (side < 0) { g.beginPath(); g.moveTo(x + .15, y - .03); g.quadraticCurveTo(.5, y - .08, x + .25, y - .03); g.stroke() }
+      return
+    }
+    const r = .155 * (style === 'bigsmall' ? (side < 0 ? 1.28 : .74) : 1)
     g.strokeStyle = INK; g.lineWidth = .05
     if (a.mood === 'happy' || (style === 'wink' && side > 0)) {   // a closed, smiling arc
       g.beginPath(); g.arc(x, y + .07, .12, Math.PI * 1.1, Math.PI * 1.9); g.stroke()
@@ -202,7 +215,8 @@
     const by = y - .21 - a.brow * .06, w = .1
     g.strokeStyle = INK; g.lineWidth = style === 'thick' ? .1 : .05
     g.beginPath()
-    if (style === 'thick') { g.moveTo(x - w * 1.1, by + .01); g.quadraticCurveTo(x, by - .03, x + w * 1.1, by + .01) }
+    if (style === 'wavy') { g.lineWidth = .06; g.moveTo(x - w * 1.1, by + .02); g.bezierCurveTo(x - w * .4, by - .06, x + w * .1, by + .06, x + w * 1.1, by - .01) }
+    else if (style === 'thick') { g.moveTo(x - w * 1.1, by + .01); g.quadraticCurveTo(x, by - .03, x + w * 1.1, by + .01) }
     else if (style === 'straight') { g.moveTo(x - w, by); g.lineTo(x + w, by) }
     else if (style === 'raised') { g.moveTo(x - w, by + .03); g.quadraticCurveTo(x, by - .05, x + w, by + .03) }
     else if (style === 'tilted') { g.moveTo(x - w, by - side * .04); g.lineTo(x + w, by + side * .04) }
@@ -303,6 +317,20 @@
         g.beginPath(); g.moveTo(.5 + d * .12, .04); g.lineTo(.5 + d * .2, -.2); g.stroke()
         g.beginPath(); g.arc(.5 + d * .2, -.22, .05, 0, TAU); g.fillStyle = d < 0 ? ROSE : GOLD; g.fill(); g.stroke()
       }
+    } else if (style === 'tophat') {   // PRD-88 18.7: a tall hat with a gold band
+      g.fillStyle = HAT; g.rect(.33, -.36, .34, .38); g.fill(); g.stroke()
+      g.fillStyle = GOLD; g.fillRect(.33, -.06, .34, .06)
+      g.beginPath(); g.ellipse(.5, .03, .3, .055, 0, 0, TAU); g.fillStyle = HAT; g.fill(); g.stroke()
+    } else if (style === 'bowler') {   // a round crown on a short brim
+      g.fillStyle = HAT; g.arc(.5, .03, .2, Math.PI, TAU); g.closePath(); g.fill(); g.stroke()
+      g.beginPath(); g.ellipse(.5, .04, .29, .05, 0, 0, TAU); g.fill(); g.stroke()
+    } else if (style === 'beret') {   // a soft flat cap leaning to one side, with a stalk
+      g.fillStyle = BERET; g.ellipse(.43, .02, .3, .11, -.12, 0, TAU); g.fill(); g.stroke()
+      g.beginPath(); g.moveTo(.43, -.09); g.lineTo(.47, -.16); g.stroke()
+    } else if (style === 'ranger') {   // a wide-brimmed hat with a feather
+      g.fillStyle = RANGER; g.moveTo(.3, .02); g.quadraticCurveTo(.33, -.22, .5, -.2); g.quadraticCurveTo(.67, -.22, .7, .02); g.closePath(); g.fill(); g.stroke()
+      g.beginPath(); g.ellipse(.5, .04, .36, .06, 0, 0, TAU); g.fill(); g.stroke()
+      g.fillStyle = GOLD; g.beginPath(); g.ellipse(.68, -.12, .035, .12, .5, 0, TAU); g.fill(); g.stroke()
     } else if (style === 'headband') {
       g.lineCap = 'butt'
       g.beginPath(); g.moveTo(.13, .17); g.quadraticCurveTo(.5, -.1, .87, .17)
@@ -331,6 +359,7 @@
       drawBrow(g, p.brow, side, x, y, a)
     }
     drawMouth(g, p.mouth, a)
+    if (cheek === 'clown') { g.fillStyle = '#e0302a'; g.strokeStyle = INK; g.lineWidth = .04; g.beginPath(); g.arc(.5, .56, .1, 0, TAU); g.fill(); g.stroke(); g.fillStyle = 'rgba(255, 236, 190, .7)'; g.beginPath(); g.arc(.47, .52, .03, 0, TAU); g.fill() }
     if (cheek === 'nose') { g.fillStyle = ROSE; g.strokeStyle = INK; g.lineWidth = .04; g.beginPath(); g.arc(.5, .56, .065, 0, TAU); g.fill(); g.stroke() }
     drawTopper(g, p.topper, a)
   }

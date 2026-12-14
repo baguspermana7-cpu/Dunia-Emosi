@@ -1255,3 +1255,28 @@ Anggaran:
 
 Urutan setelah 88-0: 88-1 sampai 88-5, kemudian fase material lama 88a-88g. 88a menunggu berkas token dari
 PRD-87 87a. Setiap fase memakai resep rilis yang sama dan screenshot yang dilihat sendiri.
+
+### 18.7 Bagian wajah umum (dirilis v65.99-20261214d)
+
+Dari lembar wajah pemilik hanya diambil benda umum yang tidak menandai tokoh mana pun. Semuanya digambar ulang
+sebagai vektor sendiri.
+
+Bagian baru:
+- Mata: Kacamata hitam, Besar kecil.
+- Alis: Bergelombang.
+- Hiasan kepala: Topi tinggi, Topi bundar, Baret, Topi rimba.
+- Pipi: Hidung badut.
+
+Tokoh siap pakai baru: Keren, Pesulap, Heran, Pelukis, Badut, Penjelajah. Total sekarang 42 wajah siap pakai.
+
+Jumlah pilihan Racik:
+
+| Bagian | Pilihan |
+|---|---|
+| Mata | 12 |
+| Mulut | 11 |
+| Alis | 7 |
+| Hiasan kepala | 15 |
+| Pipi | 6 |
+
+Bukti: N28 dan qa-prd82 K1 diperbarui dan lulus. Hash gambar 24 wajah lama tetap `e7099e561d`.

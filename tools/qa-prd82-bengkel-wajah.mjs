@@ -91,7 +91,7 @@ for (const name of ['games/bengkel-balok.html', 'games/bengkel-balok.js', 'games
 try {
   // K1 the button, the sheet and the parts it offers
   await fresh()
-  await law('K1', 'Wajah button (>= 48 px), 36 ready faces, 10 eyes / 11 mouths / 6 brows / 11 toppers / 5 cheeks, counting none (PRD-88 17.2)', async () => {
+  await law('K1', 'Wajah button (>= 48 px), 42 ready faces, 12 eyes / 11 mouths / 7 brows / 15 toppers / 6 cheeks, counting none (PRD-88 17.2, 18.7)', async () => {
     const box = await page.$eval('#wajah', element => { const r = element.getBoundingClientRect(); return [r.width, r.height, element.textContent.trim()] })
     need(box[0] >= 48 && box[1] >= 48, 'Wajah button is ' + box[0] + 'x' + box[1])
     await tapButton('wajah')
@@ -99,11 +99,11 @@ try {
     await sleep(250)
     await page.screenshot({ path: path.join(shots, 'sheet-presets-1000x657.png') })
     const presets = await page.$$eval('#face-presets button', buttons => buttons.length)
-    need(presets === 36, presets + ' ready faces, want 36')
+    need(presets === 42, presets + ' ready faces, want 42')
     await (await page.$('#face-tab-mix')).tap()
     await sleep(200)
     const parts = await page.evaluate(() => Object.fromEntries(['eyes', 'mouths', 'brows', 'toppers', 'cheeks'].map(k => [k, document.querySelectorAll('#mix-' + k + ' button').length])))
-    need(parts.eyes === 10 && parts.mouths === 11 && parts.brows === 6 && parts.toppers === 11 && parts.cheeks === 5, 'parts ' + JSON.stringify(parts) + ' (brows, toppers and cheeks include "none")')
+    need(parts.eyes === 12 && parts.mouths === 11 && parts.brows === 7 && parts.toppers === 15 && parts.cheeks === 6, 'parts ' + JSON.stringify(parts) + ' (brows, toppers and cheeks include "none")')
     await page.screenshot({ path: path.join(shots, 'sheet-mix-1000x657.png') })
     return presets + ' ready faces; parts ' + JSON.stringify(parts)
   })

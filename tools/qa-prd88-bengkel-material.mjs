@@ -91,7 +91,7 @@ await law('N27', 'arms and legs join the body on L, T and stair shapes', async (
   return 'largest gap per shape: ' + out.join(', ')
 })
 
-await law('N28', 'faces: 36 named presets, every new part offered, every option looks different', async () => {
+await law('N28', 'faces: 42 named presets, every new part offered, every option looks different', async () => {
   await fresh()
   await press('#wajah')
   await page.waitForFunction(() => document.getElementById('face-dialog').open); await sleep(250)
@@ -99,17 +99,17 @@ await law('N28', 'faces: 36 named presets, every new part offered, every option 
   const legacy = hash(presets.slice(0, 24).map(p => p.png).join(''))
   await page.$eval('#face-tab-mix', element => element.click()); await sleep(150)
   const rows = await page.$$eval('.mix-choices', rows => rows.map(row => ({ id: row.id, n: row.children.length, png: [...row.querySelectorAll('canvas')].map(c => c.toDataURL()), labels: [...row.children].map(b => b.getAttribute('aria-label')) })))
-  const want = { 'mix-eyes': 10, 'mix-mouths': 11, 'mix-brows': 6, 'mix-toppers': 11, 'mix-cheeks': 5 }
+  const want = { 'mix-eyes': 12, 'mix-mouths': 11, 'mix-brows': 7, 'mix-toppers': 15, 'mix-cheeks': 6 }   // 17.2 + 18.7
   if (process.env.QA_SHOTS) { await page.screenshot({ path: path.join(shots, 'n28-racik.png') }); await page.$eval('#face-tab-presets', e => e.click()); await sleep(150); await page.screenshot({ path: path.join(shots, 'n28-presets.png') }) }
-  need(presets.length === 36, presets.length + ' presets (need 36)')
-  need(new Set(presets.map(p => p.name)).size === 36, 'preset names repeat')
+  need(presets.length === 42, presets.length + ' presets (need 42)')
+  need(new Set(presets.map(p => p.name)).size === 42, 'preset names repeat')
   for (const [id, n] of Object.entries(want)) {
     const row = rows.find(r => r.id === id)
     need(row && row.n === n, id + ': ' + (row ? row.n : 0) + ' options (need ' + n + ')')
     need(new Set(row.png).size === n, id + ': ' + (n - new Set(row.png).size) + ' options draw the same picture')
     need(new Set(row.labels).size === n, id + ': labels repeat')
   }
-  return '36 presets, options ' + Object.entries(want).map(([k, n]) => k.slice(4) + ' ' + n).join(', ') + ' all distinct; first 24 presets picture hash ' + legacy + ' (must equal v65.99d)'
+  return '42 presets, options ' + Object.entries(want).map(([k, n]) => k.slice(4) + ' ' + n).join(', ') + ' all distinct; first 24 presets picture hash ' + legacy + ' (must equal v65.99d)'
 })
 
 await law('N29', 'stamp and pattern choices in a pop-up, no left-right arrows, targets >= 48 px', async () => {

@@ -10,11 +10,11 @@
   // PRD-82: the parts a face is made of. 'none' is allowed for brows, toppers and cheeks only.
   // PRD-88 17.2 (owner 2026-12-14, "karakter yang bervariasi"): more parts and a cheek part; a face without one is 'blush'.
   const FACE_PARTS = {
-    eye: ['round', 'oval', 'sleepy', 'wink', 'star', 'glasses', 'heart', 'sparkle', 'dot', 'bold'],
+    eye: ['round', 'oval', 'sleepy', 'wink', 'star', 'glasses', 'heart', 'sparkle', 'dot', 'bold', 'shades', 'bigsmall'],
     mouth: ['smile', 'grin', 'o', 'tongue', 'cat', 'flat', 'bunny', 'laugh', 'frown', 'mustache', 'whistle'],
-    brow: ['none', 'straight', 'raised', 'tilted', 'furrowed', 'thick'],
-    topper: ['none', 'hat', 'cap', 'crown', 'flower', 'propeller', 'headband', 'spiky', 'beanie', 'hardhat', 'antenna'],
-    cheek: ['blush', 'none', 'freckles', 'nose', 'plaster']
+    brow: ['none', 'straight', 'raised', 'tilted', 'furrowed', 'thick', 'wavy'],
+    topper: ['none', 'hat', 'cap', 'crown', 'flower', 'propeller', 'headband', 'spiky', 'beanie', 'hardhat', 'antenna', 'tophat', 'bowler', 'beret', 'ranger'],
+    cheek: ['blush', 'none', 'freckles', 'nose', 'plaster', 'clown']
   }
   const SCALE_MIN = 0.4, SCALE_MAX = 2
   const GROUND_Y = 3   // PRD-86: the top edge of the ground row; blocks rest on row GROUND_Y - 1
