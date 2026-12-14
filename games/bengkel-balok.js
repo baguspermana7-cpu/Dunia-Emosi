@@ -1804,7 +1804,7 @@
     if (!cells.length) throw new Error('Stempel kosong')
     if (entry.file && typeof entry.file === 'string' && /^[a-z0-9_-]+\.(svg|png|webp)$/i.test(entry.file)) {
       const image = new Image()
-      image.onload = render
+      image.onload = () => { shelf(); render() }   // the shelf thumbnail was drawn before the picture arrived
       image.onerror = () => notice('Gambar stempel tidak dapat dimuat')
       image.src = 'assets/bengkel-balok/' + entry.file
       drawAssets.set(entry.key, image)
