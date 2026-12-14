@@ -1280,3 +1280,15 @@ Jumlah pilihan Racik:
 | Pipi | 6 |
 
 Bukti: N28 dan qa-prd82 K1 diperbarui dan lulus. Hash gambar 24 wajah lama tetap `e7099e561d`.
+
+### 18.8 Tiga puluh wajah yang benar-benar beda (owner 2026-12-14)
+
+Owner: "Lebih bervariasi dan diverse bener2 berbeda tambahkan 20-30 variasi wajah". Hasil:
+- 30 preset baru, total 72. Semua karakter orisinal, tanpa nomor.
+- Bagian baru:
+  - mata: pusing (spiral), kacamata selam, penutup mata, topeng, tiga mata, mata silang;
+  - mulut: taring, gugup (zig-zag), robot, berjenggot, senyum miring, ompong;
+  - hiasan kepala (14): telinga kucing, beruang, kelinci, tanduk, lingkaran cahaya, topi koki, koboi, bajak laut (tanpa tengkorak), penyihir, helm viking, topi pesta, tunas, headphone, topi wisuda;
+  - pipi: kumis kucing, keringat, air mata, pipi bintang.
+- Hukum N28 sekarang menuntut 72 gambar preset yang semuanya berbeda (hash piksel), bukan hanya nama berbeda. Hitungan bagian: 18/17/7/29/10.
+- Anggaran K15 naik dari 450 ke 520 node. Alasannya: tambahan 60 tombol, masing-masing tombol + kanvas. Terukur 474 node.

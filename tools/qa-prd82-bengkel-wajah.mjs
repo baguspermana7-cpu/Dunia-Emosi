@@ -91,7 +91,7 @@ for (const name of ['games/bengkel-balok.html', 'games/bengkel-balok.js', 'games
 try {
   // K1 the button, the sheet and the parts it offers
   await fresh()
-  await law('K1', 'Wajah button (>= 48 px), 42 ready faces, 12 eyes / 11 mouths / 7 brows / 15 toppers / 6 cheeks, counting none (PRD-88 17.2, 18.7)', async () => {
+  await law('K1', 'Wajah button (>= 48 px), 72 ready faces, 18 eyes / 17 mouths / 7 brows / 29 toppers / 10 cheeks, counting none (PRD-88 17.2, 18.7, 18.8)', async () => {
     const box = await page.$eval('#wajah', element => { const r = element.getBoundingClientRect(); return [r.width, r.height, element.textContent.trim()] })
     need(box[0] >= 48 && box[1] >= 48, 'Wajah button is ' + box[0] + 'x' + box[1])
     await tapButton('wajah')
@@ -99,11 +99,11 @@ try {
     await sleep(250)
     await page.screenshot({ path: path.join(shots, 'sheet-presets-1000x657.png') })
     const presets = await page.$$eval('#face-presets button', buttons => buttons.length)
-    need(presets === 42, presets + ' ready faces, want 42')
+    need(presets === 72, presets + ' ready faces, want 72')
     await (await page.$('#face-tab-mix')).tap()
     await sleep(200)
     const parts = await page.evaluate(() => Object.fromEntries(['eyes', 'mouths', 'brows', 'toppers', 'cheeks'].map(k => [k, document.querySelectorAll('#mix-' + k + ' button').length])))
-    need(parts.eyes === 12 && parts.mouths === 11 && parts.brows === 7 && parts.toppers === 15 && parts.cheeks === 6, 'parts ' + JSON.stringify(parts) + ' (brows, toppers and cheeks include "none")')
+    need(parts.eyes === 18 && parts.mouths === 17 && parts.brows === 7 && parts.toppers === 29 && parts.cheeks === 10, 'parts ' + JSON.stringify(parts) + ' (brows, toppers and cheeks include "none")')
     await page.screenshot({ path: path.join(shots, 'sheet-mix-1000x657.png') })
     return presets + ' ready faces; parts ' + JSON.stringify(parts)
   })
@@ -452,7 +452,7 @@ try {
 
   // K15 performance budget: one canvas, few DOM nodes, frames keep coming with a dozen living faces
   await fresh()
-  await law('K15', 'budget: <= 450 DOM nodes with the sheet open, >= 15 frames a second with 12 living faces (headless, software drawing)', async () => {
+  await law('K15', 'budget: <= 520 DOM nodes with the sheet open, >= 15 frames a second with 12 living faces (headless, software drawing)', async () => {
     const cells = Array.from({ length: 12 }, (_, i) => [i % 6 - 3, Math.floor(i / 6) * 2 - 1])
     await build(cells)
     await pickPreset('riang')
@@ -464,7 +464,9 @@ try {
     const nodes = await page.evaluate(() => document.querySelectorAll('*').length)
     await (await page.$('#face-close')).tap()
     need(living === 12, 'only ' + living + ' faces were placed')
-    need(nodes <= 450, nodes + ' DOM nodes with the sheet open')
+    // PRD-88 18.8 added 30 presets and 30 parts, each a button + its canvas (+120 nodes, 474 measured); the sheet
+    // still holds only what it shows, so the ceiling moves with it and nothing else
+    need(nodes <= 520, nodes + ' DOM nodes with the sheet open')
     need(fps >= 15, fps.toFixed(1) + ' frames a second')
     return '12 living faces: ' + fps.toFixed(0) + ' frames a second (page drawing, headless); ' + nodes + ' DOM nodes with the sheet open'
   })

@@ -542,13 +542,27 @@
     fitQueued = true
     requestAnimationFrame(function () { fitQueued = false; if (S.root && S.root.isConnected) fitText(S.root) })
   }
+  var fitMut = null
   function watchFit () {
+    // overlays (pick, promote, questions) are added after the render: watch what enters the root as well
+    if (fitMut && fitMut.root !== S.root) { fitMut.disconnect(); fitMut = null }   // the root is rebuilt on every open
+    if (!fitMut && typeof MutationObserver === 'function') {
+      fitMut = new MutationObserver(function (list) { if (list.some(function (m) { return m.addedNodes.length })) { observeText(); refitSoon() } })
+      fitMut.root = S.root
+      fitMut.observe(S.root, { childList: true, subtree: true })
+    }
+    observeText()
+    if (document.fonts && !watchFit.fonts) { watchFit.fonts = true; document.fonts.addEventListener('loadingdone', refitSoon) }   // any face that arrives later
+    if (document.fonts && document.fonts.status !== 'loaded') document.fonts.ready.then(refitSoon)
+  }
+  function observeText () {
     if (typeof ResizeObserver === 'function') {
       if (!fitWatch) fitWatch = new ResizeObserver(refitSoon)
       fitWatch.disconnect()
-      Array.prototype.forEach.call(S.root.querySelectorAll('.gk'), function (card) { fitWatch.observe(card) })
+      // watch the text boxes themselves: a sibling that grows (HP, evolution pips, a late icon) narrows them while the
+      // card keeps its size (CI 2026-12-14: Mega Charizard X at 320x568, box 58 px, text 72 px, never refitted)
+      Array.prototype.forEach.call(S.root.querySelectorAll('.gk-n, .gk-an, .gk-foot > span:first-child'), function (el) { fitWatch.observe(el) })
     }
-    if (document.fonts && document.fonts.status !== 'loaded') document.fonts.ready.then(refitSoon)
   }
 
   function coachTip (L) {
