@@ -208,6 +208,10 @@
 }
 @media (prefers-reduced-motion: reduce) {
   #gm-mode *, #gc-root * { animation-duration: 150ms !important; animation-iteration-count: 1 !important; transition-duration: 150ms !important; }
+  /* CI K12 (2026-12-14): the rule above gives EVERY element a 150 ms transition of "all", so the font size that
+     fitText writes slid in over 150 ms; fitText measured the old 16 px layout, shrank to its floor and the gate read
+     16 px mid-slide (Venusaur, Charizard cut). Fitted text and the hand it sizes never transition. */
+  #gc-root .gk-n, #gc-root .gk-an, #gc-root .gk-foot > span:first-child, #gc-root .gc-gym b, #gc-root .gc-who, #gc-root .gc-hand { transition: none !important; }
 }
 .gk-r i { display: inline-block; width: .95em; height: .95em; margin-left: .05em; clip-path: polygon(50% 0, 62% 36%, 100% 38%, 70% 60%, 82% 100%, 50% 76%, 18% 100%, 30% 60%, 0 38%, 38% 36%); background: linear-gradient(#FFF1B0, #F5B400); }
 .gk .gk-n, .gk .gk-an, .gk .gk-foot > span:first-child { display: block; }
