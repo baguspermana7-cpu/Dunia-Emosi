@@ -1225,6 +1225,7 @@
     for (const [name, id] of Object.entries(TOOL_BUTTON)) $(id).setAttribute('aria-pressed', name === tool)
     canvas.toggleAttribute('data-pan', tool === 'pan')
     canvas.dataset.tool = tool
+    document.querySelector('.readout').dataset.tool = tool   // PRD-88 7.4: the read-out's rim names the tool
     $('rotate').disabled = tool !== 'stamp'
     if (tool !== 'face') selectedFace = null
     render()
@@ -1252,10 +1253,26 @@
     clearTimeout(noticeTimer)
     const bar = $('notice')
     bar.textContent = message
+    place_notice(bar)
     bar.classList.remove('in'); void bar.offsetWidth; bar.classList.add('in')   // restarts the 160 ms rise (opacity + transform)
     noticeTimer = setTimeout(() => { bar.textContent = '' }, 2700)
   }
 
+  // PRD-88 7.5: the notice sits at the foot of the paper unless the building's screen box reaches there; then it
+  // goes to the top, under the read-out (data-at tells the gate which)
+  function place_notice(bar) {
+    const z = camera.zoom, cells = [...core.occupied(state).values()]
+    bar.dataset.at = 'bottom'; bar.style.removeProperty('top'); bar.style.removeProperty('bottom')
+    if (!cells.length) return
+    const top = Math.min(...cells.map(c => camera.y + c.y * z)), bottom = Math.max(...cells.map(c => camera.y + (c.y + 1) * z))
+    const left = Math.min(...cells.map(c => camera.x + c.x * z)), right = Math.max(...cells.map(c => camera.x + (c.x + 1) * z))
+    const r = bar.getBoundingClientRect(), w = canvas.getBoundingClientRect(), nb = { top: r.top - w.top, bottom: r.bottom - w.top, left: r.left - w.left, right: r.right - w.left }
+    const meets = b => b.top < bottom && b.bottom > top && b.left < right && b.right > left
+    if (!meets(nb)) return
+    const ro = document.querySelector('.readout').getBoundingClientRect(), y = Math.round(ro.bottom - w.top + 6), h = r.height
+    if (meets({ top: y, bottom: y + h, left: nb.left, right: nb.right })) return   // both meet: stay at the foot
+    bar.dataset.at = 'top'; bar.style.top = y + 'px'; bar.style.bottom = 'auto'
+  }
   // PRD-84: a polite live region for screen readers, apart from the visible notice (what a face just did)
   function say(message) { $('announce').textContent = message }
   const partWords = parts => 'mata ' + PART_NAMES.eye[parts.eye].toLowerCase() + ', mulut ' + PART_NAMES.mouth[parts.mouth].toLowerCase() +
@@ -2196,8 +2213,17 @@
   }
 
   // the shelf: the active stamp with its two neighbours on each side, drawn in the current colour
+  // PRD-88 7.2a: the right rail's spare room shows the stamp that the next tap places; a tap opens the catalogue
+  function activeWell() {
+    const well = $('active-well'), entry = chosen()
+    if (!well || !entry) return
+    well.disabled = false
+    well.setAttribute('aria-label', 'Stempel sekarang: ' + entry.name + ', buka katalog')
+    well.replaceChildren(thumbnail(entry))
+  }
   function shelf() {
     if (!entries.length) return
+    activeWell()
     $('shelf-items').replaceChildren(...[-2, -1, 0, 1, 2].map(d => {
       const index = (active + d + entries.length * 2) % entries.length, entry = entries[index]
       const button = document.createElement('button'), name = document.createElement('span')
@@ -2398,6 +2424,7 @@
     $('zoom').oninput = () => zoomTo(Number($('zoom').value), { x: width / 2, y: height / 2 })
     $('hue').oninput = $('brightness').oninput = () => ink(sliderHue(Number($('hue').value)), Number($('brightness').value))
     $('catalogue').onclick = () => { openFolder(null); catalogue.showModal(); DuniaPageMute.tick() }
+    $('active-well').onclick = () => $('catalogue').onclick()
     $('folders').onclick = () => openFolder(null)
     $('catalog-close').onclick = () => catalogue.close()
     $('save').onclick = () => { saveDialog.showModal(); DuniaPageMute.tick() }
@@ -2443,7 +2470,7 @@
   })
 
   globalThis.BengkelView = {   // PRD-88 test seams (N27 limbs, N33 counting, N34 shapes; 88a: color, paint for N1-N3)
-    color, paint, sliderHue,
+    color, paint, sliderHue, notice,
     limbs: () => living.map(body => ({ ...limbs(body), cells: body.cells.map(cell => [cell.x, cell.y]) })),
     counting: () => counting && { n: counting.n, shown: Math.min(counting.n, Math.floor((performance.now() - counting.t) / counting.step) + 1), said: counting.said },
     shape: () => ({ label: shapeChip ? shapeChip.text : '', last: lastShape, sparks: fx.filter(e => e.kind === 'sparkle').length * 10 }),

@@ -569,6 +569,179 @@ await law('N21', 'falling: 13 blocks fall one row at CPU 4x, frame JS p95 <= 24 
   return txt
 })
 
+// ---- PRD-88 88c: layout kept, no dead space, layers, press, notice placement ------------------------------------
+const SIZES88 = [[390, 844], [844, 390], [1280, 800], [800, 1280], [1000, 656]]
+const BASE88 = path.join(ROOT88, 'tools/qa-prd88-layout-baseline.json')
+const BOXES88 = () => {
+  const box = e => { if (!e) return null; const r = e.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)] }
+  const rails = [...document.querySelectorAll('.rail')]
+  return { header: box(document.querySelector('header')), railL: box(rails[0]), railR: box(rails[1]), world: box(document.getElementById('world')), readout: box(document.querySelector('.readout')), tray: box(document.querySelector('.tray')), shelf: box(document.querySelector('.shelf')), shelfItems: box(document.getElementById('shelf-items')), dpad: box(document.querySelector('.dpad')), pots: box(document.getElementById('pots')), order: [...document.querySelectorAll('button')].filter(b => !b.closest('dialog') && b.id !== 'active-well').map(b => b.id || b.getAttribute('aria-label') || '').join('|').length }
+}
+await law('N10', 'layout kept: header, both rails, the paper, read-out, tray, shelf and shelf items within 6 px of the v65.99x record at 5 sizes (d-pad and pots 10 px), the button order unchanged', async () => {
+  const now = {}
+  for (const [w, h] of SIZES88) { await fresh(w, h); now[w + 'x' + h] = await page.evaluate(BOXES88) }
+  if (process.env.QA_RECORD || !fs.existsSync(BASE88)) { fs.writeFileSync(BASE88, JSON.stringify(now, null, 1)); return 'recorded ' + Object.keys(now).length + ' sizes' }
+  const base = JSON.parse(fs.readFileSync(BASE88, 'utf8')), bad = []
+  for (const k in base) for (const part in base[k]) {
+    if (part === 'order') { if (base[k].order !== now[k].order) bad.push(k + ' button order'); continue }
+    const tol = part === 'dpad' || part === 'pots' ? 10 : 6, a = base[k][part], b = now[k][part]
+    if (!a || !b) { if (a !== b) bad.push(k + ' ' + part + ' missing'); continue }
+    const d = Math.max(...a.map((v, i) => Math.abs(v - b[i])))
+    if (d > tol) bad.push(k + ' ' + part + ' ' + d + ' px [' + a + '] -> [' + b + ']')
+  }
+  need(!bad.length, bad.length + ' boxes moved: ' + bad.slice(0, 4).join('; '))
+  return SIZES88.length + ' sizes within tolerance of the record'
+})
+
+await law('N9', 'no dead space: in each rail the space under the last button is <= 16 px or <= 5 % of the rail', async () => {
+  const out = [], bad = []
+  for (const [w, h] of [[390, 844], [844, 390], [1280, 800]]) {
+    await fresh(w, h)
+    const r = await page.evaluate(() => [...document.querySelectorAll('.rail')].map(rail => { const rr = rail.getBoundingClientRect(), last = Math.max(...[...rail.children].filter(c => c.getBoundingClientRect().height > 0).map(c => c.getBoundingClientRect().bottom)); return [Math.round(rr.bottom - last), Math.round(rr.height)] }))
+    r.forEach(([gap, hh], i) => { out.push(w + 'x' + h + (i ? ' right ' : ' left ') + gap + '/' + hh); if (gap > 16 && gap > hh * .05) bad.push(w + 'x' + h + (i ? ' right ' : ' left ') + gap + ' px of ' + hh) })
+  }
+  need(!bad.length, 'dead space: ' + bad.join('; '))
+  return out.join(', ')
+})
+
+// the outer lip of a box-shadow list: the largest y offset of a non-inset, unblurred shadow
+const LIP88 = String.raw`(cs => { let best = 0; for (const part of (v => { const o = []; let d = 0, c = ''; for (const ch of v) { if (ch === '(') d++; if (ch === ')') d--; if (ch === ',' && !d) { o.push(c); c = '' } else c += ch } o.push(c); return o })(cs.boxShadow)) { if (/inset/.test(part)) continue; const n = part.replace(/rgba?\([^)]*\)/g, '').match(/-?[\d.]+px/g); if (n && n.length >= 2 && parseFloat(n[2] || 0) === 0) best = Math.max(best, parseFloat(n[1])) } return best })`
+const PRESS88 = ['header button', '.rail button', '.dpad button', '.fine summary', '#corak', '#clear', '#save', '#shelf-items button', '#shelf-all']
+await law('N6', 'a clear press: every header, rail and tray button goes down >= 3 px and its lip shrinks >= 2 px while held, back within 200 ms of release', async () => {
+  const bad = [], seen = []
+  for (const [w, h] of [[390, 844], [1280, 800]]) {
+    await fresh(w, h)
+    // every match in DOM order (stable across a shelf re-render); hidden or disabled ones are skipped when their turn comes
+    const tagAll = () => page.evaluate(sel => [...document.querySelectorAll(sel.join(','))].map((b, i) => { b.dataset.qaPress = i; return i }), PRESS88)
+    const list = await tagAll()
+    for (const i of list) {
+      await tagAll()   // the shelf re-renders after a press: tag again, same order
+      const q = '[data-qa-press="' + i + '"]'
+      if (await page.$eval(q, b => b.disabled || b.getBoundingClientRect().width < 1 || !b.checkVisibility())) continue
+      const read = () => page.$eval(q, (b, lip) => { const cs = getComputedStyle(b), m = new DOMMatrix(cs.transform === 'none' ? undefined : cs.transform); return { id: b.id || b.getAttribute('aria-label') || b.textContent.trim().slice(0, 12), y: m.m42, lip: eval(lip)(cs) } }, LIP88)
+      const rest = await read(), box = await page.$eval(q, b => { const r = b.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2] })
+      await page.mouse.move(box[0], box[1]); await page.mouse.down(); await sleep(160)
+      const down = await read()
+      await page.mouse.up(); await sleep(200)
+      // a shelf item re-renders on select: read whatever button now sits under the same point
+      await page.evaluate(([x, y], i) => { const b = document.elementFromPoint(x, y)?.closest('button'); if (b) b.dataset.qaPress = i }, box, i)
+      const back = await read()
+      if (down.y - rest.y < 3 || rest.lip - down.lip < 2) bad.push(w + ' ' + rest.id + ' down ' + (down.y - rest.y).toFixed(1) + ' lip ' + rest.lip + '->' + down.lip)
+      if (Math.abs(back.y - rest.y) > .5 || back.lip !== rest.lip) bad.push(w + ' ' + rest.id + ' not back ' + back.y + ' lip ' + back.lip)
+      seen.push(rest.id)
+      if (await page.evaluate(() => { const any = document.querySelector('dialog[open], details[open]'); for (const d of document.querySelectorAll('dialog[open]')) d.close(); document.querySelectorAll('details[open]').forEach(d => d.open = false); return !!any })) await sleep(300)   // a closing dialog still takes the next press
+    }
+  }
+  need(!bad.length, bad.length + ' weak presses: ' + bad.slice(0, 5).join('; '))
+  return seen.length + ' presses at 2 sizes: down 3 px, lip 4 -> 1'
+})
+
+// text, and the rail labels drawn by ::after, against the real pixels under them (text made transparent for the shot)
+async function contrast88() {
+  const texts = await page.evaluate(() => {
+    const W = innerWidth, H = innerHeight, out = []
+    const rgb = c => c.match(/[\d.]+/g).map(Number)
+    const shown = e => { for (let x = e; x && x.nodeType === 1; x = x.parentElement) { const cs = getComputedStyle(x); if (cs.display === 'none' || cs.visibility === 'hidden' || +cs.opacity < .05) return false } return true }
+    for (const e of document.querySelectorAll('header *, .rail *, .readout *, #notice, .tray *')) {
+      if (/^(CANVAS|svg|path|SCRIPT)$/i.test(e.tagName) || e.closest('dialog') || (e.closest('details:not([open])') && !e.closest('summary')) || !shown(e)) continue
+      let own = ''; for (const n of e.childNodes) if (n.nodeType === 3) own += n.textContent
+      own = own.trim()
+      const r = e.getBoundingClientRect(); if (r.width < 1 || r.bottom <= 0 || r.top >= H) continue
+      if (own && /\p{L}|\p{N}/u.test(own)) { const cs = getComputedStyle(e), fs = parseFloat(cs.fontSize); out.push({ t: own.slice(0, 20), fg: rgb(cs.color), large: fs >= 24 || (fs >= 18.66 && +cs.fontWeight >= 700), box: [r.left + 2, r.top + 2, r.right - 2, r.bottom - 2].map(Math.round) }) }
+      if (e.dataset.label && getComputedStyle(e, '::after').content !== 'none') { const a = getComputedStyle(e, '::after'); out.push({ t: e.dataset.label, fg: rgb(a.color), large: false, box: [r.left + r.width / 2 - 14, r.bottom - 17, r.left + r.width / 2 + 14, r.bottom - 6].map(Math.round) }) }
+    }
+    return out.map(t => ({ ...t, box: [Math.max(0, t.box[0]), Math.max(0, t.box[1]), Math.min(W, t.box[2]), Math.min(H, t.box[3])] }))
+  })
+  const tag = await page.addStyleTag({ content: '*, *::after, *::before { color: transparent !important; text-shadow: none !important }' })
+  await sleep(120)
+  const png = await page.screenshot({ encoding: 'base64' })
+  await tag.evaluate(t => t.remove())
+  return page.evaluate(async (png, texts) => {
+    const img = new Image(); img.src = 'data:image/png;base64,' + png; await img.decode()
+    const c = document.createElement('canvas'); c.width = img.width; c.height = img.height
+    const g = c.getContext('2d'); g.drawImage(img, 0, 0)
+    const lin = v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4) }
+    const L = ([r, gg, b]) => .2126 * lin(r) + .7152 * lin(gg) + .0722 * lin(b)
+    return texts.map(t => {
+      const [x0, y0, x1, y1] = t.box; if (x1 - x0 < 1 || y1 - y0 < 1) return null
+      const d = g.getImageData(x0, y0, x1 - x0, y1 - y0).data, ls = []
+      for (let i = 0; i < d.length; i += 16) ls.push(L([d[i], d[i + 1], d[i + 2]]))
+      ls.sort((a, b) => a - b)
+      const bg = ls[ls.length >> 1], fg = L(t.fg)
+      return { t: t.t, ratio: (Math.max(bg, fg) + .05) / (Math.min(bg, fg) + .05), need: t.large ? 3 : 4.5 }
+    }).filter(Boolean)
+  }, png, texts)
+}
+await law('N8', 'contrast from rendered pixels: every text and rail label in the header, rails, read-out, notice and tray >= 4.5 (large 3), day and night, 3 sizes', async () => {
+  const bad = []; let n = 0, min = 99
+  for (const [w, h] of [[390, 844], [844, 390], [1280, 800]]) for (const night of [false, true]) {
+    await fresh(w, h)
+    if (night) await press('#night')
+    await page.evaluate(() => BengkelView.notice('Lencana baru: Pembangun'))
+    await press('#erase')   // a pressed (gold) rail button and the crimson read-out rim
+    for (const r of await contrast88()) { n++; min = Math.min(min, r.ratio); if (r.ratio < r.need) bad.push(w + 'x' + h + (night ? ' night ' : ' day ') + JSON.stringify(r.t) + ' ' + r.ratio.toFixed(2)) }
+  }
+  need(!bad.length, bad.length + ' low: ' + bad.slice(0, 6).join('; '))
+  return n + ' texts, lowest ' + min.toFixed(2)
+})
+
+await law('N11', 'layers: header, rails, read-out and the paper frame carry >= 2 background layers and an inset shadow (<= 4 each); header grain range <= 0.12 in 64x64; taps through the frame still place a block', async () => {
+  await fresh(1280, 800)
+  const parts = await page.evaluate(() => {
+    const top = (v => { const o = []; let d = 0, c = ''; for (const ch of v) { if (ch === '(') d++; if (ch === ')') d--; if (ch === ',' && !d) { o.push(c); c = '' } else c += ch } o.push(c); return o }), layers = v => v === 'none' ? 0 : top(v).length
+    const one = (name, e, pseudo) => { const cs = getComputedStyle(e, pseudo); return { name, bg: layers(cs.backgroundImage), sh: cs.boxShadow === 'none' ? 0 : top(cs.boxShadow).length, inset: /inset/.test(cs.boxShadow), pe: cs.pointerEvents } }
+    const ws = document.querySelector('.workspace')
+    const frame = one('frame', ws, '::after'), shade = one('frame', ws, '::before')
+    return [one('header', document.querySelector('header')), ...[...document.querySelectorAll('.rail')].map(r => one('rail', r)), one('readout', document.querySelector('.readout')), { ...frame, inset: shade.inset, sh: Math.max(frame.sh, shade.sh) }]
+  })
+  const bad = parts.filter(p => p.bg < 2 || p.bg > 4 || !p.inset || p.sh > 4 || (p.name === 'frame' && p.pe !== 'none')).map(p => p.name + ' bg ' + p.bg + ' shadows ' + p.sh + ' inset ' + p.inset + ' pe ' + p.pe)
+  await page.addStyleTag({ content: 'header > * { visibility: hidden !important }' }); await sleep(80)
+  const png = await page.screenshot({ encoding: 'base64', clip: { x: 640, y: 2, width: 64, height: 64 } })
+  const range = await page.evaluate(async png => {
+    const img = new Image(); img.src = 'data:image/png;base64,' + png; await img.decode()
+    const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; const g = c.getContext('2d'); g.drawImage(img, 0, 0)
+    const d = g.getImageData(0, 0, c.width, c.height).data, lin = v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4) }, ls = []
+    // the grain runs nearly upright (92 deg), the plank bevel top to bottom: the grain is the spread ALONG a row
+    let worst = 0
+    for (let y = 0; y < c.height; y++) { const row = []; for (let x = 0; x < c.width; x++) { const i = (y * c.width + x) * 4; row.push(.2126 * lin(d[i]) + .7152 * lin(d[i + 1]) + .0722 * lin(d[i + 2])) } worst = Math.max(worst, Math.max(...row) - Math.min(...row)) }
+    return worst
+  }, png)
+  await fresh(1280, 800)
+  const before = (await S()).stamps.length, r = await page.$eval('#world', e => e.getBoundingClientRect().toJSON()), { camera } = await S()
+  const col = Math.ceil(-camera.x / camera.zoom)
+  await page.touchscreen.tap(r.left + Math.max(2, camera.x + col * camera.zoom + 2), r.top + camera.y + 1.5 * camera.zoom); await sleep(120)
+  const after = (await S()).stamps.length
+  need(!bad.length, bad.join('; '))
+  need(range <= .12, 'header grain range ' + range.toFixed(3))
+  need(after === before + 1, 'tap 2 px inside the frame placed ' + (after - before) + ' blocks')
+  return parts.map(p => p.name + ' ' + p.bg + '/' + p.sh).join(', ') + '; grain ' + range.toFixed(3) + '; edge tap placed a block'
+})
+
+await law('N18', 'the notice never covers the building: 5 boxes on the floor, a badge notice, #notice misses every block cell at 5 sizes', async () => {
+  const bad = [], out = []
+  for (const [w, h] of SIZES88) {
+    await fresh(w, h)
+    await press('#stamp'); await cells([[-2, 2], [-1, 2], [0, 2], [1, 2], [2, 2]])
+    // pan until the building sits in the bottom 70 px of the paper, where the notice lives (the v65.98 failure)
+    const low = () => page.evaluate(() => { const s = JSON.parse(render_game_to_text()), w = document.getElementById('world').getBoundingClientRect(); return w.bottom - (w.top + s.camera.y + 3 * s.camera.zoom) })
+    let key = '#up', gap = await low()
+    for (let k = 0; k < 12 && gap > 40; k++) { await press(key); const g = await low(); if (g > gap && key === '#up') key = '#down'; gap = g }
+    need(gap <= 70, w + 'x' + h + ': could not bring the building to the foot (' + Math.round(gap) + ' px above it)')
+    await page.evaluate(() => BengkelView.notice('Lencana baru: Pembangun menara tinggi'))
+    await sleep(250)
+    const hit = await page.evaluate(() => {
+      const s = JSON.parse(render_game_to_text()), z = s.camera.zoom, w = document.getElementById('world').getBoundingClientRect(), n = document.getElementById('notice').getBoundingClientRect()
+      const boxes = []
+      for (const st of s.stamps) for (const [dx, dy] of st.cells || []) boxes.push([w.left + s.camera.x + (st.x + dx) * z, w.top + s.camera.y + (st.y + dy) * z, z])
+      return { at: document.getElementById('notice').dataset.at, cells: boxes.length, hits: boxes.filter(([x, y, z]) => n.left < x + z && n.right > x && n.top < y + z && n.bottom > y).length, n: [n.left, n.top, n.width, n.height].map(Math.round) }
+    })
+    out.push(w + 'x' + h + ' ' + hit.at)
+    if (!hit.cells || hit.hits) bad.push(w + 'x' + h + ' notice ' + hit.n + ' at ' + hit.at + ' covers ' + hit.hits + ' of ' + hit.cells + ' cells')
+  }
+  need(!bad.length, bad.join('; '))
+  return out.join(', ')
+})
+
 await browser.close()
 const failed = results.filter(([, ok]) => !ok).length
 console.log((failed ? 'FAIL ' : 'PASS ') + 'qa-prd88-bengkel-material: ' + (results.length - failed) + '/' + results.length + (errors.length ? ' | errors: ' + errors.slice(0, 3).join(' ; ') : ''))

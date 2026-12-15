@@ -190,7 +190,7 @@ try {
     await law('L4-' + w + 'x' + h, 'new tool and flip button on screen, >= 48 px, rail not clipped, 0 page errors', async () => {
       await buildTower()
       await click('menara')
-      const rail = await page.$$eval('.rail button', buttons => buttons.map(b => { const r = b.getBoundingClientRect(); return { id: b.id, w: r.width, h: r.height, l: r.left, t: r.top, r: r.right, b: r.bottom } }))
+      const rail = await page.$$eval('.rail button', buttons => buttons.filter(x => x.id !== 'active-well' || x.checkVisibility()).map(b => { const r = b.getBoundingClientRect(); return { id: b.id, w: r.width, h: r.height, l: r.left, t: r.top, r: r.right, b: r.bottom } }))
       const vw = await page.evaluate(() => innerWidth), vh = await page.evaluate(() => innerHeight)
       for (const b of rail) need(b.w >= 47.5 && b.h >= 47.5 && b.l >= -.5 && b.t >= -.5 && b.r <= vw + .5 && b.b <= vh + .5, 'rail button ' + b.id + ' ' + JSON.stringify(b))
       await click('wajah'); await sleep(50)

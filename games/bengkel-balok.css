@@ -4,9 +4,10 @@
   /* PRD-88 88a alias block: the old names read the shared tokens (games/data/dunia-material.css); no loose hex */
   --ink: var(--bb-ink); --paper: var(--bb-paper); --card: var(--gc-parch); --line: var(--bb-paper-line);
   --wood: var(--bb-wood); --wood-2: var(--bb-wood-lo); --strip: var(--bb-strip); --sun: var(--gc-gold-2); --on-wood: var(--bb-on-wood);
+  --card-lo: var(--gc-parch-lo);   /* PRD-88 88c: the lower stop of a button face */
   font: 700 15px 'Nunito', system-ui, sans-serif;
 }
-:root[data-night] { color-scheme: dark; --card: var(--bb-well); --sun: var(--gc-gold-3); }   /* the rest follow the --bb-* night values */
+:root[data-night] { color-scheme: dark; --card: var(--bb-well); --card-lo: var(--bb-well-lo); --sun: var(--gc-gold-3); }   /* the rest follow the --bb-* night values */
 * { box-sizing: border-box; }
 html, body { height: 100%; }
 body { margin: 0; height: 100dvh; background: var(--wood); color: var(--ink); display: flex; flex-direction: column; overflow: hidden; }
@@ -185,3 +186,57 @@ dialog::backdrop { background: rgba(33, 22, 17, .79); }
 .main-items button small { font-size: 13px; opacity: .85; }
 .main-items button[aria-pressed="true"] { background: var(--sun); color: var(--gc-lacquer); }
 .main-items button span, .main-items button small { justify-self: start; text-align: left; }
+
+/* ── PRD-88 88c: frames. Wood header with a title plate; framed rails in groups (grooves between groups, the spare
+   room split between them, the stamp well at the foot of the right rail); a wooden frame over the paper edge; a
+   lacquer read-out whose rim names the tool; a parchment notice in gold; every button a parchment face in bronze
+   with a 4 px lip that a press takes to 1 px (3 px down). Layout boxes stay within 6 px (N10). ── */
+header { background: var(--bb-wood-grain), var(--bb-bevel-wood); box-shadow: var(--bb-plank-edge), var(--gc-emboss-dark); }
+header h1 { flex: 0 1 auto; margin-right: auto; height: 40px; line-height: 40px; padding: 0 16px; border-radius: 10px; color: var(--bb-on-wood);
+  background: var(--bb-nail) 5px 50% / 6px 6px no-repeat, var(--bb-nail) calc(100% - 5px) 50% / 6px 6px no-repeat, var(--bb-wood-deep); box-shadow: var(--gc-inset-soft); }
+button, .control, summary {
+  border: 2px solid transparent; background: linear-gradient(var(--card), var(--card-lo)) padding-box, var(--gc-bevel-bronze) border-box;
+  box-shadow: var(--gc-emboss), 0 4px 0 var(--gc-bronze-4); transition: transform 140ms var(--gc-ease), box-shadow 140ms var(--gc-ease);
+}
+button:active:not(:disabled), .control:active, summary:active { transform: translateY(3px); box-shadow: inset 0 1px 0 rgba(255, 236, 190, .25), 0 1px 0 var(--gc-bronze-4); transition-duration: 90ms; }
+button:disabled { opacity: 1; background: var(--bb-well-lo); color: var(--gc-mute-lt); box-shadow: none; border-color: transparent; }
+:root[data-night] button:disabled { color: var(--gc-mute); }   /* mute-lt is a day ink: 1.9 on the night well */
+button[aria-pressed="true"], .fine[open] summary { background: var(--gc-brush) padding-box, var(--gc-bevel-gold) padding-box, var(--gc-gold-4) border-box; color: var(--gc-ink);
+  box-shadow: var(--gc-emboss), var(--gc-lip-gold), var(--gc-glow-active); }
+button[aria-pressed="true"]:active { box-shadow: inset 0 1px 0 rgba(255, 236, 190, .3), 0 1px 0 var(--gc-gold-4); }
+[data-label]::after { font-size: 12px; }
+.bench { border-block: 0; }
+.rail { position: relative; border: var(--bb-frame-rail) solid transparent; background: linear-gradient(var(--bb-well), var(--bb-well-lo)) padding-box, var(--bb-bevel-wood) border-box; box-shadow: var(--gc-inset-deep); flex-wrap: nowrap; }
+.rail:first-child, .rail:last-child { border-right: var(--bb-frame-rail) solid transparent; border-left: var(--bb-frame-rail) solid transparent; }
+.rail { padding-inline: 4px; }   /* the 3 px frame on both sides takes what the padding gives back: rails keep their width (N10) */
+.rail .rail-group-start { margin-top: auto; position: relative; }
+.rail .rail-group-start::before { content: ''; position: absolute; left: -3px; right: -3px; top: -8px; height: 4px; border-radius: 2px; box-shadow: var(--bb-groove); pointer-events: none; }
+#jatuh { background: var(--gc-brush) padding-box, var(--gc-bevel-iron) padding-box, var(--gc-iron-4) border-box; color: var(--gc-cream); box-shadow: var(--gc-emboss-dark), 0 4px 0 var(--gc-iron-4); }
+#active-well { margin-top: auto; width: 52px; height: 64px; padding: 2px; border-color: transparent; background: var(--gc-parch) padding-box, var(--gc-bevel-gold) border-box; box-shadow: var(--gc-inset-deep), 0 4px 0 var(--gc-gold-4); }
+#active-well canvas { width: 100%; height: auto; display: block; }
+#active-well:disabled { background: var(--bb-well-lo); }
+#active-well:active:not(:disabled) { box-shadow: var(--gc-inset-deep), 0 1px 0 var(--gc-gold-4); }
+#jatuh:active { box-shadow: var(--gc-emboss-dark), 0 1px 0 var(--gc-iron-4); }
+.workspace::after { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; border: var(--bb-frame-paper) solid transparent;
+  background: var(--bb-nail) 0 0 / 8px 8px no-repeat border-box, var(--bb-nail) 100% 0 / 8px 8px no-repeat border-box, var(--bb-nail) 0 100% / 8px 8px no-repeat border-box, var(--bb-bevel-wood) border-box;
+  -webkit-mask: linear-gradient(black 0 0) border-box, linear-gradient(black 0 0) padding-box; -webkit-mask-composite: xor; mask: linear-gradient(black 0 0) border-box exclude, linear-gradient(black 0 0) padding-box; }
+.workspace::before { content: ''; position: absolute; inset: var(--bb-frame-paper); z-index: 1; pointer-events: none; box-shadow: var(--bb-paper-shade); border-radius: 2px; }
+.readout, #notice, .play-fab, #face-handle { z-index: 2; }
+.pots button:active:not(:disabled) { box-shadow: 0 1px 0 var(--pot-2); }   /* a pot keeps its own colour lip when pressed */
+.readout { border: 2px solid transparent; background: var(--bb-plate) padding-box, var(--gc-bevel-bronze) border-box; color: var(--gc-cream); box-shadow: var(--gc-emboss-dark); top: 10px; left: 10px; }
+.readout span { color: var(--gc-mute); opacity: 1; }
+.readout[data-tool="erase"] { background: var(--bb-plate) padding-box, var(--gc-bevel-crimson) border-box; }
+.readout[data-tool="move"], .readout[data-tool="tower"], .readout[data-tool="pan"], .readout[data-tool="dropper"] { background: var(--bb-plate) padding-box, var(--gc-bevel-iron) border-box; }
+#notice { border: 2px solid transparent; background: var(--bb-nail) 6px 50% / 6px 6px no-repeat padding-box, var(--bb-nail) calc(100% - 6px) 50% / 6px 6px no-repeat padding-box, linear-gradient(var(--gc-parch), var(--gc-parch-lo)) padding-box, var(--gc-bevel-gold) border-box;
+  color: var(--gc-ink); font-weight: 800; box-shadow: var(--gc-emboss); left: 50%; right: auto; width: min(calc(100% - 20px), 520px); translate: -50% 0; bottom: 10px; padding: 8px 18px; }
+.play-fab { border-color: transparent; background: var(--gc-brush) padding-box, var(--gc-bevel-gold) padding-box, var(--gc-gold-4) border-box; box-shadow: var(--gc-emboss), var(--gc-lip-gold); top: 10px; right: 10px; }
+@media (max-height: 520px) and (min-width: 640px) {
+  .rail { padding-inline: 2px; }
+  .rail:first-child { align-content: space-between; }   /* 4 rows of 2 = the 4 groups, spread over the rail */
+  .rail:first-child .rail-group-start { margin-top: 0; }
+  .rail:first-child .rail-group-start::before { content: none; }
+  #active-well { display: none; }
+  .tray { border-left: 0; }
+}
+#shelf-items button[aria-pressed="true"]:active { transform: translateY(-2px); }   /* the raised shelf choice presses 3 px too */
+@media (prefers-reduced-motion: reduce) { button, .control, summary { transition: none; } button:active:not(:disabled), .control:active, summary:active, #shelf-items button[aria-pressed="true"]:active { transform: translateY(3px); } }

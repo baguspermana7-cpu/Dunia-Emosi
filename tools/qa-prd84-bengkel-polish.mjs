@@ -251,8 +251,9 @@ try {
         const tray = document.querySelector('.tray'), t = box(tray)
         const pots = [...document.querySelectorAll('#pots button')].map(box)
         const outside = pots.filter(r => r.left < -1 || r.right > vw + 1 || r.top < t.top - 1 || r.bottom > t.bottom + 1 || r.right > t.right + 1).length
-        const railCols = [...document.querySelectorAll('.rail')].map(rail => new Set([...rail.querySelectorAll('button')].map(b => Math.round(box(b).left))).size)
-        const railCounts = [...document.querySelectorAll('.rail')].map(rail => { const cols = {}; for (const b of rail.querySelectorAll('button')) { const k = Math.round(box(b).left); cols[k] = (cols[k] || 0) + 1 } return Object.values(cols) })
+        const SHOWN = b => b.checkVisibility()   // PRD-88 7.2a: the stamp well is display:none at 844x390 by design
+        const railCols = [...document.querySelectorAll('.rail')].map(rail => new Set([...rail.querySelectorAll('button')].filter(SHOWN).map(b => Math.round(box(b).left))).size)
+        const railCounts = [...document.querySelectorAll('.rail')].map(rail => { const cols = {}; for (const b of [...rail.querySelectorAll('button')].filter(SHOWN)) { const k = Math.round(box(b).left); cols[k] = (cols[k] || 0) + 1 } return Object.values(cols) })
         const all = [...document.querySelectorAll('button, a[href], select, input, summary')].filter(e => { const r = box(e); return r.width > 0 && r.height > 0 })
         const paper = box(document.getElementById('world'))
         return { outside, clipped: tray.scrollHeight - tray.clientHeight, scroll: document.documentElement.scrollWidth - vw, railCols, railCounts, min: Math.min(...all.map(e => Math.min(e.offsetWidth, e.offsetHeight))), share: Math.round(paper.width * paper.height / (vw * vh) * 100) / 100, shelfShown: document.querySelectorAll('#shelf-items button').length && [...document.querySelectorAll('#shelf-items button')].filter(b => getComputedStyle(b).display !== 'none' && box(b).bottom <= vh + 1).length }

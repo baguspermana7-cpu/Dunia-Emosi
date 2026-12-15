@@ -1390,3 +1390,36 @@ Batas jujur: N21 mengukur JS per bingkai, bukan jarak bingkai. Jarak bingkai hea
 terpanjang 100-283 ms. Angka itu didominasi raster perangkat lunak (lihat 18.9) dan dilaporkan saja, tidak menjadi
 syarat lulus. Hukum PRD menulis p95 jarak bingkai <= 34 ms. Itu baru bisa diukur di tablet sungguhan (adb belum
 tersambung).
+
+## 21. Hasil 88c Bingkai (v65.99y)
+
+Perubahan:
+- Header: papan kayu berserat dan berbevel. Judul duduk di plat kayu gelap dengan paku di kiri dan kanan.
+- Rel kiri dan kanan: ceruk berbingkai kayu 3 px. Tombol dikelompokkan dengan alur pahat (kelas
+  `rail-group-start` pada Pindah, Hapus, Geser, Besar, Kisi). Sisa ruang dibagi di antara kelompok. Padding samping
+  rel turun ke 4 px, jadi lebar rel tidak berubah.
+- Sumur stempel aktif (`#active-well`) di dasar rel kanan menampilkan `thumbnail(chosen())`. Ketukan membuka
+  katalog. Di 844x390 sumur tidak tampil, karena rel kanan sudah penuh.
+- Bingkai kertas digambar di `.workspace::after` (kayu, paku di sudut, `pointer-events: none`, dimasker jadi hanya
+  tepi). Kertas terbenam digambar di `::before`. `.bench` kehilangan garis tinta.
+- Papan baca: plat pernis dengan bingkai perunggu. Bingkai jadi merah tembaga saat Hapus dan besi saat Pindah,
+  Menara, Geser, Ambil (`data-tool` diset di `setTool`).
+- Pemberitahuan: perkamen dengan bingkai emas dan paku. Bila menutupi bangunan, ia pindah ke atas, di bawah papan
+  baca (`data-at`).
+- Tombol umum: muka perkamen dengan bingkai perunggu dan bibir 4 px. Saat ditekan turun 3 px dan bibir jadi 1 px
+  (90 ms masuk, 140 ms keluar). Terpilih memakai emas. Tombol mati tampil tanpa bevel, `opacity` 1. Jatuh memakai
+  besi dengan ikon krem.
+- Malam: label tombol mati memakai `--gc-mute`, karena `--gc-mute-lt` hanya 1,93 di ceruk malam (N8 menangkapnya).
+- Pot menyimpan bibir warnanya sendiri saat ditekan. Pilihan rak yang terangkat juga turun 3 px saat ditekan.
+
+| Hukum | Hijau | Merah (kode v65.99x) |
+|---|---|---|
+| N6 | 60 tombol di 2 ukuran: turun 3 px, bibir 4 ke 1, kembali dalam 200 ms | turun 0 px (diam 3, tekan 1) di 58 tombol |
+| N8 | 124 teks dan label rel, siang dan malam, 3 ukuran: terendah 4,83 | malam: label tombol terpilih 2,91 |
+| N9 | sisa ruang di bawah tombol terakhir 7-13 px | rel kanan 390x844 132 px, 1280x800 223 px; rel kiri 844x390 118 px |
+| N10 | 5 ukuran dalam batas rekaman v65.99x | percobaan pertama: rel melebar 8 px, kertas menyempit 12 px (diperbaiki dengan padding rel) |
+| N11 | header 3 lapisan/3 bayangan, rel 2/1, papan baca 2/2, bingkai 4/2; serat 0,051; ketukan 2 px di dalam bingkai menaruh balok | header 0 lapisan, rel dan papan baca tanpa lapisan atau bayangan dalam |
+| N18 | bangunan digeser ke dasar kertas: pemberitahuan pindah ke atas di 5 ukuran, 0 sel tertutup | pemberitahuan menutup 5 dari 5 sel di 5 ukuran |
+
+Catatan gate: serat N11 diukur sebagai sebaran sepanjang satu baris piksel, karena serat hampir tegak sedangkan
+bevel papan bergradasi atas-bawah. Rentang 2-98 % seluruh sampel (0,120) mencampur keduanya.

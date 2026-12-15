@@ -146,7 +146,7 @@ try {
       const b = await page.$eval('#jatuh', element => { const r = element.getBoundingClientRect(); return { w: r.width, h: r.height, l: r.left, t: r.top, r: r.right, b: r.bottom, label: element.getAttribute('aria-label'), tag: element.tagName } })
       need(b.tag === 'BUTTON' && b.label && /jatuh/i.test(b.label), 'label ' + b.label)
       need(b.w >= 47.5 && b.h >= 47.5 && b.l >= -.5 && b.t >= -.5 && b.r <= vw + .5 && b.b <= vh + .5, 'button box ' + JSON.stringify(b))
-      const rail = await page.$$eval('.rail button', buttons => buttons.map(x => { const r = x.getBoundingClientRect(); return { id: x.id, w: r.width, h: r.height, l: r.left, t: r.top, r: r.right, b: r.bottom } }))
+      const rail = await page.$$eval('.rail button', buttons => buttons.filter(x => x.id !== 'active-well' || x.checkVisibility()).map(x => { const r = x.getBoundingClientRect(); return { id: x.id, w: r.width, h: r.height, l: r.left, t: r.top, r: r.right, b: r.bottom } }))
       for (const x of rail) need(x.w >= 47.5 && x.h >= 47.5 && x.l >= -.5 && x.t >= -.5 && x.r <= vw + .5 && x.b <= vh + .5, 'rail button ' + x.id + ' ' + JSON.stringify(x))
       const emoji = await page.evaluate(() => {
         const text = document.body.innerText + ' ' + [...document.querySelectorAll('[title],[aria-label],[data-label]')].map(e => (e.title || '') + (e.getAttribute('aria-label') || '') + (e.dataset.label || '')).join(' ')
