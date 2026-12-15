@@ -466,6 +466,14 @@ Pemilik: "pokemon ganti sebelum projectile/perhitungan, sekilas aneh."
 Pemilik: "layout kartunya berhadapan lurus, tidak perlu diagonal; yang diagonal saat sesi bonus."
 
 - Layar tegak: kedua kartu satu kolom di kanan, kedua HUD di kiri. Kolom di tengah akan tertutup HUD di HP 320-390 px.
+  Pemilik 2026-12-15 (digambar di screenshot): "LP vertical (dan nggak terlalu panjang) dan tetap pokemonnya saling
+  berhadapan". Di layar tegak (Petualangan) setiap HUD berdiri tegak di kolom kiri, sejajar kartunya sendiri (HUD
+  lawan di samping kartu lawan, HUD kita di samping kartu kita); bar LP berjalan dari bawah ke atas; lebar HUD <= 33 %
+  layar; kartu membesar sesuai tinggi arena. Di HP pendek (tinggi <= 700 px) angka LP berdiri di samping bar.
+  Gate `qa-prd81` H1: HUD lebih tinggi dari lebarnya, lebar <= 40 % layar, bar LP tinggi >= 3x lebar, HUD di kiri
+  kartunya dan bertumpang tinggi >= 50 %, dua HUD tidak bertumpuk. Merah di v65.99p: 390x844 HUD 234x72, bar 127x12.
+- Tanpa dialog "Cara main 1/3" (pemilik 2026-12-15: "gak usah ada kotak dialog petunjuk main 1/3 nggak perlu itu").
+  Kartu yang menyala sudah menunjukkan langkah berikutnya. Gate `qa-prd81` T1: 0 dialog; merah di v65.99p: 3.
 - Layar lebar: kedua kartu satu kolom di tengah, kartu lawan di atas, kartu kita di bawah. Sebelumnya satu baris
   berdampingan; pemilik 2026-12-15: "kok masih samping-sampingan? tidak berhadap-hadapan". Lawan Teman sudah begini
   sejak v65.99l. Gate `qa-prd81`: satu kolom (selisih pusat <= 4 px) dan lawan di atas, di semua ukuran.

@@ -45,7 +45,7 @@
 /* ── mode chooser ─────────────────────────────────────────────────────── */
 #gm-mode { position: fixed; inset: 0; z-index: 940; display: flex; flex-direction: column; background: var(--gc-stone-vein), linear-gradient(180deg, var(--gc-stone-hi) 0%, var(--gc-stone) 55%, var(--gc-stone-lo) 100%); overflow: auto; }
 #gm-mode .gm-top { display: flex; align-items: center; gap: 12px; padding: 12px 16px 4px; color: #fff; }
-#gm-mode .gm-back { min-width: 48px; min-height: 48px; border-radius: 14px; border: 1.5px solid rgba(255, 255, 255, .35); background: rgba(255, 255, 255, .1); color: #fff; font-size: 16px; font-weight: 800; padding: 0 14px; }
+#gm-mode .gm-back { min-width: 48px; min-height: 48px; border-radius: 14px; border: 1.5px solid rgba(255, 236, 190, .35); background: var(--gc-lacquer); color: var(--gc-cream);   /* white on a 10 % white wash over stone was 4.4:1 (CI qa-game-a11y, v65.99o) */ font-size: 16px; font-weight: 800; padding: 0 14px; }
 #gm-mode h1 { margin: 0; font-size: 24px; font-weight: 900; }
 #gm-mode .gm-list { flex: 1; display: grid; grid-template-columns: 1fr; gap: 16px; padding: 12px 16px 24px; align-content: center; max-width: 1100px; width: 100%; margin: 0 auto; box-sizing: border-box; }
 #gm-mode .gm-card { position: relative; min-height: 168px; border: 0; border-radius: 22px; padding: 18px; text-align: left; color: #fff; overflow: hidden;
@@ -883,3 +883,40 @@
 /* support card: iron frame, parchment rule text, gold-edged ribbon (7.7) */
 .gk-sup .gk-win { background: radial-gradient(circle at 50% 45%, var(--gc-parch), color-mix(in srgb, var(--t) 28%, var(--gc-parch)) 80%); }
 .gk-text { background: var(--gc-parch); color: var(--gc-ink); }
+
+/* owner 2026-12-15, portrait (drawn on a screenshot): "LP vertical (dan nggak terlalu panjang) dan tetap pokemonnya
+   saling berhadapan". Each HUD stands upright in the empty left column beside its own card (rival beside the rival's
+   card, mine beside mine); the LP bar runs bottom-up; the cards stay one column on the right, rival above, and grow
+   to the height the arena allows. The LP fill reads --k (set by lpTo) so one rule picks scaleX or scaleY. */
+#gc-root .gc-lpbar i { transform: scaleX(var(--k, 1)); }
+@media (orientation: portrait) {
+  #gc-root .gc-table:not(.pvp) .gc-side { flex-direction: column; align-items: center; justify-content: flex-start; gap: 6px;
+    width: min(132px, 33%); max-width: none; margin: 0 0 0 8px; padding: 10px 6px; }
+  #gc-root .gc-table:not(.pvp) .gc-side.op { align-self: start; justify-self: start; margin-top: 66px; }
+  #gc-root .gc-table:not(.pvp) .gc-side.me { align-self: end; justify-self: start; margin-bottom: 8px; }
+  #gc-root .gc-table:not(.pvp) .gc-hud { display: flex; flex-direction: column; align-items: center; gap: 5px; width: 100%; }
+  #gc-root .gc-table:not(.pvp) .gc-hud .gc-who { text-align: center; max-width: 100%; }
+  #gc-root .gc-table:not(.pvp) .gc-lp { flex: none; flex-direction: column; align-items: center; gap: 4px; }
+  #gc-root .gc-table:not(.pvp) .gc-lpbar { flex: none; width: 14px; min-width: 0; height: clamp(44px, 12vh, 120px); }
+  #gc-root .gc-table:not(.pvp) .gc-lpbar i { transform: scaleY(var(--k, 1)); transform-origin: bottom; }
+  #gc-root .gc-table:not(.pvp) .gc-lpbar .fl::after { content: none; }
+  #gc-root .gc-table:not(.pvp) .gc-hud-row { flex-direction: column; align-items: center; gap: 6px; }
+  #gc-root .gc-table:not(.pvp) .gc-left { flex-wrap: wrap; justify-content: center; max-width: 100%; }
+  #gc-root .gc-table:not(.pvp) .gc-arena .gc-slot.op, #gc-root .gc-table:not(.pvp) .gc-arena .gc-slot.me { left: auto; right: 3%; width: 58%; translate: none; }
+  #gc-root .gc-table:not(.pvp) .gc-arena .gc-slot.op { top: 66px; bottom: auto; }
+  #gc-root .gc-table:not(.pvp) .gc-arena .gc-slot.me { bottom: 34px; top: auto; }   /* the card's HP bar hangs below the card */
+  #gc-root .gc-table:not(.pvp) .gc-arena .gc-slot .gk { font-size: min(24px, calc(3.5cqh - 5px), 5.2cqw); }
+}
+@media (orientation: portrait) and (max-height: 700px) {   /* short phone: the number sits beside its upright bar */
+  #gc-root .gc-table:not(.pvp) .gc-face { width: 36px; height: 36px; }
+  #gc-root .gc-table:not(.pvp) .gc-side { gap: 3px; padding: 6px 4px; }
+  #gc-root .gc-table:not(.pvp) .gc-hud { gap: 3px; }
+  #gc-root .gc-table:not(.pvp) .gc-lp { flex-direction: row; gap: 4px; }
+  #gc-root .gc-table:not(.pvp) .gc-lpbar { height: 46px; }
+  #gc-root .gc-table:not(.pvp) .gc-starbar .gc-star { width: 14px; height: 14px; }
+}
+/* PRD-87b: the K.O. pick row shows narrow cards (108 px columns); full-size badges left the name 29 px (CI K12,
+   800x1280). Badges keep their shapes but take less room here; arena and hand minimums (M7) are unchanged. */
+#gc-root .gc-pick-card .gk-hp b { min-width: 1.3em; height: 1.3em; padding: 0 .1em .05em; }
+#gc-root .gc-pick-card .gk-atk .gk-d { min-width: 1.25em; height: 1.2em; padding: 0 .08em .2em; }
+#gc-root .gc-pick-card .gk-atk .gk-cost { min-width: 1em; height: 1em; padding: 0 .12em; }

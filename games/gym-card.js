@@ -438,7 +438,7 @@
     render()
     var intro = !resume
     ;(intro ? coin() : Promise.resolve()).then(function () {
-      if (!S.save.tut) return tutorial()
+      // owner 2026-12-15 "gak usah ada kotak dialog petunjuk main 1/3": no tutorial dialog; the glowing card shows the next move
     }).then(function () { return after() })
   }
 
@@ -776,9 +776,9 @@
     var d = E.def(S.st, inst), ev = (P.evo && P.evo[inst]) || { n: 0 }, max = d.hp + ev.n * E.RULES.EVO_HP
     return { hp: Math.max(1, max - ((P.wounds && P.wounds[inst]) || 0)), maxHp: max, star: 0, status: {}, evo: ev.n, form: E.formOf(d, ev.n) }
   }
-  function askPromote () {
+  function askPromote (only) {   // only: a list of card instances (test seam _pick)
     render()
-    var st = S.st, pi = st.active, P = st.players[pi], opts = P.hand.filter(function (x) { return E.def(st, x).cat === 'mon' })
+    var st = S.st, pi = st.active, P = st.players[pi], opts = only || P.hand.filter(function (x) { return E.def(st, x).cat === 'mon' })
     var foe = st.players[1 - pi].active, fd = foe && E.def(st, foe.inst)
     var ov = overlay('<div class="gc-q gc-pick" role="dialog" aria-label="Pilih jagoan berikutnya">' +
       (S.mode === 'pvp' ? '<div class="gc-ql">' + esc(P.name) + '</div>' : '') +
@@ -838,18 +838,6 @@
     var el = mid.firstChild
     return anim(el, [{ transform: 'translateY(-120px) rotateY(0deg)', opacity: 0 }, { transform: 'translateY(0) rotateY(1800deg)', opacity: 1, offset: 0.85 }, { transform: 'rotateY(2160deg)', opacity: 1 }], 1400, EASE5)
       .then(function () { mid.innerHTML = ''; return banner(who(first) + ' duluan!') })
-  }
-  function tutorial () {
-    var steps = ['Ini jagoanmu. Ketuk jurus di kartunya untuk menyerang.', 'Jawab soalnya. Benar = pukulan penuh. Salah = pukulan lemah.', 'Kartu bantuan bikin kuat. Ketuk kartu di bawah untuk melihatnya.']
-    var i = 0
-    return new Promise(function (res) {
-      function next () {
-        if (i >= steps.length) { S.save.tut = 1; store(); return res() }
-        var ov = overlay('<div class="gc-q"><div class="gc-ql">Cara main ' + (i + 1) + ' / 3</div><div class="gc-qt" style="font-size:22px">' + esc(steps[i]) + '</div><button type="button" class="gc-btn">Oke</button></div>')
-        ov.querySelector('.gc-btn').addEventListener('click', function () { ov.remove(); i++; next() })
-      }
-      next()
-    })
   }
   // immersive hit (owner: the Pokemon and its attack must stand out): wind-up, the Pokemon leaps OUT of its card
   // toward the target, the shared VFX.Poke projectile + impact, a type-coloured flash, a shock ring, sparks, camera punch.
@@ -930,15 +918,15 @@
   }
   function lpTo (side, pi, lp) {
     var key = 'p' + pi, was = S.lpSeen[key], R = E.RULES.LP
-    side.querySelector('.gc-lpbar .fl').style.transform = 'scaleX(' + (lp / R) + ')'
+    side.querySelector('.gc-lpbar .fl').style.setProperty('--k', lp / R)   // CSS picks scaleX or scaleY (upright HUD)
     var tr = side.querySelector('.gc-lpbar .tr'), num = side.querySelector('.gc-lp b')
     side.querySelector('.gc-lpbar').classList.toggle('low', lp / R <= 0.3)
-    if (was === undefined || was === lp || reduced()) { tr.style.transform = 'scaleX(' + (lp / R) + ')'; num.textContent = lp; S.lpSeen[key] = lp; return }
+    if (was === undefined || was === lp || reduced()) { tr.style.setProperty('--k', lp / R); num.textContent = lp; S.lpSeen[key] = lp; return }
     S.lpSeen[key] = lp
     var down = lp < was
     side.classList.remove('hit', 'heal'); void side.offsetWidth; side.classList.add(down ? 'hit' : 'heal')
-    if (down) setTimeout(function () { tr.style.transform = 'scaleX(' + (lp / R) + ')' }, 380)
-    else tr.style.transform = 'scaleX(' + (lp / R) + ')'
+    if (down) setTimeout(function () { tr.style.setProperty('--k', lp / R) }, 380)
+    else tr.style.setProperty('--k', lp / R)
     var t0 = performance.now(), from = was
     ;(function tick (now) {
       var k = Math.min(1, ((now || performance.now()) - t0) / 600)
@@ -1181,5 +1169,7 @@
   W.GymCard = { open: open, state: function () { return S.st }, save: function () { return S.save }, send: function (c) { return send(c) },
     busy: function () { return S.busy }, view: function () { return S.view }, answer: function () { return S.ans }, cutIn: function (pi, line, col) { return cutIn(pi, line, col) }, noiseReady: function () { return !!S.fnl },
     // test seam (PRD-87 M6): the HTML of any card at any stage, without playing to an evolution
-    _card: function (d, live, o) { return d.cat === 'mon' ? monCard(d, live, o) : supCard(d, o) } }
+    _card: function (d, live, o) { return d.cat === 'mon' ? monCard(d, live, o) : supCard(d, o) },
+    // test seam (PRD-87 M7b): the K.O. pick row with the current hand, without waiting for a K.O.
+    _pick: function (only) { askPromote(only); return true } }
 })()

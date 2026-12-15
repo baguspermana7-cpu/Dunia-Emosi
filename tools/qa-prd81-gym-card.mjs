@@ -50,7 +50,7 @@ async function open (size, reduced) {
     window.__plays = []
     const play0 = HTMLMediaElement.prototype.play
     HTMLMediaElement.prototype.play = function () { window.__plays.push({ src: decodeURIComponent(this.src || ''), vol: this.volume, t: Date.now() }); return play0.apply(this, arguments) }
-    new MutationObserver(l => l.forEach(m => m.addedNodes.forEach(n => { if (n.classList && n.classList.contains('gc-ring') && window.GymCard) { try { const st = GymCard.state(), a = st.log.filter(e => e.t === 'attack').pop(), side = (1 - a.p) === GymCard.view() ? 'me' : 'op', b = document.querySelector('#gc-root .gc-slot.' + side + ' .gk-hp b'); (window.__impacts = window.__impacts || []).push({ before: a.hpBefore, after: a.hpAfter, shown: b ? +b.textContent : null }) } catch (e) {} } if (n.classList && n.classList.contains('gc-pop')) window.__pops = (window.__pops || 0) + 1; if (n.classList && (n.classList.contains('gc-banner') || n.classList.contains('gc-sweep'))) { window.__banners.push(n.textContent); if (n.classList.contains('gc-sweep') && n.classList.contains('ko')) (window.__koSlots = window.__koSlots || []).push([...document.querySelectorAll('#gc-root .gc-slot .gk-hp b')].map(e => +e.textContent)); if (n.classList.contains('gc-sweep')) { const band = n.firstChild, w = band.querySelector('.gc-sw-txt b'), an = [...band.getAnimations(), ...w.parentNode.getAnimations()], ct = an.map(x => x.currentTime); an.forEach(x => { x.currentTime = x.effect.getTiming().duration * 0.5 }); const b = band.getBoundingClientRect(), t = w.getBoundingClientRect(); an.forEach((x, i) => { x.currentTime = ct[i] }); (window.__sweeps = window.__sweeps || []).push({ k: n.className, txt: n.textContent, bw: Math.round(b.width), vw: innerWidth, bl: Math.round(b.left), tl: Math.round(t.left), tr: Math.round(t.right) }) } } })))
+    new MutationObserver(l => l.forEach(m => m.addedNodes.forEach(n => { if (n.classList && n.classList.contains('gc-ring') && window.GymCard) { try { const st = GymCard.state(), a = st.log.filter(e => e.t === 'attack').pop(), side = (1 - a.p) === GymCard.view() ? 'me' : 'op', b = document.querySelector('#gc-root .gc-slot.' + side + ' .gk-hp b'); (window.__impacts = window.__impacts || []).push({ before: a.hpBefore, after: a.hpAfter, shown: b ? +b.textContent : null }) } catch (e) {} } if (n.classList && n.classList.contains('gc-pop')) window.__pops = (window.__pops || 0) + 1; if (n.classList && n.classList.contains('gc-over') && /Cara main/.test(n.textContent)) window.__tut = (window.__tut || 0) + 1; if (n.classList && (n.classList.contains('gc-banner') || n.classList.contains('gc-sweep'))) { window.__banners.push(n.textContent); if (n.classList.contains('gc-sweep') && n.classList.contains('ko')) (window.__koSlots = window.__koSlots || []).push([...document.querySelectorAll('#gc-root .gc-slot .gk-hp b')].map(e => +e.textContent)); if (n.classList.contains('gc-sweep')) { const band = n.firstChild, w = band.querySelector('.gc-sw-txt b'), an = [...band.getAnimations(), ...w.parentNode.getAnimations()], ct = an.map(x => x.currentTime); an.forEach(x => { x.currentTime = x.effect.getTiming().duration * 0.5 }); const b = band.getBoundingClientRect(), t = w.getBoundingClientRect(); an.forEach((x, i) => { x.currentTime = ct[i] }); (window.__sweeps = window.__sweeps || []).push({ k: n.className, txt: n.textContent, bw: Math.round(b.width), vw: innerWidth, bl: Math.round(b.left), tl: Math.round(t.left), tr: Math.round(t.right) }) } } })))
       .observe(document, { childList: true, subtree: true })
   })
   const errors = []
@@ -153,6 +153,30 @@ for (const size of SIZES) {
       return { inside, overlap: Math.round(x(a, c) + x(hm, c) + x(hm, a) + x(ho, a) + x(ho, c)) }
     })
     ok(f.inside && f.overlap === 0, `${tag} K16 HUDs inside the screen, cards and HUDs never overlap (${JSON.stringify(f)})`)
+  }
+  // owner 2026-12-15 "gak usah ada kotak dialog petunjuk main 1/3": the duel opens without the 3-step tutorial
+  ok(!(await page.evaluate(() => window.__tut || 0)), `${tag} T1 no "Cara main" tutorial dialog (${await page.evaluate(() => window.__tut || 0)} shown)`)
+  // owner 2026-12-15 (portrait, drawn on a screenshot): each HUD stands upright to the left of its own card, the LP
+  // bar runs vertically and the HUD is not long; the cards still face each other in one column
+  if (await page.evaluate(() => innerHeight > innerWidth && !document.querySelector('#gc-root .gc-table.pvp'))) {
+    const v = await page.evaluate(() => {
+      const R = s => { const e = document.querySelector('#gc-root ' + s); return e ? e.getBoundingClientRect() : null }
+      const out = []
+      for (const k of ['op', 'me']) {
+        const sd = R('.gc-side.' + k), bar = R('.gc-side.' + k + ' .gc-lpbar'), card = R('.gc-slot.' + k + ' .gk')
+        if (!sd || !bar || !card) { out.push(k + ' missing'); continue }
+        if (!(sd.height > sd.width)) out.push(k + ' HUD not upright ' + Math.round(sd.width) + 'x' + Math.round(sd.height))
+        if (sd.width > innerWidth * 0.4) out.push(k + ' HUD too wide ' + Math.round(sd.width))
+        if (!(bar.height >= bar.width * 3)) out.push(k + ' LP bar not vertical ' + Math.round(bar.width) + 'x' + Math.round(bar.height))
+        if (sd.right > card.left + 1) out.push(k + ' HUD not left of its card')
+        const ov = Math.min(sd.bottom, card.bottom) - Math.max(sd.top, card.top)
+        if (ov < sd.height * 0.5) out.push(k + ' HUD not beside its card (overlap ' + Math.round(ov) + ')')
+      }
+      const a = R('.gc-side.op'), b = R('.gc-side.me')
+      if (a && b && a.bottom > b.top) out.push('the two HUDs overlap ' + Math.round(a.bottom - b.top))
+      return out
+    })
+    ok(!v.length, `${tag} H1 upright HUD beside each card, vertical LP bar: ${v.join('; ') || 'ok'}`)
   }
   // K10: cards carry the light layers; a pointer move on my card tilts it toward the finger (full motion only)
   if (first) {

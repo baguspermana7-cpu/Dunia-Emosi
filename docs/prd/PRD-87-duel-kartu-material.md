@@ -1110,3 +1110,24 @@ Perubahan:
 Penyimpangan dari 5.12 (jujur): paku, permata batu kunci Mega, dan mahkota Gmax tidak digambar. `.gk` memakai
 `overflow: hidden`, yang memotong apa pun di area bingkai, dan di dalam kartu ornamen itu akan menimpa nama. Tingkat
 dibaca dari logam bingkai, trim, cahaya rarity, dan pip evolusi yang kini berwarna logam tingkatnya.
+
+### 18.1 Tata letak tegak (v65.99q, permintaan pemilik 2026-12-15)
+
+HUD tegak di samping kartu masing-masing dan tanpa dialog tutorial (rincian di PRD-81 "Kartu lurus"). Kotak
+`.gc-slot` dan `.gc-side` di 390x844, 800x1280, 320x568 berubah dengan sengaja, jadi rekaman M15 direkam ulang di
+rilis ini. Bar LP kini membaca `--k` dari `lpTo`, sehingga satu aturan CSS memilih `scaleX` (HUD mendatar) atau
+`scaleY` (HUD tegak).
+
+### 18.2 CI v65.99o dan v65.99p gagal, diperbaiki di v65.99q
+
+- `qa-game-a11y` L2: tombol "Kembali" pemilih mode berteks putih di atas lapis putih 10 % pada batu (87a mengganti
+  latar dongker) = 4,4:1. Kini krem di pelat pernis. Merah: CI dua kali dan run lokal penuh ("Kembali" 4.4); hijau
+  sesudahnya (gym 0 teks kontras rendah, gate 3/0).
+- M10 di CI: gate membaca dua kartu tangan yang berbeda karena tangan dibagi ulang di antara dua pembacaan. Kini gate
+  membandingkan elemen yang sama (`data-inst` dan urutan), hanya saat meja diam, dan mengulang bila tangan berubah.
+  Kemiringan kartu (K10) memang hanya untuk kartu arena dan overlay (`onMove`), bukan kartu tangan.
+- M7b baru: baris pilih jagoan sesudah K.O. dibuka lewat test seam `GymCard._pick(insts)` dengan empat jagoan bernama
+  terpanjang, di setiap ukuran; nama dan jurus tidak boleh terpotong. Lencana di kartu pilih dibuat ringkas.
+  Batas jujur: kegagalan K12 lokal (800x1280, nama 8,52 px = langkah pertama pas-bungkus) tidak bisa diulang secara
+  pasti; M7b lulus dengan dan tanpa lencana ringkas, jadi lencana ringkas adalah tambahan ruang, bukan perbaikan
+  yang terbukti merah-hijau.

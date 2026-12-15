@@ -195,6 +195,18 @@ for (const size of SIZES) {
   if (want) for (const [k, v] of Object.entries(want)) { const g = boxes[k]; if (!v && !g) continue; if (!v || !g || v.some((x, i) => Math.abs(x - g[i]) > 6)) drift.push(k + ' ' + JSON.stringify(v) + '->' + JSON.stringify(g)) }
   ok(!!want && !drift.length, `M15 ${size}: layout within 6 px of the record ${want ? drift.slice(0, 3).join('; ') : '(no record)'}`)
   const bg = await page.evaluate(BADGES), nc = await page.evaluate(NUMCONTRAST)
+  // M7b: the K.O. pick row (narrow cards) keeps every name whole with the badges in place (CI 2026-12-15, 800x1280)
+  const pk = await page.evaluate(async () => {
+    if (!GymCard._pick) return ['no GymCard._pick']
+    const st = GymCard.state(), def = i => (st.defs && st.defs[st.cards[i]]) || GCCards.get(st.cards[i])
+    const mons = Object.keys(st.cards).filter(i => { const d = def(i); return d && d.cat === 'mon' }).sort((a, b) => (def(b).name + def(b).attacks.map(x => x.name).join('')).length - (def(a).name + def(a).attacks.map(x => x.name).join('')).length).slice(0, 4)
+    GymCard._pick(mons); await new Promise(r => setTimeout(r, 700))
+    const cut = [...document.querySelectorAll('#gc-root .gc-pick .gk-n, #gc-root .gc-pick .gk-an')].filter(e => e.getBoundingClientRect().width && (e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 2)).map(e => e.textContent + ' ' + e.clientWidth + '/' + e.scrollWidth)
+    const n = document.querySelectorAll('#gc-root .gc-pick .gc-pick-card').length
+    const ov = document.querySelector('#gc-root .gc-pick'); if (ov) ov.closest('.gc-over').remove()
+    return n ? cut : ['no pick cards']
+  })
+  ok(!pk.length, `M7b ${size}: K.O. pick cards without cut names: ${pk.length} ${pk.slice(0, 4).join(', ')}`)
   ok(!bg.length, `M7 ${size}: badge numbers and boxes at their minimum: ${bg.length} short ${bg.slice(0, 5).join(', ')}`)
   ok(!nc.length, `M8 ${size}: badge numbers >= 4.5 against their plate: ${nc.length} ${nc.slice(0, 4).join(', ')}`)
   if (first) {
@@ -236,11 +248,17 @@ for (const size of SIZES) {
     // M10: a mouse over a hand card and Selesai changes nothing
     const hov = await page.evaluate(() => [...document.querySelectorAll('#gc-root .gc-hand .gk, #gc-root .gc-end')].slice(0, 3).map(e => { const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, sel: e.classList.contains('gc-end') ? '.gc-end' : '.gc-hand .gk' } }))
     const moved = []
+    // the same element, read twice while the table rests (CI 2026-12-15: the hand was re-dealt between the two reads,
+    // so two different cards were compared); a re-dealt hand retries, up to 3 times
     for (const h of hov) {
-      const look = () => page.evaluate((x, y) => { const e = document.elementFromPoint(x, y)?.closest('.gk, .gc-end'); if (!e) return null; const cs = getComputedStyle(e); return cs.transform + '|' + cs.boxShadow }, h.x, h.y)
-      await page.mouse.move(2, 2); await sleep(250); const a = await look()
-      await page.mouse.move(h.x, h.y); await sleep(350); const b = await look()
-      if (a && b && a !== b) moved.push(h.sel)
+      const look = () => page.evaluate((x, y) => { const e = document.elementFromPoint(x, y)?.closest('.gk, .gc-end'); if (!e || GymCard.busy()) return null; const cs = getComputedStyle(e); return { id: (e.dataset.inst || e.className) + '#' + [...e.parentNode.children].indexOf(e), v: cs.transform + '|' + cs.boxShadow } }, h.x, h.y)
+      for (let k = 0; k < 3; k++) {
+        await page.mouse.move(2, 2); await sleep(250); const a = await look()
+        await page.mouse.move(h.x, h.y); await sleep(350); const b = await look()
+        if (!a || !b || a.id !== b.id) { await sleep(600); continue }
+        if (a.v !== b.v) moved.push(h.sel + ' ' + a.v.slice(0, 40) + ' -> ' + b.v.slice(0, 40))
+        break
+      }
     }
     ok(hov.length > 0 && !moved.length, `M10 mouse over ${hov.length} hand cards / Selesai changes transform or shadow on ${moved.join(', ') || 'none'}`)
     // M12 + M13 at rest
