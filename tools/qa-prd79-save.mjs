@@ -68,6 +68,8 @@ try {
     const home = await open(ctx, '/games/relokasi-uae.html'), docs = await open(ctx, '/games/pindah-abudhabi.html')
     const mine = await tick(docs, '[data-act="status"][data-v="done"]', 2); await sleep(300)
     await home.bringToFront()
+    // a slow CI runner had not drawn the row yet (v65.99w run: "Tandai selesai (null)"): wait for it, up to 10 s
+    await home.waitForSelector('[data-tr-done^="docs:"]', { timeout: 10000 }).catch(() => {})
     const tr = await home.evaluate(() => { const e = document.querySelector('[data-tr-done^="docs:"]'); if (!e) return null; const id = e.dataset.trDone; e.click(); return id })
     await sleep(1200)
     const d = await stored(docs, KEYS.docs), done = Object.keys(d.steps || {}).filter(k => d.steps[k].status === 'done')
