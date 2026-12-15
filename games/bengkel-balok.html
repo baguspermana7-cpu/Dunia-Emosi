@@ -7,17 +7,17 @@
 <title>Bengkel Balok</title>
 <link rel="icon" href="data:,">
 <link rel="manifest" href="../manifest.json">
-<link rel="stylesheet" href="../assets/fonts/fonts.css?v=v65.99-20261215m">
-<link rel="stylesheet" href="data/dunia-material.css?v=v65.99-20261215m">
-<link rel="stylesheet" href="bengkel-balok.css?v=v65.99-20261215m">
-<script src="data/speak.js?v=v65.99-20261215m"></script>
-<script src="data/freeze-watchdog.js?v=v65.99-20261215m"></script>
-<script defer src="data/save-engine.js?v=v65.99-20261215m"></script>
-<script defer src="data/bengkel-balok-core.js?v=v65.99-20261215m"></script>
-<script defer src="bengkel-balok.js?v=v65.99-20261215m"></script>
-<script defer src="data/page-mute.js?v=v65.99-20261215m" data-native="#sound" data-own="#sound"></script>
-<script src="vendor/sakuga/core.js?v=v65.99-20261215m" defer></script>
-<script src="data/dunia-sakuga.js?v=v65.99-20261215m" defer></script>
+<link rel="stylesheet" href="../assets/fonts/fonts.css?v=v66.0-20261215a">
+<link rel="stylesheet" href="data/dunia-material.css?v=v66.0-20261215a">
+<link rel="stylesheet" href="bengkel-balok.css?v=v66.0-20261215a">
+<script src="data/speak.js?v=v66.0-20261215a"></script>
+<script src="data/freeze-watchdog.js?v=v66.0-20261215a"></script>
+<script defer src="data/save-engine.js?v=v66.0-20261215a"></script>
+<script defer src="data/bengkel-balok-core.js?v=v66.0-20261215a"></script>
+<script defer src="bengkel-balok.js?v=v66.0-20261215a"></script>
+<script defer src="data/page-mute.js?v=v66.0-20261215a" data-native="#sound" data-own="#sound"></script>
+<script src="vendor/sakuga/core.js?v=v66.0-20261215a" defer></script>
+<script src="data/dunia-sakuga.js?v=v66.0-20261215a" defer></script>
 </head>
 <body>
 <header>
@@ -131,16 +131,18 @@
 </dialog>
 <dialog id="save-dialog" aria-labelledby="save-title">
   <div class="dialog-bar">
-    <h2 id="save-title">Simpan karya</h2>
-    <button id="save-close" data-icon="close" aria-label="Tutup penyimpanan" title="Tutup penyimpanan"></button>
+    <h2 id="save-title">Karya</h2>
+    <button id="save-close" data-icon="close" aria-label="Tutup karya" title="Tutup karya"></button>
   </div>
+  <div id="karya-cards" class="karya-cards" role="group" aria-label="Tiga tempat karya"></div>
   <div class="save-options">
-    <label>Pilih tempat karya
-      <select id="slot"><option value="0">Karya 1</option><option value="1">Karya 2</option><option value="2">Karya 3</option></select>
-    </label>
-    <button id="save-now">Simpan</button>
-    <button id="export">Unduh PNG</button>
+    <button id="save-now" class="primary">Simpan</button>
+    <button id="export">Unduh gambar</button>
   </div>
+  <section class="badge-row" aria-labelledby="badge-title">
+    <h3 id="badge-title">Lencana bengkel <span id="badge-count" class="count-badge"></span></h3>
+    <div id="badge-medals" class="badge-medals"></div>
+  </section>
 </dialog>
 <dialog id="face-dialog" aria-labelledby="face-title">
   <div class="dialog-bar">

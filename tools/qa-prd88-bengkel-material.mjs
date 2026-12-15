@@ -638,21 +638,23 @@ await law('N6', 'a clear press: every header, rail and tray button goes down >= 
 })
 
 // text, and the rail labels drawn by ::after, against the real pixels under them (text made transparent for the shot)
-async function contrast88() {
-  const texts = await page.evaluate(() => {
+async function contrast88(scope = 'header *, .rail *, .readout *, #notice, .tray *') {
+  const texts = await page.evaluate(scope => {
     const W = innerWidth, H = innerHeight, out = []
     const rgb = c => c.match(/[\d.]+/g).map(Number)
     const shown = e => { for (let x = e; x && x.nodeType === 1; x = x.parentElement) { const cs = getComputedStyle(x); if (cs.display === 'none' || cs.visibility === 'hidden' || +cs.opacity < .05) return false } return true }
-    for (const e of document.querySelectorAll('header *, .rail *, .readout *, #notice, .tray *')) {
-      if (/^(CANVAS|svg|path|SCRIPT)$/i.test(e.tagName) || e.closest('dialog') || (e.closest('details:not([open])') && !e.closest('summary')) || !shown(e)) continue
+    for (const e of document.querySelectorAll(scope)) {
+      if (/^(CANVAS|svg|path|SCRIPT)$/i.test(e.tagName) || (e.closest('dialog') && !scope.includes('dialog')) || (e.closest('details:not([open])') && !e.closest('summary')) || !shown(e)) continue
       let own = ''; for (const n of e.childNodes) if (n.nodeType === 3) own += n.textContent
       own = own.trim()
       const r = e.getBoundingClientRect(); if (r.width < 1 || r.bottom <= 0 || r.top >= H) continue
+      { const dlg = e.closest('dialog'); if (dlg) { const q = dlg.getBoundingClientRect(); if (r.top < q.top || r.bottom > q.bottom) continue } }   // scrolled out of its dialog: not on screen
+      { const top = document.elementFromPoint(Math.min(W - 1, Math.max(0, r.left + r.width / 2)), Math.min(H - 1, Math.max(0, r.top + r.height / 2))); if (top && top !== e && !e.contains(top) && !top.contains(e)) continue }   // covered (a sticky bar over a scrolled card)
       if (own && /\p{L}|\p{N}/u.test(own)) { const cs = getComputedStyle(e), fs = parseFloat(cs.fontSize); out.push({ t: own.slice(0, 20), fg: rgb(cs.color), large: fs >= 24 || (fs >= 18.66 && +cs.fontWeight >= 700), box: [r.left + 2, r.top + 2, r.right - 2, r.bottom - 2].map(Math.round) }) }
       if (e.dataset.label && getComputedStyle(e, '::after').content !== 'none') { const a = getComputedStyle(e, '::after'); out.push({ t: e.dataset.label, fg: rgb(a.color), large: false, box: [r.left + r.width / 2 - 14, r.bottom - 17, r.left + r.width / 2 + 14, r.bottom - 6].map(Math.round) }) }
     }
     return out.map(t => ({ ...t, box: [Math.max(0, t.box[0]), Math.max(0, t.box[1]), Math.min(W, t.box[2]), Math.min(H, t.box[3])] }))
-  })
+  }, scope)
   const tag = await page.addStyleTag({ content: '*, *::after, *::before { color: transparent !important; text-shadow: none !important }' })
   await sleep(120)
   const png = await page.screenshot({ encoding: 'base64' })
@@ -806,6 +808,99 @@ await law('N9t', 'tray without holes: the pot rack fills the rest of the tray li
   }
   need(!bad.length, bad.join('; '))
   return out.join(', ')
+})
+
+// ---- PRD-88 88e: the Karya sheet, the whole download, a picture on every catalogue card -------------------------
+await law('N16', 'Karya: no <select>; 3 cards with a picture (a work card has non-paper pixels, an empty one says "Karya baru"); open 2 then 1 brings back work 1 byte for byte; the open card glows gold; the badge row shows every badge and the same count as earned()', async () => {
+  await fresh(1280, 800)
+  await press('#stamp'); await cells([[0, 2], [1, 2], [1, 1]])
+  const one = JSON.stringify((await S()).stamps)
+  await pressRaw('#save'); await sleep(250)
+  const sheet = await page.evaluate(() => {
+    const d = document.getElementById('save-dialog'), cards = [...d.querySelectorAll('.karya-card')]
+    const paper = getComputedStyle(document.documentElement).getPropertyValue('--bb-paper').trim().toLowerCase()
+    const hex = [1, 3, 5].map(i => parseInt(paper.slice(i, i + 2), 16))
+    const inked = c => { const d2 = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 0; i < d2.length; i += 4) if (Math.abs(d2[i] - hex[0]) + Math.abs(d2[i + 1] - hex[1]) + Math.abs(d2[i + 2] - hex[2]) > 60) n++; return n }
+    const on = cards.find(c => c.getAttribute('aria-pressed') === 'true')
+    const medals = d.querySelectorAll('.medal-tap').length, gotN = d.querySelectorAll('.medal-tap.got').length
+    return { select: d.querySelectorAll('select').length, cards: cards.length, ink: cards.map(c => c.querySelector('canvas') ? inked(c.querySelector('canvas')) : -1), names: cards.map(c => c.querySelector('.karya-name')?.textContent), glow: on && /rgba?\(255, 214, 107/.test(getComputedStyle(on).boxShadow), onIndex: cards.indexOf(on), medals, gotN, count: document.getElementById('badge-count').textContent }
+  })
+  const earnedN = await page.evaluate(() => JSON.parse(avatarScopedGet('bengkel-balok-badges', '[]') || '[]').length).catch(() => -1)
+  need(sheet.select === 0, sheet.select + ' <select> in the sheet')
+  need(sheet.cards === 3, sheet.cards + ' cards')
+  need(sheet.ink[0] > 50, 'work 1 picture has ' + sheet.ink[0] + ' non-paper pixels')
+  need(sheet.names[1] === 'Karya baru' && sheet.names[2] === 'Karya baru', 'empty cards say ' + sheet.names.slice(1))
+  need(sheet.glow && sheet.onIndex === 0, 'open card glow ' + sheet.glow + ' at ' + sheet.onIndex)
+  need(sheet.medals >= 10, sheet.medals + ' medals')
+  need(new RegExp('^' + sheet.gotN + ' dari ' + sheet.medals + '$').test(sheet.count), 'count "' + sheet.count + '" vs ' + sheet.gotN + ' gold of ' + sheet.medals)
+  await pressRaw('.karya-card[data-slot="1"]'); await sleep(250)
+  const two = (await S()).stamps.length
+  await press('#stamp'); await cells([[3, 2]])
+  await pressRaw('#save'); await sleep(250); await pressRaw('.karya-card[data-slot="0"]'); await sleep(250)
+  const back = JSON.stringify((await S()).stamps)
+  need(two === 0, 'work 2 opened with ' + two + ' stamps')
+  need(back === one, 'work 1 came back different')
+  await pressRaw('#save'); await sleep(250)
+  const ink2 = await page.$eval('.karya-card[data-slot="1"] canvas', c => { const d2 = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; const seen = new Set(); for (let i = 0; i < d2.length; i += 4) seen.add(d2[i] >> 4 << 8 | d2[i + 1] >> 4 << 4 | d2[i + 2] >> 4); return seen.size })
+  need(ink2 > 3, 'work 2 card picture shows ' + ink2 + ' colours')
+  return 'no select, 3 cards, work 1 ' + sheet.ink[0] + ' inked pixels, empties say Karya baru, open card gold, ' + sheet.count + ' medals; 2 then 1 restored byte for byte; earned() ' + earnedN
+})
+
+await law('N17', 'whole download: one block panned 20 cells off screen -> the PNG is at least the block box x zoom and has the block colour where the block is', async () => {
+  await fresh(1000, 657)
+  await press('#stamp'); await cells([[0, 2], [6, 2]])
+  for (let k = 0; k < 20; k++) await press('#left')
+  await page.evaluate(() => { globalThis.__png = null; const make = URL.createObjectURL.bind(URL); URL.createObjectURL = blob => { globalThis.__png = blob; return make(blob) }; HTMLAnchorElement.prototype.click = function () {} })
+  await pressRaw('#save'); await sleep(250); await pressRaw('#export'); await sleep(800)
+  const r = await page.evaluate(async () => {
+    const blob = globalThis.__png; if (!blob) return null
+    const img = await createImageBitmap(blob), c = document.createElement('canvas'); c.width = img.width; c.height = img.height
+    const g = c.getContext('2d'); g.drawImage(img, 0, 0)
+    const s = JSON.parse(render_game_to_text()), zoom = Math.max(24, Math.min(48, Math.round(s.camera.zoom)))
+    // blocks at cells x 0 and 6 on row 2: the picture starts one cell before the box (x0 0, y0 2)
+    const px = (cx, cy) => Array.from(g.getImageData(Math.round((cx - 0 + 1.5) * zoom), Math.round((cy - 2 + 1.5) * zoom), 1, 1).data.slice(0, 3))
+    const paper = getComputedStyle(document.documentElement).getPropertyValue('--bb-paper').trim().toLowerCase(), hex = [1, 3, 5].map(i => parseInt(paper.slice(i, i + 2), 16))
+    const far = p => Math.abs(p[0] - hex[0]) + Math.abs(p[1] - hex[1]) + Math.abs(p[2] - hex[2]) > 60
+    return { w: img.width, h: img.height, zoom, a: px(0, 2), b: px(6, 2), inA: far(px(0, 2)), inB: far(px(6, 2)), shown: s.camera.x }
+  })
+  need(r, 'no PNG was made')
+  need(r.w >= 7 * r.zoom && r.h >= r.zoom, 'PNG ' + r.w + 'x' + r.h + ' smaller than 7 cells x ' + r.zoom)
+  need(r.inA && r.inB, 'block pixels ' + r.a + ' / ' + r.b + ' look like paper')
+  return 'PNG ' + r.w + 'x' + r.h + ' at ' + r.zoom + ' px a cell, both blocks drawn (' + r.a + ' / ' + r.b + ')'
+})
+
+await law('N9c', 'catalogue: every folder card has a picture and all cards are one height', async () => {
+  await fresh(1280, 800)
+  await pressRaw('#catalogue'); await sleep(300)
+  const m = await page.evaluate(() => { const bs = [...document.querySelectorAll('#catalog-items button')]; return { n: bs.length, pics: bs.filter(b => b.querySelector('canvas')).length, hs: [...new Set(bs.map(b => Math.round(b.getBoundingClientRect().height)))], blank: bs.filter(b => !b.querySelector('canvas')).map(b => b.textContent.trim()) } })
+  need(m.pics === m.n, (m.n - m.pics) + ' of ' + m.n + ' folder cards without a picture: ' + m.blank.slice(0, 6).join(', '))
+  need(m.hs.length === 1 && m.hs[0] >= 96, 'card heights ' + m.hs.join(', '))
+  return m.pics + ' of ' + m.n + ' cards with a picture, all ' + m.hs[0] + ' px'
+})
+
+await law('N8d', 'contrast in the dialogs and the face handle, from rendered pixels, day and night: every text >= 4.5 (large 3)', async () => {
+  const bad = []; let n = 0, min = 99
+  for (const night of [false, true]) {
+    await fresh(1280, 800)
+    if (night) await press('#night')
+    await press('#stamp'); await tap(0, 2)
+    await press('#wajah')   // no face waiting: the sheet opens; pick one, then the tap places it and selects it
+    await page.waitForFunction(() => document.getElementById('face-dialog').open); await sleep(250)
+    await page.$eval('#face-presets button[aria-label="Wajah riang"]', e => e.click())
+    await page.waitForFunction(() => !document.getElementById('face-dialog').open); await sleep(150)
+    await tap(0, 2)
+    await page.waitForFunction(() => !document.getElementById('face-handle').hidden, { timeout: 3000 }).catch(() => {})
+    const handle = await page.$eval('#face-handle', e => !e.hidden)
+    if (!handle) bad.push((night ? 'night' : 'day') + ': face handle did not open')
+    for (const r of await contrast88('#face-handle *')) { n++; min = Math.min(min, r.ratio); if (r.ratio < r.need) bad.push((night ? 'night ' : 'day ') + 'handle ' + JSON.stringify(r.t) + ' ' + r.ratio.toFixed(2)) }
+    for (const opener of ['#save', '#catalogue', '#corak', '#wajah']) {
+      await pressRaw(opener); await sleep(400)
+      for (const r of await contrast88('dialog[open] *')) { n++; min = Math.min(min, r.ratio); if (r.ratio < r.need) bad.push((night ? 'night ' : 'day ') + opener + ' ' + JSON.stringify(r.t) + ' ' + r.ratio.toFixed(2)) }
+      await page.evaluate(() => { for (const d of document.querySelectorAll('dialog[open]')) d.close() }); await sleep(300)
+    }
+  }
+  need(!bad.length, bad.length + ' low: ' + bad.slice(0, 6).join('; '))
+  return n + ' texts, lowest ' + min.toFixed(2)
 })
 
 await browser.close()

@@ -185,11 +185,12 @@
   // and when Malam is toggled, never per frame
   let GOLD = '#f59e0b', SKY = '#2f86d6', GREEN = '#22c55e', ROSE = '#ff7d94'
   const MOUTH = '#7a1730'
-  const PAINT = { paper: '#fbf1dc', line: '#e7d8b8', groundLine: '#8a5a33', groundFill: 'rgba(138, 90, 51, .16)' }
+  const PAINT = { paper: '#fbf1dc', line: '#e7d8b8', groundLine: '#8a5a33', groundFill: 'rgba(138, 90, 51, .16)', medalRim: '#6e4b0a' }
   function paint() {
     const cs = getComputedStyle(document.documentElement), v = name => cs.getPropertyValue(name).trim()
     if (!v('--bb-paper')) return PAINT   // the token sheet did not load: keep the built-in values
     PAINT.paper = v('--bb-paper'); PAINT.line = v('--bb-paper-line'); PAINT.groundLine = v('--bb-ground-line'); PAINT.groundFill = v('--bb-ground-fill')
+    PAINT.medalRim = v('--gc-gold-4') || PAINT.medalRim   // PRD-88 8.8: the falling medal's rim is dark gold, not ink
     GOLD = v('--bb-fx-gold'); ROSE = v('--bb-fx-rose'); GREEN = v('--bb-fx-green'); SKY = v('--bb-fx-sky')
     return PAINT
   }
@@ -1291,7 +1292,6 @@
     } catch (error) {
       if (!(error instanceof SyntaxError)) throw error
     }
-    $('slot').value = slot
     state = core.restore(slots[slot])
     groups = core.groups(state)
     census()
@@ -1369,14 +1369,36 @@
     render()
   }
 
+  // PRD-88 8.6 / 8.5: the box around every stamp cell (null when the paper is empty)
+  function bounds(stamps) {
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity
+    for (const stamp of stamps) for (const [dx, dy] of stamp.cells || [[0, 0]]) {
+      x0 = Math.min(x0, stamp.x + dx); y0 = Math.min(y0, stamp.y + dy); x1 = Math.max(x1, stamp.x + dx); y1 = Math.max(y1, stamp.y + dy)
+    }
+    return x0 === Infinity ? null : { x0, y0, x1, y1 }
+  }
+  // the whole work on its paper, fitted to a box of w x h at a cell size of at most `most` (the floor line if it shows)
+  function drawWork(g, stamps, w, h, most, edge = 1) {
+    const b = bounds(stamps)
+    g.fillStyle = PAINT.paper; g.fillRect(0, 0, w, h)
+    if (!b) return null
+    const cols = b.x1 - b.x0 + 1 + edge * 2, rows = b.y1 - b.y0 + 1 + edge * 2
+    const zoom = Math.min(most, w / cols, h / rows), x = (w - cols * zoom) / 2 - (b.x0 - edge) * zoom, y = (h - rows * zoom) / 2 - (b.y0 - edge) * zoom
+    if (core.GROUND_Y >= b.y0 - edge && core.GROUND_Y <= b.y1 + edge + 1) {
+      g.fillStyle = PAINT.groundLine; g.fillRect(0, Math.round(y + core.GROUND_Y * zoom) - 1, w, 2)
+    }
+    drawStamps(g, stamps, { zoom, x, y })
+    return zoom
+  }
   function exportPNG() {
+    const b = bounds(state.stamps)
+    if (!b) return notice('Belum ada balok')
+    const cols = b.x1 - b.x0 + 3, rows = b.y1 - b.y0 + 3
+    const cell = Math.max(1, Math.min(clamp(Math.round(camera.zoom), 24, 48), Math.floor(2048 / Math.max(cols, rows))))
     const surface = document.createElement('canvas')
-    surface.width = Math.round(width)
-    surface.height = Math.round(height)
-    const g = surface.getContext('2d')
-    g.fillStyle = night ? '#211c1b' : '#fff8ec'
-    g.fillRect(0, 0, width, height)
-    drawStamps(g, state.stamps, camera)
+    surface.width = cols * cell
+    surface.height = rows * cell
+    drawWork(surface.getContext('2d'), state.stamps, surface.width, surface.height, cell)
     surface.toBlob(blob => {
       if (!blob) return notice('Gambar belum dapat dibuat')
       const url = URL.createObjectURL(blob)
@@ -1387,6 +1409,68 @@
       setTimeout(() => URL.revokeObjectURL(url), 1000)
       award('karya_diunduh')
     })
+  }
+
+  // PRD-88 8.5: the Karya sheet. Three cards with a picture of each work; the open one glows gold
+  function slotStamps(n) {
+    if (n === slot) return state.stamps
+    try { return slots[n] ? core.restore(slots[n]).stamps : [] } catch (error) { return [] }
+  }
+  function slotThumb(n) {
+    const thumb = document.createElement('canvas'), stamps = slotStamps(n)
+    thumb.width = 160; thumb.height = 110; thumb.setAttribute('aria-hidden', 'true')
+    const g = thumb.getContext('2d')
+    if (!drawWork(g, stamps, 160, 110, 22)) {   // an empty place: paper, a floor line and a plus to start anew
+      g.fillStyle = PAINT.groundLine; g.fillRect(0, 84, 160, 2)
+      g.strokeStyle = PAINT.line === undefined ? '#2B1D14' : getComputedStyle(document.documentElement).getPropertyValue('--bb-ink').trim() || '#2B1D14'
+      g.lineWidth = 4; g.lineCap = 'round'
+      g.beginPath(); g.moveTo(80, 28); g.lineTo(80, 64); g.moveTo(62, 46); g.lineTo(98, 46); g.stroke()
+    }
+    return thumb
+  }
+  function openSlot(n) {
+    save()
+    slot = n
+    state = core.restore(slots[slot])
+    groups = core.groups(state)
+    census(); live()
+    if (!save()) notice('Penyimpanan perangkat tidak tersedia')
+    render()
+  }
+  function karyaSheet() {
+    $('karya-cards').replaceChildren(...[0, 1, 2].map(n => {
+      const button = document.createElement('button'), stamps = slotStamps(n), cells = core.count({ stamps })
+      button.type = 'button'
+      button.className = 'karya-card'
+      button.dataset.slot = n
+      button.setAttribute('aria-pressed', n === slot)
+      const name = document.createElement('span'), note = document.createElement('small')
+      name.className = 'karya-name'; name.textContent = stamps.length ? 'Karya ' + (n + 1) : 'Karya baru'
+      note.className = 'karya-note'
+      if (n === slot) note.textContent = 'Sedang dibuka'
+      button.append(slotThumb(n), name, note)
+      if (stamps.length) { const badge = document.createElement('b'); badge.className = 'count-badge'; badge.textContent = cells; button.append(badge) }
+      button.setAttribute('aria-label', (stamps.length ? 'Karya ' + (n + 1) + ', ' + cells + ' kotak' : 'Karya baru di tempat ' + (n + 1)) + (n === slot ? ', sedang dibuka' : ''))
+      button.onclick = () => {
+        if (n !== slot) { openSlot(n); notice('Karya ' + (n + 1) + ' dibuka'); tock() }
+        saveDialog.close()
+      }
+      return button
+    }))
+    const list = earned(), ids = Object.keys(BADGES)
+    $('badge-count').textContent = list.filter(id => BADGES[id]).length + ' dari ' + ids.length
+    $('badge-medals').replaceChildren(...ids.map(id => {
+      const button = document.createElement('button'), medal = document.createElement('span'), got = list.includes(id)
+      button.type = 'button'; button.className = 'medal-tap' + (got ? ' got' : '')
+      button.setAttribute('aria-label', BADGES[id] + (got ? '' : ', belum didapat'))
+      medal.className = 'medal'; icon(medal, 'star')
+      button.append(medal)
+      button.onclick = () => { notice(BADGES[id] + (got ? '' : ' (belum)')); tone(659) }
+      return button
+    }))
+    const empty = !state.stamps.length
+    $('export').disabled = empty
+    $('export').textContent = empty ? 'Belum ada balok' : 'Unduh gambar'
   }
 
   function muted() {
@@ -1456,7 +1540,7 @@
     const x = width - r - 72, y = 10 + r + (reduced() ? 0 : (fall - 1) * (r * 2 + 20))   // left of the Main button
     ctx.save()
     ctx.globalAlpha = k < .8 ? Math.min(1, k * 10) : 1 - (k - .8) / .2
-    ctx.fillStyle = GOLD; ctx.strokeStyle = INK; ctx.lineWidth = 3
+    ctx.fillStyle = GOLD; ctx.strokeStyle = PAINT.medalRim; ctx.lineWidth = 3
     ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); ctx.stroke()
     ctx.strokeStyle = '#ffe9a8'; ctx.lineWidth = 2
     ctx.beginPath(); ctx.arc(x, y, r * .78, 0, TAU); ctx.stroke()
@@ -2301,8 +2385,8 @@
     const folders = ['Wajah', '0', ...Array.from({ length: 19 }, (_, i) => String(i + 1)),
       'Puluhan', 'Tanda hitung', 'Lain-lain', 'Kustom']
     const buttons = folder === null ? folders.map(name => {
-      const button = itemButton(name, () => openFolder(name)), first = name === 'Wajah' && entries.find(entry => entry.folder === name)
-      if (first) button.prepend(thumbnail(first))
+      const button = itemButton(name, () => openFolder(name)), first = entries.find(entry => entry.folder === name)
+      button.prepend(first ? thumbnail(first) : slotThumb(-1))   // PRD-88 7.10: every folder card has a picture (an empty one: paper and a plus)
       return button
     }) :
       entries.filter(entry => entry.folder === folder).map(entry => {
@@ -2434,22 +2518,16 @@
     $('active-well').onclick = () => $('catalogue').onclick()
     $('folders').onclick = () => openFolder(null)
     $('catalog-close').onclick = () => catalogue.close()
-    $('save').onclick = () => { saveDialog.showModal(); DuniaPageMute.tick() }
+    $('save').onclick = () => { karyaSheet(); saveDialog.showModal(); DuniaPageMute.tick() }
     $('save-close').onclick = () => saveDialog.close()
     $('save-now').onclick = () => {
-      const saved = save()
-      saveDialog.close()
-      notice(saved ? 'Karya tersimpan' : 'Karya tidak dapat disimpan')
-      if (saved && state.stamps.length) award('karya_disimpan')
-    }
-    $('slot').onchange = () => {
-      save()
-      slot = Number($('slot').value)
-      state = core.restore(slots[slot])
-      groups = core.groups(state)
-      census(); live()
-      if (!save()) notice('Penyimpanan perangkat tidak tersedia')
-      render()
+      const saved = save(), card = document.querySelector('.karya-card[aria-pressed="true"]')
+      if (card) { card.classList.remove('shine'); void card.offsetWidth; card.classList.add('shine') }   // the open work glints 400 ms
+      setTimeout(() => {
+        saveDialog.close()
+        notice(saved ? 'Karya tersimpan' : 'Karya tidak dapat disimpan')
+        if (saved && state.stamps.length) award('karya_disimpan')
+      }, reduced() ? 0 : 400)
     }
     $('export').onclick = exportPNG
     $('sound').onclick = () => {

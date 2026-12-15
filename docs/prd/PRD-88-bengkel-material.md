@@ -1455,3 +1455,37 @@ Perubahan:
 
 Batas N10 untuk `#pots` diberi 34 px mendatar. Contoh corak (7.6, paling banyak 34 px) menggeser rak pot ke samping
 di barisnya. Batas tegak tetap 10 px, dan kertas tetap 6 px.
+
+## 23. Hasil 88e Dialog dan Karya (v66.0)
+
+Perubahan:
+- Semua dialog: panel `--card` -> `--card-lo` dalam bingkai kayu 4 px, radius 18, paku di dua sudut atas. Bingkai
+  dibatasi 4 lapisan background (N11), jadi tidak ada paku di dua sudut bawah. Bilah atas kayu berserat dengan judul
+  krem 22 px. Panel malam memakai ceruk malam, karena perkamen siang di malam memberi 1,23 pada teks malam (N8d
+  menangkapnya).
+- Lembar Karya (`#save-dialog`, judul "Karya") menggantikan "Simpan karya". `<select id="slot">` dihapus.
+  - Ada 3 kartu dengan gambar karya utuh (`drawWork`, kanvas 160x110) dan lencana jumlah kotak.
+  - Kartu kosong menampilkan kertas, garis lantai, dan tanda tambah, dengan tulisan "Karya baru".
+  - Kartu yang sedang dibuka memakai emas, cahaya, dan tulisan "Sedang dibuka".
+  - Mengetuk kartu lain membuka karya itu (`openSlot(n)`, logika `slot.onchange` yang lama), lalu muncul
+    pemberitahuan "Karya n dibuka" dan `tock()`.
+  - Simpan (emas) membuat kartu terbuka berkilau 400 ms, lalu dialog tertutup.
+  - Baris "Lencana bengkel" berisi 14 medali 36 px dalam kotak sentuh 48 px: emas bila sudah didapat, besi bila
+    belum. Hitungan tampil sebagai "n dari 14". Mengetuk medali menampilkan namanya dan `tone(659)`. Jumlah lencana
+    14, bukan 10 seperti tertulis di 8.8, karena PRD-88 17-18 menambah empat.
+- Unduh utuh (8.6): batas semua sel + 1 sel tepi, ukuran sel 24-48 px, sisi terpanjang paling banyak 2048 px, garis
+  lantai bila masuk batas. Karya kosong: tombol mati dengan teks "Belum ada balok".
+- Katalog: setiap kartu map memakai gambar stempel pertama di map itu. Map tanpa stempel memakai gambar kertas
+  dengan tanda tambah. Tinggi semua kartu sama.
+- Gagang wajah: plat pernis berbingkai perunggu; ukuran "100%" jadi lencana emas.
+- Medali jatuh: bingkai `--gc-gold-4`, bukan tinta (8.8 butir 2).
+- Dialog punya `background-color: var(--card)` di bawah lapisannya. Gate K13 (`qa-prd82`) membaca warna dasar, dan
+  tanpa warna itu ia jatuh ke kayu body (2,79 palsu).
+- Gate N8/N8d melewati teks yang tertutup atau tergulir keluar dari kotak dialognya (tidak tampil di layar).
+
+| Hukum | Hijau | Merah (kode v65.99z) |
+|---|---|---|
+| N16 | tanpa `<select>`; 3 kartu; gambar karya 1 punya 1.991 piksel bukan-kertas; kartu kosong "Karya baru"; kartu terbuka emas; "1 dari 14"; buka 2 lalu 1 = karya 1 identik byte | dialog tanpa kartu (gate berhenti di `null`) |
+| N17 | satu balok digeser 20 sel ke luar layar: PNG 432x144 pada 48 px per sel, kedua balok tergambar | PNG seukuran kertas, kedua titik balok berwarna kertas |
+| N9c | 25 dari 25 kartu map bergambar, semua 100 px | 24 dari 25 tanpa gambar |
+| N8d | 166 teks di gagang wajah, Karya, Katalog, Corak, Wajah, siang dan malam: terendah 6,03 | malam "Lencana bengkel" 1,23 (sebelum panel malam); malam tab "Siap pakai" terpilih 2,91 (emas dengan tinta malam terang). Semua pilihan di dalam dialog kini memakai emas dengan tinta gelap |
