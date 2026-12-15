@@ -600,7 +600,8 @@
   }
   function onClick (e) {
     var b = e.target.closest('[data-act],.gc-hand .gk[data-inst]')
-    if (!b || !S.root.contains(b)) return
+    if (!b) { var pk = e.target.closest('.gc-slot.op .gk'); if (pk && S.st && !S.busy && !S.root.querySelector('.gc-over')) peek(pk); return }
+    if (!S.root.contains(b)) return
     var act = b.getAttribute('data-act')
     if (act === 'exit') return exit()
     if (act === 'pack') { var two = !!S.root.querySelector('[data-scr="team2"]'), pid = b.getAttribute('data-pid'); if (two) S.packs[1] = pid; else { S.save.pack = pid; store() } return showStart(two ? 'team2' : 'team') }
@@ -661,6 +662,17 @@
           '<span class="gk-cost">' + pips(a.cost) + '</span><span class="gc-an2">' + esc(a.name) + '<span class="gc-need">' + (can ? 'Cepat dan benar = ' + pv.right : 'Butuh ' + a.cost + ' bintang') + '</span></span><b>' + pv.right + '</b></button>'
       }).join('') + '<button type="button" class="gc-btn ghost" data-act="close">Batal</button></div>')
     fitText(ov)
+  }
+  // tap the rival's arena card: the same card, large (on a phone on its side it is ~78 px wide and cannot be read);
+  // read-only, so it opens on either player's turn
+  function peek (el) {
+    var c = el.cloneNode(true)
+    c.removeAttribute('data-act'); c.removeAttribute('role'); c.removeAttribute('tabindex'); c.style.removeProperty('--rx'); c.style.removeProperty('--ry')
+    var ov = overlay('<div class="gc-peek" role="dialog" aria-label="Kartu lawan"></div>')
+    ov.firstChild.appendChild(c)
+    ov.firstChild.insertAdjacentHTML('beforeend', '<button type="button" class="gc-btn ghost" data-act="close">Tutup</button>')
+    fitText(ov)
+    ov.querySelector('[data-act="close"]').focus()
   }
   function refuse (el, why) {
     $('.gc-coach').textContent = WHY[why] || 'Belum bisa sekarang.'

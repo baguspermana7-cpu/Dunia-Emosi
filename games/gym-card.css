@@ -1089,3 +1089,12 @@
 #gc-root .gc-btn:not(.ghost):not(.gc-end):not(.gc-quit), #gc-root .gc-end, #gc-root .gc-banner.gold span { background: var(--gc-brush), var(--gc-plate-gold); }
 #gc-root .gc-end:disabled { background: var(--gc-bevel-stone); }
 #gc-root .gc-btn[disabled]:not(.gc-end) { background: var(--gc-bevel-stone); }
+
+/* rival card, large (tap the rival's arena card): sized from the screen height so card + Tutup always fit; on a phone
+   on its side the button sits beside the card */
+#gc-root .gc-peek { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+#gc-root .gc-peek .gk { font-size: min(40px, calc((100vh - 110px) / 14.6), 6.4vw); cursor: default; }
+@media (orientation: landscape) and (max-height: 520px) {
+  #gc-root .gc-peek { flex-direction: row; }
+  #gc-root .gc-peek .gk { font-size: min(40px, calc((100vh - 40px) / 14.6), 6.4vw); }
+}

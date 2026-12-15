@@ -385,6 +385,22 @@ for (const size of SIZES) {
   }
   // 87e, the top layer, opened by real taps: the jagoan gets 2 stars (seam), a tap on it opens the attack picker, a
   // tap on an attack opens the question
+  // M19: tapping the rival's arena card opens it large (on a phone on its side the arena card is ~78 px wide and its
+  // text cannot be read); the copy is 1.6x wider (or 60 % of the screen width where the arena card is already large),
+  // fits the screen, and Tutup closes it
+  const m19 = await (async () => {
+    const small = await page.evaluate(() => { const k = document.querySelector('#gc-root .gc-slot.op .gk'); return k ? k.getBoundingClientRect().width : 0 })
+    if (!small) return 'no rival card'
+    await tap(page, '#gc-root .gc-slot.op .gk'); await sleep(500)
+    const big = await page.evaluate(() => { const k = document.querySelector('#gc-root .gc-over .gk'), c = document.querySelector('#gc-root .gc-over [data-act="close"]'); if (!k) return null; const r = k.getBoundingClientRect(), b = c && c.getBoundingClientRect(); return { w: r.width, top: r.top, bottom: r.bottom, left: r.left, right: r.right, vw: innerWidth, vh: innerHeight, close: !!b && b.bottom <= innerHeight + 1 && b.height >= 48 } })
+    if (!big) return 'no large copy (rival card ' + small.toFixed(0) + ' px)'
+    if (process.env.QA_SHOTS) await page.screenshot({ path: path.join(process.env.QA_SHOTS, size + '-peek.png') })
+    await tap(page, '#gc-root .gc-over [data-act="close"]'); await sleep(300)
+    const gone = await page.evaluate(() => !document.querySelector('#gc-root .gc-over'))
+    const r = big.w / small, fits = big.top >= -1 && big.bottom <= big.vh + 1 && big.left >= -1 && big.right <= big.vw + 1
+    return big.w >= Math.min(1.6 * small, .6 * big.vw) - 1 && fits && big.close && gone ? true : 'ratio ' + r.toFixed(2) + ' fits ' + fits + ' Tutup ' + big.close + ' closed ' + gone
+  })()
+  ok(m19 === true, `M19 ${size}: tapping the rival's card opens it large and Tutup closes it: ${m19 === true ? 'yes' : m19}`)
   await page.evaluate(() => { const s = GymCard.state(), A = s.players[s.active].active; if (A) A.star = Math.max(A.star, 2) })
   await tap(page, '#gc-root .gc-slot.me .gk'); await sleep(600)
   const atk = await page.$('#gc-root .gc-atkbtn:not([disabled])')

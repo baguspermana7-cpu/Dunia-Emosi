@@ -538,3 +538,15 @@ Median duel 12-13 giliran, 0 % habis waktu.
 
 Hukum mesin K17: tidak ada K.O. sekali pukul dari HP penuh, median ≥ 3 pukulan sampai tumbang, dan ≥ 2 evolusi
 jagoan anak per duel. K17 merah di angka lama, hijau di angka baru.
+
+### Intip kartu lawan (v65.99v)
+
+Di ponsel mendatar (844x390) kartu arena hanya ~78 px lebar karena kedua kartu ditumpuk dalam satu kolom (keputusan
+pemilik: berhadapan, bukan berdampingan). Nama jurus dan angkanya tidak terbaca.
+
+Ketuk kartu lawan di arena untuk membuka salinan besar kartu yang sama (HP, bintang, jurus) dengan tombol Tutup.
+Intip hanya membaca: bisa dibuka di giliran siapa pun, tidak terbuka saat animasi berjalan atau saat overlay lain
+terbuka. Di ponsel mendatar tombol Tutup ada di samping kartu.
+
+Hukum M19 (`qa-prd87`): salinan >= 1,6x lebar kartu arena (atau >= 60 % lebar layar bila kartu arena sudah besar),
+muat di layar, Tutup >= 48 px dan menutupnya. Merah sebelum fitur: tidak ada salinan (kartu 78 px).
