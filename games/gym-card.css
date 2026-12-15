@@ -214,8 +214,8 @@
 #gc-root .gc-choice.was { border-color: #C9D6E6; opacity: .7; }
 /* owner 2026-12-14: solid green for the right answer, solid red for a wrong pick, in every game. !important because a
    type question paints each option its type colour inline (fire red, grass green), which beat the old pale mark. */
-#gc-root .gc-choice.right { border-color: #bbf7d0; background: #15803d !important; color: #fff; box-shadow: 0 0 0 4px #15803d; opacity: 1; }
-#gc-root .gc-choice.wrong { border-color: #fecaca; background: #b3261e !important; color: #fff; box-shadow: 0 0 0 4px #b3261e; opacity: 1; }
+#gc-root .gc-choice.right { border-color: #bbf7d0; background: #15803d !important; color: #fff !important;   /* beats the inline ink of a Tebak Tipe choice (PRD-87e) */ box-shadow: 0 0 0 4px #15803d; opacity: 1; }
+#gc-root .gc-choice.wrong { border-color: #fecaca; background: #b3261e !important; color: #fff !important;   /* beats the inline ink of a Tebak Tipe choice (PRD-87e) */ box-shadow: 0 0 0 4px #b3261e; opacity: 1; }
 #gc-root .gc-choice.type { font-size: 18px; display: flex; align-items: center; justify-content: center; gap: 8px; color: #fff; border: 0; }
 #gc-root .gc-result { background: #fff; border-radius: 24px; padding: 22px; text-align: center; width: min(460px, 100%); box-sizing: border-box; animation: gcPop 360ms var(--gc-ease5) both; }
 #gc-root .gc-result .gc-stars { display: flex; gap: 8px; justify-content: center; margin: 10px 0; }
@@ -981,3 +981,63 @@
   box-shadow: var(--gc-emboss-dark), inset 0 0 0 2px var(--gc-iron-4), var(--gc-lip-stone); transition: transform 140ms var(--gc-ease), box-shadow 140ms var(--gc-ease); }
 #gc-root .gc-btn.gc-quit:active { transform: translateY(3px); box-shadow: inset 0 1px 0 rgba(255, 236, 190, .1), inset 0 0 0 2px var(--gc-iron-4), 0 1px 0 #120F0C; transition-duration: 90ms; }
 @media (prefers-reduced-motion: reduce) { #gc-root .gc-end, #gc-root .gc-quit { transition: none; } }
+
+/* ── PRD-87e: the top layer ───────────────────────────────────────────────────────────────────────────────────────
+   Question and result panels are parchment in a gold frame (were white); answer choices are light stone tiles with
+   a bronze rim and lip; attack buttons are lacquer plates with a gold rim; the timer is a carved trough. Pressed,
+   a choice or an attack button drops 2 px and its lip goes 3 -> 1 px (M9). The right/wrong marks stay PRD-89's
+   solid green/red. */
+#gc-root .gc-q, #gc-root .gc-result { border: 4px solid transparent;
+  background: linear-gradient(var(--gc-parch), var(--gc-parch-lo)) padding-box, var(--gc-bevel-gold) border-box;
+  box-shadow: var(--gc-emboss), 0 14px 34px rgba(15, 10, 5, .45); }
+#gc-root .gc-q .gc-ql { color: var(--gc-mute-lt); }
+#gc-root .gc-choice { border: 2px solid var(--gc-bronze-3); background: linear-gradient(#EFE3C8, #DCCBA6);
+  box-shadow: var(--gc-emboss), 0 3px 0 var(--gc-bronze-4); transition: transform 140ms var(--gc-ease), box-shadow 140ms var(--gc-ease); }
+#gc-root .gc-choice:active { transform: translateY(2px); box-shadow: inset 0 1px 0 rgba(255, 236, 190, .3), 0 1px 0 var(--gc-bronze-4); transition-duration: 90ms; }
+#gc-root .gc-choice.type { border: 2px solid var(--gc-bronze-3); }
+#gc-root .gc-choice.was:not(.right):not(.wrong) { border-color: var(--gc-iron-2); }
+#gc-root .gc-atkbtn { box-shadow: var(--gc-emboss-dark), inset 0 0 0 2px var(--gc-gold-3), 0 3px 0 var(--gc-lacquer-lo);
+  transition: transform 140ms var(--gc-ease), box-shadow 140ms var(--gc-ease); }
+#gc-root .gc-atkbtn:active:not([disabled]) { transform: translateY(2px); box-shadow: inset 0 0 0 2px var(--gc-gold-3), 0 1px 0 var(--gc-lacquer-lo); transition-duration: 90ms; }
+#gc-root .gc-atkbtn[disabled] { opacity: 1; color: var(--gc-mute); box-shadow: inset 0 0 0 2px var(--gc-iron-2), 0 3px 0 var(--gc-lacquer-lo); }
+#gc-root .gc-atkbtn[disabled] .gk-pip { background: var(--gc-iron-2); }
+#gc-root .gc-atkbtn .gc-need { color: var(--gc-goldtext); }
+#gc-root .gc-atkbtn[disabled] .gc-need { color: var(--gc-mute); }
+#gc-root .gc-atkbtn.tip { box-shadow: var(--gc-emboss-dark), inset 0 0 0 2px var(--gc-gold-2), 0 3px 0 var(--gc-lacquer-lo), var(--gc-glow-tip); }
+#gc-root .gc-atkpick .gc-btn.ghost { border: 0; background: linear-gradient(160deg, #5E5750, #3A3530); color: var(--gc-cream);
+  box-shadow: var(--gc-emboss-dark), inset 0 0 0 2px var(--gc-iron-4), var(--gc-lip-stone); }
+#gc-root .gc-timer { background: var(--gc-lacquer-lo); box-shadow: var(--gc-inset-deep); }
+#gc-root .gc-timer i { background: linear-gradient(var(--gc-hp-ok-1), var(--gc-hp-ok-2)); }
+#gc-root .gc-timer[data-s="1"] i { background: linear-gradient(var(--gc-hp-mid-1), var(--gc-hp-mid-2)); }
+#gc-root .gc-timer[data-s="0"] i { background: var(--gc-iron-3); }
+#gc-root .gc-timer::after { background: var(--gc-cream); }
+#gc-root .gc-timer .gc-tl { padding: 0 6px; border-radius: 99px; background: var(--gc-parch); color: var(--gc-ink); line-height: 14px; }
+#gc-root .gc-banner span { color: var(--gc-cream); background: var(--gc-lacquer); box-shadow: var(--gc-emboss-dark), inset 0 0 0 2px var(--gc-gold-3), 0 8px 22px rgba(15, 10, 5, .4); }
+#gc-root .gc-banner.gold span { color: var(--gc-ink); background: var(--gc-brush), var(--gc-bevel-gold); box-shadow: var(--gc-emboss), inset 0 0 0 2px var(--gc-gold-4), 0 8px 22px rgba(15, 10, 5, .4); }
+/* pass sweep: the 7 px rails are brushed metal per kind; speed lines cream instead of white */
+#gc-root .gc-sw-band { --r1: var(--gc-gold-1); --r2: var(--gc-gold-4);
+  background: var(--gc-brush) top / 100% 7px no-repeat, linear-gradient(var(--r1), var(--r2)) top / 100% 7px no-repeat,
+    var(--gc-brush) bottom / 100% 7px no-repeat, linear-gradient(var(--r2), var(--r1)) bottom / 100% 7px no-repeat,
+    linear-gradient(180deg, var(--c2) 0 7px, var(--c1) 7px calc(100% - 7px), var(--c2) calc(100% - 7px)); }
+#gc-root .gc-sweep.ko .gc-sw-band { --r1: var(--gc-crimson-1); --r2: var(--gc-crimson-4); }
+#gc-root .gc-sweep.shield .gc-sw-band, #gc-root .gc-sweep.weather .gc-sw-band, #gc-root .gc-sweep.skip .gc-sw-band { --r1: var(--gc-silver-1); --r2: var(--gc-silver-4); }
+#gc-root .gc-sweep.revive .gc-sw-band, #gc-root .gc-sweep.bonus .gc-sw-band { --r1: var(--gc-bronze-1); --r2: var(--gc-bronze-4); }
+#gc-root .gc-sw-lines { background: repeating-linear-gradient(100deg, transparent 0 34px, var(--gc-gold-1) 34px 40px, transparent 40px 74px, var(--gc-gold-1) 74px 76px); }
+#gc-root .gc-sw-txt b { -webkit-text-stroke-color: var(--gc-ink); text-shadow: 0 6px 0 color-mix(in srgb, var(--gc-ink) 55%, transparent); }
+#gc-root .gc-sw-txt small { -webkit-text-stroke-color: var(--gc-ink); }
+@media (prefers-reduced-motion: reduce) { #gc-root .gc-choice, #gc-root .gc-atkbtn { transition: none; } }
+/* PRD-87e result card on parchment: warm rows and labels (cool blue-white rows and slate labels read as a second,
+   foreign surface), the countdown bar a carved trough with a gold fill */
+#gc-root .gc-result .gc-muted, #gc-root .gc-final .gc-trow span { color: var(--gc-mute-lt); }
+#gc-root .gc-final .gc-trow { background: color-mix(in srgb, var(--gc-cream) 70%, var(--gc-parch)); color: var(--gc-ink); box-shadow: inset 0 0 0 1px var(--gc-parch-lo); }
+#gc-root .gc-final .gc-trow.win { background: #FFF1C2; box-shadow: inset 0 0 0 3px var(--gc-gold-2); }
+#gc-root .gc-final-bar { background: var(--gc-lacquer-lo); box-shadow: var(--gc-inset-soft); }
+#gc-root .gc-final-bar i { background: linear-gradient(var(--gc-gold-1), var(--gc-gold-3)); }
+/* PRD-87d fix: on upright screens the slot is 58 % wide but the card is capped at 24 px/em (800x1280: slot 464 px,
+   card 240 px), so an 84 %-of-slot pedestal became a huge dark disc. There the pedestal is sized from the card's
+   own em: 84 % of a 10em card. */
+@media (orientation: portrait) {
+  #gc-root .gc-table:not(.pvp) .gc-arena .gc-slot::before { font-size: min(24px, calc(3.5cqh - 5px), 5.2cqw); left: 50%; right: auto; width: 8.4em; translate: -50% 50%; }
+  /* the HP bar follows the card too (it spanned the 58 % slot: 430 px under a 240 px card at 800x1280) */
+  #gc-root .gc-table:not(.pvp) .gc-arena .gc-slot .gc-hpbar { font-size: min(24px, calc(3.5cqh - 5px), 5.2cqw); left: 50%; right: auto; width: 9.6em; translate: -50% 0; }
+}

@@ -1193,3 +1193,43 @@ Batas jujur:
   (0,085), karena batu sudah gelap; hukum ini menjaga kilau butiran, bukan urat gelap.
 - Sampel butiran M17 adalah bahan baki yang digambar ulang di kotak 64 px, bukan potongan screenshot baki (sumur dan
   kartu menutupi hampir seluruh baki).
+
+## 21. Hasil 87e (v65.99t)
+
+Overlay dibuka lewat ketukan nyata: jagoan diberi 2 bintang (seam di gate), ketuk kartu -> pemilih jurus, ketuk jurus
+-> soal.
+
+| Hukum | Klaim | Merah (v65.99s) | Hijau |
+|---|---|---|---|
+| M5o | Panel soal, tombol Batal pemilih jurus tidak putih (luminans stop <= 0,9); palung bar waktu gelap (<= 0,2) | panel 1,0, Batal 1,0, palung 0,83 | semua lulus |
+| M8o | Teks overlay (jurus, butuh bintang, nilai, soal, label, pilihan, detik) >= 4,5:1 terhadap lapisan latar teratas | lulus (panel putih bertinta) | lulus |
+| M8t | Label Tebak Tipe >= 4,5:1 di setiap warna tipe, dibangun seperti overlay (`GymCard._typeChoice`) | 13 dari 18 tipe; Listrik 2,59, Es 2,89 | 18/18 |
+| M9o | Tombol jurus dan pilihan jawaban, ditekan dan ditahan: turun >= 2 px, bibir berkurang >= 2 px | turun 0, bibir 0 | turun 2, bibir 3 -> 1 |
+
+Perubahan:
+- `.gc-q` dan `.gc-result`: perkamen dalam bingkai emas 4 px; label `--gc-mute-lt`.
+- `.gc-choice`: ubin batu terang `#EFE3C8 -> #DCCBA6`, tepi perunggu, bibir `--gc-bronze-4`. Tanda benar/salah tetap
+  aturan PRD-89 (hijau/merah pekat, teks putih). Teks tanda kini `!important`, karena label Tebak Tipe berwarna inline.
+- Tebak Tipe: `chipColours()` memilih tinta di warna terang (Listrik, Es) dan putih di warna gelap. Warna tengah
+  (Air, Api, Rumput, ...) digelapkan bertahap 6 % sampai putih >= 4,5, rona tetap.
+- `.gc-atkbtn`: pelat pernis dengan rim emas dan bibir pernis. Tombol mati kini besi dengan teks `--gc-mute`, tidak
+  lagi `opacity .55`. Saran memakai `--gc-glow-tip`. Batal di pemilih jurus memakai besi seperti Keluar (sebelumnya
+  ghost putih).
+- Bar waktu: palung pernis dipahat, isi memakai token HP, garis tengah krem, angka detik di pelat perkamen.
+- Banner: pil pernis dengan rim emas dan teks krem; `.gold` emas disikat dengan tinta.
+- Pita lewat: rel 7 px atas dan bawah memakai logam disikat per jenis (K.O. krimson; perisai, cuaca, tidur perak;
+  bangkit dan bonus perunggu; lainnya emas). Garis laju krem, stroke teks `--gc-ink`.
+
+- Kartu hasil: baris dan label hangat (baris putih-kebiruan dan label abu-biru terbaca sebagai permukaan asing di
+  perkamen); bar hitung mundur berupa palung pernis dengan isi emas.
+- Perbaikan 87d yang terlihat di screenshot 800x1280: alas slot dan bar HP mengikuti lebar kartu (10em), bukan slot
+  58 %. M16 kini juga menuntut alas <= 90 % dan bar HP <= 102 % lebar kartu. Merah: alas 1,62, bar HP 1,78
+  (800x1280) dan 1,00 / 1,10 (390x844).
+- `qa-prd81`: hasil akhir dibaca sebelum screenshot. Di bawah beban, screenshot melewati 3 detik tampilan hasil dan
+  barisnya terbaca kosong (`rows []`, 2 ukuran).
+- Tombol jurus berstatus saran kini juga punya bibir saat diam (M9o 1280x800 merah: bibir -1).
+
+Batas jujur:
+- Paku di 4 sudut panel soal tidak dibuat. Panel sudah memakai 2 lapis latar (perkamen dan bingkai).
+- Banner dan pita lewat tidak punya hukum piksel baru. Keduanya hanya diperiksa lewat gate pita `qa-prd81` dan
+  screenshot.

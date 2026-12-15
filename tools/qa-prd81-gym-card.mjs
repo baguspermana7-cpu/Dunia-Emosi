@@ -309,10 +309,11 @@ for (const size of SIZES) {
   ok(music.length >= 1 && music.every(p => p.vol >= 0.2 && p.vol <= 0.3), `${tag} the duel plays the gym battle track at 20-30 % (${music.length} plays, volume ${music.map(p => p.vol)[0]})`)
   ok(banners.some(t => /pingsan/.test(t)) && banners.some(t => /maju/.test(t)), `${tag} a KO is told (fainted banner) and the next Pokemon is announced (${banners.filter(t => /pingsan|maju/.test(t)).slice(0, 3).join(' | ')})`)
   const res = await page.$('#gc-root .gc-result')
-  if (shots) await page.screenshot({ path: `${shots}/${tag}-5-result.png` })
   // owner 2026-12-13: after the legend the match is over: a final count (LP + bonus), ~3 s celebration, then the start
-  // menu by itself; no "main lagi" button
+  // menu by itself; no "main lagi" button. Read it BEFORE the screenshot: under load a screenshot outlasted the 3 s
+  // and the rows read empty (rows [], btns 0 on 2 sizes, 2026-12-15)
   const fin = await page.evaluate(() => ({ again: !!document.querySelector('#gc-root .gc-result [data-act="again"]'), rows: [...document.querySelectorAll('#gc-root .gc-final .gc-trow')].map(r => r.textContent), btns: document.querySelectorAll('#gc-root .gc-result button').length }))
+  if (shots) await page.screenshot({ path: `${shots}/${tag}-5-result.png` })
   const tRes = Date.now()
   let backAt = null
   while (Date.now() - tRes < 6000) { if (await page.$('#gc-root [data-act="adv"]')) { backAt = Date.now() - tRes; break } await sleep(150) }

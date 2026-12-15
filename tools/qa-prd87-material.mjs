@@ -226,10 +226,11 @@ for (const size of SIZES) {
     const t = document.querySelector('#gc-root .gc-tray:not(.top)'), cs = getComputedStyle(t), inner = t.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)
     const w = q => { const e = t.querySelector(q); return e ? e.getBoundingClientRect().width : 0 }
     const dk = t.querySelector('.gc-deck'), P = GymCard.state().players[+t.dataset.p]
-    const ped = [...document.querySelectorAll('#gc-root .gc-slot')].map(sl => { const b = getComputedStyle(sl, '::before'); return b.backgroundImage !== 'none' && getComputedStyle(sl).borderStyle.indexOf('dashed') < 0 })
+    // a pedestal is no wider than 90 % of its card and the HP bar no wider than the card (800x1280: 84 % of a 464 px slot under a 240 px card)
+    const ped = [...document.querySelectorAll('#gc-root .gc-slot')].map(sl => { const b = getComputedStyle(sl, '::before'), k = sl.querySelector('.gk'), r = k ? parseFloat(b.width) / k.getBoundingClientRect().width : 0; const hb = sl.querySelector('.gc-hpbar'), h = hb && k ? hb.getBoundingClientRect().width / k.getBoundingClientRect().width : 1; return b.backgroundImage !== 'none' && getComputedStyle(sl).borderStyle.indexOf('dashed') < 0 && r > .5 && r <= .9 && h <= 1.02 ? true : 'pedestal ' + r.toFixed(2) + ' hp bar ' + h.toFixed(2) })
     return { pct: Math.round(100 * (w('.gc-hand') + w('.gc-deck') + w('.gc-end')) / inner), deck: !!dk && w('.gc-deck') >= 30, n: dk ? dk.textContent.trim() : '-', want: String(P.deck.length), well: (h => h.backgroundImage !== 'none' ? 'image' : h.backgroundColor)(getComputedStyle(t.querySelector('.gc-hand'))), ped }
   })
-  ok(m16.pct >= 90 && m16.deck && m16.n === m16.want && m16.well !== 'rgba(0, 0, 0, 0)' && m16.ped.length === 2 && m16.ped.every(Boolean), `M16 ${size}: well + deck + Selesai = ${m16.pct} % of the tray, deck ${m16.deck} shows ${m16.n} of ${m16.want}, well ${m16.well}, pedestals ${m16.ped}`)
+  ok(m16.pct >= 90 && m16.deck && m16.n === m16.want && m16.well !== 'rgba(0, 0, 0, 0)' && m16.ped.length === 2 && m16.ped.every(x => x === true), `M16 ${size}: well + deck + Selesai = ${m16.pct} % of the tray, deck ${m16.deck} shows ${m16.n} of ${m16.want}, well ${m16.well}, pedestals ${m16.ped}`)
   // M17: ornaments never take a tap, stone grain stays quiet (luminance spread <= .12 in a 64 px sample of the tray
   // material), and the active card, its HP bar and Selesai are on top at their centres
   const orn = await page.evaluate(() => {
@@ -339,6 +340,68 @@ for (const size of SIZES) {
       }
       await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 })
     }
+  }
+  // 87e, the top layer, opened by real taps: the jagoan gets 2 stars (seam), a tap on it opens the attack picker, a
+  // tap on an attack opens the question
+  const OVC = sels => {
+    const f = v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4 }
+    const lum = c => { const m = c.match(/[\d.]+/g).map(Number); return .2126 * f(m[0]) + .7152 * f(m[1]) + .0722 * f(m[2]) }
+    const opaque = s => (s.match(/rgba?\([^)]*\)/g) || []).filter(c => { const a = c.match(/[\d.]+/g); return a.length < 4 || +a[3] > .5 })
+    // the top background layer only (a panel's gold frame is a lower layer clipped to the border)
+    const first = v => { let d = 0; for (let i = 0; i < v.length; i++) { const c = v[i]; if (c === '(') d++; else if (c === ')') d--; else if (c === ',' && !d) return v.slice(0, i) } return v }
+    const stopsOf = e => { for (let b = e; b; b = b.parentElement) { const cs = getComputedStyle(b), g = opaque(first(cs.backgroundImage)); if (g.length) return g; const c = opaque(cs.backgroundColor); if (c.length) return c } return ['rgb(255, 255, 255)'] }
+    const out = []
+    for (const q of sels) for (const e of document.querySelectorAll('#gc-root ' + q)) {
+      const t = [...e.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join('').trim()
+      if (!e.getBoundingClientRect().width || !t) continue
+      const L = lum(getComputedStyle(e).color), k = Math.min(...stopsOf(e).map(c => { const B = lum(c); return (Math.max(L, B) + .05) / (Math.min(L, B) + .05) }))
+      out.push({ q, t: t.slice(0, 16), k: +k.toFixed(2) })
+    }
+    return out
+  }
+  const LIGHT = sels => sels.map(q => { const e = document.querySelector('#gc-root ' + q); if (!e) return q + ' missing'; const cs = getComputedStyle(e), f = v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4 }; const st = [...(cs.backgroundImage.match(/rgba?\([^)]*\)/g) || []), cs.backgroundColor].filter(c => { const a = c.match(/[\d.]+/g); return a.length < 4 || +a[3] > .5 }); const L = st.map(c => { const m = c.match(/[\d.]+/g).map(Number); return .2126 * f(m[0]) + .7152 * f(m[1]) + .0722 * f(m[2]) }); return { q, max: +Math.max(0, ...L).toFixed(2) } }).filter(x => typeof x === 'string' || x.max > (/timer/.test(x.q) ? .2 : .9)).map(x => typeof x === 'string' ? x : x.q + ' ' + x.max)
+  const pressOf = async q => {
+    const read = () => page.evaluate(q => { const e = document.querySelector('#gc-root ' + q); if (!e) return null; const cs = getComputedStyle(e), r = e.getBoundingClientRect(); return { ty: cs.transform === 'none' ? 0 : new DOMMatrix(cs.transform).f, sh: cs.boxShadow, x: r.left + r.width / 2, y: r.top + r.height / 2 } }, q)
+    const rest = await read(); if (!rest) return q + ' missing'
+    await page.mouse.move(rest.x, rest.y); await page.mouse.down(); await sleep(260); const down = await read()
+    await page.mouse.move(2, 2); await page.mouse.up(); await sleep(300)
+    const drop = down.ty - rest.ty, lip = shadowLip(rest.sh) - shadowLip(down.sh)
+    return drop >= 2 && lip >= 2 ? null : `${q} drop ${drop.toFixed(1)} lip ${lip.toFixed(1)}`
+  }
+  await page.evaluate(() => { const s = GymCard.state(), A = s.players[s.active].active; if (A) A.star = Math.max(A.star, 2) })
+  await tap(page, '#gc-root .gc-slot.me .gk'); await sleep(600)
+  const atk = await page.$('#gc-root .gc-atkbtn:not([disabled])')
+  let o8 = [], o5 = [], o9 = []
+  if (atk) {
+    o8.push(...(await page.evaluate(OVC, ['.gc-atkbtn .gc-an2', '.gc-atkbtn .gc-need', '.gc-atkbtn b'])).filter(x => x.k < 4.5).map(x => x.q + ' "' + x.t + '" ' + x.k))
+    o5.push(...await page.evaluate(LIGHT, ['.gc-atkpick .gc-btn.ghost']))
+    o9.push(await pressOf('.gc-atkbtn:not([disabled])'))
+    await tap(page, '#gc-root .gc-atkbtn:not([disabled])')
+    await page.waitForSelector('#gc-root .gc-q .gc-choice', { timeout: 8000 }).catch(() => {})
+    await sleep(400)
+    if (await page.$('#gc-root .gc-q .gc-choice')) {
+      if (process.env.QA_SHOTS) await page.screenshot({ path: path.join(process.env.QA_SHOTS, size + '-quiz.png') })
+      o8.push(...(await page.evaluate(OVC, ['.gc-q .gc-qt', '.gc-q .gc-ql', '.gc-q .gc-choice', '.gc-timer .gc-tl'])).filter(x => x.k < 4.5).map(x => x.q + ' "' + x.t + '" ' + x.k))
+      o5.push(...await page.evaluate(LIGHT, ['.gc-q', '.gc-timer']))
+      o9.push(await pressOf('.gc-q .gc-choice'))
+    } else o9.push('no question opened')
+  } else o9.push('no attack picker (star seam)')
+  ok(!o5.length, `M5o ${size}: question panel, Batal and timer trough not white/light: ${o5.join(', ') || 'none'}`)
+  ok(!o8.length, `M8o ${size}: overlay texts >= 4.5:1: ${o8.length} ${o8.slice(0, 4).join(', ')}`)
+  ok(!o9.filter(Boolean).length, `M9o ${size}: attack button and answer choice press down with their lip: ${o9.filter(Boolean).join('; ') || 'both'}`)
+  if (first) {
+    // M8t: every Tebak Tipe choice reads >= 4.5:1 in its type colour, built the way the overlay builds it
+    const m8t = await page.evaluate(() => {
+      const f = v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4 }, lum = c => { const m = c.match(/[\d.]+/g).map(Number); return .2126 * f(m[0]) + .7152 * f(m[1]) + .0722 * f(m[2]) }
+      const host = document.createElement('div'); host.className = 'gc-over'; host.style.visibility = 'hidden'; document.getElementById('gc-root').appendChild(host)
+      const bad = Object.keys(GCCards.TYPE_COLOR).map(t => {
+        host.innerHTML = GymCard._typeChoice ? GymCard._typeChoice(t) : '<button class="gc-choice type" style="background:' + GCCards.TYPE_COLOR[t] + '">' + t + '</button>'
+        const cs = getComputedStyle(host.firstChild), a = lum(cs.color), b = lum(cs.backgroundColor), k = (Math.max(a, b) + .05) / (Math.min(a, b) + .05)
+        return k < 4.5 ? t + ' ' + k.toFixed(2) : null
+      }).filter(Boolean)
+      host.remove(); return bad
+    })
+    ok(!m8t.length, `M8t Tebak Tipe labels >= 4.5:1 on all ${'type'} colours: ${m8t.join(', ') || 'all'}`)
   }
   ok(!errors.length, `${size} page errors ${errors.length} ${errors[0] || ''}`)
   await page.close()

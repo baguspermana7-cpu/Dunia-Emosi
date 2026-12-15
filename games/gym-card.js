@@ -634,6 +634,21 @@
     var slot = el.closest('.gc-slot'); if (slot) return slot.classList.contains('me') ? S.view : 1 - S.view
     return null
   }
+  // PRD-87e: a Tebak Tipe choice in its type colour with a label that reads >= 4.5:1 (white on Listrik yellow was
+  // 2.6:1, on Air blue 4.0:1): ink on a light colour; white on a dark one; a mid colour is darkened in 6 % steps
+  // until white reads (same hue, a shade deeper)
+  function chipColours (hex) {
+    var n = parseInt(hex.slice(1), 16), rgb = [n >> 16, n >> 8 & 255, n & 255]
+    var lum = function (c) { var f = function (v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4) }; return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]) }
+    var L = lum(rgb)
+    if ((L + 0.05) / 0.066 >= 4.5 && 1.05 / (L + 0.05) < 4.5 && L > 0.35) return { bg: hex, fg: 'var(--gc-ink)' }
+    for (var k = 0; k < 12 && 1.05 / (lum(rgb) + 0.05) < 4.5; k++) rgb = rgb.map(function (v) { return Math.round(v * 0.94) })
+    return { bg: 'rgb(' + rgb.join(',') + ')', fg: '#fff' }
+  }
+  function typeChoice (t) {
+    var c = chipColours(C.TYPE_COLOR[t])
+    return '<button type="button" class="gc-choice type" data-v="' + t + '" style="background:' + c.bg + ';color:' + c.fg + '">' + esc(typeName(t))
+  }
   // tap my card: big attack buttons (the card's own rows are labels, too small for a finger)
   function attackPick (el) {
     var st = S.st, me = st.players[st.active], d = E.def(st, me.active.inst), f = me.active.form || {}, tip = S.tip
@@ -753,7 +768,7 @@
     var right = good[Math.floor(Math.random() * good.length)] || 'normal'
     var opts = [right].concat(bad.sort(function () { return Math.random() - 0.5 }).slice(0, 2)).sort(function () { return Math.random() - 0.5 })
     var ov = overlay('<div class="gc-q" role="dialog" aria-label="Tebak Tipe"><div class="gc-ql">Tebak Tipe</div><div class="gc-qt" style="font-size:26px">Mana yang menang lawan ' + esc(typeName(target)) + '?</div>' +
-      '<div class="gc-choices" style="grid-template-columns:repeat(3,1fr)">' + opts.map(function (t) { return '<button type="button" class="gc-choice type" data-v="' + t + '" style="background:' + C.TYPE_COLOR[t] + '">' + esc(typeName(t)) + '</button>' }).join('') + '</div></div>')
+      '<div class="gc-choices" style="grid-template-columns:repeat(3,1fr)">' + opts.map(function (t) { return typeChoice(t) + '</button>' }).join('') + '</div></div>')
     return new Promise(function (res) {
       ov.addEventListener('click', function h (e) {
         var b = e.target.closest('.gc-choice'); if (!b) return
@@ -1177,5 +1192,7 @@
     // test seam (PRD-87 M6): the HTML of any card at any stage, without playing to an evolution
     _card: function (d, live, o) { return d.cat === 'mon' ? monCard(d, live, o) : supCard(d, o) },
     // test seam (PRD-87 M7b): the K.O. pick row with the current hand, without waiting for a K.O.
-    _pick: function (only) { askPromote(only); return true } }
+    _pick: function (only) { askPromote(only); return true },
+    // test seam (PRD-87 M8t): the Tebak Tipe choice exactly as the overlay builds it
+    _typeChoice: function (t) { return typeChoice(t) + '</button>' } }
 })()
