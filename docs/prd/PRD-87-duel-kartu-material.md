@@ -1131,3 +1131,29 @@ rilis ini. Bar LP kini membaca `--k` dari `lpTo`, sehingga satu aturan CSS memil
   Batas jujur: kegagalan K12 lokal (800x1280, nama 8,52 px = langkah pertama pas-bungkus) tidak bisa diulang secara
   pasti; M7b lulus dengan dan tanpa lencana ringkas, jadi lencana ringkas adalah tambahan ruang, bukan perbaikan
   yang terbukti merah-hijau.
+
+## 19. Hasil 87c (v65.99r)
+
+| Hukum | Klaim | Merah | Hijau |
+|---|---|---|---|
+| M8h | Teks HUD (nama, angka LP, label LP) >= 4,5:1 terhadap kedua ujung pelat batu (`--gc-stone-hi`, `--gc-stone-lo`) | v65.99q: 6 teks, 1,10:1 (tinta gelap di batu) | 0 |
+| M18 | Potret tetap 36/40/52/64 px, tanpa cincin terang (luminans > 0,6) | tidak bisa merah secara alami (cincin lama emas, bukan putih); diuji mutasi cincin `#fff` | 2 potret per ukuran |
+| M13 | Anggaran lapisan tetap: HUD 3 latar, 4 bayangan | versi pertama 87c: 6 bayangan | 4 |
+| M15 | HUD tidak berubah ukuran | versi pertama 87c (border 3 px): HUD +12 px | dalam 6 px |
+
+Perubahan:
+- `.gc-side` menjadi pelat batu (`--gc-stone-vein` di atas `--gc-bevel-stone`) dengan rim besi 3 px yang digambar ke dalam
+  (`inset` box-shadow) supaya ukuran HUD tetap; teks krem, label LP `--gc-parch-lo`.
+- Potret: latar perkamen, cincin logam 4 px di luar lingkaran (emas lawan, biru kursi 1 untuk kita) dengan cincin pernis
+  1 px di dalam dan di luar, sehingga tidak ada tepi terang.
+- Bar LP dan HP: palung `--gc-lacquer-lo` dengan `--gc-inset-deep`; LP berbingkai emas 2 px, HP berbingkai besi 2 px;
+  isi dan jejak dari token `--gc-hp-*`. Denyut HP rendah 3 kali lalu berhenti.
+- Bintang tenaga di rel batu dalam (`--gc-stone-deep`); bintang mati gradien besi (kontras rel ~3,5), nyala emas.
+- Titik jagoan dan kombo: lubang pernis berbibir besi; nyala oranye.
+
+Penyimpangan dari rancangan 7.3/7.5 (jujur):
+- Angka "HP x / y" tetap di atas isi bar (stroke kini pernis, bukan dongker `#13233A`), tidak dipindah ke pelat di ujung
+  kanan. Pelat akan menutupi ujung isi, sehingga bar penuh dan bar 70 % tampak sama.
+- Animasi "bintang baru menyala" (skala 1,25 sekali) belum dibuat; perlu kait di JS.
+- Bingkai besi berupa satu warna (`--gc-iron-2`), bukan gradien bevel, karena gradien membutuhkan border yang menambah
+  ukuran HUD (M15) dan rim berlapis melanggar anggaran bayangan (M13).

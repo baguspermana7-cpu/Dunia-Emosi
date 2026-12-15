@@ -195,6 +195,27 @@ for (const size of SIZES) {
   if (want) for (const [k, v] of Object.entries(want)) { const g = boxes[k]; if (!v && !g) continue; if (!v || !g || v.some((x, i) => Math.abs(x - g[i]) > 6)) drift.push(k + ' ' + JSON.stringify(v) + '->' + JSON.stringify(g)) }
   ok(!!want && !drift.length, `M15 ${size}: layout within 6 px of the record ${want ? drift.slice(0, 3).join('; ') : '(no record)'}`)
   const bg = await page.evaluate(BADGES), nc = await page.evaluate(NUMCONTRAST)
+  // M8h (87c): every HUD text reads >= 4.5:1 against both ends of the stone plate; M18: portraits keep their size
+  // (36/40/52/64 px) and no light ring sits around them
+  const hud = await page.evaluate(() => {
+    const lum = c => { const m = c.match(/[\d.]+/g).map(Number); const f = v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4 }; return .2126 * f(m[0]) + .7152 * f(m[1]) + .0722 * f(m[2]) }
+    const rgbOf = v => { const d = document.createElement('i'); d.style.color = v; document.querySelector('#gc-root').appendChild(d); const c = getComputedStyle(d).color; d.remove(); return c }
+    const r = document.querySelector('#gc-root'), cs = getComputedStyle(r), ends = ['--gc-stone-hi', '--gc-stone-lo'].map(k => lum(rgbOf(cs.getPropertyValue(k).trim())))
+    const bad = [], faces = []
+    for (const side of document.querySelectorAll('#gc-root .gc-side')) {
+      for (const e of side.querySelectorAll('.gc-who, .gc-lp b, .gc-lp small')) {
+        if (!e.getBoundingClientRect().width || !e.textContent.trim()) continue
+        const L = lum(getComputedStyle(e).color), k = Math.min(...ends.map(b => (Math.max(L, b) + .05) / (Math.min(L, b) + .05)))
+        if (k < 4.5) bad.push(e.className + ' "' + e.textContent.trim() + '" ' + k.toFixed(2))
+      }
+      const f = side.querySelector('.gc-face'), w = Math.round(f.getBoundingClientRect().width), sh = getComputedStyle(f).boxShadow
+      const light = (sh.match(/rgba?\([^)]*\)/g) || []).some(c => lum(c) > .6)
+      faces.push({ w, light })
+    }
+    return { bad, faces }
+  })
+  ok(!hud.bad.length, `M8h ${size}: HUD texts >= 4.5:1 on the stone plate: ${hud.bad.length} ${hud.bad.slice(0, 3).join(', ')}`)
+  ok(hud.faces.length === 2 && hud.faces.every(f => [36, 40, 52, 64].includes(f.w) && !f.light), `M18 ${size}: portraits 36/40/52/64 px with no light ring ${JSON.stringify(hud.faces)}`)
   // M7b: the K.O. pick row (narrow cards) keeps every name whole with the badges in place (CI 2026-12-15, 800x1280)
   const pk = await page.evaluate(async () => {
     if (!GymCard._pick) return ['no GymCard._pick']

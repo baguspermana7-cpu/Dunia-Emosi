@@ -920,3 +920,33 @@
 #gc-root .gc-pick-card .gk-hp b { min-width: 1.3em; height: 1.3em; padding: 0 .1em .05em; }
 #gc-root .gc-pick-card .gk-atk .gk-d { min-width: 1.25em; height: 1.2em; padding: 0 .08em .2em; }
 #gc-root .gc-pick-card .gk-atk .gk-cost { min-width: 1em; height: 1em; padding: 0 .12em; }
+
+/* ── PRD-87c: HUD and bars ────────────────────────────────────────────────────────────────────────────────────────
+   The HUD is a carved stone plate in an iron rim (was a white card); text is cream. The portrait keeps its size
+   (M18) and gets a metal ring outside it, with a dark 1 px ring between face and metal so no light edge shows.
+   LP and HP bars are lacquer troughs carved into the plate; fills come from the HP tokens. The low-HP pulse runs
+   3 times, not forever. */
+/* the iron rim is drawn inside the box (inset rings), so the HUD keeps its size and the M15 layout record holds */
+#gc-root .gc-side.op, #gc-root .gc-side.me { --gc-rim: inset 0 0 0 3px var(--gc-iron-2);   /* one layer: M13 allows 4 shadows (rim, emboss x2, drop) */
+  color: var(--gc-cream); background: var(--gc-stone-vein), var(--gc-bevel-stone);
+  box-shadow: var(--gc-rim), var(--gc-emboss-dark), 0 8px 22px rgba(0, 0, 0, .38); }
+#gc-root .gc-table.pvp .gc-side.live { box-shadow: var(--gc-rim), var(--gc-emboss-dark), var(--gc-glow-live); }
+#gc-root .gc-side .gc-lp small { color: var(--gc-parch-lo); }
+#gc-root .gc-face { background: radial-gradient(circle at 50% 35%, var(--gc-cream), var(--gc-parch-lo));
+  box-shadow: 0 0 0 1px var(--gc-lacquer-lo), 0 0 0 4px var(--gc-gold-2), 0 0 0 5px var(--gc-lacquer-lo); }
+#gc-root .gc-side.me .gc-face { box-shadow: 0 0 0 1px var(--gc-lacquer-lo), 0 0 0 4px var(--gc-seat1-2), 0 0 0 5px var(--gc-lacquer-lo); }
+#gc-root .gc-lpbar { background: var(--gc-lacquer-lo); box-shadow: var(--gc-inset-deep), 0 0 0 2px var(--gc-gold-3); }
+#gc-root .gc-lpbar .tr, #gc-root .gc-hpbar .tr { background: var(--gc-hp-trail); }
+#gc-root .gc-lpbar .fl, #gc-root .gc-hpbar .fl { background: linear-gradient(var(--gc-hp-ok-1), var(--gc-hp-ok-2)); }
+#gc-root .gc-hpbar.mid .fl { background: linear-gradient(var(--gc-hp-mid-1), var(--gc-hp-mid-2)); }
+#gc-root .gc-lpbar.low .fl, #gc-root .gc-hpbar.low .fl { background: linear-gradient(var(--gc-hp-low-1), var(--gc-hp-low-2)); }
+#gc-root .gc-hpbar.low .fl { animation: gcLowHp 900ms ease-in-out 3; }
+#gc-root .gc-lpbar .fl::after { background: rgba(255, 236, 190, .4); }
+#gc-root .gc-hpbar { background: var(--gc-lacquer-lo); box-shadow: var(--gc-inset-deep), 0 0 0 2px var(--gc-iron-3), 0 3px 8px rgba(0, 0, 0, .3); }
+#gc-root .gc-hpn { -webkit-text-stroke-color: var(--gc-lacquer-lo); color: var(--gc-cream); }
+#gc-root .gc-side .gc-starbar { padding: 3px 6px; border-radius: 99px; background: var(--gc-stone-deep); box-shadow: var(--gc-inset-soft); }
+#gc-root .gc-side .gc-star { background: linear-gradient(180deg, #9A9289, var(--gc-iron-2)); }
+#gc-root .gc-side .gc-star.on { background: linear-gradient(180deg, var(--gc-gold-1), var(--gc-gold-3)); }
+#gc-root .gc-side .gc-combo i, #gc-root .gc-side .gc-left i { background: var(--gc-lacquer-lo); box-shadow: inset 0 0 0 1px var(--gc-iron-2); }
+#gc-root .gc-side .gc-combo i.on { background: #FF7A1A; box-shadow: inset 0 -2px 0 rgba(0, 0, 0, .25); }
+#gc-root .gc-side .gc-left i.on { background: #E8541E; box-shadow: inset 0 -2px 0 rgba(0, 0, 0, .25); }
