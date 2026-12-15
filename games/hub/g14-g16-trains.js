@@ -3242,7 +3242,8 @@ function g18ShowDailyTrivia() {
   if (!train || !train.funFact) return
   const card = document.createElement('div')
   card.id = 'g18-daily-trivia'
-  card.style.cssText = 'grid-column:1/-1;background:linear-gradient(135deg,#fde047,#f59e0b);border-radius:14px;padding:12px;font-family:Fredoka One,cursive;font-size:12px;color:#451a03;cursor:pointer;animation:g18TriviaPulse 2.4s ease-in-out infinite;line-height:1.4'
+  card.className = 'g18-trivia'   // full width, two columns in a short landscape screen (style.css)
+  card.style.cssText = 'background:linear-gradient(135deg,#fde047,#f59e0b);border-radius:14px;padding:12px;font-family:Fredoka One,cursive;font-size:12px;color:#451a03;cursor:pointer;animation:g18TriviaPulse 2.4s ease-in-out infinite;line-height:1.4'
   card.innerHTML = `<div style="font-size:11px;letter-spacing:1.5px;color:#92400e;margin-bottom:4px">🌟 TRIVIA HARI INI</div><div>${train.funFact}</div>`
   card.onclick = () => g18ShowDetail(idx)
   // inject keyframe once

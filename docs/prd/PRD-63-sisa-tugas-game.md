@@ -228,3 +228,15 @@ D2 (lima game mulai dari tingkat penguasaan), D3 (huruf dan kata masuk antrean u
   `qa-prd63b-mario-boss` (CI): merah di v66.0c 1 dari 5 (B5a, B5b, B5c, B5d gagal: tidak ada bos, bendera menang),
   hijau 5 dari 5. Dilihat di 1000x657 dan 390x844. Regresi: `qa-prd63b-smoke` 3/0, `qa-prd37-juice` 17/0,
   `qa-mario-parallax`, `qa-answer-marks` 48/48, `qa-prd08c-bus` 42/0.
+- **63F G18 "stall 1" di 844x390 (v66.0e).** Direproduksi 3 dari 3 run bot monyet: 0 ketukan. Sebabnya bukan macet:
+  grid koleksi dikunci 2 kolom selebar 440 px dan kartu trivia selebar penuh di atas judul seksi, jadi kartu pertama
+  mulai di y 318 dari 390 dan tidak ada kartu yang tengahnya di layar. Perbaikan (`style.css` `.g18-grid`,
+  `.g18-trivia`, gaya inline grid dipindah ke kelas): di layar landscape pendek (tinggi <= 480 px) grid 4 kolom,
+  128 px kanan dikosongkan untuk kolom tombol bulat, trivia (2 kolom) pindah ke akhir galeri. Hukum F8 di
+  `qa-g18-floaters` (CI): merah di v66.0d 0 kartu, hijau 4 kartu di 844x390 dan 390x844. Bot monyet G18 844x390
+  mudah dan sulit: 102 dan 95 ketukan, stall 0. Regresi: `qa-g18-floaters` 16/0, `qa-museum-drive`, `qa-game-a11y`
+  3/0. Temuan samping: kartu trivia dulu cocok dengan penanda judul seksi (`gridColumn === '1/-1'` dan `color`) di
+  `g18MakeSectionsCollapsible`; dengan kelas itu ia tidak lagi terbaca sebagai judul. `qa-museum-art` (yatim, di
+  luar CI) gagal 4 sama di v66.0d dan sesudahnya: harapan 33 kartu bergambar asli sudah basi (kini 60).
+- Sisa PRD-63 yang tidak bisa ditutup dari sini: audit gambar G-02, B-03, G-04, G-05, G-06, E-01 butuh gambar baru
+  (batas, lihat 63F); E1 tergantung bukti live.

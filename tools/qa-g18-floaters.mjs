@@ -43,6 +43,10 @@ try {
     // F7 (PRD-63 63F): the game's name is readable in the top bar (it had 9 px of room at 390 px)
     const f7 = await p.evaluate(() => { const t = document.querySelector('#screen-game18 .gh-title'); return { w: t.offsetWidth, need: t.scrollWidth, h: document.querySelector('#screen-game18 .game-header').offsetHeight } })
     ok(f7.w >= f7.need && f7.h <= 110, `F7 ${w}x${h}: title has ${f7.w} px for ${f7.need} px of text; top bar ${f7.h} px high`)
+    // F8 (PRD-63 63F): the first screen shows cards to tap: at 844x390 the first card started at y 318 of 390 (the
+    // monkey bot found 0 things to tap there); at least 2 cards have their middle on screen and on top
+    const f8 = await p.evaluate(() => [...document.querySelectorAll('#g18-gallery .g18-card')].filter(c => { const r = c.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2; if (y < 0 || y > innerHeight - 1 || x < 0 || x > innerWidth - 1) return false; const t = document.elementFromPoint(x, y); return !!t && (t === c || c.contains(t)) }).length)
+    ok(f8 >= 2, `F8 ${w}x${h}: ${f8} cards have their middle on the first screen`)
     ok(!m.overFirst, `F4 ${w}x${h}: the word pill lies over the first block of the gallery (the station heading): ${m.overFirst}`)
     // F5: the cards sit below the fold on a phone on its side; a finger scrolls the gallery and a tapped card opens
     const g0 = await p.evaluate(() => { const g = document.getElementById('g18-gallery'), r = g.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height * 0.75, h: r.height, top: g.scrollTop } })

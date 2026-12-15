@@ -3518,6 +3518,15 @@ body.g16-slowmo #g16-rope { transition:transform 1.5s, opacity 1.5s !important; 
 
 /* ===== GAME 18 — Museum Kereta Ambarawa ===== */
 #screen-game18 { background:linear-gradient(180deg,#1a0e06,#2d1a0a,#3e2510);flex-direction:column; }
+.g18-grid { display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:440px;margin:0 auto; }
+.g18-trivia { grid-column:1/-1; }
+/* PRD-63 63F: on a short landscape screen (844x390) two columns and the trivia card before the first section put
+   the first card at y 318 of 390, so no card had its middle on screen; four columns and the trivia after the cards
+   bring a row of cards into the first screen */
+@media (orientation: landscape) and (max-height: 480px) {
+  .g18-grid { grid-template-columns:repeat(4, 1fr);max-width:none;margin:0 128px 0 0; }   /* clear of the round buttons on the right */
+  .g18-trivia { grid-column:span 2;order:1; }
+}
 .g18-card {
   background:linear-gradient(145deg,rgba(255,255,255,0.1),rgba(255,255,255,0.05));
   border:2.5px solid rgba(255,255,255,0.22);border-radius:18px;padding:14px 10px 16px;
