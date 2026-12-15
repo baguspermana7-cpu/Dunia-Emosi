@@ -903,6 +903,105 @@ await law('N8d', 'contrast in the dialogs and the face handle, from rendered pix
   return n + ' texts, lowest ' + min.toFixed(2)
 })
 
+// ---- PRD-88 88f: first guide, one hint per tool, a sound and a visible change on every tap --------------------------
+const GUIDE_TEXT = 'Ketuk kertas untuk menaruh balok'
+await law('N12', 'first guide: a new child on an empty work sees guide 1, the notice stays after 4 s, a stamp shadow at cell (0, 2); the first tap ends it for good (per child); reduced motion: the guide area does not move', async () => {
+  await fresh(1000, 657)
+  const g0 = await S()
+  need(g0.guide === 1, 'guide ' + g0.guide + ' on a new child')
+  await sleep(4000)
+  const text = await page.$eval('#notice', e => e.textContent)
+  need(text === GUIDE_TEXT, 'notice after 4 s: "' + text + '"')
+  const shadow = await page.evaluate(() => {
+    const s = JSON.parse(render_game_to_text()), c = document.getElementById('world'), g = c.getContext('2d'), k = c.width / c.getBoundingClientRect().width
+    const p = g.getImageData(Math.round((s.camera.x + .5 * s.camera.zoom) * k), Math.round((s.camera.y + 2.5 * s.camera.zoom) * k), 1, 1).data
+    const paper = getComputedStyle(document.documentElement).getPropertyValue('--bb-paper').trim().toLowerCase(), hex = [1, 3, 5].map(i => parseInt(paper.slice(i, i + 2), 16))
+    return Math.abs(p[0] - hex[0]) + Math.abs(p[1] - hex[1]) + Math.abs(p[2] - hex[2])
+  })
+  need(shadow > 30, 'cell (0, 2) is paper (difference ' + shadow + ')')
+  const r1 = await page.$eval('#world', e => e.getBoundingClientRect().toJSON())
+  const area = { x: Math.round(r1.left + g0.camera.x - g0.camera.zoom), y: Math.round(r1.top + g0.camera.y), width: Math.round(g0.camera.zoom * 3), height: Math.round(g0.camera.zoom * 3) }
+  const a = await page.screenshot({ encoding: 'base64', clip: area }); await sleep(800); const b = await page.screenshot({ encoding: 'base64', clip: area })
+  need(a === b, 'with reduced motion the guide area changed in 800 ms')
+  await tap(4, 2)
+  const g1 = await S(), key = await page.evaluate(() => avatarScopedGet('bengkel-balok-guided', ''))
+  need(g1.guide === 0 && key, 'after the first tap guide ' + g1.guide + ', key "' + key + '"')
+  await page.reload(); await page.waitForFunction(() => globalThis.render_game_to_text && JSON.parse(render_game_to_text()).active); await sleep(200)
+  need((await S()).guide === 0, 'guide came back after a reload')
+  await press('#clear'); await press('#clear')
+  need((await S()).guide === 0, 'Hapus semua brought the guide back')
+  await page.evaluate(() => { localStorage.setItem('dunia-players', JSON.stringify([{ animal: 'qa-alpha' }, { animal: 'qa-beta' }])); localStorage.setItem('dunia-active-slot', '[1]') })
+  await page.reload(); await page.waitForFunction(() => globalThis.render_game_to_text && JSON.parse(render_game_to_text()).active); await sleep(200)
+  need((await S()).guide === 1, 'a second child does not get the guide')
+  return 'guide 1, notice kept 4 s, shadow at (0, 2) (difference ' + shadow + '), still under reduced motion, first tap ends it, kept after reload and Hapus semua, second child guided'
+})
+
+const HINTS = [['#erase', 'Ketuk balok untuk menghapusnya'], ['#pindah', 'Seret satu balok ke tempat baru'], ['#menara', 'Seret menara, semua balok ikut'], ['#dropper', 'Ketuk balok untuk mengambil warna dan bentuknya'], ['#pan', 'Seret kertas untuk melihat ke samping'], ['#stamp', GUIDE_TEXT]]
+await law('N13', 'one hint per tool: the first choice of each of the 7 tools shows its sentence, the second does not, kept across a reload, per child', async () => {
+  await fresh(1000, 657)
+  await tap(0, 2)   // ends the guide first
+  const bad = []
+  for (const [sel, text] of HINTS) { await press(sel); const t = await page.$eval('#notice', e => e.textContent); if (t !== text) bad.push(sel + ' first: "' + t + '"') }
+  await press('#wajah'); await page.waitForFunction(() => document.getElementById('face-dialog').open); await sleep(200)
+  await page.$eval('#face-presets button[aria-label="Wajah riang"]', e => e.click()); await sleep(250)
+  { const t = await page.$eval('#notice', e => e.textContent); if (t !== 'Pilih wajah, lalu ketuk balok') bad.push('#wajah first: "' + t + '"') }
+  await page.evaluate(() => BengkelView.notice(''))
+  for (const [sel, text] of HINTS) { await press('#zoom-in'); await press(sel); const t = await page.$eval('#notice', e => e.textContent); if (t === text) bad.push(sel + ' hinted twice') }
+  await page.reload(); await page.waitForFunction(() => globalThis.render_game_to_text && JSON.parse(render_game_to_text()).active); await sleep(200)
+  for (const [sel, text] of HINTS) { await press(sel); const t = await page.$eval('#notice', e => e.textContent); if (t === text && sel !== '#stamp') bad.push(sel + ' hinted again after a reload') }
+  need(!bad.length, bad.join('; '))
+  return '7 tools hinted once each, none twice, none after a reload'
+})
+
+await law('N13b', 'after one pick with Ambil the tool is Cap again, holding the picked colour', async () => {
+  await fresh(1000, 657)
+  await press('#pots button:nth-child(4)'); await press('#stamp'); await tap(0, 2)
+  const want = (await S()).stamps[0].hue
+  await press('#pots button:nth-child(1)'); await press('#dropper'); await tap(0, 2)
+  const s1 = await S(), hue = await page.evaluate(() => JSON.parse(render_game_to_text()).ghost?.hue ?? null)
+  need(s1.tool === 'stamp', 'tool after a pick: ' + s1.tool)
+  await tap(2, 2)
+  const placed = (await S()).stamps.at(-1)
+  need(placed && placed.hue === want, 'the next block has hue ' + (placed && placed.hue) + ' (picked ' + want + ')')
+  return 'Ambil -> Cap, the next tap places hue ' + want
+})
+
+await law('N14', 'feedback: every control in 8.2 starts the written number of sound sources with sound on and changes what the page shows within 100 ms; sound off: 0 sources', async () => {
+  await fresh(1000, 657)
+  await tap(0, 2); await tap(1, 2)
+  await page.evaluate(() => {
+    globalThis.__starts = 0
+    for (const P of [AudioScheduledSourceNode.prototype, AudioBufferSourceNode.prototype]) { /* a buffer source has its own start */ const start = P.start; P.start = function (...a) { globalThis.__starts++; return start.apply(this, a) } }
+  })
+  const sig = () => page.evaluate(() => JSON.stringify([render_game_to_text(), [...document.querySelectorAll('[aria-pressed],[data-confirm]')].map(e => e.getAttribute('aria-pressed') + e.hasAttribute('data-confirm')), [...document.querySelectorAll('dialog')].map(d => d.open), document.getElementById('notice').textContent, document.getElementById('corak').textContent]))
+  const close = () => page.evaluate(() => { for (const d of document.querySelectorAll('dialog[open]')) d.close() })
+  const CONTROLS = [['#erase', 1], ['#stamp', 1], ['#pindah', 1], ['#menara', 1], ['#dropper', 1], ['#pan', 1], ['#stamp', 1], ['#grid', 1], ['#grid', 1], ['#zoom-in', 1], ['#zoom-out', 1], ['#centre', 1], ['#left', 1], ['#right', 1], ['#up', 1], ['#down', 1],
+    ['#pots button:nth-child(2)', 1], ['#shelf-items button[aria-pressed="false"]', 1], ['#corak', 1], ['#catalogue', 1], ['#save', 1], ['#clear', 1], ['#clear', 2]]
+  const run = async on => {
+    await page.evaluate(on => { localStorage.setItem('dunia-emosi-sound', on ? 'on' : 'off'); dispatchEvent(new StorageEvent('storage', { key: 'dunia-emosi-sound' })) }, on); await sleep(100)
+    const out = []
+    for (const [sel, want] of CONTROLS) {
+      if (!(await page.$(sel))) { out.push([sel, 'missing']); continue }
+      await page.evaluate(() => { globalThis.__starts = 0 })
+      const before = await sig()
+      const box = await page.$eval(sel, e => { const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2] })
+      await page.touchscreen.tap(box[0], box[1]); await sleep(100)
+      const changed = (await sig()) !== before
+      await sleep(150)
+      out.push([sel, await page.evaluate(() => globalThis.__starts), want, changed])
+      await close(); await sleep(60)
+    }
+    return out
+  }
+  const on = await run(true), bad = []
+  for (const [sel, got, want, changed] of on) { if (got === 'missing') { bad.push(sel + ' missing'); continue } if (got !== want) bad.push(sel + ' ' + got + ' sources (want ' + want + ')'); if (!changed) bad.push(sel + ' no visible change in 100 ms') }
+  await tap(0, 2)
+  const off = await run(false)
+  for (const [sel, got] of off) if (got !== 0 && got !== 'missing') bad.push('sound off: ' + sel + ' ' + got + ' sources')
+  need(!bad.length, bad.length + ': ' + bad.slice(0, 12).join('; '))
+  return on.length + ' controls: sources as written, each changed the page within 100 ms; sound off 0'
+})
+
 await browser.close()
 const failed = results.filter(([, ok]) => !ok).length
 console.log((failed ? 'FAIL ' : 'PASS ') + 'qa-prd88-bengkel-material: ' + (results.length - failed) + '/' + results.length + (errors.length ? ' | errors: ' + errors.slice(0, 3).join(' ; ') : ''))

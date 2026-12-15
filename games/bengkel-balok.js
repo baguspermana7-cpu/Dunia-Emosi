@@ -874,7 +874,7 @@
   }
   // characters and shimmer blocks need frames all the time (about 30 a second), but only while they exist and are seen
   function live() {
-    const need = !reduced() && !document.hidden && (living.length > 0 || state.stamps.some(stamp => stamp.pattern === 4))
+    const need = !reduced() && !document.hidden && (guiding || living.length > 0 || state.stamps.some(stamp => stamp.pattern === 4))
     if (need && !liveRaf) { let last = 0; const tick = time => { liveRaf = 0; if (time - last > 30) { last = time; if (!raf) render() } liveRaf = requestAnimationFrame(tick) }; liveRaf = requestAnimationFrame(tick) }
     if (!need && liveRaf) { cancelAnimationFrame(liveRaf); liveRaf = 0 }
   }
@@ -887,6 +887,41 @@
     ctx.globalAlpha = alpha
     ctx.translate(cx, cy); ctx.scale(scale, scale); ctx.translate(-cx, -cy)
     drawStamps(ctx, [stamp], camera)
+    ctx.restore()
+  }
+
+  // PRD-88 8.4: a new child on an empty work sees a stamp shadow at (0, 2) and a finger tapping it every 1.6 s, and the
+  // notice stays; the first block placed anywhere ends it for good (kept per child)
+  const GUIDE_KEY = 'bengkel-balok-guided'
+  let guiding = false
+  function startGuide() {
+    guiding = !state.stamps.length && !avatarScopedGet(GUIDE_KEY, '')
+    if (guiding) notice(GUIDE_TEXT, true)
+    live(); render()
+  }
+  function endGuide() {
+    if (!guiding) return
+    guiding = false
+    avatarScopedSet(GUIDE_KEY, '1')
+    live()
+  }
+  function drawGuide(now) {
+    const entry = chosen()
+    if (!guiding || !entry) return
+    const sh = shape(entry), h = Math.max(...sh.cells.map(cell => cell[1])) + 1, w = Math.max(...sh.cells.map(cell => cell[0])) + 1
+    const x = 0, y = core.GROUND_Y - h, z = camera.zoom
+    const phase = reduced() ? 0 : (now % 1600) / 1600, down = phase > .35 && phase < .55
+    ctx.globalAlpha = down ? .8 : .45
+    drawStamps(ctx, [{ ...sh, x, y, hue, brightness, ...(pattern ? { pattern } : {}) }], camera)
+    ctx.globalAlpha = 1
+    ctx.strokeStyle = 'rgba(242, 193, 78, .6)'; ctx.lineWidth = 2
+    ctx.strokeRect(camera.x + x * z - 3, camera.y + y * z - 3, w * z + 6, h * z + 6)
+    // a plain finger: a round tip and a body, ink lines with a cream fill
+    const fx = camera.x + (x + .5) * z, fy = camera.y + (core.GROUND_Y - .5) * z + (down ? 0 : -6) + z * .1
+    ctx.save()
+    ctx.fillStyle = CREAM; ctx.strokeStyle = INK; ctx.lineWidth = 2.5
+    ctx.beginPath(); ctx.roundRect(fx - z * .16, fy, z * .32, z * .9, z * .16); ctx.fill(); ctx.stroke()
+    ctx.beginPath(); ctx.arc(fx, fy + z * .14, z * .1, 0, TAU); ctx.stroke()
     ctx.restore()
   }
 
@@ -1146,6 +1181,7 @@
     drawChip(now)
     drawShapeChip(now)
     drawMedal(now)
+    drawGuide(now)
     const ghost = preview()
     if (ghost) {
       ctx.globalAlpha = .54
@@ -1250,13 +1286,13 @@
     setTool('stamp')
   }
 
-  function notice(message) {
+  function notice(message, stay) {
     clearTimeout(noticeTimer)
     const bar = $('notice')
     bar.textContent = message
     place_notice(bar)
     bar.classList.remove('in'); void bar.offsetWidth; bar.classList.add('in')   // restarts the 160 ms rise (opacity + transform)
-    noticeTimer = setTimeout(() => { bar.textContent = '' }, 2700)
+    if (!stay) noticeTimer = setTimeout(() => { bar.textContent = guiding ? GUIDE_TEXT : '' }, 2700)   // the guide's sentence comes back while it runs
   }
 
   // PRD-88 7.5: the notice sits at the foot of the paper unless the building's screen box reaches there; then it
@@ -1362,6 +1398,7 @@
     // a character that just grew hops for joy
     let grew = false
     for (const body of living) { const old = before.find(b => b.faces.some(face => body.faces.includes(face))); if (old && body.cells.length > old.cells.length) { grew = true; cheer(body.faces); if (!reduced()) hops.set(body.faces[0], performance.now()) } }
+    if (state.stamps.length) endGuide()
     live()
     if (!save()) notice('Penyimpanan perangkat tidak tersedia')
     milestones(grew)
@@ -1502,7 +1539,7 @@
 
   // PRD-84: a soft wooden "tock" under every landing: 50 ms of low-passed noise (a buffer source, not an oscillator, so the notes stay a clean scale)
   let knock = null
-  function tock(strength = 1) {
+  function tock(strength = 1, cut = 480) {
     if (muted() || !globalThis.AudioContext) return
     audio ||= new AudioContext()
     if (!knock) {
@@ -1513,12 +1550,42 @@
     }
     const t = audio.currentTime, source = audio.createBufferSource(), filter = audio.createBiquadFilter(), gain = audio.createGain()
     filter.type = 'lowpass'
-    filter.frequency.value = 480
-    gain.gain.setValueAtTime(.2 * strength, t)
+    filter.frequency.value = cut
+    gain.gain.setValueAtTime(Math.min(.2, .2 * strength), t)
     gain.gain.exponentialRampToValueAtTime(.001, t + .05)
     source.buffer = knock
     source.connect(filter).connect(gain).connect(audio.destination)
     source.start(t)
+  }
+
+  // PRD-88 8.2: a rail tool, a toggle or a dialog opening: a short light "click" (the wooden tock, brighter)
+  const click = () => tock(.35, 900)
+  // a pot dips: one note sliding 330 -> 494 Hz in 90 ms
+  function dip() {
+    if (muted() || !globalThis.AudioContext) return
+    audio ||= new AudioContext()
+    const note = audio.createOscillator(), gain = audio.createGain(), t = audio.currentTime
+    note.type = 'triangle'
+    note.frequency.setValueAtTime(330, t)
+    note.frequency.linearRampToValueAtTime(494, t + .09)
+    gain.gain.setValueAtTime(.075, t)
+    gain.gain.exponentialRampToValueAtTime(.001, t + .12)
+    note.connect(gain).connect(audio.destination)
+    note.start(t)
+    note.stop(t + .13)
+  }
+
+  // PRD-88 8.3: the first time a child picks a tool, one short sentence says what it does (kept per child)
+  const HINT_KEY = 'bengkel-balok-hints', GUIDE_TEXT = 'Ketuk kertas untuk menaruh balok'
+  const HINTS = { stamp: GUIDE_TEXT, face: 'Pilih wajah, lalu ketuk balok', move: 'Seret satu balok ke tempat baru', tower: 'Seret menara, semua balok ikut',
+    erase: 'Ketuk balok untuk menghapusnya', dropper: 'Ketuk balok untuk mengambil warna dan bentuknya', pan: 'Seret kertas untuk melihat ke samping' }
+  function hint(name) {
+    let seen = []
+    try { seen = JSON.parse(avatarScopedGet(HINT_KEY, '[]')); if (!Array.isArray(seen)) seen = [] } catch (error) { seen = [] }
+    if (!HINTS[name] || seen.includes(name)) return false
+    avatarScopedSet(HINT_KEY, JSON.stringify(seen.concat(name)))
+    notice(HINTS[name]); say(HINTS[name])
+    return true
   }
 
   // PRD-84: a badge is a small party: a gold medal drops in, sparks fly from the middle of the paper, four rising notes
@@ -1598,6 +1665,7 @@
       }
     }
     ink(stamp.hue, stamp.brightness)
+    if (tool !== 'stamp') setTool('stamp')   // PRD-88 8.1: after one pick the next tap places again
   }
 
   // one step of a finger stroke at a canvas point: place the stamp (Cap) or remove what is there (Hapus)
@@ -2104,7 +2172,7 @@
     pendingFace = { parts: { ...face.parts }, name: face.name }
     faceDialog.close()
     setTool('face')
-    notice('Ketuk balok untuk menempelkan wajah')
+    if (!hint('face')) notice('Ketuk balok untuk menempelkan wajah')
   }
 
   function facePresets() {
@@ -2289,10 +2357,11 @@
       button.setAttribute('aria-pressed', p === pattern)
       name.textContent = word[0].toUpperCase() + word.slice(1)
       button.append(patternThumb(p), name)
-      button.onclick = () => { setPattern(p); $('corak-dialog').close() }
+      button.onclick = () => { setPattern(p); tone(659); $('corak-dialog').close() }
       return button
     }))
     $('corak-dialog').showModal()
+    click()
     DuniaPageMute.tick()
   }
 
@@ -2323,7 +2392,7 @@
       button.setAttribute('aria-pressed', d === 0)
       name.textContent = entry.name
       button.append(thumbnail(entry), name)
-      button.onclick = () => select(index)
+      button.onclick = () => { tone(587); select(index) }   // PRD-88 8.2
       return button
     }))
   }
@@ -2365,7 +2434,7 @@
       button.setAttribute('aria-pressed', h === hue && (!own || pb === brightness))
       button.style.setProperty('--pot', color(h, own ? pb : 0))
       button.style.setProperty('--pot-2', color(h, (own ? pb : 0) - 26))
-      button.onclick = () => ink(h, own ? pb : MORE_POTS.some(([mh, mb]) => mh === hue && mb === brightness) || POTS.some(p => p[2] !== undefined && p[0] === hue && p[2] === brightness) ? 0 : brightness)   // leaving white, black or brown starts the colour at its middle tone
+      button.onclick = () => dip() || ink(h, own ? pb : MORE_POTS.some(([mh, mb]) => mh === hue && mb === brightness) || POTS.some(p => p[2] !== undefined && p[0] === hue && p[2] === brightness) ? 0 : brightness)   // leaving white, black or brown starts the colour at its middle tone
       return button
     }), more)
   }
@@ -2436,6 +2505,7 @@
       if (new Set(next.map(entry => entry.key)).size !== next.length) throw new Error('Kunci stempel berulang')
       entries = next
       select(0)
+      startGuide()
     } catch (error) {
       $('catalogue').disabled = true
       $('stamp-name').textContent = 'Katalog tidak tersedia'
@@ -2454,11 +2524,14 @@
       $('clear').setAttribute('data-confirm', '')
       $('clear').textContent = 'Ketuk lagi'
       clearTimer = setTimeout(resetClear, 2400)
+      tone(294)
       return
     }
     clearTimeout(clearTimer)
     resetClear()
+    if (!reduced()) { const now = performance.now(); for (const stamp of state.stamps) gone.push({ stamp, t: now }); kick(FADE_MS) }   // everything fades out
     change(core.clear(state))
+    tone(392); setTimeout(() => tone(294), 70)
   }
 
   function resetClear() {
@@ -2468,16 +2541,17 @@
 
   function bindControls() {
     for (const el of document.querySelectorAll('[data-icon]')) icon(el, el.dataset.icon)
-    for (const id of ['stamp', 'erase', 'dropper', 'pan']) $(id).onclick = () => setTool(id)
-    $('pindah').onclick = () => setTool('move')
-    $('menara').onclick = () => setTool('tower')
+    // PRD-88 8.2: every tool and toggle clicks; 8.3: the first choice of a tool says what it does
+    for (const id of ['stamp', 'erase', 'dropper', 'pan']) $(id).onclick = () => { click(); setTool(id); hint(id) }
+    $('pindah').onclick = () => { click(); setTool('move'); hint('move') }
+    $('menara').onclick = () => { click(); setTool('tower'); hint('tower') }
     $('belah').onclick = () => { $('main-dialog').close(); setTool('split'); notice('Ketuk tokoh yang mau dibelah') }
     $('jatuh').onclick = dropAll
     $('main-menu').onclick = () => $('main-dialog').showModal()
     $('main-close').onclick = () => $('main-dialog').close()
     $('musik').onclick = () => { $('main-dialog').close(); toggleParty() }
     $('tantang').onclick = () => { $('main-dialog').close(); nextChallenge() }
-    $('wajah').onclick = () => { if (tool === 'face' || !pendingFace) openFaces(); else setTool('face') }
+    $('wajah').onclick = () => { click(); if (tool === 'face' || !pendingFace) openFaces(); else setTool('face') }
     $('face-close').onclick = () => faceDialog.close()
     $('face-tab-presets').onclick = () => faceTab('presets')
     $('face-tab-mix').onclick = () => faceTab('mix')
@@ -2497,13 +2571,14 @@
     $('corak-close').onclick = () => $('corak-dialog').close()
     $('paint-close').onclick = () => $('paint-dialog').close()
     for (const [id, x, y] of [['left', -1, 0], ['right', 1, 0], ['up', 0, -1], ['down', 0, 1]]) {
-      $(id).onclick = () => pan(x, y)
+      $(id).onclick = () => { tock(.3); pan(x, y) }
     }
-    for (const [id, factor] of [['zoom-in', 1.25], ['zoom-out', .8]]) $(id).onclick = () => zoomStep(factor)
+    for (const [id, factor, note] of [['zoom-in', 1.25, 523], ['zoom-out', .8, 392]]) $(id).onclick = () => { tone(note); zoomStep(factor) }
     pots()
-    $('centre').onclick = () => glideTo({ x: width / 2, y: height / 2 })
-    $('grid').onclick = () => { grid = !grid; $('grid').setAttribute('aria-pressed', grid); render() }
+    $('centre').onclick = () => { tone(440); glideTo({ x: width / 2, y: height / 2 }) }
+    $('grid').onclick = () => { click(); grid = !grid; $('grid').setAttribute('aria-pressed', grid); render() }
     $('night').onclick = () => {
+      click()
       night = !night
       document.documentElement.toggleAttribute('data-night', night)
       paint()
@@ -2514,11 +2589,11 @@
     $('corak').onclick = pickPattern
     $('zoom').oninput = () => zoomTo(Number($('zoom').value), { x: width / 2, y: height / 2 })
     $('hue').oninput = $('brightness').oninput = () => ink(sliderHue(Number($('hue').value)), Number($('brightness').value))
-    $('catalogue').onclick = () => { openFolder(null); catalogue.showModal(); DuniaPageMute.tick() }
+    $('catalogue').onclick = () => { click(); openFolder(null); catalogue.showModal(); DuniaPageMute.tick() }
     $('active-well').onclick = () => $('catalogue').onclick()
     $('folders').onclick = () => openFolder(null)
     $('catalog-close').onclick = () => catalogue.close()
-    $('save').onclick = () => { karyaSheet(); saveDialog.showModal(); DuniaPageMute.tick() }
+    $('save').onclick = () => { click(); karyaSheet(); saveDialog.showModal(); DuniaPageMute.tick() }
     $('save-close').onclick = () => saveDialog.close()
     $('save-now').onclick = () => {
       const saved = save(), card = document.querySelector('.karya-card[aria-pressed="true"]')
@@ -2574,7 +2649,7 @@
     towers: living.map(body => ({ rows: body.y1 - body.y0, sway: Math.round(swayOf(body, performance.now()) * 10000) / 10000 })),
     pointers: pointers.size,
     selected: selectedFace ? state.stamps.indexOf(selectedFace) : -1, pending: pendingFace?.name || null, dragging: !!gesture?.drag, effects: fx.length, chip: towerChip?.n || 0, idle: Math.round(performance.now() - lastTouch),
-    name: chosen()?.name, tool, grid, night, slot, gliding: !!glide, shut: state.stamps.filter(stamp => faceNo(stamp) >= 0 && shutNow(stamp)).length,
+    name: chosen()?.name, tool, grid, night, slot, guide: guiding ? 1 : 0, gliding: !!glide, shut: state.stamps.filter(stamp => faceNo(stamp) >= 0 && shutNow(stamp)).length,
     undo: state.history.length, alive: living.length, pattern: PATTERNS[pattern], popping: state.stamps.filter(stamp => performance.now() - (born.get(stamp) ?? -1e9) < POP_MS).length, count: groups.reduce((n, group) => n + group.length, 0)
   })
 

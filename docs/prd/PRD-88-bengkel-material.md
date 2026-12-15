@@ -1489,3 +1489,33 @@ Perubahan:
 | N17 | satu balok digeser 20 sel ke luar layar: PNG 432x144 pada 48 px per sel, kedua balok tergambar | PNG seukuran kertas, kedua titik balok berwarna kertas |
 | N9c | 25 dari 25 kartu map bergambar, semua 100 px | 24 dari 25 tanpa gambar |
 | N8d | 166 teks di gagang wajah, Karya, Katalog, Corak, Wajah, siang dan malam: terendah 6,03 | malam "Lencana bengkel" 1,23 (sebelum panel malam); malam tab "Siap pakai" terpilih 2,91 (emas dengan tinta malam terang). Semua pilihan di dalam dialog kini memakai emas dengan tinta gelap |
+
+## 24. Hasil 88f Panduan, petunjuk, bunyi (v66.0b)
+
+Yang dikerjakan (8.1 sampai 8.4):
+- Ambil kembali ke Cap setelah satu pengambilan berhasil; ketukan berikutnya menaruh balok dengan warna dan bentuk
+  yang diambil.
+- Petunjuk pertama per alat: tujuh kalimat 8.3 (Cap, Wajah, Pindah, Menara, Hapus, Ambil, Geser), sekali per anak
+  (kunci `bengkel-balok-hints`, per avatar). Hanya dari ketukan tombol, bukan dari `setTool` di kode. Wajah: pada
+  pilihan wajah pertama.
+- Bunyi per kontrol (tabel 8.2): alat, Kisi, Malam, dan pembuka dialog (Katalog, Karya, Wajah, Corak) = tock ringan
+  (filter 900 Hz, kekuatan .35); Besar 523, Kecil 392, Tengah 440; panah tock .3; pot "dip" 330 ke 494 Hz dalam
+  90 ms; barang rak 587; corak dipilih 659; Hapus semua ketukan pertama 294 dan tombol jadi merah tua, ketukan kedua
+  semua balok memudar lalu dua nada turun. Suara mati = 0 sumber.
+- Panduan pertama: anak baru di karya kosong melihat bayangan stempel terpilih di sel (0, 2) dengan cincin emas dan
+  jari yang mengetuk tiap 1,6 detik; kalimat "Ketuk kertas untuk menaruh balok" menetap. Diam di gerak dikurangi.
+  Balok pertama di mana pun mengakhirinya untuk anak itu (kunci `bengkel-balok-guided`). `render_game_to_text`
+  memberi `guide` 1 atau 0.
+
+| Hukum | Hasil | Merah dulu (v66.0) |
+|---|---|---|
+| N12 | guide 1; kalimat menetap 4 detik; sel (0, 2) bukan kertas (selisih 583); area diam di gerak dikurangi; ketukan pertama mengakhiri; tetap selesai setelah muat ulang dan Hapus semua; anak kedua dipandu | `guide` tidak ada |
+| N13 | 7 alat masing-masing sekali berpetunjuk, tidak dua kali, tidak setelah muat ulang | petunjuk tidak ada (bar menampilkan lencana) |
+| N13b | Ambil lalu Cap, ketukan berikut menaruh hue yang diambil | (perilaku baru) |
+| N14 | 23 kontrol: jumlah sumber bunyi sesuai tabel, halaman berubah dalam 100 ms; suara mati 0 | 0 sumber di 23 kontrol |
+
+Catatan gate: N14 menghitung `start` pada `AudioScheduledSourceNode` dan `AudioBufferSourceNode` (yang kedua punya
+`start` sendiri; tanpa itu bunyi tock tidak terhitung).
+
+Perbaikan ikutan: pilihan emas di dialog (88e) kini punya `background-color: var(--gc-gold-2)` di bawah lapisannya.
+Gate K13 (`qa-prd82`) membaca warna dasar; tanpa itu tab terpilih terbaca 2,32 di v66.0. Sesudahnya 19/19.
