@@ -16,6 +16,13 @@
 // M13 at rest: running animations <= 24, blend layers <= 6, filters <= 6, per element <= 4 backgrounds and <= 4
 //     shadows, hand cards 0 blend
 // M15 slot, side, tray, Selesai, Keluar and hand boxes within +-6 px of the recorded layout at 6 sizes
+// 87b:
+// M6  tiers differ: base, evo 1, evo 2, Mega, Gigantamax and support cards rendered through GymCard._card carry six
+//     different border-box frames, and the pixel in the middle of the left frame has its metal's hue (bronze 18-40,
+//     silver sat <= .12, gold 36-52, crimson 0-14 or >= 350, iron sat <= .16)
+// M7  number badges: arena numbers >= 14 px (12 on a short landscape screen), shield >= 22, crest >= 24, gem >= 18
+//     (18 on short landscape), star pips >= 8; hand numbers >= 10 px, badges >= 14, pips >= 6
+// M8  (cards) every badge number has contrast >= 4.5 against every opaque stop of the paint behind it
 import puppeteer from 'puppeteer'
 import fs from 'node:fs'
 import path from 'node:path'
@@ -95,6 +102,40 @@ const LAYERS = () => {
   return { anims: anims.length, blend: blend.length, filter: filt.length, heavy: [...new Set(heavy)], handBlend, loop: [...new Set(loop)], infinite: [...new Set(infinite)] }
 }
 
+const BADGES = () => {
+  const short = innerHeight <= 520 && innerWidth > innerHeight, bad = []
+  const R = e => e.getBoundingClientRect()
+  for (const [place, sel] of [['arena', '#gc-root .gc-slot .gk-mon'], ['hand', '#gc-root .gc-hand .gk-mon']]) {
+    const arena = place === 'arena'
+    const want = arena ? { num: short ? 12 : 14, shield: short ? 18 : 22, crest: short ? 18 : 24, gem: 18, pip: 8 } : { num: 10, shield: 14, crest: 14, gem: 14, pip: 6 }
+    for (const c of document.querySelectorAll(sel)) {
+      if (!R(c).width) continue
+      const hp = c.querySelector('.gk-hp b')
+      const chk = (e, kind, min) => { if (!e) return; const r = R(e), f = parseFloat(getComputedStyle(e).fontSize); if (f < want.num - .05) bad.push(place + ' ' + kind + ' ' + f.toFixed(1) + 'px'); if (Math.min(r.width, r.height) < min - .5) bad.push(place + ' ' + kind + ' box ' + Math.round(r.width) + 'x' + Math.round(r.height)) }
+      chk(hp, 'hp', want.crest)
+      c.querySelectorAll('.gk-d').forEach(e => chk(e, 'dmg', want.shield))
+      c.querySelectorAll('.gk-atk .gk-cost').forEach(e => { const r = R(e); if (Math.min(r.width, r.height) < want.gem - .5) bad.push(place + ' gem ' + Math.round(r.width) + 'x' + Math.round(r.height)) })
+      c.querySelectorAll('.gk-atk .gk-pip').forEach(e => { const r = R(e); if (Math.min(r.width, r.height) < want.pip - .3) bad.push(place + ' pip ' + r.width.toFixed(1)) })
+    }
+  }
+  return [...new Set(bad)]
+}
+// M8 (cards): a badge number against the paint behind it (the nearest element with a fill)
+const NUMCONTRAST = () => {
+  const lum = c => { const f = v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4 }; return .2126 * f(c[0]) + .7152 * f(c[1]) + .0722 * f(c[2]) }
+  const cols = str => [...String(str).matchAll(/rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\d.]+))?\)/g)].map(m => [+m[1], +m[2], +m[3], m[4] === undefined ? 1 : +m[4]])
+  const out = []
+  for (const e of document.querySelectorAll('#gc-root .gc-slot .gk-mon .gk-d, #gc-root .gc-slot .gk-mon .gk-hp b, #gc-root .gc-hand .gk-mon .gk-d, #gc-root .gc-hand .gk-mon .gk-hp b')) {
+    if (!e.getBoundingClientRect().width) continue
+    const fg = cols(getComputedStyle(e).color)[0]
+    let n = e, stops = []
+    while (n && n !== document.body) { const cs = getComputedStyle(n); stops = [...cols(cs.backgroundColor), ...cols(cs.backgroundImage.startsWith('url') ? '' : cs.backgroundImage)].filter(c => c[3] >= .5); if (stops.length) break; n = n.parentElement }
+    const worst = Math.min(...stops.map(b => { const a = lum(fg), c = lum(b); return (Math.max(a, c) + .05) / (Math.min(a, c) + .05) }))
+    if (worst < 4.5) out.push(e.className + (e.closest('.gc-hand') ? ' hand ' : ' arena ') + e.textContent + ' ' + worst.toFixed(1))
+  }
+  return [...new Set(out)]
+}
+
 const BOXES = () => {
   const R = s => { const e = document.querySelector('#gc-root ' + s); if (!e) return null; const b = e.getBoundingClientRect(); return [b.left, b.top, b.width, b.height].map(Math.round) }
   return Object.fromEntries(['.gc-slot.op', '.gc-slot.me', '.gc-side.op', '.gc-side.me', '.gc-tray', '.gc-end', '.gc-quit', '.gc-hand'].map(s => [s, R(s)]))
@@ -147,11 +188,15 @@ for (const size of SIZES) {
     const r = await page.evaluate(PROBE)
     for (const k of Object.keys(colours)) colours[k].push(...r[k].map(x => size + ' ' + state + ' ' + x))
   })
+  if (process.env.QA_SHOTS && !RECORD) { fs.mkdirSync(process.env.QA_SHOTS, { recursive: true }); await page.screenshot({ path: path.join(process.env.QA_SHOTS, size + '-table.png') }) }
   const boxes = await page.evaluate(BOXES)
   if (RECORD) { record[size] = boxes; await page.close(); continue }
   const want = base[size], drift = []
   if (want) for (const [k, v] of Object.entries(want)) { const g = boxes[k]; if (!v && !g) continue; if (!v || !g || v.some((x, i) => Math.abs(x - g[i]) > 6)) drift.push(k + ' ' + JSON.stringify(v) + '->' + JSON.stringify(g)) }
   ok(!!want && !drift.length, `M15 ${size}: layout within 6 px of the record ${want ? drift.slice(0, 3).join('; ') : '(no record)'}`)
+  const bg = await page.evaluate(BADGES), nc = await page.evaluate(NUMCONTRAST)
+  ok(!bg.length, `M7 ${size}: badge numbers and boxes at their minimum: ${bg.length} short ${bg.slice(0, 5).join(', ')}`)
+  ok(!nc.length, `M8 ${size}: badge numbers >= 4.5 against their plate: ${nc.length} ${nc.slice(0, 4).join(', ')}`)
   if (first) {
     const m1 = await page.evaluate(tokens => {
       const cs = getComputedStyle(document.getElementById('gc-root')), missing = tokens.filter(t => !cs.getPropertyValue(t).trim())
@@ -162,6 +207,32 @@ for (const size of SIZES) {
     }, TOKENS)
     ok(!m1.missing.length && !m1.types.length, `M1 ${TOKENS.length} tokens defined on #gc-root (missing ${m1.missing.length} ${m1.missing.slice(0, 4).join(' ')}); --gc-type-* = TYPE_COLOR (differ ${m1.types.join(' ') || 0})`)
     ok(!m1.vio.length, `M2 TYPE_COLOR / SUP_COLOR without violet: ${m1.vio.join(', ') || 'none'}`)
+    // M6: the six tiers rendered through the test seam, measured from the pixels
+    const tiers = await page.evaluate(() => {
+      if (!window.GymCard || typeof GymCard._card !== 'function') return null
+      const st = GymCard.state(), A = st.players[GymCard.view()].active, id = st.cards[A.inst], d = (st.defs && st.defs[id]) || GCCards.get(id)
+      const live = (evo, look) => Object.assign({}, A, { evo, form: { slug: d.slug, name: d.name, look } })
+      const host = document.createElement('div'); host.id = 'qa87-tiers'
+      host.style.cssText = 'position:fixed;left:0;top:0;right:0;bottom:0;z-index:2147483000;display:flex;flex-wrap:wrap;align-content:flex-start;gap:14px;padding:14px;background:#000'
+      const sup = GCCards.SUPPORT[0]
+      host.innerHTML = [GymCard._card(d, live(0, 'base')), GymCard._card(d, live(1, 'evo')), GymCard._card(d, live(2, 'evo')), GymCard._card(d, live(2, 'mega')), GymCard._card(d, live(2, 'gmax')), GymCard._card(Object.assign({ cat: 'sup' }, sup), null)].map(h => '<div style="font-size:15px">' + h + '</div>').join('')
+      document.getElementById('gc-root').appendChild(host)
+      host.querySelectorAll('.gk').forEach(g => { g.style.animation = 'none'; g.style.transform = 'none' })
+      return [...host.querySelectorAll('.gk')].map(g => { const r = g.getBoundingClientRect(), cs = getComputedStyle(g), bw = parseFloat(cs.borderLeftWidth); return { x: r.left + Math.max(bw, 1) / 2, y: r.top + r.height / 2, bw, img: cs.backgroundImage } })
+    })
+    let m6 = 'no GymCard._card'
+    if (tiers) {
+      const png = (await page.screenshot({ encoding: 'base64' }))
+      const px = await page.evaluate(async (png, pts) => { const im = new Image(); im.src = 'data:image/png;base64,' + png; await im.decode(); const cv = document.createElement('canvas'); cv.width = im.width; cv.height = im.height; const cx = cv.getContext('2d'); cx.drawImage(im, 0, 0); const k = im.width / innerWidth; return pts.map(p => [...cx.getImageData(Math.floor(p.x * k), Math.floor(p.y * k), 1, 1).data].slice(0, 3)) }, png, tiers)
+      if (process.env.QA_SHOTS) { fs.mkdirSync(process.env.QA_SHOTS, { recursive: true }); await page.screenshot({ path: path.join(process.env.QA_SHOTS, size + '-tiers.png') }) }
+      await page.evaluate(() => document.getElementById('qa87-tiers').remove())
+      const hsl = ([r, g, b]) => { r /= 255; g /= 255; b /= 255; const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2; let h = 0, s = 0; if (mx !== mn) { const d = mx - mn; s = l > .5 ? d / (2 - mx - mn) : d / (mx + mn); h = mx === r ? (g - b) / d + (g < b ? 6 : 0) : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h *= 60 } return [h, s, l] }
+      const want = [['bronze', h => h[0] >= 18 && h[0] <= 40 && h[1] >= .25], ['silver', h => h[1] <= .12], ['gold', h => h[0] >= 36 && h[0] <= 52 && h[1] >= .4], ['gold', h => h[0] >= 36 && h[0] <= 52 && h[1] >= .4], ['crimson', h => (h[0] <= 14 || h[0] >= 350) && h[1] >= .4], ['iron', h => h[1] <= .16]]
+      const miss = want.map(([n, f], i) => f(hsl(px[i])) && tiers[i].bw >= 1.5 ? null : n + ' rgb(' + px[i].join(',') + ') border ' + tiers[i].bw.toFixed(1)).filter(Boolean)
+      const distinct = new Set(tiers.map(t => t.img)).size
+      m6 = `${distinct} distinct frames of 6; frame pixel misses ${miss.length} ${miss.join(' | ')}`
+      ok(distinct === 6 && !miss.length, 'M6 ' + m6)
+    } else ok(false, 'M6 ' + m6)
     // M10: a mouse over a hand card and Selesai changes nothing
     const hov = await page.evaluate(() => [...document.querySelectorAll('#gc-root .gc-hand .gk, #gc-root .gc-end')].slice(0, 3).map(e => { const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, sel: e.classList.contains('gc-end') ? '.gc-end' : '.gc-hand .gk' } }))
     const moved = []

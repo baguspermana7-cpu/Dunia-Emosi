@@ -1085,3 +1085,28 @@ Batas jujur 87a:
   diminta, jadi rekaman M15 direkam ulang dari kode baru di rilis yang sama. Hukum `qa-prd81` "face each other" kini
   mewajibkan satu kolom dengan lawan di atas di semua ukuran; merah di kode lama: 1280x800 dx 207, 844x390 dx 131.
 - M14 hanya dicatat, tidak menggagalkan CI (headless tanpa GPU).
+
+## 18. Hasil 87b (v65.99p, 2026-12-15)
+
+| Hukum | Sebelum 87b | Sesudah |
+|---|---|---|
+| M6 tingkat | `GymCard._card` tidak ada; dasar, evo1, evo2 berbingkai sama | 6 bingkai border-box berbeda; piksel tengah bingkai kiri: perunggu, perak, emas, emas (Mega), merah tembaga, besi |
+| M7 lencana | 390x844: angka kerusakan arena 13,5 px, kotak 8x15, permata 16x9, lambang HP 20x23; 844x390: angka HP arena 7,8 px, kerusakan 6,4 px | semua di batas 8.4 di 6 ukuran (arena 14 px, layar landscape pendek 12 px, tangan 10 px) |
+| M8 angka kartu | lulus (putih di pelat pernis) | lulus; perisai dibatasi stop emas 1-3 karena tinta di emas-4 hanya 2,0 (ditemukan oleh gate di percobaan pertama) |
+
+Perubahan:
+- Kelas `gk-s0/1/2` di `monCard` dari `live.evo`; test seam `GymCard._card(d, live, o)`.
+- Bingkai logam = lapisan `border-box` dari latar kartu sendiri; border `max(2px, .14em)` dan padding dikurangi
+  sama besar, jadi ukuran kartu tetap (M15 hijau). Chrome membulatkan border 1,96 px ke 1 px, maka minimum 2 px di
+  arena; di tangan 1 px.
+- Trim dalam 1 px perak/emas, cincin dalam Mega (mawar) dan Gmax (emas); cincin luar putih/emas Mega lama dihapus.
+- Garis miring putih di badan kartu diganti `--gc-brush`. Cahaya rarity per tingkat di belakang gambar.
+- Lencana: perisai emas (kerusakan), lambang merah tembaga (HP, angka krem, cincin `--gc-hp-low-1` saat HP rendah),
+  permata segi enam emas (biaya). Ukuran minimum per tempat lewat variabel `--gk-num/--gk-shield/--gk-crest/--gk-gem`.
+- Kartu bantuan: bingkai besi, jendela dan teks aturan di perkamen dengan tinta.
+- Kartu tangan: `.can`/`.tip` memakai `--gc-glow-play`/`--gc-glow-tip`; `.no` digelapkan dengan lapisan latar dan
+  jendela gambar redup, tanpa `filter` dan tanpa meredupkan lencana.
+
+Penyimpangan dari 5.12 (jujur): paku, permata batu kunci Mega, dan mahkota Gmax tidak digambar. `.gk` memakai
+`overflow: hidden`, yang memotong apa pun di area bingkai, dan di dalam kartu ornamen itu akan menimpa nama. Tingkat
+dibaca dari logam bingkai, trim, cahaya rarity, dan pip evolusi yang kini berwarna logam tingkatnya.

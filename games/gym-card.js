@@ -222,7 +222,8 @@
     var f = (live && live.form) || { slug: d.slug, name: d.name, look: 'base' }, evo = (live && live.evo) || 0
     var emax = E.RULES.EVO_MAX
     d = Object.assign({}, d, { name: f.name, slug: f.slug })
-    return '<div class="gk gk-mon gk-idle gk-look-' + f.look + '"' + (o.attacks ? ' data-act="atk" role="button" tabindex="0"' : '') + ' style="--t:' + (C.TYPE_COLOR[d.type] || '#8A8F6A') + (tex ? ';--gk-tex:' + tex : '') + '"' + (o.inst ? ' data-inst="' + o.inst + '"' : '') + ' aria-label="' + esc(d.name + ', tipe ' + typeName(d.type) + ', HP ' + hp) + '">' +
+    // PRD-87b 5.12: the frame metal follows the evolution stage reached in this duel (0 for a card in the hand)
+    return '<div class="gk gk-mon gk-idle gk-s' + Math.min(2, evo) + ' gk-look-' + f.look + '"' + (o.attacks ? ' data-act="atk" role="button" tabindex="0"' : '') + ' style="--t:' + (C.TYPE_COLOR[d.type] || '#8A8F6A') + (tex ? ';--gk-tex:' + tex : '') + '"' + (o.inst ? ' data-inst="' + o.inst + '"' : '') + ' aria-label="' + esc(d.name + ', tipe ' + typeName(d.type) + ', HP ' + hp) + '">' +
       '<div class="gk-head">' + typeIcon(d.type) + '<span class="gk-n">' + esc(d.name) + '</span><span class="gk-hp' + (hp <= max / 3 ? ' low' : '') + '"><small>HP</small><b>' + hp + '</b></span></div>' +
       '<div class="gk-win"><div class="gk-l0"></div><div class="gk-shadow"></div><img alt="" draggable="false" src="' + esc(sprite(d.slug)) + '"></div>' +
       '<div class="gk-atks">' + d.attacks.map(function (a, i) {
@@ -1178,5 +1179,7 @@
     showStart('mode')
   }
   W.GymCard = { open: open, state: function () { return S.st }, save: function () { return S.save }, send: function (c) { return send(c) },
-    busy: function () { return S.busy }, view: function () { return S.view }, answer: function () { return S.ans }, cutIn: function (pi, line, col) { return cutIn(pi, line, col) }, noiseReady: function () { return !!S.fnl } }
+    busy: function () { return S.busy }, view: function () { return S.view }, answer: function () { return S.ans }, cutIn: function (pi, line, col) { return cutIn(pi, line, col) }, noiseReady: function () { return !!S.fnl },
+    // test seam (PRD-87 M6): the HTML of any card at any stage, without playing to an evolution
+    _card: function (d, live, o) { return d.cat === 'mon' ? monCard(d, live, o) : supCard(d, o) } }
 })()
