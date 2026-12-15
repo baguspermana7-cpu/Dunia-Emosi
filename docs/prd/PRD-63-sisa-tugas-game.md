@@ -220,3 +220,11 @@ D2 (lima game mulai dari tingkat penguasaan), D3 (huruf dan kata masuk antrean u
 - **Kosakata: contoh kalimat lengkap.** 22 kata tanpa contoh (tidak muncul di korpus) diberi contoh tulisan tangan di `tools/build-english-vocab.mjs` (`EXTRA`); 649 dari 649 kini punya contoh dua bahasa yang memuat katanya. Hukum baru di `test-english-vocab` (9 cek, mutasi 4/4); data lama gagal 22.
 - **Bot monyet atas ronde baru.** `qa-prd58g-monkey` G3, G7, G8 (mudah dan sulit, 390x844): 16 dari 17 lulus, 0 galat, 0 macet. Satu gagal: G8 sulit tidak selesai dalam 240 detik; dengan batas 600 detik selesai di 260 detik (378 ketukan). Itu batas bot (G8 hanya menerima huruf benar per posisi), bukan macet. Bot belum masuk CI.
 - **E6 run ketiga.** Run `f1835c37` (v65.63): tiga pecahan lulus, 22 menit 12 detik, 23 menit 1 detik, 31 menit 8 detik; deploy sukses. Satu pecahan di atas 25 menit, jadi matriks naik ke 4 pecahan (14 + 14 + 13 + 13 gate; `test-ci-shards` merah dulu). Waktu 4 pecahan belum terukur.
+- **B5 bos (v66.0d).** Level 10 dan 20 Mario Pokémon kini punya bos di depan bendera: goomba 2,4 kali (155 px), warna
+  lebih hangat (tanpa ungu), 3 nyawa, berjalan di arenanya sendiri 4 petak di depan bendera. Injak atau petir
+  mengurangi 1 nyawa; sesudahnya bos berkedip 45 bingkai dan tidak bisa kena, lalu sedikit lebih cepat. Bendera redup
+  dan tertutup selama bos hidup ("KALAHKAN BOS DULU!", anak terdorong mundur); nyawa terakhir membuka bendera ("BOS
+  KALAH! BENDERA TERBUKA", +1000). Data level tidak berubah (`test-prd63b-mario` (e) tetap hijau). Gate
+  `qa-prd63b-mario-boss` (CI): merah di v66.0c 1 dari 5 (B5a, B5b, B5c, B5d gagal: tidak ada bos, bendera menang),
+  hijau 5 dari 5. Dilihat di 1000x657 dan 390x844. Regresi: `qa-prd63b-smoke` 3/0, `qa-prd37-juice` 17/0,
+  `qa-mario-parallax`, `qa-answer-marks` 48/48, `qa-prd08c-bus` 42/0.
