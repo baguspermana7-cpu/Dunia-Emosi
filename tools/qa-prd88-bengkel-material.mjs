@@ -26,6 +26,7 @@ page.on('response', response => { if (response.status() >= 400) errors.push(resp
 
 const results = []
 async function law(id, title, run) {
+  if (process.env.QA_ONLY && !process.env.QA_ONLY.split(',').includes(id)) return
   try {
     const evidence = await run()
     results.push([id, true])
@@ -369,6 +370,153 @@ await law('N38', 'performance at CPU 4x: a 40-block scene with a living face idl
     need(n >= 20 && p95 <= 24, 'frame callbacks while counting: p95 ' + p95.toFixed(1) + ' ms over ' + n)
     return 'idle ' + Math.round(idle) + ' ms/s (median of 3); counting ' + n + ' frame callbacks, p95 ' + p95.toFixed(1) + ' ms'
   } finally { await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 }) }
+})
+
+// ---- PRD-88 88a: shared tokens, colours, no white line, no hover, quiet page, offline, night ---------------------
+const MAT = fs.existsSync(path.join(ROOT88, 'games/data/dunia-material.css')) ? fs.readFileSync(path.join(ROOT88, 'games/data/dunia-material.css'), 'utf8') : ''
+const BBCSS = fs.readFileSync(path.join(ROOT88, 'games/bengkel-balok.css'), 'utf8')
+const BBHTML = fs.readFileSync(path.join(ROOT88, 'games/bengkel-balok.html'), 'utf8')
+const PRD88 = fs.readFileSync(path.join(ROOT88, 'docs/prd/PRD-88-bengkel-material.md'), 'utf8')
+const nocomment = t => t.replace(/\/\*[\s\S]*?\*\//g, '')
+const TOK87 = [...new Set([...PRD88.slice(PRD88.indexOf('### 5.2'), PRD88.indexOf('### 5.3')).matchAll(/`(--gc-[a-z0-9-]+)`/g)].map(m => m[1]))]
+  .flatMap(t => /\.\.\d$/.test(t) ? [] : [t])
+for (const fam of ['gold', 'bronze', 'iron', 'crimson']) for (let i = 1; i <= 4; i++) TOK87.push('--gc-' + fam + '-' + i)
+const TOKBB = [...new Set([...nocomment(MAT).matchAll(/(--bb-[a-z0-9-]+)\s*:/g)].map(m => m[1]))]
+const hslOf = (r, g, b) => { r /= 255; g /= 255; b /= 255; const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2; let h = 0, x = 0; if (mx !== mn) { const d = mx - mn; x = l > .5 ? d / (2 - mx - mn) : d / (mx + mn); h = mx === r ? (g - b) / d + (g < b ? 6 : 0) : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h *= 60 } return [h, x, l] }
+// colours on screen: every computed colour, gradient stop and shadow colour of visible elements
+const SCAN = () => {
+  const hsl = (r, g, b) => { r /= 255; g /= 255; b /= 255; const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2; let h = 0, x = 0; if (mx !== mn) { const d = mx - mn; x = l > .5 ? d / (2 - mx - mn) : d / (mx + mn); h = mx === r ? (g - b) / d + (g < b ? 6 : 0) : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h *= 60 } return [h, x, l] }
+  const cols = t => [...String(t).matchAll(/rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\d.]+))?\)/g)].map(m => ({ h: hsl(+m[1], +m[2], +m[3]), a: m[4] === undefined ? 1 : +m[4], t: m[0] }))
+  const out = { violet: [], neon: [], white: [], navy: [] }
+  for (const e of document.querySelectorAll('body *')) {
+    const r = e.getBoundingClientRect(), cs = getComputedStyle(e)
+    if (r.width < 2 || r.height < 2 || cs.visibility === 'hidden' || cs.display === 'none' || e.closest('dialog:not([open])')) continue
+    if (e.closest('#paint-items')) continue   // the owner's own extra paint colours (17.6) are paint, not interface
+    const nm = (e.id ? '#' + e.id : e.tagName.toLowerCase()) + (e.classList[0] ? '.' + e.classList[0] : '')
+    const isPot = e.closest('#pots') && e.style.getPropertyValue('--pot')
+    const all = [cs.color, cs.backgroundColor, cs.backgroundImage, cs.boxShadow, cs.borderTopColor, cs.outlineColor]
+    for (const c of cols(all.join(' '))) {
+      if (c.a >= .15 && c.h[0] >= 235 && c.h[0] <= 300 && c.h[1] >= .25) out.violet.push(nm + ' ' + c.t)
+      if (c.a >= .15 && c.h[0] >= 75 && c.h[0] <= 165 && c.h[1] >= .70 && c.h[2] >= .55) out.neon.push(nm + ' ' + c.t)
+    }
+    if (!isPot && r.width * r.height >= 600) { const bg = cols(cs.backgroundColor)[0]; if (bg && bg.a >= .5 && bg.h[2] <= .25 && bg.h[0] >= 200 && bg.h[0] <= 250 && bg.h[1] >= .25) out.navy.push(nm + ' ' + bg.t) }
+    // white lines: spread box-shadow, border, outline (focus excepted)
+    const line = []
+    for (const sh of cs.boxShadow === 'none' ? [] : cs.boxShadow.split(/,(?![^(]*\))/)) { if (/inset/.test(sh)) continue; const n = (sh.replace(/rgba?\([^)]*\)/, '').match(/-?[\d.]+px/g) || []).map(parseFloat); if (n.length >= 4 && n[3] > 0) line.push(...cols(sh)) }
+    for (const side of ['Top', 'Right', 'Bottom', 'Left']) if (parseFloat(cs['border' + side + 'Width']) > 0 && cs['border' + side + 'Style'] !== 'none') line.push(...cols(cs['border' + side + 'Color']))
+    if (cs.outlineStyle !== 'none' && parseFloat(cs.outlineWidth) > 0 && !e.matches(':focus-visible')) line.push(...cols(cs.outlineColor))
+    for (const c of line) if (c.a >= .5 && c.h[2] >= .9 && c.h[1] <= .2) out.white.push(nm + ' ' + c.t)
+  }
+  for (const k in out) out[k] = [...new Set(out[k])]
+  return out
+}
+
+await law('N1', '44 PRD-87 tokens and 32 --bb-* tokens defined on the Bengkel root (day and night), the token sheet loads once before bengkel-balok.css, 0 loose hex colours in bengkel-balok.css, the canvas paper equals --bb-paper', async () => {
+  need(TOK87.length === 44, TOK87.length + ' PRD-87 tokens named in 5.2 (need 44)')
+  need(TOKBB.length === 32, TOKBB.length + ' --bb-* tokens in dunia-material.css (need 32)')
+  const links = [...BBHTML.matchAll(/<link[^>]+href="([^"?]+)/g)].map(m => m[1])
+  need(links.filter(h => h === 'data/dunia-material.css').length === 1, 'dunia-material.css linked ' + links.filter(h => h === 'data/dunia-material.css').length + ' times')
+  need(links.indexOf('data/dunia-material.css') < links.indexOf('bengkel-balok.css'), 'token sheet loads after bengkel-balok.css')
+  const loose = [...nocomment(BBCSS).matchAll(/:[^;{}]*?(#[0-9a-fA-F]{3,8})\b(?![\w-])/g)].map(m => m[1])
+  need(!loose.length, loose.length + ' loose hex colours in bengkel-balok.css: ' + loose.slice(0, 5).join(' '))
+  const miss = []
+  for (const nightOn of [false, true]) {
+    await fresh(390, 844)
+    if (nightOn) { await press('#night'); await sleep(150) }
+    const empty = await page.evaluate(names => names.filter(n => !getComputedStyle(document.documentElement).getPropertyValue(n).trim()), [...TOK87, ...TOKBB])
+    miss.push(...empty.map(n => (nightOn ? 'night ' : 'day ') + n))
+    const want = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--bb-paper').trim())
+    // paper near the centre (the corners carry the canvas vignette, 18.4): the closest of 9 samples a few px apart,
+    // so a grid line under one sample does not count
+    const hex = [1, 3, 5].map(i => parseInt(want.slice(i, i + 2), 16))
+    const px = await page.evaluate(hex => { const c = document.getElementById('world'), g = c.getContext('2d'), cx = c.width / 2, cy = c.height * .35; let best = null, bd = 1e9; for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { const p = [...g.getImageData(Math.round(cx + i * 7), Math.round(cy + j * 7), 1, 1).data].slice(0, 3), d = Math.max(...p.map((v, k) => Math.abs(v - hex[k]))); if (d < bd) { bd = d; best = p } } return best }, hex)
+    // at night the canvas lamp light (18.4) warms the paper, so night compares the colour paint() hands the canvas
+    if (!nightOn) need(px.every((v, i) => Math.abs(v - hex[i]) <= 2), 'day canvas paper ' + px.join(',') + ' vs --bb-paper ' + want)
+    else { const used = await page.evaluate(() => globalThis.BengkelView.paint().paper); need(used.toLowerCase() === want.toLowerCase(), 'night canvas paper colour ' + used + ' vs --bb-paper ' + want) }
+  }
+  need(!miss.length, miss.length + ' tokens empty: ' + miss.slice(0, 6).join(', '))
+  return TOK87.length + ' + ' + TOKBB.length + ' tokens defined day and night; sheet linked once before the page sheet; 0 loose hex; canvas paper = --bb-paper (day pixel, night paint())'
+})
+
+await law('N2', 'no violet: the Warna slider and the 8 base pots never give hue 235-300 (sat >= 25 %), no pot is hue 66-83, no violet computed colour on the page (the owner\'s Ungu terang paint in the + picker excepted, 17.6)', async () => {
+  await fresh(390, 844)
+  const pots = await page.$$eval('#pots button:not(#pot-more)', bs => bs.map(b => b.style.getPropertyValue('--pot')))
+  const vp = pots.filter(c => { const m = c.match(/hsl\(([\d.]+) ([\d.]+)%/); return m && +m[1] >= 235 && +m[1] <= 300 && +m[2] >= 25 })
+  need(pots.length === 8 && !vp.length, pots.length + ' base pots, violet ' + vp.join(' '))
+  const bad = await page.evaluate(() => { const V = globalThis.BengkelView, out = []; for (let v = 0; v <= 82; v++) for (let b = -50; b <= 50; b++) { const h = V.sliderHue(v), m = V.color(h, b).match(/hsl\(([\d.]+) ([\d.]+)% ([\d.]+)%\)/); if (m && +m[1] >= 235 && +m[1] <= 300 && +m[2] >= 25) out.push(v + '/' + b) } return out })
+  need(!bad.length, bad.length + ' slider values are violet, e.g. ' + bad.slice(0, 3).join(' '))
+  const sc = await page.evaluate(SCAN)
+  need(!sc.violet.length, 'violet on the page: ' + sc.violet.slice(0, 4).join('; '))
+  return '83 x 101 slider pairs, 8 base pots and every computed colour: 0 violet'
+})
+
+await law('N3', 'no neon green: no colour() pair and no computed colour is hue 75-165 with sat >= 70 % and L >= 55 %', async () => {
+  await fresh(390, 844)
+  const bad = await page.evaluate(() => { const V = globalThis.BengkelView, out = []; for (let h = 0; h <= 100; h++) for (let b = -50; b <= 50; b++) { const m = V.color(h, b).match(/hsl\(([\d.]+) ([\d.]+)% ([\d.]+)%\)/); if (m && +m[1] >= 75 && +m[1] <= 165 && +m[2] >= 70 && +m[3] >= 55) out.push(h + '/' + b) } return out })
+  need(!bad.length, bad.length + ' colour() pairs are neon green, e.g. ' + bad.slice(0, 3).join(' '))
+  const sc = await page.evaluate(SCAN)
+  need(!sc.neon.length, 'neon on the page: ' + sc.neon.slice(0, 4).join('; '))
+  return '101 x 101 colour() pairs and every computed colour: 0 neon green'
+})
+
+await law('N4', 'no white line: no visible spread shadow, border or outline (focus excepted) with L >= 90 %, sat <= 20 %, alpha >= .5, at 390x844 and 1280x800', async () => {
+  const found = []
+  for (const [w, h] of [[390, 844], [1280, 800]]) { await fresh(w, h); found.push(...(await page.evaluate(SCAN)).white.map(x => w + ': ' + x)) }
+  need(!found.length, found.length + ' white lines: ' + found.slice(0, 4).join('; '))
+  return '0 white lines at 2 sizes'
+})
+
+await law('N5', "no hover lift: 0 ':hover' in bengkel-balok.css and dunia-material.css; a mouse over every rail button changes no transform or shadow", async () => {
+  const n = (nocomment(BBCSS).match(/:hover/g) || []).length + (nocomment(MAT).match(/:hover/g) || []).length
+  need(n === 0, n + " ':hover' selectors")
+  await fresh(1280, 800)
+  await page.mouse.move(2, 2); await sleep(100)
+  const ids = await page.$$eval('.rail button', bs => bs.map((b, i) => (b.dataset.qa = 'r' + i)))
+  const moved = []
+  for (const id of ids) {
+    const sel = '[data-qa="' + id + '"]', before = await page.$eval(sel, e => { const c = getComputedStyle(e); return c.transform + '|' + c.boxShadow })
+    const b = await page.$eval(sel, e => e.getBoundingClientRect().toJSON()); await page.mouse.move(b.left + b.width / 2, b.top + b.height / 2); await sleep(120)
+    const after = await page.$eval(sel, e => { const c = getComputedStyle(e); return c.transform + '|' + c.boxShadow })
+    if (after !== before) moved.push(id)
+    await page.mouse.move(2, 2)
+  }
+  need(!moved.length, moved.length + ' rail buttons change under the mouse')
+  return "0 ':hover'; " + ids.length + ' rail buttons unchanged under the mouse'
+})
+
+await law('N22', 'quiet page: 0 running CSS animations with no notice or dialog; 0 elements with mix-blend-mode, backdrop-filter or filter outside dialogs', async () => {
+  await fresh(390, 844); await sleep(1500)
+  const r = await page.evaluate(() => {
+    const notice = document.getElementById('notice'), quiet = !notice || !notice.textContent.trim()
+    const anims = document.getAnimations().filter(a => a.playState === 'running' && !(a.effect && a.effect.target && a.effect.target.closest && a.effect.target.closest('dialog,#notice')))
+    const fx = [...document.querySelectorAll('body *')].filter(e => !e.closest('dialog') && e.getBoundingClientRect().width > 0).filter(e => { const c = getComputedStyle(e); return c.mixBlendMode !== 'normal' || (c.backdropFilter && c.backdropFilter !== 'none') || c.filter !== 'none' }).map(e => e.id || e.className)
+    return { quiet, anims: anims.map(a => (a.animationName || a.constructor.name) + ' ' + ((a.effect && a.effect.target && (a.effect.target.id || a.effect.target.className)) || '')), fx }
+  })
+  need(!r.anims.length, r.anims.length + ' running animations: ' + r.anims.slice(0, 3).join(', '))
+  need(!r.fx.length, r.fx.length + ' elements with blend/filter: ' + r.fx.slice(0, 3).join(', '))
+  return '0 running animations, 0 blend/filter elements (notice ' + (r.quiet ? 'empty' : 'shown, excluded') + ')'
+})
+
+await law('N24', 'offline: no request leaves the origin; dunia-material.css with the page token is in the Bengkel entry of the offline manifest; the token sheet holds no url()', async () => {
+  const outside = []
+  const on = req => { const u = req.url(); if (!u.startsWith(base) && !u.startsWith('data:') && !u.startsWith('blob:')) outside.push(u) }
+  page.on('request', on)
+  await fresh(390, 844); await sleep(800)
+  page.off('request', on)
+  need(!outside.length, outside.length + ' requests outside the origin: ' + outside.slice(0, 2).join(' '))
+  need(!/url\(/.test(nocomment(MAT)), 'url() in dunia-material.css')
+  const man = JSON.parse(fs.readFileSync(path.join(ROOT88, 'games/data/offline-manifest.json'), 'utf8'))
+  const tok = (BBHTML.match(/data\/dunia-material\.css\?v=([^"]+)/) || [])[1]
+  const flat = JSON.stringify(man)
+  need(tok && flat.includes('games/data/dunia-material.css?v=' + tok), 'offline manifest lacks games/data/dunia-material.css?v=' + tok)
+  return '0 outside requests; no url() in the token sheet; manifest lists dunia-material.css?v=' + tok
+})
+
+await law('N25', 'night: no navy surface (>= 600 px2, L <= 25 %, hue 200-250, sat >= 25 %) with Malam on', async () => {
+  await fresh(390, 844); await press('#night'); await sleep(200)
+  const sc = await page.evaluate(SCAN)
+  need(!sc.navy.length, 'navy surfaces: ' + sc.navy.slice(0, 4).join('; '))
+  return '0 navy surfaces at night'
 })
 
 await browser.close()

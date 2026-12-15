@@ -97,15 +97,15 @@ try {
   const previous = (await state()).stamps
   await move(120, 120)
   const ghost = (await state()).ghost
-  await range('hue', 73)
+  await range('hue', 73)   // PRD-88 88a: the slider skips the violet band, so value 73 paints hue 73 + 18 = 91
   await range('brightness', -20)
   await move(120, 120)
   const changed = (await state()).ghost
   await tap(120, 120)
   const painted = (await state()).stamps
   check(2, [ghost.hue !== changed.hue, ghost.brightness !== changed.brightness, painted.slice(0, -1),
-    painted.at(-1).hue, painted.at(-1).brightness], [true, true, previous, 73, -20],
-  [false, true, previous, 73, -20], 'ghost changed immediately and the 20 existing stamps retained their colours')
+    painted.at(-1).hue, painted.at(-1).brightness], [true, true, previous, 91, -20],
+  [false, true, previous, 91, -20], 'ghost changed immediately and the 20 existing stamps retained their colours')
 
   { const key = await page.$eval('#shelf-items button[aria-pressed="true"] + button', b => b.title); await click('shelf-all'); await new Promise(r => setTimeout(r, 120)); const i = await page.$$eval('#pick-items button', (bs, k) => bs.findIndex(b => b.textContent === k), key); await page.click('#pick-items button:nth-child(' + (i + 1) + ')'); await new Promise(r => setTimeout(r, 80)) }   // PRD-88 17.3: the next stamp, picked in the pop-up
   await tap(350, 190)

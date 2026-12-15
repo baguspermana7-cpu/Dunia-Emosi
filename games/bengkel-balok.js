@@ -74,7 +74,17 @@
   const clamp = (n, min, max) => Math.min(max, Math.max(min, n))
   // hue 101 = neutral (PRD-88 17.6, owner 2026-12-14: white and black pots): no saturation, a wider lightness range
   const NEUTRAL = 101
-  const color = (h, b) => h === NEUTRAL ? 'hsl(30 6% ' + clamp(50 + b, 6, 97) + '%)' : 'hsl(' + Math.round(h * 3.59) + ' 92% ' + clamp(54 + b * .7, 18, 92) + '%)'   // PRD-62 section 12: saturated, toy-bright
+  // PRD-62 section 12: saturated, toy-bright. PRD-88 8.9: greens (75-165 degrees) at 58 % saturation, never neon.
+  // Hue 66-83 (violet) is no longer reachable from the slider or the base pots; the owner's own "Ungu terang" pot
+  // (17.6) and blocks saved before stay as they were, so this function does not bend them.
+  const color = (h, b) => {
+    if (h === NEUTRAL) return 'hsl(30 6% ' + clamp(50 + b, 6, 97) + '%)'
+    const deg = Math.round(h * 3.59)
+    return 'hsl(' + deg + ' ' + (deg >= 75 && deg <= 165 ? 58 : 92) + '% ' + clamp(54 + b * .7, 18, 92) + '%)'
+  }
+  // the Warna slider skips the violet band: slider value v -> hue (66 -> 84, 82 -> 100), and back
+  const sliderHue = v => v < 66 ? v : v + 18
+  const hueSlider = h => h < 66 ? h : h >= 84 ? h - 18 : 66
   const cellAt = (p, view = camera) => ({
     x: Math.floor((p.x - view.x) / view.zoom),
     y: Math.floor((p.y - view.y) / view.zoom)
@@ -171,7 +181,18 @@
   ].map(([eye, mouth, brow, topper, name, cheek]) => ({ parts: cheek ? { eye, mouth, brow, topper, cheek } : { eye, mouth, brow, topper }, name }))
   const CALM = { blink: 1, pupil: 0, brow: 0, open: 0, mood: 'calm', spin: 0 }
   const TAU = Math.PI * 2
-  const GOLD = '#f59e0b', SKY = '#2f86d6', GREEN = '#22c55e', ROSE = '#ff7d94', MOUTH = '#7a1730'
+  // PRD-88 88a: the canvas cannot read var(); paint() copies the tokens (games/data/dunia-material.css) once at start
+  // and when Malam is toggled, never per frame
+  let GOLD = '#f59e0b', SKY = '#2f86d6', GREEN = '#22c55e', ROSE = '#ff7d94'
+  const MOUTH = '#7a1730'
+  const PAINT = { paper: '#fbf1dc', line: '#e7d8b8', groundLine: '#8a5a33', groundFill: 'rgba(138, 90, 51, .16)' }
+  function paint() {
+    const cs = getComputedStyle(document.documentElement), v = name => cs.getPropertyValue(name).trim()
+    if (!v('--bb-paper')) return PAINT   // the token sheet did not load: keep the built-in values
+    PAINT.paper = v('--bb-paper'); PAINT.line = v('--bb-paper-line'); PAINT.groundLine = v('--bb-ground-line'); PAINT.groundFill = v('--bb-ground-fill')
+    GOLD = v('--bb-fx-gold'); ROSE = v('--bb-fx-rose'); GREEN = v('--bb-fx-green'); SKY = v('--bb-fx-sky')
+    return PAINT
+  }
   const HEART = '#e0405a', HAIR = '#6b4423', SKIN_LID = '#e3cfa8'   // PRD-88 17.2
   const HAT = '#2e2925', BERET = '#c0392b', RANGER = '#3e6b34'   // PRD-88 18.7
   const MASK = '#3b3f52', CREAM = '#fff4dc', IVORY = '#f3e2b8', IRON = '#8a8f8c', TEAR = '#5fb4e8'   // PRD-88 18.8
@@ -775,7 +796,7 @@
 
   function drawGrid() {
     const z = camera.zoom
-    ctx.strokeStyle = night ? '#443631' : '#e7d8b8'
+    ctx.strokeStyle = PAINT.line
     ctx.lineWidth = 1
     ctx.beginPath()
     for (let x = camera.x % z; x < width; x += z) {
@@ -793,9 +814,9 @@
   function drawGround() {
     const y = camera.y + core.GROUND_Y * camera.zoom
     if (y >= height) return
-    ctx.fillStyle = night ? 'rgba(110, 69, 38, .28)' : 'rgba(138, 90, 51, .16)'
+    ctx.fillStyle = PAINT.groundFill
     ctx.fillRect(0, Math.max(0, y), width, height - Math.max(0, y))
-    ctx.strokeStyle = night ? '#6e4526' : '#8a5a33'; ctx.lineWidth = 3
+    ctx.strokeStyle = PAINT.groundLine; ctx.lineWidth = 3
     ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(width, y); ctx.stroke()
   }
 
@@ -1095,7 +1116,7 @@
       $('zoom').value = $('zoom-value').value = Math.round(camera.zoom)
     }
     const point = cursor()
-    ctx.fillStyle = night ? '#211c1b' : '#fbf1dc'
+    ctx.fillStyle = PAINT.paper
     ctx.fillRect(0, 0, width, height)
     if (grid) drawGrid()
     drawGround()
@@ -1209,7 +1230,7 @@
   function ink(nextHue, nextBrightness) {
     hue = nextHue
     brightness = nextBrightness
-    $('hue').value = Math.min(hue, 100); $('hue-value').value = hue === NEUTRAL ? 'netral' : hue
+    $('hue').value = hueSlider(Math.min(hue, 100)); $('hue-value').value = hue === NEUTRAL ? 'netral' : $('hue').value
     $('brightness').value = $('brightness-value').value = brightness
     pots()
     shelf()
@@ -2188,9 +2209,11 @@
   }
 
   // paint pots: seven fixed colours; the fine sliders can still mix any other
-  const POTS = [[0, 'Merah'], [8, 'Jingga'], [14, 'Kuning'], [30, 'Hijau'], [50, 'Toska'], [60, 'Biru'], [76, 'Ungu'], [90, 'Merah muda']]
-  // PRD-88 17.6 (owner 2026-12-14): seven more pots behind a + button, shown in a pop-up like the other pickers
-  const MORE_POTS = [[NEUTRAL, 47, 'Putih'], [NEUTRAL, -44, 'Hitam'], [NEUTRAL, 0, 'Abu-abu'], [78, 22, 'Ungu terang'], [7, -32, 'Cokelat'], [56, 26, 'Biru muda'], [33, -26, 'Hijau tua']]
+  // PRD-88 8.9 / K1: Ungu became Cokelat (owner: no violet); a pot with its own brightness keeps it
+  const POTS = [[0, 'Merah'], [8, 'Jingga'], [14, 'Kuning'], [30, 'Hijau'], [50, 'Toska'], [60, 'Biru'], [6, 'Cokelat', -26], [90, 'Merah muda']]
+  // PRD-88 17.6 (owner 2026-12-14): more pots behind a + button, shown in a pop-up like the other pickers (Cokelat
+  // moved to the base pots in 88a, six remain)
+  const MORE_POTS = [[NEUTRAL, 47, 'Putih'], [NEUTRAL, -44, 'Hitam'], [NEUTRAL, 0, 'Abu-abu'], [78, 22, 'Ungu terang'], [56, 26, 'Biru muda'], [33, -26, 'Hijau tua']]
   function morePots() {
     $('paint-items').replaceChildren(...MORE_POTS.map(([h, b, name]) => {
       const button = document.createElement('button'), label = document.createElement('span'), dot = document.createElement('i')
@@ -2214,15 +2237,15 @@
     more.setAttribute('aria-pressed', MORE_POTS.some(([h, b]) => h === hue && b === brightness))
     if (MORE_POTS.some(([h, b]) => h === hue && b === brightness)) { more.style.setProperty('--pot', color(hue, brightness)); more.classList.add('worn') }
     more.onclick = morePots
-    $('pots').replaceChildren(...POTS.map(([h, name]) => {
-      const button = document.createElement('button')
+    $('pots').replaceChildren(...POTS.map(([h, name, pb]) => {
+      const button = document.createElement('button'), own = pb !== undefined
       button.type = 'button'
       button.title = name
       button.setAttribute('aria-label', 'Warna ' + name.toLowerCase())
-      button.setAttribute('aria-pressed', h === hue)
-      button.style.setProperty('--pot', color(h, 0))
-      button.style.setProperty('--pot-2', color(h, -26))
-      button.onclick = () => ink(h, MORE_POTS.some(([mh, mb]) => mh === hue && mb === brightness) ? 0 : brightness)   // leaving white or black starts the colour at its middle tone
+      button.setAttribute('aria-pressed', h === hue && (!own || pb === brightness))
+      button.style.setProperty('--pot', color(h, own ? pb : 0))
+      button.style.setProperty('--pot-2', color(h, (own ? pb : 0) - 26))
+      button.onclick = () => ink(h, own ? pb : MORE_POTS.some(([mh, mb]) => mh === hue && mb === brightness) || POTS.some(p => p[2] !== undefined && p[0] === hue && p[2] === brightness) ? 0 : brightness)   // leaving white, black or brown starts the colour at its middle tone
       return button
     }), more)
   }
@@ -2363,13 +2386,14 @@
     $('night').onclick = () => {
       night = !night
       document.documentElement.toggleAttribute('data-night', night)
+      paint()
       $('night').setAttribute('aria-pressed', night)
       render()
     }
     $('clear').onclick = confirmClear
     $('corak').onclick = pickPattern
     $('zoom').oninput = () => zoomTo(Number($('zoom').value), { x: width / 2, y: height / 2 })
-    $('hue').oninput = $('brightness').oninput = () => ink(Number($('hue').value), Number($('brightness').value))
+    $('hue').oninput = $('brightness').oninput = () => ink(sliderHue(Number($('hue').value)), Number($('brightness').value))
     $('catalogue').onclick = () => { openFolder(null); catalogue.showModal(); DuniaPageMute.tick() }
     $('folders').onclick = () => openFolder(null)
     $('catalog-close').onclick = () => catalogue.close()
@@ -2415,7 +2439,8 @@
     } else if (shortcut && !event.ctrlKey && !event.metaKey) $(shortcut).click()
   })
 
-  globalThis.BengkelView = {   // PRD-88 test seams (N27 limbs, N33 counting, N34 shapes)
+  globalThis.BengkelView = {   // PRD-88 test seams (N27 limbs, N33 counting, N34 shapes; 88a: color, paint for N1-N3)
+    color, paint, sliderHue,
     limbs: () => living.map(body => ({ ...limbs(body), cells: body.cells.map(cell => [cell.x, cell.y]) })),
     counting: () => counting && { n: counting.n, shown: Math.min(counting.n, Math.floor((performance.now() - counting.t) / counting.step) + 1), said: counting.said },
     shape: () => ({ label: shapeChip ? shapeChip.text : '', last: lastShape, sparks: fx.filter(e => e.kind === 'sparkle').length * 10 }),
@@ -2438,6 +2463,7 @@
     undo: state.history.length, alive: living.length, pattern: PATTERNS[pattern], popping: state.stamps.filter(stamp => performance.now() - (born.get(stamp) ?? -1e9) < POP_MS).length, count: groups.reduce((n, group) => n + group.length, 0)
   })
 
+  paint()
   lockGameAvatarSession()
   readSlots()
   bindControls()

@@ -1320,3 +1320,50 @@ Batas jujur:
   perangkat lunak headless (profil: 2,4 dtk "(program)" dari 2,5 dtk). Ini bukan ukuran perangkat. Karena itu N38
   mengukur JS, dan bandingan beban yang sama menunjukkan tidak ada regresi.
 
+
+## 19. Hasil 88a Fondasi (v65.99w)
+
+Berkas token `games/data/dunia-material.css` kini ada:
+- Blok token PRD-87 dipindah dari `games/gym-card.css` tanpa mengubah nilai. Selectornya diperluas menjadi
+  `:root, #gm-mode, #gc-root, .gk`. `--gc-ease` ikut pindah.
+- `--gc-ink` untuk halaman tanpa `#gc-root` ditulis hanya di `:root` (`#1A1410`, PRD-87 5.6). Duel Kartu tetap
+  memakai tinta `#gc-root` miliknya, termasuk di kartu.
+- Ada 32 token `--bb-*` beserta nilai malamnya pada `:root[data-night]`.
+- `--bb-pot-lip` diberi cadangan `var(--pot-2, var(--gc-iron-3))`, karena `--pot-2` hanya ada di tiap pot.
+- `gym-pokemon.html` dan `bengkel-balok.html` memuat berkas ini sebelum lembar gaya halaman masing-masing.
+
+Perubahan di Bengkel Balok:
+- Blok alias lama (`--ink`, `--paper`, `--card`, `--line`, `--wood`, `--wood-2`, `--strip`, `--sun`, `--on-wood`)
+  kini membaca token. `--card` siang menjadi perkamen `--gc-parch` (sebelumnya hampir putih `#fffdf6`). `--sun`
+  menjadi `--gc-gold-2` / `--gc-gold-3`.
+- 0 hex lepas di `bengkel-balok.css`. Fokus papan ketik memakai tinta (sebelumnya biru `#1d6fd6`).
+- `paint()` menyalin token kanvas (kertas, garis kisi, lantai, warna efek) sekali saat mulai dan saat Malam diganti.
+- `color()`: rona hijau 75-165 derajat memakai saturasi 58 %, jadi tidak ada lagi hijau neon (sebelumnya 1.274
+  pasangan).
+- Pot Ungu di rak dasar diganti Cokelat `[6, 'Cokelat', -26]` (K1). Cokelat pindah dari baris + ke rak dasar,
+  sehingga baris + kini berisi 6 warna.
+- Penggeser Warna dibatasi `max` 82. Nilai `v` dipetakan ke rona `v < 66 ? v : v + 18`, sehingga pita violet tidak
+  bisa dipilih.
+- Seam uji: `BengkelView.color`, `paint`, `sliderHue`.
+
+Penyimpangan dari 8.9, dengan alasan. `color()` tidak menjepit rona 66-83 menjadi biru atau magenta. Pemilik meminta
+"Ungu terang" di baris + (17.6, 2026-12-14), setelah 8.9 ditulis, dan 17.6 menyatakan larangan violet berlaku untuk
+permukaan antarmuka, bukan cat balok yang dipilih anak. Penjepitan akan mengubah Ungu terang menjadi magenta. Karena
+itu violet hanya bisa dicapai lewat pot Ungu terang, dan balok ungu lama tetap ungu. N2 menguji penggeser, rak dasar
+dan semua warna antarmuka. Isi dialog + dikecualikan menurut namanya.
+
+Hukum (`qa-prd88-bengkel-material`, `QA_ONLY` memilih hukum):
+
+| Hukum | Hijau | Merah |
+|---|---|---|
+| N1 | 44 + 32 token terdefinisi siang dan malam; lembar dimuat sekali, sebelum lembar halaman; 0 hex lepas; piksel kertas kanvas = `--bb-paper` (siang); malam `paint().paper` = token, karena cahaya lampu malam kanvas menghangatkan piksel | kode lama: 0 token `--bb-*` |
+| N2 | 83 x 101 pasangan penggeser, 8 pot dasar, semua warna terhitung: 0 violet | kode lama: pot `hsl(273 92% 54%)` |
+| N3 | 101 x 101 pasangan `color()` dan warna terhitung: 0 hijau neon (batas 165 derajat inklusif) | rumus lama: 1.274 pasangan |
+| N4 | 0 garis putih di 390x844 dan 1280x800 | mutasi cincin pot putih: gagal |
+| N5 | 0 `:hover` di kedua berkas; 14 tombol rel tidak berubah di bawah mouse | mutasi `button:hover`: gagal |
+| N22 | 0 animasi berjalan, 0 elemen blend/filter saat diam | mutasi animasi rel: gagal |
+| N24 | 0 permintaan ke luar origin; manifes luring mendaftar `dunia-material.css?v=<token>`; tanpa `url()` | kode lama: manifes tidak mendaftar; mutasi `url(https://…)`: gagal |
+| N25 | 0 permukaan dongker saat malam | mutasi `--bb-well` malam `#1B2A3D`: gagal (4 tombol) |
+
+N10 (rekaman tata letak) belum direkam. 88a tidak mengubah tata letak. Rekaman dibuat di awal 88c, fase pertama yang
+menggeser kotak.

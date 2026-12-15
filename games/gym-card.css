@@ -4,42 +4,9 @@
 /* gym-card.css — Duel Kartu (Gym, PRD-81) + the mode chooser. Scoped to #gm-mode and #gc-root.
    Motion: transform/opacity only, ease-out curves without overshoot, reduced motion = short fades. */
 #gm-mode, #gc-root { --gc-ink: #13233A; --gc-sub: #4A5D75; --gc-line: #D3E3F3; --gc-sky: #F2F8FF; --gc-act: #1866C7;
-  --gc-sun: #F5B400; --gc-ok: #1E8E4A; --gc-ease: cubic-bezier(.25, 1, .5, 1); --gc-ease5: cubic-bezier(.22, 1, .36, 1);
+  --gc-sun: #F5B400; --gc-ok: #1E8E4A; --gc-ease5: cubic-bezier(.22, 1, .36, 1);
   font-family: 'Nunito', system-ui, sans-serif; color: var(--gc-ink); }
-/* PRD-87 tokens (87a): one block, every material rule reads var(--gc-*) */
-#gm-mode, #gc-root, .gk {
-  --gc-stone-hi: #5A5149; --gc-stone: #4A423B; --gc-stone-lo: #2E2925; --gc-stone-deep: #1F1B18; --gc-stone-grain: none;
-  --gc-stone-vein: repeating-linear-gradient(115deg, rgba(0, 0, 0, .07) 0 2px, transparent 2px 23px), repeating-linear-gradient(25deg, rgba(255, 236, 190, .04) 0 1px, transparent 1px 37px);
-  --gc-lacquer: #2A2420; --gc-lacquer-lo: #17130F; --gc-parch: #F4E9D2; --gc-parch-lo: #E6D5B0;
-  --gc-gold-1: #FFE7A3; --gc-gold-2: #F2C14E; --gc-gold-3: #B8861B; --gc-gold-4: #6E4B0A; --gc-silver-1: #D9DCDA; --gc-silver-2: #AEB3B0; --gc-silver-3: #7A807D; --gc-silver-4: #434845; 
-  --gc-bronze-1: #F0C08E; --gc-bronze-2: #C98A4B; --gc-bronze-3: #8E5A2B; --gc-bronze-4: #4F2F14; --gc-crimson-1: #FF9A84; --gc-crimson-2: #E0402F; --gc-crimson-3: #8E1A12; --gc-crimson-4: #4A0D08; 
-  --gc-iron-1: #A39C93; --gc-iron-2: #7A736B; --gc-iron-3: #514B45; --gc-iron-4: #2F2B27; --gc-rose-1: #F7C6A8; --gc-rose-2: #D98C6A; --gc-rose-3: #9A5638; 
-  --gc-bevel-gold: linear-gradient(160deg, var(--gc-gold-1) 0%, var(--gc-gold-2) 24%, var(--gc-gold-3) 56%, var(--gc-gold-2) 80%, var(--gc-gold-4) 100%); --gc-bevel-silver: linear-gradient(160deg, var(--gc-silver-1) 0%, var(--gc-silver-2) 24%, var(--gc-silver-3) 56%, var(--gc-silver-2) 80%, var(--gc-silver-4) 100%); --gc-bevel-bronze: linear-gradient(160deg, var(--gc-bronze-1) 0%, var(--gc-bronze-2) 24%, var(--gc-bronze-3) 56%, var(--gc-bronze-2) 80%, var(--gc-bronze-4) 100%); --gc-bevel-crimson: linear-gradient(160deg, var(--gc-crimson-1) 0%, var(--gc-crimson-2) 24%, var(--gc-crimson-3) 56%, var(--gc-crimson-2) 80%, var(--gc-crimson-4) 100%); --gc-bevel-iron: linear-gradient(160deg, var(--gc-iron-1) 0%, var(--gc-iron-2) 24%, var(--gc-iron-3) 56%, var(--gc-iron-2) 80%, var(--gc-iron-4) 100%);
-  --gc-bevel-rose: linear-gradient(160deg, var(--gc-rose-1), var(--gc-rose-2) 45%, var(--gc-rose-3));
-  --gc-bevel-stone: linear-gradient(180deg, var(--gc-stone-hi) 0, var(--gc-stone) 40%, var(--gc-stone-lo) 100%);
-  --gc-brush: repeating-linear-gradient(90deg, rgba(255, 236, 190, .08) 0 1px, rgba(0, 0, 0, .06) 1px 3px);
-  --gc-emboss: inset 0 1px 0 rgba(255, 236, 190, .55), inset 0 -2px 0 rgba(0, 0, 0, .35);
-  --gc-emboss-dark: inset 0 1px 0 rgba(255, 236, 190, .18), inset 0 -2px 0 rgba(0, 0, 0, .45);
-  --gc-inset-deep: inset 0 .12em .3em rgba(0, 0, 0, .55); --gc-inset-soft: inset 0 1px 2px rgba(0, 0, 0, .35);
-  --gc-drop: 0 .35em .8em rgba(15, 10, 5, .5); --gc-lip-gold: 0 4px 0 #7A5208; --gc-lip-stone: 0 4px 0 #120F0C;
-  --gc-glow-play: 0 0 0 .12em rgba(242, 193, 78, .9), 0 0 .9em rgba(242, 193, 78, .5);
-  --gc-glow-tip: 0 0 0 .18em var(--gc-gold-2), 0 0 1.4em rgba(255, 170, 40, .75);
-  --gc-glow-active: 0 0 0 .16em var(--gc-gold-1), 0 0 1.2em rgba(255, 214, 107, .6);
-  --gc-glow-live: 0 0 0 4px var(--gc-gold-2), 0 0 18px rgba(242, 193, 78, .55);
-  --gc-rar-base: none; --gc-rar-evo1: radial-gradient(closest-side, rgba(217, 220, 218, .45), transparent 70%);
-  --gc-rar-evo2: radial-gradient(closest-side, rgba(242, 193, 78, .5), transparent 70%);
-  --gc-rar-mega: radial-gradient(closest-side, rgba(255, 231, 163, .6), rgba(217, 140, 106, .3) 55%, transparent 75%);
-  --gc-rar-gmax: radial-gradient(closest-side, rgba(224, 64, 47, .55), transparent 72%);
-  --gc-rar-legend: radial-gradient(closest-side, rgba(255, 138, 61, .5), rgba(242, 193, 78, .25) 50%, transparent 75%);
-  --gc-cream: #FFF4DC; --gc-goldtext: #FFD66B; --gc-mute: #A39C93; --gc-mute-lt: #5A4A3A;
-  --gc-seat1-1: #A9CCF5; --gc-seat1-2: #2F7BE0; --gc-seat1-3: #1B4F94; --gc-seat2-1: #FFB08A; --gc-seat2-2: #E8541E; --gc-seat2-3: #8E2A08;
-  --gc-hp-ok-1: #5CC47E; --gc-hp-ok-2: #1F8A47; --gc-hp-mid-1: #FFD66B; --gc-hp-mid-2: #D99A00; --gc-hp-low-1: #FF8A5C; --gc-hp-low-2: #C2410F;
-  --gc-hp-trail: #F7C6A8; --gc-star-off: #6A625A; --gc-star-on: var(--gc-gold-2);
-  --gc-type-normal: #8A8F6A; --gc-type-fire: #E8541E; --gc-type-water: #2F7FE0; --gc-type-grass: #3E9B3A; --gc-type-electric: #C99A00; --gc-type-ice: #2FA6B8; --gc-type-fighting: #C0392B; --gc-type-poison: #8A2D5F; --gc-type-ground: #B07A2A; --gc-type-flying: #5B7BD5; --gc-type-psychic: #E0457B; --gc-type-bug: #7A9A12; --gc-type-rock: #9A8540; --gc-type-ghost: #2D5F63; --gc-type-dragon: #136B4F; --gc-type-dark: #3E3631; --gc-type-steel: #6E8494; --gc-type-fairy: #D9579E;
-  --gc-st-shield: #2B66B8; --gc-st-stun: #C99A00; --gc-st-down: #6B5B4B; --gc-st-boost: #C2410F; --gc-st-poison: #8A2D5F; --gc-st-sleep: #514B45;
-  --gc-dur-press: 90ms; --gc-dur-glow: 180ms; --gc-dur-breath: 2400ms; --gc-num-arena: 14px; --gc-num-hand: 10px; --gc-num-hud: 16px;
-  --gc-frame: .14em; --gc-frame-hand: .12em; --gc-target: 48px; }
-/* /PRD-87 tokens */
+/* PRD-87 tokens live in games/data/dunia-material.css (shared with Bengkel Balok, PRD-88 88a) */
 #gm-mode button, #gc-root button { font-family: inherit; -webkit-tap-highlight-color: transparent; }
 
 /* ── mode chooser ─────────────────────────────────────────────────────── */

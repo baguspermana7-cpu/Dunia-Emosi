@@ -1,11 +1,12 @@
 /* Bengkel Balok (PRD-62 5): a wooden workbench. Tools on rails beside the paper, paint pots, a stamp shelf. */
 :root {
   color-scheme: light;
-  --ink: #2b1d14; --paper: #fbf1dc; --card: #fffdf6; --line: #e7d8b8;
-  --wood: #8a5a33; --wood-2: #6e4526; --strip: #f3e3c2; --sun: #ffc93c; --on-wood: #fff6e5;
+  /* PRD-88 88a alias block: the old names read the shared tokens (games/data/dunia-material.css); no loose hex */
+  --ink: var(--bb-ink); --paper: var(--bb-paper); --card: var(--gc-parch); --line: var(--bb-paper-line);
+  --wood: var(--bb-wood); --wood-2: var(--bb-wood-lo); --strip: var(--bb-strip); --sun: var(--gc-gold-2); --on-wood: var(--bb-on-wood);
   font: 700 15px 'Nunito', system-ui, sans-serif;
 }
-:root[data-night] { color-scheme: dark; --ink: #fff0df; --paper: #211c1b; --card: #3a2d27; --line: #4a3a32; --wood: #3b2a20; --wood-2: #2a1d15; --strip: #2f2420; --sun: #b8860b; }
+:root[data-night] { color-scheme: dark; --card: var(--bb-well); --sun: var(--gc-gold-3); }   /* the rest follow the --bb-* night values */
 * { box-sizing: border-box; }
 html, body { height: 100%; }
 body { margin: 0; height: 100dvh; background: var(--wood); color: var(--ink); display: flex; flex-direction: column; overflow: hidden; }
@@ -23,7 +24,7 @@ button:disabled { opacity: .5; cursor: default; }
 [data-icon] svg { width: 24px; height: 24px; }
 [data-label]::after { content: attr(data-label); font-size: 11px; line-height: 1; font-weight: 800; }
 button[aria-pressed="true"] { background: var(--sun); }
-:focus-visible { outline: 3px solid #1d6fd6; outline-offset: 2px; }
+:focus-visible { outline: 3px solid var(--bb-ink); outline-offset: 2px; }
 .bench { flex: 1; min-height: 150px; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; background: var(--paper); border-block: 2px solid var(--ink); }
 .rail { display: flex; flex-direction: column; gap: 7px; padding: 8px 6px 10px; background: var(--strip); overflow-y: auto; }
 .rail:first-child { border-right: 2px solid var(--ink); }
@@ -36,7 +37,7 @@ button[aria-pressed="true"] { background: var(--sun); }
 .readout { position: absolute; top: 8px; left: 8px; max-width: calc(100% - 16px); display: grid; gap: 1px; background: var(--ink); color: var(--paper); border-radius: 12px; padding: 6px 12px; pointer-events: none; }
 .readout strong { font-size: 15px; }
 .readout span { font-size: 13px; font-variant-numeric: tabular-nums; opacity: .92; }
-#notice { position: absolute; bottom: 8px; left: 8px; right: 8px; margin: 0; text-align: center; background: var(--sun); color: #2b1d14; border: 2px solid var(--ink); border-radius: 12px; padding: 6px; pointer-events: none; }
+#notice { position: absolute; bottom: 8px; left: 8px; right: 8px; margin: 0; text-align: center; background: var(--sun); color: var(--gc-lacquer); border: 2px solid var(--ink); border-radius: 12px; padding: 6px; pointer-events: none; }
 #notice:empty { display: none; }
 .tray { background: var(--strip); display: flex; flex-wrap: wrap; align-content: flex-start; gap: 6px; padding: 8px 8px 0; position: relative; }
 .tray-top, .row { display: contents; }
@@ -54,7 +55,7 @@ button[aria-pressed="true"] { background: var(--sun); }
 #notice.in { animation: notice-in .16s cubic-bezier(.23, 1, .32, 1); }
 @keyframes notice-in { from { opacity: 0; transform: translateY(8px); } }
 .face-ghost { position: fixed; left: 0; top: 0; z-index: 50; pointer-events: none; will-change: transform; }
-.face-ghost canvas { display: block; width: 120px; height: 92px; filter: drop-shadow(0 6px 0 #2b1d1440); animation: ghost-in .12s cubic-bezier(.23, 1, .32, 1); }
+.face-ghost canvas { display: block; width: 120px; height: 92px; filter: drop-shadow(0 6px 0 rgba(43, 29, 20, .25)); animation: ghost-in .12s cubic-bezier(.23, 1, .32, 1); }
 @keyframes ghost-in { from { opacity: 0; transform: scale(.8); } }
 #face-dialog.lifting { opacity: 0; transition: none; pointer-events: none; }
 #face-dialog.lifting::backdrop { background: transparent; }
@@ -74,7 +75,7 @@ input[type="range"] { display: block; accent-color: var(--wood); width: 100%; mi
 #shelf-items canvas { width: 56px; height: 40px; }
 #shelf-items button[aria-pressed="true"] { transform: translateY(-5px); }
 dialog { width: min(650px, calc(100% - 20px)); max-height: 86dvh; padding: 0; color: var(--ink); background: var(--strip); border: 2px solid var(--ink); border-radius: 18px; }
-dialog::backdrop { background: #211611c9; }
+dialog::backdrop { background: rgba(33, 22, 17, .79); }
 .dialog-bar { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 8px 10px; position: sticky; top: 0; background: var(--strip); border-bottom: 2px solid var(--ink); z-index: 1; }
 #catalog-items, .save-options { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 10px; padding: 12px; }
 #catalog-items button { display: grid; justify-items: center; align-content: center; gap: 4px; min-height: 56px; }
@@ -175,12 +176,12 @@ dialog::backdrop { background: #211611c9; }
 .readout .challenge[hidden] { display: none; }
 /* PRD-88 88-3/88-4: Belah, Musik and Tantangan live behind one "Main" button on the paper (the rails are full: a
    seventh button wraps the 844x390 view rail and shrinks the paper, PRD-84 P6) */
-.play-fab { position: absolute; top: 8px; right: 8px; width: 52px; height: 52px; z-index: 2; background: var(--sun); color: #2b1d14; border: 2px solid var(--ink); border-radius: 16px; }
+.play-fab { position: absolute; top: 8px; right: 8px; width: 52px; height: 52px; z-index: 2; background: var(--sun); color: var(--gc-lacquer); border: 2px solid var(--ink); border-radius: 16px; }
 .play-fab[aria-pressed="true"] { box-shadow: 0 0 0 4px var(--sun); }
 .main-items { display: grid; gap: 10px; padding: 12px; }
 .main-items button { display: grid; grid-template-columns: 40px 1fr; grid-template-rows: auto auto; column-gap: 10px; align-items: center; text-align: left; min-height: 64px; padding: 8px 12px; }
 .main-items button svg { grid-row: span 2; width: 34px; height: 34px; }
 .main-items button span { font-weight: 800; font-size: 17px; }
 .main-items button small { font-size: 13px; opacity: .85; }
-.main-items button[aria-pressed="true"] { background: var(--sun); color: #2b1d14; }
+.main-items button[aria-pressed="true"] { background: var(--sun); color: var(--gc-lacquer); }
 .main-items button span, .main-items button small { justify-self: start; text-align: left; }
