@@ -1423,3 +1423,35 @@ Perubahan:
 
 Catatan gate: serat N11 diukur sebagai sebaran sepanjang satu baris piksel, karena serat hampir tegak sedangkan
 bevel papan bergradasi atas-bawah. Rentang 2-98 % seluruh sampel (0,120) mencampur keduanya.
+
+## 22. Hasil 88d Baki (v65.99z)
+
+Perubahan:
+- Pot: cat dengan kilap glasir (`--bb-pot-shine`) dan cekungan (`--bb-pot-depth`), bibir besi 3 px. Pot terpilih
+  memakai bingkai emas dan cincin `--bb-pot-on`, menggantikan outline tinta. Saat ditekan turun 3 px dan bibir warna
+  jadi 1 px. Pot + memakai muka perkamen dengan bibir besi.
+- Rak pot: ceruk berbingkai kayu 2 px, radius 16. Di layar lebar pot berada di tengah rak dengan jarak rata. Di 1280
+  ke atas pot tumbuh ke 52 px, bukan 56: 56 px menambah 8 px ke baris dan memakan kertas (N10). Padding rak stempel
+  dikurangi 4 px untuk menampung 52 px.
+- Panah: tombol besi dengan ikon krem di sumur berbingkai kayu. Tombol tetap 48 px. Sumur tanpa padding: bingkai
+  2 px saja, supaya baris tidak memakan kertas.
+- Rak stempel: papan berserat dengan rel kuningan dan paku di tepi depan. Stempel terpilih memakai bingkai emas dan
+  cahaya, `transform: none` (dulu naik 5 px). Gambar stempel melebar mengikuti tombol (`min(90cqw, 120px)`,
+  `object-fit: contain`). Tingginya tetap per ukuran (40 / 26 di 844x390 jadi 24 / 34 di tablet pendek / 42 di layar
+  lebar tinggi), karena tinggi tombol berasal dari isinya.
+- Tombol Corak menampilkan contoh corak 28x21 di kiri teks (`corakSwatch()` dipanggil dari `shelf()`, jadi ikut
+  warna). Di 980-1099 px contoh disembunyikan: sembilan pot berbagi baris itu dan 34 px membuat pot turun baris.
+- Zoom awal paling kecil 40 (8.10): kotak pertama 390x844 dari 29 jadi 40, 844x390 dari 37 jadi 40.
+- Baki: `padding-top` 4 px; di HP jarak baris dan jarak pot 4 px; di 844x390 rak pot tanpa padding. Semuanya untuk
+  menampung bingkai baru tanpa mengecilkan kertas.
+
+| Hukum | Hijau | Merah (kode v65.99y) |
+|---|---|---|
+| N7 | semua kontrol terlihat >= 48 px di 5 ukuran dan di dialog Katalog, Corak, Simpan; kotak pertama 40 / 40 / 52 / 52 / 51 | kotak pertama 390x844 29 px, 844x390 37 px |
+| N9t | pot sama rata (selisih jarak 0); 1280: pot 52 px di tengah rak | 1280: pot 48 px, 206 px dari ujung kiri rak dan 4 px dari ujung kanan |
+| N10 | 5 ukuran dalam batas rekaman v65.99x | percobaan pertama: kertas 1000x656 turun 87 px (pot turun baris), 390x844 23 px |
+| N19 | terpilih: emas + cahaya, `transform: none`; 3 / 3 / 5 stempel utuh; gambar 40 / 37 / 31 % tombol | naik 5 px; gambar 28 / 24 / 14 % tombol |
+| N6 | 78 tekan di 2 ukuran, termasuk pot dan pot + (turun 3 px, bibir 4 ke 1) | pot +: bibir tetap 4 px (aturan id mengalahkan `:active`), diperbaiki |
+
+Batas N10 untuk `#pots` diberi 34 px mendatar. Contoh corak (7.6, paling banyak 34 px) menggeser rak pot ke samping
+di barisnya. Batas tegak tetap 10 px, dan kertas tetap 6 px.

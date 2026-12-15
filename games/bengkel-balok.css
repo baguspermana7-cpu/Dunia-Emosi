@@ -238,5 +238,47 @@ button[aria-pressed="true"]:active { box-shadow: inset 0 1px 0 rgba(255, 236, 19
   #active-well { display: none; }
   .tray { border-left: 0; }
 }
-#shelf-items button[aria-pressed="true"]:active { transform: translateY(-2px); }   /* the raised shelf choice presses 3 px too */
-@media (prefers-reduced-motion: reduce) { button, .control, summary { transition: none; } button:active:not(:disabled), .control:active, summary:active, #shelf-items button[aria-pressed="true"]:active { transform: translateY(3px); } }
+@media (prefers-reduced-motion: reduce) { button, .control, summary { transition: none; } button:active:not(:disabled), .control:active, summary:active { transform: translateY(3px); } }
+
+/* ── PRD-88 88d: tray. Glazed paint pots with an iron rim in a recessed wooden pot rack; iron arrows with cream
+   icons in a well; a wooden shelf with a brass rail; the chosen stamp wears a gold rim and a glow and stays put;
+   stamp pictures fill their buttons (>= 30 %). ── */
+.pots button { border: 3px solid transparent; background: var(--bb-pot-shine) padding-box, linear-gradient(var(--pot), var(--pot)) padding-box, var(--bb-pot-rim) border-box;
+  box-shadow: var(--bb-pot-depth), var(--bb-pot-lip); }
+.pots button[aria-pressed="true"] { outline: 0; background: var(--bb-pot-shine) padding-box, linear-gradient(var(--pot), var(--pot)) padding-box, var(--gc-bevel-gold) border-box;
+  box-shadow: var(--bb-pot-depth), var(--bb-pot-lip), var(--bb-pot-on); }
+.pots button:active:not(:disabled) { box-shadow: var(--bb-pot-depth), 0 1px 0 var(--pot-2, var(--gc-iron-3)); }
+.pots button[aria-pressed="true"]:active:not(:disabled) { box-shadow: var(--bb-pot-depth), 0 1px 0 var(--pot-2, var(--gc-iron-3)), var(--bb-pot-on); }
+#pot-more { border: 3px solid transparent; background: linear-gradient(var(--card), var(--card-lo)) padding-box, var(--bb-pot-rim) border-box; box-shadow: var(--gc-emboss), 0 4px 0 var(--gc-iron-4); }
+#pot-more:active:not(:disabled) { box-shadow: var(--gc-emboss), 0 1px 0 var(--gc-iron-4); }
+#pot-more.worn:active:not(:disabled) { box-shadow: var(--bb-pot-depth), 0 1px 0 var(--pot-2, var(--gc-iron-3)); }
+#pot-more.worn { background: var(--bb-pot-shine) padding-box, linear-gradient(var(--pot), var(--pot)) padding-box, var(--bb-pot-rim) border-box; box-shadow: var(--bb-pot-depth), var(--bb-pot-lip); }
+.pots { background: linear-gradient(var(--bb-well), var(--bb-well-lo)) padding-box, var(--bb-bevel-wood) border-box; border: 2px solid transparent; border-radius: 16px; box-shadow: var(--gc-inset-deep); padding: 2px; }
+.tray { padding-top: 4px; }   /* the rack and the arrow well add their frames; the paper keeps its size (N10) */
+@media (max-width: 429px) { .tray { row-gap: 4px; } .pots { gap: 4px; } #active-well { width: 48px; } }
+@media (min-width: 980px) and (min-height: 521px) { .pots { padding: 0 2px; } }
+@media (min-width: 430px) and (max-width: 979px) and (min-height: 521px) { .pots { padding: 0 2px; } }
+.dpad { gap: 2px; padding: 0; border: 2px solid transparent; border-radius: 16px; background: var(--bb-well) padding-box, var(--bb-bevel-wood) border-box; box-shadow: var(--gc-inset-deep); }
+.dpad button { width: 48px; min-width: 48px; height: 48px; border-color: transparent; color: var(--gc-cream); background: var(--gc-brush) padding-box, var(--gc-bevel-iron) padding-box, var(--gc-iron-4) border-box; box-shadow: var(--gc-emboss-dark), var(--gc-lip-stone); }
+.dpad button:active { box-shadow: var(--gc-emboss-dark), 0 1px 0 var(--gc-ink); }
+.shelf { position: relative; background: var(--bb-wood-grain), var(--bb-bevel-wood); box-shadow: var(--bb-plank-edge), inset 0 6px 0 var(--wood-2); }
+.shelf::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 4px; pointer-events: none;
+  background: var(--bb-nail) 4px 50% / 6px 6px no-repeat, var(--bb-nail) calc(100% - 4px) 50% / 6px 6px no-repeat, var(--bb-brass-rail); }
+#shelf-items button { container-type: inline-size; }
+#shelf-items canvas { width: min(90cqw, 120px); height: 40px; object-fit: contain; }   /* width follows the button: >= 30 % of it (N19) */
+@media (min-width: 700px) and (min-height: 521px) and (max-height: 760px) { #shelf-items canvas { height: 34px; } }
+@media (min-width: 980px) and (min-height: 761px) { #shelf-items canvas { height: 42px; } }
+#shelf-items button[aria-pressed="true"] { transform: none; background: linear-gradient(var(--card), var(--card-lo)) padding-box, var(--gc-bevel-gold) border-box; color: var(--bb-ink);
+  box-shadow: var(--gc-emboss), 0 4px 0 var(--gc-gold-4), var(--gc-glow-active); }
+#shelf-items button[aria-pressed="true"]:active { transform: translateY(3px); box-shadow: var(--gc-emboss), 0 1px 0 var(--gc-gold-4), var(--gc-glow-active); }
+@media (max-height: 520px) and (min-width: 640px) { #shelf-items canvas { height: 24px; } .pots { padding: 0; gap: 4px; } }   /* the side tray must not scroll (N19: 3 whole stamps) */
+#corak { display: inline-flex; align-items: center; gap: 6px; }
+#corak .swatch { width: 28px; height: 21px; flex: none; }
+@media (min-width: 980px) and (max-width: 1099px) and (min-height: 521px) { #corak .swatch { display: none; } }   /* nine pots share this line: no room for the 34 px swatch here */
+/* PRD-88 7.7: on a wide screen the pots sit centred in their rack, evenly spaced, and grow to 52 px; the shelf gives
+   back the 4 px they add, so the paper keeps its size (N10) */
+@media (min-width: 980px) and (min-height: 521px) { .pots { justify-content: space-evenly; } }
+@media (min-width: 1200px) and (min-height: 761px) {
+  .pots button { width: 52px; height: 52px; min-width: 52px; }
+  .shelf { padding-top: 6px; padding-bottom: 6px; }
+}

@@ -586,10 +586,11 @@ await law('N10', 'layout kept: header, both rails, the paper, read-out, tray, sh
     if (part === 'order') { if (base[k].order !== now[k].order) bad.push(k + ' button order'); continue }
     const tol = part === 'dpad' || part === 'pots' ? 10 : 6, a = base[k][part], b = now[k][part]
     if (!a || !b) { if (a !== b) bad.push(k + ' ' + part + ' missing'); continue }
-    const d = Math.max(...a.map((v, i) => Math.abs(v - b[i])))
+    // PRD-88 7.6: the Corak swatch may widen its button by 34 px, which moves the pot rack sideways on its line
+    const d = Math.max(...a.map((v, i) => Math.abs(v - b[i]) - (part === 'pots' && (i === 0 || i === 2) ? 34 - tol : 0)))
     if (d > tol) bad.push(k + ' ' + part + ' ' + d + ' px [' + a + '] -> [' + b + ']')
   }
-  need(!bad.length, bad.length + ' boxes moved: ' + bad.slice(0, 4).join('; '))
+  need(!bad.length, bad.length + ' boxes moved: ' + bad.slice(0, +(process.env.QA_MORE || 4)).join('; '))
   return SIZES88.length + ' sizes within tolerance of the record'
 })
 
@@ -606,7 +607,7 @@ await law('N9', 'no dead space: in each rail the space under the last button is 
 
 // the outer lip of a box-shadow list: the largest y offset of a non-inset, unblurred shadow
 const LIP88 = String.raw`(cs => { let best = 0; for (const part of (v => { const o = []; let d = 0, c = ''; for (const ch of v) { if (ch === '(') d++; if (ch === ')') d--; if (ch === ',' && !d) { o.push(c); c = '' } else c += ch } o.push(c); return o })(cs.boxShadow)) { if (/inset/.test(part)) continue; const n = part.replace(/rgba?\([^)]*\)/g, '').match(/-?[\d.]+px/g); if (n && n.length >= 2 && parseFloat(n[2] || 0) === 0) best = Math.max(best, parseFloat(n[1])) } return best })`
-const PRESS88 = ['header button', '.rail button', '.dpad button', '.fine summary', '#corak', '#clear', '#save', '#shelf-items button', '#shelf-all']
+const PRESS88 = ['header button', '.rail button', '.pots button', '.dpad button', '.fine summary', '#corak', '#clear', '#save', '#shelf-items button', '#shelf-all']
 await law('N6', 'a clear press: every header, rail and tray button goes down >= 3 px and its lip shrinks >= 2 px while held, back within 200 ms of release', async () => {
   const bad = [], seen = []
   for (const [w, h] of [[390, 844], [1280, 800]]) {
@@ -737,6 +738,71 @@ await law('N18', 'the notice never covers the building: 5 boxes on the floor, a 
     })
     out.push(w + 'x' + h + ' ' + hit.at)
     if (!hit.cells || hit.hits) bad.push(w + 'x' + h + ' notice ' + hit.n + ' at ' + hit.at + ' covers ' + hit.hits + ' of ' + hit.cells + ' cells')
+  }
+  need(!bad.length, bad.join('; '))
+  return out.join(', ')
+})
+
+// ---- PRD-88 88d: tray, pots, shelf ------------------------------------------------------------------------------
+await law('N7', 'touch targets: every visible control >= 48 px at 5 sizes and inside the catalogue, Corak and save dialogs; the first grid square >= 40 px on a phone', async () => {
+  const bad = [], zooms = []
+  const small = () => page.evaluate(() => [...document.querySelectorAll('button, summary, input, select, [role="button"]')].filter(e => e.checkVisibility() && !e.closest('.sr-only')).filter(e => { const r = e.getBoundingClientRect(); return r.width > 0 && (r.width < 47.5 || r.height < 47.5) && !(e.type === 'range' && r.height >= 47.5) }).map(e => (e.id || e.getAttribute('aria-label') || e.textContent.trim().slice(0, 14)) + ' ' + Math.round(e.getBoundingClientRect().width) + 'x' + Math.round(e.getBoundingClientRect().height)))
+  for (const [w, h] of SIZES88) {
+    await fresh(w, h)
+    const z = (await S()).camera.zoom; zooms.push(w + 'x' + h + ' ' + z)
+    if (Math.min(w, h) < 520 && z < 40) bad.push(w + 'x' + h + ' first square ' + z + ' px')
+    for (const x of await small()) bad.push(w + 'x' + h + ' ' + x)
+    for (const opener of ['#catalogue', '#corak', '#save']) {
+      await pressRaw(opener); await sleep(250)
+      for (const x of await small()) bad.push(w + 'x' + h + ' ' + opener + ' open: ' + x)
+      await page.evaluate(() => { for (const d of document.querySelectorAll('dialog[open]')) d.close() }); await sleep(250)
+    }
+  }
+  need(!bad.length, bad.length + ' small: ' + bad.slice(0, 6).join('; '))
+  return 'all >= 48 px; first square ' + zooms.join(', ')
+})
+
+await law('N19', 'shelf: the chosen stamp wears a gold rim and a glow with transform none; >= 3 whole stamps on screen; the stamp picture fills >= 30 % of its button', async () => {
+  const bad = [], out = []
+  for (const [w, h] of [[390, 844], [844, 390], [1280, 800]]) {
+    await fresh(w, h)
+    await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'no-preference' }]); await sleep(300)   // the lift is off under reduced motion: judge it with motion on
+    const m = await page.evaluate(() => {
+      const items = [...document.querySelectorAll('#shelf-items button')].filter(b => b.checkVisibility())
+      const on = items.find(b => b.getAttribute('aria-pressed') === 'true'), cs = getComputedStyle(on)
+      const whole = items.filter(b => { const r = b.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight }).length
+      const fill = items.map(b => { const r = b.getBoundingClientRect(), c = b.querySelector('canvas').getBoundingClientRect(); return c.width * c.height / (r.width * r.height) })
+      return { transform: cs.transform, gold: /linear-gradient/.test(cs.backgroundImage) && (cs.backgroundImage.match(/rgb\(242, 193, 78\)|rgb\(255, 231, 163\)/g) || []).length >= 2, glow: /rgba?\((255, 214, 107|242, 193, 78)/.test(cs.boxShadow), whole, fill: Math.min(...fill) }
+    })
+    out.push(w + 'x' + h + ' fill ' + Math.round(m.fill * 100) + '% whole ' + m.whole)
+    if (m.transform !== 'none') bad.push(w + 'x' + h + ' chosen transform ' + m.transform)
+    if (!m.gold || !m.glow) bad.push(w + 'x' + h + ' chosen gold rim ' + m.gold + ' glow ' + m.glow)
+    if (m.whole < 3) bad.push(w + 'x' + h + ' ' + m.whole + ' whole stamps')
+    if (m.fill < .3) bad.push(w + 'x' + h + ' picture fills ' + Math.round(m.fill * 100) + '% of its button')
+  }
+  need(!bad.length, bad.join('; '))
+  return out.join(', ')
+})
+
+await law('N9t', 'tray without holes: the pot rack fills the rest of the tray line on a wide screen (gap to the next box <= 16 px) with its pots centred and grown to >= 52 px at 1280; pots >= 48 px and even (spread <= 2 px)', async () => {
+  const bad = [], out = []
+  for (const [w, h] of [[390, 844], [844, 390], [1280, 800]]) {
+    await fresh(w, h)
+    const m = await page.evaluate(() => {
+      const pots = document.getElementById('pots'), r = pots.getBoundingClientRect(), tray = document.querySelector('.tray').getBoundingClientRect()
+      const kids = [...pots.querySelectorAll('button')].filter(b => b.checkVisibility()).map(b => b.getBoundingClientRect())
+      const row = [...document.querySelectorAll('.tray > *, .tray .row > *, .tray .tray-top > *')].filter(e => e !== pots && e.checkVisibility()).map(e => e.getBoundingClientRect()).filter(q => q.bottom > r.top + 4 && q.top < r.bottom - 4 && q.right <= r.left + 1)
+      const leftGap = row.length ? r.left - Math.max(...row.map(q => q.right)) : 0
+      const gaps = []; for (let i = 1; i < kids.length; i++) if (Math.abs(kids[i].top - kids[i - 1].top) < 4) gaps.push(kids[i].left - kids[i - 1].right)
+      const ends = kids.length ? [kids[0].left - r.left, r.right - kids[kids.length - 1].right] : [0, 0]
+      return { ends: ends.map(Math.round), rackW: Math.round(r.width), leftGap: Math.round(leftGap), rightGap: Math.round(tray.right - r.right), min: Math.min(...kids.map(k => Math.min(k.width, k.height))), spread: gaps.length ? Math.max(...gaps) - Math.min(...gaps) : 0, size: Math.round(kids[0].width) }
+    })
+    out.push(w + 'x' + h + ' pot ' + m.size + ' gaps ' + m.leftGap + '/' + m.rightGap + ' spread ' + m.spread.toFixed(1))
+    if (m.min < 47.5) bad.push(w + 'x' + h + ' pot ' + m.min)
+    if (m.spread > 2) bad.push(w + 'x' + h + ' uneven pots ' + m.spread.toFixed(1))
+    if (w >= 980 && (m.leftGap > 16 || m.rightGap > 16)) bad.push(w + 'x' + h + ' hole beside the pot rack ' + m.leftGap + ' / ' + m.rightGap + ' px')
+    if (w >= 980 && Math.abs(m.ends[0] - m.ends[1]) > 8) bad.push(w + 'x' + h + ' pots not centred in their rack: ' + m.ends.join(' / ') + ' px from the ends')
+    if (w >= 1200 && m.size < 52) bad.push(w + 'x' + h + ' pots stay ' + m.size + ' px in a ' + m.rackW + ' px rack (grow to 56 when there is room)')
   }
   need(!bad.length, bad.join('; '))
   return out.join(', ')

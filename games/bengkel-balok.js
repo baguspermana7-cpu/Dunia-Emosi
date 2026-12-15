@@ -1188,7 +1188,7 @@
     height = rect.height
     if (!fitted && width > 0 && height > 0) {   // first layout: a grid square a finger can hit, on any screen
       fitted = true
-      camera.zoom = clamp(Math.round(Math.min(width, height) / 9), 26, 52)
+      camera.zoom = clamp(Math.round(Math.min(width, height) / 9), 40, 52)   // PRD-88 8.10: 40 px at least, a child's finger
       $('zoom').value = $('zoom-value').value = camera.zoom
     }
     const ratio = Math.min(2, devicePixelRatio || 1)   // PRD-88 8.11: a DPR 3 phone drew 3x3 pixels per CSS pixel each frame
@@ -2221,9 +2221,16 @@
     well.setAttribute('aria-label', 'Stempel sekarang: ' + entry.name + ', buka katalog')
     well.replaceChildren(thumbnail(entry))
   }
+  // PRD-88 7.6: the Corak button shows the pattern on a block of the current colour, left of its text
+  function corakSwatch() {
+    const swatch = patternThumb(pattern)
+    swatch.className = 'swatch'
+    $('corak').replaceChildren(swatch, 'Corak: ' + PATTERNS[pattern])
+  }
   function shelf() {
     if (!entries.length) return
     activeWell()
+    corakSwatch()
     $('shelf-items').replaceChildren(...[-2, -1, 0, 1, 2].map(d => {
       const index = (active + d + entries.length * 2) % entries.length, entry = entries[index]
       const button = document.createElement('button'), name = document.createElement('span')
