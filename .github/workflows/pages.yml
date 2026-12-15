@@ -118,6 +118,12 @@ jobs:
           # each "tools/" or "docs/" hit is a code comment naming a PRD or a script; sw.js, offline-manifest.json and
           # offline-runtime.json list nothing under either.
           rm -rf tools docs
+          # 2026-12-15 (2,879 sentence clips took the payload to 973 MB): Sounds/Attack holds 810 move sounds (172 MB)
+          # as a library; game.js and gym-pokemon.html name 34 of them in fixed lists (playAttackSound picks from those
+          # lists, nothing builds a path). Only the named ones ship; the rest stay in the repo.
+          grep -rhoE "Sounds/Attack/[^'\"\`]+\.mp3" --include=*.js --include=*.html --include=*.json . | sort -u > "$RUNNER_TEMP/attack-used"
+          find Sounds/Attack -type f -name '*.mp3' | sed 's|^\./||' | while IFS= read -r f; do grep -qxF "$f" "$RUNNER_TEMP/attack-used" || rm -f "$f"; done
+          echo "attack sounds kept: $(find Sounds/Attack -type f | wc -l) of 810"
           after=$(du -sm --exclude=.git . | cut -f1)
           echo "published payload: ${before} MB -> ${after} MB"
           # Fail loudly rather than let a silent overflow freeze the site.
@@ -129,6 +135,7 @@ jobs:
           test -f games/film-anak.html
           test -f games/film/batwheels-by-you/index.html
           test -f Sounds/train-bgm.mp3
+          test -f "Sounds/Attack/Fire/Blast Burn.mp3"
           test -f plb.html
           test -f secondbrain.html
 
