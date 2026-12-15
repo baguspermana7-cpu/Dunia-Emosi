@@ -177,14 +177,51 @@ async function walk (page, at) {
   await sleep(900); await at('table')
 }
 
+// shared probes: text contrast against the plate behind it, light (white) surfaces, a press with its lip
+const shadowLip = sh => Math.max(0, ...sh.split(/,(?![^(]*\))/).filter(x => !/inset/.test(x)).map(x => (x.replace(/rgba?\([^)]*\)/, '').match(/-?[\d.]+px/g) || []).map(parseFloat)).filter(n => n.length >= 3 && n[0] === 0 && n[2] === 0 && n[1] > 0).map(n => n[1]))
+const OVC = sels => {
+  const f = v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4 }
+  const lum = c => { const m = c.match(/[\d.]+/g).map(Number); return .2126 * f(m[0]) + .7152 * f(m[1]) + .0722 * f(m[2]) }
+  const opaque = s => (s.match(/rgba?\([^)]*\)/g) || []).filter(c => { const a = c.match(/[\d.]+/g); return a.length < 4 || +a[3] > .5 })
+  // the topmost background layer with an opaque colour (a brushed sheen above a plate is see-through; a panel's
+  // gold frame is a lower layer clipped to the border)
+  const layers = v => { const out = []; let d = 0, a = 0; for (let i = 0; i < v.length; i++) { const c = v[i]; if (c === '(') d++; else if (c === ')') d--; else if (c === ',' && !d) { out.push(v.slice(a, i)); a = i + 1 } } out.push(v.slice(a)); return out }
+  const stopsOf = e => { for (let b = e; b; b = b.parentElement) { const cs = getComputedStyle(b), g = layers(cs.backgroundImage).map(opaque).find(x => x.length) || []; if (g.length) return g; const c = opaque(cs.backgroundColor); if (c.length) return c } return ['rgb(255, 255, 255)'] }
+  const out = []
+  for (const q of sels) for (const e of document.querySelectorAll(q[0] === '#' ? q : '#gc-root ' + q)) {
+    const t = [...e.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join('').trim()
+    if (!e.getBoundingClientRect().width || !t) continue
+    const L = lum(getComputedStyle(e).color), k = Math.min(...stopsOf(e).map(c => { const B = lum(c); return (Math.max(L, B) + .05) / (Math.min(L, B) + .05) }))
+    out.push({ q, t: t.slice(0, 16), k: +k.toFixed(2) })
+  }
+  return out
+}
+const LIGHT = sels => sels.map(q => { const e = document.querySelector(q[0] === '#' ? q : '#gc-root ' + q); if (!e) return q + ' missing'; const cs = getComputedStyle(e), f = v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4 }; const st = [...(cs.backgroundImage.match(/rgba?\([^)]*\)/g) || []), cs.backgroundColor].filter(c => { const a = c.match(/[\d.]+/g); return a.length < 4 || +a[3] > .5 }); const L = st.map(c => { const m = c.match(/[\d.]+/g).map(Number); return .2126 * f(m[0]) + .7152 * f(m[1]) + .0722 * f(m[2]) }); return { q, max: +Math.max(0, ...L).toFixed(2) } }).filter(x => typeof x === 'string' || x.max > (/timer/.test(x.q) ? .2 : .9)).map(x => typeof x === 'string' ? x : x.q + ' ' + x.max)
+const pressOf = async (page, q) => {
+  const read = () => page.evaluate(q => { const e = document.querySelector(q[0] === '#' ? q : '#gc-root ' + q); if (!e) return null; const cs = getComputedStyle(e), r = e.getBoundingClientRect(); return { ty: cs.transform === 'none' ? 0 : new DOMMatrix(cs.transform).f, sh: cs.boxShadow, x: r.left + r.width / 2, y: r.top + r.height / 2 } }, q)
+  const rest = await read(); if (!rest) return q + ' missing'
+  await page.mouse.move(rest.x, rest.y); await page.mouse.down(); await sleep(260); const down = await read()
+  await page.mouse.move(2, 2); await page.mouse.up(); await sleep(300)
+  const drop = down.ty - rest.ty, lip = shadowLip(rest.sh) - shadowLip(down.sh)
+  return drop >= 2 && lip >= 2 ? null : `${q} drop ${drop.toFixed(1)} lip ${lip.toFixed(1)}`
+}
+
 const base = fs.existsSync(BASELINE) ? JSON.parse(fs.readFileSync(BASELINE, 'utf8')) : {}
 const record = {}
+let startLight = [], startText = [], startPress = []
 const colours = { violet: [], navy: [], neon: [], white: [] }
 for (const size of SIZES) {
   const first = size === SIZES[0]
   const { page, errors } = await open(size, false)
   await walk(page, async state => {
     if (RECORD) return
+    if (process.env.QA_SHOTS) { fs.mkdirSync(process.env.QA_SHOTS, { recursive: true }); await page.screenshot({ path: path.join(process.env.QA_SHOTS, size + '-0-' + state + '.png') }) }
+    // 87f: start screens carry no white plate, their bar and button labels read, their buttons press with a lip
+    const light = { mode: ['#gm-mode .gm-fan'], start: ['.gc-bar', '.gc-bar .gc-btn'], team: ['.gc-bar', '.gc-bar .gc-btn', '.gc-dock', '.gc-dock .gc-btn'], list: ['.gc-bar', '.gc-bar .gc-btn'], vs: ['.gc-vs .gc-btn.ghost', '.gc-vs [data-act="start"]'] }[state]
+    if (light) startLight.push(...(await page.evaluate(LIGHT, light)).map(x => state + ' ' + x))
+    const txt = { start: ['.gc-bar h2', '.gc-bar .gc-btn'], team: ['.gc-bar h2', '.gc-bar .gc-btn', '.gc-dock .gc-btn'], list: ['.gc-bar h2', '.gc-bar .gc-btn'], vs: ['.gc-vs .gc-btn'] }[state]
+    if (txt) startText.push(...(await page.evaluate(OVC, txt)).filter(x => x.k < 4.5).map(x => state + ' ' + x.q + ' "' + x.t + '" ' + x.k))
+    for (const q of { start: ['.gc-bar .gc-btn'], vs: ['.gc-vs .gc-btn.ghost', '.gc-vs [data-act="start"]'] }[state] || []) { const r = await pressOf(page, q); if (r) startPress.push(state + ' ' + r) }
     const r = await page.evaluate(PROBE)
     for (const k of Object.keys(colours)) colours[k].push(...r[k].map(x => size + ' ' + state + ' ' + x))
   })
@@ -198,6 +235,10 @@ for (const size of SIZES) {
   const want = base[size], drift = []
   if (want) for (const [k, v] of Object.entries(want)) { const g = boxes[k]; if (!v && !g) continue; if (!v || !g || v.some((x, i) => Math.abs(x - g[i]) > 6)) drift.push(k + ' ' + JSON.stringify(v) + '->' + JSON.stringify(g)) }
   ok(!!want && !drift.length, `M15 ${size}: layout within 6 px of the record ${want ? drift.slice(0, 3).join('; ') : '(no record)'}`)
+  ok(!startLight.length, `M5s ${size}: start-screen bars, buttons, dock and fanned cards not white: ${startLight.join(', ') || 'none'}`)
+  ok(!startText.length, `M8s ${size}: start-screen bar and button labels >= 4.5:1: ${startText.length} ${startText.slice(0, 4).join(', ')}`)
+  ok(!startPress.length, `M9s ${size}: Kembali, Ganti gym and Mulai duel press down with their lip: ${startPress.join('; ') || 'all'}`)
+  startLight = []; startText = []; startPress = []
   const bg = await page.evaluate(BADGES), nc = await page.evaluate(NUMCONTRAST)
   // M8h (87c): every HUD text reads >= 4.5:1 against both ends of the stone plate; M18: portraits keep their size
   // (36/40/52/64 px) and no light ring sits around them
@@ -249,7 +290,6 @@ for (const size of SIZES) {
   const spread = await page.evaluate(async png => { document.getElementById('qa87-grain').remove(); const im = new Image(); im.src = 'data:image/png;base64,' + png; await im.decode(); const cv = document.createElement('canvas'); cv.width = im.width; cv.height = im.height; const cx = cv.getContext('2d'); cx.drawImage(im, 0, 0); const d = cx.getImageData(0, 0, im.width, im.height).data; const f = v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4 }; let lo = 1, hi = 0; for (let i = 0; i < d.length; i += 4) { const L = .2126 * f(d[i]) + .7152 * f(d[i + 1]) + .0722 * f(d[i + 2]); lo = Math.min(lo, L); hi = Math.max(hi, L) } return +(hi - lo).toFixed(3) }, gpng)
   ok(!orn.bad.length && !orn.top.length && spread <= .12, `M17 ${size}: ornaments taking taps ${orn.bad.length} ${orn.bad.slice(0, 4).join(' ')}; covered ${orn.top.join(', ') || 0}; grain spread ${spread}`)
   // M9 (87d, table): pressed and held, Selesai and Keluar drop >= 2 px and lose >= 2 px of lip; released, back in 300 ms
-  const shadowLip = sh => Math.max(0, ...sh.split(/,(?![^(]*\))/).filter(x => !/inset/.test(x)).map(x => (x.replace(/rgba?\([^)]*\)/, '').match(/-?[\d.]+px/g) || []).map(parseFloat)).filter(n => n.length >= 3 && n[0] === 0 && n[2] === 0 && n[1] > 0).map(n => n[1]))
   const m9 = []
   for (const q of ['.gc-tray:not(.top) .gc-end', '.gc-quit']) {
     const read = () => page.evaluate(q => { const e = document.querySelector('#gc-root ' + q); if (!e || e.disabled) return null; const cs = getComputedStyle(e), r = e.getBoundingClientRect(); return { ty: cs.transform === 'none' ? 0 : new DOMMatrix(cs.transform).f, sh: cs.boxShadow, x: r.left + r.width / 2, y: r.top + r.height / 2 } }, q)
@@ -260,6 +300,8 @@ for (const size of SIZES) {
     if (!(drop >= 2 && lip >= 2 && Math.abs(after.ty - rest.ty) < .5)) m9.push(`${q} drop ${drop.toFixed(1)} lip ${lip.toFixed(1)} back ${(after.ty - rest.ty).toFixed(1)}`)
   }
   ok(!m9.length, `M9 ${size}: Selesai and Keluar press down with their lip: ${m9.join('; ') || 'both'}`)
+  const m8b = (await page.evaluate(OVC, ['.gc-tray:not(.top) .gc-end', '.gc-btn.gc-quit'])).filter(x => x.k < 4.5).map(x => x.q + ' "' + x.t + '" ' + x.k)
+  ok(!m8b.length, `M8b ${size}: Selesai and Keluar labels >= 4.5:1 at the worst stop of their plate: ${m8b.join(', ') || 'both'}`)
   // M7b: the K.O. pick row (narrow cards) keeps every name whole with the badges in place (CI 2026-12-15, 800x1280)
   const pk = await page.evaluate(async () => {
     if (!GymCard._pick) return ['no GymCard._pick']
@@ -343,31 +385,6 @@ for (const size of SIZES) {
   }
   // 87e, the top layer, opened by real taps: the jagoan gets 2 stars (seam), a tap on it opens the attack picker, a
   // tap on an attack opens the question
-  const OVC = sels => {
-    const f = v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4 }
-    const lum = c => { const m = c.match(/[\d.]+/g).map(Number); return .2126 * f(m[0]) + .7152 * f(m[1]) + .0722 * f(m[2]) }
-    const opaque = s => (s.match(/rgba?\([^)]*\)/g) || []).filter(c => { const a = c.match(/[\d.]+/g); return a.length < 4 || +a[3] > .5 })
-    // the top background layer only (a panel's gold frame is a lower layer clipped to the border)
-    const first = v => { let d = 0; for (let i = 0; i < v.length; i++) { const c = v[i]; if (c === '(') d++; else if (c === ')') d--; else if (c === ',' && !d) return v.slice(0, i) } return v }
-    const stopsOf = e => { for (let b = e; b; b = b.parentElement) { const cs = getComputedStyle(b), g = opaque(first(cs.backgroundImage)); if (g.length) return g; const c = opaque(cs.backgroundColor); if (c.length) return c } return ['rgb(255, 255, 255)'] }
-    const out = []
-    for (const q of sels) for (const e of document.querySelectorAll('#gc-root ' + q)) {
-      const t = [...e.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join('').trim()
-      if (!e.getBoundingClientRect().width || !t) continue
-      const L = lum(getComputedStyle(e).color), k = Math.min(...stopsOf(e).map(c => { const B = lum(c); return (Math.max(L, B) + .05) / (Math.min(L, B) + .05) }))
-      out.push({ q, t: t.slice(0, 16), k: +k.toFixed(2) })
-    }
-    return out
-  }
-  const LIGHT = sels => sels.map(q => { const e = document.querySelector('#gc-root ' + q); if (!e) return q + ' missing'; const cs = getComputedStyle(e), f = v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4 }; const st = [...(cs.backgroundImage.match(/rgba?\([^)]*\)/g) || []), cs.backgroundColor].filter(c => { const a = c.match(/[\d.]+/g); return a.length < 4 || +a[3] > .5 }); const L = st.map(c => { const m = c.match(/[\d.]+/g).map(Number); return .2126 * f(m[0]) + .7152 * f(m[1]) + .0722 * f(m[2]) }); return { q, max: +Math.max(0, ...L).toFixed(2) } }).filter(x => typeof x === 'string' || x.max > (/timer/.test(x.q) ? .2 : .9)).map(x => typeof x === 'string' ? x : x.q + ' ' + x.max)
-  const pressOf = async q => {
-    const read = () => page.evaluate(q => { const e = document.querySelector('#gc-root ' + q); if (!e) return null; const cs = getComputedStyle(e), r = e.getBoundingClientRect(); return { ty: cs.transform === 'none' ? 0 : new DOMMatrix(cs.transform).f, sh: cs.boxShadow, x: r.left + r.width / 2, y: r.top + r.height / 2 } }, q)
-    const rest = await read(); if (!rest) return q + ' missing'
-    await page.mouse.move(rest.x, rest.y); await page.mouse.down(); await sleep(260); const down = await read()
-    await page.mouse.move(2, 2); await page.mouse.up(); await sleep(300)
-    const drop = down.ty - rest.ty, lip = shadowLip(rest.sh) - shadowLip(down.sh)
-    return drop >= 2 && lip >= 2 ? null : `${q} drop ${drop.toFixed(1)} lip ${lip.toFixed(1)}`
-  }
   await page.evaluate(() => { const s = GymCard.state(), A = s.players[s.active].active; if (A) A.star = Math.max(A.star, 2) })
   await tap(page, '#gc-root .gc-slot.me .gk'); await sleep(600)
   const atk = await page.$('#gc-root .gc-atkbtn:not([disabled])')
@@ -375,7 +392,7 @@ for (const size of SIZES) {
   if (atk) {
     o8.push(...(await page.evaluate(OVC, ['.gc-atkbtn .gc-an2', '.gc-atkbtn .gc-need', '.gc-atkbtn b'])).filter(x => x.k < 4.5).map(x => x.q + ' "' + x.t + '" ' + x.k))
     o5.push(...await page.evaluate(LIGHT, ['.gc-atkpick .gc-btn.ghost']))
-    o9.push(await pressOf('.gc-atkbtn:not([disabled])'))
+    o9.push(await pressOf(page, '.gc-atkbtn:not([disabled])'))
     await tap(page, '#gc-root .gc-atkbtn:not([disabled])')
     await page.waitForSelector('#gc-root .gc-q .gc-choice', { timeout: 8000 }).catch(() => {})
     await sleep(400)
@@ -383,7 +400,7 @@ for (const size of SIZES) {
       if (process.env.QA_SHOTS) await page.screenshot({ path: path.join(process.env.QA_SHOTS, size + '-quiz.png') })
       o8.push(...(await page.evaluate(OVC, ['.gc-q .gc-qt', '.gc-q .gc-ql', '.gc-q .gc-choice', '.gc-timer .gc-tl'])).filter(x => x.k < 4.5).map(x => x.q + ' "' + x.t + '" ' + x.k))
       o5.push(...await page.evaluate(LIGHT, ['.gc-q', '.gc-timer']))
-      o9.push(await pressOf('.gc-q .gc-choice'))
+      o9.push(await pressOf(page, '.gc-q .gc-choice'))
     } else o9.push('no question opened')
   } else o9.push('no attack picker (star seam)')
   ok(!o5.length, `M5o ${size}: question panel, Batal and timer trough not white/light: ${o5.join(', ') || 'none'}`)
@@ -402,6 +419,17 @@ for (const size of SIZES) {
       host.remove(); return bad
     })
     ok(!m8t.length, `M8t Tebak Tipe labels >= 4.5:1 on all ${'type'} colours: ${m8t.join(', ') || 'all'}`)
+    // M5n (87f): the Lawan Teman name screen: parchment panels, no white field, faces in metal rings with no light ring
+    const nm = await open(size, false)
+    await tap(nm.page, '#gm-mode [data-gm="card"]'); await sleep(500)
+    await tap(nm.page, '#gc-root [data-act="pvp"]'); await nm.page.waitForSelector('#gc-nm-0', { timeout: 10000 }).catch(() => {}); await sleep(500)
+    if (process.env.QA_SHOTS) await nm.page.screenshot({ path: path.join(process.env.QA_SHOTS, size + '-0-names.png') })
+    const m5n = await nm.page.evaluate(LIGHT, ['.gc-pl', '.gc-nm', '.gc-av'])
+    if (await nm.page.evaluate(() => getComputedStyle(document.querySelector('#gc-root .gc-screen[data-scr="names"]')).backgroundImage.indexOf('url(') < 0)) m5n.push('screen has no backdrop (flat sky)')
+    const rings = await nm.page.evaluate(() => { const f = v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4 }; return [...document.querySelectorAll('#gc-root .gc-av')].filter(a => (getComputedStyle(a).boxShadow.match(/rgba?\([^)]*\)/g) || []).some(c => { const m = c.match(/[\d.]+/g).map(Number); return (m.length < 4 || m[3] > .5) && .2126 * f(m[0]) + .7152 * f(m[1]) + .0722 * f(m[2]) > .6 })).length })
+    const nmt = (await nm.page.evaluate(OVC, ['.gc-pl-h', '.gc-bar h2'])).filter(x => x.k < 4.5).map(x => x.q + ' ' + x.k)
+    ok(!m5n.length && !rings && !nmt.length, `M5n names screen: light surfaces ${m5n.join(', ') || 'none'}; faces with a light ring ${rings}; labels under 4.5 ${nmt.join(', ') || 'none'}`)
+    await nm.page.close()
   }
   ok(!errors.length, `${size} page errors ${errors.length} ${errors[0] || ''}`)
   await page.close()

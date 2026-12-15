@@ -1233,3 +1233,42 @@ Batas jujur:
 - Paku di 4 sudut panel soal tidak dibuat. Panel sudah memakai 2 lapis latar (perkamen dan bingkai).
 - Banner dan pita lewat tidak punya hukum piksel baru. Keduanya hanya diperiksa lewat gate pita `qa-prd81` dan
   screenshot.
+
+## 22. Hasil 87f (v65.99u)
+
+Layar mulai memakai bahan yang sama dengan meja:
+- Bar atas: pelat batu dengan rel besi 3 px dan judul krem (sebelumnya putih).
+- Tombol utama (Lanjut, Mulai duel, Lanjut pilih tim) memakai pelat emas Selesai. Tombol sekunder (Kembali, Ganti
+  gym) memakai pelat besi Keluar. Keduanya punya bibir yang hilang saat ditekan.
+- Tombol mati: pelat batu dengan teks redup (sebelumnya opacity .45).
+- Dok bawah memudar ke batu, bukan ke putih.
+- Paket tim dan kartu gym: cincin dalam warna tipe dicampur perunggu, jendela seni dipahat. Paket terpilih diberi
+  cincin emas dan cahaya main.
+- Kartu mode: bingkai dalam 4 px (emas untuk Pertarungan, merah-tembaga untuk Lawan Teman). Kartu kipas di pemilih
+  Gym kini perkamen dengan tepi perunggu (sebelumnya badan putih dengan tepi putih).
+- Layar versus: pelat tanda tangan pernis dengan bingkai emas, kotak medan perkamen.
+- Layar nama: panel perkamen dengan cincin besi, isian perkamen dipahat, avatar bercincin besi (terpilih: emas).
+  Layar ini kini memakai latar arena yang sama dengan layar tim; sebelumnya warna langit polos terlihat di bawah
+  kedua panel.
+
+Pelat emas berlabel kini memakai gradien tanpa titik `gold-4`. Teks tinta di titik itu hanya 2,0:1. Hukum M8s merah
+pada Lanjut dan Mulai duel, dan M8b baru menjaga Selesai dan Keluar.
+
+Hukum baru di `qa-prd87`:
+
+| Hukum | Isi | Merah di v65.99t |
+|---|---|---|
+| M5s | bar, tombol, dok dan kartu kipas bukan putih | 9 permukaan di tiap ukuran |
+| M8s | judul bar dan label tombol >= 4,5:1 | 2 label 2,01 (sesudah gaya baru, sebelum perbaikan gradien) |
+| M9s | Kembali, Ganti gym, Mulai duel turun dengan bibir | turun 0, bibir 0 |
+| M5n | layar nama: tanpa permukaan terang, tanpa cincin terang, latar arena | panel 1,0, isian .94, 10 cincin terang, latar langit polos |
+| M8b | label Selesai dan Keluar >= 4,5:1 pada titik terburuk pelat | penjaga, hijau sejak awal |
+
+Pembantu kontras, permukaan terang dan tekan (`OVC`, `LIGHT`, `pressOf`, `shadowLip`) dipindah ke tingkat atas
+berkas supaya layar mulai juga memakainya. `OVC` kini mengambil lapisan latar teratas yang punya warna buram, sehingga
+kilau tipis di atas pelat tidak dihitung sebagai latar.
+
+Hasil: `qa-prd87` 118/0 di 6 ukuran. Screenshot yang dilihat: mode, tim, daftar gym, versus, nama (390x844), daftar
+gym dan versus (1280x800), tim (844x390).
+
+Dengan 87f, semua fase PRD-87 (87a-87f) selesai.

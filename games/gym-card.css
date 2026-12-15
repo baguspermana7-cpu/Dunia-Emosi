@@ -1041,3 +1041,51 @@
   /* the HP bar follows the card too (it spanned the 58 % slot: 430 px under a 240 px card at 800x1280) */
   #gc-root .gc-table:not(.pvp) .gc-arena .gc-slot .gc-hpbar { font-size: min(24px, calc(3.5cqh - 5px), 5.2cqw); left: 50%; right: auto; width: 9.6em; translate: -50% 0; }
 }
+
+/* ── PRD-87f: start screens ───────────────────────────────────────────────────────────────────────────────────────
+   The white top bar becomes a stone plate with an iron rail and cream title; every primary button is the gold
+   Selesai plate and every secondary (ghost) button the iron Keluar plate, both with a lip that a press takes away
+   (M9s); the dock fades to stone, not white. Packs, gym cards and mode cards keep their type colour and get carved
+   windows; the Gym chooser's fanned cards are parchment with a bronze rim (they had a white body and a white rim);
+   the versus plate is lacquer in gold; the Lawan Teman name panels are parchment. */
+#gc-root .gc-bar { background: var(--gc-stone-vein), var(--gc-bevel-stone); border-bottom: 3px solid var(--gc-iron-2); color: var(--gc-cream); box-shadow: 0 4px 14px rgba(0, 0, 0, .3); }
+#gc-root .gc-bar .gc-muted, #gc-root .gc-bar small, #gc-root .gc-bar span { color: var(--gc-parch-lo); }
+#gc-root .gc-btn:not(.ghost):not(.gc-end):not(.gc-quit) { background: var(--gc-brush), var(--gc-bevel-gold); color: var(--gc-ink);
+  box-shadow: var(--gc-emboss), inset 0 0 0 2px var(--gc-gold-4), var(--gc-lip-gold); transition: transform 140ms var(--gc-ease), box-shadow 140ms var(--gc-ease); }
+#gc-root .gc-btn.ghost:not(.gc-quit) { border: 0; background: linear-gradient(160deg, #5E5750, #3A3530); color: var(--gc-cream);
+  box-shadow: var(--gc-emboss-dark), inset 0 0 0 2px var(--gc-iron-4), var(--gc-lip-stone); transition: transform 140ms var(--gc-ease), box-shadow 140ms var(--gc-ease); }
+#gc-root .gc-btn:not(.ghost):not(.gc-end):not(.gc-quit):active:not([disabled]) { transform: translateY(3px); box-shadow: inset 0 1px 0 rgba(255, 236, 190, .3), inset 0 0 0 2px var(--gc-gold-4), 0 1px 0 #7A5208; transition-duration: 90ms; }
+#gc-root .gc-btn.ghost:not(.gc-quit):active { transform: translateY(3px); box-shadow: inset 0 1px 0 rgba(255, 236, 190, .1), inset 0 0 0 2px var(--gc-iron-4), 0 1px 0 #120F0C; transition-duration: 90ms; }
+#gc-root .gc-btn[disabled]:not(.gc-end) { opacity: 1; background: var(--gc-bevel-stone); color: var(--gc-mute); box-shadow: inset 0 0 0 2px var(--gc-iron-3), var(--gc-lip-stone); }
+#gc-root .gc-dock { background: linear-gradient(transparent, color-mix(in srgb, var(--gc-stone-lo) 92%, transparent) 30%); }
+#gc-root .gc-pack, #gc-root .gc-tcard { box-shadow: var(--gc-emboss-dark), inset 0 0 0 3px color-mix(in srgb, var(--t) 50%, var(--gc-bronze-4)), 0 8px 18px rgba(15, 10, 5, .3); }
+#gc-root .gc-pack-art { background: radial-gradient(120% 90% at 50% 100%, color-mix(in srgb, var(--t) 35%, var(--gc-parch)) 0 40%, var(--gc-parch) 75%); box-shadow: var(--gc-inset-deep); }
+#gc-root .gc-pack-n { background: var(--gc-lacquer); color: var(--gc-cream); box-shadow: 0 0 0 1px var(--gc-gold-3); }
+#gc-root .gc-pack.on { box-shadow: 0 0 0 3px var(--gc-gold-4), 0 0 0 6px var(--gc-gold-2), var(--gc-glow-play), 0 10px 22px rgba(15, 10, 5, .3); }
+#gc-root .gt-art { box-shadow: var(--gc-inset-deep); }
+#gc-root .gt-team img { background: var(--gc-parch); }
+#gc-root .gc-mode { box-shadow: var(--gc-emboss), inset 0 0 0 4px var(--gc-gold-4), 0 14px 30px rgba(15, 10, 5, .35); }
+#gc-root .gc-mode-pvp { box-shadow: var(--gc-emboss), inset 0 0 0 4px var(--gc-crimson-3), 0 14px 30px rgba(15, 10, 5, .35); }
+#gc-root .gc-vs .gc-muted { color: var(--gc-parch-lo); }
+#gc-root .gc-vs-sig { background: var(--gc-lacquer); border: 2px solid var(--gc-gold-3); }
+#gc-root .gc-vs-field { background: var(--gc-parch); color: var(--gc-ink); }
+#gm-mode .gm-fan { background: linear-gradient(160deg, var(--gc-parch), var(--gc-parch-lo)); border: 2px solid var(--gc-bronze-3); }
+#gm-mode .gm-fan:nth-child(2)::after { background: linear-gradient(105deg, transparent 35%, rgba(255, 236, 190, .55) 50%, transparent 65%); }
+#gm-mode .gm-card { box-shadow: var(--gc-emboss), 0 10px 28px rgba(15, 10, 5, .45); }
+#gc-root .gc-pl { background: linear-gradient(var(--gc-parch), var(--gc-parch-lo)); box-shadow: var(--gc-emboss), inset 0 0 0 3px var(--gc-iron-2), 0 6px 18px rgba(15, 10, 5, .3); }
+#gc-root .gc-pl0 { border-top-color: var(--gc-seat1-2); }
+#gc-root .gc-pl1 { border-top-color: var(--gc-seat2-2); }
+#gc-root .gc-pl-h { color: var(--gc-ink); }
+#gc-root .gc-nm { background: var(--gc-parch-lo); border-color: var(--gc-bronze-3); box-shadow: var(--gc-inset-soft); color: var(--gc-ink); }
+#gc-root .gc-nm:focus-visible { outline-color: var(--gc-gold-3); }
+#gc-root .gc-av { background: radial-gradient(circle at 50% 35%, var(--gc-parch), var(--gc-parch-lo)); box-shadow: inset 0 0 0 1px var(--gc-lacquer-lo), 0 0 0 3px var(--gc-iron-2); }
+#gc-root .gc-av.on { box-shadow: inset 0 0 0 1px var(--gc-lacquer-lo), 0 0 0 4px var(--gc-gold-2), var(--gc-glow-play); }
+/* the names screen sat on the flat sky colour below its two panels; it now shares the team screen's arena backdrop */
+#gc-root .gc-screen[data-scr="names"] { background: linear-gradient(rgba(242, 248, 255, .78), rgba(242, 248, 255, .35) 40%, rgba(242, 248, 255, .1)), url('../assets/bg-arena-day-pc.webp') center bottom / cover no-repeat fixed; }
+@media (prefers-reduced-motion: reduce) { #gc-root .gc-btn { transition: none; } }
+/* plates that carry a label use a gold without the gold-4 shadow stop: ink on that stop was 2.0:1 (M8s red on the
+   new Lanjut / Mulai duel); gold-3 is the worst stop now */
+#gc-root { --gc-plate-gold: linear-gradient(160deg, var(--gc-gold-1) 0%, var(--gc-gold-2) 38%, var(--gc-gold-3) 100%); }
+#gc-root .gc-btn:not(.ghost):not(.gc-end):not(.gc-quit), #gc-root .gc-end, #gc-root .gc-banner.gold span { background: var(--gc-brush), var(--gc-plate-gold); }
+#gc-root .gc-end:disabled { background: var(--gc-bevel-stone); }
+#gc-root .gc-btn[disabled]:not(.gc-end) { background: var(--gc-bevel-stone); }
