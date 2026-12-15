@@ -1157,3 +1157,39 @@ Penyimpangan dari rancangan 7.3/7.5 (jujur):
 - Animasi "bintang baru menyala" (skala 1,25 sekali) belum dibuat; perlu kait di JS.
 - Bingkai besi berupa satu warna (`--gc-iron-2`), bukan gradien bevel, karena gradien membutuhkan border yang menambah
   ukuran HUD (M15) dan rim berlapis melanggar anggaran bayangan (M13).
+
+## 20. Hasil 87d (v65.99s)
+
+| Hukum | Klaim | Merah (v65.99r) | Hijau |
+|---|---|---|---|
+| M16 | Sumur tangan + soket dek + Selesai >= 90 % lebar dalam baki; soket ada dan angkanya = `P.deck.length`; sumur punya latar; setiap slot arena berdiri di alas (bukan kotak bergaris) | soket tidak ada, sumur tanpa latar | 95 % (390x844) sampai 98 %, angka dek cocok |
+| M17 | Ornamen (`::before`/`::after` absolut) tidak menerima ketukan; kartu aktif, bar HP, Selesai paling atas di titik tengahnya; sebaran luminans butiran batu dalam sampel 64 px <= 0,12 | `.gc-slot::before` dan kilau bar LP `.fl::after` menerima ketukan | 0 ornamen, 0 tertutup, sebaran 0,08 |
+| M9 (meja) | Ditekan dan ditahan, Selesai dan Keluar turun >= 2 px dan bibirnya berkurang >= 2 px; dilepas, kembali | turun 0, bibir 0 (`scale(.96)`, Keluar tanpa bibir) | turun 3, bibir 4 -> 1 |
+| M15 | Rekaman tata letak direkam ulang: tangan menyempit karena soket dek, rel baki 3 px (+1 px) | | dalam 6 px |
+
+Perubahan:
+- Arena: vinyet hangat statis menggantikan cahaya putih; `.gc-slot::before` menjadi alas batu berelips (84 % lebar
+  kartu, tinggi 18 %), juga terlihat di slot kosong.
+- Baki: rel atas besi 3 px (Lawan Teman: emas saat giliran). Sumur tangan = ceruk batu (lapis gelap transparan di
+  atas batu baki, `--gc-inset-deep`). Versi pertama memakai `--gc-stone-deep` pekat dan terbaca sebagai lubang hitam
+  kosong di screenshot, jadi diganti.
+- Soket dek baru `.gc-deck` (`aria-hidden`, tidak bisa diketuk): punggung kartu krimson bertumpuk dan angka krem
+  12/14 px; dek kosong = dasar batu dengan angka 0. Label sumur tangan untuk pembaca layar ditambah ", dek N kartu".
+- Selesai: bevel emas + guratan sikat, bingkai dalam `--gc-gold-4`, bibir `--gc-lip-gold`; mati = batu. Keluar: besi
+  `#5E5750 -> #3A3530`, teks krem, bibir batu (aturan lama `.gc-btn.ghost` putih mengalahkan `.gc-quit` karena
+  spesifisitas; kini `.gc-btn.gc-quit`). Tertekan: turun 3 px, bibir 1 px, 90 ms masuk, 140 ms keluar.
+- `layoutHand()`: pengecilan kartu tangan dibatasi minimal 75 %. Rumus lama `fit / cw` dengan `fit` sedikit di atas
+  20 px mengecilkan kartu ke sepertiga atau kurang. Soket dek membuat tangan 390x844 selebar 210 px; dengan 4 kartu
+  nama kartu menjadi 1 px (`qa-prd81` K12 merah). Cacat ini sudah ada, baru muncul karena lebar berubah.
+- `qa-prd81`: luka buatan (jagoan 1 HP supaya pilih-jagoan sesudah K.O. teruji) mulai giliran 2, bukan 4. CI v65.99q
+  gagal karena duel selesai sebelum tangan memegang 2 jagoan (`picks []`).
+- Gate: tunggu giliran pemain sebelum mengukur apa pun (giliran pertama acak; saat lawan jalan Selesai mati dan
+  angka dek belum dirender).
+
+Batas jujur:
+- M9 di meja memakai tekan-tahan tetikus (`:active` sama), bukan `Input.dispatchTouchEvent`. Tombol overlay (pilihan,
+  jurus) masuk 87e.
+- M17 butiran: mutasi urat krem opacity 1 -> sebaran 0,827 (merah). Mutasi urat hitam pekat tidak tertangkap
+  (0,085), karena batu sudah gelap; hukum ini menjaga kilau butiran, bukan urat gelap.
+- Sampel butiran M17 adalah bahan baki yang digambar ulang di kotak 64 px, bukan potongan screenshot baki (sumur dan
+  kartu menutupi hampir seluruh baki).

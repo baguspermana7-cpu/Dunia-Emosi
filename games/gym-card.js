@@ -421,14 +421,14 @@
     bgm(true)
     var pvpT = S.mode === 'pvp'
     S.root.innerHTML = '<div class="gc-screen" data-scr="table"><div class="gc-table' + (pvpT ? ' pvp' : '') + '">' +
-      (pvpT ? '<div class="gc-tray top" data-p="1"><div class="gc-hand" data-p="1" aria-label="Kartu di tangan ' + esc(S.st.players[1].name) + '"></div><button type="button" class="gc-btn gc-end" data-act="end" data-p="1">Selesai</button></div>' : '') +
+      (pvpT ? '<div class="gc-tray top" data-p="1"><div class="gc-hand" data-p="1" aria-label="Kartu di tangan ' + esc(S.st.players[1].name) + '"></div><span class="gc-deck" aria-hidden="true"><i></i><b>0</b></span><button type="button" class="gc-btn gc-end" data-act="end" data-p="1">Selesai</button></div>' : '') +
       '<div class="gc-side op"><span class="gc-face"><img alt=""></span><span class="gc-hud"><span class="gc-who"></span><span class="gc-lp"><b></b><small>LP</small><span class="gc-lpbar"><i class="tr"></i><i class="fl"></i></span></span><span class="gc-hud-row"><span class="gc-left" aria-label="Jagoan tersisa"></span><span class="gc-starbar" aria-label="Bintang Tenaga"></span></span></span></div>' +
       '<div class="gc-field"></div>' +
       '<div class="gc-arena"><div class="gc-slot op"></div><div class="gc-slot me"></div><div class="gc-mid"></div></div>' +
       // owner 2026-12-12: no coach line and no "1 Pasang kartu / 2 Serang / 3 Selesai" on the table: the glowing card
       // shows the next move; the coach text stays for screen readers only
       '<div class="gc-coach gc-sr" aria-live="polite"></div>' +
-      '<div class="gc-tray" data-p="0"><div class="gc-hand" data-p="0" aria-label="Kartu di tangan' + (pvpT ? ' ' + esc(S.st.players[0].name) : 'mu') + '"></div><button type="button" class="gc-btn gc-end" data-act="end" data-p="0">Selesai</button></div>' +
+      '<div class="gc-tray" data-p="0"><div class="gc-hand" data-p="0" aria-label="Kartu di tangan' + (pvpT ? ' ' + esc(S.st.players[0].name) : 'mu') + '"></div><span class="gc-deck" aria-hidden="true"><i></i><b>0</b></span><button type="button" class="gc-btn gc-end" data-act="end" data-p="0">Selesai</button></div>' +
       '<div class="gc-side me"><span class="gc-face"><img alt=""></span><span class="gc-hud"><span class="gc-who"></span><span class="gc-lp"><b></b><small>LP</small><span class="gc-lpbar"><i class="tr"></i><i class="fl"></i></span></span><span class="gc-hud-row"><span class="gc-left" aria-label="Jagoan tersisa"></span><span class="gc-starbar" aria-label="Bintang Tenaga"></span></span></span></div>' +
       '<button type="button" class="gc-btn ghost gc-quit" data-act="quit">Keluar</button>' +
       '</div></div>'
@@ -451,7 +451,9 @@
     if (!n) return
     var W0 = hand.clientWidth || innerWidth, cw = cards[0].offsetWidth || 90
     var MIN = n > 7 ? 48 : 58, fit = n > 1 ? W0 - 8 - (n - 1) * MIN : W0
-    if (n > 1 && cw > fit && fit > 20) { hand.style.fontSize = (parseFloat(getComputedStyle(hand).fontSize) * fit / cw).toFixed(2) + 'px'; cw = cards[0].offsetWidth }
+    // never below 75 %: a fit just over 20 px shrank the cards to a third or less (390x844 with the deck socket, a
+    // 210 px hand of 4 cards: 1 px names, K12); a tighter hand overlaps more instead
+    if (n > 1 && cw > fit && fit > 20) { hand.style.fontSize = (parseFloat(getComputedStyle(hand).fontSize) * Math.max(0.75, fit / cw)).toFixed(2) + 'px'; cw = cards[0].offsetWidth }
     // the outer cards tilt about a point below them and swing out ~12 % of their width: keep that inside the tray
     var span = Math.min(W0 - cw * 1.3 - 8, (n - 1) * cw * 0.92), step = n > 1 ? span / (n - 1) : 0
     for (var i = 0; i < n; i++) {
@@ -524,6 +526,10 @@
       }).join('')
       end.disabled = !on
       end.classList.toggle('tip', !!(on && !tip))
+      // PRD-87d deck socket: the cards still to draw; the hand's label carries the same number for screen readers
+      var dk = tray.querySelector('.gc-deck'), n = P.deck.length
+      if (dk) { dk.querySelector('b').textContent = n; dk.classList.toggle('empty', !n) }
+      hand.setAttribute('aria-label', (hand.getAttribute('aria-label') || '').replace(/, dek \d+ kartu$/, '') + ', dek ' + n + ' kartu')
       layoutHand(hand)
     })
     // the live seat's card is its attack button

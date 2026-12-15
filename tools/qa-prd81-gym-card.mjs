@@ -254,9 +254,11 @@ for (const size of SIZES) {
     worst.sw = Math.max(worst.sw, pr.sw); worst.emoji = worst.emoji || pr.emoji
     if (shots && !shotTable) { await page.screenshot({ path: `${shots}/${tag}-3-table.png` }); shotTable = true }
     if (layouts.length < 3) layouts.push(await straight(page))
-    // with HP 14 a K.O. of the child's jagoan is no longer certain in one duel: on the first size, from turn 4 on, the
+    // with HP 14 a K.O. of the child's jagoan is no longer certain in one duel: on the first size, from turn 2 on, the
     // gate sets its jagoan to 1 HP (2+ jagoan in hand) at the start of its turn, after the resting checks, so the next enemy hit makes the pick
-    if (first && !picks.length && st.turn >= 4) await page.evaluate(() => { const s = GymCard.state(), P = s.players[0]; if (P.active && P.hand.filter(i => GCEngine.def(s, i).cat === 'mon').length >= 2) { P.active.hp = 1; P.active.status.shield = 0 } })
+    // (from turn 4 the duel could end before the hand held 2 jagoan: CI v65.99q 390x844 picks []); only after the K9
+    // reload, because the wound lives in memory and the reload compares against the saved duel
+    if (first && !picks.length && resumed && st.turn >= 2) await page.evaluate(() => { const s = GymCard.state(), P = s.players[0]; if (P.active && P.hand.filter(i => GCEngine.def(s, i).cat === 'mon').length >= 2) { P.active.hp = 1; P.active.status.shield = 0 } })
     // K9 once: reload mid-duel, the duel resumes with the same state
     if (!resumed && st.turn >= 3) {
       resumed = true

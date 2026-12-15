@@ -188,6 +188,10 @@ for (const size of SIZES) {
     const r = await page.evaluate(PROBE)
     for (const k of Object.keys(colours)) colours[k].push(...r[k].map(x => size + ' ' + state + ' ' + x))
   })
+  // the opening turn is a coin toss: wait for the player's own turn before any measure,
+  // so the layout record and the tray laws read the same state every run (Selesai live, nothing animating)
+  await page.waitForFunction(() => { const e = document.querySelector('#gc-root .gc-tray:not(.top) .gc-end'); return e && !e.disabled && !GymCard.busy() }, { timeout: 30000 }).catch(() => {})
+  await sleep(500)
   if (process.env.QA_SHOTS && !RECORD) { fs.mkdirSync(process.env.QA_SHOTS, { recursive: true }); await page.screenshot({ path: path.join(process.env.QA_SHOTS, size + '-table.png') }) }
   const boxes = await page.evaluate(BOXES)
   if (RECORD) { record[size] = boxes; await page.close(); continue }
@@ -216,6 +220,45 @@ for (const size of SIZES) {
   })
   ok(!hud.bad.length, `M8h ${size}: HUD texts >= 4.5:1 on the stone plate: ${hud.bad.length} ${hud.bad.slice(0, 3).join(', ')}`)
   ok(hud.faces.length === 2 && hud.faces.every(f => [36, 40, 52, 64].includes(f.w) && !f.light), `M18 ${size}: portraits 36/40/52/64 px with no light ring ${JSON.stringify(hud.faces)}`)
+  // M16 (87d): no dead room in the tray: hand well + deck socket + Selesai cover >= 90 % of the tray's inner width,
+  // the socket shows the cards left to draw, and an arena slot stands on a pedestal (never a lined box)
+  const m16 = await page.evaluate(() => {
+    const t = document.querySelector('#gc-root .gc-tray:not(.top)'), cs = getComputedStyle(t), inner = t.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)
+    const w = q => { const e = t.querySelector(q); return e ? e.getBoundingClientRect().width : 0 }
+    const dk = t.querySelector('.gc-deck'), P = GymCard.state().players[+t.dataset.p]
+    const ped = [...document.querySelectorAll('#gc-root .gc-slot')].map(sl => { const b = getComputedStyle(sl, '::before'); return b.backgroundImage !== 'none' && getComputedStyle(sl).borderStyle.indexOf('dashed') < 0 })
+    return { pct: Math.round(100 * (w('.gc-hand') + w('.gc-deck') + w('.gc-end')) / inner), deck: !!dk && w('.gc-deck') >= 30, n: dk ? dk.textContent.trim() : '-', want: String(P.deck.length), well: (h => h.backgroundImage !== 'none' ? 'image' : h.backgroundColor)(getComputedStyle(t.querySelector('.gc-hand'))), ped }
+  })
+  ok(m16.pct >= 90 && m16.deck && m16.n === m16.want && m16.well !== 'rgba(0, 0, 0, 0)' && m16.ped.length === 2 && m16.ped.every(Boolean), `M16 ${size}: well + deck + Selesai = ${m16.pct} % of the tray, deck ${m16.deck} shows ${m16.n} of ${m16.want}, well ${m16.well}, pedestals ${m16.ped}`)
+  // M17: ornaments never take a tap, stone grain stays quiet (luminance spread <= .12 in a 64 px sample of the tray
+  // material), and the active card, its HP bar and Selesai are on top at their centres
+  const orn = await page.evaluate(() => {
+    const bad = []
+    for (const e of document.querySelectorAll('#gc-root .gc-table *')) for (const ps of ['::before', '::after']) {
+      const c = getComputedStyle(e, ps); if (c.content === 'none' || c.content === 'normal' || c.position !== 'absolute' || c.display === 'none') continue
+      if (c.pointerEvents !== 'none' && !e.closest('.gc-hand')) bad.push((e.className.baseVal ?? e.className).toString().split(' ')[0] + ps)
+    }
+    const top = [['.gc-slot.me .gk', '.gk'], ['.gc-slot.me .gc-hpbar', '.gc-hpbar'], ['.gc-tray:not(.top) .gc-end', '.gc-end']].map(([q, c]) => { const e = document.querySelector('#gc-root ' + q); if (!e) return q + ' missing'; const r = e.getBoundingClientRect(), hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return hit && hit.closest(c) === e ? null : q + ' under ' + (hit ? hit.className : 'nothing') }).filter(Boolean)
+    const t = getComputedStyle(document.querySelector('#gc-root .gc-tray')), g = document.createElement('div'); g.id = 'qa87-grain'
+    g.style.cssText = 'position:fixed;left:0;top:0;width:64px;height:64px;z-index:2147483000;background-color:' + t.backgroundColor + ';background-image:' + t.backgroundImage
+    document.body.appendChild(g)
+    return { bad: [...new Set(bad)], top }
+  })
+  const gpng = await page.screenshot({ encoding: 'base64', clip: { x: 0, y: 0, width: 64, height: 64 } })
+  const spread = await page.evaluate(async png => { document.getElementById('qa87-grain').remove(); const im = new Image(); im.src = 'data:image/png;base64,' + png; await im.decode(); const cv = document.createElement('canvas'); cv.width = im.width; cv.height = im.height; const cx = cv.getContext('2d'); cx.drawImage(im, 0, 0); const d = cx.getImageData(0, 0, im.width, im.height).data; const f = v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4 }; let lo = 1, hi = 0; for (let i = 0; i < d.length; i += 4) { const L = .2126 * f(d[i]) + .7152 * f(d[i + 1]) + .0722 * f(d[i + 2]); lo = Math.min(lo, L); hi = Math.max(hi, L) } return +(hi - lo).toFixed(3) }, gpng)
+  ok(!orn.bad.length && !orn.top.length && spread <= .12, `M17 ${size}: ornaments taking taps ${orn.bad.length} ${orn.bad.slice(0, 4).join(' ')}; covered ${orn.top.join(', ') || 0}; grain spread ${spread}`)
+  // M9 (87d, table): pressed and held, Selesai and Keluar drop >= 2 px and lose >= 2 px of lip; released, back in 300 ms
+  const shadowLip = sh => Math.max(0, ...sh.split(/,(?![^(]*\))/).filter(x => !/inset/.test(x)).map(x => (x.replace(/rgba?\([^)]*\)/, '').match(/-?[\d.]+px/g) || []).map(parseFloat)).filter(n => n.length >= 3 && n[0] === 0 && n[2] === 0 && n[1] > 0).map(n => n[1]))
+  const m9 = []
+  for (const q of ['.gc-tray:not(.top) .gc-end', '.gc-quit']) {
+    const read = () => page.evaluate(q => { const e = document.querySelector('#gc-root ' + q); if (!e || e.disabled) return null; const cs = getComputedStyle(e), r = e.getBoundingClientRect(); return { ty: cs.transform === 'none' ? 0 : new DOMMatrix(cs.transform).f, sh: cs.boxShadow, x: r.left + r.width / 2, y: r.top + r.height / 2 } }, q)
+    const rest = await read(); if (!rest) { m9.push(q + ' missing or off'); continue }
+    await page.mouse.move(rest.x, rest.y); await page.mouse.down(); await sleep(260); const down = await read()
+    await page.mouse.move(2, 2); await page.mouse.up(); await sleep(300); const after = await read()
+    const drop = down.ty - rest.ty, lip = shadowLip(rest.sh) - shadowLip(down.sh)
+    if (!(drop >= 2 && lip >= 2 && Math.abs(after.ty - rest.ty) < .5)) m9.push(`${q} drop ${drop.toFixed(1)} lip ${lip.toFixed(1)} back ${(after.ty - rest.ty).toFixed(1)}`)
+  }
+  ok(!m9.length, `M9 ${size}: Selesai and Keluar press down with their lip: ${m9.join('; ') || 'both'}`)
   // M7b: the K.O. pick row (narrow cards) keeps every name whole with the badges in place (CI 2026-12-15, 800x1280)
   const pk = await page.evaluate(async () => {
     if (!GymCard._pick) return ['no GymCard._pick']
