@@ -1002,6 +1002,88 @@ await law('N14', 'feedback: every control in 8.2 starts the written number of so
   return on.length + ' controls: sources as written, each changed the page within 100 ms; sound off 0'
 })
 
+// ---- PRD-88 88g: a fall that feels its distance ------------------------------------------------------------------
+const soundOn88 = () => page.evaluate(() => { localStorage.setItem('dunia-emosi-sound', 'on'); dispatchEvent(new StorageEvent('storage', { key: 'dunia-emosi-sound' })) })
+const tockSpy88 = () => page.evaluate(() => {
+  globalThis.__tocks = []
+  const start = AudioBufferSourceNode.prototype.start
+  AudioBufferSourceNode.prototype.start = function (...a) { globalThis.__tocks.push(performance.now()); return start.apply(this, a) }
+})
+// one 1x1 block floating 1 row (x 0) and one floating 4 rows (x 3), then Jatuh; every frame is sampled
+async function fallScene88(motion) {
+  await fresh(1000, 657)
+  await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: motion }])
+  await press('#stamp'); await tap(0, 1); await tap(3, -2)
+  await soundOn88(); await tockSpy88(); await sleep(300)
+  return page.evaluate(() => new Promise(done => {
+    const t0 = performance.now(), frames = []
+    globalThis.__tocks = []
+    document.getElementById('jatuh').click()
+    const step = () => {
+      const s = JSON.parse(render_game_to_text()), t = performance.now() - t0
+      frames.push({ t, falling: s.falling, landings: s.landings, squash: s.squash })
+      if (t < 1200) requestAnimationFrame(step); else done({ frames, tocks: globalThis.__tocks.map(x => x - t0) })
+    }
+    requestAnimationFrame(step)
+  }))
+}
+await law('N15', 'Jatuhkan: the 1-row block lands first (landings 1 before 2), the 4-row block by 440 ms, the whole fall with squash <= 720 ms, squash > 0 after a landing, 2 tocks >= 80 ms apart', async () => {
+  const { frames, tocks } = await fallScene88('no-preference')
+  const at = n => (frames.find(f => f.landings >= n) || {}).t
+  const l1 = at(1), l2 = at(2), end = (frames.find(f => f.t > (l2 || 0) && !f.falling && !f.squash) || {}).t, squashed = frames.some(f => f.squash > 0)
+  need(l1 !== undefined && l2 !== undefined && l1 < l2, 'landings over time: 1 at ' + l1 + ', 2 at ' + l2)
+  need(l1 >= 180 && l1 <= 290 && l2 >= 400 && l2 <= 520, 'landing times ' + Math.round(l1) + ' / ' + Math.round(l2) + ' ms (want about 220 / 440)')
+  need(end !== undefined && end <= 720, 'fall and squash end at ' + end)
+  need(squashed, 'squash never above 0')
+  need(tocks.length === 2 && tocks[1] - tocks[0] >= 80, 'tocks at ' + tocks.map(Math.round).join(', '))
+  return 'landings at ' + Math.round(l1) + ' and ' + Math.round(l2) + ' ms, all still at ' + Math.round(end) + ' ms, tocks at ' + tocks.map(Math.round).join(' and ') + ' ms'
+})
+
+await law('N23', 'reduced motion: the fall is instant, no squash, one tock; no endless animation on the page, the Karya dialog has no animation; a press still goes down 3 px', async () => {
+  const { frames, tocks } = await fallScene88('reduce')
+  const moving = frames.filter(f => f.falling || f.squash)
+  need(!moving.length, moving.length + ' frames still falling or squashing (first ' + JSON.stringify(moving[0]) + ')')
+  need(tocks.length === 1, tocks.length + ' tocks (want 1)')
+  const endless = await page.evaluate(() => document.getAnimations().filter(a => a.effect?.getTiming().iterations === Infinity).length)
+  need(endless === 0, endless + ' endless animations')
+  await pressRaw('#save'); await sleep(50)
+  const dlg = await page.evaluate(() => document.querySelector('dialog[open]')?.getAnimations({ subtree: true }).filter(a => a.playState === 'running').length ?? -1)
+  need(dlg === 0, 'Karya dialog: ' + dlg + ' running animations')
+  await page.evaluate(() => { for (const d of document.querySelectorAll('dialog[open]')) d.close() })
+  const b = await page.$eval('#grid', e => { const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2] })
+  const y0 = await page.$eval('#grid', e => e.getBoundingClientRect().top)
+  await page.mouse.move(b[0], b[1]); await page.mouse.down(); await sleep(160)   // as N6: headless touch does not set :active
+  const y1 = await page.$eval('#grid', e => e.getBoundingClientRect().top)
+  await page.mouse.up()
+  need(y1 - y0 >= 2.5, 'press moved ' + (y1 - y0).toFixed(1) + ' px')
+  return 'instant fall, 0 squash frames, 1 tock, 0 endless animations, Karya still, press ' + (y1 - y0).toFixed(1) + ' px'
+})
+
+// ---- N26: the eye. Only with QA_SHOTS=<dir>: 3 sizes x 8 states (+ night at 390x844) saved for a person to look at
+if (process.env.QA_SHOTS) await law('N26', 'screenshots: 3 sizes x 8 states and night at 390x844, saved to QA_SHOTS', async () => {
+  const dir = process.env.QA_SHOTS, saved = []
+  fs.mkdirSync(dir, { recursive: true })
+  const shot = async name => { const f = path.join(dir, name + '.png'); await page.screenshot({ path: f }); saved.push(f) }
+  const closeAll = () => page.evaluate(() => { for (const d of document.querySelectorAll('dialog[open]')) d.close() })
+  for (const [w, h] of [[390, 844], [844, 390], [1280, 800]]) {
+    const k = w + 'x' + h
+    await fresh(w, h); await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'no-preference' }]); await sleep(500)
+    await page.evaluate(() => { localStorage.setItem('bengkel-balok-guided', '') }); await shot(k + '-1-first')
+    await shot(k + '-2-guide')
+    for (const [x, y] of [[0, 2], [1, 2], [0, 1], [1, 1], [0, 0]]) await tap(x, y)
+    await sleep(300); await shot(k + '-3-building')
+    await press('#erase'); await sleep(200); await shot(k + '-4-erase')
+    await press('#stamp'); await tap(3, -2); await tap(4, -1)
+    await page.evaluate(() => document.getElementById('jatuh').click()); await sleep(260); await shot(k + '-5-falling')
+    await sleep(600)
+    await pressRaw('#catalogue'); await sleep(400); await shot(k + '-6-catalogue'); await closeAll()
+    await pressRaw('#save'); await sleep(400); await shot(k + '-7-karya'); await closeAll()
+    await pressRaw('#wajah'); await sleep(400); await shot(k + '-8-wajah'); await closeAll()
+    if (w === 390) { await pressRaw('#night'); await sleep(300); await shot(k + '-9-night'); await pressRaw('#save'); await sleep(400); await shot(k + '-10-night-karya'); await closeAll() }
+  }
+  return saved.length + ' pictures in ' + dir
+})
+
 await browser.close()
 const failed = results.filter(([, ok]) => !ok).length
 console.log((failed ? 'FAIL ' : 'PASS ') + 'qa-prd88-bengkel-material: ' + (results.length - failed) + '/' + results.length + (errors.length ? ' | errors: ' + errors.slice(0, 3).join(' ; ') : ''))

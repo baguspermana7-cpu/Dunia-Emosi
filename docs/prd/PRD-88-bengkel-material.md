@@ -1519,3 +1519,28 @@ Catatan gate: N14 menghitung `start` pada `AudioScheduledSourceNode` dan `AudioB
 
 Perbaikan ikutan: pilihan emas di dialog (88e) kini punya `background-color: var(--gc-gold-2)` di bawah lapisannya.
 Gate K13 (`qa-prd82`) membaca warna dasar; tanpa itu tab terpilih terbaca 2,32 di v66.0. Sesudahnya 19/19.
+
+## 25. Hasil 88g Jatuh (v66.0c)
+
+Yang dikerjakan (8.7; `core.settle` tidak berubah, satu langkah urungkan tetap):
+- Waktu jatuh per stempel `220 ms x sqrt(baris)`, paling lama 600 ms; gerak tetap `k * k` dan `translate`.
+- Mendarat: balok memampat 120 ms dari kakinya (`scale(1.06, .9)`, kembali dengan `ease`); wajah ikut karena satu
+  stempel.
+- Debu: 4 kotak kecil `--bb-wood-hi` alpha 0,6 dari kedua kaki, 260 ms (`addFx` jenis `dust`).
+- Bunyi: satu `tock` per waktu mendarat (pendaratan dalam 30 ms digabung), kekuatan `0,5 + 0,1 x baris` paling
+  banyak 1. Nada 262 saat diketuk tetap.
+- `render_game_to_text`: `falling` 1 selama ada stempel di udara, `landings` jumlah pendaratan pada ketukan terakhir,
+  `squash` jumlah stempel yang sedang memampat.
+- Gerak dikurangi: langsung, tanpa pampat dan debu, satu `tock` (sebelumnya tanpa tock).
+
+| Hukum | Hasil | Merah dulu (v66.0b) |
+|---|---|---|
+| N15 | balok 1 baris dan 4 baris: mendarat 236 dan 452 ms, semua diam 569 ms, tock 228 dan 443 ms | `landings` tidak ada (semua mendarat 420 ms bersama) |
+| N21 | 13 balok jatuh 1 baris, CPU 4x: JS bingkai p95 3,4 ms, terpanjang 7,4 ms | (tetap hijau) |
+| N23 | gerak dikurangi: jatuh langsung, 0 bingkai pampat, 1 tock, 0 animasi tanpa akhir, dialog Karya diam, tekan 3 px | 0 tock |
+
+N26 (mata): `QA_SHOTS=<dir> node tools/qa-prd88-bengkel-material.mjs` menyimpan 26 gambar (3 ukuran x 8 keadaan, plus
+malam dan Karya malam di 390x844). Dilihat sendiri: panduan dengan jari dan cincin emas, petunjuk Hapus, angka 5 dan
+"Persegi 2 x 2 = 4", balok di udara saat jatuh (1280x800), Katalog, Karya, Wajah siang dan malam. Temuan: di 390x844
+ketukan gate di sel (3, -2) jatuh di luar kertas yang sempit, jadi gambar "jatuh" di ukuran itu tidak menampilkan
+balok di udara; ini batas adegan gate, bukan cacat permainan. Dengan 88g, N1-N26 hijau; PRD-88 selesai.

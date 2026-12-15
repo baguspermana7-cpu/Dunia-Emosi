@@ -11,7 +11,7 @@
   const SAVE_KEY = 'bengkel-balok-v1'
   const SLOT_COUNT = 3
   const ZOOM_MIN = 12, ZOOM_MAX = 72
-  const POP_MS = 160, FADE_MS = 140, GLIDE_MS = 180, BLINK_EVERY = 4200, BLINK_MS = 160, SETTLE_MS = 110, FALL_MS = 420, FX_MS = 260, TWEEN_MS = 140, CHIP_MS = 1100
+  const POP_MS = 160, FADE_MS = 140, GLIDE_MS = 180, BLINK_EVERY = 4200, BLINK_MS = 160, SETTLE_MS = 110, FALL_MS = 420, SQUASH_MS = 120, FX_MS = 260, TWEEN_MS = 140, CHIP_MS = 1100
   const calm = matchMedia('(prefers-reduced-motion: reduce)')
   const born = new WeakMap()   // stamp -> time it was placed (for the pop)
   const drawAssets = new Map()
@@ -30,7 +30,7 @@
   let pattern = 0, living = [], alive = new Set(), hops = new WeakMap(), gaze = null, liveRaf = 0
   // PRD-82: face tool state. selectedFace is a stamp object (stamps are replaced, never edited, so it is re-found after every edit)
   let selectedFace = null, pendingFace = null, mixParts = { eye: 'round', mouth: 'smile', brow: 'raised', topper: 'none', cheek: 'blush' }
-  let fx = [], settle = null, fall = null, towerChip = null, tween = null, handleKey = ''
+  let fx = [], settle = null, fall = null, lastFall = null, towerChip = null, tween = null, handleKey = ''
 
   const icons = {
     home: 'M3 11l9-7 9 7M6 10v10h12V10m-8 10v-6h4v6',
@@ -185,12 +185,13 @@
   // and when Malam is toggled, never per frame
   let GOLD = '#f59e0b', SKY = '#2f86d6', GREEN = '#22c55e', ROSE = '#ff7d94'
   const MOUTH = '#7a1730'
-  const PAINT = { paper: '#fbf1dc', line: '#e7d8b8', groundLine: '#8a5a33', groundFill: 'rgba(138, 90, 51, .16)', medalRim: '#6e4b0a' }
+  const PAINT = { paper: '#fbf1dc', line: '#e7d8b8', groundLine: '#8a5a33', groundFill: 'rgba(138, 90, 51, .16)', medalRim: '#6e4b0a', dust: '#a8743f' }
   function paint() {
     const cs = getComputedStyle(document.documentElement), v = name => cs.getPropertyValue(name).trim()
     if (!v('--bb-paper')) return PAINT   // the token sheet did not load: keep the built-in values
     PAINT.paper = v('--bb-paper'); PAINT.line = v('--bb-paper-line'); PAINT.groundLine = v('--bb-ground-line'); PAINT.groundFill = v('--bb-ground-fill')
     PAINT.medalRim = v('--gc-gold-4') || PAINT.medalRim   // PRD-88 8.8: the falling medal's rim is dark gold, not ink
+    PAINT.dust = v('--bb-wood-hi') || PAINT.dust
     GOLD = v('--bb-fx-gold'); ROSE = v('--bb-fx-rose'); GREEN = v('--bb-fx-green'); SKY = v('--bb-fx-sky')
     return PAINT
   }
@@ -880,6 +881,14 @@
   }
   document.addEventListener('visibilitychange', () => live())
   calm.addEventListener('change', () => { live(); render() })
+  function drawSquash(stamp, sx, sy) {
+    const z = camera.zoom, w = Math.max(...stamp.cells.map(cell => cell[0])) + 1, h = Math.max(...stamp.cells.map(cell => cell[1])) + 1
+    const fx0 = camera.x + (stamp.x + w / 2) * z, fy0 = camera.y + (stamp.y + h) * z
+    ctx.save()
+    ctx.translate(fx0, fy0); ctx.scale(sx, sy); ctx.translate(-fx0, -fy0)
+    drawStamps(ctx, [stamp], camera)
+    ctx.restore()
+  }
   function drawScaled(stamp, scale, alpha) {
     const z = camera.zoom, w = Math.max(...stamp.cells.map(cell => cell[0])) + 1, h = Math.max(...stamp.cells.map(cell => cell[1])) + 1
     const cx = camera.x + (stamp.x + w / 2) * z, cy = camera.y + (stamp.y + h / 2) * z
@@ -999,6 +1008,14 @@
           ctx.translate(camera.x + (e.x + ox) * z + Math.cos(angle) * reach, camera.y + (e.y + oy) * z + Math.sin(angle) * reach)
           ctx.rotate(Math.PI / 4); ctx.fillStyle = [GOLD, GREEN, SKY, ROSE][i % 4]; ctx.fillRect(-size, -size, size * 2, size * 2)
           ctx.restore()
+        }
+      } else if (e.kind === 'dust') {   // PRD-88 8.7: 4 small wood-coloured squares puff out from both feet
+        if (calmly) { ctx.restore(); continue }
+        ctx.globalAlpha = .6 * (1 - k); ctx.fillStyle = PAINT.dust
+        const foot = camera.y + (e.y + e.h) * z, size = Math.max(2, z * .07)
+        for (let i = 0; i < 4; i++) {
+          const side = i < 2 ? -1 : 1, px = camera.x + (e.x + (side < 0 ? 0 : e.w)) * z + side * (4 + (i % 2 ? 10 : 4) * f) * z / 40
+          ctx.fillRect(px - size / 2, foot - size - (i % 2 ? 6 : 3) * f * z / 40, size, size)
         }
       } else if (!calmly) {
         const n = e.kind === 'burst' ? 14 : 7
@@ -1161,14 +1178,19 @@
     drawShadows(state.stamps)
     const present = new Set(state.stamps), lift = liftedNow(now), lifted = lift ? [...lift.set].filter(stamp => present.has(stamp)) : []
     const popping = state.stamps.filter(stamp => now - (born.get(stamp) ?? -1e9) < POP_MS)
-    if (fall && now - fall.t >= FALL_MS) fall = null
-    const dropping = fall ? state.stamps.filter(stamp => fall.dy.has(stamp)) : []
-    const skip = new Set(popping.concat(lifted, dropping))
+    if (fall && now - fall.t >= fall.end) fall = null
+    const dropping = fall ? state.stamps.filter(stamp => fall.dur.has(stamp) && now - fall.t < fall.dur.get(stamp)) : []
+    const squashing = fall ? state.stamps.filter(stamp => fall.dur.has(stamp) && now - fall.t >= fall.dur.get(stamp) && now - fall.t < fall.dur.get(stamp) + SQUASH_MS) : []
+    const skip = new Set(popping.concat(lifted, dropping, squashing))
     drawStamps(ctx, skip.size || alive.size ? state.stamps.filter(stamp => !skip.has(stamp) && !alive.has(stamp)) : state.stamps, camera)
     for (const body of living) drawBody(body, now, skip)
     if (dropping.length) {   // PRD-86: the fall is a translate only, accelerating like a dropped block
-      const k = Math.min(1, (now - fall.t) / FALL_MS), left = 1 - k * k
-      for (const stamp of dropping) { ctx.save(); ctx.translate(0, -fall.dy.get(stamp) * camera.zoom * left); drawStamps(ctx, [stamp], camera); ctx.restore() }
+      // PRD-88 8.7: each stamp falls for 220 ms x sqrt(rows), at most 600 ms, still accelerating
+      for (const stamp of dropping) { const k = Math.min(1, (now - fall.t) / fall.dur.get(stamp)), left = 1 - k * k; ctx.save(); ctx.translate(0, -fall.dy.get(stamp) * camera.zoom * left); drawStamps(ctx, [stamp], camera); ctx.restore() }
+    }
+    for (const stamp of squashing) {   // landed: squashes 120 ms from its foot, then eases back to its own shape
+      const back = 1 - ease((now - fall.t - fall.dur.get(stamp)) / SQUASH_MS)
+      drawSquash(stamp, 1 + .06 * back, 1 - .1 * back)
     }
     for (const stamp of popping) drawScaled(stamp, .6 + .4 * ease((now - born.get(stamp)) / POP_MS), 1)
     if (lifted.length) drawLifted(lift, lifted)
@@ -1639,12 +1661,30 @@
   function dropAll() {
     const before = state, next = core.settle(state)
     if (next === before) { notice('Semua balok sudah berdiri'); say('Semua balok sudah berdiri.'); return }
-    if (!reduced()) {
-      const dy = new Map()
-      next.stamps.forEach((stamp, i) => { if (stamp.y !== before.stamps[i].y) dy.set(stamp, stamp.y - before.stamps[i].y) })
-      fall = { t: performance.now(), dy }
-      kick(FALL_MS)
-      setTimeout(() => tock(.8), FALL_MS)
+    const dy = new Map()
+    next.stamps.forEach((stamp, i) => { if (stamp.y !== before.stamps[i].y) dy.set(stamp, stamp.y - before.stamps[i].y) })
+    const rowsMost = Math.max(0, ...dy.values()), strength = rows => Math.min(1, .5 + .1 * rows)
+    if (!reduced() && dy.size) {
+      // PRD-88 8.7: the time to fall grows with the distance; landings within 30 ms share one tock
+      const dur = new Map([...dy].map(([stamp, rows]) => [stamp, Math.min(600, 220 * Math.sqrt(rows))]))
+      const longest = Math.max(...dur.values())
+      fall = lastFall = { t: performance.now(), dy, dur, end: longest + SQUASH_MS }
+      const order = [...dur].sort((a, b) => a[1] - b[1]), groups = []
+      for (const [stamp, ms] of order) {
+        const g = groups.at(-1)
+        if (g && ms - g.ms <= 30) { g.stamps.push(stamp) } else groups.push({ ms, stamps: [stamp] })
+      }
+      for (const g of groups) setTimeout(() => {
+        tock(strength(Math.max(...g.stamps.map(stamp => dy.get(stamp)))))
+        for (const stamp of g.stamps) {
+          const w = Math.max(...stamp.cells.map(cell => cell[0])) + 1, h = Math.max(...stamp.cells.map(cell => cell[1])) + 1
+          addFx('dust', stamp.x, stamp.y, w, h)
+        }
+      }, g.ms)
+      kick(fall.end)
+    } else if (dy.size) {   // reduced motion: straight to rest, one tock
+      lastFall = { t: performance.now() - 1e6, dy, dur: new Map([...dy].map(([stamp]) => [stamp, 0])), end: 0 }
+      tock(strength(rowsMost))
     }
     change(next)
     tone(262)
@@ -2640,7 +2680,10 @@
   }
   globalThis.render_game_to_text = () => JSON.stringify({
     camera, cursor: cursor(), ghost: preview(), stamps: state.stamps, active: chosen()?.key,
-    falling: fall ? 1 : 0, ground: core.GROUND_Y, medal: medal ? 1 : 0, celebrated, fading: gone.length, lifting: !!sheetDrag?.on,
+    ...(() => {   // PRD-88 8.7: falling while any stamp is still in the air; landings so far on the last tap; stamps squashing now
+      const at = performance.now() - (lastFall ? lastFall.t : 0), d = lastFall ? [...lastFall.dur.values()] : []
+      return { falling: fall && d.some(ms => at < ms) ? 1 : 0, landings: d.filter(ms => at >= ms).length, squash: fall ? d.filter(ms => at >= ms && at < ms + SQUASH_MS).length : 0 }
+    })(), ground: core.GROUND_Y, medal: medal ? 1 : 0, celebrated, fading: gone.length, lifting: !!sheetDrag?.on,
     faces: state.stamps.filter(stamp => stamp.vector === 'face-custom').map(stamp => {
       const a = faceState(stamp, performance.now())
       return { x: stamp.x, y: stamp.y, scale: stamp.scale || 1, flip: !!stamp.flip, parts: stamp.parts, blink: Math.round(a.blink * 1000) / 1000, pupil: Math.round(a.pupil * 1000) / 1000, open: Math.round(a.open * 1000) / 1000, brow: a.brow, mood: a.mood,
