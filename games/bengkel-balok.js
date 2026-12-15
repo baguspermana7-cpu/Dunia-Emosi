@@ -716,7 +716,7 @@
     let t = tiles.get(key)
     if (t) return t
     if (tiles.size > 600) tiles.clear()
-    const r = Math.min(3, devicePixelRatio || 1), n = Math.ceil((z + .25) * r)
+    const r = Math.min(2, devicePixelRatio || 1), n = Math.ceil((z + .25) * r)   // PRD-88 8.11: DPR <= 2
     t = document.createElement('canvas'); t.width = t.height = n
     const g = t.getContext('2d'), bev = Math.max(1.5, z * .13)
     g.scale(r, r)
@@ -1107,6 +1107,8 @@
     }
   }
 
+  const shown = {}
+  function setText(id, text) { if (shown[id] !== text) { shown[id] = text; $(id).textContent = text } }
   function render() {
     const now = performance.now()
     if (glide) {
@@ -1162,16 +1164,17 @@
       ctx.strokeRect(camera.x + (selectedFace.x + .5 - scale / 2) * z - 3, camera.y + (selectedFace.y + .5 - scale / 2) * z - 3, scale * z + 6, scale * z + 6)
       ctx.setLineDash([])
     }
-    $('coords').textContent = point.x + ', ' + point.y
+    // PRD-88 8.11: the read-out is written only when its text changes (each write cost a style recalc per frame)
+    setText('coords', point.x + ', ' + point.y)
     const group = groups.find(cells => cells.some(cell => cell.x === point.x && cell.y === point.y))
-    $('count').textContent = group ? group.length + ' kotak' : ''
-    $('stamp-name').textContent = tool === 'face' ? 'Wajah' + (pendingFace ? ': ' + pendingFace.name : '') : toolNames[tool] || chosen()?.name || 'Memuat katalog'
+    setText('count', group ? group.length + ' kotak' : '')
+    setText('stamp-name', tool === 'face' ? 'Wajah' + (pendingFace ? ': ' + pendingFace.name : '') : toolNames[tool] || chosen()?.name || 'Memuat katalog')
     updateHandle()
   }
 
   // legacy faces blink and every face changes mood: redraw only when one of those changes
   setInterval(() => {
-    if (document.hidden) return
+    if (document.hidden || !state.stamps.some(isFace)) return   // PRD-88 8.11: no face, no work
     const now = performance.now()
     const key = state.stamps.filter(stamp => isFace(stamp)).map(stamp => stamp.vector === 'face-custom' ? faceState(stamp, now).mood : !reduced() && shutNow(stamp) ? 'shut' : '').join(' ')
     if (key !== blinkKey) { blinkKey = key; render() }
@@ -1188,7 +1191,7 @@
       camera.zoom = clamp(Math.round(Math.min(width, height) / 9), 26, 52)
       $('zoom').value = $('zoom-value').value = camera.zoom
     }
-    const ratio = devicePixelRatio || 1
+    const ratio = Math.min(2, devicePixelRatio || 1)   // PRD-88 8.11: a DPR 3 phone drew 3x3 pixels per CSS pixel each frame
     canvas.width = Math.round(width * ratio)
     canvas.height = Math.round(height * ratio)
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0)

@@ -71,7 +71,8 @@
   }
   function tick () {
     if (!btn) return
-    if (ownVisible()) { btn.hidden = true; return }
+    // PRD-88 88b: write only on a change; setting hidden again every 300 ms cost a style recalc each time (13 in 4 s)
+    if (ownVisible()) { if (!btn.hidden) btn.hidden = true; return }
     copy()
     if (btn.hidden) btn.hidden = false
     place()

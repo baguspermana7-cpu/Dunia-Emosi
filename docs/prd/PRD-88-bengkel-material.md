@@ -1367,3 +1367,26 @@ Hukum (`qa-prd88-bengkel-material`, `QA_ONLY` memilih hukum):
 
 N10 (rekaman tata letak) belum direkam. 88a tidak mengubah tata letak. Rekaman dibuat di awal 88c, fase pertama yang
 menggeser kotak.
+
+## 20. Hasil 88b Performa (v65.99x)
+
+Perubahan:
+- `render()` menulis `#coords`, `#count`, `#stamp-name` hanya bila teksnya berubah (`setText`).
+- Kanvas utama dan ubin sel memakai `devicePixelRatio` paling besar 2.
+- Interval kedip 60 ms tidak bekerja bila tidak ada wajah.
+- Sumber hitung gaya saat diam ternyata `games/data/page-mute.js`, bukan Bengkel. Tombol suara bersama menulis
+  `hidden = true` setiap 300 ms walau sudah tersembunyi, dan setiap tulis atribut memicu hitung gaya (13 dalam 4
+  detik pada adegan kosong). Kini atribut hanya ditulis bila berubah. Perbaikan ini berlaku untuk semua game.
+
+Tidak dibuat: cache lapisan diam (8.11 butir 2). Kerja diam sudah jauh di bawah batas tanpa cache, sedangkan cache
+membawa risiko balok basi (bagian 13).
+
+| Hukum | Hijau | Merah |
+|---|---|---|
+| N20 | 39 kotak + 1 wajah: CPU 1x 21-28 ms/dtk, CPU 4x 95-200 ms/dtk, 0 layout, 0 hitung gaya dalam 4 dtk (median 3) | kode lama: 14 hitung gaya dalam 4 dtk |
+| N21 | 13 balok jatuh 1 baris, CPU 4x: JS per bingkai p95 4,9 ms, terpanjang 45 ms (median 3); kanvas di DPR 3 = 2,00x lebar CSS | kode lama: 3,00x |
+
+Batas jujur: N21 mengukur JS per bingkai, bukan jarak bingkai. Jarak bingkai headless p95 50 ms, dengan bingkai
+terpanjang 100-283 ms. Angka itu didominasi raster perangkat lunak (lihat 18.9) dan dilaporkan saja, tidak menjadi
+syarat lulus. Hukum PRD menulis p95 jarak bingkai <= 34 ms. Itu baru bisa diukur di tablet sungguhan (adb belum
+tersambung).

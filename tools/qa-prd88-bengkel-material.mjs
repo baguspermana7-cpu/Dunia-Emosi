@@ -519,6 +519,56 @@ await law('N25', 'night: no navy surface (>= 600 px2, L <= 25 %, hue 200-250, sa
   return '0 navy surfaces at night'
 })
 
+// ---- PRD-88 88b: performance ------------------------------------------------------------------------------------
+async function scene39() {   // 39 boxes + 1 living character with a face, as in section 2.7
+  await fresh()
+  await press('#stamp')
+  for (let y = 2; y >= -2; y--) for (let x = -4; x <= 3; x++) if (!(x === 3 && y === -2)) await tap(x, y)
+  await giveFace(-4, 2)
+  await press('#stamp')
+}
+await law('N20', 'idle: 39 boxes + 1 face, CPU 4x <= 350 ms work a second, CPU 1x <= 120 ms; <= 2 layouts and <= 8 style recalcs in 4 s (median of 3)', async () => {
+  await scene39()
+  const cdp = await page.target().createCDPSession()
+  await cdp.send('Performance.enable')
+  const m = async () => Object.fromEntries((await cdp.send('Performance.getMetrics')).metrics.map(x => [x.name, x.value]))
+  const win = async ms => { const a = await m(); await sleep(ms); const b = await m(); return { work: (b.TaskDuration - a.TaskDuration) * 1000 / (ms / 1000), layout: b.LayoutCount - a.LayoutCount, style: b.RecalcStyleCount - a.RecalcStyleCount } }
+  const med = xs => xs.slice().sort((a, b) => a - b)[1]
+  try {
+    await sleep(1200)
+    const n1 = [await win(4000), await win(4000), await win(4000)]
+    await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 }); await sleep(800)
+    const n4 = [await win(3000), await win(3000), await win(3000)]
+    const r = { w1: med(n1.map(x => x.work)), w4: med(n4.map(x => x.work)), layout: med(n1.map(x => x.layout)), style: med(n1.map(x => x.style)) }
+    const txt = 'CPU 1x ' + Math.round(r.w1) + ' ms/s, CPU 4x ' + Math.round(r.w4) + ' ms/s, ' + r.layout + ' layouts and ' + r.style + ' style recalcs in 4 s (medians)'
+    need(r.w4 <= 350 && r.w1 <= 120 && r.layout <= 2 && r.style <= 8, txt)
+    return txt
+  } finally { await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 }) }
+})
+
+await law('N21', 'falling: 13 blocks fall one row at CPU 4x, frame JS p95 <= 24 ms and longest <= 50 ms (median of 3); frame gaps reported; at DPR 3 the canvas is <= 2x its CSS width', async () => {
+  const runs = []
+  for (let i = 0; i < 3; i++) {
+    await fresh()
+    await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'no-preference' }])
+    await press('#stamp')
+    for (let x = -6; x <= 6; x++) await tap(x, 1)
+    const cdp = await page.target().createCDPSession()
+    await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 }); await sleep(600)
+    await page.evaluate(() => { const raf = window.requestAnimationFrame.bind(window); window.__cb = []; window.__gap = []; let last = 0; window.requestAnimationFrame = f => raf(t => { if (last) window.__gap.push(t - last); last = t; const a = performance.now(); f(t); window.__cb.push(performance.now() - a) }) })
+    await press('#jatuh'); await sleep(900)
+    runs.push(await page.evaluate(() => { const q = (d, p) => { d = d.slice().sort((a, b) => a - b); return d[Math.min(d.length - 1, Math.floor(d.length * p))] || 0 }; return { p95: q(window.__cb, .95), max: Math.max(0, ...window.__cb), gap95: q(window.__gap, .95), gapMax: Math.max(0, ...window.__gap), n: window.__cb.length } }))
+    await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 })
+  }
+  const med = k => runs.map(r => r[k]).sort((a, b) => a - b)[1]
+  await page.setViewport({ width: 1280, height: 800, deviceScaleFactor: 3, hasTouch: true }); await page.goto(url); await page.waitForFunction(() => globalThis.render_game_to_text); await sleep(300)
+  const ratio = await page.evaluate(() => { const c = document.getElementById('world'); return c.width / c.getBoundingClientRect().width })
+  await page.setViewport({ width: 1000, height: 657, deviceScaleFactor: 1, hasTouch: true })
+  const txt = 'frame JS p95 ' + med('p95').toFixed(1) + ' ms, longest ' + med('max').toFixed(1) + ' ms; frame gaps p95 ' + med('gap95').toFixed(0) + ' ms, longest ' + med('gapMax').toFixed(0) + ' ms (' + med('n') + ' frames); canvas at DPR 3 = ' + ratio.toFixed(2) + 'x its CSS width'
+  need(med('n') >= 5 && med('p95') <= 24 && med('max') <= 50 && ratio <= 2.01, txt)
+  return txt
+})
+
 await browser.close()
 const failed = results.filter(([, ok]) => !ok).length
 console.log((failed ? 'FAIL ' : 'PASS ') + 'qa-prd88-bengkel-material: ' + (results.length - failed) + '/' + results.length + (errors.length ? ' | errors: ' + errors.slice(0, 3).join(' ; ') : ''))
