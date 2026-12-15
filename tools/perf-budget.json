@@ -1,6 +1,6 @@
 {
  "note": "PRD-33 budget baseline. A number may fall, a rise of more than 5 % fails (tools/qa-perf-budget.mjs). Rewrite with QA_UPDATE=1.",
- "measured": "2026-11-20",
+ "measured": "2026-12-15",
  "tolerance": 0.05,
  "pages": {
   "games/ayo-berhitung.html": {
@@ -148,10 +148,10 @@
    "dom": 668
   },
   "index.html": {
-   "bytes": 6674757,
-   "req": 157,
-   "audio": 4923490,
-   "dom": 1972
+   "bytes": 2043620,
+   "req": 168,
+   "audio": 0,
+   "dom": 2027
   }
  }
 }

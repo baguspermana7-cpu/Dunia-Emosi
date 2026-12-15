@@ -1039,3 +1039,49 @@ Tidak berubah (dibuktikan dengan `git diff` kosong): `games/gc-engine.js`, `game
 Dipakai ulang: `texture()` + `games/vendor/fastnoiselite/` (butiran), `layoutHand`, `hpBar`, `lpTo`, `sweep`,
 `banner`, `cutIn`, `coin`, `faceFit`, `AVATARS`, pemindai pita hue `qa-prd74-shell-palette.mjs`, metode kontras
 `qa-game-a11y.mjs`, `qa-white-outline.mjs`, pola `--u-lit/--u-rim` PRD-76.
+
+## 17. Hasil 87a (v65.99o, 2026-12-15)
+
+Gate `tools/qa-prd87-material.mjs`, 6 ukuran (390x844, 844x390, 800x1280, 1280x800, 1000x656, 320x568), ketukan nyata
+dari layar mode sampai meja diam.
+
+| Hukum | Kode lama (v65.99n) | Kode baru |
+|---|---|---|
+| M1 token | 92 dari 95 token hilang; 18 `--gc-type-*` tidak ada | 95/95; `--gc-type-*` = `TYPE_COLOR` |
+| M2 violet | data: Racun `#8E44AD`, Hantu `#5D4E8C`, Naga `#5B3FD1`, Gelap `#4A4058`; 8 permukaan (paket tim, kartu gym, chip tipe) | 0 |
+| M3 dongker | 12 permukaan (`.gk-head`, `.gk-atk`, `.gc-vs`, pelat bintang/kunci kartu gym, isian paket) | 0 (pelat jadi pernis `--gc-lacquer`) |
+| M4 hijau neon | 2 (`#9BEA5B` kaki kartu) | 0 |
+| M5 garis putih | 43 (cincin paket, chip tipe, centang paket, koin, kartu gym) | 0 |
+| M10 hover | 0 selector; mutasi `.gc-btn:hover` -> gagal | 0 |
+| M11 gerak dikurangi | `gkGlare` tanpa henti | 0 |
+| M12 animasi bayangan/filter | `tyZap` | 0; bayangan kartu diam tidak berubah |
+| M13 lapisan (390x844) | 40 animasi, 15 blend, 7 filter, 3 elemen > 4 lapisan, 9 blend di tangan | 10 animasi, 6 blend, 6 filter, 0, 0 |
+| M15 tata letak | rekaman dibuat dari kode lama | 6/6 ukuran dalam 6 px; mutasi `.gc-slot.me` 20 px -> gagal |
+
+M14 (bukan bagian CI, `QA_PERF=1`, 390x844, tiga jalan bergantian lama/baru di menit yang sama, median):
+CPU 1x lama 84 frame / p95 100 ms, baru 107 frame / p95 67 ms. CPU 4x lama 26 frame, baru 25 frame (rentang
+10-36, bising). Target tabel 10 (180 frame / 40 ms) belum tercapai di headless; profil sebelumnya menunjukkan waktu
+habis di rasterisasi perangkat lunak ("(program)"), bukan JS. Kode baru tidak lebih buruk dari lama.
+
+Perubahan:
+- Blok token 95 nilai (bagian 5) di `#gm-mode, #gc-root, .gk`.
+- `TYPE_COLOR` Racun `#8A2D5F`, Hantu `#2D5F63`, Naga `#136B4F`, Gelap `#3E3631`; `SUP_COLOR.skip` `#3F68A8`.
+- Pelat dongker kartu, tombol jurus, versus, pelat bintang dan kunci kartu gym, isian paket menjadi pernis.
+- Garis putih diganti token bevel; holo tanpa violet dan neon.
+- Bayangan kartu statis (4 lapisan); orbit cahaya hanya pada kartu arena dan overlay.
+- Kartu di tangan datar: tanpa lapisan cahaya, spekular, holo, kilau, dan drop-shadow gambar.
+- Kilau `gkGlare` berhenti saat gerak dikurangi.
+
+Regresi: `qa-prd81-gym-card` 185/0 (5 ukuran, screenshot meja 390 dan 1280 dilihat), `test-gym-card-engine`,
+`qa-prd83-legenda`, `qa-game-a11y`, `qa-perf-budget`, `qa-white-outline`; `games/gc-engine.js` tidak berubah.
+
+Batas jujur 87a:
+- PRD menyebut 111 token; tabel bagian 5 menamai 95 token unik. Gate membaca daftar dari PRD, jadi angkanya 95.
+- M1 belum memindai hex lepas di aturan komponen baru (tidak ada penanda blok yang bisa dipindai); aturan 87a
+  memakai `var()` dan `color-mix()` dengan token.
+- M15 merekam mode Petualangan saja; Lawan Teman dijaga oleh K16 di `qa-prd81`.
+- Pemilik 2026-12-15 ("kok masih samping-sampingan? tidak berhadap-hadapan", 1280x800): di layar lebar dua kartu
+  arena Petualangan kini satu kolom, lawan di atas, seperti Lawan Teman (v65.99l). Ini perubahan tata letak yang
+  diminta, jadi rekaman M15 direkam ulang dari kode baru di rilis yang sama. Hukum `qa-prd81` "face each other" kini
+  mewajibkan satu kolom dengan lawan di atas di semua ukuran; merah di kode lama: 1280x800 dx 207, 844x390 dx 131.
+- M14 hanya dicatat, tidak menggagalkan CI (headless tanpa GPU).

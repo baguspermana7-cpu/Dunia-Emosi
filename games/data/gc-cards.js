@@ -18,8 +18,8 @@
     fighting: 'Petarung', poison: 'Racun', ground: 'Tanah', flying: 'Terbang', psychic: 'Psikis', bug: 'Serangga',
     rock: 'Batu', ghost: 'Hantu', dragon: 'Naga', dark: 'Gelap', steel: 'Baja', fairy: 'Peri' }
   var TYPE_COLOR = { normal: '#8A8F6A', fire: '#E8541E', water: '#2F7FE0', grass: '#3E9B3A', electric: '#C99A00', ice: '#2FA6B8',
-    fighting: '#C0392B', poison: '#8E44AD', ground: '#B07A2A', flying: '#5B7BD5', psychic: '#E0457B', bug: '#7A9A12',
-    rock: '#9A8540', ghost: '#5D4E8C', dragon: '#5B3FD1', dark: '#4A4058', steel: '#6E8494', fairy: '#D9579E' }
+    fighting: '#C0392B', poison: '#8A2D5F', ground: '#B07A2A', flying: '#5B7BD5', psychic: '#E0457B', bug: '#7A9A12',
+    rock: '#9A8540', ghost: '#2D5F63', dragon: '#136B4F', dark: '#3E3631', steel: '#6E8494', fairy: '#D9579E' }
   // attack names when a team entry has no moves (gym trainers): [light, strong]
   var MOVE_BY_TYPE = {
     normal: ['Tubrukan', 'Hantaman Besar'], fire: ['Bara Api', 'Semburan Api'], water: ['Semprotan Air', 'Ombak Kencang'],

@@ -466,7 +466,9 @@ Pemilik: "pokemon ganti sebelum projectile/perhitungan, sekilas aneh."
 Pemilik: "layout kartunya berhadapan lurus, tidak perlu diagonal; yang diagonal saat sesi bonus."
 
 - Layar tegak: kedua kartu satu kolom di kanan, kedua HUD di kiri. Kolom di tengah akan tertutup HUD di HP 320-390 px.
-- Layar lebar: kedua kartu satu baris pada tinggi yang sama, di kiri dan kanan tengah.
+- Layar lebar: kedua kartu satu kolom di tengah, kartu lawan di atas, kartu kita di bawah. Sebelumnya satu baris
+  berdampingan; pemilik 2026-12-15: "kok masih samping-sampingan? tidak berhadap-hadapan". Lawan Teman sudah begini
+  sejak v65.99l. Gate `qa-prd81`: satu kolom (selisih pusat <= 4 px) dan lawan di atas, di semua ukuran.
 - Legenda Mengamuk tetap diagonal.
 
 **Avatar**

@@ -34,7 +34,7 @@ async function tapEl (p, sel, { text = '', ms = 30000 } = {}) {
         const cs = getComputedStyle(e)
         if (cs.visibility === 'hidden' || cs.display === 'none' || +cs.opacity === 0 || !e.getClientRects().length) continue
         if (re && !re.test(e.textContent || '')) continue
-        e.scrollIntoView({ block: 'center', inline: 'center' })
+        e.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' })   // html has scroll-behavior: smooth; a smooth scroll moved the node after the tap point was read (the hub tap landed on Susun Kata)
         const r = e.getBoundingClientRect()
         if (r.width < 4 || r.height < 4) continue
         const x = Math.min(Math.max(r.left + r.width / 2, 1), innerWidth - 1), y = Math.min(Math.max(r.top + r.height / 2, 1), innerHeight - 1)

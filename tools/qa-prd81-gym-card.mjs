@@ -294,8 +294,10 @@ for (const size of SIZES) {
   ok(backAt !== null && backAt <= 4500, `${tag} after the celebration the start menu comes back by itself (${backAt} ms)`)
   // a K.O. with 2+ jagoan in hand comes up in the long first-size duel; the engine law K16 covers it over 25+ cases
   if (first || picks.length) ok(picks.length >= 1 && picks.every(x => x.n >= 2 && x.got === x.want), `${tag} after a K.O. the player picks the next jagoan and that one comes in (${JSON.stringify(picks.slice(0, 3))})`)
-  const lbad = layouts.filter(l => !l.ok)
-  ok(layouts.length >= 1 && lbad.length === 0, `${tag} the two arena cards face each other straight (one column or one row) and touch no HUD or button (${JSON.stringify(lbad[0] || layouts[0])})`)
+  // owner 2026-12-15 "kok masih samping-sampingan? tidak berhadap-hadapan" (1280x800): side by side is not facing.
+  // Every size: one column, the rival's card above mine, as in Lawan Teman (v65.99l)
+  const lbad = layouts.filter(l => !(l.ok && (l.skip || (l.dx <= 4 && l.opAbove))))
+  ok(layouts.length >= 1 && lbad.length === 0, `${tag} the two arena cards face each other: one column, rival above, touching no HUD or button (${JSON.stringify(lbad[0] || layouts[0])})`)
   ok(!!res, `${tag} K7 the duel reaches a result by taps (${steps} steps)`)
   ok(!!legendImgs && legendImgs.length === 2 && legendImgs.every(Boolean), `${tag} PRD-83 both players' Pokemon show in the bonus round, even after a KO (${JSON.stringify(legendImgs)})`)
   ok(legendSeen && legendBeforeResult, `${tag} PRD-83 L1 the Legenda Mengamuk round comes after the duel, before the result (seen ${legendSeen})`)

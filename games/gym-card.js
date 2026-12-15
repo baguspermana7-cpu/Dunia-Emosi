@@ -231,7 +231,7 @@
       }).join('') + '</div>' +
       '<div class="gk-foot">' + symbols(d.type) + evoPips(evo, live, emax) + '</div><div class="gk-holo"></div><div class="gk-light"></div><div class="gk-spec"></div></div>'
   }
-  var SUP_COLOR = { revive: '#C0392B', draw: '#1F7A8C', heal: '#2EAA4E', shield: '#2B66B8', boost: '#E8601C', skip: '#5B6FD0', stun: '#C99A00', down: '#6B5B4B', swapIn: '#1F9AA0', star: '#E09A00', weather: '#2F86D8', typeQuiz: '#D2478F' }
+  var SUP_COLOR = { revive: '#C0392B', draw: '#1F7A8C', heal: '#2EAA4E', shield: '#2B66B8', boost: '#E8601C', skip: '#3F68A8', stun: '#C99A00', down: '#6B5B4B', swapIn: '#1F9AA0', star: '#E09A00', weather: '#2F86D8', typeQuiz: '#D2478F' }
   var SUP_RIB = { revive: 'BANGKIT', draw: 'AMBIL KARTU', heal: 'PULIH', shield: 'BERTAHAN', boost: 'POWER-UP', skip: 'LAWAN LEWAT', stun: 'LAWAN DIAM', down: 'LAWAN LEMAH', swapIn: 'GANTI JAGOAN', star: 'TENAGA', weather: 'CUACA', typeQuiz: 'TEBAK' }
   // support pictures (64x64 SVG, drawn here)
   var SUP_SVG = {
