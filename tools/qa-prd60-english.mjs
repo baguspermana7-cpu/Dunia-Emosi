@@ -254,15 +254,21 @@ try {
     let heard = null
     for (let k = 0; k < 8 && !heard; k++) {
       const c = await cur(p); if (!c) break
-      const word = await p.evaluate(() => { const L = window.__english.lesson(), r = L.list[L.i].row; return { kw: r.kw.toLowerCase(), clip: (window.EnglishAudio || {})[r.kw.toLowerCase()] || '' } })
+      // owner 2026-12-14: after an answer the whole sentence plays by itself when it has a checked clip (PRD-75), else the word
+      const word = await p.evaluate(async () => {
+        const L = window.__english.lesson(), r = L.list[L.i].row
+        const k = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-1', new TextEncoder().encode(r.en)))).map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 12)
+        const keys = window.EnglishSentenceAudio || '', has = Array.from({ length: keys.length / 12 }, (_, i) => keys.substr(i * 12, 12)).includes(k)
+        return { kw: r.kw.toLowerCase(), clip: (window.EnglishAudio || {})[r.kw.toLowerCase()] || '', auto: has ? k + '.webm' : '' }
+      })
       await p.evaluate(() => { window.__plays = [] }); await reply(p, true); await sleep(250)
       const st = await p.evaluate(() => { const e = document.getElementById('en-hear'); const v = !!e && e.getClientRects().length > 0; return { v, h: v ? Math.round(e.getBoundingClientRect().height) : 0, plays: window.__plays.slice() } })
       if (word.clip) { await p.evaluate(() => { window.__plays = [] }); if (st.v) await p.click('#en-hear'); await sleep(150); heard = { word, st, tap: await p.evaluate(() => window.__plays.slice()), status: await p.evaluate(u => fetch('../' + u, { method: 'HEAD' }).then(r => r.status, () => 0), word.clip) } }
       else if (st.v || st.plays.length) heard = { word, st, tap: [], status: -1 }   // a button for a word with no clip is a failure
       if (!heard) { await p.click('#en-next'); await sleep(150) }
     }
-    const file = heard ? heard.word.clip.split('/').pop() : ''
-    ok(heard && heard.status === 200 && heard.st.v && heard.st.h >= 48 && heard.st.plays.join() === file && heard.tap.join() === file,
+    const file = heard ? heard.word.clip.split('/').pop() : '', autoFile = heard ? heard.word.auto || file : ''
+    ok(heard && heard.status === 200 && heard.st.v && heard.st.h >= 48 && heard.st.plays.join() === autoFile && heard.tap.join() === file,
       `A2 ${w}x${h} after an answer with key word "${heard && heard.word.kw}": clip ${heard && heard.status}, listen button ${heard && heard.st.v ? heard.st.h + ' px' : 'missing'}, played by itself [${heard ? heard.st.plays.join() : ''}], on a tap [${heard ? heard.tap.join() : ''}]`)
     // A3: sound off = nothing plays by itself; the listen button stays, because a tap on it is a direct request and
     // still plays that clip (PRD-71 K2, owner 2026-12-06 "bisa di trigger atau mute"); the choice survives a reload
