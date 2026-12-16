@@ -68,7 +68,7 @@
   function trainers () { try { return TRAINERS } catch (e) { return [] } }
   function trainer (id) { return trainers().filter(function (t) { return t.id === id })[0] || null }
   function packs () { try { return PLAYER_PACKAGES } catch (e) { return [] } }
-  function packById (id) { return packs().filter(function (p) { return p.id === id })[0] || null }
+  function packById (id) { return id === 'mine' ? minePack() : (packs().filter(function (p) { return p.id === id })[0] || null) }
   function pack () {
     var chosen = S.save && S.save.pack && packById(S.save.pack); if (chosen) return chosen
     try { return typeof getCurrentPackage === 'function' ? getCurrentPackage() : PLAYER_PACKAGES[0] } catch (e) { return { team: [], tier: 'base' } }
@@ -290,6 +290,123 @@
       '<b>' + esc(p.label) + '</b>' +
       (sel ? '<span class="gc-pack-ok" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9.5 16.2 5.3 12l-1.4 1.4 5.6 5.6L21.1 7.4 19.7 6z"/></svg></span>' : '') + '</button>'
   }
+
+  /* ── PRD-81b: Buku Kartu (album), Paket Kartu (prize), Tim Buatanku (own team) ─────────────────────────────
+     Every jagoan has the same numbers (gc-cards.js mon(): hp MON_HP, the same two attacks), so owning more cards or
+     building a team from them changes no number: the album is a collection, never a power ladder (PRD-81 bagian 9). */
+  var CAT = null
+  function catalog () {
+    if (CAT) return CAT
+    // every species of the game's database (data/gc-dex.js, from POKEMON_DB) in Pokedex order; a team member's own
+    // moves name its attacks; a team member missing from the database (a form) comes after
+    var seen = {}, list = [], moves = {}
+    var add = function (m) { if (m && m.slug && !seen[m.slug]) { seen[m.slug] = 1; list.push({ slug: m.slug, name: m.name || m.slug, type: m.type, moves: m.moves, no: m.no || 0 }) } }
+    var team = function (m) { if (m && m.slug && m.moves && !moves[m.slug]) moves[m.slug] = m.moves }
+    packs().forEach(function (p) { (p.team || []).forEach(team) })
+    trainers().forEach(function (t) { (t.team || []).forEach(team) })
+    ;(W.GCDex || []).forEach(function (r) { add({ no: r[0], slug: r[1], name: r[2], type: r[3], moves: moves[r[1]] }) })
+    packs().forEach(function (p) { (p.team || []).forEach(add) })
+    trainers().forEach(function (t) { (t.team || []).forEach(add) })
+    CAT = { list: list, by: {} }
+    list.forEach(function (m) { CAT.by[m.slug] = m })
+    return CAT
+  }
+  function owned () { return S.save.album || (S.save.album = {}) }
+  function ownCount () { var a = owned(); return catalog().list.filter(function (m) { return a[m.slug] }).length }
+  // a child starts with the cards of the team in use and of every gym already beaten (badges earned before 81b count)
+  function albumSeed () {
+    var a = owned(); if (Object.keys(a).length) return
+    var give = function (m) { if (m && m.slug && catalog().by[m.slug]) a[m.slug] = a[m.slug] || 1 }
+    ;(pack().team || []).forEach(give)
+    Object.keys(S.save.badges).forEach(function (id) { var t = trainer(id); if (t) (t.team || []).forEach(give) })
+    store()
+  }
+  function minePack () {
+    var mine = (S.save && S.save.mine) || [], cat = catalog()
+    var team = mine.map(function (sl) { return cat.by[sl] }).filter(Boolean)
+    return team.length ? { id: 'mine', label: 'Tim Buatanku', tier: 'base', team: team } : null
+  }
+  // the prize for a won gym: 2 cards from that gym's team (the ones the child does not have yet first) and 1 wild card
+  // from the whole database (one not owned yet while any is left), so every species of the album can be collected
+  function reward (tid) {
+    var t = trainer(tid); if (!t) return null
+    var a = owned(), seen = {}, pool = []
+    ;(t.team || []).forEach(function (m) { if (m && m.slug && !seen[m.slug] && catalog().by[m.slug]) { seen[m.slug] = 1; pool.push(m) } })
+    if (!pool.length) return null
+    var shuffle = function (l) { for (var i = l.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), x = l[i]; l[i] = l[j]; l[j] = x } return l }
+    var pick = shuffle(pool.filter(function (m) { return !a[m.slug] })).concat(shuffle(pool.filter(function (m) { return a[m.slug] })))
+    while (pick.length < 2) pick = pick.concat(shuffle(pool.slice()))
+    pick = pick.slice(0, 2)
+    var taken = {}; pick.forEach(function (m) { taken[m.slug] = 1 })
+    var all = catalog().list, wild = all.filter(function (m) { return !a[m.slug] && !taken[m.slug] })
+    if (!wild.length) wild = all
+    pick.push(wild[Math.floor(Math.random() * wild.length)])
+    var cards = pick.map(function (m, i) { var isNew = !a[m.slug]; a[m.slug] = (a[m.slug] || 0) + 1; return { slug: m.slug, isNew: isNew, wild: i === 2 } })
+    store()
+    return { tid: t.id, cards: cards }
+  }
+  function bigCard (slug) { var m = catalog().by[slug]; return m ? monCard(C.mon(m, 1, 0), null, {}) : '' }
+  function cardBack () {
+    return '<span class="gc-pk-back" aria-hidden="true"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="34" fill="none" stroke="currentColor" stroke-width="6"/>' +
+      '<path d="M16 50h22M62 50h22" stroke="currentColor" stroke-width="6"/><circle cx="50" cy="50" r="11" fill="none" stroke="currentColor" stroke-width="6"/></svg></span>'
+  }
+  function showPack () {
+    S.st = null; bgm(false)
+    var R = S.prize; if (!R) return showStart('mode')
+    var t = trainer(R.tid)
+    S.root.innerHTML = '<div class="gc-screen" data-scr="pack"><div class="gc-bar"><h2>Paket Kartu</h2>' +
+      '<span class="gc-muted" style="margin-left:auto">Hadiah dari ' + esc(t ? t.name : '') + '</span></div>' +
+      '<div class="gc-pk-row">' + R.cards.map(function (c, i) {
+        var m = catalog().by[c.slug]
+        return '<button type="button" class="gc-pk-card' + (c.open ? ' open' : '') + (c.isNew ? ' new' : '') + '" data-act="pk-flip" data-i="' + i + '" aria-pressed="' + !!c.open + '" aria-label="' + (c.open ? esc(m.name) + (c.isNew ? ', kartu baru' : '') : 'Kartu ' + (i + 1) + ', ketuk untuk membuka') + '">' +
+          '<span class="gc-pk-in">' + cardBack() + '<span class="gc-pk-face">' + bigCard(c.slug) + (c.isNew ? '<span class="gc-pk-new">BARU</span>' : '') + '</span></span></button>'
+      }).join('') + '</div>' +
+      '<div class="gc-dock">' + (R.cards.every(function (c) { return c.open })
+        ? '<button type="button" class="gc-btn ghost" data-act="pk-done">Selesai</button><button type="button" class="gc-btn" data-act="album">Buku Kartu</button>'
+        : '<button type="button" class="gc-btn" data-act="pk-all">Buka semua</button>') + '</div></div>'
+    fitText(S.root)
+  }
+  function flip (i) {
+    var R = S.prize; if (!R || !R.cards[i] || R.cards[i].open) return
+    R.cards[i].open = true
+    var el = S.root.querySelector('.gc-pk-card[data-i="' + i + '"]')
+    if (el) { el.classList.add('open'); el.setAttribute('aria-pressed', 'true'); var m = catalog().by[R.cards[i].slug]; el.setAttribute('aria-label', m.name + (R.cards[i].isNew ? ', kartu baru' : '')) }
+    try { if (W.SFXEngine && soundOn()) W.SFXEngine[R.cards[i].isNew ? 'star' : 'coin']() } catch (e) {}
+    if (R.cards.every(function (c) { return c.open })) setTimeout(function () { if (S.prize === R && S.root.querySelector('[data-scr="pack"]')) showPack() }, reduced() ? 0 : 520)
+  }
+  // SPRITE_THUMB is a top-level const of gym-pokemon.html (global lexical scope, not a window property): small webp
+  function thumb (slug) { var u = sprite(slug); try { if (typeof SPRITE_THUMB === 'function' && !formArt(slug)) u = SPRITE_THUMB(slug) || u } catch (e) {} return u }
+  function albumSlot (m, act, on) {
+    var a = owned(), n = a[m.slug] || 0, col = C.TYPE_COLOR[String(m.type || 'normal').toLowerCase()] || '#8A8F6A'
+    var no = m.no ? '#' + ('00' + m.no).slice(-3) : ''
+    if (!n) return '<div class="gc-alb-slot" style="--t:' + col + '" aria-label="Belum punya"><span class="gc-alb-win"><img alt="" loading="lazy" decoding="async" src="' + esc(thumb(m.slug)) + '"></span><b>' + (no || '?') + '</b></div>'
+    return '<button type="button" class="gc-alb-slot own' + (on ? ' on' : '') + '" data-act="' + act + '" data-slug="' + esc(m.slug) + '"' + (act === 'mine-pick' ? ' aria-pressed="' + !!on + '"' : '') + ' style="--t:' + col + '" aria-label="' + esc(m.name) + '">' +
+      '<span class="gc-alb-win">' + typeIcon(String(m.type || 'normal').toLowerCase()) + (no ? '<i class="gc-alb-no">' + no + '</i>' : '') + '<img alt="" loading="lazy" decoding="async" src="' + esc(thumb(m.slug)) + '"></span><b>' + esc(m.name) + '</b>' +
+      (n > 1 && act === 'alb-card' ? '<span class="gc-alb-n">' + n + '</span>' : '') +
+      (on ? '<span class="gc-pack-ok" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9.5 16.2 5.3 12l-1.4 1.4 5.6 5.6L21.1 7.4 19.7 6z"/></svg></span>' : '') + '</button>'
+  }
+  function showAlbum () {
+    S.st = null; bgm(false)
+    var cat = catalog().list
+    S.root.innerHTML = '<div class="gc-screen" data-scr="album"><div class="gc-bar"><button type="button" class="gc-btn ghost" data-act="start-mode">Kembali</button><h2>Buku Kartu</h2>' +
+      '<span class="gc-muted gc-alb-count" style="margin-left:auto">' + ownCount() + ' / ' + cat.length + '</span></div>' +
+      '<div class="gc-alb">' + cat.map(function (m) { return albumSlot(m, 'alb-card') }).join('') + '</div></div>'
+    fitText(S.root)
+  }
+  function showCard (slug) {
+    var ov = overlay('<div class="gc-peek" role="dialog" aria-label="Kartu">' + bigCard(slug) + '<button type="button" class="gc-btn ghost" data-act="close">Tutup</button></div>')
+    fitText(ov); ov.querySelector('[data-act="close"]').focus()
+  }
+  function showMine () {
+    var a = owned(), have = catalog().list.filter(function (m) { return a[m.slug] }), need = Math.min(C.TEAM_SIZE, have.length)
+    S.pickMine = S.pickMine || ((S.save.mine || []).filter(function (sl) { return a[sl] }))
+    var n = S.pickMine.length
+    S.root.innerHTML = '<div class="gc-screen" data-scr="mine"><div class="gc-bar"><button type="button" class="gc-btn ghost" data-act="mine-back">Kembali</button><h2>Susun timmu</h2>' +
+      '<span class="gc-muted gc-alb-count" style="margin-left:auto">' + n + ' / ' + need + '</span></div>' +
+      '<div class="gc-alb">' + have.map(function (m) { return albumSlot(m, 'mine-pick', S.pickMine.indexOf(m.slug) >= 0) }).join('') + '</div>' +
+      '<div class="gc-dock"><button type="button" class="gc-btn" data-act="mine-save"' + (n === need && n ? '' : ' disabled') + '>Simpan tim</button></div></div>'
+    fitText(S.root)
+  }
   // owner 2026-12-13: Duel Kartu opens on the mode (Petualangan or Lawan Teman). Petualangan: pick a team, then a gym.
   // Lawan Teman: both players type a name and pick a face, then player 1 picks a team, then player 2.
   function showStart (step) {
@@ -314,14 +431,15 @@
       var title = step === 'team2' ? cfg.names[1] + ': pilih tim' : (pv ? cfg.names[0] + ': pilih tim' : 'Pilih timmu')
       S.root.innerHTML = '<div class="gc-screen" data-scr="' + step + '"><div class="gc-bar"><button type="button" class="gc-btn ghost" data-act="' + (step === 'team2' ? 'start-team' : (pv ? 'start-names' : 'start-mode')) + '">Kembali</button>' +
         '<h2>' + esc(title) + '</h2></div>' +
-        '<div class="gc-packs">' + packs().map(function (p) { return packTile(p, p.id === cur) }).join('') + '</div>' +
+        '<div class="gc-packs">' + '<button type="button" class="gc-pack gc-pack-build" data-act="mine" style="--t:#C99A00"><span class="gc-pack-art" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></svg></span><b>Susun timmu</b></button>' +
+        (minePack() ? packTile(minePack(), cur === 'mine') : '') + packs().map(function (p) { return packTile(p, p.id === cur) }).join('') + '</div>' +
         '<div class="gc-dock"><button type="button" class="gc-btn" data-act="' + (step === 'team' ? 'team-next' : 'pvp-go') + '"' + (cur ? '' : ' disabled') + '>' + (step === 'team' ? 'Lanjut' : 'Mulai duel') + '</button></div></div>'
       fitText(S.root); return
     }
     var pk = pack()
     S.root.innerHTML = '<div class="gc-screen gc-modes" data-scr="mode"><div class="gc-bar"><button type="button" class="gc-btn ghost" data-act="exit">Kembali</button><h2>Duel Kartu</h2></div>' +
       (S.save.battle ? '<div class="gc-dock" style="position:static"><button type="button" class="gc-btn" data-act="resume">Lanjutkan duel ' + esc(S.save.battle.mode === 'pvp' ? 'Lawan Teman' : 'melawan ' + trainer(S.save.battle.tid).name) + '</button></div>' : '') +
-      '<div class="gc-mode-list">' + modePanels(pk) + '</div>' +
+      '<div class="gc-mode-list">' + modePanels(pk) + albumPanel() + '</div>' +
       '</div>'
     fitText(S.root)
   }
@@ -341,6 +459,12 @@
       '<button type="button" class="gc-mode gc-mode-pvp" data-act="pvp">' +
         '<span class="gm-art gm-split">' + mons([team[0]], 'gm-l') + mons(other, 'gm-r') + '<span class="gm-vs">VS</span></span>' +
         '<span class="gm-plate"><b>Lawan Teman</b><small>2 pemain, 1 layar</small></span></button>'
+  }
+  function albumPanel () {
+    var a = owned(), have = catalog().list.filter(function (m) { return a[m.slug] }).slice(-3)
+    return '<button type="button" class="gc-mode gc-mode-alb" data-act="album"><span class="gm-alb-fan" aria-hidden="true">' + have.map(function (m, i) {
+      return '<span class="gm-alb-c c' + i + '" style="--t:' + (C.TYPE_COLOR[String(m.type || 'normal').toLowerCase()] || '#8A8F6A') + '"><img alt="" src="' + esc(sprite(m.slug)) + '"></span>'
+    }).join('') + '</span><span class="gm-plate"><b>Buku Kartu</b><small>' + ownCount() + ' / ' + catalog().list.length + '</small></span></button>'
   }
   function clock () { return '<span class="gc-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="9" fill="#fff" stroke="#13233A" stroke-width="2.4"/><path d="M12 8v5l3 2" stroke="#E8541E" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M9 2h6" stroke="#13233A" stroke-width="2.4"/></svg></span>' }
   function check () { return '<span class="gc-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#2BB673"/><path d="m7 12 3.5 3.5L17 9" stroke="#fff" stroke-width="2.8" fill="none" stroke-linecap="round"/></svg></span>' }
@@ -607,6 +731,24 @@
     if (act === 'pack') { var two = !!S.root.querySelector('[data-scr="team2"]'), pid = b.getAttribute('data-pid'); if (two) S.packs[1] = pid; else { S.save.pack = pid; store() } return showStart(two ? 'team2' : 'team') }
     if (act === 'team-next' || act === 'to-mode') { if (S.mode !== 'pvp') return showList(); S.packs[1] = S.packs[1] || pack().id; return showStart('team2') }
     if (act === 'start-team') return showStart('team')
+    if (act === 'album') { S.prize = null; return showAlbum() }
+    if (act === 'alb-card') return showCard(b.getAttribute('data-slug'))
+    if (act === 'pk-flip') return flip(+b.getAttribute('data-i'))
+    if (act === 'pk-all') { S.prize.cards.forEach(function (c, i) { setTimeout(function () { flip(i) }, reduced() ? 0 : i * 260) }); return }
+    if (act === 'pk-done') { S.prize = null; return showStart('mode') }
+    if (act === 'mine') { S.pickMine = null; S.mineFrom = S.root.querySelector('[data-scr="team2"]') ? 'team2' : 'team'; return showMine() }
+    if (act === 'mine-back') { S.pickMine = null; return showStart(S.mineFrom || 'team') }
+    if (act === 'mine-pick') {
+      var sl = b.getAttribute('data-slug'), at = S.pickMine.indexOf(sl), cap = Math.min(C.TEAM_SIZE, ownCount())
+      if (at >= 0) S.pickMine.splice(at, 1); else if (S.pickMine.length < cap) S.pickMine.push(sl); else return
+      var y = (S.root.querySelector('.gc-screen') || {}).scrollTop || 0; showMine(); var sc = S.root.querySelector('.gc-screen'); if (sc) sc.scrollTop = y
+      var nb = S.root.querySelector('[data-slug="' + sl + '"]'); if (nb) nb.focus(); return
+    }
+    if (act === 'mine-save') {
+      S.save.mine = S.pickMine.slice(); S.pickMine = null
+      if (S.mineFrom === 'team2') S.packs[1] = 'mine'; else S.save.pack = 'mine'
+      store(); return showStart(S.mineFrom || 'team')
+    }
     if (act === 'start-mode' || act === 'start-back') return showStart('mode')
     if (act === 'start-names') return showStart('names')
     if (act === 'adv') { S.mode = 'adv'; return showStart('team') }
@@ -1162,10 +1304,12 @@
     bgm(false)
     var st = S.st, me = st.players[0], t = trainer(S.tid), pvp = S.mode === 'pvp', fin = tally(), w = fin.winner
     var starsN = 0
+    S.prize = null
     if (st.winner === 0 && !pvp) {
       // the gym badge still comes from winning the duel itself: won, mostly right, mostly fast
       starsN = 1 + (me.right >= 2 * me.wrong ? 1 : 0) + ((me.fast || 0) * 2 >= me.right && me.right > 0 ? 1 : 0)
       S.save.badges[S.tid] = Math.max(S.save.badges[S.tid] || 0, starsN)
+      S.prize = reward(S.tid)   // PRD-81b: 3 cards from the beaten gym's team, opened after the celebration
     }
     S.save.battle = null; store()
     var head = w === null ? 'Seri!' : esc(fin.rows[w].name) + ' menang!'
@@ -1185,7 +1329,8 @@
     }
     var bar = ov.querySelector('.gc-final-bar i')
     if (bar) anim(bar, [{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], CELEBRATE_MS, 'linear')
-    setTimeout(function () { if (ov.isConnected && S.root) showStart('mode') }, CELEBRATE_MS)
+    // the same finished duel is still the one on screen (a new duel or the start screen replaces S.st)
+    setTimeout(function () { if (S.root && S.st === st) { if (S.prize) showPack(); else showStart('mode') } }, CELEBRATE_MS)
   }
 
   /* ── open ────────────────────────────────────────────────────────────── */
@@ -1196,6 +1341,7 @@
     S.save = load()
     mount()
     loadNoise()
+    albumSeed()
     try { W.VFX && W.VFX.Poke && W.VFX.Poke.prime && W.VFX.Poke.prime() } catch (e) {}
     showStart('mode')
   }
@@ -1206,5 +1352,7 @@
     // test seam (PRD-87 M7b): the K.O. pick row with the current hand, without waiting for a K.O.
     _pick: function (only) { askPromote(only); return true },
     // test seam (PRD-87 M8t): the Tebak Tipe choice exactly as the overlay builds it
-    _typeChoice: function (t) { return typeChoice(t) + '</button>' } }
+    _typeChoice: function (t) { return typeChoice(t) + '</button>' },
+    // test seams (PRD-81b): the prize of a won gym exactly as result() gives it, and result() itself on a finished duel
+    _reward: function (tid) { S.prize = reward(tid || (trainers()[0] || {}).id); showPack(); return S.prize }, _result: function () { return result() }, catalog: function () { return catalog().list.map(function (m) { return m.slug }) } }
 })()

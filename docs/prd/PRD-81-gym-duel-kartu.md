@@ -1,6 +1,7 @@
 # PRD-81: Gym punya dua mode, Pertarungan Pokémon dan Duel Kartu
 
-Status: 81a dibangun (2026-12-12). 81b (paket kartu, Buku Kartu) dan sebagian 81c (turnamen) masih rancangan.
+Status: 81a dibangun (2026-12-12). 81b (Paket Kartu, Buku Kartu, Tim Buatanku) dibangun v66.0i (2026-12-16, bagian 19).
+Turnamen 4 anak dan main lewat dua perangkat (81c) masih rancangan.
 Pemilik: anak 5-8 tahun, dimainkan sendiri atau berdua di satu HP/tablet.
 
 Tanda: **[ANAK]** = bagian yang dilihat anak. Angka yang ditulis di sini adalah angka di kode. Kalau kode berubah,
@@ -289,9 +290,9 @@ battle:{tid, st, mode}}`. Duel yang sedang berjalan disimpan setelah setiap peri
 "Lanjutkan duel" mengembalikan keadaan yang persis sama. Simpanan duel dari aturan lama (sebelum aturan adil)
 dibuang, lencananya tetap.
 
-## 9. Paket kartu, Buku Kartu, susun dek (81b, nanti)
-Belum dibangun. Catatan: kalau nanti ada kartu langka, keadilan tetap: kartu langka hanya tampilan atau pilihan
-siasat yang sama kuat, tidak boleh menambah angka.
+## 9. Paket kartu, Buku Kartu, susun dek (81b)
+Dibangun v66.0i, lihat bagian 19. Keadilan tetap: semua jagoan punya angka yang sama (`gc-cards.js mon()`), jadi
+koleksi dan tim buatan sendiri tidak menambah angka apa pun. Tidak ada kartu langka.
 
 ## 10. Lawan Teman dan turnamen (81c)
 - Lawan Teman di satu layar: **dibangun** di 81a (bagian 3.3).
@@ -550,3 +551,56 @@ terbuka. Di ponsel mendatar tombol Tutup ada di samping kartu.
 
 Hukum M19 (`qa-prd87`): salinan >= 1,6x lebar kartu arena (atau >= 60 % lebar layar bila kartu arena sudah besar),
 muat di layar, Tutup >= 48 px dan menutupnya. Merah sebelum fitur: tidak ada salinan (kartu 78 px).
+
+## 19. 81b: Buku Kartu, Paket Kartu, Tim Buatanku (v66.0i, 2026-12-16)
+
+Pemilik: "Game kartu pokemon selesaikan. Improve more lebih jauh lebih bagus dan keren." Lalu: "Buku kartu kok cuma
+500an, harusnya database pokemon ada 1000an."
+
+**[ANAK] Buku Kartu.** Poster ketiga di layar mode (di bawah dua poster saat tegak, kolom ketiga saat miring): kipas tiga
+kartu terakhir, "n / N". Isinya setiap spesies di database permainan (`POKEMON_DB` di `game.js`, 1.024 spesies) dalam
+urutan Pokédex, ditambah 7 bentuk yang hanya ada di tim gym: 1.031 slot. Kartu yang dimiliki: bingkai warna tipe,
+gambar, nama, nomor Pokédex, jumlah salinan; ketuk = kartu besar. Yang belum: siluet gelap dengan nomornya, bukan tombol.
+- `games/data/gc-dex.js` dibuat oleh `tools/build-gc-dex.mjs` dari `POKEMON_DB` (halaman Gym tidak memuat `game.js`);
+  CI menjalankan `--check` agar daftar tidak basi.
+- Gambar slot memakai thumbnail `pokemondb_hd_alt2/thumb/` (1.024 berkas, 4,8 MB, dimuat malas), dan
+  `content-visibility: auto` agar 1.031 slot tidak digambar sekaligus.
+
+**[ANAK] Awal.** Anak mulai dengan kartu tim yang sedang dipakai, ditambah tim setiap gym yang lencananya sudah didapat
+sebelum 81b (anak lama tidak kehilangan apa-apa).
+
+**[ANAK] Paket Kartu.** Setelah perayaan menang Petualangan: 3 kartu tertutup. Dua dari tim gym yang dikalahkan (yang
+belum dimiliki lebih dulu; baru setelah seluruh tim gym itu terkumpul, salinan). Satu kartu liar dari seluruh database,
+selalu spesies yang belum dimiliki selama masih ada; jadi setiap slot Buku Kartu bisa terisi. Ketuk satu kartu =
+berbalik 3D (640 ms), kartu baru diberi cahaya emas dan pita BARU, bunyi bintang (baru) atau koin (salinan). "Buka semua"
+membalik bergiliran. Sesudah semua terbuka: Selesai atau Buku Kartu. Gerak dikurangi: tanpa balik dan tanpa denyut.
+Lawan Teman tidak memberi paket (dua anak di satu perangkat berbagi satu simpanan).
+
+**[ANAK] Tim Buatanku.** Di layar pilih tim, ubin "Susun timmu": pilih tepat 6 dari kartu yang dimiliki (Simpan baru
+aktif pada 6), lalu ubin "Tim Buatanku" muncul dan terpilih. Dipakai di Petualangan dan Lawan Teman.
+
+**Simpanan.** `album: {slug: salinan}` dan `mine: [slug x6]` di `dunia-gymcard-v1` yang sama (per anak).
+
+**Hukum** (`tools/qa-prd81b-album.mjs`, di CI):
+
+| Hukum | Klaim | Bukti |
+|---|---|---|
+| B1 | album = setiap spesies database (>= 1.000), anak baru memiliki tim yang dipakai, poster "n / N" | 6 dimiliki dari 1.031, database 1.024 |
+| B2 | menang gym → paket 3 tertutup: 2 dari tim gym + 1 liar dari database; baru = min(2, kartu tim yang belum dimiliki) + 1; album bertambah tepat sebanyak itu | Misty: 6 → 9 (2 tim + 1 liar) |
+| B3 | ketukan nyata membalik; BARU pada kartu baru; lalu Selesai + Buku Kartu | 3 terbalik, 3 BARU |
+| B4 | album tetap setelah muat ulang; satu gym memberi seluruh timnya sebelum salinan; kartu liar selalu spesies baru | 9 → 9; 6 paket Misty: N0N0N0w ×2, lalu o1o1N0w ×4 |
+| B5 | satu slot per kartu katalog; dimiliki = tombol >= 48 px membuka kartu besar; belum = siluet bukan tombol | 1.031 slot |
+| B6 | Simpan hanya pada 6; jagoan duel = 6 pilihan; angka sama dengan semua kartu | MON_HP, serangan sama |
+| B7 | 390x844, 844x390, 1280x800, 320x568: tidak ada teks terpotong (juga oleh bingkai), geser samping, target < 48 px, emoji, galat | 0 |
+
+Merah dulu: gate gagal di versi v66.0h (tidak ada Buku Kartu); `qa-prd81-gym-card` kini menuntut Paket Kartu (bukan menu)
+sesudah perayaan bila anak menang, menu bila tidak (195 lolos); B1 gagal pada katalog dari tim saja (546 slot, keluhan
+pemilik). Probe "terpotong oleh bingkai" gagal saat aturan pindah baris plat poster dilepas ("Lencana 0 / 105" di
+844x390 dan 320x568, "Lawan Teman" di 320x568 sudah terpotong sebelum 81b).
+
+**Batas jujur.**
+- Semua kartu sama kuat, jadi koleksi tidak mengubah menang/kalah; nilainya mengumpulkan dan memilih tim kesukaan.
+- Satu kartu liar per kemenangan: mengisi 1.031 slot butuh ratusan kemenangan. Itu disengaja (koleksi panjang), belum
+  diuji pada anak sungguhan.
+- Hasil duel di gate dibuat menang lewat test seam `_result()` setelah duel asli dimulai; satu duel penuh dimainkan
+  oleh `qa-prd81-gym-card.mjs`.

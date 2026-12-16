@@ -1065,3 +1065,83 @@
   #gc-root .gc-peek { flex-direction: row; }
   #gc-root .gc-peek .gk { font-size: min(40px, calc((100vh - 40px) / 14.6), 6.4vw); }
 }
+
+/* ── PRD-81b: Buku Kartu, Paket Kartu, Tim Buatanku ─────────────────────────────────────────────────────────── */
+#gc-root .gc-screen[data-scr="album"], #gc-root .gc-screen[data-scr="mine"], #gc-root .gc-screen[data-scr="pack"] {
+  background: linear-gradient(rgba(242, 248, 255, .78), rgba(242, 248, 255, .35) 40%, rgba(242, 248, 255, .1)), url('../assets/bg-arena-day-pc.webp') center bottom / cover no-repeat fixed; }
+/* the album strip on the mode screen: a fan of the last three cards collected on a green lacquer plate */
+#gc-root .gc-mode-alb { grid-column: 1 / -1; min-height: 112px; flex-direction: row; align-items: center; gap: 8px; padding: 8px 14px;
+  background: linear-gradient(160deg, #5CC98A, #1E8E4A 45%, #0E5A2C); box-shadow: var(--gc-emboss), inset 0 0 0 4px var(--gc-gold-4), 0 14px 30px rgba(15, 10, 5, .35); }
+#gc-root .gc-mode-alb .gm-plate { flex: 1; flex-wrap: wrap; align-items: center; padding: 4px 4px 4px 10px; }
+#gc-root .gm-alb-fan { position: relative; flex: 0 0 150px; height: 96px; }
+#gc-root .gm-alb-c { position: absolute; top: 6px; left: 50%; width: 60px; height: 84px; margin-left: -30px; border-radius: 8px; box-sizing: border-box; padding: 4px;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--t) 55%, #fff), var(--t) 45%, color-mix(in srgb, var(--t) 60%, #000));
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .5) inset, 0 6px 12px rgba(0, 0, 0, .35); }
+#gc-root .gm-alb-c img { width: 100%; height: 100%; object-fit: contain; border-radius: 5px; background: radial-gradient(circle at 50% 40%, var(--gc-parch), color-mix(in srgb, var(--t) 30%, var(--gc-parch)) 85%); }
+#gc-root .gm-alb-c.c0 { transform: translateX(-40px) rotate(-12deg); } #gc-root .gm-alb-c.c2 { transform: translateX(40px) rotate(12deg); } #gc-root .gm-alb-c.c1 { z-index: 1; top: 2px; }
+/* album and team-builder grid: each slot is a small card in its type's frame; a card not owned yet is a dark silhouette */
+#gc-root .gc-alb { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 12px; padding: 14px 14px 104px; max-width: 1200px; margin: 0 auto; width: 100%; box-sizing: border-box; }
+#gc-root .gc-alb-slot { position: relative; display: flex; flex-direction: column; gap: 4px; padding: 5px 5px 0; border: 0; border-radius: 13px; font: inherit; color: var(--gc-cream); text-align: center;
+  background: linear-gradient(160deg, #6B655E, #3A3530); box-shadow: var(--gc-emboss-dark), 0 6px 14px rgba(15, 10, 5, .25); }
+#gc-root .gc-alb-slot.own { cursor: pointer; background: linear-gradient(160deg, color-mix(in srgb, var(--t) 55%, #fff), var(--t) 45%, color-mix(in srgb, var(--t) 60%, #000));
+  box-shadow: var(--gc-emboss-dark), inset 0 0 0 2px color-mix(in srgb, var(--t) 50%, var(--gc-bronze-4)), 0 6px 14px rgba(15, 10, 5, .28); transition: transform 110ms var(--gc-ease), box-shadow 160ms var(--gc-ease); }
+#gc-root .gc-alb-slot.own:active { transform: scale(.96); }
+#gc-root .gc-alb-slot.on { box-shadow: 0 0 0 3px var(--gc-gold-4), 0 0 0 6px var(--gc-gold-2), var(--gc-glow-play), 0 8px 18px rgba(15, 10, 5, .3); }
+#gc-root .gc-alb-win { position: relative; display: block; height: 86px; border-radius: 9px; box-shadow: var(--gc-inset-deep);
+  background: radial-gradient(120% 90% at 50% 100%, color-mix(in srgb, var(--t) 35%, var(--gc-parch)) 0 40%, var(--gc-parch) 75%); }
+#gc-root .gc-alb-slot:not(.own) .gc-alb-win { background: radial-gradient(circle at 50% 45%, #8A847C, #4E4943 80%); }
+#gc-root .gc-alb-win img { position: absolute; inset: 6px; width: calc(100% - 12px); height: calc(100% - 12px); object-fit: contain; filter: drop-shadow(0 3px 2px rgba(19, 35, 58, .25)); }
+#gc-root .gc-alb-slot:not(.own) .gc-alb-win img { filter: brightness(0); opacity: .32; }
+#gc-root .gc-alb-win .gk-type { position: absolute; top: 4px; left: 4px; z-index: 1; width: 20px; height: 20px; }
+#gc-root .gc-alb-slot b { display: flex; align-items: center; justify-content: center; min-height: 34px; margin: 0 -5px; padding: 3px 6px; border-radius: 0 0 13px 13px; font-size: 14px; font-weight: 900; line-height: 1.1;
+  background: color-mix(in srgb, var(--gc-lacquer) 86%, transparent); color: var(--gc-cream); overflow-wrap: anywhere; }
+#gc-root .gc-alb-n { position: absolute; top: -6px; right: -6px; min-width: 26px; height: 26px; padding: 0 6px; box-sizing: border-box; border-radius: 99px; display: grid; place-items: center;
+  font-size: 14px; font-weight: 900; background: var(--gc-lacquer); color: var(--gc-cream); box-shadow: 0 0 0 1.5px var(--gc-gold-3); }
+#gc-root .gc-alb-slot .gc-pack-ok { position: absolute; top: -8px; right: -8px; }
+#gc-root .gc-pack-build .gc-pack-art { display: grid; place-items: center; }
+#gc-root .gc-pack-build .gc-pack-art svg { width: 56px; height: 56px; fill: color-mix(in srgb, var(--t) 70%, #000); }
+/* the prize: three cards face down; a tap turns one over in 3D, a new card gets a gold halo and a BARU tag */
+#gc-root .gc-pk-row { flex: 1; display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: 1.2em 1.4em; padding: 18px 14px 96px;
+  font-size: min(26px, calc((100vw - 80px) / 31), calc((100vh - 176px) / 14.6)); }
+@media (orientation: portrait) { #gc-root .gc-pk-row { font-size: min(26px, calc((100vw - 56px) / 21), calc((100vh - 200px) / 30)); } }
+#gc-root .gc-pk-card { position: relative; width: 10em; height: 14em; padding: 0; border: 0; background: none; font: inherit; font-size: 1em; cursor: pointer; perspective: 60em; }
+#gc-root .gc-pk-in { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform 640ms var(--gc-ease5); }
+#gc-root .gc-pk-card.open .gc-pk-in { transform: rotateY(180deg); }
+#gc-root .gc-pk-back, #gc-root .gc-pk-face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; border-radius: .7em; }
+#gc-root .gc-pk-face { transform: rotateY(180deg); }
+#gc-root .gc-pk-face .gk { font-size: 1em; }
+#gc-root .gc-pk-back { display: grid; place-items: center; color: var(--gc-gold-2); box-sizing: border-box; border: .32em solid var(--gc-gold-3);
+  background: radial-gradient(circle at 50% 42%, #C0452E, #7A1E12 70%, #4A1008); box-shadow: var(--gc-emboss-dark), inset 0 0 0 .12em rgba(255, 236, 190, .35), 0 .6em 1.2em rgba(15, 10, 5, .35); }
+#gc-root .gc-pk-back svg { width: 62%; filter: drop-shadow(0 .08em 0 rgba(0, 0, 0, .4)); }
+/* a closed card breathes a gold glow to invite the tap: opacity of a fixed glow layer (a looping shadow repaints every frame) */
+#gc-root .gc-pk-back::after { content: ''; position: absolute; inset: -.32em; border-radius: .9em; pointer-events: none; box-shadow: 0 0 1.1em .25em rgba(245, 180, 0, .55); opacity: 0; animation: gcPkWait 2.4s ease-in-out infinite; }
+@keyframes gcPkWait { 50% { opacity: 1; } }
+#gc-root .gc-pk-card:active:not(.open) .gc-pk-in { transform: scale(.96); }
+#gc-root .gc-pk-card.new::before { content: ''; position: absolute; inset: -1.6em; border-radius: 50%; pointer-events: none; opacity: 0;
+  background: radial-gradient(closest-side, rgba(255, 214, 90, .75), rgba(255, 214, 90, 0)); transition: opacity 400ms 380ms var(--gc-ease); }
+#gc-root .gc-pk-card.new.open::before { opacity: 1; }
+#gc-root .gc-pk-new { position: absolute; top: -.55em; right: -.55em; z-index: 6; padding: .18em .6em; border-radius: 99px; font-size: .62em; font-weight: 900; letter-spacing: .04em;
+  background: var(--gc-sun); color: var(--gc-ink); box-shadow: 0 0 0 .12em var(--gc-lacquer), 0 .2em .4em rgba(0, 0, 0, .3); }
+#gc-root .gc-screen[data-scr="pack"] .gc-dock { gap: 12px; }
+#gc-root .gc-screen[data-scr="pack"] .gc-dock .gc-btn { min-width: 160px; }
+@media (prefers-reduced-motion: reduce) {
+  #gc-root .gc-pk-in, #gc-root .gc-pk-card.new::before { transition: none; }
+  #gc-root .gc-pk-back::after { animation: none; }
+}
+/* landscape: the album is a third, narrower poster beside the two modes (a strip below them fell under the fold at 844x390) */
+@media (orientation: landscape) {
+  #gc-root .gc-mode-list:has(.gc-mode-alb) { grid-template-columns: 1fr 1fr minmax(150px, .55fr); }
+  #gc-root .gc-mode-alb { grid-column: auto; flex-direction: column; align-items: stretch; padding: 7px; }
+  #gc-root .gc-mode-alb .gm-alb-fan { flex: 1; min-height: 96px; border-radius: 16px; background: radial-gradient(circle at 50% 60%, rgba(255, 255, 255, .22), rgba(0, 0, 0, .12)); box-shadow: var(--gc-inset-soft); }
+  #gc-root .gc-mode-alb .gm-alb-c { top: 50%; margin-top: -42px; }
+  #gc-root .gc-mode-alb .gm-alb-c.c1 { margin-top: -46px; }
+  #gc-root .gc-mode-alb .gm-plate { flex: 0 0 auto; padding: 10px 6px 4px; }
+}
+/* three posters side by side are narrower: the plate's small line moves under the title instead of being clipped ("Lencana 0 / 10") */
+#gc-root .gm-plate { flex-wrap: wrap; row-gap: 0; }
+/* 1,000+ slots: the ones off screen are not laid out or painted until scrolled near */
+#gc-root .gc-alb > * { content-visibility: auto; contain-intrinsic-size: auto 132px; }
+/* 320 px wide: the plate takes two lines, so the art gives up 22 px instead of the plate being cut at the poster's foot */
+@media (max-width: 360px) { #gc-root .gm-art { min-height: 128px; } #gc-root .gm-plate b { font-size: 24px; } }
+#gc-root .gc-alb-no { position: absolute; top: 4px; right: 6px; z-index: 1; font: 900 12px/1 'Nunito', system-ui, sans-serif; font-style: normal; color: var(--gc-ink); opacity: .78; }
+#gc-root .gc-alb-slot:not(.own) b { color: color-mix(in srgb, var(--gc-cream) 80%, #8A847C); letter-spacing: .04em; }

@@ -34,21 +34,35 @@
   }
   function shapeSvg (s) {
     var b = s === 'lingkaran' ? '<circle cx="50" cy="50" r="38"/>' : s === 'persegi' ? '<rect x="14" y="14" width="72" height="72" rx="4"/>' : s === 'segitiga' ? '<path d="M50 12L90 86H10z"/>' : s === 'segi lima' ? '<path d="M50 14L88 41.6L73.5 86.4H26.5L12 41.6z"/>' : '<rect x="6" y="26" width="88" height="48" rx="4"/>'
-    return '<svg class="kq-shape" viewBox="0 0 100 100" aria-hidden="true">' + b + '</svg>'
+    // v66.0i: a clay body lit from the top left, a contact shadow, and the outline drawn in once (pathLength 100)
+    b = b.replace('/>', ' pathLength="100"/>')
+    return '<svg class="kq-shape" viewBox="0 0 100 106" aria-hidden="true"><defs><radialGradient id="kq-clay" cx=".34" cy=".28" r=".85">' +
+      '<stop offset="0" stop-color="#7fe0a6"/><stop offset=".5" stop-color="#25a058"/><stop offset="1" stop-color="#11522c"/></radialGradient></defs>' +
+      '<ellipse class="kq-ground" cx="50" cy="97" rx="36" ry="5"/><g class="kq-body">' + b + '</g></svg>'
   }
   // rupiah as SVG: round coins (100, 200, 500) and a note (1000); the values are numbers from the pack, anything else is skipped
   function coinsSvg (cs) {
     var x = 0, g = ''
+    // v66.0i: struck metal (light centre, darker rim, a raised inner ring) and a note with an inner frame; the number
+    // sits on the light centre, so the ink keeps its contrast
+    var metal = { 100: ['#f6e2bc', '#c4925a'], 200: ['#f4f6f9', '#a3acb8'], 500: ['#fbe7a0', '#caa02c'], 1000: ['#c8ecd2', '#5fae78'] }
+    var defs = Object.keys(metal).map(function (k) {
+      return '<radialGradient id="kq-m' + k + '" cx=".4" cy=".35" r=".75"><stop offset="0" stop-color="' + metal[k][0] + '"/><stop offset=".6" stop-color="' + metal[k][0] + '"/><stop offset="1" stop-color="' + metal[k][1] + '"/></radialGradient>'
+    }).join('')
     cs.forEach(function (v) {
       v = +v
-      var fill = { 100: '#d9b27a', 200: '#c9ced6', 500: '#e8c24a', 1000: '#86c79a' }[v], note = v === 1000, w = note ? 112 : 56
-      if (!fill) return
-      g += note ? '<rect x="' + (x + 2) + '" y="10" width="' + (w - 4) + '" height="44" rx="5" fill="' + fill + '" stroke="#3a2a10" stroke-width="2.5"/>'
-        : '<circle cx="' + (x + 28) + '" cy="32" r="25" fill="' + fill + '" stroke="#3a2a10" stroke-width="2.5"/>'
+      var note = v === 1000, w = note ? 112 : 56
+      if (!metal[v]) return
+      var f = 'url(#kq-m' + v + ')'
+      g += note ? '<rect x="' + (x + 2) + '" y="10" width="' + (w - 4) + '" height="44" rx="5" fill="' + f + '" stroke="#3a2a10" stroke-width="2.5"/>' +
+          '<rect x="' + (x + 8) + '" y="15" width="' + (w - 16) + '" height="34" rx="3" fill="none" stroke="#2f6b43" stroke-opacity=".55" stroke-width="1.5"/>'
+        : '<circle cx="' + (x + 28) + '" cy="32" r="25" fill="' + f + '" stroke="#3a2a10" stroke-width="2.5"/>' +
+          '<circle cx="' + (x + 28) + '" cy="32" r="19.5" fill="none" stroke="#3a2a10" stroke-opacity=".3" stroke-width="1.5"/>' +
+          '<path d="M' + (x + 12) + ' 25a17 17 0 0 1 14-10" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="2.5" stroke-linecap="round"/>'
       g += '<text x="' + (x + w / 2) + '" y="39" text-anchor="middle" font-size="19" font-weight="700" fill="#3a2a10">' + (note ? '1.000' : v) + '</text>'
       x += w
     })
-    return '<svg class="kq-coins" viewBox="0 0 ' + x + ' 64" style="width:' + x + 'px;max-width:100%;height:auto" aria-hidden="true">' + g + '</svg>'
+    return '<svg class="kq-coins" viewBox="0 0 ' + x + ' 64" style="width:' + Math.round(x * 1.3) + 'px;max-width:100%;height:auto" aria-hidden="true"><defs>' + defs + '</defs>' + g + '</svg>'
   }
   function body (q) {
     var h = ''

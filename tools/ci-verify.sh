@@ -24,6 +24,8 @@ node tools/qa-sakuga-wired.mjs
 node tools/test-bengkel-core.mjs
 echo "== Duel Kartu engine: fair rules, evolution, balance, 2,000-seed correctness (PRD-81 K1-K6, K13, K14)"
 SIM=800 node tools/test-gym-card-engine.mjs   # release run: SIM=4000
+echo "== Buku Kartu species list matches POKEMON_DB in game.js (PRD-81b)"
+node tools/build-gc-dex.mjs --check
 echo "== FastNoiseLite vendor pin: sha256, no network/eval, deterministic (PRD-81)"
 node tools/test-vendor-fastnoiselite.mjs
 echo "== style.css: the number of !important may only fall (PRD-63 E4)"
@@ -329,6 +331,8 @@ if [ "${CI_SMOKE:-}" = "1" ]; then
   run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd88-bengkel-material.mjs
   echo "== Duel Kartu by real taps: start, modes, full duel, resume, Lawan Teman, no cut text, 48 px, 5 sizes (PRD-81 K7-K12, K14)"
   run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd81-gym-card.mjs
+  echo "== Duel Kartu 81b: Buku Kartu (every species), Paket Kartu after a won gym, Tim Buatanku, 4 sizes (PRD-81b B1-B7)"
+  run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd81b-album.mjs
   echo "== Duel Kartu material 87a: tokens, no violet/navy/neon/white ring, no hover, no endless shadow/filter animation, layer budget, layout within 6 px (PRD-87 M1-M5, M10-M13, M15)"
   run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd87-material.mjs
   echo "== Legenda Mengamuk bonus round: 3x legend, P1/P2 corners, projectile lowers HP, debris + lightning, ends in 20 s, reduced motion (PRD-83)"

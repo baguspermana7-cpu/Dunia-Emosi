@@ -279,3 +279,14 @@ D2 (lima game mulai dari tingkat penguasaan), D3 (huruf dan kata masuk antrean u
   FAIL kini menyebut teks dan rasionya (anotasi CI hanya membawa baris itu), supaya kegagalan berikutnya bisa dilacak.
 - Sisa PRD-63 yang tidak bisa ditutup dari sini: audit gambar G-02, B-03, G-04, G-05, G-06, E-01 butuh gambar baru
   (batas, lihat 63F).
+
+**v66.0i (2026-12-16), pemilik: "Improve tampilannya agar smooth, lebih detail dan lebih bagus"** (kartu soal Kereta):
+- Gambar soal duduk di sumur kertas (bayangan ke dalam dari atas). Bentuk (persegi, segitiga, segi lima, ...) kini tanah
+  liat bercahaya dari kiri atas dengan bayangan di lantai, garis tepinya tergambar sekali saat kartu muncul. Koin dan
+  uang kertas kini logam timbul: tengah terang (angka tetap kontras), tepi gelap, cincin dalam, kilap; uang kertas
+  berbingkai dalam. Gambar tunggal (satu bentuk atau benda) minimal 80 px, dulu sekitar 40 px.
+- Pilihan masuk bergiliran (50 ms), tekan = pelat turun 3 px (tanpa angkat saat hover), warna benar/salah memudar
+  masuk sebagai lapisan (dulu melompat), benar diberi cincin emas dan cahaya hijau. Gerak dikurangi: tanpa semua itu.
+- Hukum di `qa-prd63c-kelas1.mjs`: sumur, tanah liat (isi gradien), koin logam (radialGradient), gambar tunggal >= 80
+  px, pilihan bertransisi `transform` dan punya lapisan status. Merah di v66.0h ("uang flat: well,metal,eased,layer"),
+  hijau sesudahnya pada 390x844 dan 1000x657. `test-prd58c-math` hukum 1b (tiap bentuk SVG unik) tetap hijau.
