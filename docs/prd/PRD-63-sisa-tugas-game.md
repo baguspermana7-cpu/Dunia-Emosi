@@ -251,6 +251,9 @@ D2 (lima game mulai dari tingkat penguasaan), D3 (huruf dan kata masuk antrean u
   21,1 menit, deploy sukses (dulu 39-42). Pecahan 3 di atas 25 menit: 16 gate yang belum terukur dihitung median 32 s,
   padahal lebih lama. Run ini mengukur 88 dari 88; v66.0h membagi ulang (prediksi 1.112-1.116 s gate per pecahan).
   Sesudah menambah gate baru: `node tools/ci-gate-seconds-update.mjs <run id>` dari run hijau berikutnya.
+- **E6 hijau (v66.0h, run 49703060098, 7fa73623).** Enam pecahan 21,4 / 21,6 / 21,7 / 22,1 / 23,0 / 23,2 menit,
+  semua di bawah 25; deploy sukses, token live v66.0-20261215h. Dua run sebelumnya (v66.0g 27,6 menit terlama,
+  v66.0f 39,2) merah untuk hukum ini.
 - **`qa-museum-art` diperbaiki dan masuk CI (v66.0g).** Hitungan beku 36/33/3 diganti invarian: setiap kartu punya
   gambar atau SVG, semua gambar termuat dan menghadap kanan, kartu membuka detail bergambar (`#g18-modal` atau
   `#g18-light-modal`). Hijau: 60 kartu, 60 gambar, modal `001.webp`. Merah pada mutasi (satu gambar ke berkas yang
