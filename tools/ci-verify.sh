@@ -159,8 +159,12 @@ run() {
   gate_n=$((gate_n + 1))
   if [ -n "${CI_SHARD:-}" ] && [ $(( (gate_n - 1) % n )) -ne "$k" ]; then return 0; fi
   if [ "${CI_DRY:-}" = "1" ]; then echo "DRY $*"; return 0; fi
+  local t0=$SECONDS
   "$@"
+  # CI_TIMES=<file>: one "<seconds> <gate>" line per gate, read back by the workflow to balance the shards
+  if [ -n "${CI_TIMES:-}" ] && [[ "$*" =~ tools/([A-Za-z0-9._-]+) ]]; then echo "$((SECONDS - t0)) ${BASH_REMATCH[1]}" >> "$CI_TIMES"; fi
 }
+if [ -n "${CI_TIMES:-}" ]; then echo "$SECONDS static-block" >> "$CI_TIMES"; fi
 if [ "${CI_SMOKE:-}" = "1" ]; then
   echo "== smoke: every page loads, renders, 0 errors, no 390px overflow"
   port=${CI_PORT:-8197}

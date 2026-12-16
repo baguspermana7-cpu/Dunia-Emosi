@@ -65,6 +65,7 @@ jobs:
         env:
           CI_SMOKE: '1'
           CI_SHARD: '${{ matrix.shard }}/4'
+          CI_TIMES: '${{ runner.temp }}/gate-times.txt'
         # The failing lines go out as annotations too: they are readable through the public API without a login.
         run: |
           set -o pipefail
@@ -76,6 +77,14 @@ jobs:
             grep -E '✗|❌|FAIL|Error|rror:|"pass": false' ci-verify.log | tail -n 4 | while IFS= read -r l; do echo "::error::$l"; done
             exit 1
           }
+
+      # Seconds per gate as one notice (public API, no login): the input for balancing the shards by time.
+      - name: Gate times
+        if: always()
+        run: |
+          f="$RUNNER_TEMP/gate-times.txt"
+          [ -s "$f" ] || exit 0
+          echo "::notice title=gate seconds shard ${{ matrix.shard }}::$(sort -rn "$f" | tr '\n' ',')"
 
   deploy:
     needs: verify
