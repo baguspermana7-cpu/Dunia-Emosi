@@ -92,7 +92,10 @@
   var FACE = { senang: '../emo/001', sedih: '../emo/002', marah: '../emo/003', takut: '../emo/004', terkejut: '../emo/005',
     malu: '../emo/006', bahagia: '../emo/007', bosan: '../emo/008', kesal: '../emo/009', kagum: '../emo/010' }
   // faces a child could fairly confuse never appear together as answer + wrong choice
-  var NEAR = [['senang', 'bahagia', 'kagum'], ['marah', 'kesal'], ['takut', 'terkejut']]
+  var NEAR = [['senang', 'bahagia', 'kagum'], ['marah', 'kesal'], ['takut', 'terkejut', 'kaget']]
+  // v66.0g: a feeling word whose face is another word's face (same meaning): 'kaget' = 'terkejut'. Its items come last,
+  // so the ids of the earlier items stay; NEAR keeps terkejut out of a kaget item (two choices, one picture)
+  var SAME_FACE = { kaget: 'terkejut' }
   // SQDATA.EMO_SCENARIOS, same order [scene, feeling]; a feeling without a face is skipped, not faked
   var SCENES = [
     ['Kamu dapat hadiah ulang tahun.', 'senang'], ['Mainanmu hilang di taman.', 'sedih'],
@@ -171,21 +174,27 @@
 
   /* ── C8 emosi bergambar ──────────────────────────────────────────────────────────────────────────── */
   var faces = Object.keys(FACE)
-  SCENES.forEach(function (sc, i) {
-    var e = sc[1]
-    if (!FACE[e]) { n.skipped++; return }
-    var r = rng(9000 + i)
+  var later = []
+  function emo (sc, i) {
+    var e = sc[1], r = rng(9000 + i)
     var group = NEAR.filter(function (g) { return g.indexOf(e) >= 0 })[0] || [e]
     var pool = faces.filter(function (f) { return group.indexOf(f) < 0 })
     var choices = shuffled([e].concat(shuffled(pool, r).slice(0, 2)), r), pics = {}
-    choices.forEach(function (c) { pics[c] = FACE[c] })
+    choices.forEach(function (c) { pics[c] = FACE[c] || FACE[SAME_FACE[c]] })
     add({ prompt: sc[0] + ' Bagaimana perasaanmu?', choices: choices, choicePics: pics, answer: e,
       hint1: 'Bayangkan kamu ada di sana. Wajah mana yang cocok?', explain: 'Kamu merasa ' + e + '.', topic: 'emosi', kind: 'emosi' })
     n.emosi++
+  }
+  SCENES.forEach(function (sc, i) {
+    var e = sc[1]
+    if (FACE[e]) emo(sc, i)
+    else if (FACE[SAME_FACE[e]]) later.push([sc, i])
+    else n.skipped++
   })
+  later.forEach(function (x) { emo(x[0], x[1]) })
 
   // reach the child: the items join the signal-box pack; the profile may now draw the two new topics
   out.forEach(function (o) { KQ.items.sinyal.push(o) })
   SE.extendGame('kereta', { topics: ['bahasa', 'emosi'], weights: { bahasa: 12, emosi: 6 } })   // PRD-72: one define, then extends
-  W.KeretaKelas1 = { items: out.slice(), counts: n, rows: ROWS, scenes: SCENES, face: FACE }
+  W.KeretaKelas1 = { items: out.slice(), counts: n, rows: ROWS, scenes: SCENES, face: FACE, sameFace: SAME_FACE }
 })()

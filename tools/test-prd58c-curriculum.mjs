@@ -49,7 +49,7 @@ const embedded = []
 CLS.forEach(c => K1.rows[c].forEach(r => embedded.push(c + '|' + r[0] + '|' + r[1] + '|' + r[2])))
 embedded.sort()
 const fromSrc = expected.map(x => x.c + '|' + x.w + '|' + x.s.join('-') + '|' + spriteKey(x.e)).sort()
-const emoOk = Object.keys(K1.face).filter(f => exists(K1.face[f]))
+const emoOk = Object.keys(K1.face).filter(f => exists(K1.face[f])).concat(Object.keys(K1.sameFace || {}).filter(f => exists(K1.face[K1.sameFace[f]] || '')))
 const wantScenes = SQ.EMO_SCENARIOS.map(s => s.s + '|' + s.e)
 const haveScenes = K1.scenes.map(s => s[0] + '|' + s[1])
 
@@ -97,12 +97,14 @@ const haveScenes = K1.scenes.map(s => s[0] + '|' + s[1])
     if (!/ Bagaimana perasaanmu\?$/.test(o.prompt)) bad.push(o.id + ' prompt')
     if (o.choices.length < 3 || !once(o.choices, o.answer) || !dupFree(o.choices)) bad.push(o.id + ' choices')
     o.choices.forEach(c => { if (!pics[c] || !exists(pics[c])) bad.push(o.id + ' no face file for ' + c) })
+    // v66.0g: every choice its own face (a synonym shares its word's picture and must never sit beside it)
+    if (new Set(o.choices.map(c => pics[c])).size !== o.choices.length) bad.push(o.id + ' two choices show the same face: ' + o.choices.map(c => c + '=' + pics[c]).join(' '))
   })
   const skippedExpected = SQ.EMO_SCENARIOS.filter(s => emoOk.indexOf(s.e) < 0).length
   const countOk = c8.length === SQ.EMO_SCENARIOS.length - skippedExpected && K1.counts.skipped === skippedExpected
   console.log('     C8: ' + c8.length + ' of ' + SQ.EMO_SCENARIOS.length + ' scenarios served, ' + K1.counts.skipped + ' skipped (feeling without a face: ' +
     [...new Set(SQ.EMO_SCENARIOS.filter(s => emoOk.indexOf(s.e) < 0).map(s => s.e))].join(', ') + ')')
-  line(c8.length > 0 && countOk && bad.length === 0, 'L3 C8 emosi: ' + c8.length + ' items, a face file for every choice, skipped count matches' + (bad.length ? ' | ' + bad.slice(0, 4).join('; ') : ''))
+  line(c8.length > 0 && countOk && bad.length === 0, 'L3 C8 emosi: ' + c8.length + ' items, a face file for every choice, no face twice, skipped count matches' + (bad.length ? ' | ' + bad.slice(0, 4).join('; ') : ''))
 }
 // ── Law 4: no emoji in any child-facing text ───────────────────────────────────────────────────────────────────────────
 {

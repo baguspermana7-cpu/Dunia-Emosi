@@ -114,7 +114,7 @@ D2 (lima game mulai dari tingkat penguasaan), D3 (huruf dan kata masuk antrean u
 |---|---|---|---|
 | 63A | v65.56 | `qa-prd63a-feel`: kode v65.55 3 lulus 6 gagal (A1, A2, A4 di kedua keadaan gerak); kode baru 9 lulus 0 gagal | A1, A2, A4 selesai; A3 sudah ada; A5 belum |
 | 63B | | B1 sudah benar sebelum PRD ini: `game.js` `g7State.mode`, tingkat mudah memberi `word2img` di setiap ronde ketiga (33 %), commit `1b623f9c` | B1 ditutup. v65.59: B3 (`test-prd63b-arcade`, Monster Candy dan Selamatkan Kereta lewat `SoalArcade`), B5 (`test-prd63b-mario`, level 11-20 remix; halaman tidak punya mekanisme bos), `qa-prd63b-smoke` 3 lulus. B2, B4, B6 belum |
-| 63C | v65.59 | `test-prd58c-curriculum` (7 hukum, mutasi exit 1): suku kata 103, kalimat 64, emosi 34 dari 48 (14 tanpa wajah: bangga, cinta, kaget). `test-prd58c-math` (5 hukum, mutasi exit 1): bentuk 83, uang 45 (22 susunan koin berbeda), ukuran 182. `qa-prd63c-kelas1` (browser): 6 keluarga tampil di kartu kuis di 390x844 dan 1000x657, 0 gambar rusak | C3-C8 selesai. Batas: uang hanya 22 susunan koin; segi lima ditambah v66.0g; soal hanya sampai ke kuis Kereta |
+| 63C | v65.59 | `test-prd58c-curriculum` (7 hukum, mutasi exit 1): suku kata 103, kalimat 64, emosi 34 dari 48 (14 tanpa wajah: bangga, cinta, kaget; kaget diberi wajah terkejut v66.0h, kini 37). `test-prd58c-math` (5 hukum, mutasi exit 1): bentuk 83, uang 45 (22 susunan koin berbeda), ukuran 182. `qa-prd63c-kelas1` (browser): 6 keluarga tampil di kartu kuis di 390x844 dan 1000x657, 0 gambar rusak | C3-C8 selesai. Batas: uang hanya 22 susunan koin; segi lima ditambah v66.0g; soal hanya sampai ke kuis Kereta |
 | 63D | v65.59 | D3: `test-prd63d-review` (mutasi exit 1) + `qa-prd63d-review-hub` (browser): merah tanpa `review-queue.js` di hub ("DuniaReview missing"), hijau: kata salah tersimpan, tidak muncul hari itu, muncul sekali dua hari kemudian. D5: `test-prd63d-dash` 12 lulus, mutasi exit 1; di browser 4 blok tampil | D3, D5 selesai. D2 belum. Temuan: hub tidak memuat `review-queue.js`, diperbaiki |
 | 63E | v65.56 (E4 saja) | `test-important-ratchet`: satu aturan tambahan = exit 1; baseline 1708 tanpa komentar | E4 selesai (v65.56). v65.59: E3 (`test-heavy-image-ratchet`, baseline 75), E5 (`test-orphan-gates`, 203 yatim terdaftar), E7 (`test-prd63e-saves`: merah di kode lama 10 situs langsung, hijau 0; empat kunci per anak, migrasi memindahkan nilai lama ke anak pertama yang membaca), E8 (`report-hub-payload`: 2055,7 KB, 53 skrip). E1 live 404 (2026-12-16), E2 selesai, E6 dibagi menurut waktu (v66.0g) |
 | 63F | | | belum |
@@ -247,6 +247,10 @@ D2 (lima game mulai dari tingkat penguasaan), D3 (huruf dan kata masuk antrean u
   pecahan (terbaca lewat API publik). Langkah 2: `tools/ci-shard-plan.mjs` membagi gate menurut detik terukur
   (`tools/ci-gate-seconds.json`, gate terlama dulu ke pecahan teringan) dan pecahannya naik dari 4 ke 6 (5.446 s terukur + 162 s statis per pecahan tidak muat 25 menit di 4); `test-ci-shards` hukum 4 kini menuntut
   selisih pecahan <= gate terlama dan >= 80 % gate terukur (merah tanpa data: 0 dari 88; hijau 72 dari 88 dari run 49684601769, prediksi 990-996 s per pecahan).
+- **E6 terukur sesudah v66.0g (run 49696870689, 3fa7abec).** Enam pecahan: 20,7 / 20,9 / 19,4 / 27,6 / 22,6 /
+  21,1 menit, deploy sukses (dulu 39-42). Pecahan 3 di atas 25 menit: 16 gate yang belum terukur dihitung median 32 s,
+  padahal lebih lama. Run ini mengukur 88 dari 88; v66.0h membagi ulang (prediksi 1.112-1.116 s gate per pecahan).
+  Sesudah menambah gate baru: `node tools/ci-gate-seconds-update.mjs <run id>` dari run hijau berikutnya.
 - **`qa-museum-art` diperbaiki dan masuk CI (v66.0g).** Hitungan beku 36/33/3 diganti invarian: setiap kartu punya
   gambar atau SVG, semua gambar termuat dan menghadap kanan, kartu membuka detail bergambar (`#g18-modal` atau
   `#g18-light-modal`). Hijau: 60 kartu, 60 gambar, modal `001.webp`. Merah pada mutasi (satu gambar ke berkas yang
@@ -261,6 +265,12 @@ D2 (lima game mulai dari tingkat penguasaan), D3 (huruf dan kata masuk antrean u
   menggambar nama bentuk yang tidak dikenal sebagai persegi panjang. Hukum baru 1b di `test-prd58c-math`: setiap
   bentuk yang digambar punya gambar sendiri. Merah dengan soal baru dan drawer lama ("segi lima is drawn the same as
   persegi-panjang"), hijau sesudahnya. Dilihat di 390x844 dan 844x390.
+- **63C emosi: kaget memakai wajah terkejut (v66.0h).** 3 skenario "kaget" (balon meletus, pintu berdebum, ledakan)
+  dulu dilewati karena tidak ada wajah bernama kaget; kaget dan terkejut satu arti, jadi `SAME_FACE` memberi kaget
+  gambar `emo/005`. Item ditambah di akhir (id lama tetap), dan grup NEAR menjauhkan terkejut serta takut dari soal
+  kaget. Hukum L3 `test-prd58c-curriculum` kini juga menuntut setiap pilihan punya wajah sendiri: merah pada mutasi
+  (kaget dikeluarkan dari NEAR: "k1-emosi-204 two choices show the same face"), hijau 37 dari 48 skenario (dulu 34).
+  Sisa: bangga dan cinta (11 skenario) tetap dilewati, pustaka tidak punya wajahnya.
 - **`qa-game-a11y` di CI 2f3439c8: `selamatkan-kereta` kontras rendah 1 (baseline 0)**, sesudah ukur ulang juga.
   Kali kelima di CI (v64.56, v64.64, v64.66), lokal tetap 0: 4 run biasa dan 3 run dengan CPU 6x lebih lambat. Baris
   FAIL kini menyebut teks dan rasionya (anotasi CI hanya membawa baris itu), supaya kegagalan berikutnya bisa dilacak.
