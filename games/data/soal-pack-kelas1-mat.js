@@ -5,8 +5,9 @@
  *   sinyal  C3 bangun datar   topic 'bentuk'  object -> shape, name the shape, count sides / corners, pick the shape
  *   loket   C4 uang fase A    topic 'uang'    coins as SVG (the card draws `coins: [100, 500, 200]`), sums <= Rp1.000
  *   muat    C5 pengukuran     topic 'ukur'    two pictures, undisputed real-world order (RANK table below)
- * Pictures are database sprites or drawn shapes / coins, never emoji. There is no pentagon sprite and the card cannot
- * draw one, so 'segi lima' is not asked. Every sprite key below was checked against asset-index.js and on disk.
+ * Pictures are database sprites or drawn shapes / coins, never emoji. There is no pentagon sprite in the database; the
+ * card draws 'segi lima' itself (kereta-quiz.js shapeSvg, v66.0g), so it is asked at the end of this file (new ids
+ * come last: the earlier ones stay as they were). Every sprite key below was checked against asset-index.js and on disk.
  * Load order: soal-engine.js, soal-pack-kereta.js, this file.
  * ==========================================================================*/
 (function () {
@@ -183,6 +184,14 @@
       })
     })
   })
+
+  /* ── v66.0g segi lima: drawn by the card (shape: 'segi lima'), named and counted; appended so earlier ids stay ── */
+  var PENTA = 'Hitung sisinya satu per satu: ada lima.'
+  ;[['segi enam', 'segitiga'], ['persegi', 'lingkaran'], ['segi enam', 'persegi-panjang']].forEach(function (wrong, i) {
+    var ch = wrong.slice(); ch.splice(i % 3, 0, 'segi lima')
+    add('sinyal', 'shape-nama', { prompt: 'Bangun apa ini?', shape: 'segi lima', choices: ch, answer: 'segi lima', hint1: PENTA, topic: 'bentuk' })
+  })
+  ;[0, 1, 2].forEach(function (i) { sideCorner({ shape: 'segi lima' }, i, [null, 'segi lima', 5, 5]) })
 
   /* ── profile: the new topics need a weight, or the weighted topic draw never reaches them ────────────── */
   try {

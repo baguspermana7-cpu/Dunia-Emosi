@@ -535,11 +535,6 @@
     "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, starts its own server; no failing exit code found, a report or screenshot tool"
   },
   {
-    "file": "tools/qa-museum-art.mjs",
-    "decision": "add-later",
-    "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, fixed to localhost:8081 (another project's port): cannot test this tree until it reads QA_BASE"
-  },
-  {
     "file": "tools/qa-museum-drive.mjs",
     "decision": "add-later",
     "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, fixed to localhost:8081 (another project's port): cannot test this tree until it reads QA_BASE"

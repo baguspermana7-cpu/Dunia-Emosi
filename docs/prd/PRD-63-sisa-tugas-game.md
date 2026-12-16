@@ -114,9 +114,9 @@ D2 (lima game mulai dari tingkat penguasaan), D3 (huruf dan kata masuk antrean u
 |---|---|---|---|
 | 63A | v65.56 | `qa-prd63a-feel`: kode v65.55 3 lulus 6 gagal (A1, A2, A4 di kedua keadaan gerak); kode baru 9 lulus 0 gagal | A1, A2, A4 selesai; A3 sudah ada; A5 belum |
 | 63B | | B1 sudah benar sebelum PRD ini: `game.js` `g7State.mode`, tingkat mudah memberi `word2img` di setiap ronde ketiga (33 %), commit `1b623f9c` | B1 ditutup. v65.59: B3 (`test-prd63b-arcade`, Monster Candy dan Selamatkan Kereta lewat `SoalArcade`), B5 (`test-prd63b-mario`, level 11-20 remix; halaman tidak punya mekanisme bos), `qa-prd63b-smoke` 3 lulus. B2, B4, B6 belum |
-| 63C | v65.59 | `test-prd58c-curriculum` (7 hukum, mutasi exit 1): suku kata 103, kalimat 64, emosi 34 dari 48 (14 tanpa wajah: bangga, cinta, kaget). `test-prd58c-math` (5 hukum, mutasi exit 1): bentuk 83, uang 45 (22 susunan koin berbeda), ukuran 182. `qa-prd63c-kelas1` (browser): 6 keluarga tampil di kartu kuis di 390x844 dan 1000x657, 0 gambar rusak | C3-C8 selesai. Batas: uang hanya 22 susunan koin; segi lima tidak ada; soal hanya sampai ke kuis Kereta |
+| 63C | v65.59 | `test-prd58c-curriculum` (7 hukum, mutasi exit 1): suku kata 103, kalimat 64, emosi 34 dari 48 (14 tanpa wajah: bangga, cinta, kaget). `test-prd58c-math` (5 hukum, mutasi exit 1): bentuk 83, uang 45 (22 susunan koin berbeda), ukuran 182. `qa-prd63c-kelas1` (browser): 6 keluarga tampil di kartu kuis di 390x844 dan 1000x657, 0 gambar rusak | C3-C8 selesai. Batas: uang hanya 22 susunan koin; segi lima ditambah v66.0g; soal hanya sampai ke kuis Kereta |
 | 63D | v65.59 | D3: `test-prd63d-review` (mutasi exit 1) + `qa-prd63d-review-hub` (browser): merah tanpa `review-queue.js` di hub ("DuniaReview missing"), hijau: kata salah tersimpan, tidak muncul hari itu, muncul sekali dua hari kemudian. D5: `test-prd63d-dash` 12 lulus, mutasi exit 1; di browser 4 blok tampil | D3, D5 selesai. D2 belum. Temuan: hub tidak memuat `review-queue.js`, diperbaiki |
-| 63E | v65.56 (E4 saja) | `test-important-ratchet`: satu aturan tambahan = exit 1; baseline 1708 tanpa komentar | E4 selesai (v65.56). v65.59: E3 (`test-heavy-image-ratchet`, baseline 75), E5 (`test-orphan-gates`, 203 yatim terdaftar), E7 (`test-prd63e-saves`: merah di kode lama 10 situs langsung, hijau 0; empat kunci per anak, migrasi memindahkan nilai lama ke anak pertama yang membaca), E8 (`report-hub-payload`: 2055,7 KB, 53 skrip). E1 menunggu bukti live; E2, E6 belum |
+| 63E | v65.56 (E4 saja) | `test-important-ratchet`: satu aturan tambahan = exit 1; baseline 1708 tanpa komentar | E4 selesai (v65.56). v65.59: E3 (`test-heavy-image-ratchet`, baseline 75), E5 (`test-orphan-gates`, 203 yatim terdaftar), E7 (`test-prd63e-saves`: merah di kode lama 10 situs langsung, hijau 0; empat kunci per anak, migrasi memindahkan nilai lama ke anak pertama yang membaca), E8 (`report-hub-payload`: 2055,7 KB, 53 skrip). E1 live 404 (2026-12-16), E2 selesai, E6 dibagi menurut waktu (v66.0g) |
 | 63F | | | belum |
 
 ### 5.1 Catatan 63A (2026-12-05)
@@ -238,5 +238,31 @@ D2 (lima game mulai dari tingkat penguasaan), D3 (huruf dan kata masuk antrean u
   3/0. Temuan samping: kartu trivia dulu cocok dengan penanda judul seksi (`gridColumn === '1/-1'` dan `color`) di
   `g18MakeSectionsCollapsible`; dengan kelas itu ia tidak lagi terbaca sebagai judul. `qa-museum-art` (yatim, di
   luar CI) gagal 4 sama di v66.0d dan sesudahnya: harapan 33 kartu bergambar asli sudah basi (kini 60).
+- **E1 terbukti live (2026-12-16, token v66.0-20261215f).** `plan.html`, `planb.html`, `planb-3d.html`,
+  `planb-true3d.html`, `plan-pokemon-parallax.html`, `pokemon-3d.html`, `svg-asset-engine.html` dan `proposals/`
+  menjawab 404; `plb.html` dan `secondbrain.html` tetap 200. Merahnya tercatat di atas (200 di live sebelum prune).
+- **E6 merah lagi, lalu dibagi menurut waktu (v66.0g).** Tiga run terakhir (e3940d6a, 0b24eddd, b502b30e): pecahan 0
+  40,5 / 42,2 / 39,2 menit, pecahan 1 sekitar 22 menit. Pembagian "setiap gate keempat" tidak melihat lama gate.
+  Langkah 1 (2f3439c8): `run()` mencatat detik per gate (`CI_TIMES`), workflow mengirimnya sebagai satu notice per
+  pecahan (terbaca lewat API publik). Langkah 2: `tools/ci-shard-plan.mjs` membagi gate menurut detik terukur
+  (`tools/ci-gate-seconds.json`, gate terlama dulu ke pecahan teringan) dan pecahannya naik dari 4 ke 6 (5.446 s terukur + 162 s statis per pecahan tidak muat 25 menit di 4); `test-ci-shards` hukum 4 kini menuntut
+  selisih pecahan <= gate terlama dan >= 80 % gate terukur (merah tanpa data: 0 dari 88; hijau 72 dari 88 dari run 49684601769, prediksi 990-996 s per pecahan).
+- **`qa-museum-art` diperbaiki dan masuk CI (v66.0g).** Hitungan beku 36/33/3 diganti invarian: setiap kartu punya
+  gambar atau SVG, semua gambar termuat dan menghadap kanan, kartu membuka detail bergambar (`#g18-modal` atau
+  `#g18-light-modal`). Hijau: 60 kartu, 60 gambar, modal `001.webp`. Merah pada mutasi (satu gambar ke berkas yang
+  tidak ada): "unmirrored art imgs", exit 1.
+- **K13 1280x800 "size handle sticks out" (CI v66.0b) tidak bisa direproduksi.** 32 run lokal di 4 ukuran, termasuk
+  wajah di kolom paling kanan, dengan perekam setiap posisi pegangan: semua di dalam kertas. Temuan samping: pegangan
+  diukur selagi `hidden` (lebar 0, tebakan 230x62; nyata 290x60, di 390x844 258x112), tetapi pembaruan kedua terjadi
+  di tugas yang sama sebelum digambar. Kode tidak diubah tanpa bukti merah; gate tetap di CI.
+- **63C segi lima (v66.0g).** Batas "segi lima tidak ada" ditutup: pustaka tidak punya gambarnya, jadi kartu kuis
+  Kereta menggambarnya sendiri (`kereta-quiz.js` `shapeSvg`, segi lima beraturan). 9 soal baru di akhir
+  `soal-pack-kelas1-mat.js` (3 "Bangun apa ini?", 3 sisi, 3 sudut; id lama tidak bergeser). Temuan: `shapeSvg`
+  menggambar nama bentuk yang tidak dikenal sebagai persegi panjang. Hukum baru 1b di `test-prd58c-math`: setiap
+  bentuk yang digambar punya gambar sendiri. Merah dengan soal baru dan drawer lama ("segi lima is drawn the same as
+  persegi-panjang"), hijau sesudahnya. Dilihat di 390x844 dan 844x390.
+- **`qa-game-a11y` di CI 2f3439c8: `selamatkan-kereta` kontras rendah 1 (baseline 0)**, sesudah ukur ulang juga.
+  Kali kelima di CI (v64.56, v64.64, v64.66), lokal tetap 0: 4 run biasa dan 3 run dengan CPU 6x lebih lambat. Baris
+  FAIL kini menyebut teks dan rasionya (anotasi CI hanya membawa baris itu), supaya kegagalan berikutnya bisa dilacak.
 - Sisa PRD-63 yang tidak bisa ditutup dari sini: audit gambar G-02, B-03, G-04, G-05, G-06, E-01 butuh gambar baru
-  (batas, lihat 63F); E1 tergantung bukti live.
+  (batas, lihat 63F).

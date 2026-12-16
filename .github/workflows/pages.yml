@@ -20,12 +20,13 @@ jobs:
   # no 390 px overflow). Same script locally: CI_SMOKE=1 bash tools/ci-verify.sh
   verify:
     runs-on: ubuntu-latest
-    # PRD-63 E6: one job took 75+ min, so the browser gates run as four parallel shards (every fourth gate each; three left one shard at 31 min;
-    # the static gates run in each shard). tools/test-ci-shards.mjs proves the shards cover every gate once.
+    # PRD-63 E6: one job took 75+ min, so the browser gates run as parallel shards (the static gates run in each shard).
+    # v66.0g: six shards split by measured seconds (tools/ci-shard-plan.mjs + tools/ci-gate-seconds.json); four shards of
+    # "every fourth gate" left shard 0 at 38-42 min. tools/test-ci-shards.mjs proves the shards cover every gate once.
     strategy:
       fail-fast: false   # each shard reports its own failures; deploy still needs all of them
       matrix:
-        shard: [0, 1, 2, 3]
+        shard: [0, 1, 2, 3, 4, 5]
     timeout-minutes: 60
     steps:
       - name: Checkout
@@ -64,7 +65,7 @@ jobs:
       - name: Gates
         env:
           CI_SMOKE: '1'
-          CI_SHARD: '${{ matrix.shard }}/4'
+          CI_SHARD: '${{ matrix.shard }}/6'
           CI_TIMES: '${{ runner.temp }}/gate-times.txt'
         # The failing lines go out as annotations too: they are readable through the public API without a login.
         run: |

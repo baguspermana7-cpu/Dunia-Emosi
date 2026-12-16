@@ -77,7 +77,7 @@ const sum = a => a.reduce((s, x) => s + x, 0)
     if (q.pic && !exists(q.pic)) e.push(id + ' pic missing on disk ' + q.pic)
     for (const k of Object.values(q.choicePics || {})) if (!exists(k)) e.push(id + ' choicePic missing ' + k)
     if (q.kind === 'shape-benda') { if (OBJECT_SHAPE[q.pic] !== q.answer) e.push(id + ' object ' + q.pic + ' answer ' + q.answer + ' expected ' + OBJECT_SHAPE[q.pic]) }
-    else if (q.kind === 'shape-nama') { if (SPRITE_SHAPE[q.pic] !== q.answer) e.push(id + ' sprite ' + q.pic + ' answer ' + q.answer + ' expected ' + SPRITE_SHAPE[q.pic]) }
+    else if (q.kind === 'shape-nama') { const sh = q.pic ? SPRITE_SHAPE[q.pic] : q.shape; if (sh !== q.answer) e.push(id + ' picture ' + (q.pic || q.shape) + ' answer ' + q.answer + ' expected ' + sh) }
     else if (q.kind === 'shape-sisi' || q.kind === 'shape-sudut') {
       const sh = shapeOf(q), side = q.kind === 'shape-sisi', want = side ? SIDES[sh] : CORNERS[sh]
       if (!/^Berapa (sisi|sudut) bangun ini\?$/.test(q.prompt) || (side ? 'sisi' : 'sudut') !== q.prompt.split(' ')[1]) e.push(id + ' prompt/kind mismatch: ' + q.prompt)
@@ -95,6 +95,18 @@ const sum = a => a.reduce((s, x) => s + x, 0)
   c3.forEach(q => { kinds[q.kind] = (kinds[q.kind] || 0) + 1 })
   if (d < 80) e.push('only ' + d + ' distinct (need >= 80)')
   law('1 C3 bangun datar: >= 80 distinct, pics on disk, answers equal the test table', e, d + ' distinct of ' + c3.length + '; ' + JSON.stringify(kinds))
+}
+
+/* ── Law 1b (v66.0g): every drawn shape has its own drawing; the card drew any unknown name as the rectangle ── */
+{
+  const qsrc = fs.readFileSync(new URL('../games/kereta-quiz.js', import.meta.url), 'utf8')
+  const m = qsrc.match(/function shapeSvg \(s\) \{[\s\S]*?\n  \}/)
+  const draw = m ? new Function('return ' + m[0])() : () => ''
+  const drawn = [...new Set(all.filter(q => q.shape).map(q => q.shape))].sort(), e = [], seen = {}
+  for (const sh of drawn) { const svg = draw(sh); if (!svg) e.push('no drawer'); else if (seen[svg]) e.push(sh + ' is drawn the same as ' + seen[svg]); else seen[svg] = sh }
+  const penta = all.filter(q => q.topic === 'bentuk' && (q.shape === 'segi lima' || q.answer === 'segi lima')).length
+  if (penta < 5) e.push('segi lima asked ' + penta + ' times (need >= 5)')
+  law('1b each drawn shape has its own picture; segi lima is asked', e, drawn.join(', ') + '; segi lima ' + penta + ' questions')
 }
 
 /* ── Law 2: C4 money ─────────────────────────────────────────────────────────────────────────────── */

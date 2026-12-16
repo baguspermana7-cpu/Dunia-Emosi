@@ -33,7 +33,7 @@
     return h
   }
   function shapeSvg (s) {
-    var b = s === 'lingkaran' ? '<circle cx="50" cy="50" r="38"/>' : s === 'persegi' ? '<rect x="14" y="14" width="72" height="72" rx="4"/>' : s === 'segitiga' ? '<path d="M50 12L90 86H10z"/>' : '<rect x="6" y="26" width="88" height="48" rx="4"/>'
+    var b = s === 'lingkaran' ? '<circle cx="50" cy="50" r="38"/>' : s === 'persegi' ? '<rect x="14" y="14" width="72" height="72" rx="4"/>' : s === 'segitiga' ? '<path d="M50 12L90 86H10z"/>' : s === 'segi lima' ? '<path d="M50 14L88 41.6L73.5 86.4H26.5L12 41.6z"/>' : '<rect x="6" y="26" width="88" height="48" rx="4"/>'
     return '<svg class="kq-shape" viewBox="0 0 100 100" aria-hidden="true">' + b + '</svg>'
   }
   // rupiah as SVG: round coins (100, 200, 500) and a note (1000); the values are numbers from the pack, anything else is skipped

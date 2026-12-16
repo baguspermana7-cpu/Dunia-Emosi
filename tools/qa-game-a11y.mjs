@@ -28,7 +28,7 @@ let pass = 0, fail = 0
 const ok = (c, m) => { if (c) pass++; else fail++; console.log((c ? '  ok ' : '  ✗ ') + m) }
 
 const b = await puppeteer.launch({ headless: 'new', args: ['--no-sandbox', '--disable-audio-output'] })
-const now = {}, primaryBad = {}
+const now = {}, primaryBad = {}, culprits = {}
 async function measure (pg) {
   const ctx = await b.createBrowserContext(), p = await ctx.newPage()
   await p.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true, deviceScaleFactor: 1 })
@@ -131,6 +131,7 @@ async function measure (pg) {
   const lows = la.filter(x => lb.some(y => key(y) === key(x)))
   const outlined = res.texts.filter(t => t.outlined).length
   now[pg] = { small: res.small.length, lowContrast: lows.length }
+  culprits[pg] = lows.slice(0, 3)   // named in the FAIL line: the CI annotation keeps only that line (v66.0g)
   primaryBad[pg] = res.prim
   console.log(`     ${pg} small ${res.small.length}, primary small ${res.prim.length}, low contrast ${lows.length} of ${res.texts.length - outlined} plain texts (${outlined} outlined)` +
     (res.prim.length ? `\n        primary: ${res.prim.slice(0, 4).join(' | ')}` : '') +
@@ -147,7 +148,7 @@ for (const pg of pages.filter(rose)) { console.log(`     re-measure ${pg} (rose 
 await b.close()
 
 const up = pages.filter(rose)
-for (const pg of up) ok(false, `L2 ${pg} rose above the baseline: ${JSON.stringify(now[pg])} vs ${JSON.stringify(base[pg])}`)
+for (const pg of up) ok(false, `L2 ${pg} rose above the baseline: ${JSON.stringify(now[pg])} vs ${JSON.stringify(base[pg])}` + (culprits[pg].length ? ` low: ${culprits[pg].join(' | ')}` : ''))
 ok(!up.length, `L2 no page has more small targets or low-contrast texts than ${path.relative(ROOT, BASELINE)}`)
 ok(pages.every(pg => pg in base) || !!process.env.QA_UPDATE, `L2 every page has a baseline (${pages.filter(pg => !(pg in base)).join(' ') || 'all'})`)
 const primTotal = Object.values(primaryBad).reduce((a, x) => a + x.length, 0)

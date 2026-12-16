@@ -157,7 +157,12 @@ gate_n=0
 run() {
   local sh=${CI_SHARD:-0/1}; local k=${sh%%/*} n=${sh##*/}
   gate_n=$((gate_n + 1))
-  if [ -n "${CI_SHARD:-}" ] && [ $(( (gate_n - 1) % n )) -ne "$k" ]; then return 0; fi
+  # v66.0g: the shard of a gate comes from its measured seconds (tools/ci-shard-plan.mjs, tools/ci-gate-seconds.json);
+  # every fourth gate in file order left shard 0 at 38-42 min and shard 1 at 22 min
+  if [ -n "${CI_SHARD:-}" ]; then
+    if [ -z "${ci_plan:-}" ]; then ci_plan=" $(node tools/ci-shard-plan.mjs "$k" "$n") " || exit 1; fi
+    case "$ci_plan" in *" $gate_n "*) ;; *) return 0 ;; esac
+  fi
   if [ "${CI_DRY:-}" = "1" ]; then echo "DRY $*"; return 0; fi
   local t0=$SECONDS
   "$@"
@@ -272,6 +277,8 @@ if [ "${CI_SMOKE:-}" = "1" ]; then
   echo "== the result card is not left under the \"Ganti Pokemon\" sheet (PRD-58G)"
   run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd58g-result-sheet.mjs
   run env QA_BASE="http://127.0.0.1:$port" node tools/qa-g18-floaters.mjs
+  # every museum card shows its train (or the SVG fallback), all pictures load, a card opens its detail with the picture
+  run env QA_BASE="http://127.0.0.1:$port" node tools/qa-museum-art.mjs
   echo "== English Adventure played by taps: three modes, three help levels, three sizes (PRD-60B)"
   run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd60-english.mjs
   run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd60-kosakata.mjs

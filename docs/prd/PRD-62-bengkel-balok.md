@@ -2,6 +2,8 @@
 
 Status: RANCANGAN v0.1 (2026-11-29). Belum ada kode. Menunggu video tambahan dari owner dan persetujuan PRD ini.
 
+Status 2026-12-16: dikerjakan dan live. Kode `games/bengkel-balok.*` sejak 2026-11-29 (commit bfcf0e56, sekitar v65.18), diperluas di bagian 10-12, lanjut di PRD-82, 84, 85, 86 dan 88 (v66.0c). Gate `qa-prd62-bengkel` di CI.
+
 Owner, 2026-11-29: "pelajarin video ini. Dan buat game yg sama persis utk ditaruh di salah satu game tambahan di
 dunia emosi. Taruh di sebelah yg game stinky and dirty di landing page. Pelajari bener2 accurate logic, uiux dstnya,
 Rancang prd dg sangat detail satu persatu analisa behaviour dll. Set up dulu agentnya."
