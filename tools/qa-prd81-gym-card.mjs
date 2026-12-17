@@ -90,7 +90,7 @@ const probe = page => page.evaluate(EMOJI_SRC => {
   const root = document.getElementById('gc-root'); if (!root) return { none: true }
   const vis = e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden' }
   const cut = [...root.querySelectorAll('.gk-n, .gk-an, .gk-text, .gk-rib, .gc-field, .gc-coach:not(.gc-sr), .gc-steps span, .gt-plate b, .gt-plate small, .gc-pack b, .gm-plate b, .gm-plate small, .gc-btn, .gc-choice, .gc-ql, .gc-qt')]
-    .filter(vis).filter(e => e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 2).map(e => e.className + ':' + e.textContent.trim().slice(0, 24) + (process_detail ? ' [' + (e.closest('.gc-hand') ? 'hand' : e.closest('.gc-slot') ? 'slot' : e.closest('.gc-over') ? 'over' : 'other') + ' w' + e.clientWidth + '/' + e.scrollWidth + ' h' + e.clientHeight + '/' + e.scrollHeight + ' f' + getComputedStyle(e).fontSize + ' ' + (e.style.fontSize || '-') + (e.classList.contains('gk-fitwrap') ? ' wrap' : '') + ']' : ''))
+    .filter(vis).filter(e => e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 2).map(e => e.className + ':' + e.textContent.trim().slice(0, 24) + (process_detail ? ' [' + (e.closest('.gc-hand') ? 'hand' : e.closest('.gc-slot') ? 'slot' : e.closest('.gc-over') ? 'over ' + ((e.closest('.gc-over > *') || {}).className || '') : 'other') + ' w' + e.clientWidth + '/' + e.scrollWidth + ' h' + e.clientHeight + '/' + e.scrollHeight + ' f' + getComputedStyle(e).fontSize + ' ' + (e.style.fontSize || '-') + (e.classList.contains('gk-fitwrap') ? ' wrap' : '') + ']' : ''))
   const small = [...root.querySelectorAll('button, [role="button"], .gc-hand .gk')].filter(vis).filter(e => !e.disabled)
     .filter(e => { const r = e.getBoundingClientRect(); return r.width < 47.5 || r.height < 47.5 }).map(e => (e.className || e.tagName) + ':' + e.textContent.trim().slice(0, 16))
   return { cut, small, sw: document.documentElement.scrollWidth - innerWidth, emoji: EM.test(root.innerText) }
@@ -256,9 +256,14 @@ for (const size of SIZES) {
     if (layouts.length < 3) layouts.push(await straight(page))
     // with HP 14 a K.O. of the child's jagoan is no longer certain in one duel: on the first size, from turn 2 on, the
     // gate sets its jagoan to 1 HP (2+ jagoan in hand) at the start of its turn, after the resting checks, so the next enemy hit makes the pick
-    // (from turn 4 the duel could end before the hand held 2 jagoan: CI v65.99q 390x844 picks []); only after the K9
+    // (from turn 4 the duel could end before the hand held 2 jagoan: CI v65.99q and v66.0j 390x844 picks []); only after the K9
     // reload, because the wound lives in memory and the reload compares against the saved duel
-    if (first && !picks.length && resumed && st.turn >= 2) await page.evaluate(() => { const s = GymCard.state(), P = s.players[0]; if (P.active && P.hand.filter(i => GCEngine.def(s, i).cat === 'mon').length >= 2) { P.active.hp = 1; P.active.status.shield = 0 } })
+    if (first && !picks.length && resumed && st.turn >= 2) await page.evaluate(() => { const s = GymCard.state(), P = s.players[0]
+      // v66.0j CI: a deck that never put 2 jagoan in the hand before the end left the law with no pick (picks []): move
+      // jagoan from the deck into the hand first (never from Buangan: those fainted); the law is about the pick
+      const mon = i => GCEngine.def(s, i).cat === 'mon'
+      while (P.hand.filter(mon).length < 2) { const k = P.deck.findIndex(mon); if (k < 0) break; P.hand.push(P.deck.splice(k, 1)[0]) }
+      if (P.active && P.hand.filter(mon).length >= 2) { P.active.hp = 1; P.active.status.shield = 0 } })
     // K9 once: reload mid-duel, the duel resumes with the same state
     if (!resumed && st.turn >= 3) {
       resumed = true

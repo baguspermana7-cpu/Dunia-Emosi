@@ -634,3 +634,8 @@ pemain 19 px dan menutup angka Buangan lawan; pada potret pendek (tinggi <= 640)
 M15h di `qa-prd87-material.mjs`: kedua panel HUD tidak bertumpuk di 6 ukuran (merah 2006 px2 sebelum perbaikan). Baseline
 tata letak M15 direkam ulang untuk meja baru (panel lawan lebih tinggi, tangan 8-14 px lebih sempit karena tumpukan).
 Baris tab Buku Kartu yang terjepit 14 px: lihat PRD-91 bagian 5.
+
+Ditemukan CI v66.0j (K12, 320x568): kartu di layar "Pilih jagoan berikutnya" mewarisi font kartu overlay (20 px) di kolom
+113 px, jadi kartu hanya 5,5em padahal tata letaknya 10em; dengan tiga jagoan nama turun ke 7 px dan tetap terpotong
+("Charmand", "Vine W", "Scratc"). Kini font kartu pilih = 10cqw dari kolomnya sendiri (maks 24 px / 3,6vh). Seam K.O.
+gate juga memindah jagoan dari dek ke tangan dulu, supaya hukum pilih jagoan selalu punya pilihan (CI 390x844 picks []).

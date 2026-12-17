@@ -783,6 +783,11 @@
 #gc-root .gc-pick-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(108px, 1fr)); gap: 10px; margin-top: 12px; }
 #gc-root .gc-pick-card { border: 0; background: transparent; border-radius: 14px; cursor: pointer; min-height: 48px; font-size: min(13px, 3.2vw); }
 #gc-root .gc-pick-card .gk { width: 100%; animation: none; }
+/* v66.0j: a card is laid out 10em wide; the overlay rule gave the pick card a 20 px font in a 113 px column (5.5em), so
+   on a 320 px phone with three jagoan the names shrank to 7 px and still cut ("Charmander", "Vine W"). Size the font
+   from the card's own column instead, capped like the other overlay cards. */
+#gc-root .gc-pick-card { container-type: inline-size; }
+#gc-root .gc-pick-card .gk { font-size: min(10cqw, 24px, 3.6vh); }
 /* HP 14 is two digits: on the narrow pick cards the HP block shrinks so the name keeps its room (CI cut 'Venusaur') */
 #gc-root .gc-pick-card .gk-hp { font-size: .82em; } #gc-root .gc-pick-card .gk-hp small { display: none; }
 #gc-root .gc-pick-card { padding: 2px; }
