@@ -1319,5 +1319,6 @@
 #gc-root .gc-fav:active { transform: translateY(2px); }
 #gc-root .gc-alb-slot.dk-skel .gc-alb-win > * { opacity: 0; }
 /* v66.0j: on a short phone (320x568) the rival HUD with its deck and Buangan ran 19 px into the player's HUD in the
-   same grid cell, hiding the rival's Buangan count; the upright LP bars give up the height */
-@media (orientation: portrait) and (max-height: 640px) { #gc-root .gc-table:not(.pvp) .gc-lpbar { height: 24px; } }
+   same grid cell, hiding the rival's Buangan count; the upright LP bars give up height but stay upright (H1: height >=
+   3x width, so 10 x 30) */
+@media (orientation: portrait) and (max-height: 640px) { #gc-root .gc-table:not(.pvp) .gc-lpbar { width: 10px; height: 30px; } }

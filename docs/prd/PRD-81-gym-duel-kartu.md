@@ -629,7 +629,8 @@ favorit), merah di pohon v66.0i lebih dulu. `qa-prd81-gym-card.mjs` 122/0 dan `q
 baru; mesin `test-gym-card-engine.mjs` 40/0 (mesin tidak diubah).
 
 Perbaikan v66.0j yang ditemukan saat membuktikan: di 320x568 panel lawan (kini memuat dek dan Buangan) menimpa panel
-pemain 19 px dan menutup angka Buangan lawan; pada potret pendek (tinggi <= 640) bilah LP tegak jadi 24 px. Hukum baru
+pemain 19 px dan menutup angka Buangan lawan; pada potret pendek (tinggi <= 640) bilah LP tegak jadi 10 x 30 px (tetap tegak: H1 menuntut tinggi >= 3x lebar; versi
+24 px pertama gagal H1 di CI). Hukum baru
 M15h di `qa-prd87-material.mjs`: kedua panel HUD tidak bertumpuk di 6 ukuran (merah 2006 px2 sebelum perbaikan). Baseline
 tata letak M15 direkam ulang untuk meja baru (panel lawan lebih tinggi, tangan 8-14 px lebih sempit karena tumpukan).
 Baris tab Buku Kartu yang terjepit 14 px: lihat PRD-91 bagian 5.
