@@ -1,6 +1,7 @@
 # PRD-81: Gym punya dua mode, Pertarungan Pokémon dan Duel Kartu
 
 Status: 81a dibangun (2026-12-12). 81b (Paket Kartu, Buku Kartu, Tim Buatanku) dibangun v66.0i (2026-12-16, bagian 19).
+Meja TCG, kartu langka, paket tersegel, nama jurus dua bahasa, tab wilayah, cari dan favorit: v66.0j (bagian 20).
 Turnamen 4 anak dan main lewat dua perangkat (81c) masih rancangan.
 Pemilik: anak 5-8 tahun, dimainkan sendiri atau berdua di satu HP/tablet.
 
@@ -604,3 +605,31 @@ pemilik). Probe "terpotong oleh bingkai" gagal saat aturan pindah baris plat pos
   diuji pada anak sungguhan.
 - Hasil duel di gate dibuat menang lewat test seam `_result()` setelah duel asli dimulai; satu duel penuh dimainkan
   oleh `qa-prd81-gym-card.mjs`.
+
+## 20. v66.0j: meja kartu (dek dan Buangan), kartu langka, paket tersegel, dua bahasa (2026-12-16..18)
+
+Permintaan pemilik: "Lebih jauh lbh bagus, lebih keren"; "yg ditulis font size itu english, dibawahnya tulisan indo
+serangannya font size 40-50 %"; "improve kartu2nya, uiux, skill card effect2, menarik, tcg feature dan ada deck trash
+mekanik".
+
+| Fitur | Isi | Angka berubah? |
+|---|---|---|
+| Nama jurus dua bahasa | nama resmi Inggris di ukuran baris, nama Indonesia di bawahnya 46 % (`gk-en` / `gk-id`); 36 nama Inggris cadangan per tipe (`GCCards.MOVE_EN`) | tidak |
+| Kartu langka | 79 legendaris (tier 4 di POKEMON_DB): bingkai emas, kilau melintas, 5 kerlip, label LANGKA; dibuka dengan sinar emas berputar, percikan dan bunyi levelup | tidak (hukum B8b membandingkan HP dan jurus dengan kartu biasa) |
+| Paket tersegel | foil warna tipe gym, ujung bergerigi, lencana gym; ketuk = sobek, 3 kartu naik | - |
+| Buku Kartu | 10 tab wilayah + Favorit dalam satu baris dengan penanda yang tepi depannya bergerak dulu; cari nama/nomor (ikon melebar jadi kolom); hati favorit berisi cairan merah; kerangka berkilau berubah jadi kartu saat gambar tiba | - |
+| Dek dan Buangan | tiap pemain punya dek (jumlah) dan Buangan (kartu teratas + jumlah, bisa diketuk untuk melihat isinya); lawan di Petualangan: di panel HUD-nya | - (aturan dek/buang/kocok ulang sudah di mesin sejak 81a) |
+| Efek kartu skill | kartu yang dimainkan naik ke tengah, meja meredup, cahaya + sinar warna efeknya, lalu jatuh ke Buangan; Semangat = bara naik, Serbuk Lemas = debu turun, Lagu Ngantuk = Z melayang, Pusing = cincin bintang, Bintang Ekstra = semburan bintang; K.O. = kartu jatuh ke Buangan; dek habis = kartu terbang dari Buangan ke dek + "KOCOK ULANG!"; tarik kartu = kartu terbang dari dek ke tangan | tidak |
+
+Hitungan Buangan tidak mendahului animasi: `S.th` menahan kartu yang masih terbang (dibuktikan: di tengah animasi 0,
+sesudah mendarat 1; sebelum perbaikan sudah 1 saat kartu masih di udara).
+
+Gate: `qa-prd81b-album.mjs` B8a/B8b/B9/B10/B11/B12 (paket tersegel, kartu langka adil, tab wilayah, dua bahasa, cari,
+favorit), merah di pohon v66.0i lebih dulu. `qa-prd81-gym-card.mjs` 122/0 dan `qa-prd87-material.mjs` 124/0 di pohon
+baru; mesin `test-gym-card-engine.mjs` 40/0 (mesin tidak diubah).
+
+Perbaikan v66.0j yang ditemukan saat membuktikan: di 320x568 panel lawan (kini memuat dek dan Buangan) menimpa panel
+pemain 19 px dan menutup angka Buangan lawan; pada potret pendek (tinggi <= 640) bilah LP tegak jadi 24 px. Hukum baru
+M15h di `qa-prd87-material.mjs`: kedua panel HUD tidak bertumpuk di 6 ukuran (merah 2006 px2 sebelum perbaikan). Baseline
+tata letak M15 direkam ulang untuk meja baru (panel lawan lebih tinggi, tangan 8-14 px lebih sempit karena tumpukan).
+Baris tab Buku Kartu yang terjepit 14 px: lihat PRD-91 bagian 5.

@@ -13,6 +13,13 @@
 //      silhouette that is not a button
 //   B6 Susun timmu: Simpan only at 6 picks; the next duel's jagoan are exactly those 6 and have the same numbers as
 //      every card (fair: hp MON_HP, the attack damage of GCCards.ATTACKS)
+//   B8 (v66.0j) the pack comes sealed; a tap tears it and the 3 cards rise. A legendary (tier 4, 79 species) is a rare
+//      card: gold foil, LANGKA tag, gold rays when turned, and exactly the numbers of a common card
+//   B9 the album has one tab per region with "owned / total", each seen whole and taking its own tap; a tab shows
+//      exactly that region's cards (Johto = #152-#251)
+//   B11 (PRD-91) search: the magnifier opens into a field; name and number filter the album; Esc closes
+//   B12 (PRD-91) favourite: a heart fills with red liquid; the Favorit tab lists the card
+//   B10 an attack shows its English name, and the Indonesian one under it at 40-50 % of that size, both uncut
 //   B7 at 390x844, 844x390, 1280x800 and 320x568 on every 81b screen: no cut text, no sideways scroll, targets >= 48 px,
 //      0 emoji, 0 page errors
 // Run: QA_BASE=http://127.0.0.1:<port> node tools/qa-prd81b-album.mjs [shots dir]
@@ -44,7 +51,7 @@ async function openCards (p) {
 const probe = p => p.evaluate(src => {
   const root = document.getElementById('gc-root'), bad = []
   const vis = e => { const r = e.getBoundingClientRect(), cs = getComputedStyle(e); return r.width > 0 && r.height > 0 && cs.visibility !== 'hidden' && cs.display !== 'none' }
-  root.querySelectorAll('.gm-plate b, .gm-plate small, .gc-alb-slot b, .gc-pk-new, .gc-bar h2, .gc-bar .gc-muted, .gc-btn, .gc-pack b').forEach(e => {
+  root.querySelectorAll('.gm-plate b, .gm-plate small, .gc-alb-slot b, .gc-pk-new, .gc-bar h2, .gc-bar .gc-muted, .gc-btn, .gc-pack b, .gc-gen b, .gc-gen small, .gk-en, .gk-id, .gc-rare-tag, .gc-seal-body b').forEach(e => {
     if (vis(e) && (e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 2)) bad.push('cut ' + e.className + ' "' + e.textContent.slice(0, 24) + '"')
   })
   // clipped by the frame around it (overflow hidden): the 844x390 poster cut "Lencana 0 / 105" to "Lencana 0 / 10"
@@ -105,7 +112,12 @@ try {
     await p.waitForFunction(() => !GymCard.busy(), { timeout: 15000 }).catch(() => {})
     await p.evaluate(() => { const st = GymCard.state(); st.phase = 'over'; st.winner = 0; st.players[0].right = 4; st.players[0].wrong = 0; GymCard._result() })
     await p.waitForSelector('#gc-root [data-scr="pack"]', { timeout: 8000 })
+    await look('pack-sealed')
+    const sealed = await p.evaluate(() => ({ seal: !!document.querySelector('#gc-root .gc-seal'), cards: document.querySelectorAll('#gc-root .gc-pk-card').length }))
+    await tap(p, '#gc-root .gc-seal')
+    await p.waitForFunction(() => document.querySelectorAll('#gc-root .gc-pk-card').length === 3, { timeout: 5000 }).catch(() => {})
     await look('pack')
+    if (full) ok(sealed.seal && sealed.cards === 0, `B8a the prize comes sealed: booster ${sealed.seal}, cards before the tear ${sealed.cards}`)
     const pk = await p.evaluate(() => ({ cards: document.querySelectorAll('#gc-root .gc-pk-card').length, down: document.querySelectorAll('#gc-root .gc-pk-card:not(.open)').length, owned: Object.keys(GymCard.save().album).length }))
     const want = Math.min(2, before.unowned) + 1
     if (full) ok(pk.cards === 3 && pk.down === 3 && pk.owned - before.owned === want, `B2 won gym ${tid}: pack of ${pk.cards}, ${pk.down} face down; album ${before.owned} -> ${pk.owned} (+${pk.owned - before.owned}, team cards not owned ${before.unowned}, want +${want})`)
@@ -116,9 +128,69 @@ try {
     const fl = await p.evaluate(() => ({ open: document.querySelectorAll('#gc-root .gc-pk-card.open').length, news: document.querySelectorAll('#gc-root .gc-pk-card.new').length, baru: [...document.querySelectorAll('#gc-root .gc-pk-new')].filter(e => e.textContent === 'BARU').length,
       done: !!document.querySelector('#gc-root [data-act="pk-done"]'), alb: !!document.querySelector('#gc-root .gc-dock [data-act="album"]'),
       faces: [...document.querySelectorAll('#gc-root .gc-pk-face .gk')].filter(g => { const r = g.getBoundingClientRect(); return r.width > 60 }).length }))
+    const bi = await p.evaluate(() => [...document.querySelectorAll('#gc-root .gc-pk-face .gk-an')].map(an => {
+      const en = an.querySelector('.gk-en'), id = an.querySelector('.gk-id')
+      return en && id ? { en: en.textContent, id: id.textContent, r: +(parseFloat(getComputedStyle(id).fontSize) / parseFloat(getComputedStyle(en).fontSize)).toFixed(2) } : { one: an.textContent }
+    }))
+    const known = await p.evaluate(() => new Set([].concat(...Object.values(GCCards.MOVE_EN))).size)
+    if (full) ok(bi.length === 6 && bi.every(x => x.en && x.r >= 0.4 && x.r <= 0.5 && x.en !== x.id), `B10 attack names: ${bi.length} rows, English big + Indonesian small at ${[...new Set(bi.map(x => x.r))].join('/')} of its size (${bi.slice(0, 2).map(x => x.en + ' / ' + x.id).join(', ')}); ${known} fallback English names`)
     if (full) ok(fl.open === 3 && fl.news === want && fl.baru === want && fl.done && fl.alb && fl.faces === 3, `B3 taps: ${fl.open} turned, ${fl.baru} BARU (want ${want}), faces drawn ${fl.faces}, Selesai ${fl.done}, Buku Kartu ${fl.alb}`)
 
     if (full) {
+      // B8b a legendary as the wild card
+      const rare = await p.evaluate(() => { const a = GymCard.save().album, r = GCDex.filter(x => x[5] === 4); const pick = r.find(x => !a[x[1]]); return { slug: pick[1], n: r.length } })
+      await p.evaluate((t, s) => GymCard._reward(t, s), tid, rare.slug)
+      await tap(p, '#gc-root .gc-seal')
+      await p.waitForSelector('#gc-root .gc-pk-card[data-i="2"]', { timeout: 5000 })
+      await sleep(700)
+      await tap(p, '#gc-root .gc-pk-card[data-i="2"]'); await sleep(1500)
+      await look('pack-rare')
+      const rr = await p.evaluate(() => { const c = document.querySelector('#gc-root .gc-pk-card[data-i="2"]'), ray = c.querySelector('.gc-pk-rays'), C = GCCards
+        const m = c.querySelector('.gk'), mon = s => C.mon({ slug: s, name: s, type: 'psychic' }, 1, 0)
+        return { rare: c.classList.contains('rare'), foil: !!c.querySelector('.gk-rare .gk-foil'), tag: (c.querySelector('.gc-rare-tag') || {}).textContent, rays: ray ? +getComputedStyle(ray).opacity : -1,
+          cat: GymCard.catalog().length, fair: JSON.stringify(mon('mewtwo').attacks.map(a => [a.dmg, a.cost])) === JSON.stringify(mon('abra').attacks.map(a => [a.dmg, a.cost])) && mon('mewtwo').hp === mon('abra').hp } })
+      ok(rr.rare && rr.foil && rr.tag === 'LANGKA' && rr.rays > 0.9 && rare.n === 79 && rr.fair, `B8b ${rare.slug} as the wild card: rare ${rr.rare}, gold foil ${rr.foil}, tag "${rr.tag}", rays opacity ${rr.rays}; ${rare.n} legendaries in the database; same numbers as a common card ${rr.fair}`)
+      // B9 region tabs
+      await p.evaluate(() => GymCard.open({})); await p.waitForSelector('#gc-root [data-scr="mode"]')
+      await tap(p, '#gc-root [data-act="album"]'); await p.waitForSelector('#gc-root .gc-gen')
+      const tabs = await p.evaluate(() => [...document.querySelectorAll('#gc-root .gc-gen')].map(t => t.textContent))
+      // every tab is seen whole and takes the tap itself (v66.0j: the row shrank to 14 px and album cards covered it)
+      const tabHit = await p.evaluate(() => [...document.querySelectorAll('#gc-root .gc-gen')].filter(t => { t.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+        const r = t.getBoundingClientRect(), row = t.parentNode.getBoundingClientRect(), e = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)
+        return r.height < 47.5 || row.height < r.height - 1 || !e || !t.contains(e) }).map(t => t.dataset.g))
+      await tap(p, '#gc-root .gc-gen[data-g="2"]'); await sleep(300)
+      await look('album-johto')
+      const jo = await p.evaluate(() => { const sl = [...document.querySelectorAll('#gc-root .gc-alb > *')], nums = sl.map(e => (e.querySelector('.gc-alb-no') || e.querySelector('b')).textContent)
+        return { n: sl.length, first: nums[0], last: nums[nums.length - 1], on: (document.querySelector('#gc-root .gc-gen.on') || {}).dataset.g } })
+      const sumOk = tabs.length === 11 && /Favorit/.test(tabs[10]) && /\/ 1031$/.test(tabs[0]) && /Johto.*\/ 100$/.test(tabs[2]) && /Kanto.*\/ 151$/.test(tabs[1])
+      // B11 search: the magnifier opens into a field; "pika" leaves Pikachu-named cards only, "#25" the card no. 25
+      await tap(p, '#gc-root .gc-gen[data-g="0"]'); await sleep(250)
+      await tap(p, '#gc-root .dk-search-btn'); await sleep(450)
+      const sOpen = await p.evaluate(() => { const w = document.querySelector('#gc-root .gc-alb-search'); return { open: w.classList.contains('open'), focus: document.activeElement === w.querySelector('input'), fw: Math.round(w.querySelector('.dk-search-frame').getBoundingClientRect().width), ww: Math.round(w.getBoundingClientRect().width) } })
+      await p.keyboard.type('pika'); await sleep(500)
+      const sPika = await p.evaluate(() => [...document.querySelectorAll('#gc-root .gc-alb > .gc-alb-slot')].map(e => e.getAttribute('aria-label') || (e.querySelector('b') || {}).textContent))
+      const sNames = await p.evaluate(() => [...document.querySelectorAll('#gc-root .gc-alb > .gc-alb-slot')].map(e => (e.querySelector('.gc-alb-no') || e.querySelector('b')).textContent))
+      await p.evaluate(() => { const i = document.querySelector('#gc-root .gc-alb-search input'); i.value = ''; i.dispatchEvent(new Event('input', { bubbles: true })) })
+      await p.keyboard.type('#25'); await sleep(500)
+      const s25 = await p.evaluate(() => [...document.querySelectorAll('#gc-root .gc-alb > .gc-alb-slot')].map(e => (e.querySelector('.gc-alb-no') || e.querySelector('b')).textContent))
+      await p.keyboard.press('Escape'); await sleep(450)
+      const sShut = await p.evaluate(() => ({ open: document.querySelector('#gc-root .gc-alb-search').classList.contains('open'), n: document.querySelectorAll('#gc-root .gc-alb > .gc-alb-slot').length }))
+      ok(sOpen.open && sOpen.focus && sOpen.fw >= sOpen.ww - 2 && sPika.length >= 1 && sPika.length <= 12 && sNames.includes('#025') && JSON.stringify(s25) === '["#025"]' && !sShut.open && sShut.n === 1031,
+        `B11 search opens (${JSON.stringify(sOpen)}), "pika" -> ${sPika.length} cards (${sNames.slice(0, 4).join(' ')}), "#25" -> ${JSON.stringify(s25)}, Esc closes and shows ${sShut.n}`)
+      // B12 favourite: the heart on an owned card fills with liquid and the Favorit tab lists that card
+      await tap(p, '#gc-root .gc-alb-slot.own'); await p.waitForSelector('#gc-root .gc-fav'); await sleep(200)
+      const favSlug = await p.evaluate(() => document.querySelector('#gc-root .gc-fav').getAttribute('data-slug'))
+      await tap(p, '#gc-root .gc-fav'); await sleep(900)
+      await look('album-fav')
+      const hv = await p.evaluate(() => { const b = document.querySelector('#gc-root .gc-fav'), l = b.querySelector('.dk-liq'); return { pressed: b.getAttribute('aria-pressed'), liq: l ? l.getAttribute('transform') : null } })
+      await tap(p, '#gc-root .gc-over [data-act="close"]'); await sleep(200)
+      await tap(p, '#gc-root .gc-gen[data-g="10"]'); await sleep(300)
+      const favList = await p.evaluate(() => [...document.querySelectorAll('#gc-root .gc-alb > .gc-alb-slot')].map(e => e.getAttribute('data-slug')))
+      ok(hv.pressed === 'true' && /translate\(0 [0-9.]+\)/.test(hv.liq || '') && favList.length === 1 && favList[0] === favSlug,
+        `B12 heart on ${favSlug}: pressed ${hv.pressed}, liquid ${hv.liq}; Favorit tab lists ${JSON.stringify(favList)}`)
+      await tap(p, '#gc-root .gc-gen[data-g="2"]'); await sleep(300)
+      ok(sumOk && tabHit.length === 0 && jo.n === 100 && jo.first === '#152' && jo.last === '#251' && jo.on === '2', `B9 tabs ${tabs.length}: ${tabs.slice(0, 3).join(' | ')}; tabs hidden or covered ${JSON.stringify(tabHit)}; Johto shows ${jo.n} cards ${jo.first}-${jo.last}`)
+      await p.evaluate(() => GymCard.open({})); await p.waitForSelector('#gc-root [data-scr="mode"]')
       // B4 reload keeps the album; one gym's prizes give its whole team before any copy
       const n0 = await p.evaluate(() => Object.keys(GymCard.save().album).length)
       await openCards(p)

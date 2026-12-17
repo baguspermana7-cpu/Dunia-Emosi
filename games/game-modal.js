@@ -229,41 +229,72 @@ const GameScoring = {
  *   Provides: volume sliders (master, BGM, SFX), retry, home buttons.
  */
 const GamePause = (() => {
-  let overlay, _cfg = {}
+  let overlay, _cfg = {}, lastTap = null
+  // PRD-91 (2026-12-16): the pause menu grows out of the point that was tapped (DuniaKit.openFrom) and shrinks back
+  // into it; its sliders lean with the drag speed. It was a navy glass sheet with neon buttons and emoji that
+  // appeared in one frame; now a warm card in the app's palette, words and drawn icons only.
+  const KIT_V = (() => { try { return (/[?&]v=([^&]+)/.exec(document.currentScript.src) || [])[1] || '' } catch (_) { return '' } })()
+  const KIT_BASE = (() => { try { const s = document.currentScript && document.currentScript.src; return s ? s.replace(/game-modal\.js.*$/, '') : '' } catch (_) { return '' } })()
+  function loadKit() {
+    if (window.DuniaKit || document.getElementById('dk-kit-js') || !KIT_BASE) return
+    const v = KIT_V
+    const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = KIT_BASE + 'data/dunia-kit.css' + (v ? '?v=' + v : ''); document.head.appendChild(l)
+    const sc = document.createElement('script'); sc.id = 'dk-kit-js'; sc.src = KIT_BASE + 'dunia-kit.js' + (v ? '?v=' + v : ''); sc.defer = true; document.head.appendChild(sc)
+  }
+  addEventListener('pointerdown', e => { lastTap = [e.clientX, e.clientY] }, true)
+  const ICON = {
+    pause: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="4.5" width="4" height="15" rx="1.6"/><rect x="14" y="4.5" width="4" height="15" rx="1.6"/></svg>',
+    play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2v13.6a1 1 0 0 0 1.5.86l11-6.8a1 1 0 0 0 0-1.72l-11-6.8A1 1 0 0 0 8 5.2z"/></svg>',
+    retry: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5a7 7 0 1 1-6.6 4.7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M3.5 4.5 5.4 9.9l5.3-1.8z"/></svg>',
+    home: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2 2.8 11h2.7v9h5v-5.5h3V20h5v-9h2.7z"/></svg>',
+    vol: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 8.5a4.5 4.5 0 0 1 0 7M18.6 6a8 8 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+    note: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17.5V5.5l10-2v12" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="6.5" cy="17.5" r="2.8"/><circle cx="16.5" cy="15.5" r="2.8"/></svg>'
+  }
 
   function init(cfg) {
     _cfg = cfg || {}
+    loadKit()
     if (document.getElementById('gp-overlay')) {
       overlay = document.getElementById('gp-overlay')
       return
     }
     const css = document.createElement('style')
     css.textContent = `
-      #gp-overlay{position:fixed;inset:0;z-index:8000;display:none;align-items:center;justify-content:center;flex-direction:column;gap:14px;background:rgba(0,30,60,0.92);backdrop-filter:blur(8px)}
+      #gp-overlay{position:fixed;inset:0;z-index:8000;display:none;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;background:rgba(36,24,10,.5)}
       #gp-overlay.show{display:flex}
-      .gp-title{font-size:28px;font-weight:900;color:#fbbf24;font-family:'Fredoka One',sans-serif}
-      .gp-vol-row{display:flex;align-items:center;gap:8px;width:80%;max-width:300px;color:#bfdbfe;font-size:13px;font-weight:700}
-      .gp-vol-row input{flex:1;accent-color:#38bdf8}
-      .gp-btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:8px}
-      .gp-btn{padding:12px 24px;border-radius:14px;font-size:15px;font-weight:900;cursor:pointer;font-family:'Fredoka One',sans-serif;border:2px solid;transition:transform .1s}
-      .gp-btn:active{transform:scale(0.93)}
-      .gp-btn-resume{border-color:#4ade80;background:rgba(34,197,94,0.3);color:#4ade80}
-      .gp-btn-retry{border-color:#fbbf24;background:rgba(251,191,36,0.2);color:#fbbf24}
-      .gp-btn-home{border-color:rgba(255,255,255,0.2);background:rgba(255,255,255,0.1);color:#bfdbfe}
+      #gp-overlay .gp-card{display:flex;flex-direction:column;align-items:center;gap:14px;width:min(92vw,360px);padding:22px 20px 20px;box-sizing:border-box;border-radius:24px;
+        background:radial-gradient(120% 70% at 30% 0%,#FFFDF5,#FBEFD3 70%);box-shadow:inset 0 0 0 2px #E2C98E,inset 0 -6px 0 rgba(168,128,60,.18),0 18px 40px rgba(30,18,6,.45);color:#3A2A12;font-family:'Fredoka One','Nunito',sans-serif}
+      #gp-overlay .gp-badge{display:grid;place-items:center;width:56px;height:56px;border-radius:50%;background:#E8B84A;color:#3A2A12;box-shadow:inset 0 -4px 0 rgba(0,0,0,.15)}
+      #gp-overlay .gp-badge svg{width:28px;height:28px;fill:currentColor}
+      .gp-title{font-size:28px;font-weight:900;color:#3A2A12;margin:-4px 0 2px}
+      .gp-vol-row{display:flex;align-items:center;gap:10px;width:100%;color:#5A4422;font-size:15px;font-weight:800}
+      .gp-vol-row svg{flex:none;width:24px;height:24px;fill:currentColor}
+      .gp-vol-row span{flex:0 0 92px}
+      .gp-vol-row input{flex:1;min-width:0;min-height:48px;accent-color:#3E9A52}
+      .gp-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;margin-top:4px}
+      .gp-btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:10px 16px;border-radius:16px;font-size:17px;font-weight:900;cursor:pointer;font-family:inherit;border:0;
+        transition:transform 140ms cubic-bezier(.22,1,.36,1),box-shadow 140ms cubic-bezier(.22,1,.36,1);box-shadow:inset 0 -5px 0 rgba(0,0,0,.18)}
+      .gp-btn svg{width:22px;height:22px;fill:currentColor}
+      .gp-btn:active{transform:translateY(3px);box-shadow:inset 0 -2px 0 rgba(0,0,0,.18)}
+      .gp-btn:focus-visible{outline:3px solid #B07A1E;outline-offset:3px}
+      .gp-btn-resume{grid-column:1 / -1;background:#3E9A52;color:#fff;min-height:58px;font-size:20px}
+      .gp-btn-retry{background:#E8B84A;color:#3A2A12}
+      .gp-btn-home{background:#EADFC8;color:#3A2A12}
     `
     document.head.appendChild(css)
     overlay = document.createElement('div')
     overlay.id = 'gp-overlay'
-    overlay.innerHTML = `
-      <div style="font-size:36px">⏸</div>
-      <div class="gp-title">PAUSE</div>
-      <div class="gp-vol-row">🔊 Master<input type="range" id="gp-vol-master" min="0" max="100" value="80" oninput="GamePause._vol()"></div>
-      <div class="gp-vol-row">🎵 BGM<input type="range" id="gp-vol-bgm" min="0" max="100" value="50" oninput="GamePause._vol()"></div>
+    overlay.setAttribute('role', 'dialog'); overlay.setAttribute('aria-modal', 'true'); overlay.setAttribute('aria-label', 'Jeda')
+    overlay.innerHTML = `<div class="gp-card">
+      <span class="gp-badge">${ICON.pause}</span>
+      <div class="gp-title">Jeda</div>
+      <label class="gp-vol-row">${ICON.vol}<span>Semua suara</span><input type="range" id="gp-vol-master" min="0" max="100" value="80" oninput="GamePause._vol()"></label>
+      <label class="gp-vol-row">${ICON.note}<span>Musik</span><input type="range" id="gp-vol-bgm" min="0" max="100" value="50" oninput="GamePause._vol()"></label>
       <div class="gp-btns">
-        <button class="gp-btn gp-btn-resume" onclick="GamePause.hide()">▶ Lanjut</button>
-        <button class="gp-btn gp-btn-retry" onclick="GamePause._retry()">🔄 Ulang</button>
-        <button class="gp-btn gp-btn-home" onclick="GamePause._home()">🏠 Keluar</button>
-      </div>
+        <button type="button" class="gp-btn gp-btn-resume" onclick="GamePause.hide()">${ICON.play}Lanjut</button>
+        <button type="button" class="gp-btn gp-btn-retry" onclick="GamePause._retry()">${ICON.retry}Ulang</button>
+        <button type="button" class="gp-btn gp-btn-home" onclick="GamePause._home()">${ICON.home}Keluar</button>
+      </div></div>
     `
     document.body.appendChild(overlay)
   }
@@ -271,14 +302,24 @@ const GamePause = (() => {
   function show() {
     if (!overlay) init(_cfg)
     overlay.classList.add('show')
+    const card = overlay.querySelector('.gp-card'), at = lastTap || [innerWidth - 40, 40]
+    if (window.DuniaKit) DuniaKit.openFrom(card, at[0], at[1])
+    try { overlay.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, easing: 'cubic-bezier(.22,1,.36,1)' }) } catch (_) {}
+    const r = overlay.querySelector('.gp-btn-resume'); if (r) r.focus({ preventScroll: true })
     if (_cfg.onPause) _cfg.onPause()
     if (_cfg.bgmEl) try { _cfg.bgmEl.pause() } catch(_) {}
   }
 
   function hide() {
-    if (overlay) overlay.classList.remove('show')
-    if (_cfg.onResume) _cfg.onResume()
-    if (_cfg.bgmEl) try { _cfg.bgmEl.play().catch(()=>{}) } catch(_) {}
+    const done = () => {
+      if (overlay) overlay.classList.remove('show')
+      if (_cfg.onResume) _cfg.onResume()
+      if (_cfg.bgmEl) try { _cfg.bgmEl.play().catch(()=>{}) } catch(_) {}
+    }
+    if (overlay && overlay.classList.contains('show') && window.DuniaKit && !DuniaKit.reduced()) {
+      try { overlay.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, easing: 'cubic-bezier(.55,0,.75,.3)', fill: 'forwards' }).finished.then(a => a.cancel && a.cancel(), () => {}) } catch (_) {}
+      DuniaKit.closeTo(overlay.querySelector('.gp-card')).then(() => { done(); try { overlay.getAnimations().forEach(a => a.cancel()); overlay.querySelector('.gp-card').getAnimations().forEach(a => a.cancel()) } catch (_) {} })
+    } else done()
   }
 
   function _vol() {

@@ -69,17 +69,22 @@
     if (!host || host.querySelector('.doff-go')) return
     css()
     var h = D.createElement('h3'); h.className = 'dash-section-title'; h.textContent = 'Main tanpa internet'
-    var b = D.createElement('button'); b.type = 'button'; b.className = 'doff-go'; b.textContent = 'Unduh semua game'
+    // PRD-91: the button turns into its own progress bar while the games download (DuniaKit.progress), then a tick
+    var b = D.createElement('button'); b.type = 'button'; b.className = 'doff-go'; b.innerHTML = '<span class="doff-l">Unduh semua game</span>'
+    var lab = function (t) { b.querySelector('.doff-l').textContent = t }, pb = null
     var p = D.createElement('p'); p.className = 'doff-note'; p.textContent = 'Game dengan tanda awan hijau di peta bisa dimainkan tanpa internet.'
     load().then(function (m) { if (m.bytes) p.textContent = 'Sekitar ' + Math.round(m.bytes / 1e6) + ' MB. ' + p.textContent }).catch(function () {})
     b.addEventListener('click', function () {
       if (!navigator.onLine) { p.textContent = 'Sambungkan internet dulu, lalu coba lagi.'; return }
       if (!navigator.serviceWorker || !navigator.serviceWorker.controller) { p.textContent = 'Buka ulang aplikasi sekali, lalu coba lagi.'; return }
       b.disabled = true
-      downloadAll(function (n, t) { b.textContent = 'Mengunduh ' + n + ' / ' + t }).then(function (r) {
-        b.disabled = false; b.textContent = 'Unduh semua game'
+      if (!pb && W.DuniaKit) pb = W.DuniaKit.progress(b)
+      if (pb) pb.set(0)
+      downloadAll(function (n, t) { lab('Mengunduh ' + n + ' / ' + t); if (pb) pb.set(t ? n / t : 0) }).then(function (r) {
+        b.disabled = false; lab('Unduh semua game')
+        if (pb) pb.done('Siap').then(function () { setTimeout(function () { pb.reset() }, 1600) })
         p.textContent = r.ready.length + ' game siap tanpa internet' + (r.failed ? ' (' + r.failed + ' berkas gagal, coba lagi nanti)' : '') + '.'
-      }, function () { b.disabled = false; b.textContent = 'Unduh semua game'; p.textContent = 'Gagal mengunduh. Coba lagi nanti.' })
+      }, function () { b.disabled = false; lab('Unduh semua game'); if (pb) pb.reset(); p.textContent = 'Gagal mengunduh. Coba lagi nanti.' })
     })
     host.appendChild(h); host.appendChild(b); host.appendChild(p)
   }

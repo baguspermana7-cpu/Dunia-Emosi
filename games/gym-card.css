@@ -1145,3 +1145,179 @@
 @media (max-width: 360px) { #gc-root .gm-art { min-height: 128px; } #gc-root .gm-plate b { font-size: 24px; } }
 #gc-root .gc-alb-no { position: absolute; top: 4px; right: 6px; z-index: 1; font: 900 12px/1 'Nunito', system-ui, sans-serif; font-style: normal; color: var(--gc-ink); opacity: .78; }
 #gc-root .gc-alb-slot:not(.own) b { color: color-mix(in srgb, var(--gc-cream) 80%, #8A847C); letter-spacing: .04em; }
+/* owner 2026-12-16: the attack's English name at the row's size, the Indonesian name under it at 46 % */
+.gk-atk .gk-an .gk-en, .gk-atk .gk-an .gk-id { display: block; overflow: hidden; text-overflow: clip; }
+.gk-atk .gk-an .gk-en { line-height: 1.12; }
+.gk-atk .gk-an .gk-id { font-size: .46em; font-weight: 800; line-height: 1.2; letter-spacing: .03em; opacity: .84; margin-top: .04em; }
+#gc-root .gc-an2 .gk-en, #gc-root .gc-an2 .gk-id { display: block; }
+#gc-root .gc-an2 .gk-id { font-size: .5em; font-weight: 800; letter-spacing: .03em; opacity: .84; }
+
+/* ── 81b v66.0j: sealed booster, cards rising, gold rays, gold foil for rare (legendary) cards, region tabs ─────── */
+#gc-root .gc-seal { position: relative; width: 10.4em; height: 15em; padding: 0; border: 0; background: none; font: inherit; cursor: pointer; animation: gcSealIdle 3.2s ease-in-out infinite; }
+@keyframes gcSealIdle { 0%, 100% { transform: rotate(-1.6deg); } 50% { transform: rotate(1.6deg) translateY(-.15em); } }
+#gc-root .gc-seal-top, #gc-root .gc-seal-foot { position: absolute; left: .2em; right: .2em; height: 1.4em; z-index: 1;
+  background: repeating-linear-gradient(90deg, color-mix(in srgb, var(--t) 45%, #fff) 0 .18em, color-mix(in srgb, var(--t) 70%, #000) .18em .36em);
+  box-shadow: inset 0 0 0 .08em rgba(0, 0, 0, .25); }
+#gc-root .gc-seal-top { top: 0; border-radius: .5em .5em .15em .15em; }
+#gc-root .gc-seal-foot { bottom: 0; border-radius: .15em .15em .5em .5em; }
+#gc-root .gc-seal-body { position: absolute; left: 0; right: 0; top: 1.25em; bottom: 1.25em; border-radius: .35em; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .45em;
+  background: radial-gradient(120% 80% at 30% 20%, rgba(255, 255, 255, .45), rgba(255, 255, 255, 0) 55%), linear-gradient(155deg, color-mix(in srgb, var(--t) 45%, #fff), var(--t) 42%, color-mix(in srgb, var(--t) 55%, #000));
+  box-shadow: var(--gc-emboss-dark), inset 0 0 0 .14em var(--gc-gold-3), inset 0 0 0 .3em rgba(0, 0, 0, .18), 0 .7em 1.4em rgba(15, 10, 5, .4); }
+#gc-root .gc-seal-body::after { content: ''; position: absolute; top: -10%; bottom: -10%; left: -50%; width: 38%; pointer-events: none;
+  background: linear-gradient(100deg, transparent, rgba(255, 246, 210, .6), transparent); transform: skewX(-14deg); animation: gcSealSheen 3.6s ease-in-out infinite; }
+@keyframes gcSealSheen { 0% { transform: translateX(0) skewX(-14deg); } 55%, 100% { transform: translateX(480%) skewX(-14deg); } }
+#gc-root .gc-seal-badge { display: grid; place-items: center; width: 4.6em; height: 4.6em; border-radius: 50%; object-fit: contain; padding: .4em; box-sizing: border-box;
+  background: radial-gradient(circle at 50% 38%, var(--gc-cream), var(--gc-parch-lo)); box-shadow: 0 0 0 .14em var(--gc-gold-3), 0 .3em .6em rgba(0, 0, 0, .35); }
+#gc-root .gc-seal-badge .gk-type { width: 2.6em; height: 2.6em; }
+#gc-root .gc-seal-body b { padding: .25em .8em; border-radius: .4em; font-size: .9em; font-weight: 900; letter-spacing: .08em; background: var(--gc-lacquer); color: var(--gc-cream); box-shadow: 0 0 0 .08em var(--gc-gold-3); }
+#gc-root .gc-seal-body small { padding: .1em .6em; border-radius: 99px; font-size: .62em; font-weight: 800; background: color-mix(in srgb, var(--gc-lacquer) 80%, transparent); color: var(--gc-cream); }
+#gc-root .gc-seal:active .gc-seal-body { transform: scale(.97); }
+#gc-root .gc-pk-row.rise .gc-pk-card { animation: gcRise 520ms var(--gc-ease5) backwards; }
+#gc-root .gc-pk-row.rise .gc-pk-card:nth-child(2) { animation-delay: 90ms; } #gc-root .gc-pk-row.rise .gc-pk-card:nth-child(3) { animation-delay: 180ms; }
+@keyframes gcRise { from { opacity: 0; transform: translateY(3em) scale(.82) rotate(-4deg); } }
+/* a rare card turned over: gold rays turn slowly behind it */
+#gc-root .gc-pk-rays { position: absolute; inset: -3.2em; border-radius: 50%; pointer-events: none; opacity: 0; transform: scale(.5);
+  background: repeating-conic-gradient(rgba(255, 214, 90, .6) 0 7deg, rgba(255, 214, 90, 0) 7deg 20deg);
+  -webkit-mask: radial-gradient(closest-side, #000 25%, transparent 78%); mask: radial-gradient(closest-side, #000 25%, transparent 78%);
+  transition: opacity 420ms 360ms var(--gc-ease), transform 700ms 360ms var(--gc-ease5); }
+#gc-root .gc-pk-card.open .gc-pk-rays { opacity: 1; transform: scale(1); animation: gcRays 16s linear infinite; }
+@keyframes gcRays { to { rotate: 360deg; } }
+/* gold foil: an inner gold frame, a light band crossing the card, five twinkles (all transform/opacity) */
+.gk-rare .gk-foil { position: absolute; inset: 0; z-index: 6; border-radius: inherit; overflow: hidden; pointer-events: none;
+  box-shadow: inset 0 0 0 .16em #E8B84A, inset 0 0 0 .27em rgba(120, 80, 10, .55), inset 0 0 1.2em rgba(255, 214, 90, .35); }
+.gk-rare .gk-foil::before { content: ''; position: absolute; top: -20%; bottom: -20%; left: -55%; width: 42%; transform: skewX(-12deg);
+  background: linear-gradient(100deg, transparent, rgba(255, 236, 170, .5), rgba(255, 255, 255, .65), rgba(255, 236, 170, .5), transparent); animation: gkFoil 3.4s ease-in-out infinite; }
+@keyframes gkFoil { 0% { transform: translateX(0) skewX(-12deg); } 60%, 100% { transform: translateX(400%) skewX(-12deg); } }
+.gk-rare .gk-foil i { position: absolute; width: .8em; height: .8em; background: #FFF3C4; opacity: 0; transform: scale(.3);
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); animation: gkTw 2.6s ease-in-out infinite; }
+.gk-rare .gk-foil .tw0 { top: 16%; left: 14%; } .gk-rare .gk-foil .tw1 { top: 30%; right: 12%; animation-delay: .5s; } .gk-rare .gk-foil .tw2 { top: 52%; left: 22%; animation-delay: 1s; }
+.gk-rare .gk-foil .tw3 { top: 12%; right: 30%; animation-delay: 1.5s; } .gk-rare .gk-foil .tw4 { top: 44%; right: 26%; animation-delay: 2s; }
+@keyframes gkTw { 50% { opacity: 1; transform: scale(1) rotate(45deg); } }
+.gc-rare-tag { display: inline-flex; align-items: center; gap: .3em; padding: .2em .7em .2em .5em; border-radius: 99px; font-weight: 900; letter-spacing: .06em;
+  background: linear-gradient(180deg, #FFE08A, #E8B84A 55%, #B98322); color: #2A1A05; box-shadow: 0 0 0 .12em var(--gc-lacquer), 0 .2em .5em rgba(0, 0, 0, .3); }
+.gc-rare-tag svg { width: 1em; height: 1em; fill: #2A1A05; }
+#gc-root .gc-pk-face .gc-rare-tag { position: absolute; top: -.55em; left: -.55em; z-index: 7; font-size: .62em; }
+#gc-root .gc-peek .gc-rare-tag { font-size: 16px; }
+/* region tabs with their own progress */
+#gc-root .gc-gens { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; padding: 12px 14px 0; max-width: 1200px; margin: 0 auto; width: 100%; box-sizing: border-box; }
+#gc-root .gc-gen { position: relative; overflow: hidden; min-height: 52px; padding: 6px 6px 9px; border: 0; border-radius: 12px; font: inherit; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+  background: linear-gradient(160deg, #5E5750, #3A3530); color: var(--gc-cream); box-shadow: var(--gc-emboss-dark), inset 0 0 0 2px var(--gc-iron-4); transition: transform 120ms var(--gc-ease); }
+#gc-root .gc-gen:active { transform: translateY(2px); }
+#gc-root .gc-gen b { font-size: 14px; font-weight: 900; line-height: 1.15; }
+#gc-root .gc-gen small { font-size: 12px; font-weight: 800; line-height: 1.15; }
+#gc-root .gc-gen i { position: absolute; left: 0; bottom: 0; height: 4px; width: calc(var(--p) * 100%); background: linear-gradient(90deg, #E8B84A, #FFE08A); }
+#gc-root .gc-gen.on { background: var(--gc-brush), var(--gc-bevel-gold); color: var(--gc-ink); box-shadow: var(--gc-emboss), inset 0 0 0 2px var(--gc-gold-4); }
+#gc-root .gc-gen.on i { background: #2A1A05; opacity: .5; }
+/* rare slots: a gold edge (a hint of a legend even as a silhouette) and a star; owned ones get the light band 3 times */
+#gc-root .gc-alb-slot.rare .gc-alb-win { box-shadow: var(--gc-inset-deep), inset 0 0 0 2px rgba(232, 184, 74, .85); }
+#gc-root .gc-alb-slot.rare.own { box-shadow: var(--gc-emboss-dark), inset 0 0 0 2px #E8B84A, 0 0 0 2px #8A5A12, 0 6px 14px rgba(15, 10, 5, .28); overflow: hidden; }
+#gc-root .gc-alb-slot.rare.own::after { content: ''; position: absolute; top: -10%; bottom: -10%; left: -60%; width: 40%; pointer-events: none; transform: skewX(-12deg);
+  background: linear-gradient(100deg, transparent, rgba(255, 240, 190, .55), transparent); animation: gkFoil 3s ease-in-out 3; }
+#gc-root .gc-alb-star { position: absolute; right: 4px; bottom: 4px; z-index: 1; width: 16px; height: 16px; background: #E8B84A;
+  clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%); }
+@media (prefers-reduced-motion: reduce) {
+  #gc-root .gc-seal, #gc-root .gc-seal-body::after, #gc-root .gc-pk-row.rise .gc-pk-card, #gc-root .gc-pk-card.open .gc-pk-rays, .gk-rare .gk-foil::before, .gk-rare .gk-foil i, #gc-root .gc-alb-slot.rare.own::after { animation: none; }
+  #gc-root .gc-pk-rays { transition: none; }
+}
+/* the rays reach 3.2em past a card: kept inside the row so a phone never scrolls sideways (401 > 390 px) */
+#gc-root .gc-pk-row { overflow: clip; overflow-clip-margin: 0; }
+/* the rays read on a pale sky: denser gold over a warm core (at .6 alpha they vanished on the arena backdrop) */
+#gc-root .gc-pk-rays { background: radial-gradient(closest-side, rgba(255, 196, 60, .75), rgba(255, 196, 60, 0) 60%), repeating-conic-gradient(rgba(232, 160, 20, .85) 0 7deg, rgba(255, 214, 90, 0) 7deg 20deg); }
+/* a phone: the ten region tabs in two rows of five */
+@media (max-width: 560px) {
+  #gc-root .gc-gens { grid-template-columns: repeat(5, 1fr); gap: 6px; padding: 10px 10px 0; }
+  #gc-root .gc-gen { padding: 5px 2px 8px; }
+  #gc-root .gc-gen b { font-size: 12.5px; } #gc-root .gc-gen small { font-size: 11px; }
+}
+/* rays as a 26em disc centred on the card: the first ones (inset -3.2em) ended inside the card's own height */
+#gc-root .gc-pk-rays { inset: auto; left: 50%; top: 50%; width: 26em; height: 26em; margin: -13em 0 0 -13em;
+  -webkit-mask: radial-gradient(circle closest-side, #000 45%, transparent 100%); mask: radial-gradient(circle closest-side, #000 45%, transparent 100%); }
+
+/* ── PRD-81 v66.0j trading-card table: deck + Buangan (trash) piles, flying cards, skill showcase ─────────────────── */
+#gc-root .gc-piles { flex: none; display: flex; flex-direction: column; align-items: center; gap: 12px; align-self: center; }
+#gc-root .gc-piles .gc-deck { align-self: auto; }
+#gc-root .gc-trash { position: relative; width: 48px; height: 60px; padding: 0; border: 0; border-radius: 8px; font: inherit; cursor: pointer;
+  background: repeating-linear-gradient(135deg, rgba(0, 0, 0, .16) 0 5px, rgba(0, 0, 0, 0) 5px 10px), linear-gradient(160deg, #5E5750, #3A3530);
+  box-shadow: var(--gc-inset-deep), inset 0 0 0 2px rgba(232, 184, 74, .55); transition: transform 120ms var(--gc-ease); }
+#gc-root .gc-trash:active { transform: translateY(2px); }
+#gc-root .gc-trash::before { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; box-shadow: 0 0 0 2px var(--gc-gold-3); opacity: 0; transition: opacity 160ms var(--gc-ease); }
+#gc-root .gc-trash:focus-visible::before { opacity: 1; }
+#gc-root .gc-trash-top { position: absolute; inset: 6px; display: grid; place-items: center; border-radius: 5px; overflow: hidden; transform: rotate(-6deg);
+  background: radial-gradient(circle at 50% 40%, var(--gc-cream), var(--gc-parch-lo)); box-shadow: 0 1px 3px rgba(0, 0, 0, .4); }
+#gc-root .gc-trash.empty .gc-trash-top { display: none; }
+#gc-root .gc-trash-top img { width: 100%; height: 100%; object-fit: contain; filter: grayscale(.35); }
+#gc-root .gc-trash-ic { display: grid; place-items: center; width: 100%; height: 100%; background: var(--t); }
+#gc-root .gc-trash-ic svg { width: 70%; height: 70%; }
+#gc-root .gc-trash b { position: absolute; left: 50%; bottom: -8px; translate: -50% 0; min-width: 24px; padding: 1px 5px; box-sizing: border-box; border-radius: 99px;
+  font-size: 12px; font-weight: 900; line-height: 1.3; background: var(--gc-lacquer); color: var(--gc-cream); box-shadow: 0 0 0 1.5px var(--gc-gold-3); }
+#gc-root .gc-trash b::before { content: 'Buang '; font-size: 9px; font-weight: 800; }
+/* the rival's piles in Petualangan: top right under Keluar, a row */
+/* the rival's piles in Petualangan sit inside its HUD panel (they once covered the rival card's HP at 390 px) */
+#gc-root .gc-piles.op { flex-direction: row; gap: 10px; align-self: center; margin-left: auto; }
+#gc-root .gc-piles.op .gc-deck { width: 34px; height: 48px; }
+#gc-root .gc-piles.op .gc-trash { width: 48px; height: 52px; }
+@media (max-height: 500px) { #gc-root .gc-trash { width: 48px; height: 52px; } #gc-root .gc-piles { gap: 8px; } #gc-root .gc-piles.op { top: 60px; } }
+@media (min-width: 700px) and (min-height: 700px) { #gc-root .gc-trash { width: 56px; height: 78px; } }
+/* the trash viewer */
+#gc-root .gc-trashview { width: min(94vw, 720px); max-height: 88vh; overflow: auto; padding: 18px 16px 16px; box-sizing: border-box; border-radius: 22px; color: var(--gc-ink);
+  background: radial-gradient(120% 70% at 30% 0%, #FFFDF5, #FBEFD3 70%); box-shadow: inset 0 0 0 2px #E2C98E, 0 18px 40px rgba(30, 18, 6, .5); }
+#gc-root .gc-trashview .gc-muted { color: #5A4422; opacity: 1; }
+#gc-root .gc-trashview > .gc-btn { align-self: center; min-width: 160px; }
+#gc-root .gc-trashview h3 { margin: 0 0 4px; font-size: 20px; } #gc-root .gc-trashview h3 small { font-size: 14px; opacity: .75; }
+#gc-root .gc-trashview > p { margin: 0 0 10px; font-size: 14px; line-height: 1.35; }
+#gc-root .gc-trashgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 10px; margin-bottom: 12px; font-size: 12px; }
+#gc-root .gc-trashview { align-items: stretch; }
+#gc-root .gc-trashview .gc-trashgrid .gk { font-size: 10.4px; width: 10em; height: 14em; justify-self: center; filter: saturate(.75); }
+#gc-root .gc-trash-none { text-align: center; padding: 18px 0; }
+
+/* flying cards and the skill showcase live in one fixed layer above the table */
+#gc-fx-layer { position: fixed; inset: 0; z-index: 960;   /* above #gc-root (950) */ pointer-events: none; overflow: hidden; }
+#gc-fx-layer .gc-fly, #gc-fx-layer .gc-show { position: fixed; left: 0; top: 0; will-change: transform, opacity; font-size: 12px; }
+#gc-fx-layer .gc-fly > *, #gc-fx-layer .gc-show-card > * { width: 100%; height: 100%; box-sizing: border-box; }
+#gc-fx-layer .gc-fly .gk, #gc-fx-layer .gc-show-card .gk { width: 100% !important; }
+#gc-fx-layer .gc-pk-back { display: grid; place-items: center; width: 100%; height: 100%; box-sizing: border-box; border-radius: .7em; color: var(--gc-gold-2); border: .32em solid var(--gc-gold-3);
+  background: radial-gradient(circle at 50% 42%, #C0452E, #7A1E12 70%, #4A1008); box-shadow: 0 .4em .8em rgba(15, 10, 5, .35); }
+#gc-fx-layer .gc-pk-back svg { width: 62%; }
+#gc-fx-layer .gc-show { font-size: 15px; }
+#gc-fx-layer .gc-show-card { position: relative; z-index: 2; width: 100%; height: 100%; filter: drop-shadow(0 10px 18px rgba(20, 12, 4, .45)); }
+#gc-fx-layer .gc-show-halo, #gc-fx-layer .gc-show-rays { position: absolute; left: 50%; top: 50%; border-radius: 50%; opacity: 0; }
+#gc-fx-layer .gc-show-halo { width: 240%; height: 190%; margin: -95% 0 0 -120%; background: radial-gradient(closest-side, #FFF8E6 0, color-mix(in srgb, var(--k) 90%, #fff) 22%, color-mix(in srgb, var(--k) 70%, transparent) 50%, transparent 100%); }
+#gc-fx-layer .gc-show-dim { position: fixed; inset: 0; opacity: 0; background: radial-gradient(circle at 50% 44%, rgba(20, 12, 4, .1), rgba(20, 12, 4, .55)); }
+#gc-fx-layer .gc-show-rays { width: 300%; height: 300%; margin: -150% 0 0 -150%;
+  background: repeating-conic-gradient(color-mix(in srgb, var(--k) 90%, #fff) 0 6deg, transparent 6deg 22deg);
+  -webkit-mask: radial-gradient(circle closest-side, #000 30%, transparent 95%); mask: radial-gradient(circle closest-side, #000 30%, transparent 95%); }
+/* effect particles: embers (boost), dust (down), Z (skip), a ring of stars (stun), star burst (star) */
+#gc-fx-layer .gc-pt { position: fixed; left: 0; top: 0; margin: -6px 0 0 -6px; width: 12px; height: 12px; will-change: transform, opacity; }
+#gc-fx-layer .gc-pt.ember { border-radius: 50% 50% 50% 0; rotate: -45deg; background: radial-gradient(circle at 40% 40%, #FFE6A6, #F08A3C 60%, #C2541E); }
+#gc-fx-layer .gc-pt.dust { width: 10px; height: 10px; border-radius: 50%; background: radial-gradient(circle, rgba(170, 146, 110, .95), rgba(120, 98, 70, 0)); }
+#gc-fx-layer .gc-pt.zz { width: auto; height: auto; margin: -14px 0 0 -8px; font: 900 26px/1 system-ui, sans-serif; color: #E9F2FA; -webkit-text-stroke: 1.5px #3A5A78; }
+#gc-fx-layer .gc-pt.zz::before { content: 'Z'; }
+#gc-fx-layer .gc-pt.star { width: 16px; height: 16px; margin: -8px 0 0 -8px; background: #F5D27A; clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%); }
+#gc-fx-layer .gc-ring { position: fixed; border-radius: 50%; will-change: transform, opacity;
+  background: radial-gradient(circle, transparent 62%, rgba(245, 210, 122, 0) 63%), conic-gradient(from 0deg, #F5D27A 0 4deg, transparent 4deg 45deg, #F5D27A 45deg 49deg, transparent 49deg 90deg, #F5D27A 90deg 94deg, transparent 94deg 135deg, #F5D27A 135deg 139deg, transparent 139deg 180deg, #F5D27A 180deg 184deg, transparent 184deg 225deg, #F5D27A 225deg 229deg, transparent 229deg 270deg, #F5D27A 270deg 274deg, transparent 274deg 315deg, #F5D27A 315deg 319deg, transparent 319deg);
+  -webkit-mask: radial-gradient(circle closest-side, transparent 70%, #000 72%, #000 80%, transparent 82%); mask: radial-gradient(circle closest-side, transparent 70%, #000 72%, #000 80%, transparent 82%); }
+
+/* ── PRD-91 (v66.0j) Buku Kartu controls: one row of region tabs with a travelling indicator, search, favourites ── */
+#gc-root .gc-gens, #gc-root .gc-gens.dk-seg { display: flex; flex-wrap: nowrap; gap: 8px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scrollbar-width: none;
+  padding: 8px 14px 6px; grid-template-columns: none;
+  flex: none; }   /* never shrink: as a scroller in the screen's flex column it was squeezed to 14 px and the album covered the tabs */
+#gc-root .gc-gens::-webkit-scrollbar { display: none; }
+#gc-root .gc-gen { flex: 0 0 auto; min-width: 92px; scroll-snap-align: start; }
+@media (max-width: 560px) { #gc-root .gc-gens { padding: 8px 10px 6px; } #gc-root .gc-gen { min-width: 84px; padding: 5px 8px 8px; } }
+#gc-root .gc-gens .dk-seg-ind { border-radius: 12px; box-shadow: inset 0 0 0 3px #FFE08A, 0 0 0 2px #8A5A12, 0 4px 10px rgba(42, 26, 5, .35); }
+#gc-root .gc-gen.fav b::before { content: ''; display: inline-block; width: 12px; height: 11px; margin-right: 4px; vertical-align: -1px; background: #D8342C;
+  clip-path: path('M6 11 1.6 6.8C.3 5.6.4 3.5 1.7 2.3 2.9 1.3 4.7 1.5 5.7 2.8L6 3.2l.3-.4C7.3 1.5 9.1 1.3 10.3 2.3c1.3 1.2 1.4 3.3.1 4.5z'); }
+#gc-root .gc-alb-tools { flex: none; display: flex; justify-content: flex-end; padding: 10px 14px 0; max-width: 1200px; margin: 0 auto; width: 100%; box-sizing: border-box; }
+#gc-root .gc-alb-search { width: 100%; max-width: 420px; }
+#gc-root .gc-alb-search:not(.open) input { pointer-events: none; }
+#gc-root .gc-alb-none { grid-column: 1 / -1; text-align: center; padding: 28px 12px; font-size: 16px; font-weight: 800; color: var(--gc-cream); text-shadow: 0 1px 2px rgba(0, 0, 0, .6); }
+#gc-root .gc-alb-slot.fav::before { content: ''; position: absolute; left: 6px; bottom: 30px; z-index: 2; width: 18px; height: 16px; background: #D8342C;
+  clip-path: path('M9 16 2.4 9.9C.5 8.1.6 5 2.5 3.3 4.3 1.8 7 2.1 8.5 3.9L9 4.5l.5-.6C11 2.1 13.7 1.8 15.5 3.3c1.9 1.7 2 4.8.1 6.6z'); filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .5)); }
+#gc-root .gc-peek-row { display: flex; gap: 12px; align-items: center; }
+#gc-root .gc-fav { gap: 6px; padding: 0 16px 0 8px; min-height: 52px; border-radius: 16px; font: inherit; font-weight: 900; font-size: 16px; color: #3A2A12;
+  background: linear-gradient(180deg, #FFF6E3, #EADFC8); box-shadow: inset 0 -4px 0 rgba(0, 0, 0, .12), 0 2px 6px rgba(0, 0, 0, .2); display: inline-flex; align-items: center; }
+#gc-root .gc-fav:active { transform: translateY(2px); }
+#gc-root .gc-alb-slot.dk-skel .gc-alb-win > * { opacity: 0; }
+/* v66.0j: on a short phone (320x568) the rival HUD with its deck and Buangan ran 19 px into the player's HUD in the
+   same grid cell, hiding the rival's Buangan count; the upright LP bars give up the height */
+@media (orientation: portrait) and (max-height: 640px) { #gc-root .gc-table:not(.pvp) .gc-lpbar { height: 24px; } }

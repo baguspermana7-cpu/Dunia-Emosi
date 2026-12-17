@@ -1,0 +1,163 @@
+// tools/qa-prd90-flow.mjs — PRD-90 DuniaFlow: painted water made to flow, proven per technique on the real pictures.
+//   W1 on the water   every spot in games/data/flow-spots.js, fall and pool, lies on painted water (>= 70 %)
+//   W2 flows down     the fall's texture moves downward between two moments (vertical shift > 0, sideways < half)
+//   W3 each technique the frame changes when that one technique is switched off (10 switches + drops in W6; 'plane'
+//                     is the base), measured inside the box around the spots
+//   W4 soft edges     alpha at the fall's side edges < 30 % of the alpha in its middle
+//   W5 depth          the pool is lighter at the impact than at its far rim (3 steps, falling)
+//   W6 particles      <= 240 droplets alive; none with drops switched off
+//   W7 palette        no violet pixel (hue 255-320 deg, saturation > .25, alpha > .05) anywhere in the layer
+//   W8 cheap          avg draw <= 6 ms; reduced motion draws one still frame and stops
+//   W9 safe           without WebGL: mount() returns null, no canvas, no error
+//   W10 in the game   Duel Kartu vs Misty: the flow canvas sits in the table, under every card, and draws; vs Brock
+//                     (rock gym, no spots): no canvas
+// Usage: QA_BASE=http://127.0.0.1:8089 node tools/qa-prd90-flow.mjs [shotsDir]
+import puppeteer from 'puppeteer'
+const BASE = process.env.QA_BASE || 'http://127.0.0.1:8097'
+const SHOTS = process.argv[2] || ''
+const sleep = ms => new Promise(r => setTimeout(r, ms))
+let pass = 0, fail = 0
+const ok = (c, m) => { if (c) { pass++; console.log('  ok ' + m) } else { fail++; console.log('  ✗ ' + m) } }
+
+const b = await puppeteer.launch({ headless: 'new', args: ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] })
+async function harness (key, size, reduced) {
+  const [w, h] = size.split('x').map(Number), page = await b.newPage(), errors = []
+  await page.setViewport({ width: w, height: h })
+  if (reduced) await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }])
+  page.on('pageerror', e => errors.push(e.message))
+  await page.goto(BASE + '/games/data/flow-spots.js', { waitUntil: 'load' })   // same origin, so the canvases stay readable
+  await page.setContent(`<!doctype html><html><body style="margin:0;background:#000"><div id="h" style="position:fixed;inset:0;background:url(${BASE}/assets/db/lib/${key}.webp) center/cover no-repeat"></div>
+    <script src="${BASE}/games/data/flow-spots.js"></script><script src="${BASE}/games/dunia-flow.js"></script></body></html>`, { waitUntil: 'networkidle0' })
+  return { page, errors }
+}
+// pixels of the next frame at a fixed time with some techniques off
+const snap = (page, t, off) => page.evaluate((t, off) => new Promise(res => { fx.set({ off: off || {}, t }); fx.snap(s => res(s ? { w: s.w, h: s.h, d: Array.from(s.data), map: s.map } : null)) }), t, off)
+// mean channel difference inside box B (the spots and their mist), or the whole frame
+let BOX = null
+function diff (a, b) { const x0 = BOX ? BOX.x0 : 0, x1 = BOX ? BOX.x1 : a.w, y0 = BOX ? BOX.y0 : 0, y1 = BOX ? BOX.y1 : a.h; let s = 0, n = 0
+  for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { const i = (y * a.w + x) * 4; s += Math.abs(a.d[i] - b.d[i]) + Math.abs(a.d[i + 1] - b.d[i + 1]) + Math.abs(a.d[i + 2] - b.d[i + 2]) + Math.abs(a.d[i + 3] - b.d[i + 3]); n += 4 }
+  return s / Math.max(1, n) }
+function rect (S, sp) { const m = S.map, X = f => m.ox + f * m.iw * m.s, Y = f => m.oy + f * m.ih * m.s; return { x0: Math.round(X(Math.min(sp.top[0], sp.bottom[0]))), x1: Math.round(X(Math.max(sp.top[1], sp.bottom[1]))), y0: Math.round(Y(sp.top[2])), y1: Math.round(Y(sp.bottom[2])) } }
+function lum (S, x, y) { const i = (y * S.w + x) * 4; return S.d[i] + S.d[i + 1] + S.d[i + 2] }
+
+try {
+  for (const [key, size] of [['mojo-bg/waterfall-land', '1280x800'], ['mojo-bg/waterfall-port', '390x844']]) {
+    const { page, errors } = await harness(key, size)
+    const spots = await page.evaluate(k => DuniaFlowSpots[k], key)
+    // W1: the spots lie on painted water (the picture read in the page)
+    const cover = await page.evaluate(async (k, sp) => {
+      const img = new Image(); img.crossOrigin = 'anonymous'; img.src = document.querySelector('script[src*="flow-spots"]').src.replace(/games\/data\/flow-spots\.js.*/, 'assets/db/lib/' + k + '.webp')
+      await img.decode(); const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; const x = c.getContext('2d'); x.drawImage(img, 0, 0)
+      const d = x.getImageData(0, 0, c.width, c.height).data
+      return sp.spots.map(s => { let n = 0, wet = 0
+        for (let j = 0; j < 20; j++) for (let i = 0; i < 10; i++) {
+          const v = 0.08 + j / 20 * 0.84, u = 0.15 + i / 10 * 0.7, y = (s.top[2] + (s.bottom[2] - s.top[2]) * v) * c.height
+          const xl = s.top[0] + (s.bottom[0] - s.top[0]) * v, xr = s.top[1] + (s.bottom[1] - s.top[1]) * v, xx = (xl + (xr - xl) * u) * c.width
+          const p = (Math.round(y) * c.width + Math.round(xx)) * 4, r = d[p], g = d[p + 1], bl = d[p + 2]
+          n++; if (s.kind === 'lavafall' ? (r > 190 && r > bl + 70) : (bl > 150 && bl > r + 15 && g > 120)) wet++ }
+        // the pool ellipse must lie on painted water or foam, on its own (a pool over a tree reads as a grey smear;
+        // the first land pool sat on the tree at 0.725 and was hidden inside the fall's score)
+        let pn = 0, pw = 0
+        if (s.pool) for (let k = 0; k < 40; k++) { const an = k / 40 * Math.PI * 2, rr = (k % 2 ? 0.45 : 0.85)
+          const px = Math.round((s.pool[0] + Math.cos(an) * s.pool[2] * rr) * c.width), py = Math.round((s.pool[1] + Math.sin(an) * s.pool[3] * rr) * c.height)
+          const p = (py * c.width + px) * 4, r = d[p], g = d[p + 1], bl = d[p + 2]; pn++
+          if (s.kind === 'lavafall' ? r > 170 : ((bl > 150 && bl > r + 15 && g > 120) || Math.min(r, g, bl) > 200)) pw++ }
+        return [+(wet / n).toFixed(2), pn ? +(pw / pn).toFixed(3) : 1] })
+    }, key, spots)
+    ok(cover.every(c => c[0] >= 0.7 && c[1] >= 0.8), `${key} W1 falls (>= .7) and pools (>= .8) on painted water: ${cover.map(c => c.join('/')).join(', ')}`)
+    ok(await page.evaluate(sp => { window.fx = DuniaFlow.mount(document.getElementById('h'), { spots: sp.spots, img: sp.img }); return !!window.fx }, spots), `${key} mounted (${await page.evaluate(() => DuniaFlow.error())})`)
+    await sleep(600)
+    if (SHOTS) { await page.screenshot({ path: `${SHOTS}/90-${key.split('/')[1]}-${size}.png` }) }
+    const A = spots.spots[0], noP = { drops: true }
+    const base = await snap(page, 10, noP), again = await snap(page, 10, noP)
+    ok(base && diff(base, again) < 0.05, `${key} the same moment draws the same frame (diff ${base ? diff(base, again).toFixed(3) : 'none'})`)
+    // W2: vertical shift of the fall between t and t + .25 s
+    { const rs = spots.spots.map(sp => rect(base, sp)), pad = 40
+      BOX = { x0: Math.max(0, Math.min(...rs.map(r => r.x0)) - pad), x1: Math.min(base.w, Math.max(...rs.map(r => r.x1)) + pad), y0: Math.max(0, Math.min(...rs.map(r => r.y0)) - pad), y1: Math.min(base.h, Math.max(...rs.map(r => r.y1)) + pad) } }
+    const fall0 = await snap(page, 10, { drops: true, mist: true }), later = await snap(page, 10.1, { drops: true, mist: true }), R = rect(base, A)
+    let best = { s: 1e18, dy: 0, dx: 0 }
+    for (let dy = -4; dy <= 40; dy++) for (let dx = -6; dx <= 6; dx += 2) {
+      let s = 0; for (let y = R.y0 + 30; y < R.y1 - 30; y += 2) for (let x = R.x0 + 4; x < R.x1 - 4; x += 2) s += Math.abs(lum(fall0, x, y) - lum(later, x + dx, y + dy))
+      if (s < best.s) best = { s, dy, dx } }
+    ok(best.dy > 0 && Math.abs(best.dx) <= best.dy / 2, `${key} W2 flows down: best match ${best.dy} px down, ${best.dx} px sideways in 0.1 s`)
+    // W3: every technique is real
+    const techs = ['pan', 'uv', 'curve', 'edge', 'opacity', 'wave', 'depth', 'flow', 'mist', 'prism'], res = []
+    for (const t of techs) { const o = Object.assign({}, noP, { [t]: true }); const s = await snap(page, 10, o); res.push([t, +diff(base, s).toFixed(3)]) }
+    ok(res.every(([, d]) => d > 0.05), `${key} W3 switching each technique off changes the frame: ${res.map(([t, d]) => t + ' ' + d).join(', ')}`)
+    // W6: drops
+    await page.evaluate(() => fx.set({ off: {}, t: null })); await sleep(700)
+    const parts = await page.evaluate(() => fx.state().particles)
+    await page.evaluate(() => fx.set({ off: { drops: true } })); await sleep(300)
+    const none = await page.evaluate(() => fx.state().particles)
+    ok(parts > 0 && parts <= 240 && none === 0, `${key} W6 ${parts} droplets alive (<= 240), ${none} with drops off`)
+    // W4 edges and W5 depth on the still frame
+    const bare = await snap(page, 10, { drops: true, mist: true, wave: true }), m4 = bare.map, X4 = f => m4.ox + f * m4.iw * m4.s
+    const yMid = Math.round((R.y0 + R.y1) / 2), aAt = x => bare.d[(yMid * bare.w + Math.round(x)) * 4 + 3]
+    const xl = X4((A.top[0] + A.bottom[0]) / 2), xr = X4((A.top[1] + A.bottom[1]) / 2), wd = xr - xl
+    const eL = aAt(xl + wd * 0.03), eR = aAt(xr - wd * 0.03), mid = aAt((xl + xr) / 2)
+    ok(mid > 100 && eL < mid * 0.3 && eR < mid * 0.3, `${key} W4 soft edges: alpha left ${eL}, middle ${mid}, right ${eR}`)
+    const AP = spots.spots.find(sp => sp.pool)
+    ok(!!AP, `${key} W5 has a pool to check`)
+    if (AP) {
+      const m = base.map, cx = Math.round(m.ox + AP.pool[0] * m.iw * m.s), cy = Math.round(m.oy + AP.pool[1] * m.ih * m.s), ry = AP.pool[3] * m.ih * m.s
+      const L = [-0.6, 0, 0.6].map(k => { let s = 0, n = 0; for (let dx = -6; dx <= 6; dx++) { s += lum(base, cx + dx, Math.round(cy + k * ry)); n++ } return Math.round(s / n) })
+      ok(L[0] > L[1] && L[1] > L[2], `${key} W5 pool lighter at the impact than at the far rim: ${L.join(' > ')}`)
+    }
+    // W7: no violet anywhere (with everything on)
+    const full = await snap(page, 10, {})
+    let violet = 0; for (let i = 0; i < full.d.length; i += 4) { const a = full.d[i + 3]; if (a < 13) continue
+      const r = full.d[i] / a, g = full.d[i + 1] / a, bb = full.d[i + 2] / a, mx = Math.max(r, g, bb), mn = Math.min(r, g, bb); if (mx - mn < 0.25 * mx || mx === 0) continue
+      let h = mx === r ? ((g - bb) / (mx - mn)) % 6 : mx === g ? (bb - r) / (mx - mn) + 2 : (r - g) / (mx - mn) + 4; h = (h * 60 + 360) % 360; if (h >= 255 && h <= 320) violet++ }
+    ok(violet === 0, `${key} W7 violet pixels in the layer: ${violet}`)
+    await page.evaluate(() => fx.set({ off: {}, t: null, stats: true })); await sleep(2200)
+    const st = await page.evaluate(() => fx.state())
+    ok(st.avgMs <= 6, `${key} W8 avg draw ${st.avgMs} ms over ${st.frames} frames (quality ${st.quality})`)
+    ok(errors.length === 0, `${key} page errors ${errors.length} ${errors.slice(0, 2).join(' | ')}`)
+    await page.close()
+  }
+  // W8 reduced motion: one still frame
+  {
+    const { page } = await harness('mojo-bg/waterfall-land', '1280x800', true)
+    await page.evaluate(() => { const sp = DuniaFlowSpots['mojo-bg/waterfall-land']; window.fx = DuniaFlow.mount(document.getElementById('h'), { spots: sp.spots, img: sp.img }) })
+    await sleep(400); const f0 = await page.evaluate(() => fx.state().frames); await sleep(700); const f1 = await page.evaluate(() => fx.state().frames)
+    ok(f0 >= 1 && f1 === f0, `W8 reduced motion: ${f0} frame drawn, ${f1 - f0} more after 0.7 s`)
+    await page.close()
+  }
+  // W10 the real game: Duel Kartu against Misty (water gym) and Brock (no flowing water in his picture)
+  for (const [w, h] of [[1280, 800], [390, 844]]) {
+    const page = await b.newPage(), errors = []; page.on('pageerror', e => errors.push(e.message))
+    await page.setViewport({ width: w, height: h })
+    await page.evaluateOnNewDocument(() => { try { localStorage.setItem('dunia-active-slot', '0') } catch (e) {} })
+    await page.goto(BASE + '/games/gym-pokemon.html', { waitUntil: 'networkidle2', timeout: 60000 }); await sleep(900)
+    await page.evaluate(() => { const o = document.getElementById('pkg-overlay'); if (o && getComputedStyle(o).display !== 'none') document.querySelector('#pkg-grid .pkg-card').click() })
+    await sleep(300); await page.evaluate(() => GymCard.open({})); await sleep(300)
+    await page.evaluate(() => GymCard._duel('misty')); await sleep(3500)
+    for (let i = 0; i < 3; i++) await page.evaluate(() => { const x = document.querySelector('#gc-root .gc-over .gc-btn'); if (x) x.click() })
+    await sleep(800)
+    const r = await page.evaluate(() => { const cv = document.querySelector('#gc-root .gc-table > canvas.dflow'), tb = document.querySelector('#gc-root .gc-table')
+      if (!cv) return { cv: false }
+      const cz = +getComputedStyle(cv).zIndex, iso = getComputedStyle(tb).isolation
+      // under every card: a hand card's centre hits the card, not the canvas
+      const card = document.querySelector('#gc-root .gc-hand .gk, #gc-root .gc-hand button'), rc = card && card.getBoundingClientRect()
+      const top = rc ? document.elementFromPoint(rc.x + rc.width / 2, rc.y + rc.height / 2) : null
+      return { cv: true, cz, iso, under: !!(top && top !== cv), w: cv.width, h: cv.height } })
+    const s1 = await page.evaluate(() => new Promise(res => setTimeout(() => { const c = document.querySelector('canvas.dflow'); res(c ? 1 : 0) }, 50)))
+    if (SHOTS) await page.screenshot({ path: `${SHOTS}/90-gym-misty-${w}x${h}.png` })
+    ok(r.cv && r.cz === -1 && r.iso === 'isolate' && r.under && s1, `W10 ${w}x${h} vs Misty: flow canvas in the table ${r.cv} (z ${r.cz}, ${r.iso}, ${r.w}x${r.h}), a hand card stays on top ${r.under}`)
+    await page.evaluate(() => GymCard._duel('brock')); await sleep(1500)
+    const none = await page.evaluate(() => document.querySelectorAll('#gc-root canvas.dflow').length)
+    ok(none === 0 && errors.length === 0, `W10 ${w}x${h} vs Brock: flow canvases ${none}, page errors ${errors.length} ${errors.slice(0, 2).join(' | ')}`)
+    await page.close()
+  }
+  // W9 no WebGL
+  {
+    const { page, errors } = await harness('mojo-bg/waterfall-land', '1280x800')
+    const r = await page.evaluate(() => { const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (k) { return /webgl/.test(k) ? null : g.apply(this, arguments) }
+      const sp = DuniaFlowSpots['mojo-bg/waterfall-land'], fx = DuniaFlow.mount(document.getElementById('h'), { spots: sp.spots, img: sp.img }); return { fx: !!fx, canvases: document.querySelectorAll('canvas.dflow').length } })
+    ok(!r.fx && r.canvases === 0 && errors.length === 0, `W9 without WebGL: mount ${r.fx}, canvases ${r.canvases}, errors ${errors.length}`)
+    await page.close()
+  }
+} catch (e) { fail++; console.log('  ✗ gate crashed: ' + (e && e.stack || e)) }
+await b.close()
+console.log(`qa-prd90-flow: ${pass} passed, ${fail} failed`)
+process.exit(fail ? 1 : 0)

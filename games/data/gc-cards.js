@@ -29,6 +29,16 @@
     rock: ['Lempar Batu', 'Longsor Batu'], ghost: ['Jilatan Bayang', 'Bola Bayangan'], dragon: ['Napas Naga', 'Cakar Naga'],
     dark: ['Gigitan', 'Serbuan Gelap'], steel: ['Ekor Baja', 'Kepala Baja'], fairy: ['Angin Peri', 'Kilau Bulan']
   }
+  // owner 2026-12-16: the card names an attack in English (the name the anime and games use) with the Indonesian
+  // name small under it. The official English move for each fallback above, same order
+  var MOVE_EN = {
+    normal: ['Take Down', 'Giga Impact'], fire: ['Ember', 'Flamethrower'], water: ['Water Gun', 'Surf'],
+    grass: ['Vine Whip', 'Leaf Storm'], electric: ['Thunder Shock', 'Thunder'], ice: ['Icy Wind', 'Blizzard'],
+    fighting: ['Mach Punch', 'Mega Kick'], poison: ['Poison Sting', 'Sludge Bomb'], ground: ['Sand Attack', 'Bulldoze'],
+    flying: ['Wing Attack', 'Air Slash'], psychic: ['Confusion', 'Psychic'], bug: ['Bug Bite', 'Bug Buzz'],
+    rock: ['Rock Throw', 'Rock Slide'], ghost: ['Lick', 'Shadow Ball'], dragon: ['Dragon Breath', 'Dragon Claw'],
+    dark: ['Bite', 'Dark Pulse'], steel: ['Iron Tail', 'Iron Head'], fairy: ['Fairy Wind', 'Moonblast']
+  }
 
   // support: 10 kinds. effect names match gt-engine.js where the rule is the same.
   var SUPPORT = [
@@ -117,16 +127,16 @@
     var moves = (p.moves || []).filter(function (m) { return m && m.name })
     var own = moves.filter(function (m) { return String(m.type).toLowerCase() === type })[0] || moves[0]
     var other = moves.filter(function (m) { return m !== own })[0]
-    var names = MOVE_BY_TYPE[type]
-    var a1 = (own && moveName(own)) || names[0]
-    var a2 = (other && moveName(other)) || names[1]
-    if (a2 === a1) a2 = names[1]
+    var names = MOVE_BY_TYPE[type], en = MOVE_EN[type]
+    var a1 = (own && moveName(own)) || names[0], e1 = own ? String(own.name) : en[0]
+    var a2 = (other && moveName(other)) || names[1], e2 = other ? String(other.name) : en[1]
+    if (a2 === a1) { a2 = names[1]; e2 = en[1] }
     return {
       id: 'm:' + side + ':' + p.slug, cat: 'mon', name: p.name, slug: p.slug, type: type, tier: tier,
       hp: MON_HP,                         // tier is the card's look only; it never changes a number
       attacks: [
-        { name: a1, cost: ATTACKS[0].cost, dmg: ATTACKS[0].dmg },
-        { name: a2, cost: ATTACKS[1].cost, dmg: ATTACKS[1].dmg }
+        { name: a1, en: e1, cost: ATTACKS[0].cost, dmg: ATTACKS[0].dmg },   // name: Indonesian (banners, log); en: card title
+        { name: a2, en: e2, cost: ATTACKS[1].cost, dmg: ATTACKS[1].dmg }
       ]
     }
   }
@@ -155,7 +165,7 @@
   SUPPORT.forEach(function (c) { c.cat = 'sup'; BY[c.id] = c })
   Object.keys(SIGNATURE).forEach(function (t) { var s = SIGNATURE[t]; s.id = 'sig:' + t; s.type = t; s.cat = 'sig'; BY[s.id] = s })
 
-  W.GCCards = { TEAM_SIZE: TEAM_SIZE, MON_HP: MON_HP, ATTACKS: ATTACKS, TYPES: TYPES, TYPE_ID: TYPE_ID, TYPE_COLOR: TYPE_COLOR, SUPPORT: SUPPORT, MIX: MIX, SIGNATURE: SIGNATURE,
+  W.GCCards = { MOVE_EN: MOVE_EN, MOVE_BY_TYPE: MOVE_BY_TYPE, TEAM_SIZE: TEAM_SIZE, MON_HP: MON_HP, ATTACKS: ATTACKS, TYPES: TYPES, TYPE_ID: TYPE_ID, TYPE_COLOR: TYPE_COLOR, SUPPORT: SUPPORT, MIX: MIX, SIGNATURE: SIGNATURE,
     FIELD: FIELD, WEATHER: WEATHER, field: field, mon: mon, deck: deck, mainType: mainType,
     get: function (id) { return BY[id] || null } }
   if (typeof module !== 'undefined' && module.exports) module.exports = W.GCCards

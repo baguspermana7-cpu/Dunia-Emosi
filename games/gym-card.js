@@ -216,6 +216,13 @@
     return '<span class="gk-evo" role="img" aria-label="Evolusi ' + n + ' dari ' + max + '">' + o + '</span>'
   }
   function rarity (n) { var o = ''; for (var i = 0; i < n; i++) o += '<i></i>'; return '<span class="gk-r" aria-label="' + n + ' bintang">' + o + '</span>' }
+  // owner 2026-12-16: English attack name at the row's size, the Indonesian one under it at 45 %; one line when they
+  // are the same word or the card comes from a duel saved before v66.0j (no en)
+  function atkName (a) {
+    var en = a.en && String(a.en).trim()
+    if (!en || en.toLowerCase() === String(a.name).toLowerCase()) return esc(a.name)
+    return '<span class="gk-en">' + esc(en) + '</span><small class="gk-id">' + esc(a.name) + '</small>'
+  }
   function monCard (d, live, o) {
     o = o || {}
     var tex = texture(d.type), hp = live ? live.hp : d.hp, max = live ? live.maxHp : d.hp
@@ -228,7 +235,7 @@
       '<div class="gk-win"><div class="gk-l0"></div><div class="gk-shadow"></div><img alt="" draggable="false" src="' + esc(sprite(d.slug)) + '"></div>' +
       '<div class="gk-atks">' + d.attacks.map(function (a, i) {
         return '<div class="gk-atk" data-i="' + i + '">' +
-          '<span class="gk-cost">' + pips(a.cost) + '</span><span class="gk-an">' + esc(a.name) + '</span><b class="gk-d">' + (a.dmg + evo * E.RULES.EVO_DMG) + '</b></div>'
+          '<span class="gk-cost">' + pips(a.cost) + '</span><span class="gk-an">' + atkName(a) + '</span><b class="gk-d">' + (a.dmg + evo * E.RULES.EVO_DMG) + '</b></div>'
       }).join('') + '</div>' +
       '<div class="gk-foot">' + symbols(d.type) + evoPips(evo, live, emax) + '</div><div class="gk-holo"></div><div class="gk-light"></div><div class="gk-spec"></div></div>'
   }
@@ -256,6 +263,50 @@
       '<div class="gk-win"><span class="gk-ic" aria-hidden="true"><svg viewBox="0 0 64 64">' + SUP_SVG[d.effect] + '</svg></span></div>' +
       '<span class="gk-rib">' + SUP_RIB[d.effect] + '</span><div class="gk-text">' + esc(d.text) + '</div><div class="gk-light"></div><div class="gk-spec"></div></div>'
   }
+  // ── PRD-81 v66.0j trading-card table: deck socket + Buangan (trash) pile per player ─────────────────────────────
+  // S.th[p] = cards the engine already moved into (+) or out of (-) the trash whose flight has not played yet
+  function trashShown (st, pi) { var P = st.players[pi]; return Math.max(0, Math.min(P.discard.length, P.discard.length - ((S.th && S.th[pi]) || 0))) }
+  function miniFace (inst) {
+    var d = E.def(S.st, inst); if (!d) return ''
+    if (d.cat === 'mon') return '<img alt="" src="' + esc(thumb(d.slug)) + '">'
+    return '<span class="gc-trash-ic" style="--t:' + SUP_COLOR[d.effect] + '"><svg viewBox="0 0 64 64" aria-hidden="true">' + SUP_SVG[d.effect] + '</svg></span>'
+  }
+  function pilesRender (st) {
+    Array.prototype.forEach.call(S.root.querySelectorAll('.gc-piles'), function (pl) {
+      var pi = +pl.getAttribute('data-p'), P = st.players[pi]; if (!P) return
+      var dk = pl.querySelector('.gc-deck'), n = P.deck.length, t = pl.querySelector('.gc-trash'), m = trashShown(st, pi)
+      if (dk) { dk.querySelector('b').textContent = n; dk.classList.toggle('empty', !n) }
+      if (!t) return
+      t.querySelector('b').textContent = m; t.classList.toggle('empty', !m)
+      var topInst = m ? P.discard[m - 1] : null, slot = t.querySelector('.gc-trash-top')
+      if (slot.getAttribute('data-inst') !== String(topInst)) { slot.setAttribute('data-inst', String(topInst)); slot.innerHTML = topInst ? miniFace(topInst) : '' }
+      t.setAttribute('aria-label', 'Buangan ' + P.name + ': ' + m + ' kartu. Dek ' + n + ' kartu.')
+    })
+  }
+  function pileEl (pi, cls) { return S.root && S.root.querySelector('.gc-piles[data-p="' + pi + '"] ' + cls) }
+  function handEl (pi) { return (S.root && S.root.querySelector('.gc-hand[data-p="' + pi + '"]')) || pileEl(pi, '.gc-deck') }
+  // the trash viewer: every card in a player's Buangan, newest first, with the rule in one line
+  function showTrash (pi) {
+    var P = S.st && S.st.players[pi]; if (!P) return
+    var list = P.discard.slice().reverse()
+    var ov = overlay('<div class="gc-peek gc-trashview" role="dialog" aria-label="Buangan ' + esc(P.name) + '"><h3>Buangan ' + esc(P.name) + ' <small>' + list.length + ' kartu</small></h3>' +
+      '<p class="gc-muted">Kartu bantuan kembali ke dek saat dek habis. Jagoan yang pingsan bisa kembali dengan kartu Bangkit.</p>' +
+      (list.length ? '<div class="gc-trashgrid">' + list.map(function (x) { return cardHTML(x, {}) }).join('') + '</div>' : '<p class="gc-trash-none">Belum ada kartu di buangan.</p>') +
+      '<button type="button" class="gc-btn" data-act="close">Tutup</button></div>')
+    fitText(ov)
+  }
+  function trashDelta (events) {
+    var d = { 0: 0, 1: 0 }
+    events.forEach(function (e) {
+      if (e.t === 'support') d[e.p]++
+      if (e.t === 'ko') d[e.p]++
+      if (e.t === 'revive') d[e.p]--
+      if (e.t === 'reshuffle') d[e.p] -= e.n
+    })
+    return d
+  }
+  function trashLand (pi, k) { if (S.th) S.th[pi] = (S.th[pi] || 0) - k; if (S.st) pilesRender(S.st) }
+  var FXK = function () { return W.GCTableFX }
   function cardHTML (inst, o) {
     var d = E.def(S.st, inst)
     return d.cat === 'mon' ? monCard(d, null, Object.assign({ inst: inst }, o)) : supCard(d, Object.assign({ inst: inst }, o))
@@ -300,11 +351,12 @@
     // every species of the game's database (data/gc-dex.js, from POKEMON_DB) in Pokedex order; a team member's own
     // moves name its attacks; a team member missing from the database (a form) comes after
     var seen = {}, list = [], moves = {}
-    var add = function (m) { if (m && m.slug && !seen[m.slug]) { seen[m.slug] = 1; list.push({ slug: m.slug, name: m.name || m.slug, type: m.type, moves: m.moves, no: m.no || 0 }) } }
+    var add = function (m) { if (m && m.slug && !seen[m.slug]) { seen[m.slug] = 1; list.push({ slug: m.slug, name: m.name || m.slug, type: m.type, moves: m.moves, no: m.no || 0, gen: m.gen || 0, rare: !!m.rare }) } }
     var team = function (m) { if (m && m.slug && m.moves && !moves[m.slug]) moves[m.slug] = m.moves }
     packs().forEach(function (p) { (p.team || []).forEach(team) })
     trainers().forEach(function (t) { (t.team || []).forEach(team) })
-    ;(W.GCDex || []).forEach(function (r) { add({ no: r[0], slug: r[1], name: r[2], type: r[3], moves: moves[r[1]] }) })
+    // r = [id, slug, name, type, gen, tier]; tier 4 = legendary: gold foil, look only
+    ;(W.GCDex || []).forEach(function (r) { add({ no: r[0], slug: r[1], name: r[2], type: r[3], gen: r[4], rare: r[5] === 4, moves: moves[r[1]] }) })
     packs().forEach(function (p) { (p.team || []).forEach(add) })
     trainers().forEach(function (t) { (t.team || []).forEach(add) })
     CAT = { list: list, by: {} }
@@ -328,7 +380,7 @@
   }
   // the prize for a won gym: 2 cards from that gym's team (the ones the child does not have yet first) and 1 wild card
   // from the whole database (one not owned yet while any is left), so every species of the album can be collected
-  function reward (tid) {
+  function reward (tid, wildSlug) {
     var t = trainer(tid); if (!t) return null
     var a = owned(), seen = {}, pool = []
     ;(t.team || []).forEach(function (m) { if (m && m.slug && !seen[m.slug] && catalog().by[m.slug]) { seen[m.slug] = 1; pool.push(m) } })
@@ -340,12 +392,20 @@
     var taken = {}; pick.forEach(function (m) { taken[m.slug] = 1 })
     var all = catalog().list, wild = all.filter(function (m) { return !a[m.slug] && !taken[m.slug] })
     if (!wild.length) wild = all
-    pick.push(wild[Math.floor(Math.random() * wild.length)])
-    var cards = pick.map(function (m, i) { var isNew = !a[m.slug]; a[m.slug] = (a[m.slug] || 0) + 1; return { slug: m.slug, isNew: isNew, wild: i === 2 } })
+    pick.push((wildSlug && catalog().by[wildSlug]) || wild[Math.floor(Math.random() * wild.length)])
+    var cards = pick.map(function (m, i) { var isNew = !a[m.slug]; a[m.slug] = (a[m.slug] || 0) + 1; return { slug: m.slug, isNew: isNew, wild: i === 2, rare: !!(catalog().by[m.slug] || {}).rare } })
     store()
-    return { tid: t.id, cards: cards }
+    return { tid: t.id, cards: cards, sealed: true }
   }
-  function bigCard (slug) { var m = catalog().by[slug]; return m ? monCard(C.mon(m, 1, 0), null, {}) : '' }
+  // a rare (legendary) card wears gold foil and twinkles; its numbers are the numbers of every card (C.mon)
+  function bigCard (slug) {
+    var m = catalog().by[slug]; if (!m) return ''
+    var h = monCard(C.mon(m, 1, 0), null, {})
+    if (!m.rare) return h
+    var tw = ''; for (var i = 0; i < 5; i++) tw += '<i class="tw' + i + '"></i>'
+    return h.replace('class="gk gk-mon', 'class="gk gk-mon gk-rare').replace(/<\/div>$/, '<span class="gk-foil" aria-hidden="true">' + tw + '</span></div>')
+  }
+  function rareTag () { return '<span class="gc-rare-tag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.6 6.4L21 9l-5 4.4L17.6 21 12 17.3 6.4 21 8 13.4 3 9l6.4-.6z"/></svg>LANGKA</span>' }
   function cardBack () {
     return '<span class="gc-pk-back" aria-hidden="true"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="34" fill="none" stroke="currentColor" stroke-width="6"/>' +
       '<path d="M16 50h22M62 50h22" stroke="currentColor" stroke-width="6"/><circle cx="50" cy="50" r="11" fill="none" stroke="currentColor" stroke-width="6"/></svg></span>'
@@ -353,25 +413,52 @@
   function showPack () {
     S.st = null; bgm(false)
     var R = S.prize; if (!R) return showStart('mode')
-    var t = trainer(R.tid)
-    S.root.innerHTML = '<div class="gc-screen" data-scr="pack"><div class="gc-bar"><h2>Paket Kartu</h2>' +
-      '<span class="gc-muted" style="margin-left:auto">Hadiah dari ' + esc(t ? t.name : '') + '</span></div>' +
-      '<div class="gc-pk-row">' + R.cards.map(function (c, i) {
+    var t = trainer(R.tid), head = '<div class="gc-screen" data-scr="pack"><div class="gc-bar"><h2>Paket Kartu</h2>' +
+      '<span class="gc-muted" style="margin-left:auto">Hadiah dari ' + esc(t ? t.name : '') + '</span></div>'
+    if (R.sealed) {
+      // the sealed booster: foil in the gym's type colour, crimped ends, the gym's badge; a tap tears the top strip off
+      var type = t ? C.mainType(t.team) : 'normal', badge = ''
+      try { if (t && W.hasBadgeImg && W.hasBadgeImg(t.id)) badge = '<img class="gc-seal-badge" alt="" src="' + esc(W.badgeImgUrl(t.id)) + '">' } catch (e) {}
+      if (!badge) badge = '<span class="gc-seal-badge">' + typeIcon(type) + '</span>'
+      S.root.innerHTML = head + '<div class="gc-pk-row"><button type="button" class="gc-seal" data-act="pk-tear" style="--t:' + (C.TYPE_COLOR[type] || '#8A8F6A') + '" aria-label="Paket kartu tersegel, ketuk untuk menyobek">' +
+        '<span class="gc-seal-top" aria-hidden="true"></span><span class="gc-seal-body" aria-hidden="true">' + badge + '<b>PAKET KARTU</b><small>3 kartu</small></span>' +
+        '<span class="gc-seal-foot" aria-hidden="true"></span></button></div>' +
+        '<div class="gc-dock"><button type="button" class="gc-btn" data-act="pk-tear">Sobek paket</button></div></div>'
+      fitText(S.root); return
+    }
+    S.root.innerHTML = head +
+      '<div class="gc-pk-row' + (R.fresh ? ' rise' : '') + '">' + R.cards.map(function (c, i) {
         var m = catalog().by[c.slug]
-        return '<button type="button" class="gc-pk-card' + (c.open ? ' open' : '') + (c.isNew ? ' new' : '') + '" data-act="pk-flip" data-i="' + i + '" aria-pressed="' + !!c.open + '" aria-label="' + (c.open ? esc(m.name) + (c.isNew ? ', kartu baru' : '') : 'Kartu ' + (i + 1) + ', ketuk untuk membuka') + '">' +
-          '<span class="gc-pk-in">' + cardBack() + '<span class="gc-pk-face">' + bigCard(c.slug) + (c.isNew ? '<span class="gc-pk-new">BARU</span>' : '') + '</span></span></button>'
+        return '<button type="button" class="gc-pk-card' + (c.open ? ' open' : '') + (c.isNew ? ' new' : '') + (c.rare ? ' rare' : '') + '" data-act="pk-flip" data-i="' + i + '" aria-pressed="' + !!c.open + '" aria-label="' + (c.open ? esc(m.name) + (c.isNew ? ', kartu baru' : '') : 'Kartu ' + (i + 1) + ', ketuk untuk membuka') + '">' +
+          (c.rare ? '<span class="gc-pk-rays" aria-hidden="true"></span>' : '') +
+          '<span class="gc-pk-in">' + cardBack() + '<span class="gc-pk-face">' + bigCard(c.slug) + (c.isNew ? '<span class="gc-pk-new">BARU</span>' : '') + (c.rare ? rareTag() : '') + '</span></span></button>'
       }).join('') + '</div>' +
       '<div class="gc-dock">' + (R.cards.every(function (c) { return c.open })
         ? '<button type="button" class="gc-btn ghost" data-act="pk-done">Selesai</button><button type="button" class="gc-btn" data-act="album">Buku Kartu</button>'
         : '<button type="button" class="gc-btn" data-act="pk-all">Buka semua</button>') + '</div></div>'
+    R.fresh = false
     fitText(S.root)
+  }
+  function tear () {
+    var R = S.prize; if (!R || !R.sealed) return
+    R.sealed = false; R.fresh = true
+    var seal = S.root.querySelector('.gc-seal')
+    try { if (W.SFXEngine && soundOn()) W.SFXEngine.click() } catch (e) {}
+    if (!seal || reduced()) return showPack()
+    var r = seal.getBoundingClientRect()
+    sparks(r.left + r.width / 2, r.top + r.height * .12, '#F5D27A', 14, true)
+    anim(seal.querySelector('.gc-seal-top'), [{ transform: 'none', opacity: 1 }, { transform: 'translate(46px,-70px) rotate(14deg)', opacity: 0 }], 380, EASE5)
+    anim(seal, [{ transform: 'none', opacity: 1 }, { transform: 'scale(1.05)', opacity: 1, offset: .35 }, { transform: 'translateY(60px) scale(.9)', opacity: 0 }], 520, EASE5).then(function () {
+      if (S.prize === R && S.root.querySelector('[data-scr="pack"]')) showPack()
+    })
   }
   function flip (i) {
     var R = S.prize; if (!R || !R.cards[i] || R.cards[i].open) return
     R.cards[i].open = true
     var el = S.root.querySelector('.gc-pk-card[data-i="' + i + '"]')
     if (el) { el.classList.add('open'); el.setAttribute('aria-pressed', 'true'); var m = catalog().by[R.cards[i].slug]; el.setAttribute('aria-label', m.name + (R.cards[i].isNew ? ', kartu baru' : '')) }
-    try { if (W.SFXEngine && soundOn()) W.SFXEngine[R.cards[i].isNew ? 'star' : 'coin']() } catch (e) {}
+    try { if (W.SFXEngine && soundOn()) W.SFXEngine[R.cards[i].rare ? 'levelup' : (R.cards[i].isNew ? 'star' : 'coin')]() } catch (e) {}
+    if (el && R.cards[i].rare) { var rr = el.getBoundingClientRect(); setTimeout(function () { sparks(rr.left + rr.width / 2, rr.top + rr.height / 2, '#F5D27A', 22, true) }, 320) }
     if (R.cards.every(function (c) { return c.open })) setTimeout(function () { if (S.prize === R && S.root.querySelector('[data-scr="pack"]')) showPack() }, reduced() ? 0 : 520)
   }
   // SPRITE_THUMB is a top-level const of gym-pokemon.html (global lexical scope, not a window property): small webp
@@ -379,22 +466,75 @@
   function albumSlot (m, act, on) {
     var a = owned(), n = a[m.slug] || 0, col = C.TYPE_COLOR[String(m.type || 'normal').toLowerCase()] || '#8A8F6A'
     var no = m.no ? '#' + ('00' + m.no).slice(-3) : ''
-    if (!n) return '<div class="gc-alb-slot" style="--t:' + col + '" aria-label="Belum punya"><span class="gc-alb-win"><img alt="" loading="lazy" decoding="async" src="' + esc(thumb(m.slug)) + '"></span><b>' + (no || '?') + '</b></div>'
-    return '<button type="button" class="gc-alb-slot own' + (on ? ' on' : '') + '" data-act="' + act + '" data-slug="' + esc(m.slug) + '"' + (act === 'mine-pick' ? ' aria-pressed="' + !!on + '"' : '') + ' style="--t:' + col + '" aria-label="' + esc(m.name) + '">' +
-      '<span class="gc-alb-win">' + typeIcon(String(m.type || 'normal').toLowerCase()) + (no ? '<i class="gc-alb-no">' + no + '</i>' : '') + '<img alt="" loading="lazy" decoding="async" src="' + esc(thumb(m.slug)) + '"></span><b>' + esc(m.name) + '</b>' +
+    var rc = m.rare ? ' rare' : ''
+    if (!n) return '<div class="gc-alb-slot' + rc + '" style="--t:' + col + '" aria-label="Belum punya"><span class="gc-alb-win"><img alt="" loading="lazy" decoding="async" src="' + esc(thumb(m.slug)) + '"></span><b>' + (no || '?') + '</b></div>'
+    var fv = act === 'alb-card' && S.save.fav && S.save.fav[m.slug] ? ' fav' : ''
+    return '<button type="button" class="gc-alb-slot own' + rc + fv + (on ? ' on' : '') + '" data-act="' + act + '" data-slug="' + esc(m.slug) + '"' + (act === 'mine-pick' ? ' aria-pressed="' + !!on + '"' : '') + ' style="--t:' + col + '" aria-label="' + esc(m.name) + '">' +
+      '<span class="gc-alb-win">' + typeIcon(String(m.type || 'normal').toLowerCase()) + (no ? '<i class="gc-alb-no">' + no + '</i>' : '') + (m.rare ? '<i class="gc-alb-star" aria-hidden="true"></i>' : '') + '<img alt="" loading="lazy" decoding="async" src="' + esc(thumb(m.slug)) + '"></span><b>' + esc(m.name) + '</b>' +
       (n > 1 && act === 'alb-card' ? '<span class="gc-alb-n">' + n + '</span>' : '') +
       (on ? '<span class="gc-pack-ok" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9.5 16.2 5.3 12l-1.4 1.4 5.6 5.6L21.1 7.4 19.7 6z"/></svg></span>' : '') + '</button>'
   }
+  // PRD-91 (v66.0j): the album screen is built once; a region tab, the Favorit tab or a search only refills the grid,
+  // so the tab indicator can travel (DuniaKit.segment: leading edge first) and the search field stays open
+  var REG = ['Semua', 'Kanto', 'Johto', 'Hoenn', 'Sinnoh', 'Unova', 'Kalos', 'Alola', 'Galar', 'Paldea', 'Favorit']
+  var FAV_TAB = 10
+  function favs () { S.save.fav = S.save.fav || {}; return S.save.fav }
+  function albList () {
+    var cat = catalog().list, g = S.albGen || 0, f = favs(), q = String(S.albQ || '').trim().toLowerCase().replace(/^#/, '')
+    var list = g === FAV_TAB ? cat.filter(function (m) { return f[m.slug] }) : (g ? cat.filter(function (m) { return m.gen === g }) : cat)
+    if (q) list = list.filter(function (m) { return /^\d+$/.test(q) ? String(m.no) === String(+q) : String(m.name).toLowerCase().indexOf(q) >= 0 })
+    return list
+  }
+  function tabCounts () {
+    var cat = catalog().list, a = owned(), f = favs()
+    return REG.map(function (name, k) {
+      var list = k === FAV_TAB ? cat.filter(function (m) { return f[m.slug] }) : (k ? cat.filter(function (m) { return m.gen === k }) : cat)
+      return { name: name, got: list.filter(function (m) { return a[m.slug] }).length, n: list.length }
+    })
+  }
+  function albFill () {
+    var box = S.root && S.root.querySelector('.gc-alb'); if (!box) return
+    var list = albList(), g = S.albGen || 0, q = S.albQ
+    box.innerHTML = list.length ? list.map(function (m) { return albumSlot(m, 'alb-card') }).join('')
+      : '<p class="gc-alb-none">' + (q ? 'Tidak ada kartu "' + esc(q) + '" di sini.' : (g === FAV_TAB ? 'Belum ada favorit. Buka kartu milikmu, lalu ketuk hati.' : 'Belum ada kartu.')) + '</p>'
+    Array.prototype.forEach.call(S.root.querySelectorAll('.gc-gen'), function (t) { var on = +t.getAttribute('data-g') === g; t.classList.toggle('on', on); t.setAttribute('aria-selected', String(on)) })
+    if (W.DuniaKit) Array.prototype.forEach.call(box.querySelectorAll('.gc-alb-slot'), function (sl) { W.DuniaKit.reveal(sl) })
+    box.scrollTop = 0
+  }
   function showAlbum () {
     S.st = null; bgm(false)
-    var cat = catalog().list
+    var cat = catalog().list, g = S.albGen || 0
+    // one tab per region (generation) with its own progress, so 1,031 cards are never one long scroll
+    var tabs = tabCounts().map(function (t, k) {
+      return '<button type="button" class="gc-gen' + (k === FAV_TAB ? ' fav' : '') + (k === g ? ' on' : '') + '" role="tab" aria-selected="' + (k === g) + '" data-act="alb-gen" data-g="' + k + '" style="--p:' + (t.n ? t.got / t.n : 0).toFixed(3) + '">' +
+        '<b>' + t.name + '</b><small>' + (k === FAV_TAB ? t.n : t.got + ' / ' + t.n) + '</small><i aria-hidden="true"></i></button>'
+    }).join('')
     S.root.innerHTML = '<div class="gc-screen" data-scr="album"><div class="gc-bar"><button type="button" class="gc-btn ghost" data-act="start-mode">Kembali</button><h2>Buku Kartu</h2>' +
       '<span class="gc-muted gc-alb-count" style="margin-left:auto">' + ownCount() + ' / ' + cat.length + '</span></div>' +
-      '<div class="gc-alb">' + cat.map(function (m) { return albumSlot(m, 'alb-card') }).join('') + '</div></div>'
+      '<div class="gc-alb-tools"><div class="dk-search gc-alb-search"><span class="dk-search-frame" aria-hidden="true"></span>' +
+      '<input type="search" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="Cari nama atau nomor" aria-label="Cari kartu: nama atau nomor"' + (S.albQ ? ' value="' + esc(S.albQ) + '"' : '') + '>' +
+      '<button type="button" class="dk-search-btn" aria-label="Cari kartu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="m15.5 15.5 5 5" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg></button></div></div>' +
+      '<div class="gc-gens" role="tablist" aria-label="Wilayah">' + tabs + '</div>' +
+      '<div class="gc-alb"></div></div>'
+    albFill()
+    var K = W.DuniaKit
+    if (K) {
+      var seg = K.segment(S.root.querySelector('.gc-gens'), '.gc-gen')
+      var on = S.root.querySelector('.gc-gen.on'); if (seg && on) requestAnimationFrame(function () { seg.to(on, true) })
+      var qT = 0, sr = K.search(S.root.querySelector('.gc-alb-search'), function (v) { clearTimeout(qT); qT = setTimeout(function () { S.albQ = v; albFill() }, 120) })
+      if (S.albQ && sr) sr.open()
+    }
     fitText(S.root)
   }
+  function favBtn (slug) {
+    return '<button type="button" class="gc-fav" data-act="fav" data-slug="' + esc(slug) + '" aria-label="Favorit" aria-pressed="' + !!favs()[slug] + '"><span>Favorit</span></button>'
+  }
   function showCard (slug) {
-    var ov = overlay('<div class="gc-peek" role="dialog" aria-label="Kartu">' + bigCard(slug) + '<button type="button" class="gc-btn ghost" data-act="close">Tutup</button></div>')
+    var m = catalog().by[slug] || {}
+    var mine = owned()[slug]
+    var ov = overlay('<div class="gc-peek" role="dialog" aria-label="Kartu">' + (m.rare ? rareTag() : '') + bigCard(slug) +
+      '<div class="gc-peek-row">' + (mine ? favBtn(slug) : '') + '<button type="button" class="gc-btn ghost" data-act="close">Tutup</button></div></div>')
+    var fb = ov.querySelector('.gc-fav'); if (fb && W.DuniaKit) W.DuniaKit.heart(fb, !!favs()[slug])
     fitText(ov); ov.querySelector('[data-act="close"]').focus()
   }
   function showMine () {
@@ -545,19 +685,22 @@
     bgm(true)
     var pvpT = S.mode === 'pvp'
     S.root.innerHTML = '<div class="gc-screen" data-scr="table"><div class="gc-table' + (pvpT ? ' pvp' : '') + '">' +
-      (pvpT ? '<div class="gc-tray top" data-p="1"><div class="gc-hand" data-p="1" aria-label="Kartu di tangan ' + esc(S.st.players[1].name) + '"></div><span class="gc-deck" aria-hidden="true"><i></i><b>0</b></span><button type="button" class="gc-btn gc-end" data-act="end" data-p="1">Selesai</button></div>' : '') +
-      '<div class="gc-side op"><span class="gc-face"><img alt=""></span><span class="gc-hud"><span class="gc-who"></span><span class="gc-lp"><b></b><small>LP</small><span class="gc-lpbar"><i class="tr"></i><i class="fl"></i></span></span><span class="gc-hud-row"><span class="gc-left" aria-label="Jagoan tersisa"></span><span class="gc-starbar" aria-label="Bintang Tenaga"></span></span></span></div>' +
+      (pvpT ? '<div class="gc-tray top" data-p="1"><div class="gc-hand" data-p="1" aria-label="Kartu di tangan ' + esc(S.st.players[1].name) + '"></div><span class="gc-piles" data-p="1"><span class="gc-deck" aria-hidden="true"><i></i><b>0</b></span><button type="button" class="gc-trash" data-act="trash" data-p="1" aria-label="Buangan"><span class="gc-trash-top"></span><b>0</b></button></span><button type="button" class="gc-btn gc-end" data-act="end" data-p="1">Selesai</button></div>' : '') +
+      '<div class="gc-side op"><span class="gc-face"><img alt=""></span><span class="gc-hud"><span class="gc-who"></span><span class="gc-lp"><b></b><small>LP</small><span class="gc-lpbar"><i class="tr"></i><i class="fl"></i></span></span><span class="gc-hud-row"><span class="gc-left" aria-label="Jagoan tersisa"></span><span class="gc-starbar" aria-label="Bintang Tenaga"></span></span></span>' + (pvpT ? '' : '<span class="gc-piles op" data-p="1"><span class="gc-deck" aria-hidden="true"><i></i><b>0</b></span><button type="button" class="gc-trash" data-act="trash" data-p="1" aria-label="Buangan"><span class="gc-trash-top"></span><b>0</b></button></span>') + '</div>' +
       '<div class="gc-field"></div>' +
       '<div class="gc-arena"><div class="gc-slot op"></div><div class="gc-slot me"></div><div class="gc-mid"></div></div>' +
       // owner 2026-12-12: no coach line and no "1 Pasang kartu / 2 Serang / 3 Selesai" on the table: the glowing card
       // shows the next move; the coach text stays for screen readers only
       '<div class="gc-coach gc-sr" aria-live="polite"></div>' +
-      '<div class="gc-tray" data-p="0"><div class="gc-hand" data-p="0" aria-label="Kartu di tangan' + (pvpT ? ' ' + esc(S.st.players[0].name) : 'mu') + '"></div><span class="gc-deck" aria-hidden="true"><i></i><b>0</b></span><button type="button" class="gc-btn gc-end" data-act="end" data-p="0">Selesai</button></div>' +
+      '<div class="gc-tray" data-p="0"><div class="gc-hand" data-p="0" aria-label="Kartu di tangan' + (pvpT ? ' ' + esc(S.st.players[0].name) : 'mu') + '"></div><span class="gc-piles" data-p="0"><span class="gc-deck" aria-hidden="true"><i></i><b>0</b></span><button type="button" class="gc-trash" data-act="trash" data-p="0" aria-label="Buangan"><span class="gc-trash-top"></span><b>0</b></button></span><button type="button" class="gc-btn gc-end" data-act="end" data-p="0">Selesai</button></div>' +
       '<div class="gc-side me"><span class="gc-face"><img alt=""></span><span class="gc-hud"><span class="gc-who"></span><span class="gc-lp"><b></b><small>LP</small><span class="gc-lpbar"><i class="tr"></i><i class="fl"></i></span></span><span class="gc-hud-row"><span class="gc-left" aria-label="Jagoan tersisa"></span><span class="gc-starbar" aria-label="Bintang Tenaga"></span></span></span></div>' +
       '<button type="button" class="gc-btn ghost gc-quit" data-act="quit">Keluar</button>' +
       '</div></div>'
     try { var bgT = t || trainers()[0]; $('.gc-table').style.setProperty('--gc-arena-bg', "url('" + BG_BASE + bgT.bg + "')") } catch (e) {}
     try { if (S.wx) S.wx.destroy(); S.wx = window.DuniaWeather ? DuniaWeather.mount($('.gc-arena'), { mode: DuniaWeather.pick({ type: S.st.gymType, seed: S.tid || S.mode }), bgUrl: BG_BASE + (t || trainers()[0]).bg, band: 0.16 }) : null } catch (e) {}   // ambient weather by the gym's main type (dunia-weather.js)
+    // PRD-90: the gym picture's painted water flows (dunia-flow.js), when data/flow-spots.js knows the picture
+    try { if (S.flow) S.flow.destroy(); S.flow = null; var fsp = W.DuniaFlowSpots && W.DuniaFlowSpots['gym/' + String(bgT.bg).replace(/\.webp$/, '')]
+      if (fsp && W.DuniaFlow) S.flow = W.DuniaFlow.mount($('.gc-table'), { spots: fsp.spots, img: fsp.img, z: -1 }) } catch (e) { S.flow = null }
     loadNoise().then(function () { if (S.st) { S.tex = {}; render() } })
     render()
     var intro = !resume
@@ -651,11 +794,11 @@
       end.disabled = !on
       end.classList.toggle('tip', !!(on && !tip))
       // PRD-87d deck socket: the cards still to draw; the hand's label carries the same number for screen readers
-      var dk = tray.querySelector('.gc-deck'), n = P.deck.length
-      if (dk) { dk.querySelector('b').textContent = n; dk.classList.toggle('empty', !n) }
+      var n = P.deck.length
       hand.setAttribute('aria-label', (hand.getAttribute('aria-label') || '').replace(/, dek \d+ kartu$/, '') + ', dek ' + n + ' kartu')
       layoutHand(hand)
     })
+    pilesRender(st)
     // the live seat's card is its attack button
     var mc = turnP >= 0 ? slotCard(turnP) : null
     if (mc) { var canA = L.some(function (c) { return c.type === 'attack' }); mc.classList.toggle('can-atk', canA); mc.classList.toggle('tip', !!(tip && tip.type === 'attack')) }
@@ -734,6 +877,18 @@
     if (act === 'album') { S.prize = null; return showAlbum() }
     if (act === 'alb-card') return showCard(b.getAttribute('data-slug'))
     if (act === 'pk-flip') return flip(+b.getAttribute('data-i'))
+    if (act === 'pk-tear') return tear()
+    if (act === 'alb-gen') { S.albGen = +b.getAttribute('data-g') || 0; return S.root.querySelector('.gc-alb') ? albFill() : showAlbum() }
+    if (act === 'fav') {
+      var fs = b.getAttribute('data-slug'), F = favs(), now = !F[fs]
+      if (now) F[fs] = 1; else delete F[fs]
+      store()
+      if (W.DuniaKit) W.DuniaKit.heart(b, now); else b.setAttribute('aria-pressed', String(now))
+      var ft = S.root.querySelector('.gc-gen[data-g="' + FAV_TAB + '"] small'); if (ft) ft.textContent = Object.keys(F).length
+      if ((S.albGen || 0) === FAV_TAB) albFill()
+      var sl = S.root.querySelector('.gc-alb-slot[data-slug="' + fs + '"]'); if (sl) sl.classList.toggle('fav', now)
+      return
+    }
     if (act === 'pk-all') { S.prize.cards.forEach(function (c, i) { setTimeout(function () { flip(i) }, reduced() ? 0 : i * 260) }); return }
     if (act === 'pk-done') { S.prize = null; return showStart('mode') }
     if (act === 'mine') { S.pickMine = null; S.mineFrom = S.root.querySelector('[data-scr="team2"]') ? 'team2' : 'team'; return showMine() }
@@ -768,6 +923,7 @@
     if (S.mode === 'pvp') { var seat = seatOf(b); if (seat !== null && seat !== S.st.active) return } else if (S.st.active !== S.view) return
     if (act === 'atk') return attackPick(b)
     if (act === 'end') return send({ type: 'endTurn' })
+    if (act === 'trash') return showTrash(+b.getAttribute('data-p'))
     if (act === 'use') { var inst = b.getAttribute('data-inst'), kind = b.getAttribute('data-kind'); b.closest('.gc-over').remove(); return send({ type: kind, card: inst }) }
     if (b.matches('.gc-hand .gk[data-inst]')) return preview(b.getAttribute('data-inst'), b)
   }
@@ -801,7 +957,7 @@
       d.attacks.map(function (a, i) {
         var pv = E.preview(st, i), can = L.some(function (c) { return c.attack === i })
         return '<button type="button" class="gc-atkbtn' + (tip && tip.type === 'attack' && tip.attack === i ? ' tip' : '') + '" data-act="pick" data-i="' + i + '"' + (can ? '' : ' disabled') + '>' +
-          '<span class="gk-cost">' + pips(a.cost) + '</span><span class="gc-an2">' + esc(a.name) + '<span class="gc-need">' + (can ? 'Cepat dan benar = ' + pv.right : 'Butuh ' + a.cost + ' bintang') + '</span></span><b>' + pv.right + '</b></button>'
+          '<span class="gk-cost">' + pips(a.cost) + '</span><span class="gc-an2">' + atkName(a) + '<span class="gc-need">' + (can ? 'Cepat dan benar = ' + pv.right : 'Butuh ' + a.cost + ' bintang') + '</span></span><b>' + pv.right + '</b></button>'
       }).join('') + '<button type="button" class="gc-btn ghost" data-act="close">Batal</button></div>')
     fitText(ov)
   }
@@ -839,7 +995,7 @@
     snapActives(); var r = E.apply(S.st, cmd)
     if (!r.ok) { $('.gc-coach').textContent = WHY[r.reason] || 'Belum bisa sekarang.'; return Promise.resolve() }
     S.st = r.state; store()
-    S.busy = true; holdView(); holdEvolution(r.events); render()
+    S.busy = true; holdView(); holdEvolution(r.events); S.th = trashDelta(r.events); render()
     return play(r.events).then(function () {
       S.busy = false
       return after()
@@ -867,7 +1023,7 @@
     return pre.then(function () {
       cmd.id = 'a' + (++S.uid); snapActives(); var r = E.apply(S.st, cmd)
       if (!r.ok) { r = E.apply(S.st, { type: 'endTurn', p: 1, id: 'a' + (++S.uid) }) }
-      S.st = r.state; store(); S.busy = true; holdEvolution(r.events)
+      S.st = r.state; store(); S.busy = true; holdEvolution(r.events); S.th = trashDelta(r.events)
       return play(r.events)
     }).then(function () { S.busy = false; return aiLoop() })
   }
@@ -1194,9 +1350,10 @@
     var i = 0
     if (S.pre) holdView()
     holdEvolution(events)
+    S.th = trashDelta(events)
     function step () {
       if (!S.root || !S.st) return Promise.resolve()
-      if (i >= events.length) { S.vh = null; render(); return Promise.resolve() }
+      if (i >= events.length) { S.vh = null; S.th = null; render(); return Promise.resolve() }
       var ev = events[i++], p
       switch (ev.t) {
         case 'attack': vhSet(1 - ev.p, ev.hpAfter, ev.lp, ev.target); p = hit(ev).then(function () {
@@ -1214,11 +1371,29 @@
           if (ev.swap) p = Promise.all([p, sweep('GANTI JAGOAN!', who(ev.p) + ': ' + ((E.def(S.st, ev.swap) || {}).name || '') + ' mundur, ' + ((E.def(S.st, ev.card) || {}).name || '') + ' maju', 'bonus', S.mode === 'pvp' && ev.p === 1)])
           break
         case 'support': {
-          var d = C.get(S.st.cards[ev.card]) || E.def(S.st, ev.card)
-          p = banner((ev.p === S.view && S.mode === 'adv' ? '' : who(ev.p) + ': ') + d.name); break
+          // the played skill card rises to the middle, glows in its colour, then drops into its owner's Buangan
+          var d = C.get(S.st.cards[ev.card]) || E.def(S.st, ev.card), fx = FXK()
+          $('.gc-coach').textContent = who(ev.p) + ' memakai ' + d.name + ': ' + d.text
+          p = fx && !reduced() ? fx.showcase(supCard(d, {}), d.effect, { from: ev.p === 1 && S.mode !== 'pvp' ? $('.gc-side.op') : handEl(ev.p), to: pileEl(ev.p, '.gc-trash') }).then(function () { trashLand(ev.p, 1) })
+            : banner((ev.p === S.view && S.mode === 'adv' ? '' : who(ev.p) + ': ') + d.name).then(function () { trashLand(ev.p, 1) })
+          break
+        }
+        case 'star': render(); p = FXK() ? FXK().effect('star', slotCard(ev.p)) : wait(100); break
+        case 'reshuffle': {
+          // the empty deck takes the used skill cards back: they fly from the Buangan to the deck, then a band says so
+          var fr = pileEl(ev.p, '.gc-trash'), to = pileEl(ev.p, '.gc-deck'), fl = []
+          for (var k = 0; k < Math.min(ev.n, 5); k++) fl.push(FXK() ? FXK().fly(fr, to, cardBack(), { ms: 380, delay: k * 70, w: 60, arc: 30 }) : wait(0))
+          p = Promise.all(fl).then(function () { trashLand(ev.p, -ev.n); return sweep('KOCOK ULANG!', who(ev.p) + ': ' + ev.n + ' kartu bantuan kembali ke dek', 'bonus', S.mode === 'pvp' && ev.p === 1) }); break
+        }
+        case 'draw': {
+          // a drawn card leaves the deck socket for the hand (quick; it does not hold the next event long)
+          if (ev.card == null || !FXK() || reduced()) { p = Promise.resolve(); break }
+          var hd = handEl(ev.p), dk = pileEl(ev.p, '.gc-deck')
+          p = hd && dk && (S.mode === 'pvp' || ev.p === S.view) ? FXK().fly(dk, hd, cardBack(), { ms: 340, w: 60, arc: 24, land: false }) : Promise.resolve(); break
         }
         case 'heal': vhSet(ev.p, ev.hp, ev.lp); render(); p = float(slotCard(ev.p), '+' + ev.amount, 'heal'); try { W.VFX && W.VFX.Poke && W.VFX.Poke.status('heal', slotCard(ev.p)) } catch (e) {} break
-        case 'status': render(); if (ev.status === 'shield') { try { W.VFX && W.VFX.Poke && W.VFX.Poke.status('shield', slotCard(ev.p)) } catch (e) {} } p = wait(reduced() ? 60 : 260); break
+        case 'status': render(); if (ev.status === 'shield') { try { W.VFX && W.VFX.Poke && W.VFX.Poke.status('shield', slotCard(ev.p)) } catch (e) {} }
+          p = Promise.all([wait(reduced() ? 60 : 260), FXK() && ev.status !== 'shield' ? FXK().effect(ev.status, slotCard(ev.p)) : null]); break
         case 'signature': render(); p = signature(ev); break
         case 'weather': render(); p = sweep('CUACA ' + C.WEATHER[ev.kind].name.toUpperCase() + '!', 'Medan berubah', 'weather', faceP2()); break
         case 'typeAnswer': render(); p = ev.correct ? float(slotCard(ev.p), 'Jurus +' + ev.value, 'heal') : wait(100); break
@@ -1226,7 +1401,8 @@
         case 'skipTurn': render(); p = sweep('TERTIDUR!', who(ev.p) + ' lewat 1 giliran', 'skip', S.mode === 'pvp' && ev.p === 1); break
         case 'turnStart': render(); p = S.st.phase === 'over' ? wait(40) : (S.mode === 'adv' ? (ev.p === 0 ? banner('Giliranmu!') : wait(reduced() ? 40 : 200)) : banner('Giliran ' + who(ev.p) + '!', false, ev.p === 1)); break
         case 'evolve': if (S.vh && S.vh[ev.p] && S.vh[ev.p].act) S.vh[ev.p].act = Object.assign({}, S.vh[ev.p].act, { hp: ev.hp, maxHp: ev.maxHp }); p = evolveFx(ev); break
-        case 'revive': render(); p = sweep('BANGKIT!', who(ev.p) + ': ' + (E.def(S.st, ev.card) || {}).name + ' kembali ke tangan', 'revive', S.mode === 'pvp' && ev.p === 1); break
+        case 'revive': render(); if (FXK()) FXK().fly(pileEl(ev.p, '.gc-trash'), handEl(ev.p), cardHTML(ev.card, {}), { ms: 520, w: 90, arc: 60 }).then(function () { trashLand(ev.p, -1) }); else trashLand(ev.p, -1)
+          p = sweep('BANGKIT!', who(ev.p) + ': ' + (E.def(S.st, ev.card) || {}).name + ' kembali ke tangan', 'revive', S.mode === 'pvp' && ev.p === 1); break
         case 'koReward': render(); p = sweep('BONUS KARTU!', who(ev.p) + ' dapat 1 kartu karena K.O.', 'bonus', S.mode === 'pvp' && ev.p === 1); break
         default: p = Promise.resolve()
       }
@@ -1239,6 +1415,8 @@
     var line = name + ' pingsan!' + (pv || ev.p === 1 ? '' : ' Jagoanmu kalah.')
     var drop = card && !reduced() ? anim(card, [{ transform: 'none', filter: 'none', opacity: 1 }, { transform: 'translateY(10px) rotate(-6deg)', filter: 'grayscale(1) brightness(.8)', opacity: 1, offset: 0.4 },
       { transform: 'translateY(40px) rotate(-10deg) scale(.9)', filter: 'grayscale(1) brightness(.6)', opacity: 0 }], 900, 'ease-in') : wait(200)
+    var cr = card && card.getBoundingClientRect(), ko = function () { trashLand(ev.p, 1) }
+    drop = drop.then(function () { return W.GCTableFX && cr && cr.width ? W.GCTableFX.fly(cr, pileEl(ev.p, '.gc-trash'), cardHTML(ev.card, {}), { ms: 460, w: 90, rot: 10, arc: 20 }).then(ko) : ko() })
     return Promise.all([drop, sweep('K.O.!', line, 'ko', pv && ev.p === 1).then(function () { return wait(reduced() ? 100 : 300) })]).then(function () { if (S.vh && S.vh[ev.p]) S.vh[ev.p].act = null; if (card) card.style.opacity = '0'; render() })
   }
   function signature (ev) {
@@ -1351,8 +1529,10 @@
     _card: function (d, live, o) { return d.cat === 'mon' ? monCard(d, live, o) : supCard(d, o) },
     // test seam (PRD-87 M7b): the K.O. pick row with the current hand, without waiting for a K.O.
     _pick: function (only) { askPromote(only); return true },
+    // test seam (PRD-90 W10): a real duel against one trainer, without walking the list
+    _duel: function (tid) { startDuel(tid); return !!S.st },
     // test seam (PRD-87 M8t): the Tebak Tipe choice exactly as the overlay builds it
     _typeChoice: function (t) { return typeChoice(t) + '</button>' },
     // test seams (PRD-81b): the prize of a won gym exactly as result() gives it, and result() itself on a finished duel
-    _reward: function (tid) { S.prize = reward(tid || (trainers()[0] || {}).id); showPack(); return S.prize }, _result: function () { return result() }, catalog: function () { return catalog().list.map(function (m) { return m.slug }) } }
+    _reward: function (tid, wild) { S.prize = reward(tid || (trainers()[0] || {}).id, wild); showPack(); return S.prize }, _result: function () { return result() }, catalog: function () { return catalog().list.map(function (m) { return m.slug }) } }
 })()

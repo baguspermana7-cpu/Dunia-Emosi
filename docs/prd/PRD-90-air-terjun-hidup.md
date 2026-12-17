@@ -1,0 +1,168 @@
+# PRD-90: Permukaan mengalir hidup (12 teknik shader, untuk semua game)
+
+Status: fase 1 dibangun v66.0j (2026-12-18): kit `DuniaFlow` + Duel Kartu gym air (bagian 7). Pengguna: anak 5-8 tahun.
+
+Pemilik 2026-12-18: "Ini itu bukan hanya air terjun tapi utk semua, audit total apa yg perlu di implementation pada
+specific game". Jadi 12 teknik di bawah menjadi **satu kit bersama** (`DuniaFlow`) dengan preset per jenis permukaan,
+dan bagian 6 memetakan game mana memakai teknik mana.
+
+## 0. Permintaan pemilik (2026-12-16, urutan asli)
+
+| # | Teknik | Arti di sini |
+|---|---|---|
+| 1 | No simulation | Dasarnya bidang datar ber-grid, tanpa simulasi fluida. Semua gerak dari tekstur dan waktu. |
+| 2 | Panning noise | Noise digeser ke bawah, memberi kesan aliran vertikal |
+| 3 | UV distortion | UV diacak oleh noise kedua, supaya aliran tidak monoton |
+| 4 | Curvature mask | Mask dari lengkung geometri: bibir atas yang melengkung dibuat lebih buram/putih |
+| 5 | Edge falloff | Pinggir kiri-kanan bidang dilembutkan, supaya tidak tampak kotak |
+| 6 | Opacity maps | Variasi transparansi: ada tirai air tebal dan tipis |
+| 7 | Vertex displacement | Vertex digeser, permukaan bergelombang, tidak rata |
+| 8 | Depth gradient | Gradasi warna kolam di bawah: makin jauh dari jatuhan makin dalam (gelap) |
+| 9 | Flow maps | Peta arah aliran: air membelok mengikuti bibir tebing, bukan lurus kaku |
+| 10 | Particle emitters | Partikel cipratan/tetes di titik jatuh |
+| 11 | Soft particles | Kabut lembut di titik air jatuh ke kolam, memudar di batas permukaan kolam |
+| 12 | Spectral dispersion | Pelangi tipis di dalam kabut, sentuhan akhir |
+
+## 1. Masalah dan tujuan
+- Latar dunia Mojo "Pegunungan" (`assets/db/lib/mojo-bg/waterfall-land.webp` / `-port.webp`) melukis tiga air terjun
+  dan kolam berbuih, tetapi diam. Pemilik ingin latar "hidup" (sama dengan PRD lava/salju di `dunia-weather.js`).
+- Tujuan: air terjun di gambar itu mengalir, kolamnya berkedalaman, ada cipratan, kabut dan pelangi tipis, tanpa
+  mengganti gambar, tanpa mengganggu tombol, ringan di tablet anak.
+
+## 2. Bentuk teknis
+
+### 2.1 Modul baru `games/dunia-flow.js` → `window.DuniaFlow` (preset: `waterfall`, `lavafall`, `river`, `shore`, `caustics`, `mist`)
+Pola sama dengan `dunia-glfx.js` (satu kanvas WebGL di atas, gagal = tidak ada apa-apa) dan pemasangan seperti
+`DuniaWeather.mount` (host, z, pointer-events none, rAF hanya saat tab terlihat dan host di layar):
+
+```
+var wf = DuniaFlow.mount(hostEl, { bgKey, spots, fit: 'cover', z, quality })   // null tanpa WebGL; spots dari data/flow-spots.js
+wf.set({ on: { pan: true, uvDistort: true, ... } })   // tiap teknik bisa dimatikan (uji ablasi)
+wf.state()   // { frames, avgMs, particles, quality, reduced, spots }
+wf.destroy()
+```
+
+- `spots` dalam **koordinat gambar** (0..1 dari lebar/tinggi gambar latar), dipetakan lewat transform `cover` yang
+  sama dengan CSS latar (posisi tengah), dihitung ulang saat ukuran berubah. Jadi air terjun tetap menempel pada
+  air terjun yang dilukis di potret maupun lanskap.
+- Data per gambar di `games/data/flow-spots.js` (satu entri per permukaan; `kind` memilih preset):
+  `{ 'mojo-bg/waterfall-land': [{ kind:'waterfall', top:[x0,x1,y], lip:k, bottom:[x0,x1,y], pool:{ cx, cy, rx, ry }, tint, depth }...], ... }`.
+  Satu entri per air terjun. Bentuk trapesium (atas sedikit lebih sempit), titik bibir tebing (`lip`) untuk teknik 4/9.
+
+### 2.2 Satu air terjun = satu mesh + satu kolam + partikel
+| Teknik | Implementasi (WebGL1, GLSL ES 1.0, tanpa ekstensi wajib) |
+|---|---|
+| 1 | Mesh bidang 12 x 40 sel (vertex buffer statis), tidak ada state fisika. |
+| 2 | `n1 = noise(uv * s1 + vec2(0, t * v1))` dari tekstur noise 256² tileable (FastNoiseLite, sudah divendor, dibuat sekali saat mount). Kecepatan `v1` per spot. |
+| 3 | `uv += (noise(uv * s2 + vec2(0, t * v2)).rg - .5) * a`, a kecil (0,02-0,05). |
+| 4 | Pita atas mesh dilengkungkan (vertex di 15 % atas mengikuti busur bibir tebing); mask `curv = 1 - smoothstep(0, .18, v)` menambah putih busa dan opasitas di bibir. |
+| 5 | `edge = smoothstep(0, .18, u) * smoothstep(1, .82, u)` dikalikan ke alpha, ditambah noise supaya tepi tidak lurus. |
+| 6 | Peta opasitas: noise ketiga beresolusi rendah, digeser lambat, memberi tirai tebal-tipis (alpha .35-.95). |
+| 7 | Vertex shader: `pos.x += sin(v * 9 + t * 3 + seed) * amp * (1 - curv)`, `amp` 0,3-0,6 % lebar layar. |
+| 8 | Kolam: elips (mesh kipas) dengan gradasi warna `mix(tintDangkal, tintDalam, smoothstep(0, 1, jarak dari titik jatuh))`, riak cincin dari titik jatuh (sin(jarak*k - t)). |
+| 9 | Flow map 32 x 64 dibuat dari data spot (arah condong ke tengah di bibir, lurus di bawah); dua fase sampel bergantian (teknik flow map klasik, crossfade setiap 1,2 dtk) supaya tidak ada sentakan. |
+| 10 | Emitter per spot: tetes `gl.POINTS` (sprite lingkaran di shader), lahir di garis jatuh, parabola ke atas-samping, mati di permukaan kolam. Kolam berisi maksimal 80 per spot, total ≤ 240. |
+| 11 | Kabut: 6-10 quad billboard besar per spot dengan tekstur lingkaran lembut, bergeser pelan; alpha dikali `smoothstep` jarak ke garis permukaan kolam (pengganti depth-fade karena tidak ada depth buffer di 2D). |
+| 12 | Di dalam kabut: pita spektral tipis `hue = f(sudut dari pusat kabut)`, alpha ≤ 0,18. **Batas warna pemilik (tanpa ungu/violet, tanpa neon):** pita dibatasi merah → kuning → hijau → sian, ujung biru-ungu dipudarkan ke 0. |
+
+### 2.3 Kualitas, gerak dikurangi, gagal
+- Maks 30 fps. Ukur rata-rata ms per frame; bila > 6 ms selama 2 dtk → kualitas turun (partikel ½, kabut ½, mesh
+  12x24); bila masih > 6 ms → hanya teknik 1-6 dan 8. Tidak pernah lebih buruk dari gambar diam.
+- `prefers-reduced-motion` atau pengaturan gerak dikurangi: satu frame dirender lalu berhenti (air tetap tampak
+  berbusa dan berkedalaman, tidak bergerak).
+- Tanpa WebGL / konteks hilang: kanvas dibuang, latar asli tampil seperti sekarang, 0 galat.
+- Kanvas `pointer-events: none`, di bawah semua tombol (z seperti `DuniaWeather`).
+
+### 2.4 Tempat dipasang
+- **Fase 1:** layar wilayah "Pegunungan" di Mojo (`games/mojo-menu.js backdrop('mojo-bg/waterfall')`), potret dan
+  lanskap (tiga air terjun).
+- **Fase 2 (setelah fase 1 hijau):** Garasi Tempur arena "Kanyon Air Terjun", Mojo Chase "Air Terjun Rimba", latar
+  gym air (Misty) di Duel Kartu. Masing-masing hanya butuh entri di `waterfall-spots.js`.
+
+## 3. Hukum (gate `tools/qa-prd90-flow.mjs`, puppeteer, juga di CI)
+
+| Hukum | Klaim | Bukti |
+|---|---|---|
+| W1 menempel | tiap spot menutup air terjun yang dilukis: ≥ 80 % piksel "biru-putih terang" di kotak spot pada gambar asli, pada 390x844, 844x390, 1280x800 | sampel piksel gambar + rect spot |
+| W2 mengalir ke bawah | korelasi silang daerah spot antara frame t dan t+100 ms: geser vertikal > 0 (ke bawah), geser mendatar < ½ vertikal | 2 tangkapan kanvas |
+| W3 tiap teknik nyata | untuk 12 teknik: mematikannya mengubah piksel daerahnya (rata-rata beda > ambang); merah bila teknik palsu | ablasi `set({on})` |
+| W4 tepi lembut | alpha di 5 % tepi kiri/kanan spot < 0,2; di tengah > 0,5 | baca piksel |
+| W5 kedalaman | luminans kolam turun dari titik jatuh ke tepi jauh (monoton dalam 3 cincin) | sampel cincin |
+| W6 partikel terbatas | partikel ≤ 240, lahir di garis jatuh, mati di permukaan kolam | `state()` |
+| W7 pelangi patuh | tidak ada piksel kabut dengan hue 260-320° (ungu) di atas alpha 0,05 | sapu hue |
+| W8 hemat | rata-rata ≤ 6 ms per frame di headless dengan CPU 4x lambat, atau turun kualitas tercatat; berhenti saat tab tersembunyi; gerak dikurangi = 1 frame | `state()`, `visibilitychange` |
+| W9 aman | tanpa WebGL (konteks dipaksa gagal): tidak ada kanvas, latar sama, 0 galat; tombol di layar tetap bisa diketuk (elementFromPoint bukan kanvas) | uji paksa |
+| W10 dilihat | tangkapan 390x844 dan 1280x800, plus strip 4 frame (memperlihatkan aliran), dilihat sendiri | berkas png |
+
+Merah dulu: gate dijalankan pada versi tanpa modul (W1-W10 gagal karena tidak ada kanvas), dan W3 diuji dengan satu
+teknik dipalsukan (uniform diabaikan) → harus merah untuk teknik itu.
+
+## 4. Berkas
+- Baru: `games/dunia-flow.js`, `games/data/flow-spots.js`, `tools/qa-prd90-flow.mjs`.
+- Ubah: `games/mojo-menu.js` (pasang/lepas saat layar Pegunungan), halaman Mojo yang memuat menu (tag script),
+  `tools/ci-verify.sh`, manifest offline, token rilis.
+- Dipakai ulang: `games/vendor/fastnoiselite` (tekstur noise), pola `dunia-glfx.js` (konteks WebGL, gagal aman),
+  pola `dunia-weather.js` (mount, rAF hemat, IntersectionObserver). Tidak ada pustaka baru, tidak ada jaringan.
+
+## 5. Batas jujur (ditulis sebelum dibangun)
+- Ini ilusi aliran, bukan simulasi air (teknik 1, sesuai permintaan). Air tidak bereaksi pada sentuhan.
+- "Soft particles" asli memakai depth buffer adegan 3D; di latar 2D diganti pudar terhadap garis permukaan kolam.
+- Pelangi dibatasi tanpa ungu karena aturan warna pemilik; jika pemilik ingin pelangi penuh, itu keputusannya.
+- Koordinat spot diukur dari gambar sekarang; gambar latar baru butuh ukur ulang (W1 akan merah bila lupa).
+
+## 6. Audit total: permukaan mengalir di semua game (2026-12-18)
+
+Cara sekarang digambar diperiksa dari kode (`DuniaWeather.mount`, `DuniaGLFX.attach`, kunci latar) dan gambar latar.
+`DuniaWeather` = kanvas piksel beresolusi rendah (lava/ombak sebagai pita di bawah, angin/salju/hujan sebagai partikel);
+tidak ada game yang menganimasikan air atau lava **yang dilukis di gambar latar**.
+
+| Game / layar | Permukaan di gambar | Sekarang | Preset `DuniaFlow` | Teknik yang dipakai |
+|---|---|---|---|---|
+| Duel Kartu, gym air (Misty), `assets/background/Gym pokemon/water*_m.webp` | air terjun lengkung di belakang arena, kolam | `DuniaWeather` `waves` (pita ombak piksel di bawah), air terjun diam | `waterfall` + `mist` | 1-12 semua |
+| Gym Pokemon G13C, latar `g13c-bg-water*` (3 varian) | air terjun, pancuran, kolam | gambar diam | `waterfall` + `mist` | 1-12 |
+| Mojo, dunia Pegunungan `mojo-bg/waterfall-land/-port` | 3 air terjun + kolam berbuih | gambar diam | `waterfall` + `mist` | 1-12 |
+| Mojo Chase "Air Terjun Rimba" (`mojo-chases.js` rimba) | air terjun di ujung jalan | `wind` | `waterfall` (jauh, kecil) | 1-7, 9 (tanpa partikel: jauh) |
+| Garasi Tempur `kanyon-lava`, `gunung-api` | jatuhan lava, kolam lava | `DuniaWeather` `lava` (pita lava piksel) | `lavafall` | 1-9 + 10 (bara) + 11 (asap panas); 12 **tidak** (pelangi tak masuk akal di lava) |
+| Garasi Tempur `pelabuhan`, `bawah-laut`; Mojo `beach-cove`, `beach-dock`, `coast`, `coastal-road` | garis pantai, laut | `waves` (pita) di Garasi; diam di Mojo | `shore` (buih menyapu pasir) | 2, 3, 5, 6, 8, 9 |
+| Pokemon Bawah Laut (`pokemon-bawah-laut.html`) | seluruh layar di bawah air | `waves` | `caustics` (pola cahaya di dasar) + berkas cahaya | 2, 3, 6, 11 |
+| Gym api / gunung (`volcano_m`) Duel Kartu dan G13C | aliran lava di latar | `lava` (pita) | `lavafall` | 1-11 |
+| Kereta (backdrop sungai/jembatan) dan Mojo `broken-bridge`, `canyon-bridge`, `castle-bridge` | sungai di bawah jembatan | diam | `river` (datar, mengalir menyamping) | 2, 3, 5, 6, 8, 9 |
+| Game lain (angin, salju, hujan, permen, stadion malam) | tidak ada permukaan cair | `wind`/`snow` | tidak dipakai | - |
+
+Urutan kerja (nilai = sering dilihat × besar di layar × sekarang diam):
+1. **Gym air Duel Kartu + G13C** (Misty: gym yang paling sering dimainkan, air terjun memenuhi latar).
+2. **Mojo Pegunungan** (layar wilayah, potret dan lanskap).
+3. **Garasi Tempur kanyon-lava / gunung-api + gym api** (preset `lavafall`: warna dan kecepatan lain, mesin sama).
+4. **Bawah Laut** (`caustics`).
+5. **Pantai dan sungai** (`shore`, `river`).
+
+Satu mesin, preset hanya angka: kecepatan aliran, skala noise, warna dangkal/dalam, warna busa, jenis partikel
+(tetes air / bara), kabut (uap / asap), pelangi (hanya air). Hukum W1-W10 berlaku per preset; W1 (menempel) diukur per
+gambar latar, jadi setiap entri baru di `flow-spots.js` langsung teruji.
+
+## 7. Hasil fase 1 (v66.0j, 2026-12-18)
+
+Dibangun: `games/dunia-flow.js` (satu kanvas WebGL di bawah semua isi host, 12 teknik, maks 30 fps, penurun kualitas,
+satu frame diam saat gerak dikurangi, tanpa WebGL = tidak ada kanvas), `games/data/flow-spots.js` (titik per lukisan),
+`tools/qa-prd90-flow.mjs` (W1-W10, 30/0, di CI).
+
+Dipasang: Duel Kartu melawan gym yang lukisannya `water_m` (Misty): dua air terjun samping dan dua tirai belakang,
+tembus pandang (`gain` 0.45-0.6), tanpa kolam/kabut/pelangi karena gambarnya bawah air. Gym lain: tidak ada kanvas
+(W10 memeriksa Brock).
+
+Perubahan dari rancangan, dengan alasan:
+- **Mojo Pegunungan tidak dipasang.** Lukisan `mojo-bg/waterfall` tidak pernah tampil: wilayah Pegunungan bermain di
+  `rockslide` (`REGION_SCENE.gunung`). Kait di layar main Mojo akan jadi kode mati, jadi dicabut. Dua lukisan air
+  terjun Mojo tetap di `flow-spots.js` sebagai bahan uji gate.
+- **Pelangi = satu busur tipis**, hanya di satu air terjun per lukisan (`prism: true`), setengah atas, merah sampai
+  sian. Versi pertama (cincin di setiap kabut) terlihat seperti gelembung sabun di tangkapan layar, jadi ditolak sebelum
+  rilis.
+- **Kabut hanya di kaki air terjun yang punya kolam** (bawaan), gaussian, memudar masuk dan keluar.
+- Kolam air terjun kiri lanskap Mojo dihapus: kakinya tertutup pohon, kolamnya jadi noda abu-abu di atas pohon. W1 kini
+  memeriksa kolam sendiri (>= 0.8 air/busa); kolam lama 0.725 = merah.
+
+Bug yang ditangkap gate sebelum rilis: shader gagal kompilasi (presisi `t` beda di vertex/fragment); kolam tidak
+tergambar karena `var quad` di dalam fungsi menutupi buffer `quad` (W3 depth 0, W5 0).
+
+Batas yang tersisa: performa diukur di headless (draw 0.4 ms per frame); tablet sungguhan belum diukur. Lava, sungai,
+pantai dan kaustik (bagian 6, prioritas 3-5) belum dibangun.

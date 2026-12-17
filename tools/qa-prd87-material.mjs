@@ -235,6 +235,10 @@ for (const size of SIZES) {
   const want = base[size], drift = []
   if (want) for (const [k, v] of Object.entries(want)) { const g = boxes[k]; if (!v && !g) continue; if (!v || !g || v.some((x, i) => Math.abs(x - g[i]) > 6)) drift.push(k + ' ' + JSON.stringify(v) + '->' + JSON.stringify(g)) }
   ok(!!want && !drift.length, `M15 ${size}: layout within 6 px of the record ${want ? drift.slice(0, 3).join('; ') : '(no record)'}`)
+  // v66.0j: the two HUD panels never overlap (at 320x568 the rival's deck and Buangan ran 19 px under the player's HUD)
+  const hudOv = await page.evaluate(() => { const a = document.querySelector('#gc-root .gc-side.op'), b = document.querySelector('#gc-root .gc-side.me'); if (!a || !b) return null
+    const r = a.getBoundingClientRect(), q = b.getBoundingClientRect(); return Math.round(Math.max(0, Math.min(r.right, q.right) - Math.max(r.left, q.left)) * Math.max(0, Math.min(r.bottom, q.bottom) - Math.max(r.top, q.top))) })
+  ok(hudOv === 0, `M15h ${size}: rival and player HUD panels overlap ${hudOv} px2`)
   ok(!startLight.length, `M5s ${size}: start-screen bars, buttons, dock and fanned cards not white: ${startLight.join(', ') || 'none'}`)
   ok(!startText.length, `M8s ${size}: start-screen bar and button labels >= 4.5:1: ${startText.length} ${startText.slice(0, 4).join(', ')}`)
   ok(!startPress.length, `M9s ${size}: Kembali, Ganti gym and Mulai duel press down with their lip: ${startPress.join('; ') || 'all'}`)

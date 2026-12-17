@@ -335,6 +335,10 @@ if [ "${CI_SMOKE:-}" = "1" ]; then
   run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd81b-album.mjs
   echo "== Duel Kartu material 87a: tokens, no violet/navy/neon/white ring, no hover, no endless shadow/filter animation, layer budget, layout within 6 px (PRD-87 M1-M5, M10-M13, M15)"
   run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd87-material.mjs
+  echo "== flowing painted water: spots on painted water, flows down, 10 techniques each real, soft edges, pool depth, no violet, reduced motion, no WebGL, Duel Kartu vs Misty (PRD-90 W1-W10)"
+  run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd90-flow.mjs
+  echo "== control motion: switch squash, hold to confirm, magnet, pause menu from the tap, slider tilt, tab indicator, skeleton morph, reduced motion (PRD-91 M1-M6)"
+  run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd91-kit.mjs
   echo "== Legenda Mengamuk bonus round: 3x legend, P1/P2 corners, projectile lowers HP, debris + lightning, ends in 20 s, reduced motion (PRD-83)"
   run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd83-legenda.mjs
   echo "== play feel: G8 wrong tile shakes, G18 quiz reports answers, screens fade in, pictures breathe (PRD-63 A)"
