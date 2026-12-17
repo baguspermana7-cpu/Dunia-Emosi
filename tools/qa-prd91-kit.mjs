@@ -1,7 +1,7 @@
 // tools/qa-prd91-kit.mjs — PRD-91 control motion (games/dunia-kit.js) on the real pages, by real input.
 //   M1 no jump    every transition passes through >= 8 sampled values, no frame moves more than 40 % of the way
 //   M2 spring     switch / magnet / tilt settle on their own, with a small overshoot (switch 1-15 %) and a stretch
-//   M3 60 fps     while the switch and the magnet move (CPU 2x slower): <= 5 % of frames over 34 ms
+//   M3 no jank    while the switch and the magnet move (CPU 2x slower): slow frames <= resting + 5 %, median <= resting + 4 ms
 //   M4 behaviour  hold < 1.2 s never confirms and drains back smoothly, hold >= 1.2 s confirms once; the pause menu
 //                 grows from the tapped point; the slider still sets the volume; the tab indicator's leading edge
 //                 moves first; a slow picture shows a skeleton that morphs into the card
@@ -66,17 +66,23 @@ try {
     const sys = await page.evaluate(() => parseFloat(getComputedStyle(document.querySelector('#settings-sound-btn')).getPropertyValue('--dk-sy')) || 1)
     ok(Math.max(...sxs) >= 1.08 && Math.abs(sys - 1) < 0.01, `${size} M2 the knob stretches to scaleX ${Math.max(...sxs).toFixed(2)} on the way and is round again at rest (scaleY ${sys})`)
 
-    // M3 frames while the switch and the magnet move, CPU 2x slower
+    // M3 frames while the switch and the magnet move, CPU 2x slower. v66.0j CI: a runner without a GPU paints this page
+    // at a 33 ms median with nothing moving, so an absolute 34 ms bar measured the machine, not the springs. The law
+    // compares the same page on the same machine: frames while the knob runs against frames while it rests.
     const cdp = await page.target().createCDPSession(); await cdp.send('Emulation.setCPUThrottlingRate', { rate: 2 })
-    const gaps = await page.evaluate(() => new Promise(res => {
+    const frames = click => page.evaluate(click => new Promise(res => {
       const out = []; let last = performance.now(), n = 0
       const btn = document.querySelector('#settings-sound-btn')
-      const loop = t => { out.push(t - last); last = t; if (++n % 20 === 0) btn.click(); if (n < 150) requestAnimationFrame(loop); else res(out) }
+      const loop = t => { out.push(t - last); last = t; if (click && ++n % 20 === 0) btn.click(); else if (!click) n++; if (n < 150) requestAnimationFrame(loop); else res(out.slice(1)) }
       requestAnimationFrame(loop)
-    }))
+    }), click)
+    // red check: QA_HEAVY=1 adds 30 ms of work to every frame in which the knob's style changes (only while it moves)
+    if (process.env.QA_HEAVY) await page.evaluate(() => { new MutationObserver(() => { const t = performance.now(); while (performance.now() - t < 30); }).observe(document.querySelector('#settings-sound-btn'), { attributes: true, subtree: true }) })
+    const idle = await frames(false), gaps = await frames(true)
     await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 })
-    const slow = gaps.slice(1).filter(g => g > 34).length / (gaps.length - 1)
-    ok(slow <= 0.05, `${size} M3 ${gaps.length} frames while the knob runs (CPU 2x): ${Math.round(slow * 100)} % over 34 ms, median ${gaps.slice().sort((a, c) => a - c)[gaps.length >> 1].toFixed(1)} ms`)
+    const med = a => a.slice().sort((x, y) => x - y)[a.length >> 1], over = (a, ms) => a.filter(g => g > ms).length / a.length
+    const bar = Math.max(34, med(idle) * 1.5), slow = over(gaps, bar), slow0 = over(idle, bar)
+    ok(slow <= slow0 + 0.05 && med(gaps) <= med(idle) + 4, `${size} M3 ${gaps.length} frames while the knob runs (CPU 2x): ${Math.round(slow * 100)} % over ${bar.toFixed(0)} ms (resting ${Math.round(slow0 * 100)} %), median ${med(gaps).toFixed(1)} ms (resting ${med(idle).toFixed(1)} ms)`)
     await page.evaluate(() => { document.getElementById('settings-overlay').style.display = 'none' })
 
     // hold to confirm: a fixture button through the same kit call the reset button uses (pressing the real one wipes the save)
