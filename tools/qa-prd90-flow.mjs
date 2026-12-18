@@ -239,6 +239,12 @@ try {
     const bl = await look()
     if (SHOTS) await page.screenshot({ path: `${SHOTS}/90-gt-bawah-laut-1280x800.png` })
     ok(bl.n === 1 && bl.inLayer && bl.same && bl.wx === 0, `W11 Bawah Laut 1280x800: caustics canvases ${bl.n}, in the parallax layer ${bl.inLayer}, same box ${bl.same}, pixel weather ${bl.wx}`)
+    // v66.7: Kanyon Lava's three lava falls flow in landscape (no pixel lava band); its portrait picture has none
+    await go('kanyon-lava')
+    await page.waitForFunction(() => { const im = document.querySelector('#bt-scene .px-img'); return im && /kanyon-lava-land/.test(getComputedStyle(im).backgroundImage) && document.querySelector('#bt-scene .px-bg > canvas.dflow') }, { timeout: 10000 }).catch(() => {}); await sleep(600)
+    const kl = await look()
+    if (SHOTS) await page.screenshot({ path: `${SHOTS}/90-gt-kanyon-lava-1280x800.png` })
+    ok(kl.n === 1 && kl.inLayer && kl.same && kl.wx === 0, `W11 Kanyon Lava 1280x800: lava flow canvases ${kl.n}, in the parallax layer ${kl.inLayer}, same box ${kl.same}, pixel weather ${kl.wx}`)
     await go('pelabuhan'); await sleep(2000)
     const pl = await look()
     ok(pl.n === 0 && pl.wx === 1, `W11 Pelabuhan: flow canvases ${pl.n}, pixel wave band ${pl.wx}`)

@@ -1,7 +1,7 @@
 # PRD-90: Permukaan mengalir hidup (12 teknik shader, untuk semua game)
 
 Status: fase 1 dibangun v66.0j (2026-12-18): kit `DuniaFlow` + Duel Kartu gym air (bagian 7); fase 3 sebagian v66.2-v66.3:
-lava gym api Duel Kartu (bagian 8), Garasi Tempur Gunung Api (bagian 9); fase 4 v66.4: cahaya Bawah Laut (bagian 10), v66.6: Garasi Tempur Bawah Laut (bagian 11); fase 5 v66.6: laut beranda Timmy Kapal, preset `sea` (bagian 11). Pengguna: anak 5-8 tahun.
+lava gym api Duel Kartu (bagian 8), Garasi Tempur Gunung Api (bagian 9); fase 4 v66.4: cahaya Bawah Laut (bagian 10), v66.6: Garasi Tempur Bawah Laut (bagian 11); fase 5 v66.6: laut beranda Timmy Kapal, preset `sea` (bagian 11); Garasi Tempur Kanyon Lava v66.7 (bagian 12). Pengguna: anak 5-8 tahun.
 
 Pemilik 2026-12-18: "Ini itu bukan hanya air terjun tapi utk semua, audit total apa yg perlu di implementation pada
 specific game". Jadi 12 teknik di bawah menjadi **satu kit bersama** (`DuniaFlow`) dengan preset per jenis permukaan,
@@ -233,7 +233,7 @@ Merah: mesin lama tidak mengenal `caustics`, dan gate macet di W12.
 Gate diperketat di bagian yang sama. W8/W12 reduced motion kini menunggu frame diam stabil, tidak lagi 0.4 s tetap.
 W11 menunggu gambar potret, tidak lagi 1.5 s tetap. Di mesin yang sibuk, keduanya gagal pada kode yang benar.
 
-Belum: `kanyon-lava` (bagian 9). Fase 5 lihat bagian 11.
+`kanyon-lava` dibangun v66.7 (bagian 12). Fase 5 lihat bagian 11.
 
 G13C (`pokemon-run.html`) sengaja tidak dikerjakan. Gambar gym di sana hanya muncul acak di pertarungan trainer, diredupkan
 ke 55 %, dan airnya dilukis sebagai pancuran melengkung. Model jatuhan lurus tidak menempel di lengkungan itu.
@@ -297,4 +297,23 @@ sebagian besar laut tertutup tombol.
 
 Latar level Timmy Kapal (`harbor-dock`, `island-cliff`, `jungle-falls`, `underwater`) ada di belakang papan grid.
 Keterlihatannya belum diukur, jadi belum dipasang.
+
+## 12. Garasi Tempur Kanyon Lava (v66.7, 2026-12-19)
+
+Lukisan landscape punya tiga jatuhan lava dan dua air terjun putih. Potret hanya punya air terjun putih.
+
+- Dipasang: tiga jatuhan lava landscape, cakupan W1 (aturan lava r > 190, r > b + 70):
+  - cascade di puncak tebing di belakang logo, 0.74;
+  - jatuhan kiri atas, 0.96;
+  - jatuhan kanan, 0.80.
+- Tidak dipasang:
+  - segmen lava kiri bawah: berkelok, cakupan terbaik 0.62-0.67 dari tiga ukuran yang dicoba;
+  - air terjun putih (land dan potret): untaian putih dengan celah gelap, cakupan air 0.39-0.69. Lembaran yang mengalir
+    halus akan mengecat celahnya.
+- Landscape: pita lava piksel dilewati karena lavanya sendiri mengalir. Potret: tanpa aliran, pita lava piksel tetap.
+- Gate W11: Kanyon Lava 1280x800 1 kanvas di lapisan parallax, kotak sama dengan gambar, 0 kanvas cuaca piksel.
+  W1 memeriksa ketiga spot (88/88).
+
+Dengan ini setiap lukisan yang tampil dan punya air atau lava yang bisa dibuat mengalir sudah dipasang. Yang tidak
+dipasang ditulis dengan alasannya di bagian 7, 10, 11 dan 12.
 

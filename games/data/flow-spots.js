@@ -46,6 +46,16 @@
     'gt-arena/gunung-api-port': { img: [990, 2000], spots: [
       { kind: 'lavafall', top: [0.425, 0.545, 0.282], bottom: [0.415, 0.555, 0.330], lip: 0.12, speed: 0.8 }
     ] },
+    // Garasi Tempur Kanyon Lava (v66.7): the three lava falls of the landscape picture: the cascade over the top of
+    // the cliff behind the logo, the upper left fall, the right fall. Measured with W1's lava rule: .74 / .96 / .80;
+    // the lower left segment wiggles (.62-.67) and is left out. Its white waterfalls are streaks of white with dark
+    // gaps (W1 water .39-.69): a smooth sheet would paint the gaps, so they stay still. The portrait picture has only
+    // such waterfalls: no flow there, and its pixel lava band stays.
+    'gt-arena/kanyon-lava-land': { img: [2000, 1384], spots: [
+      { kind: 'lavafall', top: [0.470, 0.525, 0.045], bottom: [0.475, 0.520, 0.120], lip: 0.1, speed: 0.8 },
+      { kind: 'lavafall', top: [0.344, 0.358, 0.140], bottom: [0.341, 0.354, 0.190], lip: 0.05, seed: 2 },
+      { kind: 'lavafall', top: [0.576, 0.589, 0.205], bottom: [0.576, 0.590, 0.290], lip: 0.05, speed: 0.9, seed: 3 }
+    ] },
     // PRD-90 phase 4b (v66.6): Garasi Tempur Bawah Laut is an arena under the sea with a sand floor, so the caustic
     // net lies on that floor (strongest at the start grid, fading up toward the surface) and light shafts come down
     // from the top. It replaces the pixel wave band (garasi-tempur.js weather()).
