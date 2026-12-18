@@ -14,7 +14,12 @@
 //   W12 caustics (Bawah Laut): deterministic and moving, each of pan/uv/opacity/wave/depth matters, brighter at the floor,
 //                     no violet, cheap, one still frame on reduced motion; in the game under the HUD, gone without WebGL
 //   W11 Garasi Tempur Gunung Api: lava flow canvas inside the parallax layer, same box as the picture, no pixel lava
-//                     band; turning the screen re-mounts it for the portrait picture; Salju keeps its snow, no flow
+//                     band; turning the screen re-mounts it for the portrait picture; Salju keeps its snow, no flow;
+//                     Bawah Laut: caustics on its sand floor, no pixel wave band; Pelabuhan keeps its wave band (v66.6)
+//   W13 sea (phase 5, Timmy Kapal home): deterministic and moving, each of pan/uv/edge/opacity/depth/wave matters, the
+//                     picture's posts and hulls stay unlit (mask), glints gather in the sun's column, no violet, cheap,
+//                     one still frame on reduced motion; in the game inside the sky layer under every button, a turn
+//                     of the screen swaps picture and sea, without WebGL the picture alone and no error
 //   W1 runs on EVERY picture in flow-spots.js (the first version only read the two Mojo fixtures, so the gym spots
 //   were never checked); W2-W8 run on the two Mojo fixtures and the lava picture (lavafall: no bow, so no 'prism')
 // Usage: QA_BASE=http://127.0.0.1:8089 node tools/qa-prd90-flow.mjs [shotsDir]
@@ -56,6 +61,21 @@ async function W1 (src, sp) {
   await img.decode(); const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; const x = c.getContext('2d'); x.drawImage(img, 0, 0)
   const d = x.getImageData(0, 0, c.width, c.height).data
   return sp.spots.map(s => { let n = 0, wet = 0
+    // caustics light a picture that is under water: the upper half of its rect (open water above the floor) must be
+    // blue-dominant (b > r + 10) in >= 60 % of 900 samples. Measured: Bawah Laut .90 land / .65 port, Pelabuhan .37,
+    // Gunung Api .09 (a caustic net on a harbour or a volcano would be a lie)
+    // sea: the quad's samples read as water by the shader's own mask rule (blue-dominant, or bright in the sun column)
+    if (s.kind === 'sea') { const Q = s.quad, L = (a, b, f) => [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]
+      for (let j = 0; j < 10; j++) for (let i = 0; i < 20; i++) {
+        const u = 0.06 + i / 20 * 0.88, v = 0.1 + j / 10 * 0.8, top = L(Q[0], Q[1], u), bot = L(Q[3], Q[2], u), P = L(top, bot, v)
+        const p = (Math.round(P[1] * (c.height - 1)) * c.width + Math.round(P[0] * (c.width - 1))) * 4, r = d[p], g = d[p + 1], bl = d[p + 2]
+        n++; if ((bl - r * 0.8) / 255 > 0.07 || (Math.max(r, g) / 255 > 0.735 && s.sun != null && Math.abs(P[0] - s.sun) < 0.07)) wet++ }
+      return [+(wet / n).toFixed(2), 1, 'sea'] }
+    if (s.kind === 'caustics') { const R = s.rect || [0, 0, 1, 1]
+      for (let j = 0; j < 30; j++) for (let i = 0; i < 30; i++) {
+        const xx = Math.round((R[0] + (R[2] - R[0]) * (0.02 + i / 30 * 0.96)) * (c.width - 1)), y = Math.round((R[1] + (R[3] - R[1]) * 0.5 * (j + 0.5) / 30) * (c.height - 1))
+        const p = (y * c.width + xx) * 4; n++; if (d[p + 2] > d[p] + 10) wet++ }
+      return [+(wet / n).toFixed(2), 1, 'caustics'] }
     for (let j = 0; j < 20; j++) for (let i = 0; i < 10; i++) {
       const v = 0.08 + j / 20 * 0.84, u = 0.15 + i / 10 * 0.7, y = (s.top[2] + (s.bottom[2] - s.top[2]) * v) * c.height
       const xl = s.top[0] + (s.bottom[0] - s.top[0]) * v, xr = s.top[1] + (s.bottom[1] - s.top[1]) * v, xx = (xl + (xr - xl) * u) * c.width
@@ -80,7 +100,7 @@ try {
     for (const key of keys) if (!['mojo-bg/waterfall-land', 'mojo-bg/waterfall-port', 'gym/volcano_m'].includes(key)) {
       const { page: pg } = await harness(key, '390x844'), sp = await pg.evaluate(k => DuniaFlowSpots[k], key)
       const cv = await pg.evaluate(W1, picUrl(key), sp)
-      ok(cv.every(c => c[0] >= 0.7 && c[1] >= 0.8), `${key} W1 falls (>= .7) and pools (>= .8) on the painted surface: ${cv.map(c => c.join('/')).join(', ')}`)
+      ok(cv.every(c => c[2] === 'caustics' || c[2] === 'sea' ? c[0] >= 0.6 : (c[0] >= 0.7 && c[1] >= 0.8)), `${key} W1 falls (>= .7) and pools (>= .8) on the painted surface, caustics over open water and sea quads on water (>= .6): ${cv.map(c => c.join('/')).join(', ')}`)
       await pg.close()
     }
   }
@@ -211,6 +231,17 @@ try {
     const p2 = await look()
     if (SHOTS) await page.screenshot({ path: `${SHOTS}/90-gt-gunung-api-390x844.png` })
     ok(p2.n === 1 && p2.inLayer && p2.same && p2.wx === 0 && p2.pic === 'port', `W11 turned to 390x844: flow canvases ${p2.n}, same box ${p2.same}, pixel weather ${p2.wx}, picture ${p2.pic}`)
+    // phase 4b (v66.6): Bawah Laut's sand floor carries the caustic net instead of the pixel wave band; Pelabuhan (a
+    // harbour, almost no sea in the picture) keeps its wave band and gets no flow
+    await page.setViewport({ width: 1280, height: 800 })
+    await go('bawah-laut')
+    await page.waitForFunction(() => { const im = document.querySelector('#bt-scene .px-img'); return im && /bawah-laut-land/.test(getComputedStyle(im).backgroundImage) && document.querySelector('#bt-scene .px-bg > canvas.dflow') }, { timeout: 10000 }).catch(() => {}); await sleep(600)
+    const bl = await look()
+    if (SHOTS) await page.screenshot({ path: `${SHOTS}/90-gt-bawah-laut-1280x800.png` })
+    ok(bl.n === 1 && bl.inLayer && bl.same && bl.wx === 0, `W11 Bawah Laut 1280x800: caustics canvases ${bl.n}, in the parallax layer ${bl.inLayer}, same box ${bl.same}, pixel weather ${bl.wx}`)
+    await go('pelabuhan'); await sleep(2000)
+    const pl = await look()
+    ok(pl.n === 0 && pl.wx === 1, `W11 Pelabuhan: flow canvases ${pl.n}, pixel wave band ${pl.wx}`)
     await go('salju'); await sleep(2000)
     const sj = await look()
     ok(sj.n === 0 && sj.wx === 1 && errors.length === 0, `W11 Salju: flow canvases ${sj.n}, snow weather ${sj.wx}, page errors ${errors.length} ${errors.slice(0, 2).join(' | ')}`)
@@ -259,6 +290,77 @@ try {
       if (SHOTS) await page.screenshot({ path: `${SHOTS}/90-sea-light-390x844.png` })
       ok(r.cv && r.z === 1 && r.pe === 'none' && r.hudZ > r.z && r.running && errors.length === 0, `W12 Bawah Laut: light layer ${r.cv} at z ${r.z} (HUD ${r.hudZ}), taps pass through (${r.pe}), running ${r.running}, page errors ${errors.length} ${errors.slice(0, 2).join(' | ')}`)
     } else ok(!r.host && errors.length === 0, `W12 Bawah Laut without WebGL: no light host left (${r.host}), page errors ${errors.length}`)
+    await page.close()
+  }
+  // W13 sea (phase 5, v66.6): Timmy Kapal's home harbour, laid out 'center bottom / cover', masked by its own picture
+  for (const reduced of [false, true]) {
+    const key = 'tk-scene/sunset-port-land', { page, errors } = await harness(key, '1280x800', reduced)
+    await page.evaluate((k, url) => { const h = document.getElementById('h'); h.style.backgroundPosition = 'center bottom'; const sp = DuniaFlowSpots[k]
+      window.fx = DuniaFlow.mount(h, { spots: sp.spots, img: sp.img, pos: 'bottom', mask: url }) }, key, picUrl(key))
+    if (reduced) {
+      await settle(page); const f0 = await page.evaluate(() => fx.state().frames); await sleep(700); const f1 = await page.evaluate(() => fx.state().frames)
+      ok(f0 >= 1 && f1 === f0 && errors.length === 0, `W13 sea, reduced motion: ${f0} still frame(s), ${f1 - f0} more after 0.7 s`)
+      await page.close(); continue
+    }
+    // the sea waits for its mask: poll until a frame carries any light
+    let a = null; for (let i = 0; i < 30; i++) { a = await snap(page, 4); if (a && a.d.some((v, j) => j % 4 === 3 && v > 0)) break; await sleep(200) }
+    BOX = null
+    const a2 = await snap(page, 4), b2 = await snap(page, 4.5)
+    ok(diff(a, a2) === 0 && diff(a, b2) > 0.02, `W13 sea: the same moment draws the same frame (${diff(a, a2).toFixed(3)}), half a second later it has moved (${diff(a, b2).toFixed(3)})`)
+    const sw = []
+    for (const t of ['pan', 'uv', 'edge', 'opacity', 'depth', 'wave']) { const c = await snap(page, 4, { [t]: true }); sw.push([t, +diff(a, c).toFixed(3)]) }
+    ok(sw.every(([, d]) => d > 0.01), `W13 sea: switching each technique off changes the frame: ${sw.map(x => x.join(' ')).join(', ')}`)
+    // per canvas pixel inside the quad: the picture pixel under it, classified water / not water by the mask's own rule
+    const m = await page.evaluate(async (url, sp, a) => {
+      const im = new Image(); im.src = url; await im.decode(); const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const x = c.getContext('2d'); x.drawImage(im, 0, 0)
+      const P = x.getImageData(0, 0, c.width, c.height).data, M = a.map, Q = sp.quad, sun = sp.sun
+      let wa = 0, wn = 0, da = 0, dn = 0, ca = 0, cn = 0, oa = 0, on = 0, cg = 0, og = 0
+      for (let yy = 0; yy < a.h; yy += 2) for (let xx = 0; xx < a.w; xx += 2) {
+        const fx = (xx - M.ox) / (M.iw * M.s), fy = (yy - M.oy) / (M.ih * M.s)
+        if (fx < Q[0][0] + 0.02 || fx > Q[1][0] - 0.02) continue
+        const u = (fx - Q[0][0]) / (Q[1][0] - Q[0][0]), yt = Q[0][1] + (Q[1][1] - Q[0][1]) * u, yb = Q[3][1] + (Q[2][1] - Q[3][1]) * u
+        if (fy < yt + 0.01 || fy > yb - 0.012) continue
+        const pi = (Math.round(fy * (c.height - 1)) * c.width + Math.round(fx * (c.width - 1))) * 4, r = P[pi], g = P[pi + 1], bl = P[pi + 2], al = a.d[(yy * a.w + xx) * 4 + 3]
+        const water = (bl - r * 0.8) / 255 > 0.02, sunny = Math.max(r, g) / 255 > 0.62 && Math.abs(fx - sun) < 0.07, dark = (bl - r * 0.8) / 255 < -0.05 && Math.max(r, g) / 255 < 0.5
+        if (water || sunny) { wa += al; wn++ } else if (dark) { da += al; dn++ }
+        if (Math.abs(fx - sun) < 0.04) { ca += al; cn++; if (al > 25) cg++ } else { oa += al; on++; if (al > 25) og++ } }
+      return { water: wa / Math.max(1, wn), dark: da / Math.max(1, dn), nDark: dn, col: ca / Math.max(1, cn), other: oa / Math.max(1, on), gCol: cg / Math.max(1, cn), gOther: og / Math.max(1, on) } }, picUrl(key), await page.evaluate(k => DuniaFlowSpots[k].spots[0], key), a)
+    ok(m.nDark > 50 && m.dark < 0.15 * m.water, `W13 sea: posts and hulls stay unlit: mean alpha on dark wood ${m.dark.toFixed(2)} (${m.nDark} px) vs water ${m.water.toFixed(2)}`)
+    // glints = pixels with alpha > 25 (a swell line peaks at 0.16 x 255 x gain, about 20); their share in the sun's column vs elsewhere
+    ok(m.gCol > 2 * m.gOther && m.gCol > 0.002, `W13 sea: glints gather in the sun's column: ${(m.gCol * 100).toFixed(2)} % of its pixels vs ${(m.gOther * 100).toFixed(2)} % elsewhere (mean alpha ${m.col.toFixed(2)} vs ${m.other.toFixed(2)})`)
+    let vio = 0; for (let i = 0; i < a.d.length; i += 4) { const r = a.d[i], g = a.d[i + 1], bl = a.d[i + 2], al = a.d[i + 3]; if (al < 13) continue
+      const mx = Math.max(r, g, bl), mn = Math.min(r, g, bl); if (mx - mn < 0.25 * mx) continue
+      let h = mx === r ? (g - bl) / (mx - mn) : mx === g ? 2 + (bl - r) / (mx - mn) : 4 + (r - g) / (mx - mn); h = (h * 60 + 360) % 360; if (h >= 255 && h <= 320) vio++ }
+    await page.evaluate(() => fx.set({ t: null, off: {}, stats: true })); await sleep(1500)
+    const st = await page.evaluate(() => fx.state())
+    ok(vio === 0 && st.frames >= 10 && st.avgMs <= 6 && errors.length === 0, `W13 sea: violet pixels ${vio}, avg draw ${st.avgMs} ms over ${st.frames} frames, page errors ${errors.length} ${errors.slice(0, 2).join(' | ')}`)
+    await page.close()
+  }
+  // W13 in the game: Timmy Kapal's home, landscape then turned to portrait; and without WebGL
+  for (const gl of [true, false]) {
+    const page = await b.newPage(), errors = []; page.on('pageerror', e => errors.push(e.message))
+    await page.setViewport({ width: 1280, height: 800 })
+    await page.evaluateOnNewDocument(gl => { try { localStorage.setItem('dunia-active-slot', '0') } catch (e) {}
+      if (!gl) { const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (k) { return /webgl/.test(k) && this.className === 'dflow' ? null : g.apply(this, arguments) } } }, gl)
+    await page.goto(BASE + '/games/timmy-kapal.html', { waitUntil: 'networkidle2', timeout: 60000 }); await sleep(2000)
+    const look = () => page.evaluate(() => { const sky = document.getElementById('home-sky'), cv = sky && sky.querySelector('canvas.dflow'), f = __tk.homeFlow(), bt = document.getElementById('btn-start')
+      const r = bt.getBoundingClientRect(), top = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)
+      return { cv: !!cv, n: document.querySelectorAll('canvas.dflow').length, pe: cv ? getComputedStyle(cv).pointerEvents : null, running: f ? f.state().running : null,
+        pic: (getComputedStyle(sky).backgroundImage.match(/sunset-port-(land|port)/) || [])[1], btn: !!(top && bt.contains(top)) } })
+    if (gl) {
+      await page.waitForFunction(() => __tk.homeFlow() && __tk.homeFlow().state().frames > 2, { timeout: 10000 }).catch(() => {})
+      const l = await look()
+      if (SHOTS) await page.screenshot({ path: `${SHOTS}/90-tk-home-1280x800.png` })
+      ok(l.cv && l.n === 1 && l.pe === 'none' && l.running && l.pic === 'land' && l.btn, `W13 Timmy Kapal home 1280x800: sea canvas in the sky layer ${l.cv} (${l.n}), taps pass (${l.pe}), running ${l.running}, picture ${l.pic}, the start button on top ${l.btn}`)
+      await page.setViewport({ width: 390, height: 844 })
+      await page.waitForFunction(() => { const s = document.getElementById('home-sky'); return /sunset-port-port/.test(getComputedStyle(s).backgroundImage) && s.querySelector('canvas.dflow') }, { timeout: 10000 }).catch(() => {}); await sleep(300)
+      const p = await look()
+      if (SHOTS) await page.screenshot({ path: `${SHOTS}/90-tk-home-390x844.png` })
+      ok(p.cv && p.n === 1 && p.pic === 'port' && p.btn && errors.length === 0, `W13 turned to 390x844: sea canvas ${p.cv} (${p.n}), picture ${p.pic}, the start button on top ${p.btn}, page errors ${errors.length} ${errors.slice(0, 2).join(' | ')}`)
+    } else {
+      const l = await look()
+      ok(!l.cv && l.n === 0 && l.pic === 'land' && errors.length === 0, `W13 Timmy Kapal home without WebGL: sea canvas ${l.cv}, the picture alone (${l.pic}), page errors ${errors.length}`)
+    }
     await page.close()
   }
   // W9 no WebGL

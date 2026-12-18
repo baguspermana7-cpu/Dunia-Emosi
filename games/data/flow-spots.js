@@ -46,6 +46,24 @@
     'gt-arena/gunung-api-port': { img: [990, 2000], spots: [
       { kind: 'lavafall', top: [0.425, 0.545, 0.282], bottom: [0.415, 0.555, 0.330], lip: 0.12, speed: 0.8 }
     ] },
+    // PRD-90 phase 4b (v66.6): Garasi Tempur Bawah Laut is an arena under the sea with a sand floor, so the caustic
+    // net lies on that floor (strongest at the start grid, fading up toward the surface) and light shafts come down
+    // from the top. It replaces the pixel wave band (garasi-tempur.js weather()).
+    'gt-arena/bawah-laut-land': { img: [2000, 1447], spots: [
+      { kind: 'caustics', rect: [0, 0, 1, 1], floor: 0.7, rays: 4, gain: 0.9 }
+    ] },
+    'gt-arena/bawah-laut-port': { img: [990, 2000], spots: [
+      { kind: 'caustics', rect: [0, 0, 1, 1], floor: 0.78, rays: 3, gain: 0.85, seed: 3 }
+    ] },
+    // PRD-90 phase 5 (v66.6): Timmy Kapal's home picture (scene 'harbor-dawn'), laid out 'center bottom / cover'. The
+    // quad is the harbour water between the far boats' waterline and the near dock edge (which slopes down to the right);
+    // sun = the sun's column, where the glints gather. The picture masks the posts and boats standing in it.
+    'tk-scene/sunset-port-land': { img: [2000, 1354], spots: [
+      { kind: 'sea', quad: [[0.30, 0.575], [1.0, 0.575], [1.0, 0.725], [0.30, 0.625]], sun: 0.60 }
+    ] },
+    'tk-scene/sunset-port-port': { img: [870, 2000], spots: [
+      { kind: 'sea', quad: [[0.38, 0.558], [1.0, 0.55], [1.0, 0.685], [0.38, 0.585]], sun: 0.775 }
+    ] },
     // the two Mojo pictures are the gate's fixtures (qa-prd90-flow); no Mojo screen shows them yet (Pegunungan plays on
     // 'rockslide'), so they are mounted nowhere until a level uses them
     'mojo-bg/waterfall-port': { img: [504, 1007], spots: [

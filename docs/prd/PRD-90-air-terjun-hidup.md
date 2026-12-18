@@ -1,7 +1,7 @@
 # PRD-90: Permukaan mengalir hidup (12 teknik shader, untuk semua game)
 
 Status: fase 1 dibangun v66.0j (2026-12-18): kit `DuniaFlow` + Duel Kartu gym air (bagian 7); fase 3 sebagian v66.2-v66.3:
-lava gym api Duel Kartu (bagian 8), Garasi Tempur Gunung Api (bagian 9); fase 4 v66.4: cahaya Bawah Laut (bagian 10). Pengguna: anak 5-8 tahun.
+lava gym api Duel Kartu (bagian 8), Garasi Tempur Gunung Api (bagian 9); fase 4 v66.4: cahaya Bawah Laut (bagian 10), v66.6: Garasi Tempur Bawah Laut (bagian 11); fase 5 v66.6: laut beranda Timmy Kapal, preset `sea` (bagian 11). Pengguna: anak 5-8 tahun.
 
 Pemilik 2026-12-18: "Ini itu bukan hanya air terjun tapi utk semua, audit total apa yg perlu di implementation pada
 specific game". Jadi 12 teknik di bawah menjadi **satu kit bersama** (`DuniaFlow`) dengan preset per jenis permukaan,
@@ -233,8 +233,68 @@ Merah: mesin lama tidak mengenal `caustics`, dan gate macet di W12.
 Gate diperketat di bagian yang sama. W8/W12 reduced motion kini menunggu frame diam stabil, tidak lagi 0.4 s tetap.
 W11 menunggu gambar potret, tidak lagi 1.5 s tetap. Di mesin yang sibuk, keduanya gagal pada kode yang benar.
 
-Belum: pantai dan sungai (fase 5), `kanyon-lava` (bagian 9).
+Belum: `kanyon-lava` (bagian 9). Fase 5 lihat bagian 11.
 
 G13C (`pokemon-run.html`) sengaja tidak dikerjakan. Gambar gym di sana hanya muncul acak di pertarungan trainer, diredupkan
 ke 55 %, dan airnya dilukis sebagai pancuran melengkung. Model jatuhan lurus tidak menempel di lengkungan itu.
 Nilainya kecil (redup dan jarang), risikonya salah tempel.
+
+## 11. Garasi Tempur Bawah Laut (v66.6) dan audit fase 5 (2026-12-19)
+
+**Dibangun: kaustik di arena Garasi Tempur `bawah-laut`.** Arena ini di bawah laut dan lantainya pasir.
+- Entri `gt-arena/bawah-laut-land` (`floor` 0.7, 4 sinar, `gain` 0.9) dan `-port` (`floor` 0.78, 3 sinar, `gain` 0.85).
+- Rect seluruh gambar, dipasang di lapisan parallax seperti Gunung Api, jadi ikut bergerak dengan gambar.
+- `floor` land 0.7, bukan 0.82: pasir yang terlihat ada di atas dock kartu. Dengan 0.82, jaringnya jatuh di bawah dock.
+- Pita ombak piksel (`waves`) dilewati bila kaustik terpasang, sama seperti aturan lava. Tanpa WebGL pita itu kembali.
+- `pelabuhan` tetap memakai pita ombaknya: lautnya hanya garis tipis di horizon.
+- Gate:
+  - W1 untuk kaustik: separuh atas rect harus air terbuka, biru (b > r + 10) di >= 60 % dari 900 titik. Terukur:
+    Bawah Laut .90 land dan .65 port; Pelabuhan .37 dan Gunung Api .09 akan merah.
+  - W11: Bawah Laut 1 kanvas di lapisan parallax, kotak sama dengan gambar, 0 kanvas cuaca piksel. Pelabuhan 0 kanvas
+    aliran dan 1 pita ombak.
+- Hasil terlihat: garis cahaya tipis bergerak di pasir. Sengaja halus; gambar arenanya ramai.
+
+**Fase 5: dibangun sebagai `sea` (air datar), untuk laut di beranda Timmy Kapal.** `shore` dan `river` tidak dibangun:
+tidak ada gambar yang sedang tampil dengan pantai atau sungai yang terlihat oleh pemain. Setiap kandidat diperiksa:
+- Kereta `bg-bl-jembatan` (level 15, 16, 20-25, 31): sungai di ngarai, y 0.70-0.85 gambar.
+  - Landscape: latar papan `center top / 100% 150%`, jadi sungai jatuh di y 1.05-1.28 layar (di luar layar).
+  - Potret 390x844: sungai di y 464-717 layar, di bawah papan (152-497) dan panel (501-844). Diukur di level 15.
+- Mojo `beach-cove`, `coastal-road`, `garage-harbour`: hanya tampil sebagai thumbnail kecil di kartu wilayah. Layar main
+  Mojo tidak memakai gambar-gambar itu.
+- Garasi Tempur `pelabuhan`: laut hanya pita tipis di horizon. Pita ombak piksel tetap.
+
+Pelajaran fase 1 berlaku: preset tanpa tempat tampil adalah kode mati, jadi `shore` dan `river` tidak ditulis.
+
+**Laut beranda Timmy Kapal (`sea`, v66.6).** Beranda memakai `tk-scene/sunset-port` sebagai latar penuh (`#home-sky`,
+lapisan parallax). Di 1280x800 laut pelabuhan dengan jalur pantulan matahari terlihat di y 410-525 layar. Di potret
+sebagian besar laut tertutup tombol.
+- Spot `sea`: quad empat sudut (tepi atas = air jauh, tepi bawah = tepi dermaga yang menurun ke kanan), `sun` = kolom
+  matahari. Land `[[0.30,0.575],[1,0.575],[1,0.725],[0.30,0.625]]`, sun 0.60; port
+  `[[0.38,0.558],[1,0.55],[1,0.685],[0.38,0.585]]`, sun 0.775.
+- Teknik:
+  - alun panjang yang memadat ke horizon (perspektif `z = 1/(0.85v + 0.15)`) dan bergeser mendekat (2 pan);
+  - garis yang bergoyang (3 uv);
+  - tepi lembut di empat sisi (5 edge);
+  - bercak terang-redup (6 opacity);
+  - air jauh lebih samar (8 depth);
+  - kilau yang berkedip (7 wave), lebih rapat dan terang di kolom matahari.
+- Topeng dari gambar sendiri (`o.mask`, diperkecil ke 512 px): hanya piksel yang terbaca air (biru dominan, atau terang
+  di kolom matahari) yang diberi cahaya. Tonggak, kapal dan pelampung tidak dicat. Sebelum topeng dimuat, laut menunggu.
+- `o.pos: 'bottom'` untuk gambar `center bottom / cover`.
+- Putar layar: gambar ditukar ke versi orientasi baru dan laut dipasang ulang. Sebelumnya beranda tetap memakai gambar
+  orientasi pertama.
+- Gate W13 (86/86):
+  - frame tetap pada t yang sama dan bergerak setelah 0.5 s;
+  - keenam saklar mengubah frame;
+  - kayu gelap alfa 0.03 vs air 2.5;
+  - kilau 3.42 % piksel di kolom matahari vs 0.20 % di tempat lain;
+  - 0 ungu, 0.16 ms per frame, satu frame diam saat reduced motion;
+  - di game: kanvas di lapisan langit, tombol mulai di atasnya, putar ke potret menukar gambar, tanpa WebGL hanya gambar.
+- Merah:
+  - mutasi topeng mati membuat kayu menyala (3.23 vs air 2.64);
+  - hukum kolom matahari versi pertama merah pada shader pertama (1.17x). Shader lalu diperbaiki dengan kilau yang
+    lebih rapat di kolom itu.
+
+Latar level Timmy Kapal (`harbor-dock`, `island-cliff`, `jungle-falls`, `underwater`) ada di belakang papan grid.
+Keterlihatannya belum diukur, jadi belum dipasang.
+

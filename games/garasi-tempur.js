@@ -127,7 +127,7 @@
       if (WX[host.id]) WX[host.id].destroy()
       WX[host.id] = null
       var mode = ARENA_FX[arena] || 'wind'
-      if (mode === 'lava' && FLOW[host.id]) return
+      if ((mode === 'lava' || mode === 'waves') && FLOW[host.id]) return   // the picture's own lava / sea light moves: no pixel band over it
       WX[host.id] = window.DuniaWeather ? DuniaWeather.mount(host, { mode: mode, seed: arena, z: 1, band: band, intensity: 0.8, bgUrl: lib(key) }) : null
     } catch (e) {}
   }

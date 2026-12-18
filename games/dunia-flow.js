@@ -16,6 +16,15 @@
  *     floor (rect y = floor) and fading upward, flickering by a slow opacity map, with slanted light shafts that sway.
  *     Switches it answers to: pan, uv, opacity, wave (the shafts), depth (the fade toward the floor).
  *   o.img = 'host' maps 0..1 straight onto the host (a screen drawn in code, with no picture to fit)
+ *   { kind: 'sea', quad: [[x, y] top-left, top-right, bottom-right, bottom-left], sun: x, gain: 1, speed: 1, seed: 0 }
+ *     (PRD-90 phase 5, v66.6) a flat stretch of water seen from the shore: the quad's top edge is the far water
+ *     (horizon side), its bottom edge the near water. Long swell lines that crowd toward the horizon and drift in,
+ *     and glints that twinkle, strongest in the sun's column (sun = the picture x of the sun; leave it out for no sun).
+ *     Switches: pan, uv, edge, opacity, depth (far water fainter), wave (the glints' twinkle).
+ *   o.mask = the picture's own URL: sea spots then light only pixels that read as water (blue-dominant, or bright
+ *     in the sun's column), so a post or a hull standing in the water is never painted over. Until it loads, sea
+ *     spots wait.
+ *   o.pos = 'bottom' for a picture laid out 'center bottom / cover' (default: centre)
  *
  * The twelve techniques (PRD-90 §0), each with its switch name:
  *   1 plane    a 12 x 40 grid per spot                      7 wave   vertex displacement across the plane
@@ -34,6 +43,7 @@
   var PRESET = {
     waterfall: { deep: [0.12, 0.42, 0.62], light: [0.62, 0.86, 0.95], foam: [0.97, 0.99, 1.0], shallow: [0.45, 0.78, 0.86], pdeep: [0.05, 0.28, 0.45], speed: 0.55, drop: [0.92, 0.97, 1.0], mist: [1, 1, 1], prism: 1 },
     caustics: { light: [0.80, 0.97, 1.0], speed: 0.5 },
+    sea: { light: [1.0, 0.88, 0.68], glint: [1.0, 0.95, 0.82], speed: 0.45 },
     lavafall: { deep: [0.62, 0.12, 0.02], light: [1.0, 0.55, 0.1], foam: [1.0, 0.92, 0.55], shallow: [1.0, 0.5, 0.08], pdeep: [0.4, 0.06, 0.02], speed: 0.18, drop: [1.0, 0.7, 0.2], mist: [0.42, 0.36, 0.33], prism: 0 }
   }
   var lastError = ''
@@ -138,6 +148,44 @@
     '  a*=smoothstep(0.0,0.04,uv.x)*smoothstep(1.0,0.96,uv.x)*gain;',
     '  gl_FragColor=vec4(col*a,a);}'
   ].join('\n')
+  // PRD-90 phase 5: a flat sea. The grid's (u, v) maps bilinearly onto the quad: Q = corners in pixels, P = the same
+  // corners in picture 0..1 (for the mask); v = 0 is the far edge
+  var SEA_VS = 'attribute vec2 a;uniform vec4 QA,QB,PA,PB;uniform vec2 view;varying vec2 uv,pc;void main(){uv=a;' +
+    'vec2 p=mix(mix(QA.xy,QA.zw,a.x),mix(QB.zw,QB.xy,a.x),a.y);pc=mix(mix(PA.xy,PA.zw,a.x),mix(PB.zw,PB.xy,a.x),a.y);' +
+    'gl_Position=vec4(p.x/view.x*2.0-1.0,1.0-p.y/view.y*2.0,0.0,1.0);}'
+  var SEA_FS = [
+    HDR + 'varying vec2 uv,pc;uniform sampler2D N,M;uniform float t,spd,aspect,sun,gain,seed,hasM;uniform vec3 col,glc;',
+    'uniform float pan,uvd,edg,opa,dep,wav;',
+    'float n(vec2 q,float c){vec4 s=texture2D(N,q);return c<0.5?s.r:(c<1.5?s.g:(c<2.5?s.b:s.a));}',
+    'void main(){',
+    // perspective: far water (v = 0) is z times further, so its pattern is z times smaller
+    '  float z=1.0/(uv.y*0.85+0.15),ph=t*spd;',
+    '  vec2 q=vec2((uv.x-0.5)*aspect*z*0.22,z*0.9)+seed;',
+    '  vec2 m=pan>0.5?vec2(ph*0.013,-ph*0.05):vec2(0.0);',
+    // 3 uv distortion: the swell lines wobble instead of sliding as rigid rows
+    '  vec2 w=uvd>0.5?(vec2(n(q*0.6+m*0.7,3.0),n(q*0.6-m+0.37,1.0))-0.5)*0.18:vec2(0.0);',
+    // the swell: long horizontal light bands (noise stretched along x)
+    '  float sw=smoothstep(0.58,0.8,n(vec2(q.x*0.45,q.y*2.4)+m+w,0.0));',
+    // the glints: tiny bright flecks; wave makes each one twinkle
+    // the sun's column (sc 1 under the sun, 0 far from it): there the flecks are denser (a lower power keeps more of
+    // the noise peaks) and brighter, the glitter path of a low sun
+    '  float sc=sun<0.0?0.45:exp(-pow((pc.x-sun)/0.06,2.0));',
+    '  float g0=n(vec2(q.x*5.0,q.y*9.0)+m*3.0+w*2.0,2.0),g=pow(g0,mix(16.0,7.0,sc))*3.0;',
+    '  if(wav>0.5)g*=0.35+0.65*(0.5+0.5*sin(ph*9.0+g0*40.0));',
+    '  g*=mix(0.3,1.4,sc);',
+    // 6 opacity map: patches of the surface catch more light than others
+    '  float o=opa>0.5?mix(0.35,1.0,smoothstep(0.3,0.7,n(q*0.12+vec2(ph*0.006,0.0),1.0))):0.7;',
+    // 8 depth: far water fainter (its flecks are below a pixel), near water clearer
+    '  float d=dep>0.5?mix(0.3,1.0,smoothstep(0.0,0.75,uv.y)):0.65;',
+    // 5 soft edges on all four sides, so the layer has no seam against the shore or the horizon
+    '  float e=edg>0.5?smoothstep(0.0,0.06,uv.x)*smoothstep(1.0,0.94,uv.x)*smoothstep(0.0,0.08,uv.y)*smoothstep(1.0,0.86,uv.y):1.0;',
+    // the picture's own pixels: only water (blue-dominant) or a bright sun path lights up
+    '  float k=1.0;if(hasM>0.5){vec3 c=texture2D(M,pc).rgb;k=max(smoothstep(0.02,0.12,c.b-c.r*0.8),smoothstep(0.62,0.85,max(c.r,c.g))*step(0.25,sc));}',
+    '  float f=o*d*e*k*gain;',
+    '  vec3 rgb=(col*sw*0.16+glc*min(g,1.0)*0.85)*f;',
+    '  float a=clamp((sw*0.16+min(g,1.0)*0.85)*f,0.0,1.0);',
+    '  gl_FragColor=vec4(rgb,a);}'
+  ].join('\n')
   var POOL_VS = 'attribute vec2 a;uniform vec4 P;uniform vec2 view;varying vec2 l;void main(){l=a;vec2 p=P.xy+a*P.zw;gl_Position=vec4(p.x/view.x*2.0-1.0,1.0-p.y/view.y*2.0,0.0,1.0);}'
   var POOL_FS = [
     HDR + 'varying vec2 l;uniform sampler2D N;uniform float t,dep;uniform vec3 sh,dp,foam;',
@@ -191,7 +239,7 @@
     if (o.z < 0) host.style.isolation = 'isolate'   // z -1: over the host's own background, under all its children
     if (o.after && o.after.parentNode === host) host.insertBefore(cv, o.after.nextSibling); else host.insertBefore(cv, host.firstChild)
     var progs
-    try { progs = { fall: compile(gl, FALL_VS, FALL_FS), pool: compile(gl, POOL_VS, POOL_FS), pt: compile(gl, PT_VS, PT_FS), mist: compile(gl, MIST_VS, MIST_FS), cau: compile(gl, CAU_VS, CAU_FS) } } catch (e) { lastError = String(e && e.message || e); cv.remove(); return null }
+    try { progs = { fall: compile(gl, FALL_VS, FALL_FS), pool: compile(gl, POOL_VS, POOL_FS), pt: compile(gl, PT_VS, PT_FS), mist: compile(gl, MIST_VS, MIST_FS), cau: compile(gl, CAU_VS, CAU_FS), sea: compile(gl, SEA_VS, SEA_FS) } } catch (e) { lastError = String(e && e.message || e); cv.remove(); return null }
     var off = {}, st = { frames: 0, ms: 0, avgMs: 0, quality: o.quality == null ? 2 : o.quality, running: false, reduced: reduced(), particles: 0 }
     // static buffers: the fall grid, the pool fan
     var GX = 12, GY = 40, grid = [], idx = []
@@ -206,13 +254,23 @@
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT)
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR)
 
+    // the picture as a mask for sea spots (downscaled to <= 512 px: a mask needs no detail finer than a post)
+    var mtex = null
+    if (o.mask) { var mim = new Image(); mim.onload = function () {
+      try { var k = Math.min(1, 512 / Math.max(mim.width, mim.height)), mc = D.createElement('canvas'); mc.width = Math.max(1, Math.round(mim.width * k)); mc.height = Math.max(1, Math.round(mim.height * k))
+        mc.getContext('2d').drawImage(mim, 0, 0, mc.width, mc.height)
+        var tx = gl.createTexture(); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, tx); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, mc)
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.activeTexture(gl.TEXTURE0)
+        mtex = tx; last = 0; kick() } catch (e) { lastError = 'mask: ' + (e && e.message || e) } }
+      mim.src = o.mask }
     var Wd = 0, Ht = 0, px = 1, map = null
     function fit () {
       var r = host.getBoundingClientRect(); px = Math.min(1.25, W.devicePixelRatio || 1) * (st.quality >= 2 ? 1 : 0.7)
       Wd = Math.max(1, Math.round(r.width * px)); Ht = Math.max(1, Math.round(r.height * px)); cv.width = Wd; cv.height = Ht
       if (o.img === 'host') { map = { s: 1, ox: 0, oy: 0, iw: Wd, ih: Ht, host: true }; return }
       var iw = (o.img || [16, 9])[0], ih = (o.img || [16, 9])[1], s = Math.max(Wd / iw, Ht / ih)
-      map = { s: s, ox: (Wd - iw * s) / 2, oy: (Ht - ih * s) / 2, iw: iw, ih: ih }
+      map = { s: s, ox: (Wd - iw * s) / 2, oy: o.pos === 'bottom' ? Ht - ih * s : (Ht - ih * s) / 2, iw: iw, ih: ih }
     }
     function X (fx) { return map.ox + fx * map.iw * map.s }
     function Y (fy) { return map.oy + fy * map.ih * map.s }
@@ -233,6 +291,23 @@
     var t0 = performance.now(), last = 0, raf = 0, visible = true, onScreen = true, slow = 0, snapCb = null, fixT = null
     function drawSpot (sp, k, t, dt) {
       var pr = PRESET[sp.kind] || PRESET.waterfall, spd = pr.speed * (sp.speed || 1)
+      if (sp.kind === 'sea') {
+        if (o.mask && !mtex) return   // wait for the mask: never paint a post or a hull
+        var G = progs.sea, qd = sp.quad, qx = function (i) { return X(qd[i][0]) }, qy = function (i) { return Y(qd[i][1]) }
+        gl.useProgram(G.p); gl.bindBuffer(gl.ARRAY_BUFFER, gridBuf); gl.enableVertexAttribArray(G.a); gl.vertexAttribPointer(G.a, 2, gl.FLOAT, false, 0, 0); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, idxBuf)
+        gl.uniform4f(G.u.QA, qx(0), qy(0), qx(1), qy(1)); gl.uniform4f(G.u.QB, qx(2), qy(2), qx(3), qy(3))
+        gl.uniform4f(G.u.PA, qd[0][0], qd[0][1], qd[1][0], qd[1][1]); gl.uniform4f(G.u.PB, qd[2][0], qd[2][1], qd[3][0], qd[3][1])
+        gl.uniform2f(G.u.view, Wd, Ht); gl.uniform1f(G.u.t, t); gl.uniform1f(G.u.spd, spd)
+        gl.uniform1f(G.u.aspect, Math.max(1, qx(1) - qx(0)) / Math.max(1, Math.max(qy(2), qy(3)) - Math.min(qy(0), qy(1))))
+        gl.uniform1f(G.u.sun, sp.sun == null ? -1 : sp.sun); gl.uniform1f(G.u.gain, sp.gain == null ? 1 : sp.gain); gl.uniform1f(G.u.seed, (sp.seed || k) * 0.31)
+        gl.uniform3fv(G.u.col, pr.light); gl.uniform3fv(G.u.glc, pr.glint)
+        gl.uniform1f(G.u.pan, off.pan ? 0 : 1); gl.uniform1f(G.u.uvd, off.uv ? 0 : 1); gl.uniform1f(G.u.edg, off.edge ? 0 : 1); gl.uniform1f(G.u.opa, off.opacity ? 0 : 1)
+        gl.uniform1f(G.u.dep, off.depth ? 0 : 1); gl.uniform1f(G.u.wav, off.wave ? 0 : 1)
+        gl.uniform1i(G.u.N, 0); gl.uniform1f(G.u.hasM, mtex ? 1 : 0)
+        if (mtex) { gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, mtex); gl.uniform1i(G.u.M, 1); gl.activeTexture(gl.TEXTURE0) } else gl.uniform1i(G.u.M, 0)
+        gl.drawElements(gl.TRIANGLES, idx.length, gl.UNSIGNED_SHORT, 0)
+        return
+      }
       if (sp.kind === 'caustics') {
         var C = progs.cau, rc = sp.rect || [0, 0, 1, 1], rx = X(rc[0]), ry = Y(rc[1]), rw = X(rc[2]) - rx, rh = Y(rc[3]) - ry
         gl.useProgram(C.p); gl.bindBuffer(gl.ARRAY_BUFFER, quad); gl.enableVertexAttribArray(C.a); gl.vertexAttribPointer(C.a, 2, gl.FLOAT, false, 0, 0)

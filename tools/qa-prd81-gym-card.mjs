@@ -206,12 +206,14 @@ for (const size of SIZES) {
     // answering right (L6 crystal), the others end it at once
     if (await page.$('#gc-root .gl-root')) {
       if (!legendSeen) { legendSeen = true; legendBeforeResult = !(await page.$('#gc-root .gc-result')) }
-      if (!legendImgs && await page.evaluate(() => GymLegend.state() && GymLegend.state().live)) {
+      // one read of the round's state drives this whole pass: two reads raced (the first saw it not yet live, the
+      // second saw it live and ended it, so the Pokemon were never looked at: legendImgs null, CI v66.5 1280x800)
+      const gs = await page.evaluate(() => GymLegend.state())
+      if (!legendImgs && gs && gs.live) {
         await sleep(600)
         legendImgs = await page.evaluate(() => [...document.querySelectorAll('#gc-root .gl-p img')].map(i => i.complete && i.naturalWidth > 0 && getComputedStyle(i).visibility !== 'hidden'))
       }
-      if (shots && !shotLegend && await page.evaluate(() => GymLegend.state() && GymLegend.state().live)) { shotLegend = true; await sleep(1800); await page.screenshot({ path: `${shots}/${tag}-6-legend.png` }) }
-      const gs = await page.evaluate(() => GymLegend.state())
+      if (shots && !shotLegend && gs && gs.live) { shotLegend = true; await sleep(1800); await page.screenshot({ path: `${shots}/${tag}-6-legend.png` }) }
       if (gs && gs.live && first) {
         const a = await page.evaluate(() => GymLegend.answer(0))
         const sel = `#gc-root .gl-panel.bot .gl-choice[data-v="${a}"]`

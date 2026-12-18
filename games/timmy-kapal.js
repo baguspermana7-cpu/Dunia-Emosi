@@ -379,9 +379,26 @@
     if (!sceneIO) sceneIO = new IntersectionObserver(function (ents) { ents.forEach(function (e) { if (e.isIntersecting) { paintScene(e.target); sceneIO.unobserve(e.target) } }) }, { rootMargin: '300px 300px 300px 300px' })
     for (i = 0; i < els.length; i++) sceneIO.observe(els[i])
   }
+  // PRD-90 phase 5 (v66.6): the home picture's own sea moves (dunia-flow.js 'sea': swell lines and sun glints, masked
+  // by the picture so posts and hulls stay still). The canvas sits inside the sky layer, so it drifts with the picture;
+  // the layer's shade (::after) stays on top of both. A turn of the screen swaps the picture (it used to keep the
+  // first orientation's picture) and re-mounts the sea for it.
+  var homeFlow = null, homePort = null
+  function homeSea () {
+    var port = W.innerHeight > W.innerWidth
+    if (homePort === port && $('home-sky').style.background) return
+    homePort = port
+    $('home-sky').style.background = Art.scene('harbor-dawn')
+    try {
+      if (homeFlow) homeFlow.destroy()
+      homeFlow = null
+      var key = 'tk-scene/' + Art.SCENE_ART['harbor-dawn'] + (port ? '-port' : '-land'), sp = W.DuniaFlowSpots && W.DuniaFlowSpots[key]
+      if (sp && W.DuniaFlow) homeFlow = W.DuniaFlow.mount($('home-sky'), { spots: sp.spots, img: sp.img, pos: 'bottom', mask: Art.lib(key), z: 0 })
+    } catch (e) { homeFlow = null }
+  }
   function home () {
     show('scr-home')
-    $('home-sky').style.background = Art.scene('harbor-dawn')
+    homeSea()
     $('home-timmy').src = Art.src('char/timmy')
     document.querySelectorAll('#home-px .gull').forEach(function (g) { if (!g.getAttribute('src')) g.src = Art.lib('tk-legend/seagull-3') })
     // owner logo sprite replaces the drawn logo once it exists (tk-key/logo)
@@ -425,7 +442,7 @@
     tap('car-prev', function () { step(-1) }); tap('car-next', function () { step(1) })
     var raf = 0
     tr.addEventListener('scroll', function () { cancelAnimationFrame(raf); raf = requestAnimationFrame(paintCar) }, { passive: true })
-    addEventListener('resize', function () { if (document.body.getAttribute('data-scr') === 'scr-home') paintCar() })
+    addEventListener('resize', function () { if (document.body.getAttribute('data-scr') === 'scr-home') { homeSea(); paintCar() } })
   }
   function paintCar () {
     var tr = $('carousel'), c = tr && tr.querySelector('.sc'); if (!c) return
@@ -1458,6 +1475,7 @@
     // save migration check: load(raw save object) runs the same fill + migrate as a real start
     load: function (raw) { S = migrate(fill(JSON.parse(JSON.stringify(raw)))); save(); return JSON.parse(JSON.stringify(S)) },
     map: function (wid) { worldMap(wid || 'titanic'); return 'ok' },
+    homeFlow: function () { return homeFlow },   // PRD-90 gate W13: the home sea layer (null without WebGL)
     room: function (tab, sel) { room(tab || 'kapal', sel); return 'ok' },
     // world-select sea chart: unlock status (open / done / next / Timmy's spot) and the view controller
     atlas: function () { var G = atlasG(), r = atlasNow(); return r && { open: Object.keys(r.open).sort(), done: Object.keys(r.done).sort(), need: r.need, fragments: r.fragments, saved: S.atlas && S.atlas.open.slice(), here: atlasHere(G, r), next: TKAtlas.next(G, r, S.last && S.last.w) } },
