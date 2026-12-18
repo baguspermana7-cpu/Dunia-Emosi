@@ -2,7 +2,7 @@
 
 Status: 81a dibangun (2026-12-12). 81b (Paket Kartu, Buku Kartu, Tim Buatanku) dibangun v66.0i (2026-12-16, bagian 19).
 Meja TCG, kartu langka, paket tersegel, nama jurus dua bahasa, tab wilayah, cari dan favorit: v66.0j (bagian 20).
-Turnamen 4 anak dan main lewat dua perangkat (81c) masih rancangan.
+Turnamen 4 anak (81c) dibangun v66.5 (2026-12-19, bagian 10). Main lewat dua perangkat tidak dibangun (alasan di bagian 10).
 Pemilik: anak 5-8 tahun, dimainkan sendiri atau berdua di satu HP/tablet.
 
 Tanda: **[ANAK]** = bagian yang dilihat anak. Angka yang ditulis di sini adalah angka di kode. Kalau kode berubah,
@@ -297,7 +297,23 @@ koleksi dan tim buatan sendiri tidak menambah angka apa pun. Tidak ada kartu lan
 
 ## 10. Lawan Teman dan turnamen (81c)
 - Lawan Teman di satu layar: **dibangun** di 81a (bagian 3.3).
-- Turnamen 4 anak dan main lewat dua perangkat: nanti.
+- Turnamen 4 anak di satu perangkat: **dibangun** v66.5 (2026-12-19).
+  - Masuk dari Lawan Teman: pilihan "Duel 2 pemain | Turnamen 4 pemain" di atas layar nama.
+  - Layar nama: 4 pemain, masing-masing nama dan wajah. Nama yang sama dua kali diberi nomor kursinya.
+  - Bagan: Semifinal 1 (pemain 1 lawan 2), Semifinal 2 (3 lawan 4), lalu Final para pemenang. Pertandingan berikutnya
+    diberi bingkai emas; tombol "Mulai Semifinal 1" dan seterusnya.
+  - Satu pertandingan = satu duel Lawan Teman biasa antara dua pemain itu (pilih tim masing-masing, duel, pita hasil).
+    Pemenang naik sendiri, lalu layar kembali ke bagan.
+  - Seri: pertandingan itu diulang (turnamen butuh pemenang). Kembali dari pilih tim: pertandingan belum dimainkan.
+  - Muat ulang di tengah duel: "Lanjutkan duel" melanjutkannya dan hasilnya tetap masuk bagan.
+  - Juara: pelat merah lak dengan bingkai emas, wajah bermahkota, "Juara: nama". Tombol "Turnamen baru".
+  - Nama Lawan Teman yang tersimpan tidak ikut berubah.
+  - Bagan adalah modul murni `games/data/gc-cup.js` (tidak mengubah data yang diberikan). Simpanan yang rusak dibuang.
+  - Gate: `tools/test-gc-cup.mjs` (C1-C4, 2.000 turnamen acak) dan `tools/qa-prd81c-cup.mjs` (T1-T7, ketukan nyata,
+    5 ukuran layar).
+- Main lewat dua perangkat: **tidak dibangun.** Dua perangkat butuh jalur jaringan di antara keduanya (server
+  pensinyalan atau relay). Aplikasi ini tanpa server dan tanpa layanan berbayar, jadi fitur ini ditunda sampai ada
+  keputusan pemilik soal server.
 
 ## 11. Hukum (gate)
 

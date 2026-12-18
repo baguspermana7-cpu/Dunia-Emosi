@@ -26,6 +26,8 @@ echo "== Duel Kartu engine: fair rules, evolution, balance, 2,000-seed correctne
 SIM=800 node tools/test-gym-card-engine.mjs   # release run: SIM=4000
 echo "== Duel Kartu tactic cards + Jurus Pamungkas: conditions, Batu Evolusi, deck rules, 2,000 random decks, comeback, meta triangle, type balance, gym bands (PRD-92 C1-C5, P1-P4, D1-D2, F1, M1-M3)"
 node tools/test-prd92-engine.mjs
+echo "== Duel Kartu 81c bracket: semis then final, draw replays, immutable, 2000 random cups (PRD-81c C1-C4)"
+node tools/test-gc-cup.mjs
 echo "== no picture carries an image generator's corner star (2026-12-18: 37 backgrounds had one)"
 python3 tools/test-no-watermark.py
 echo "== Buku Kartu species list matches POKEMON_DB in game.js (PRD-81b)"
@@ -337,6 +339,8 @@ if [ "${CI_SMOKE:-}" = "1" ]; then
   run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd81-gym-card.mjs
   echo "== Duel Kartu 81b: Buku Kartu (every species), Paket Kartu after a won gym, Tim Buatanku, 4 sizes (PRD-81b B1-B7)"
   run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd81b-album.mjs
+  echo "== Duel Kartu 81c Turnamen 4 anak: names, bracket, a cup match is Lawan Teman, draw replays, reload resumes, champion, 5 sizes (PRD-81c T1-T7)"
+  run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd81c-cup.mjs
   echo "== Duel Kartu material 87a: tokens, no violet/navy/neon/white ring, no hover, no endless shadow/filter animation, layer budget, layout within 6 px (PRD-87 M1-M5, M10-M13, M15)"
   run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd87-material.mjs
   echo "== flowing painted water: spots on painted water, flows down, 10 techniques each real, soft edges, pool depth, no violet, reduced motion, no WebGL, Duel Kartu vs Misty (PRD-90 W1-W10)"

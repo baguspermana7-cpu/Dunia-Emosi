@@ -100,7 +100,13 @@
     { id: 'hop', src: '../assets/Pokemon/trainer/hop.webp' }, { id: 'goh', src: '../assets/Pokemon/trainer/goh.webp' }]
   var AV_DEF = ['player', 'ash']
   function avatar (id) { return AVATARS.filter(function (a) { return a.id === id })[0] || AVATARS[0] }
+  // PRD-81c Turnamen 4 anak: the bracket is games/data/gc-cup.js (pure); the save keeps it and drops a broken one.
+  // While a cup match is on, Lawan Teman reads that match's two players here, and the saved Lawan Teman names stay
+  function cupNow () { var c = S.save && S.save.cup; return c && W.GCCup && W.GCCup.valid(c) ? c : null }
+  function cupPlaying () { var c = cupNow(); return c && c.playing != null ? c : null }
   function pvpCfg () {
+    var cp = cupPlaying()
+    if (cp) { var pr = W.GCCup.pair(cp, cp.playing); return { names: [pr[0].name, pr[1].name], av: [pr[0].av, pr[1].av], cup: true } }
     var c = S.save.pvp
     if (!c || !Array.isArray(c.names) || !Array.isArray(c.av)) c = S.save.pvp = { names: ['Pemain 1', 'Pemain 2'], av: AV_DEF.slice() }
     // a face saved before the girl faces were removed falls back to that seat's default
@@ -148,6 +154,7 @@
     try { s = JSON.parse(W.avatarScopedGet ? W.avatarScopedGet(KEY, '') : localStorage.getItem(KEY)) } catch (e) { s = null }
     if (!s || typeof s !== 'object' || s.v !== 1) s = { v: 1, badges: {}, tut: 0, played: 0, battle: null }
     if (!s.badges || typeof s.badges !== 'object') s.badges = {}
+    if (s.cup && !(W.GCCup && W.GCCup.valid(s.cup))) s.cup = null
     if (s.battle && !(s.battle.st && s.battle.st.lib === 'gc' && s.battle.st.players && (s.battle.mode === 'pvp' || trainer(s.battle.tid)) && s.battle.st.players[0].evo)) s.battle = null   // pre-fair-rules saves are dropped
     return s
   }
@@ -752,7 +759,7 @@
     S.st = null; bgm(false); step = step || 'mode'
     var pv = S.mode === 'pvp', cfg = pvpCfg()
     if (step === 'names') {
-      S.root.innerHTML = '<div class="gc-screen" data-scr="names"><div class="gc-bar"><button type="button" class="gc-btn ghost" data-act="start-mode">Kembali</button><h2>Lawan Teman</h2></div>' +
+      S.root.innerHTML = '<div class="gc-screen" data-scr="names"><div class="gc-bar"><button type="button" class="gc-btn ghost" data-act="start-mode">Kembali</button><h2>Lawan Teman</h2></div>' + cupSwitch(false) +
         '<div class="gc-names">' + [0, 1].map(function (pi) {
           return '<section class="gc-pl gc-pl' + pi + '"><label class="gc-pl-h" for="gc-nm-' + pi + '">Pemain ' + (pi + 1) + '</label>' +
             '<input id="gc-nm-' + pi + '" class="gc-nm" type="text" maxlength="12" autocomplete="off" enterkeyhint="done" value="' + esc(cfg.names[pi]) + '">' +
@@ -780,6 +787,65 @@
       (S.save.battle ? '<div class="gc-dock" style="position:static"><button type="button" class="gc-btn" data-act="resume">Lanjutkan duel ' + esc(S.save.battle.mode === 'pvp' ? 'Lawan Teman' : 'melawan ' + trainer(S.save.battle.tid).name) + '</button></div>' : '') +
       '<div class="gc-mode-list">' + modePanels(pk) + albumPanel() + '</div>' +
       '</div>'
+    fitText(S.root)
+  }
+  /* ── PRD-81c Turnamen 4 anak ─────────────────────────────────────────────────────────────────────────────── */
+  var CUP_AV = ['player', 'ash', 'brock', 'hop']
+  var CUP_STAGE = ['Semifinal 1', 'Semifinal 2', 'Final']
+  function cupSwitch (cup) {
+    return '<div class="gc-cupsw" role="radiogroup" aria-label="Jenis Lawan Teman">' +
+      '<button type="button" class="gc-cupsw-b' + (cup ? '' : ' on') + '" role="radio" aria-checked="' + !cup + '" data-act="pvp">Duel 2 pemain</button>' +
+      '<button type="button" class="gc-cupsw-b' + (cup ? ' on' : '') + '" role="radio" aria-checked="' + cup + '" data-act="cup">Turnamen 4 pemain</button></div>'
+  }
+  function cupDraft () {
+    var c = cupNow()
+    if (!S.cupDraft) S.cupDraft = c ? c.players.map(function (p) { return { name: p.name, av: p.av } }) : [0, 1, 2, 3].map(function (i) { return { name: 'Pemain ' + (i + 1), av: CUP_AV[i] } })
+    return S.cupDraft
+  }
+  function readCupNames () {
+    var d = cupDraft()
+    d.forEach(function (p, i) { var el = S.root.querySelector('#gc-cnm-' + i); if (el) p.name = cleanName(el.value, 'Pemain ' + (i + 1)) })
+    // the same name twice makes the bracket unreadable: the later one gets its seat number
+    d.forEach(function (p, i) { for (var j = 0; j < i; j++) if (d[j].name.toLowerCase() === p.name.toLowerCase()) p.name = cleanName(p.name.slice(0, 10) + ' ' + (i + 1), 'Pemain ' + (i + 1)) })
+  }
+  function faceImg (id) { var src = avatar(id).src, f = faceFit(src); return '<img alt="" class="' + f.cls + '" style="' + f.css + '" src="' + esc(src) + '">' }
+  function showCupNames () {
+    S.st = null; bgm(false); S.mode = 'pvp'
+    var d = cupDraft()
+    S.root.innerHTML = '<div class="gc-screen" data-scr="cup-names"><div class="gc-bar"><button type="button" class="gc-btn ghost" data-act="start-mode">Kembali</button><h2>Turnamen</h2></div>' + cupSwitch(true) +
+      '<div class="gc-names gc-names4">' + d.map(function (p, pi) {
+        return '<section class="gc-pl gc-pl' + pi + '"><label class="gc-pl-h" for="gc-cnm-' + pi + '">Pemain ' + (pi + 1) + '</label>' +
+          '<input id="gc-cnm-' + pi + '" class="gc-nm" type="text" maxlength="12" autocomplete="off" enterkeyhint="done" value="' + esc(p.name) + '">' +
+          '<div class="gc-avs" role="radiogroup" aria-label="Wajah Pemain ' + (pi + 1) + '">' + AVATARS.map(function (a) {
+            var on = p.av === a.id
+            return '<button type="button" class="gc-av' + (on ? ' on' : '') + '" role="radio" aria-checked="' + on + '" aria-label="Wajah ' + esc(a.id) + '" data-act="cup-av" data-p="' + pi + '" data-av="' + a.id + '">' + faceImg(a.id) + '</button>'
+          }).join('') + '</div></section>'
+      }).join('') + '</div>' +
+      '<div class="gc-dock"><button type="button" class="gc-btn" data-act="cup-go">Buat bagan</button></div></div>'
+    fitText(S.root)
+  }
+  function showCup () {
+    var c = cupNow(); if (!c) return showCupNames()
+    S.st = null; bgm(false); S.mode = 'pvp'
+    var nx = W.GCCup.next(c), champ = c.champ != null ? c.players[c.champ] : null
+    var tick = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+    var row = function (pi, w) {
+      if (pi == null) return '<div class="gc-cup-p tbd"><span class="gc-cup-face"></span><b>Menunggu pemenang</b></div>'
+      var st = w == null ? '' : (w === pi ? ' win' : ' out')
+      return '<div class="gc-cup-p' + st + '"><span class="gc-cup-face">' + faceImg(c.players[pi].av) + '</span><b>' + esc(c.players[pi].name) + '</b>' +
+        (st === ' win' ? '<i class="gc-cup-tick" role="img" aria-label="menang">' + tick + '</i>' : '') + '</div>'
+    }
+    var match = function (i) {
+      var m = c.m[i]
+      return '<section class="gc-cup-m' + (i === 2 ? ' fin' : '') + (i === nx ? ' now' : '') + '" aria-label="' + CUP_STAGE[i] + (i === nx ? ', berikutnya' : '') + '"><h3>' + CUP_STAGE[i] + '</h3>' + row(m.a, m.w) + '<span class="gc-cup-vs" aria-hidden="true">VS</span>' + row(m.b, m.w) + '</section>'
+    }
+    var resume = c.playing != null && S.save.battle && S.save.battle.mode === 'pvp'
+    var crown = '<svg class="gc-cup-crown" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l4.5 3.5L12 4l4.5 7.5L21 8l-2 11H5z"/></svg>'
+    var dock = champ ? '<button type="button" class="gc-btn" data-act="cup-new">Turnamen baru</button>'
+      : '<button type="button" class="gc-btn" data-act="' + (resume ? 'resume' : 'cup-play') + '">' + (resume ? 'Lanjutkan pertandingan' : 'Mulai ' + CUP_STAGE[nx]) + '</button>'
+    S.root.innerHTML = '<div class="gc-screen" data-scr="cup"><div class="gc-bar"><button type="button" class="gc-btn ghost" data-act="start-mode">Kembali</button><h2>Turnamen</h2></div>' +
+      (champ ? '<div class="gc-cup-champ" role="status"><span class="gc-cup-face big">' + crown + '<span class="gc-cup-ring">' + faceImg(champ.av) + '</span></span><b>Juara: ' + esc(champ.name) + '</b></div>' : '') +
+      '<div class="gc-cup">' + match(0) + match(1) + match(2) + '</div><div class="gc-dock">' + dock + '</div></div>'
     fitText(S.root)
   }
   // owner 2026-12-12 "nggak seperti game AAA": the two modes are poster panels with art, not list rows
@@ -1169,9 +1235,15 @@
       store(); return showStart(S.mineFrom || 'team')
     }
     if (act === 'start-mode' || act === 'start-back') return showStart('mode')
-    if (act === 'start-names') return showStart('names')
+    // back from a cup match's team pick: the match is not played, it stays next in the bracket
+    if (act === 'start-names') { var cq = cupPlaying(); if (cq) { S.save.cup = W.GCCup.record(cq, cq.playing, null); store(); return showCup() } return showStart('names') }
     if (act === 'adv') { S.mode = 'adv'; return showStart('team') }
-    if (act === 'pvp') { S.mode = 'pvp'; return showStart('names') }
+    if (act === 'pvp') { var cz = cupPlaying(); if (cz) { S.save.cup = W.GCCup.record(cz, cz.playing, null); store() } S.mode = 'pvp'; return showStart('names') }
+    if (act === 'cup') { var cc = cupNow(); return cc && cc.champ == null ? showCup() : showCupNames() }
+    if (act === 'cup-av') { readCupNames(); cupDraft()[+b.getAttribute('data-p')].av = b.getAttribute('data-av'); return showCupNames() }
+    if (act === 'cup-go') { readCupNames(); S.save.cup = W.GCCup.create(cupDraft()); S.cupDraft = null; store(); return showCup() }
+    if (act === 'cup-play') { var c0 = cupNow(); if (!c0 || W.GCCup.next(c0) < 0) return showCup(); S.save.cup = W.GCCup.start(c0, W.GCCup.next(c0)); store(); S.mode = 'pvp'; return showStart('team') }
+    if (act === 'cup-new') { S.cupDraft = null; cupDraft(); S.save.cup = null; store(); return showCupNames() }
     if (act === 'av') { readNames(); pvpCfg().av[+b.getAttribute('data-p')] = b.getAttribute('data-av'); store(); return showStart('names') }
     if (act === 'names-next') { readNames(); store(); return showStart('team') }
     if (act === 'pvp-go') return startDuel(null, false, 'pvp')
@@ -1182,7 +1254,7 @@
     if (act === 'gym') { var t = trainer(b.getAttribute('data-tid')); if (!t || !unlocked(t)) return; return showVs(t.id) }
     if (act === 'start') return startDuel(b.getAttribute('data-tid'), false)
     if (act === 'again') return startDuel(S.tid, false, S.mode)
-    if (act === 'quit') { store(); return S.mode === 'pvp' ? showStart('mode') : showList() }
+    if (act === 'quit') { store(); return S.mode === 'pvp' ? (cupPlaying() ? showCup() : showStart('mode')) : showList() }
     if (act === 'close') { var ov = b.closest('.gc-over'); if (ov && ov.__close) return ov.__close(); if (ov) ov.remove(); return }
     if (!S.st || S.busy) return
     if (S.mode === 'pvp') { var seat = seatOf(b); if (seat !== null && seat !== S.st.active) return } else if (S.st.active !== S.view) return
@@ -1823,6 +1895,9 @@
       S.save.badges[S.tid] = Math.max(S.save.badges[S.tid] || 0, starsN)
       S.prize = reward(S.tid)   // PRD-81b: 3 cards from the beaten gym's team, opened after the celebration
     }
+    // PRD-81c: a cup match's winner moves on; a draw is played again (a cup needs a winner)
+    var cupC = pvp ? cupPlaying() : null, cupLine = ''
+    if (cupC) { var ci = cupC.playing; S.save.cup = W.GCCup.record(cupC, ci, w); cupLine = w === null ? 'Seri: pertandingan ini diulang' : (ci === 2 ? 'Juara turnamen!' : CUP_STAGE[ci] + ' selesai') }
     S.save.battle = null; store()
     var head = w === null ? 'Seri!' : esc(fin.rows[w].name) + ' menang!'
     // owner 2026-12-18 "banner besar pemenangnya player berapa nggak kelihatan": the winner was a 22 px line in a small
@@ -1840,6 +1915,7 @@
         return '<div class="gc-trow' + (i === w ? ' win' : '') + '"><b>' + esc(r.name) + '</b><span>LP ' + r.lp + ' + bonus ' + r.bonus + '</span><strong>' + r.total + '</strong></div>'
       }).join('') + '</div>' +
       (starsN ? '<div class="gc-muted">Lencana kartu ' + esc(t.name) + '</div><div class="gc-stars">' + stars(starsN, 3) + '</div>' : '') +
+      (cupLine ? '<div class="gc-cup-line">' + esc(cupLine) + '</div>' : '') +
       legendLine() + '<div class="gc-final-bar" aria-hidden="true"><i></i></div></div>')
     if (!reduced()) {
       for (var i = 0; i < 28; i++) {
@@ -1851,7 +1927,7 @@
     var bar = ov.querySelector('.gc-final-bar i')
     if (bar) anim(bar, [{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], CELEBRATE_MS, 'linear')
     // the same finished duel is still the one on screen (a new duel or the start screen replaces S.st)
-    setTimeout(function () { if (S.root && S.st === st) { if (S.prize) showPack(); else showStart('mode') } }, CELEBRATE_MS)
+    setTimeout(function () { if (S.root && S.st === st) { if (S.prize) showPack(); else if (cupC) showCup(); else showStart('mode') } }, CELEBRATE_MS)
   }
 
   /* ── open ────────────────────────────────────────────────────────────── */
