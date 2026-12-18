@@ -147,6 +147,8 @@
       return [{ transform: 'translate(' + x + 'px,' + (-r.height * .7) + 'px) scale(.6)', opacity: 0 }, { transform: 'translate(' + x + 'px,' + (-r.height * .3) + 'px) scale(1)', opacity: 1, offset: .3 }, { transform: 'translate(' + x + 'px,' + r.height * .55 + 'px) scale(.8)', opacity: 0 }]
     }, 900)
     if (kind === 'mirror') return ring(el, 'mirror', 1000)
+    // PRD-92 Jurus Pamungkas: a gold ring and embers rising off the jagoan
+    if (kind === 'finale') return Promise.all([ring(el, 'finale', 1200), effect('boost', el)])
     if (kind === 'stone') return Promise.all([ring(el, 'stone', 1100), burst(el, 'shard', 12, function (i, n, r) {
       var a = i / n * Math.PI * 2, d = Math.max(r.width, r.height) * .7
       return [{ transform: 'translate(' + Math.cos(a) * d * .15 + 'px,' + Math.sin(a) * d * .15 + 'px) scale(1) rotate(0deg)', opacity: 1 }, { transform: 'translate(' + Math.cos(a) * d + 'px,' + Math.sin(a) * d + 'px) scale(.3) rotate(' + (i % 2 ? 200 : -200) + 'deg)', opacity: 0 }]

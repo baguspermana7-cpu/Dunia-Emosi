@@ -21,7 +21,12 @@
  * same order; who starts is a coin. No field, weather, combo, boost, signature or skip cards change a number.
  *
  * Phases: 'turn' (play cards / attack / end) · 'challenge' (attack question open) ·
- *         'typequiz' (Tebak Tipe question open) · 'weather' (Ubah Cuaca: pick one) · 'over'.
+ *         'typequiz' (Tebak Tipe question open) · 'weather' (Ubah Cuaca: pick one) ·
+ *         'finale' (Jurus Pamungkas: FIN_Q quick questions in a row) · 'over'.
+ *
+ * PRD-92 Jurus Pamungkas: once per duel per side, when the side's LP is FIN_LP or less AND the other side leads by
+ * FIN_GAP or more. FIN_Q questions in a row; all right = a hit of FIN_ALL, fewer = FIN_EACH per right answer.
+ * No Bintang cost, a held (sideways) jagoan cannot use it, a shield absorbs it like an attack, the turn ends.
  * ==========================================================================*/
 (function () {
   'use strict'
@@ -58,7 +63,8 @@
 
   var RULES = { HAND_START: 5, HAND_LIMIT: 7, STAR_MAX: 4, STAR_AUTO: 1, SUPPORT_PER_TURN: 2, LP: 44, WRONG_DMG: 1,
     SPEED_FAST_MS: 4000, SPEED_OK_MS: 8000, SPEED_FAST: 2, SPEED_OK: 1, TYPE_BONUS: 1, TYPE_WEAK: 0, TYPE_IMMUNE: 0,
-    SWAP_STAR: 1, MAX_TURNS: 30, SHIELD_TURNS: 2, EVO_RIGHTS: 1, EVO_MAX: 2, EVO_HP: 3, EVO_DMG: 1 }
+    SWAP_STAR: 1, MAX_TURNS: 30, SHIELD_TURNS: 2, EVO_RIGHTS: 1, EVO_MAX: 2, EVO_HP: 3, EVO_DMG: 1,
+    FIN_LP: 10, FIN_GAP: 15, FIN_Q: 3, FIN_ALL: 10, FIN_EACH: 3 }
   // the computer's answer accuracy and answer time range (ms) per level; the child's own time comes from the tap
   var LEVELS = { pemula: { acc: 0.6, ms: [5500, 10500], sup: 0.6 }, penantang: { acc: 0.7, ms: [4000, 9000], sup: 1 }, juara: { acc: 0.74, ms: [3500, 8000], sup: 1 } }
   function speedBonus (ms) {
@@ -222,6 +228,21 @@
   }
 
   /* ── legality ────────────────────────────────────────────────────────── */
+  // Jurus Pamungkas: why the active side cannot use it now (null = it can)
+  function finaleWhy (st) {
+    if (st.phase !== 'turn') return 'answerFirst'
+    var P = st.players[st.active], O = st.players[1 - st.active]
+    if (P.finUsed) return 'finUsed'
+    if (!P.active) return 'noMon'
+    if (!O.active) return 'noTarget'
+    if (P.lp > RULES.FIN_LP || O.lp - P.lp < RULES.FIN_GAP) return 'finNotYet'
+    var hc = stat(P.active).cond
+    if (stat(P.active).stun > 0) return 'stunned'
+    if (hc === 'para') return 'paralyzed'
+    if (hc === 'seal') return 'sealed'
+    if (hc === 'sleep') return 'asleep'
+    return null
+  }
   function check (st, cmd) {
     if (st.phase === 'over') return 'gameOver'
     var P = st.players[st.active], O = st.players[1 - st.active]
@@ -230,10 +251,12 @@
     if (st.phase === 'typequiz') return cmd.type === 'typeAnswer' ? null : 'answerFirst'
     if (st.phase === 'weather') return (cmd.type === 'pickWeather' && C.WEATHER[cmd.kind]) ? null : 'pickWeatherFirst'
     if (st.phase === 'wake') return cmd.type === 'wake' ? null : 'answerFirst'
+    if (st.phase === 'finale') return cmd.type === 'finAnswer' ? null : 'answerFirst'
     if (st.phase === 'promote') return (cmd.type === 'promote' && P.hand.indexOf(cmd.card) >= 0 && cat(st, cmd.card) === 'mon') ? null : 'chooseFirst'
-    if (cmd.type === 'answer' || cmd.type === 'typeAnswer' || cmd.type === 'pickWeather' || cmd.type === 'promote' || cmd.type === 'wake') return 'noQuestion'
+    if (cmd.type === 'answer' || cmd.type === 'typeAnswer' || cmd.type === 'pickWeather' || cmd.type === 'promote' || cmd.type === 'wake' || cmd.type === 'finAnswer') return 'noQuestion'
     var inHand = cmd.card && P.hand.indexOf(cmd.card) >= 0
     switch (cmd.type) {
+      case 'finale': return finaleWhy(st)
       case 'playMon':
         if (!inHand || cat(st, cmd.card) !== 'mon') return 'notAMon'
         if (!P.active) return null
@@ -460,6 +483,11 @@
       var cond = COND_OF[def(st, P.active.inst).type] || 'wet'
       if (!condBlock(O.active, cond)) setCond(st, 1 - pi, cond, 0, ev, 'attack')
     }
+    afterHit(st, pi, ev)
+  }
+  // after a hit (attack or Jurus Pamungkas): K.O., the K.O. card, the win, the next turn
+  function afterHit (st, pi, ev) {
+    var P = st.players[pi], O = st.players[1 - pi]
     if (O.active.hp === 0) {
       var ko = O.active.inst
       O.discard.push(ko); O.active = null; delete O.evo[ko]   // a fainted jagoan comes back (Bangkit) in its first form
@@ -468,6 +496,23 @@
     }
     if (O.lp <= 0) return finish(st, ev, pi, 'lp')
     endTurn(st, ev)
+  }
+  function finaleAnswer (st, correct, ev) {
+    var pi = st.active, P = st.players[pi], O = st.players[1 - pi], F = st.pending
+    F.n++; F.marks.push(!!correct); if (correct) { F.right++; P.right++ } else P.wrong++
+    ev.push({ t: 'finQ', p: pi, n: F.n, of: RULES.FIN_Q, correct: !!correct, right: F.right })
+    if (F.n < RULES.FIN_Q) return
+    st.pending = null; st.phase = 'turn'
+    var dmg = F.right === RULES.FIN_Q ? RULES.FIN_ALL : F.right * RULES.FIN_EACH, raw = dmg
+    var DS = O.active.status, absorbed = 0
+    if (DS.shield > 0 && dmg > 0) { absorbed = Math.min(DS.shield, dmg); dmg -= absorbed; DS.shield = 0; DS.shieldT = 0 }
+    var before = O.active.hp
+    O.active.hp = Math.max(0, O.active.hp - dmg)
+    O.lp = Math.max(0, O.lp - dmg)
+    ev.push({ t: 'attack', p: pi, card: P.active.inst, attack: -1, name: 'Jurus Pamungkas', correct: F.right > 0, glancing: F.right === 0,
+      finisher: true, finale: true, right: F.right, raw: raw, breakdown: { superEff: false, speed: F.right === RULES.FIN_Q ? 2 : 0 },
+      dmg: dmg, absorbed: absorbed, hpBefore: before, hpAfter: O.active.hp, target: O.active.inst, lp: O.lp, combo: P.combo, star: P.active.star })
+    afterHit(st, pi, ev)
   }
 
   function exec (st, cmd, ev) {
@@ -547,6 +592,10 @@
         st.pending = { attack: cmd.attack }; st.phase = 'challenge'
         ev.push({ t: 'challenge', p: pi, attack: cmd.attack, preview: preview(st, cmd.attack) }); return
       case 'answer': return resolveAttack(st, !!cmd.correct, cmd.ms, ev)
+      case 'finale':
+        P.finUsed = true; st.phase = 'finale'; st.pending = { finale: true, n: 0, right: 0, marks: [] }
+        ev.push({ t: 'finale', p: pi, card: P.active.inst, of: RULES.FIN_Q }); return
+      case 'finAnswer': return finaleAnswer(st, !!cmd.correct, ev)
       case 'wake':
         st.phase = 'turn'
         ev.push({ t: 'wake', p: pi, correct: !!cmd.correct })
@@ -576,10 +625,12 @@
     if (st.phase === 'challenge') return [{ type: 'answer', correct: true, ms: 3000, p: p }, { type: 'answer', correct: false, ms: 3000, p: p }]
     if (st.phase === 'typequiz') return [{ type: 'typeAnswer', correct: true, p: p }, { type: 'typeAnswer', correct: false, p: p }]
     if (st.phase === 'wake') return [{ type: 'wake', correct: true, p: p }, { type: 'wake', correct: false, p: p }]
+    if (st.phase === 'finale') return [{ type: 'finAnswer', correct: true, p: p }, { type: 'finAnswer', correct: false, p: p }]
     if (st.phase === 'weather') return Object.keys(C.WEATHER).map(function (k) { return { type: 'pickWeather', kind: k, p: p } })
     if (st.phase === 'promote') return P.hand.filter(function (c) { return cat(st, c) === 'mon' }).map(function (c) { return { type: 'promote', card: c, p: p } })
     P.hand.forEach(function (c) { tryCmd({ type: 'playMon', card: c }); tryCmd({ type: 'playSup', card: c }) })
     if (P.active) def(st, P.active.inst).attacks.forEach(function (_, i) { tryCmd({ type: 'attack', attack: i }) })
+    tryCmd({ type: 'finale' })
     tryCmd({ type: 'endTurn' })
     return out
   }
@@ -646,11 +697,26 @@
     if (st.phase === 'challenge') { var ok = rand(st) < a; return { type: 'answer', correct: ok, ms: Math.round(R[0] + rand(st) * (R[1] - R[0])), p: p } }
     if (st.phase === 'typequiz') return { type: 'typeAnswer', correct: rand(st) < a, p: p }
     if (st.phase === 'wake') return { type: 'wake', correct: rand(st) < a, p: p }
+    if (st.phase === 'finale') return { type: 'finAnswer', correct: rand(st) < a, p: p }
     if (st.phase === 'weather') return { type: 'pickWeather', kind: bestWeather(st, p), p: p }
     if (st.phase === 'promote') return L[0]   // the first jagoan in hand: the same one the old automatic rule sent in
     var pick = function (t, f) { return L.filter(function (c) { return c.type === t && (!f || f(c)) })[0] }
     if (!P.active) return pick('playMon') || { type: 'endTurn', p: p }
     var sup = aiSupport(st, level, L); if (sup) return sup
+    // Jurus Pamungkas (the same rule for every level and for the child): take it when its expected hit at this accuracy
+    // is at least the best attack's now, or when no attack is possible; it stays open for a later turn otherwise.
+    // Expected hit: all FIN_Q right (a^3) = FIN_ALL, otherwise FIN_EACH per right answer -> FIN_EACH*(3a - 3a^3) + FIN_ALL*a^3
+    var fin = pick('finale')
+    if (fin) {
+      var finEV = RULES.FIN_EACH * (RULES.FIN_Q * a - RULES.FIN_Q * a * a * a) + RULES.FIN_ALL * a * a * a, atkEV = -1
+      L.forEach(function (c) {
+        if (c.type !== 'attack') return
+        var pv = preview(st, c.attack)
+        if (O.active && pv.rightOk >= O.active.hp) atkEV = 99   // a plain attack K.O.s now
+        atkEV = Math.max(atkEV, a * pv.rightOk + (1 - a) * pv.glance)
+      })
+      if (finEV >= atkEV) return fin
+    }
     if (level === 'juara' && O.active && strongVs(st, P.active.inst, O.active.inst) < 1) {
       var sw = pick('playMon', function (c) { return strongVs(st, c.card, O.active.inst) > 1 })
       if (sw) return sw
@@ -667,7 +733,7 @@
     return { type: 'endTurn', p: p }
   }
 
-  W.GCEngine = { COND_OF: COND_OF, COND_T: COND_T, held: held, RULES: RULES, LEVELS: LEVELS, speedBonus: speedBonus, formOf: formOf, evoMax: evoMax, why: check, stat: stat, create: create, apply: apply, legal: legal, ai: ai,
+  W.GCEngine = { finaleWhy: finaleWhy, COND_OF: COND_OF, COND_T: COND_T, held: held, RULES: RULES, LEVELS: LEVELS, speedBonus: speedBonus, formOf: formOf, evoMax: evoMax, why: check, stat: stat, create: create, apply: apply, legal: legal, ai: ai,
     preview: preview, def: def, fieldDef: fieldDef, fieldMod: fieldMod,
     hash: function (st) { var s = JSON.stringify([st.players, st.turn, st.active, st.phase, st.winner, st.rng, st.weather]); var h = 2166136261; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) } return (h >>> 0).toString(16) } }
   if (typeof module !== 'undefined' && module.exports) module.exports = W.GCEngine

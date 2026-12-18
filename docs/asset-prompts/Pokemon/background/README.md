@@ -20,6 +20,11 @@ Generated from Bulbapedia's `List of cities and towns` page on 2026-04-25.
 - Final output target is WebP under `60 KB` per image when possible while keeping HD readability.
 - Prompts use anime-colouring, particle-rich, modern Pokemon XYZ-inspired background styling.
 - Prompts avoid characters, Pokemon, text, logos, and watermarks.
+- A prompt cannot stop the generator's own mark: pictures saved from the Gemini app carry a light four-point star in
+  the bottom-right corner. 2026-12-18: 37 shipped backgrounds still had it (every `Gym pokemon` painting, the g13b
+  sets, `bg-arena-*`, `bg-landing-*`). Remove it before committing (inpaint on a flat corner, a patch cloned from the
+  side on grass or leaves) and keep the file size. `python3 tools/test-no-watermark.py` (in CI) fails on any picture
+  of 400 px or more that still has the star.
 
 ## Google Imagen Batch Commands
 

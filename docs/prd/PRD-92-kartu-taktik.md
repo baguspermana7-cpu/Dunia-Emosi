@@ -122,12 +122,21 @@ Jumlahnya 17 jenis kartu taktik.
 - Semua 17 kartu taktik langsung tersedia (tidak dikunci paket), supaya meta tidak bergantung pada keberuntungan
   paket.
 
-### 4.2 Jurus Pamungkas (belum dibangun)
+### 4.2 Jurus Pamungkas (dibangun v66.2)
 
-- Muncul sekali per duel, ketika LP pemain tinggal 15 atau kurang **dan** lawan memimpin minimal 10 LP.
-- Rangkaian 3 soal cepat: 3 benar = pukulan 10 (sama dengan pukulan terbaik biasa), kurang dari 3 = 3 per jawaban
-  benar. Komputer mendapatkannya dengan syarat yang sama.
-- Ditunda ke rilis berikutnya; harus melewati M1 dan M3 lagi sebelum dikirim.
+- Terbuka sekali per duel untuk tiap sisi, ketika LP sisi itu tinggal **10 atau kurang** dan lawan unggul **minimal
+  15 LP** (`RULES.FIN_LP`, `FIN_GAP`). Jagoan yang miring (lumpuh, disegel, tidur) tidak bisa memakainya.
+- Tidak butuh Bintang. Muncul sebagai tombol merah tua bertepi emas di bawah jurus biasa (ketuk jagoanmu); pelatih
+  menunjuknya sebelum saran kartu.
+- 3 soal beruntun di panel merah tua dengan 3 titik (hijau benar, merah salah, cincin emas = soal sekarang).
+  3 benar = pukulan 10, kurang = 3 per jawaban benar. Perisai menahannya seperti serangan biasa. Giliran selesai.
+- Komputer memakai aturan yang sama: diambil saat nilai harapannya (`3(3a - 3a^3) + 10a^3`, a = ketepatan) paling
+  tidak sama dengan jurus terbaik saat itu, atau saat tidak ada jurus yang bisa dipakai; jurus biasa yang langsung
+  K.O. tetap didahulukan.
+- **Ambang diubah dari rancangan** (LP <= 15 dan selisih >= 10): dengan ambang itu Pamungkas muncul di 72 % duel dan
+  Kendali lawan Evolusi naik ke 66.7 % (batas M1 65 %), karena segel dan tidur Kendali memblokir Pamungkas Evolusi.
+  Diukur pada sampel yang sama: 15/10 = 66.7, 12/12 = 65.8, **10/15 = 63.8** (tanpa Pamungkas 63.7). Dengan 10/15
+  Pamungkas muncul di 38-41 % duel.
 
 ## 5. Efek (dibangun)
 
@@ -149,8 +158,8 @@ Jumlahnya 17 jenis kartu taktik.
 
 | Gate | Hukum |
 |---|---|
-| `tools/test-prd92-engine.mjs` (Node) | C1 tiap kondisi sesuai tabel (giliran, HP, Bintang, LP); C2 kebal sesudah kondisi tahan, slot tahan dan luka terpisah; C3 Cermin sekali; C4 Batu +1 tahap, berhenti di tahap 2, ditolak saat miring; C5 kondisi hanya dari jurus kuat + benar + cepat; D1 aturan dek dan dek siap pakai sah; D2 jagoan di posisi yang sama untuk dua dek berbeda, perintah sama = duel sama; F1 2000 duel dek acak sah tanpa perintah ilegal; M1 meta; M2 keseimbangan tipe; M3 band gym PRD-81 |
-| `tools/qa-prd92-tactics.mjs` (browser) | T1 kartu miring di dalam kotaknya di 5 ukuran; T2 jagoan miring tidak bisa menyerang dan alasannya tampil; T3 layar dek di 5 ukuran: 17 kartu, tombol 48 px, tanpa teks terpotong, tanpa geser samping, tanpa emoji; T4 aturan dek di UI dan duel membagikan dek yang disimpan; T5 soal bangun; T6 Segel: rantai, koin, LP berkurang; T7 reduced-motion |
+| `tools/test-prd92-engine.mjs` (Node) | C1 tiap kondisi sesuai tabel (giliran, HP, Bintang, LP); C2 kebal sesudah kondisi tahan, slot tahan dan luka terpisah; C3 Cermin sekali; C4 Batu +1 tahap, berhenti di tahap 2, ditolak saat miring; C5 kondisi hanya dari jurus kuat + benar + cepat; P1 Pamungkas hanya terbuka di LP <= 10 dengan lawan unggul >= 15, sekali, tidak saat miring; P2 3 benar = 10, kurang = 3 per benar, perisai menahan, giliran selesai; P3 komputer dengan aturan sama, K.O. biasa didahulukan; P4 muncul di 5-80 % duel dan pemakainya menang paling banyak 45 % (kesempatan bangkit, bukan tombol menang); D1 aturan dek dan dek siap pakai sah; D2 jagoan di posisi yang sama untuk dua dek berbeda, perintah sama = duel sama; F1 2000 duel dek acak sah tanpa perintah ilegal; M1 meta; M2 keseimbangan tipe; M3 band gym PRD-81 |
+| `tools/qa-prd92-tactics.mjs` (browser) | T1 kartu miring di dalam kotaknya di 5 ukuran; T2 jagoan miring tidak bisa menyerang dan alasannya tampil; T3 layar dek di 5 ukuran: 17 kartu, tombol 48 px, tanpa teks terpotong, tanpa geser samping, tanpa emoji; T4 aturan dek di UI dan duel membagikan dek yang disimpan; T5 soal bangun; T6 Segel: rantai, koin, LP berkurang; T7 reduced-motion; T8 Pamungkas di 5 ukuran: tersembunyi sebelum terbuka, tombol >= 48 px tanpa teks terpotong, 3 soal dengan 3 titik, 3 benar = -10 LP lawan, satu salah = -6, lalu habis; T9 komputer memakainya |
 
 ## 7. Batas yang jujur
 
@@ -176,3 +185,15 @@ Matriks meta (`test-prd92-engine` M1, 300 pasang duel per matchup, kedua sisi be
 - F1: 2000 duel dek acak sah: 0 perintah ilegal, 0 duel tak selesai.
 - Merah dulu: kedua gate gagal di v66.0k (mesin: tidak ada dek taktik; browser: 8 gagal). Mutasi "tanpa kebal
   sesudah segel" membuat C1 dan C2 gagal.
+
+## 9. Hasil Jurus Pamungkas (v66.2, 2026-12-18)
+
+- `test-prd92-engine` 29/29: P1-P4 hijau; Pamungkas muncul di 37.8 % dari 600 duel, pukulan rata-rata 7.08, pemakainya
+  menang 8.8 % (P4 kini memakai aliran tim acak sendiri supaya M1/M2 melihat tim yang sama seperti tanpa P4).
+- Meta (M1) dengan Pamungkas: rata-rata dek 46.3-51.7 %, matchup 37.5-62.5 %, segitiga Kendali > Evolusi 62.5,
+  Bertahan > Kendali 58.2, Evolusi > Bertahan 58.3. M2 tipe 44.5 (dragon) - 56.0 (fire). M3 gym 74.8 / 58.1 / 53.1.
+- `qa-prd92-tactics` T8 di 390x844, 320x568, 844x390, 800x1280, 1280x800 dan T9 hijau; tangkapan layar tombol dan
+  panel soal dilihat.
+- Merah dulu: tanpa Pamungkas di engine, P1 gagal (`unknownCommand`) dan T8 tidak menemukan tombol.
+- `qa-prd81-gym-card`: hukum "HP sebelum benturan" kini hanya menghitung cincin benturan (`gc-ring` tanpa kelas lain);
+  cincin efek (Pamungkas, Batu, Cermin, Lumpuh) membaca serangan lama dari log dan memberi 2 alarm palsu.

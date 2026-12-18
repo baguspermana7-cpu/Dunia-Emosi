@@ -30,7 +30,8 @@
     paralyzed: 'Jagoanmu lumpuh giliran ini. Pakai kartu atau ketuk Selesai.', sealed: 'Jagoanmu disegel giliran ini. Pakai kartu atau ketuk Selesai.',
     asleep: 'Jagoanmu tertidur. Penawar atau Ayo Ganti bisa menolong.', held: 'Jagoanmu sedang tertahan.', evoMax: 'Jagoanmu sudah di bentuk terkuat.',
     lowLP: 'LP-mu tidak cukup untuk membayar segel.', alreadyCond: 'Jagoan itu sudah kena kondisi yang sama jenisnya.', resists: 'Jagoan itu baru lepas dan masih kebal 1 giliran.',
-    nothingToCure: 'Jagoanmu sehat, tidak perlu Penawar.', alreadyMirror: 'Cermin sudah terpasang.', noMonInDeck: 'Tidak ada jagoan di dek, atau tanganmu penuh.'
+    nothingToCure: 'Jagoanmu sehat, tidak perlu Penawar.', alreadyMirror: 'Cermin sudah terpasang.', noMonInDeck: 'Tidak ada jagoan di dek, atau tanganmu penuh.',
+    finUsed: 'Jurus Pamungkas sudah dipakai di duel ini.', finNotYet: 'Jurus Pamungkas muncul saat LP-mu tinggal sedikit dan lawan jauh unggul.'
   }
   // PRD-92 conditions: label (badge, banner) and whether the card turns sideways (it cannot attack)
   var COND = { para: { name: 'Lumpuh', big: 'LUMPUH!', side: 1 }, seal: { name: 'Disegel', big: 'DISEGEL!', side: 1 }, sleep: { name: 'Tidur', big: 'TERTIDUR!', side: 1 },
@@ -896,10 +897,17 @@
       '<button type="button" class="gc-btn ghost gc-quit" data-act="quit">Keluar</button>' +
       '</div></div>'
     try { var bgT = t || trainers()[0]; $('.gc-table').style.setProperty('--gc-arena-bg', "url('" + BG_BASE + bgT.bg + "')") } catch (e) {}
-    try { if (S.wx) S.wx.destroy(); S.wx = window.DuniaWeather ? DuniaWeather.mount($('.gc-arena'), { mode: DuniaWeather.pick({ type: S.st.gymType, seed: S.tid || S.mode }), bgUrl: BG_BASE + (t || trainers()[0]).bg, band: 0.16 }) : null } catch (e) {}   // ambient weather by the gym's main type (dunia-weather.js)
+    try { if (S.wx) S.wx.destroy(); S.wx = null
+      // PRD-90 phase 3: where the picture's own lava flows (flow-spots lavafall + WebGL), the pixel lava band of
+      // dunia-weather is not mounted: it covered the painted falls with tall orange blocks at both edges
+      var wxMode = window.DuniaWeather ? DuniaWeather.pick({ type: S.st.gymType, seed: S.tid || S.mode }) : null
+      var lavaFlows = wxMode === 'lava' && W.DuniaFlow && W.DuniaFlowSpots && (W.DuniaFlowSpots['gym/' + String(bgT.bg).replace(/\.webp$/, '')] || { spots: [] }).spots.some(function (x) { return x.kind === 'lavafall' })
+      if (wxMode && !lavaFlows) S.wx = DuniaWeather.mount($('.gc-arena'), { mode: wxMode, bgUrl: BG_BASE + (t || trainers()[0]).bg, band: 0.16 }) } catch (e) {}   // ambient weather by the gym's main type (dunia-weather.js)
     // PRD-90: the gym picture's painted water flows (dunia-flow.js), when data/flow-spots.js knows the picture
     try { if (S.flow) S.flow.destroy(); S.flow = null; var fsp = W.DuniaFlowSpots && W.DuniaFlowSpots['gym/' + String(bgT.bg).replace(/\.webp$/, '')]
       if (fsp && W.DuniaFlow) S.flow = W.DuniaFlow.mount($('.gc-table'), { spots: fsp.spots, img: fsp.img, z: -1 }) } catch (e) { S.flow = null }
+    // no WebGL (mount() returned null): the pixel lava band comes back, so the fire gym never loses its lava
+    try { if (lavaFlows && !S.flow && !S.wx) S.wx = DuniaWeather.mount($('.gc-arena'), { mode: 'lava', bgUrl: BG_BASE + (t || trainers()[0]).bg, band: 0.16 }) } catch (e) {}
     loadNoise().then(function () { if (S.st) { S.tex = {}; render() } })
     render()
     var intro = !resume
@@ -1015,7 +1023,7 @@
     pilesRender(st)
     // the live seat's card is its attack button
     var mc = turnP >= 0 ? slotCard(turnP) : null
-    if (mc) { var canA = L.some(function (c) { return c.type === 'attack' }); mc.classList.toggle('can-atk', canA); mc.classList.toggle('tip', !!(tip && tip.type === 'attack')) }
+    if (mc) { var canA = L.some(function (c) { return c.type === 'attack' || c.type === 'finale' }); mc.classList.toggle('can-atk', canA); mc.classList.toggle('tip', !!(tip && tip.type === 'attack')) }
     // steps + coach
     $('.gc-coach').textContent = !pvp && st.active !== S.view ? op.name + ' sedang berpikir...' : (tip ? (pvp ? st.players[st.active].name + ': ' : '') + tip.text : '')
     fitText(S.root)
@@ -1064,6 +1072,9 @@
     var st = S.st, me = st.players[st.active], op = st.players[1 - st.active]
     var c = E.ai(JSON.parse(JSON.stringify(st)), 'juara', 1)
     if (!c) return null
+    // Jurus Pamungkas is pointed out before any card tip (it is once per duel and easy to miss); a plain K.O. still wins
+    if (c.type !== 'attack' && !E.finaleWhy(st)) c = { type: 'finale' }
+    if (c.type === 'finale') return { type: 'attack', attack: -1, text: 'Jurus Pamungkas siap! Ketuk jagoanmu: 3 soal beruntun, benar semua = ' + E.RULES.FIN_ALL + '.' }
     if (c.type === 'attack') {
       var d = E.def(st, me.active.inst), a = d.attacks[c.attack], pv = E.preview(st, c.attack)
       var od = op.active ? E.def(st, op.active.inst) : null
@@ -1165,6 +1176,7 @@
     if (act === 'names-next') { readNames(); store(); return showStart('team') }
     if (act === 'pvp-go') return startDuel(null, false, 'pvp')
     if (act === 'pick') { var ai2 = +b.getAttribute('data-i'); b.closest('.gc-over').remove(); return send({ type: 'attack', attack: ai2 }) }
+    if (act === 'finale') { b.closest('.gc-over').remove(); return send({ type: 'finale' }) }
     if (act === 'list') return S.mode === 'pvp' ? showStart('mode') : showList()
     if (act === 'resume') return startDuel(S.save.battle.tid, true)
     if (act === 'gym') { var t = trainer(b.getAttribute('data-tid')); if (!t || !unlocked(t)) return; return showVs(t.id) }
@@ -1204,14 +1216,17 @@
   // tap my card: big attack buttons (the card's own rows are labels, too small for a finger)
   function attackPick (el) {
     var st = S.st, me = st.players[st.active], d = E.def(st, me.active.inst), f = me.active.form || {}, tip = S.tip
-    var L = E.legal(st).filter(function (c) { return c.type === 'attack' })
-    if (!L.length) return refuse(el, E.why(st, { type: 'attack', attack: 0, p: st.active }) || 'needStar')
+    var L = E.legal(st).filter(function (c) { return c.type === 'attack' }), fin = !E.finaleWhy(st)
+    if (!L.length && !fin) return refuse(el, E.why(st, { type: 'attack', attack: 0, p: st.active }) || 'needStar')
     var ov = overlay('<div class="gc-atkpick" role="dialog" aria-label="Pilih jurus"><div class="gc-ql" style="color:#fff">' + esc(f.name || d.name) + ' · Bintang ' + me.active.star + '</div>' +
       d.attacks.map(function (a, i) {
         var pv = E.preview(st, i), can = L.some(function (c) { return c.attack === i })
         return '<button type="button" class="gc-atkbtn' + (tip && tip.type === 'attack' && tip.attack === i ? ' tip' : '') + '" data-act="pick" data-i="' + i + '"' + (can ? '' : ' disabled') + '>' +
           '<span class="gk-cost">' + pips(a.cost) + '</span><span class="gc-an2">' + atkName(a) + '<span class="gc-need">' + (can ? 'Cepat dan benar = ' + pv.right : 'Butuh ' + a.cost + ' bintang') + '</span></span><b>' + pv.right + '</b></button>'
-      }).join('') + '<button type="button" class="gc-btn ghost" data-act="close">Batal</button></div>')
+      }).join('') +
+      // PRD-92 Jurus Pamungkas: only while it is open (LP <= FIN_LP, rival FIN_GAP+ ahead, once per duel)
+      (fin ? '<button type="button" class="gc-atkbtn gc-fin' + (tip && tip.attack === -1 ? ' tip' : '') + '" data-act="finale"><span class="gk-cost gc-fin-ic" aria-hidden="true">' + finIcon() + '</span><span class="gc-an2">Jurus Pamungkas<span class="gc-need">3 soal beruntun, sekali per duel</span></span><b>' + E.RULES.FIN_ALL + '</b></button>' : '') +
+      '<button type="button" class="gc-btn ghost" data-act="close">Batal</button></div>')
     fitText(ov)
   }
   // tap the rival's arena card: the same card, large (on a phone on its side it is ~78 px wide and cannot be read);
@@ -1262,6 +1277,7 @@
       if (st.phase === 'challenge') return askMath()
       if (st.phase === 'typequiz') return askType()
       if (st.phase === 'wake') return askWake()
+      if (st.phase === 'finale') return askFinale()
       if (st.phase === 'weather') return askWeather()
       if (st.phase === 'promote') return askPromote()
       render(); return
@@ -1273,7 +1289,7 @@
     if (!S.st || S.st.phase === 'over' || S.st.active !== 1 || S.mode !== 'adv') return after()
     render()
     var cmd = E.ai(S.st, lvl)
-    var pre = S.st.phase === 'challenge' ? thinking(t.name + ' menjawab...') : wait(reduced() ? 120 : 520)
+    var pre = S.st.phase === 'challenge' || S.st.phase === 'finale' ? thinking(t.name + ' menjawab...') : wait(reduced() ? 120 : 520)
     return pre.then(function () {
       cmd.id = 'a' + (++S.uid); snapActives(); var r = E.apply(S.st, cmd)
       if (!r.ok) { r = E.apply(S.st, { type: 'endTurn', p: 1, id: 'a' + (++S.uid) }) }
@@ -1340,6 +1356,28 @@
         ov.querySelectorAll('.gc-choice').forEach(function (x) { if (String(x.getAttribute('data-v')) === String(q.ans)) x.classList.add('right'); else if (x === b) x.classList.add('wrong') })
         ov.querySelector('.gc-ql').textContent = right ? nm + ' bangun!' : 'Jawabannya ' + q.ans + '. ' + nm + ' masih tidur giliran ini.'
         wait(right ? 520 : 1200).then(function () { ov.remove(); res(send({ type: 'wake', correct: right })) })
+      })
+    })
+  }
+  // PRD-92 Jurus Pamungkas: FIN_Q quick questions in a row (one 'finAnswer' each); the pips show how far along it is
+  function finIcon () { return '<svg viewBox="0 0 24 24" width="22" height="22"><path d="M13 2 4 14h6l-1 8 9-12h-6z" fill="#FFD54A" stroke="#7A1A0C" stroke-width="1.4" stroke-linejoin="round"/></svg>' }
+  function askFinale () {
+    var q = mathQ(); S.ans = String(q.ans)   // test seam: GymCard.answer()
+    var R = E.RULES, F = S.st.pending || { n: 0, right: 0, marks: [] }, n = F.n, mk = F.marks || []
+    var pips = ''; for (var i = 0; i < R.FIN_Q; i++) pips += '<i class="' + (i < n ? (mk[i] ? 'ok' : 'no') : (i === n ? 'now' : '')) + '"></i>'
+    var ov = overlay('<div class="gc-q gc-finq" role="dialog" aria-label="Jurus Pamungkas"><div class="gc-ql">Jurus Pamungkas · soal ' + (n + 1) + ' dari ' + R.FIN_Q + '</div>' +
+      '<div class="gc-fin-pips" aria-label="' + F.right + ' benar dari ' + n + '">' + pips + '</div>' +
+      '<div class="gc-qt">' + esc(String(q.q).replace(/\s*=\s*\?\s*$/, '')) + ' = ?</div><div class="gc-choices">' +
+      q.choices.map(function (c) { return '<button type="button" class="gc-choice" data-v="' + esc(c) + '">' + esc(c) + '</button>' }).join('') + '</div></div>')
+    return new Promise(function (res) {
+      ov.addEventListener('click', function h (e) {
+        var b = e.target.closest('.gc-choice'); if (!b) return
+        ov.removeEventListener('click', h)
+        var right = String(b.getAttribute('data-v')) === String(q.ans)
+        ov.querySelectorAll('.gc-choice').forEach(function (x) { if (String(x.getAttribute('data-v')) === String(q.ans)) x.classList.add('right'); else if (x === b) x.classList.add('wrong') })
+        var pi = ov.querySelectorAll('.gc-fin-pips i')[n]; if (pi) pi.className = right ? 'ok' : 'no'
+        ov.querySelector('.gc-ql').textContent = right ? 'Benar!' : 'Jawabannya ' + q.ans + '.'
+        wait(right ? 380 : 1000).then(function () { ov.remove(); res(send({ type: 'finAnswer', correct: right })) })
       })
     })
   }
@@ -1631,6 +1669,7 @@
       switch (ev.t) {
         case 'attack': vhSet(1 - ev.p, ev.hpAfter, ev.lp, ev.target); p = hit(ev).then(function () {
           var fl = S.mode === 'pvp' && ev.p === 1
+          if (ev.finale) return sweep(ev.right === E.RULES.FIN_Q ? 'SEMPURNA! ' + ev.raw : 'PAMUNGKAS ' + ev.raw, ev.right + ' dari ' + E.RULES.FIN_Q + ' benar' + (ev.absorbed ? ', perisai menahan ' + ev.absorbed : ''), ev.right === E.RULES.FIN_Q ? 'super' : 'combo', fl)
           if (ev.dmg > 0 && ev.breakdown && ev.breakdown.superEff) return sweep('SANGAT EFEKTIF!', ev.name + ' kena telak', 'super', fl)
           if (ev.correct && ev.combo >= 3) return sweep('KOMBO ' + ev.combo + '!', who(ev.p) + ' benar ' + ev.combo + ' kali berturut-turut', 'combo', fl)
         }); break
@@ -1679,6 +1718,9 @@
         case 'mirror': render(); p = Promise.all([FXK() ? FXK().effect('mirror', slotCard(ev.p)) : null, sweep('DIPANTULKAN!', 'Cermin mengembalikan ' + ((COND[ev.cond] || {}).name || 'kondisi') + ' ke lawan', 'bonus', S.mode === 'pvp' && ev.p === 1)]); break
         case 'asleep': render(); p = sweep('TERTIDUR!', ((E.def(S.st, ev.card) || {}).name || 'Jagoan') + ' tidak bisa menyerang giliran ini', 'skip', S.mode === 'pvp' && ev.p === 1); break
         case 'wake': render(); p = ev.correct ? wait(60) : float(slotCard(ev.p), 'Masih ngantuk', 'small'); break
+        case 'finale': render(); p = Promise.all([FXK() && FXK().effect ? FXK().effect('finale', slotCard(ev.p)) : null,
+          sweep('JURUS PAMUNGKAS!', who(ev.p) + ': ' + ev.of + ' soal beruntun. Benar semua = ' + E.RULES.FIN_ALL, 'combo', S.mode === 'pvp' && ev.p === 1)]); break
+        case 'finQ': p = S.mode === 'adv' && ev.p !== S.view ? float(slotCard(ev.p), ev.correct ? 'Benar' : 'Salah', ev.correct ? 'heal' : 'small') : wait(reduced() ? 20 : 80); break
         case 'starLost': render(); p = float(slotCard(ev.p), ev.why === 'seal' ? 'Bintang terkunci' : 'Bintang basah', 'small'); break
         case 'signature': render(); p = signature(ev); break
         case 'weather': render(); p = sweep('CUACA ' + C.WEATHER[ev.kind].name.toUpperCase() + '!', 'Medan berubah', 'weather', faceP2()); break

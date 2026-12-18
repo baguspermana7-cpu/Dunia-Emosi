@@ -22,6 +22,16 @@
       { kind: 'waterfall', top: [0.135, 0.205, 0.345], bottom: [0.15, 0.21, 0.44], lip: 0.12, gain: 0.45, mist: false, speed: 0.8, seed: 2 },
       { kind: 'waterfall', top: [0.79, 0.86, 0.345], bottom: [0.785, 0.845, 0.44], lip: 0.12, gain: 0.45, mist: false, speed: 0.8, seed: 6 }
     ] },
+    // PRD-90 phase 3: the fire gym (Kiawe, Red: Wela Volcano / Mt. Silver) — lava pours from the sky band above the
+    // hall (the picture's top 14 % is a grey band, so every fall starts at y 0.145). Measured by a row scan for
+    // bright lava (r > 225, g > 95, b < 120), widest first so the gate's W2/W4 read a fall that is wide on a phone.
+    // Two falls splash into the lava pools at y 0.29; the thin ones end on the ridge (no pool, so no smoke puff).
+    'gym/volcano_m': { img: [893, 1600], spots: [
+      { kind: 'lavafall', top: [0.773, 0.827, 0.145], bottom: [0.766, 0.828, 0.284], lip: 0.04, pool: [0.79, 0.292, 0.026, 0.006], gain: 0.85 },
+      { kind: 'lavafall', top: [0.557, 0.575, 0.145], bottom: [0.558, 0.574, 0.284], lip: 0.04, pool: [0.575, 0.292, 0.035, 0.006], gain: 0.85, speed: 0.9, seed: 3 },
+      { kind: 'lavafall', top: [0.128, 0.148, 0.145], bottom: [0.128, 0.150, 0.212], lip: 0.04, gain: 0.8, speed: 0.8, seed: 5 },
+      { kind: 'lavafall', top: [0.316, 0.329, 0.205], bottom: [0.316, 0.329, 0.272], lip: 0.04, gain: 0.8, speed: 0.7, seed: 7 }
+    ] },
     // the two Mojo pictures are the gate's fixtures (qa-prd90-flow); no Mojo screen shows them yet (Pegunungan plays on
     // 'rockslide'), so they are mounted nowhere until a level uses them
     'mojo-bg/waterfall-port': { img: [504, 1007], spots: [

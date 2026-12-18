@@ -1,6 +1,7 @@
 # PRD-90: Permukaan mengalir hidup (12 teknik shader, untuk semua game)
 
-Status: fase 1 dibangun v66.0j (2026-12-18): kit `DuniaFlow` + Duel Kartu gym air (bagian 7). Pengguna: anak 5-8 tahun.
+Status: fase 1 dibangun v66.0j (2026-12-18): kit `DuniaFlow` + Duel Kartu gym air (bagian 7); fase 3 sebagian v66.2:
+lava gym api Duel Kartu (bagian 8). Pengguna: anak 5-8 tahun.
 
 Pemilik 2026-12-18: "Ini itu bukan hanya air terjun tapi utk semua, audit total apa yg perlu di implementation pada
 specific game". Jadi 12 teknik di bawah menjadi **satu kit bersama** (`DuniaFlow`) dengan preset per jenis permukaan,
@@ -166,3 +167,23 @@ tergambar karena `var quad` di dalam fungsi menutupi buffer `quad` (W3 depth 0, 
 
 Batas yang tersisa: performa diukur di headless (draw 0.4 ms per frame); tablet sungguhan belum diukur. Lava, sungai,
 pantai dan kaustik (bagian 6, prioritas 3-5) belum dibangun.
+
+## 8. Fase 3, bagian pertama: lava gym api (v66.2, 2026-12-18)
+
+Dipasang: Duel Kartu melawan gym yang lukisannya `volcano_m` (Kiawe, Red). Empat jatuhan lava dari pita langit
+(`gym/volcano_m` di `flow-spots.js`, preset `lavafall` yang sudah ada): dua lebar dengan kolam lava di kakinya
+(y 0.29), dua tipis yang berakhir di punggung bukit. Titik diukur dengan pemindaian baris lava terang
+(r > 225, g > 95, b < 120); W1 di Python dengan rumus gate: 1.0 / 1.0 / 0.99 / 1.0, kolam 0.925 dan 0.95.
+
+Gate `qa-prd90-flow` diperbaiki dan diperluas:
+- W1 kini berjalan untuk **setiap** gambar di `flow-spots.js`. Versi pertama hanya membaca dua gambar Mojo, jadi titik
+  `gym/water_m` (Misty) tidak pernah diuji (sekarang 0.82 / 0.80 / 1.0 / 1.0).
+- W2-W8 juga untuk `gym/volcano_m`; `prism` tidak diuji di gambar tanpa busur (lava tidak punya pelangi).
+- W10 juga melawan Kiawe: satu kanvas aliran di meja, di bawah semua kartu.
+
+Temuan saat memeriksa tangkapan: pita lava piksel `dunia-weather` (mode `lava` untuk gym api) menutup kedua tepi meja
+dengan balok oranye setinggi layar, menimpa jatuhan yang dilukis. Di gambar yang lavanya kini mengalir, pita itu tidak
+dipasang; tanpa WebGL pita kembali (W10: kanvas cuaca 0 bersama aliran, 1 tanpa WebGL).
+
+Belum: Garasi Tempur `kanyon-lava` / `gunung-api`, G13C (`pokemon-run.html`), Bawah Laut (`caustics`), pantai dan
+sungai.

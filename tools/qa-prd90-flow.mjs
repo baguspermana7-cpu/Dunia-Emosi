@@ -9,8 +9,10 @@
 //   W7 palette        no violet pixel (hue 255-320 deg, saturation > .25, alpha > .05) anywhere in the layer
 //   W8 cheap          avg draw <= 6 ms; reduced motion draws one still frame and stops
 //   W9 safe           without WebGL: mount() returns null, no canvas, no error
-//   W10 in the game   Duel Kartu vs Misty: the flow canvas sits in the table, under every card, and draws; vs Brock
-//                     (rock gym, no spots): no canvas
+//   W10 in the game   Duel Kartu vs Misty (water) and Kiawe (lava, phase 3): the flow canvas sits in the table, under
+//                     every card, and draws; vs Brock (rock gym, no spots): no canvas
+//   W1 runs on EVERY picture in flow-spots.js (the first version only read the two Mojo fixtures, so the gym spots
+//   were never checked); W2-W8 run on the two Mojo fixtures and the lava picture (lavafall: no bow, so no 'prism')
 // Usage: QA_BASE=http://127.0.0.1:8089 node tools/qa-prd90-flow.mjs [shotsDir]
 import puppeteer from 'puppeteer'
 const BASE = process.env.QA_BASE || 'http://127.0.0.1:8097'
@@ -19,6 +21,8 @@ const sleep = ms => new Promise(r => setTimeout(r, ms))
 let pass = 0, fail = 0
 const ok = (c, m) => { if (c) { pass++; console.log('  ok ' + m) } else { fail++; console.log('  ✗ ' + m) } }
 
+// where a flow-spots key's picture lives: 'gym/<name>' = the Duel Kartu gym paintings, anything else = the asset library
+const picUrl = key => key.indexOf('gym/') === 0 ? BASE + '/assets/background/Gym%20pokemon/' + key.slice(4) + '.webp' : BASE + '/assets/db/lib/' + key + '.webp'
 const b = await puppeteer.launch({ headless: 'new', args: ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] })
 async function harness (key, size, reduced) {
   const [w, h] = size.split('x').map(Number), page = await b.newPage(), errors = []
@@ -26,7 +30,7 @@ async function harness (key, size, reduced) {
   if (reduced) await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }])
   page.on('pageerror', e => errors.push(e.message))
   await page.goto(BASE + '/games/data/flow-spots.js', { waitUntil: 'load' })   // same origin, so the canvases stay readable
-  await page.setContent(`<!doctype html><html><body style="margin:0;background:#000"><div id="h" style="position:fixed;inset:0;background:url(${BASE}/assets/db/lib/${key}.webp) center/cover no-repeat"></div>
+  await page.setContent(`<!doctype html><html><body style="margin:0;background:#000"><div id="h" style="position:fixed;inset:0;background:url(${picUrl(key)}) center/cover no-repeat"></div>
     <script src="${BASE}/games/data/flow-spots.js"></script><script src="${BASE}/games/dunia-flow.js"></script></body></html>`, { waitUntil: 'networkidle0' })
   return { page, errors }
 }
@@ -40,30 +44,44 @@ function diff (a, b) { const x0 = BOX ? BOX.x0 : 0, x1 = BOX ? BOX.x1 : a.w, y0 
 function rect (S, sp) { const m = S.map, X = f => m.ox + f * m.iw * m.s, Y = f => m.oy + f * m.ih * m.s; return { x0: Math.round(X(Math.min(sp.top[0], sp.bottom[0]))), x1: Math.round(X(Math.max(sp.top[1], sp.bottom[1]))), y0: Math.round(Y(sp.top[2])), y1: Math.round(Y(sp.bottom[2])) } }
 function lum (S, x, y) { const i = (y * S.w + x) * 4; return S.d[i] + S.d[i + 1] + S.d[i + 2] }
 
+async function W1 (src, sp) {
+  const img = new Image(); img.crossOrigin = 'anonymous'; img.src = src
+  await img.decode(); const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; const x = c.getContext('2d'); x.drawImage(img, 0, 0)
+  const d = x.getImageData(0, 0, c.width, c.height).data
+  return sp.spots.map(s => { let n = 0, wet = 0
+    for (let j = 0; j < 20; j++) for (let i = 0; i < 10; i++) {
+      const v = 0.08 + j / 20 * 0.84, u = 0.15 + i / 10 * 0.7, y = (s.top[2] + (s.bottom[2] - s.top[2]) * v) * c.height
+      const xl = s.top[0] + (s.bottom[0] - s.top[0]) * v, xr = s.top[1] + (s.bottom[1] - s.top[1]) * v, xx = (xl + (xr - xl) * u) * c.width
+      const p = (Math.round(y) * c.width + Math.round(xx)) * 4, r = d[p], g = d[p + 1], bl = d[p + 2]
+      n++; if (s.kind === 'lavafall' ? (r > 190 && r > bl + 70) : (bl > 150 && bl > r + 15 && g > 120)) wet++ }
+    // the pool ellipse must lie on painted water or foam, on its own (a pool over a tree reads as a grey smear;
+    // the first land pool sat on the tree at 0.725 and was hidden inside the fall's score)
+    let pn = 0, pw = 0
+    if (s.pool) for (let k = 0; k < 40; k++) { const an = k / 40 * Math.PI * 2, rr = (k % 2 ? 0.45 : 0.85)
+      const px = Math.round((s.pool[0] + Math.cos(an) * s.pool[2] * rr) * c.width), py = Math.round((s.pool[1] + Math.sin(an) * s.pool[3] * rr) * c.height)
+      const p = (py * c.width + px) * 4, r = d[p], g = d[p + 1], bl = d[p + 2]; pn++
+      if (s.kind === 'lavafall' ? r > 170 : ((bl > 150 && bl > r + 15 && g > 120) || Math.min(r, g, bl) > 200)) pw++ }
+    return [+(wet / n).toFixed(2), pn ? +(pw / pn).toFixed(3) : 1] })
+}
+
 try {
-  for (const [key, size] of [['mojo-bg/waterfall-land', '1280x800'], ['mojo-bg/waterfall-port', '390x844']]) {
+  // W1 on every picture the spot table knows
+  {
+    const { page } = await harness('mojo-bg/waterfall-land', '390x844')
+    const keys = await page.evaluate(() => Object.keys(DuniaFlowSpots))
+    await page.close()
+    for (const key of keys) if (!['mojo-bg/waterfall-land', 'mojo-bg/waterfall-port', 'gym/volcano_m'].includes(key)) {
+      const { page: pg } = await harness(key, '390x844'), sp = await pg.evaluate(k => DuniaFlowSpots[k], key)
+      const cv = await pg.evaluate(W1, picUrl(key), sp)
+      ok(cv.every(c => c[0] >= 0.7 && c[1] >= 0.8), `${key} W1 falls (>= .7) and pools (>= .8) on the painted surface: ${cv.map(c => c.join('/')).join(', ')}`)
+      await pg.close()
+    }
+  }
+  for (const [key, size] of [['mojo-bg/waterfall-land', '1280x800'], ['mojo-bg/waterfall-port', '390x844'], ['gym/volcano_m', '390x844']]) {
     const { page, errors } = await harness(key, size)
     const spots = await page.evaluate(k => DuniaFlowSpots[k], key)
     // W1: the spots lie on painted water (the picture read in the page)
-    const cover = await page.evaluate(async (k, sp) => {
-      const img = new Image(); img.crossOrigin = 'anonymous'; img.src = document.querySelector('script[src*="flow-spots"]').src.replace(/games\/data\/flow-spots\.js.*/, 'assets/db/lib/' + k + '.webp')
-      await img.decode(); const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; const x = c.getContext('2d'); x.drawImage(img, 0, 0)
-      const d = x.getImageData(0, 0, c.width, c.height).data
-      return sp.spots.map(s => { let n = 0, wet = 0
-        for (let j = 0; j < 20; j++) for (let i = 0; i < 10; i++) {
-          const v = 0.08 + j / 20 * 0.84, u = 0.15 + i / 10 * 0.7, y = (s.top[2] + (s.bottom[2] - s.top[2]) * v) * c.height
-          const xl = s.top[0] + (s.bottom[0] - s.top[0]) * v, xr = s.top[1] + (s.bottom[1] - s.top[1]) * v, xx = (xl + (xr - xl) * u) * c.width
-          const p = (Math.round(y) * c.width + Math.round(xx)) * 4, r = d[p], g = d[p + 1], bl = d[p + 2]
-          n++; if (s.kind === 'lavafall' ? (r > 190 && r > bl + 70) : (bl > 150 && bl > r + 15 && g > 120)) wet++ }
-        // the pool ellipse must lie on painted water or foam, on its own (a pool over a tree reads as a grey smear;
-        // the first land pool sat on the tree at 0.725 and was hidden inside the fall's score)
-        let pn = 0, pw = 0
-        if (s.pool) for (let k = 0; k < 40; k++) { const an = k / 40 * Math.PI * 2, rr = (k % 2 ? 0.45 : 0.85)
-          const px = Math.round((s.pool[0] + Math.cos(an) * s.pool[2] * rr) * c.width), py = Math.round((s.pool[1] + Math.sin(an) * s.pool[3] * rr) * c.height)
-          const p = (py * c.width + px) * 4, r = d[p], g = d[p + 1], bl = d[p + 2]; pn++
-          if (s.kind === 'lavafall' ? r > 170 : ((bl > 150 && bl > r + 15 && g > 120) || Math.min(r, g, bl) > 200)) pw++ }
-        return [+(wet / n).toFixed(2), pn ? +(pw / pn).toFixed(3) : 1] })
-    }, key, spots)
+    const cover = await page.evaluate(W1, picUrl(key), spots)
     ok(cover.every(c => c[0] >= 0.7 && c[1] >= 0.8), `${key} W1 falls (>= .7) and pools (>= .8) on painted water: ${cover.map(c => c.join('/')).join(', ')}`)
     ok(await page.evaluate(sp => { window.fx = DuniaFlow.mount(document.getElementById('h'), { spots: sp.spots, img: sp.img }); return !!window.fx }, spots), `${key} mounted (${await page.evaluate(() => DuniaFlow.error())})`)
     await sleep(600)
@@ -81,7 +99,7 @@ try {
       if (s < best.s) best = { s, dy, dx } }
     ok(best.dy > 0 && Math.abs(best.dx) <= best.dy / 2, `${key} W2 flows down: best match ${best.dy} px down, ${best.dx} px sideways in 0.1 s`)
     // W3: every technique is real
-    const techs = ['pan', 'uv', 'curve', 'edge', 'opacity', 'wave', 'depth', 'flow', 'mist', 'prism'], res = []
+    const techs = ['pan', 'uv', 'curve', 'edge', 'opacity', 'wave', 'depth', 'flow', 'mist'].concat(spots.spots.some(x => x.prism) ? ['prism'] : []), res = []
     for (const t of techs) { const o = Object.assign({}, noP, { [t]: true }); const s = await snap(page, 10, o); res.push([t, +diff(base, s).toFixed(3)]) }
     ok(res.every(([, d]) => d > 0.05), `${key} W3 switching each technique off changes the frame: ${res.map(([t, d]) => t + ' ' + d).join(', ')}`)
     // W6: drops
@@ -144,6 +162,21 @@ try {
     const s1 = await page.evaluate(() => new Promise(res => setTimeout(() => { const c = document.querySelector('canvas.dflow'); res(c ? 1 : 0) }, 50)))
     if (SHOTS) await page.screenshot({ path: `${SHOTS}/90-gym-misty-${w}x${h}.png` })
     ok(r.cv && r.cz === -1 && r.iso === 'isolate' && r.under && s1, `W10 ${w}x${h} vs Misty: flow canvas in the table ${r.cv} (z ${r.cz}, ${r.iso}, ${r.w}x${r.h}), a hand card stays on top ${r.under}`)
+    // phase 3: the fire gym's lava flows the same way
+    await page.evaluate(() => GymCard._duel('kiawe')); await sleep(3500)
+    for (let i = 0; i < 3; i++) await page.evaluate(() => { const x = document.querySelector('#gc-root .gc-over .gc-btn'); if (x) x.click() })
+    await sleep(800)
+    const lava = await page.evaluate(() => { const cv = document.querySelectorAll('#gc-root .gc-table > canvas.dflow'); return { n: cv.length, z: cv[0] ? +getComputedStyle(cv[0]).zIndex : null, wx: document.querySelectorAll('#gc-root canvas[data-dunia-weather]').length } })
+    if (SHOTS) await page.screenshot({ path: `${SHOTS}/90-gym-kiawe-${w}x${h}.png` })
+    // the pixel lava band of dunia-weather is not mounted where the painted lava flows (it covered the falls)
+    ok(lava.n === 1 && lava.z === -1 && lava.wx === 0, `W10 ${w}x${h} vs Kiawe (lava): flow canvases ${lava.n}, z ${lava.z}, pixel weather canvases ${lava.wx}`)
+    if (w === 390) {
+      // without WebGL the band comes back, so the fire gym keeps moving lava
+      const fb = await page.evaluate(async () => { const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (k) { return /webgl/.test(k) ? null : g.apply(this, arguments) }
+        GymCard._duel('kiawe'); await new Promise(r => setTimeout(r, 2500)); HTMLCanvasElement.prototype.getContext = g
+        return { flow: document.querySelectorAll('#gc-root canvas.dflow').length, wx: document.querySelectorAll('#gc-root canvas[data-dunia-weather]').length } })
+      ok(fb.flow === 0 && fb.wx === 1, `W10 ${w}x${h} vs Kiawe without WebGL: flow ${fb.flow}, the pixel lava band is back ${fb.wx}`)
+    }
     await page.evaluate(() => GymCard._duel('brock')); await sleep(1500)
     const none = await page.evaluate(() => document.querySelectorAll('#gc-root canvas.dflow').length)
     ok(none === 0 && errors.length === 0, `W10 ${w}x${h} vs Brock: flow canvases ${none}, page errors ${errors.length} ${errors.slice(0, 2).join(' | ')}`)

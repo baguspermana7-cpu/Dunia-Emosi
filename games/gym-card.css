@@ -1554,3 +1554,18 @@
 @media (orientation: landscape) and (max-height: 500px) {
   #gc-root .gc-slot .gc-badges { top: 0; translate: none; flex-direction: column; flex-wrap: nowrap; align-items: flex-end; right: calc(var(--gkR, 0px) + var(--gkW, 0px) + 6px); }
 }
+/* PRD-92 Jurus Pamungkas: a deep red lacquer button and question panel with a gold rim (owner 2026-12-18: no cream,
+   brown or pastel fills); three pips show the questions done (green right, red wrong, gold ring = now) */
+#gc-root .gc-atkbtn.gc-fin { background: linear-gradient(#B8301E, #4E0D06); box-shadow: var(--gc-emboss-dark), inset 0 0 0 3px #E8B84A, 0 3px 0 #2A0703; }
+#gc-root .gc-atkbtn.gc-fin.tip { box-shadow: var(--gc-emboss-dark), inset 0 0 0 3px #FFD54A, 0 3px 0 #2A0703, var(--gc-glow-tip); }
+#gc-root .gc-atkbtn.gc-fin .gc-need { color: #FFE08A; }
+#gc-root .gc-atkbtn.gc-fin b { color: #FFD54A; }
+#gc-root .gc-fin-ic { width: 28px; justify-content: center; }
+#gc-root .gc-q.gc-finq { background: linear-gradient(180deg, #B8301E, #4E0D06) padding-box, var(--gc-bevel-gold) border-box; color: #FFF4DA; }
+#gc-root .gc-q.gc-finq .gc-ql, #gc-root .gc-q.gc-finq .gc-qt { color: #FFF4DA; }
+#gc-root .gc-fin-pips { display: flex; justify-content: center; gap: 10px; margin: 6px 0 2px; }
+#gc-root .gc-fin-pips i { width: 18px; height: 18px; border-radius: 50%; background: #3A0C07; box-shadow: inset 0 0 0 2px #E8B84A; }
+#gc-root .gc-fin-pips i.now { box-shadow: inset 0 0 0 3px #FFD54A, 0 0 10px #FFD54A; }
+#gc-root .gc-fin-pips i.ok { background: #2FA84F; box-shadow: inset 0 0 0 2px #E8B84A; }
+#gc-root .gc-fin-pips i.no { background: #D9342B; box-shadow: inset 0 0 0 2px #E8B84A; }
+#gc-fx-layer .gc-ring.finale { color: #FFD54A; border-width: 8px; }

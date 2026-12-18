@@ -16,6 +16,8 @@
 //   M1 META: each ready-made deck wins 45-55 % on average against the others, no matchup outside 35-65 %, and the
 //      triangle holds: Kendali beats Evolusi, Bertahan beats Kendali, Evolusi beats Bertahan (each >= 53 %)
 //   M2 type balance: a one-type team wins 44-56 % against mixed teams for every one of the 18 types
+//   P1-P4 Jurus Pamungkas: opens at LP <= 10 with the rival 15+ ahead, once per duel per side; 3 right = 10, fewer =
+//      3 per right; a shield absorbs it; the computer uses the same rule; it is a comeback chance, not a sure win
 //   M3 gyms (their style deck) against a child at 80 % with Seimbang stay in the PRD-81 K2 bands per level
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
@@ -138,6 +140,65 @@ const clone = o => JSON.parse(JSON.stringify(o))
   const hit = (attack, correct, ms) => { let st = fresh(); st.players[0].active.star = 4; st = apply(st, { type: 'attack', attack, p: 0 }).state; st = apply(st, { type: 'answer', correct, ms, p: 0 }).state; const s = st.players[1].active && st.players[1].active.status; return s ? (s.cond || s.ail || '-') : 'ko' }
   const fast = hit(1, true, 2000), slow = hit(1, true, 6000), weak = hit(0, true, 2000), wrong = hit(1, false, 2000)
   ok(fast === E.COND_OF.electric && slow === '-' && weak === '-' && wrong === '-', `C5 electric strong+right+fast = ${fast}; slow ${slow}, light attack ${weak}, wrong ${wrong}`)
+}
+// ── P Jurus Pamungkas (PRD-92 §4.2) ─────────────────────────────────────
+{
+  const R = E.RULES
+  // a state on player 0's turn: player 0 at lp0, player 1 at lp1, both actives with lots of HP (no K.O. in the way)
+  const lo = R.FIN_LP, hi = R.FIN_LP + R.FIN_GAP
+  const at = (lp0, lp1) => { const st = fresh(); st.players[0].lp = lp0; st.players[1].lp = lp1; st.players[1].active.hp = st.players[1].active.maxHp = 40; return st }
+  const why = st => E.why(st, { type: 'finale', p: 0 })
+  const sealed = at(lo, hi); sealed.players[0].active.status.cond = 'seal'; sealed.players[0].active.status.condT = 1
+  const used = at(lo, hi); used.players[0].finUsed = true
+  const g = { open: why(at(lo, hi)), lp16: why(at(lo + 1, hi + 5)), gap9: why(at(lo, hi - 1)), used: why(used), sealed: why(sealed),
+    inLegal: E.legal(at(lo, hi)).some(c => c.type === 'finale'), notInLegal: !E.legal(at(lo + 1, hi + 5)).some(c => c.type === 'finale') }
+  ok(R.FIN_LP === 10 && R.FIN_GAP === 15 && g.open === null && g.lp16 === 'finNotYet' && g.gap9 === 'finNotYet' && g.used === 'finUsed' && g.sealed === 'sealed' && g.inLegal && g.notInLegal,
+    `P1 opens only at LP <= ${R.FIN_LP} with the rival ${R.FIN_GAP}+ ahead (${JSON.stringify(g)})`)
+  // damage: all right = FIN_ALL, fewer = FIN_EACH per right answer; a shield absorbs; the turn ends
+  const hitWith = (answers, shield) => {
+    let st = at(lo, hi); if (shield) { st.players[1].active.status.shield = shield; st.players[1].active.status.shieldT = 2 }
+    const hp0 = st.players[1].active.hp, lp1 = st.players[1].lp
+    st = apply(st, { type: 'finale', p: 0 }).state
+    const mid = { phase: st.phase, atk: E.why(st, { type: 'attack', attack: 0, p: 0 }), end: E.why(st, { type: 'endTurn', p: 0 }) }
+    let evs = []
+    for (const a of answers) { const r = apply(st, { type: 'finAnswer', correct: a, p: 0 }); st = r.state; evs = evs.concat(r.events) }
+    const hitEv = evs.find(e => e.t === 'attack' && e.finale)
+    return { dmg: hp0 - st.players[1].active.hp, lp: lp1 - st.players[1].lp, active: st.active, phase: st.phase, used: st.players[0].finUsed, mid, qs: evs.filter(e => e.t === 'finQ').length, ev: !!hitEv }
+  }
+  const h3 = hitWith([true, true, true]), h2 = hitWith([true, false, true]), h1 = hitWith([false, false, true]), h0 = hitWith([false, false, false]), hs = hitWith([true, true, true], 3)
+  ok(h3.dmg === R.FIN_ALL && h3.lp === R.FIN_ALL && h2.dmg === 2 * R.FIN_EACH && h1.dmg === R.FIN_EACH && h0.dmg === 0 && hs.dmg === R.FIN_ALL - 3,
+    `P2 damage: 3 right ${h3.dmg} (LP ${h3.lp}), 2 right ${h2.dmg}, 1 right ${h1.dmg}, 0 right ${h0.dmg}, 3 right into a shield of 3 ${hs.dmg}`)
+  ok(h3.mid.phase === 'finale' && h3.mid.atk === 'answerFirst' && h3.mid.end === 'answerFirst' && h3.qs === R.FIN_Q && h3.ev && h3.active === 1 && h3.phase === 'turn' && h3.used === true,
+    `P2 ${h3.qs} questions in a row, nothing else meanwhile (${h3.mid.atk}), then the turn passes (active ${h3.active}) and it is spent`)
+  // once per duel: open again on a later own turn, still refused
+  let st = at(lo, hi)
+  st = apply(st, { type: 'finale', p: 0 }).state
+  for (let i = 0; i < R.FIN_Q; i++) st = apply(st, { type: 'finAnswer', correct: false, p: 0 }).state
+  st = apply(st, { type: 'endTurn', p: 1 }).state
+  st.players[0].lp = lo; st.players[1].lp = hi + 5
+  const twice = E.why(st, { type: 'finale', p: 0 }), rivalOpen = (() => { const s = at(hi, lo); s.active = 1; return E.why(s, { type: 'finale', p: 1 }) })()
+  ok(twice === 'finUsed' && rivalOpen === null, `P3 once per duel (${twice}); the rival gets it under the same rule (${rivalOpen === null ? 'open' : rivalOpen})`)
+  // the computer takes it when it opens and no plain attack K.O.s now
+  const aiPick = E.ai(at(lo, hi), 'juara').type, aiPemula = E.ai(at(lo, hi), 'pemula').type
+  const ko = at(lo, hi); ko.players[1].active.hp = 1; ko.players[0].active.star = 4
+  const aiKo = E.ai(ko, 'juara').type
+  ok(aiPick === 'finale' && aiPemula === 'finale' && aiKo === 'attack', `P3 the computer takes it when open (juara ${aiPick}, pemula ${aiPemula}) but finishes a K.O. with a plain attack (${aiKo})`)
+  // how often it happens, and that it is a comeback, not a win button (reported; M1 and M3 below must still hold)
+  // its own team stream: the sections below must see the same random teams whether or not this one runs
+  let q0 = 4242; const qr = () => (q0 = (q0 * 1103515245 + 12345) >>> 0) / 4294967296
+  const mixedP = () => Array.from({ length: 6 }, (_, i) => { const t = T[Math.floor(qr() * T.length)]; return { slug: t + i, name: t + i, type: t } })
+  let duels = 0, used0 = 0, dmgSum = 0, hits = 0, comeback = 0
+  for (let s = 1; s <= 600 * K; s++) {
+    let x = E.create({ seed: 77000 + s, p1: { team: mixedP(), tactic: P('seimbang') }, p2: { team: mixedP(), tactic: P('seimbang') } }), k = 0
+    while (x.phase !== 'over' && k < 3000) { const r = apply(x, E.ai(x, 'penantang', 0.75, [2500, 8000])); x = r.state; k++
+      for (const e of r.events) if (e.t === 'attack' && e.finale) { hits++; dmgSum += e.raw } }
+    duels++
+    const f = x.log.filter(e => e.t === 'finale')
+    if (f.length) used0++
+    if (f.length && f.some(e => e.p === x.winner)) comeback++
+  }
+  ok(used0 / duels >= 0.05 && used0 / duels <= 0.8 && hits > 0, `P4 Jurus Pamungkas comes up in ${(used0 / duels * 100).toFixed(1)} % of ${duels} duels (5-80 %), mean hit ${(dmgSum / Math.max(1, hits)).toFixed(2)}; its user still wins ${(comeback / Math.max(1, used0) * 100).toFixed(1)} % of those (a comeback chance, not a sure win)`)
+  ok(comeback / Math.max(1, used0) <= 0.45, `P4 the side that needed it wins at most 45 % of those duels (${(comeback / Math.max(1, used0) * 100).toFixed(1)} %)`)
 }
 // ── D1 deck rules ───────────────────────────────────────────────────────
 {
