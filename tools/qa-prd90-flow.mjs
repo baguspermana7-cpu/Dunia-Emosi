@@ -11,6 +11,8 @@
 //   W9 safe           without WebGL: mount() returns null, no canvas, no error
 //   W10 in the game   Duel Kartu vs Misty (water) and Kiawe (lava, phase 3): the flow canvas sits in the table, under
 //                     every card, and draws; vs Brock (rock gym, no spots): no canvas
+//   W12 caustics (Bawah Laut): deterministic and moving, each of pan/uv/opacity/wave/depth matters, brighter at the floor,
+//                     no violet, cheap, one still frame on reduced motion; in the game under the HUD, gone without WebGL
 //   W11 Garasi Tempur Gunung Api: lava flow canvas inside the parallax layer, same box as the picture, no pixel lava
 //                     band; turning the screen re-mounts it for the portrait picture; Salju keeps its snow, no flow
 //   W1 runs on EVERY picture in flow-spots.js (the first version only read the two Mojo fixtures, so the gym spots
@@ -36,6 +38,9 @@ async function harness (key, size, reduced) {
     <script src="${BASE}/games/data/flow-spots.js"></script><script src="${BASE}/games/dunia-flow.js"></script></body></html>`, { waitUntil: 'networkidle0' })
   return { page, errors }
 }
+// reduced motion: wait until the still frame(s) are drawn and nothing more comes for 0.5 s (a late layout resize may
+// legitimately redraw the still frame once; a loaded machine delayed it past the old fixed 0.4 s wait and failed W8)
+async function settle (page) { let last = -1, same = 0; for (let i = 0; i < 50 && same < 5; i++) { const f = await page.evaluate(() => fx.state().frames); same = f >= 1 && f === last ? same + 1 : 0; last = f; await sleep(100) } }
 // pixels of the next frame at a fixed time with some techniques off
 const snap = (page, t, off) => page.evaluate((t, off) => new Promise(res => { fx.set({ off: off || {}, t }); fx.snap(s => res(s ? { w: s.w, h: s.h, d: Array.from(s.data), map: s.map } : null)) }), t, off)
 // mean channel difference inside box B (the spots and their mist), or the whole frame
@@ -139,7 +144,7 @@ try {
   {
     const { page } = await harness('mojo-bg/waterfall-land', '1280x800', true)
     await page.evaluate(() => { const sp = DuniaFlowSpots['mojo-bg/waterfall-land']; window.fx = DuniaFlow.mount(document.getElementById('h'), { spots: sp.spots, img: sp.img }) })
-    await sleep(400); const f0 = await page.evaluate(() => fx.state().frames); await sleep(700); const f1 = await page.evaluate(() => fx.state().frames)
+    await settle(page); const f0 = await page.evaluate(() => fx.state().frames); await sleep(700); const f1 = await page.evaluate(() => fx.state().frames)
     ok(f0 >= 1 && f1 === f0, `W8 reduced motion: ${f0} frame drawn, ${f1 - f0} more after 0.7 s`)
     await page.close()
   }
@@ -200,13 +205,60 @@ try {
     const l = await look()
     if (SHOTS) await page.screenshot({ path: `${SHOTS}/90-gt-gunung-api-1280x800.png` })
     ok(l.n === 1 && l.inLayer && l.same && l.wx === 0 && l.pic === 'land', `W11 1280x800 Gunung Api: flow canvases ${l.n}, in the parallax layer ${l.inLayer}, same box as the picture ${l.same}, pixel weather ${l.wx}, picture ${l.pic}`)
-    await page.setViewport({ width: 390, height: 844 }); await sleep(1500)
+    await page.setViewport({ width: 390, height: 844 })
+    // the rotation is applied on the resize event: wait for it (a fixed 1.5 s read the landscape picture on a loaded machine)
+    await page.waitForFunction(() => { const im = document.querySelector('#bt-scene .px-img'); return im && /gunung-api-port/.test(getComputedStyle(im).backgroundImage) && document.querySelector('#bt-scene .px-bg > canvas.dflow') }, { timeout: 10000 }).catch(() => {}); await sleep(300)
     const p2 = await look()
     if (SHOTS) await page.screenshot({ path: `${SHOTS}/90-gt-gunung-api-390x844.png` })
     ok(p2.n === 1 && p2.inLayer && p2.same && p2.wx === 0 && p2.pic === 'port', `W11 turned to 390x844: flow canvases ${p2.n}, same box ${p2.same}, pixel weather ${p2.wx}, picture ${p2.pic}`)
     await go('salju'); await sleep(2000)
     const sj = await look()
     ok(sj.n === 0 && sj.wx === 1 && errors.length === 0, `W11 Salju: flow canvases ${sj.n}, snow weather ${sj.wx}, page errors ${errors.length} ${errors.slice(0, 2).join(' | ')}`)
+    await page.close()
+  }
+  // W12 caustics (phase 4, Bawah Laut): a code-drawn screen with no picture, so the rect maps onto the host itself
+  for (const reduced of [false, true]) {
+    const { page, errors } = await harness('mojo-bg/waterfall-land', '390x844', reduced)
+    await page.evaluate(() => { const h = document.createElement('div'); h.style.cssText = 'position:fixed;inset:0;background:#0a4f8a'; document.body.appendChild(h)
+      document.getElementById('h').remove(); window.fx = DuniaFlow.mount(h, { img: 'host', spots: [{ kind: 'caustics', rect: [0, 0, 1, 1], floor: 0.87, rays: 5, gain: 0.8 }] }) })
+    if (reduced) {
+      await settle(page); const f0 = await page.evaluate(() => fx.state().frames); await sleep(700); const f1 = await page.evaluate(() => fx.state().frames)
+      ok(f0 >= 1 && f1 === f0 && errors.length === 0, `W12 caustics, reduced motion: ${f0} frame drawn, ${f1 - f0} more after 0.7 s`)
+      await page.close(); continue
+    }
+    BOX = null
+    const a = await snap(page, 4), a2 = await snap(page, 4), b = await snap(page, 4.5)
+    ok(diff(a, a2) === 0 && diff(a, b) > 0.3, `W12 caustics: the same moment draws the same frame (${diff(a, a2).toFixed(3)}), half a second later it has moved (${diff(a, b).toFixed(3)})`)
+    const sw = []
+    for (const t of ['pan', 'uv', 'opacity', 'wave', 'depth']) { const c = await snap(page, 4, { [t]: true }); sw.push([t, +diff(a, c).toFixed(3)]) }
+    ok(sw.every(([, d]) => d > 0.05), `W12 caustics: switching each technique off changes the frame: ${sw.map(x => x.join(' ')).join(', ')}`)
+    // light gathers on the floor: mean alpha near the floor (y 80-95 %) at least twice that of the open water (15-45 %)
+    const band = (y0, y1) => { let s = 0, n = 0; for (let y = Math.round(a.h * y0); y < a.h * y1; y++) for (let x = 0; x < a.w; x++) { s += a.d[(y * a.w + x) * 4 + 3]; n++ } return s / n }
+    const fl = band(0.8, 0.95), wa = band(0.15, 0.45)
+    ok(fl > 2 * wa && fl > 4, `W12 caustics: brighter at the floor than in open water: alpha ${fl.toFixed(1)} vs ${wa.toFixed(1)}`)
+    let vio = 0; for (let i = 0; i < a.d.length; i += 4) { const r = a.d[i], g = a.d[i + 1], bl = a.d[i + 2], al = a.d[i + 3]; if (al < 13) continue
+      const mx = Math.max(r, g, bl), mn = Math.min(r, g, bl); if (mx - mn < 0.25 * mx) continue
+      let h = mx === r ? (g - bl) / (mx - mn) : mx === g ? 2 + (bl - r) / (mx - mn) : 4 + (r - g) / (mx - mn); h = (h * 60 + 360) % 360; if (h >= 255 && h <= 320) vio++ }
+    ok(vio === 0, `W12 caustics: violet pixels ${vio}`)
+    await page.evaluate(() => fx.set({ t: null, off: {}, stats: true })); await sleep(1500)
+    const st = await page.evaluate(() => fx.state())
+    ok(st.frames >= 10 && st.avgMs <= 6 && errors.length === 0, `W12 caustics: avg draw ${st.avgMs} ms over ${st.frames} frames, page errors ${errors.length}`)
+    await page.close()
+  }
+  // W12 in the game: Bawah Laut lights its sea under every sprite and the HUD; without WebGL nothing is left behind
+  for (const gl of [true, false]) {
+    const page = await b.newPage(), errors = []; page.on('pageerror', e => errors.push(e.message))
+    await page.setViewport({ width: 390, height: 844 })
+    await page.evaluateOnNewDocument(gl => { try { localStorage.setItem('dunia-active-slot', '0') } catch (e) {}
+      if (!gl) { const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (k) { return /webgl/.test(k) && this.className === 'dflow' ? null : g.apply(this, arguments) } } }, gl)
+    await page.goto(BASE + '/games/pokemon-bawah-laut.html', { waitUntil: 'networkidle2', timeout: 60000 }); await sleep(2000)
+    await page.evaluate(() => { try { swim() } catch (e) {} }); await sleep(2000)
+    const r = await page.evaluate(() => { const h = document.getElementById('sea-light'), cv = h && h.querySelector('canvas.dflow'), hud = document.getElementById('hud-top')
+      return { host: !!h, cv: !!cv, z: h ? +getComputedStyle(h).zIndex : null, pe: h ? getComputedStyle(h).pointerEvents : null, hudZ: hud ? +getComputedStyle(hud).zIndex : null, running: window.__seaLight ? window.__seaLight.state().running : null } })
+    if (gl) {
+      if (SHOTS) await page.screenshot({ path: `${SHOTS}/90-sea-light-390x844.png` })
+      ok(r.cv && r.z === 1 && r.pe === 'none' && r.hudZ > r.z && r.running && errors.length === 0, `W12 Bawah Laut: light layer ${r.cv} at z ${r.z} (HUD ${r.hudZ}), taps pass through (${r.pe}), running ${r.running}, page errors ${errors.length} ${errors.slice(0, 2).join(' | ')}`)
+    } else ok(!r.host && errors.length === 0, `W12 Bawah Laut without WebGL: no light host left (${r.host}), page errors ${errors.length}`)
     await page.close()
   }
   // W9 no WebGL

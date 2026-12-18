@@ -113,9 +113,17 @@ try {
       else {
       await el.evaluate(e => e.scrollIntoView({ block: 'center' })); await sleep(150)
       const sr = await el.evaluate(e => { const q = (e.querySelector('.gc-alb-win') || e).getBoundingClientRect(); return { x: q.left + q.width / 2, y: q.top + q.height / 2, w: q.width } })
+      // the start is read by a MutationObserver in the microtask right after the card is inserted, before any frame is
+      // drawn: reading it after the click returned measured a card already in flight (CI 2026-12-18: 66 px off the slot)
+      await p.evaluate(() => { window.__b13 = null; const mo = new MutationObserver(() => { const c = document.querySelector('#gc-root .gc-show-card'), i = document.querySelector('#gc-root .gc-show-in')
+        if (!c || !i) return; mo.disconnect(); const q = c.getBoundingClientRect(), m = new DOMMatrix(getComputedStyle(i).transform); window.__b13 = { x: q.left + q.width / 2, y: q.top + q.height / 2, back: m.m11 < -0.9 } })
+        mo.observe(document.getElementById('gc-root'), { childList: true, subtree: true }) })
       const r = await el.boundingBox(); await p.mouse.click(r.x + r.width / 2, r.y + r.height / 2)
-      const s0 = await p.evaluate(() => { const c = document.querySelector('#gc-root .gc-show-card'), i = document.querySelector('#gc-root .gc-show-in'); if (!c) return null; const q = c.getBoundingClientRect(); const m = new DOMMatrix(getComputedStyle(i).transform); return { x: q.left + q.width / 2, y: q.top + q.height / 2, back: m.m11 < -0.9 } })
-      await sleep(1300)
+      await p.waitForFunction(() => window.__b13, { timeout: 4000 }).catch(() => {})
+      const s0 = await p.evaluate(() => window.__b13)
+      // landing is awaited, not timed: a fixed 1.3 s read a card still turning at 6x CPU
+      await p.waitForFunction(() => { const o = document.querySelector('#gc-root .gc-over'), i = document.querySelector('#gc-root .gc-show-in'); return o && o.classList.contains('landed') && i && new DOMMatrix(getComputedStyle(i).transform).isIdentity }, { timeout: 6000 }).catch(() => {})
+      await sleep(150)
       const s1 = await p.evaluate(() => { const c = document.querySelector('#gc-root .gc-show-card'), i = document.querySelector('#gc-root .gc-show-in'), tag = document.querySelector('#gc-root .gc-lock-tag'), win = document.querySelector('#gc-root .gc-show .gk-win'); if (!c) return null
         const q = c.getBoundingClientRect(), m = new DOMMatrix(getComputedStyle(i).transform), t = tag && tag.getBoundingClientRect(), w = win && win.getBoundingClientRect()
         return { w: q.width, cx: q.left + q.width / 2, face: m.isIdentity, landed: document.querySelector('#gc-root .gc-over').classList.contains('landed'), tag: tag && tag.textContent, cover: !!(t && w && t.bottom > w.top + 2), label: document.querySelector('#gc-root .gc-show').getAttribute('aria-label') } })
@@ -307,9 +315,13 @@ try {
     // B15 (v66.0k, owner 2026-12-18 "banner besar pemenangnya player berapa nggak kelihatan"): the Lawan Teman result
     // shows the winner on a wide ribbon, once for each side of the table (one turned 180 deg), name >= 28 px, uncut
     {
-      await p.evaluate(() => { window.GymLegend = null; GymCard._duel((window.TRAINERS || [])[0] ? TRAINERS[0].id : 'brock', 'pvp') }); await sleep(2500)
+      await p.evaluate(() => { window.GymLegend = null; GymCard._duel((window.TRAINERS || [])[0] ? TRAINERS[0].id : 'brock', 'pvp') })
+      await p.waitForFunction(() => { const st = GymCard.state(); return !!(st && st.players) }, { timeout: 8000 }).catch(() => {}); await sleep(1500)
       await p.evaluate(() => { const st = GymCard.state(); [...document.querySelectorAll('#gc-root .gc-over')].forEach(o => o.remove()); st.winner = 1; st.players[0].lp = 0; st.players[1].lp = 12; st.phase = 'over'; GymCard._result() })
-      await sleep(900)
+      // awaited, not timed: a fixed 0.9 s found no ribbon once on a loaded machine (v66.2 local run)
+      await p.waitForFunction(() => { const r = [...document.querySelectorAll('#gc-root .gc-winban')].map(e => e.getBoundingClientRect())
+        const key = JSON.stringify(r.map(q => [Math.round(q.top), Math.round(q.left)])), ok = r.length === 2 && r.every(q => q.top >= -1 && q.bottom <= innerHeight + 1 && q.left >= -1 && q.right <= innerWidth + 1)
+        const same = window.__b15 === key; window.__b15 = key; return ok && same }, { timeout: 6000, polling: 150 }).catch(() => {})
       const rb = await p.evaluate(() => [...document.querySelectorAll('#gc-root .gc-winban')].map(e => { const b = e.querySelector('b'), r = e.getBoundingClientRect()
         return { text: b.textContent, fs: parseFloat(getComputedStyle(e).fontSize), flip: getComputedStyle(e).rotate === '180deg', cut: b.scrollWidth > b.clientWidth + 1, inView: r.top >= -1 && r.bottom <= innerHeight + 1 && r.left >= -1 && r.right <= innerWidth + 1, face: !!e.querySelector('img') } }))
       const want = await p.evaluate(() => GymCard.state().players[1].name + ' menang!')

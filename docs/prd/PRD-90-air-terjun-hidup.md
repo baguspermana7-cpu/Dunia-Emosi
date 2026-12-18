@@ -1,7 +1,7 @@
 # PRD-90: Permukaan mengalir hidup (12 teknik shader, untuk semua game)
 
 Status: fase 1 dibangun v66.0j (2026-12-18): kit `DuniaFlow` + Duel Kartu gym air (bagian 7); fase 3 sebagian v66.2-v66.3:
-lava gym api Duel Kartu (bagian 8), Garasi Tempur Gunung Api (bagian 9). Pengguna: anak 5-8 tahun.
+lava gym api Duel Kartu (bagian 8), Garasi Tempur Gunung Api (bagian 9); fase 4 v66.4: cahaya Bawah Laut (bagian 10). Pengguna: anak 5-8 tahun.
 
 Pemilik 2026-12-18: "Ini itu bukan hanya air terjun tapi utk semua, audit total apa yg perlu di implementation pada
 specific game". Jadi 12 teknik di bawah menjadi **satu kit bersama** (`DuniaFlow`) dengan preset per jenis permukaan,
@@ -204,5 +204,37 @@ Bukti merah: `garasi-tempur.js` lama dengan titik yang sudah ada gagal W11 dua k
 Belum: `kanyon-lava`. Air terjunnya dilukis abu-abu bercorak; detektor air W1 (biru atau sangat terang) tidak
 mengenalinya, dan jatuhan lavanya tipis (W1 0.45-0.56). Perlu detektor per gambar sebelum dipasang, tidak ditebak.
 
-Belum juga: G13C (`pokemon-run.html`), Bawah Laut (`caustics`), pantai dan
-sungai.
+## 10. Fase 4: cahaya bawah laut, `caustics` (v66.4, 2026-12-18)
+
+Pokemon Bawah Laut digambar dengan kode (PIXI: gradien, sinar diam, pasir), tanpa gambar latar. `DuniaFlow` mendapat
+jenis spot ketiga, `caustics`, dan `img: 'host'` (rect 0..1 langsung ke host, tanpa "cover").
+
+Teknik yang dipakai:
+- jaring cahaya: dua lapis garis isoline noise (`pow(1 - |2v - 1|, 9)`), digeser ke arah berbeda (2 pan);
+- tiap lapis membengkokkan lapis lain (3 uv), jadi garis bergoyang dan tidak sekadar meluncur;
+- bercak yang menerang dan meredup pelan (6 opacity);
+- sinar miring dari permukaan yang berayun (7 wave);
+- jaring paling tajam di dasar (`floor` 0.87 = `FLOOR_Y` game) dan memudar ke atas (8 depth).
+
+Lapisan dipasang `position: fixed`, z 1, sama dengan lapisan cuaca: di atas kanvas PIXI, di bawah semua sprite DOM
+(z 37-40) dan HUD (z 50). Ketukan tembus (`pointer-events: none`). Biayanya 0.17 ms per frame.
+
+Gate W12:
+- frame sama pada t yang sama, bergerak setelah 0.5 s;
+- kelima saklar masing-masing mengubah frame (pan 31, uv 26, opacity 10, wave 18, depth 20);
+- alfa dekat dasar 28 vs 7 di air terbuka;
+- 0 ungu;
+- satu frame diam pada reduced motion;
+- di game di bawah HUD;
+- tanpa WebGL tidak ada host tersisa.
+
+Merah: mesin lama tidak mengenal `caustics`, dan gate macet di W12.
+
+Gate diperketat di bagian yang sama. W8/W12 reduced motion kini menunggu frame diam stabil, tidak lagi 0.4 s tetap.
+W11 menunggu gambar potret, tidak lagi 1.5 s tetap. Di mesin yang sibuk, keduanya gagal pada kode yang benar.
+
+Belum: pantai dan sungai (fase 5), `kanyon-lava` (bagian 9).
+
+G13C (`pokemon-run.html`) sengaja tidak dikerjakan. Gambar gym di sana hanya muncul acak di pertarungan trainer, diredupkan
+ke 55 %, dan airnya dilukis sebagai pancuran melengkung. Model jatuhan lurus tidak menempel di lengkungan itu.
+Nilainya kecil (redup dan jarang), risikonya salah tempel.

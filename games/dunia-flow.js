@@ -11,6 +11,11 @@
  * A spot (in the picture's own 0..1 coordinates; the canvas maps them with the same "cover, centre" fit as CSS):
  *   { kind: 'waterfall' | 'lavafall', top: [x0, x1, y], bottom: [x0, x1, y], lip: 0.12, pool: [cx, cy, rx, ry],
  *     speed: 1, seed: 0, gain: 1 (opacity of the curtain; < 1 for a painted see-through curtain), mist, prism }
+ *   { kind: 'caustics', rect: [x0, y0, x1, y1], floor: 0.8, rays: 5, gain: 1, speed: 1, seed: 0 }   (PRD-90 phase 4)
+ *     underwater light: a moving net of bright lines (two panned isoline layers bending each other), strongest at the
+ *     floor (rect y = floor) and fading upward, flickering by a slow opacity map, with slanted light shafts that sway.
+ *     Switches it answers to: pan, uv, opacity, wave (the shafts), depth (the fade toward the floor).
+ *   o.img = 'host' maps 0..1 straight onto the host (a screen drawn in code, with no picture to fit)
  *
  * The twelve techniques (PRD-90 §0), each with its switch name:
  *   1 plane    a 12 x 40 grid per spot                      7 wave   vertex displacement across the plane
@@ -28,6 +33,7 @@
   'use strict'
   var PRESET = {
     waterfall: { deep: [0.12, 0.42, 0.62], light: [0.62, 0.86, 0.95], foam: [0.97, 0.99, 1.0], shallow: [0.45, 0.78, 0.86], pdeep: [0.05, 0.28, 0.45], speed: 0.55, drop: [0.92, 0.97, 1.0], mist: [1, 1, 1], prism: 1 },
+    caustics: { light: [0.80, 0.97, 1.0], speed: 0.5 },
     lavafall: { deep: [0.62, 0.12, 0.02], light: [1.0, 0.55, 0.1], foam: [1.0, 0.92, 0.55], shallow: [1.0, 0.5, 0.08], pdeep: [0.4, 0.06, 0.02], speed: 0.18, drop: [1.0, 0.7, 0.2], mist: [0.42, 0.36, 0.33], prism: 0 }
   }
   var lastError = ''
@@ -105,6 +111,33 @@
     '  float a=o*e*(1.0-smoothstep(0.97,1.0,q.y)*0.6)*gain;',
     '  gl_FragColor=vec4(col*a,a);}'
   ].join('\n')
+  // PRD-90 phase 4: caustics over a rect (R = x, y, w, h in pixels); uv 0..1 inside it, y down
+  var CAU_VS = 'attribute vec2 a;uniform vec4 R;uniform vec2 view;varying vec2 uv;void main(){uv=a*0.5+0.5;uv.y=1.0-uv.y;vec2 p=R.xy+uv*R.zw;gl_Position=vec4(p.x/view.x*2.0-1.0,1.0-p.y/view.y*2.0,0.0,1.0);}'
+  var CAU_FS = [
+    HDR + 'varying vec2 uv;uniform sampler2D N;uniform float t,spd,aspect,floorY,rays,gain,seed;uniform vec3 col;',
+    'uniform float pan,uvd,opa,wav,dep;',
+    'float n(vec2 q,float c){vec4 s=texture2D(N,q);return c<0.5?s.r:(c<1.5?s.g:(c<2.5?s.b:s.a));}',
+    // a thin bright line where the noise crosses its middle (an isoline): two such layers make the caustic net
+    'float iso(float v){return pow(1.0-abs(v*2.0-1.0),9.0);}',
+    'void main(){',
+    '  vec2 q=vec2(uv.x*aspect,uv.y)*1.6+seed;float ph=t*spd;',
+    '  vec2 m1=pan>0.5?vec2(ph*0.031,ph*0.022):vec2(0.0),m2=pan>0.5?vec2(-ph*0.026,ph*0.034):vec2(0.0);',
+    // 3 uv distortion: each layer bends the other one, so the lines wobble instead of sliding
+    '  vec2 w=uvd>0.5?(vec2(n(q*0.7+m2,3.0),n(q*0.7-m1+0.41,1.0))-0.5)*0.22:vec2(0.0);',
+    '  float c=max(iso(n(q+m1+w,2.0)),iso(n(q*1.37+m2-w+0.29,0.0)));',
+    // 6 opacity map: patches brighten and dim slowly (sun through moving surface waves)
+    '  float o=opa>0.5?mix(0.35,1.0,smoothstep(0.25,0.75,n(q*0.35+vec2(ph*0.012,-ph*0.017),1.0))):0.7;',
+    // 8 depth: the net is sharpest at the floor and fades toward the surface
+    '  float d=dep>0.5?mix(0.12,1.0,smoothstep(floorY*0.6,floorY,uv.y))*(1.0-smoothstep(floorY+0.02,1.0,uv.y)*0.45):0.6;',
+    '  float a=c*o*d*0.55;',
+    // 7 the shafts: slanted soft bands from the surface that sway (vertex-free: the band position moves)
+    '  if(rays>0.5){float sx=uv.x*aspect+uv.y*0.28+(wav>0.5?sin(ph*0.35+uv.y*2.0)*0.06:0.0);',
+    '    float b=pow(max(0.0,sin(sx*rays*3.14159/aspect+seed*3.0)),6.0)*n(vec2(sx*0.9,ph*0.05),3.0);',
+    '    a+=b*(1.0-smoothstep(0.0,floorY,uv.y))*0.4;}',
+    // soft rect edges so the layer has no seam
+    '  a*=smoothstep(0.0,0.04,uv.x)*smoothstep(1.0,0.96,uv.x)*gain;',
+    '  gl_FragColor=vec4(col*a,a);}'
+  ].join('\n')
   var POOL_VS = 'attribute vec2 a;uniform vec4 P;uniform vec2 view;varying vec2 l;void main(){l=a;vec2 p=P.xy+a*P.zw;gl_Position=vec4(p.x/view.x*2.0-1.0,1.0-p.y/view.y*2.0,0.0,1.0);}'
   var POOL_FS = [
     HDR + 'varying vec2 l;uniform sampler2D N;uniform float t,dep;uniform vec3 sh,dp,foam;',
@@ -158,7 +191,7 @@
     if (o.z < 0) host.style.isolation = 'isolate'   // z -1: over the host's own background, under all its children
     if (o.after && o.after.parentNode === host) host.insertBefore(cv, o.after.nextSibling); else host.insertBefore(cv, host.firstChild)
     var progs
-    try { progs = { fall: compile(gl, FALL_VS, FALL_FS), pool: compile(gl, POOL_VS, POOL_FS), pt: compile(gl, PT_VS, PT_FS), mist: compile(gl, MIST_VS, MIST_FS) } } catch (e) { lastError = String(e && e.message || e); cv.remove(); return null }
+    try { progs = { fall: compile(gl, FALL_VS, FALL_FS), pool: compile(gl, POOL_VS, POOL_FS), pt: compile(gl, PT_VS, PT_FS), mist: compile(gl, MIST_VS, MIST_FS), cau: compile(gl, CAU_VS, CAU_FS) } } catch (e) { lastError = String(e && e.message || e); cv.remove(); return null }
     var off = {}, st = { frames: 0, ms: 0, avgMs: 0, quality: o.quality == null ? 2 : o.quality, running: false, reduced: reduced(), particles: 0 }
     // static buffers: the fall grid, the pool fan
     var GX = 12, GY = 40, grid = [], idx = []
@@ -177,6 +210,7 @@
     function fit () {
       var r = host.getBoundingClientRect(); px = Math.min(1.25, W.devicePixelRatio || 1) * (st.quality >= 2 ? 1 : 0.7)
       Wd = Math.max(1, Math.round(r.width * px)); Ht = Math.max(1, Math.round(r.height * px)); cv.width = Wd; cv.height = Ht
+      if (o.img === 'host') { map = { s: 1, ox: 0, oy: 0, iw: Wd, ih: Ht, host: true }; return }
       var iw = (o.img || [16, 9])[0], ih = (o.img || [16, 9])[1], s = Math.max(Wd / iw, Ht / ih)
       map = { s: s, ox: (Wd - iw * s) / 2, oy: (Ht - ih * s) / 2, iw: iw, ih: ih }
     }
@@ -199,6 +233,16 @@
     var t0 = performance.now(), last = 0, raf = 0, visible = true, onScreen = true, slow = 0, snapCb = null, fixT = null
     function drawSpot (sp, k, t, dt) {
       var pr = PRESET[sp.kind] || PRESET.waterfall, spd = pr.speed * (sp.speed || 1)
+      if (sp.kind === 'caustics') {
+        var C = progs.cau, rc = sp.rect || [0, 0, 1, 1], rx = X(rc[0]), ry = Y(rc[1]), rw = X(rc[2]) - rx, rh = Y(rc[3]) - ry
+        gl.useProgram(C.p); gl.bindBuffer(gl.ARRAY_BUFFER, quad); gl.enableVertexAttribArray(C.a); gl.vertexAttribPointer(C.a, 2, gl.FLOAT, false, 0, 0)
+        gl.uniform4f(C.u.R, rx, ry, rw, rh); gl.uniform2f(C.u.view, Wd, Ht); gl.uniform1f(C.u.t, t); gl.uniform1f(C.u.spd, spd)
+        gl.uniform1f(C.u.aspect, rw / Math.max(1, rh)); gl.uniform1f(C.u.floorY, sp.floor == null ? 0.8 : sp.floor); gl.uniform1f(C.u.rays, sp.rays == null ? 5 : sp.rays)
+        gl.uniform1f(C.u.gain, sp.gain == null ? 1 : sp.gain); gl.uniform1f(C.u.seed, (sp.seed || k) * 0.37); gl.uniform3fv(C.u.col, pr.light)
+        gl.uniform1f(C.u.pan, off.pan ? 0 : 1); gl.uniform1f(C.u.uvd, off.uv ? 0 : 1); gl.uniform1f(C.u.opa, off.opacity ? 0 : 1); gl.uniform1f(C.u.wav, off.wave ? 0 : 1); gl.uniform1f(C.u.dep, off.depth ? 0 : 1)
+        gl.uniform1i(C.u.N, 0); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
+        return
+      }
       var T = [X(sp.top[0]), X(sp.top[1]), Y(sp.top[2]), (Y(sp.bottom[2]) - Y(sp.top[2])) * 0.04], B = [X(sp.bottom[0]), X(sp.bottom[1]), Y(sp.bottom[2]), 0]
       // pool first (behind the fall)
       if (sp.pool) {
