@@ -11,6 +11,8 @@
 //   W9 safe           without WebGL: mount() returns null, no canvas, no error
 //   W10 in the game   Duel Kartu vs Misty (water) and Kiawe (lava, phase 3): the flow canvas sits in the table, under
 //                     every card, and draws; vs Brock (rock gym, no spots): no canvas
+//   W11 Garasi Tempur Gunung Api: lava flow canvas inside the parallax layer, same box as the picture, no pixel lava
+//                     band; turning the screen re-mounts it for the portrait picture; Salju keeps its snow, no flow
 //   W1 runs on EVERY picture in flow-spots.js (the first version only read the two Mojo fixtures, so the gym spots
 //   were never checked); W2-W8 run on the two Mojo fixtures and the lava picture (lavafall: no bow, so no 'prism')
 // Usage: QA_BASE=http://127.0.0.1:8089 node tools/qa-prd90-flow.mjs [shotsDir]
@@ -77,7 +79,7 @@ try {
       await pg.close()
     }
   }
-  for (const [key, size] of [['mojo-bg/waterfall-land', '1280x800'], ['mojo-bg/waterfall-port', '390x844'], ['gym/volcano_m', '390x844']]) {
+  for (const [key, size] of [['mojo-bg/waterfall-land', '1280x800'], ['mojo-bg/waterfall-port', '390x844'], ['gym/volcano_m', '390x844'], ['gt-arena/gunung-api-land', '1280x800']]) {
     const { page, errors } = await harness(key, size)
     const spots = await page.evaluate(k => DuniaFlowSpots[k], key)
     // W1: the spots lie on painted water (the picture read in the page)
@@ -180,6 +182,31 @@ try {
     await page.evaluate(() => GymCard._duel('brock')); await sleep(1500)
     const none = await page.evaluate(() => document.querySelectorAll('#gc-root canvas.dflow').length)
     ok(none === 0 && errors.length === 0, `W10 ${w}x${h} vs Brock: flow canvases ${none}, page errors ${errors.length} ${errors.slice(0, 2).join(' | ')}`)
+    await page.close()
+  }
+  // W11 Garasi Tempur (phase 3, v66.3): the Gunung Api arena's lava falls flow inside the parallax layer, exactly over the
+  // picture, with no pixel lava band; turning the screen re-mounts them for the portrait picture; Salju keeps its snow
+  {
+    const page = await b.newPage(), errors = []; page.on('pageerror', e => errors.push(e.message))
+    await page.setViewport({ width: 1280, height: 800 })
+    await page.evaluateOnNewDocument(() => { try { localStorage.setItem('dunia-active-slot', '0') } catch (e) {} })
+    await page.goto(BASE + '/games/garasi-tempur.html', { waitUntil: 'networkidle2', timeout: 60000 }); await sleep(800)
+    const look = () => page.evaluate(() => { const cv = document.querySelector('#bt-scene .px-bg > canvas.dflow'), im = document.querySelector('#bt-scene .px-img')
+      const a = cv && cv.getBoundingClientRect(), c = im && im.getBoundingClientRect()
+      return { n: document.querySelectorAll('#bt-scene canvas.dflow').length, inLayer: !!cv, same: !!(a && c && Math.abs(a.x - c.x) < 1.5 && Math.abs(a.y - c.y) < 1.5 && Math.abs(a.width - c.width) < 1.5 && Math.abs(a.height - c.height) < 1.5),
+        wx: document.querySelectorAll('#bt-scene canvas[data-dunia-weather]').length, pic: im ? (getComputedStyle(im).backgroundImage.match(/gunung-api-(land|port)/) || [])[1] : null } })
+    const go = arena => page.evaluate(a => { __gt.setTut(true); return __gt.start('adv', __gt.stages.findIndex(s => s.arena === a)) }, arena)
+    await go('gunung-api'); await sleep(2500)
+    const l = await look()
+    if (SHOTS) await page.screenshot({ path: `${SHOTS}/90-gt-gunung-api-1280x800.png` })
+    ok(l.n === 1 && l.inLayer && l.same && l.wx === 0 && l.pic === 'land', `W11 1280x800 Gunung Api: flow canvases ${l.n}, in the parallax layer ${l.inLayer}, same box as the picture ${l.same}, pixel weather ${l.wx}, picture ${l.pic}`)
+    await page.setViewport({ width: 390, height: 844 }); await sleep(1500)
+    const p2 = await look()
+    if (SHOTS) await page.screenshot({ path: `${SHOTS}/90-gt-gunung-api-390x844.png` })
+    ok(p2.n === 1 && p2.inLayer && p2.same && p2.wx === 0 && p2.pic === 'port', `W11 turned to 390x844: flow canvases ${p2.n}, same box ${p2.same}, pixel weather ${p2.wx}, picture ${p2.pic}`)
+    await go('salju'); await sleep(2000)
+    const sj = await look()
+    ok(sj.n === 0 && sj.wx === 1 && errors.length === 0, `W11 Salju: flow canvases ${sj.n}, snow weather ${sj.wx}, page errors ${errors.length} ${errors.slice(0, 2).join(' | ')}`)
     await page.close()
   }
   // W9 no WebGL

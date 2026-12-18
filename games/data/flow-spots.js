@@ -32,6 +32,20 @@
       { kind: 'lavafall', top: [0.128, 0.148, 0.145], bottom: [0.128, 0.150, 0.212], lip: 0.04, gain: 0.8, speed: 0.8, seed: 5 },
       { kind: 'lavafall', top: [0.316, 0.329, 0.205], bottom: [0.316, 0.329, 0.272], lip: 0.04, gain: 0.8, speed: 0.7, seed: 7 }
     ] },
+    // Garasi Tempur 'Gunung Api' (PRD-90 phase 3, v66.3): the picture's lava falls, measured by row scans of bright lava
+    // (r > 190, r > b + 70). Land: the big cascade on the left (two parts: it pours out, then falls behind the tower), the
+    // skull's mouth and the fall under it, one on the right. Portrait: the skull's mouth. The canvas sits inside the
+    // parallax layer (.px-bg), so the falls move with the picture.
+    'gt-arena/gunung-api-land': { img: [2000, 1388], spots: [
+      { kind: 'lavafall', top: [0.040, 0.085, 0.170], bottom: [0.065, 0.100, 0.300], lip: 0.1, speed: 0.9 },
+      { kind: 'lavafall', top: [0.075, 0.100, 0.300], bottom: [0.078, 0.115, 0.430], lip: 0.03, pool: [0.10, 0.445, 0.025, 0.007], seed: 2 },
+      { kind: 'lavafall', top: [0.558, 0.598, 0.270], bottom: [0.558, 0.595, 0.340], lip: 0.12, pool: [0.577, 0.343, 0.022, 0.005], speed: 0.8, seed: 3 },
+      { kind: 'lavafall', top: [0.562, 0.584, 0.355], bottom: [0.562, 0.584, 0.460], lip: 0.04, pool: [0.574, 0.462, 0.018, 0.004], gain: 0.85, seed: 5 },
+      { kind: 'lavafall', top: [0.800, 0.815, 0.280], bottom: [0.810, 0.830, 0.350], lip: 0.05, gain: 0.85, speed: 0.7, seed: 7 }
+    ] },
+    'gt-arena/gunung-api-port': { img: [990, 2000], spots: [
+      { kind: 'lavafall', top: [0.425, 0.545, 0.282], bottom: [0.415, 0.555, 0.330], lip: 0.12, speed: 0.8 }
+    ] },
     // the two Mojo pictures are the gate's fixtures (qa-prd90-flow); no Mojo screen shows them yet (Pegunungan plays on
     // 'rockslide'), so they are mounted nowhere until a level uses them
     'mojo-bg/waterfall-port': { img: [504, 1007], spots: [

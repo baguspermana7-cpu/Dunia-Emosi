@@ -111,11 +111,24 @@
   var FEAT = TR.ALL.filter(function (t) { return t.rarity === 'legenda' })
   /* ambient weather behind the arena picture (dunia-weather.js): lava / waves / snow / wind by arena */
   var ARENA_FX = { 'kanyon-lava': 'lava', 'gunung-api': 'lava', 'salju': 'snow', 'pelabuhan': 'waves', 'bawah-laut': 'waves', 'kuil-hutan': 'wind', 'pulau-langit': 'wind', 'permen': 'wind', 'stadion-malam': 'wind' }
-  var WX = {}
+  var WX = {}, FLOW = {}, WX_PORT = {}
   function weather (host, arena, band) {
+    WX_PORT[host.id] = innerHeight > innerWidth
+    var key = 'gt-arena/' + arena + (innerHeight > innerWidth ? '-port' : '-land')
+    // PRD-90 phase 3: the arena picture's own lava falls flow (dunia-flow.js). The canvas sits inside the parallax
+    // layer next to the picture, so it moves with it; the pixel lava band is left out where the falls flow
+    try {
+      if (FLOW[host.id]) FLOW[host.id].destroy()
+      FLOW[host.id] = null
+      var sp = window.DuniaFlowSpots && DuniaFlowSpots[key], layer = host.querySelector('.px-bg')
+      if (sp && layer && window.DuniaFlow) FLOW[host.id] = DuniaFlow.mount(layer, { spots: sp.spots, img: sp.img, z: 1 })
+    } catch (e) { FLOW[host.id] = null }
     try {
       if (WX[host.id]) WX[host.id].destroy()
-      WX[host.id] = window.DuniaWeather ? DuniaWeather.mount(host, { mode: ARENA_FX[arena] || 'wind', seed: arena, z: 1, band: band, intensity: 0.8, bgUrl: lib('gt-arena/' + arena + (innerHeight > innerWidth ? '-port' : '-land')) }) : null
+      WX[host.id] = null
+      var mode = ARENA_FX[arena] || 'wind'
+      if (mode === 'lava' && FLOW[host.id]) return
+      WX[host.id] = window.DuniaWeather ? DuniaWeather.mount(host, { mode: mode, seed: arena, z: 1, band: band, intensity: 0.8, bgUrl: lib(key) }) : null
     } catch (e) {}
   }
   function home () {
@@ -1086,7 +1099,7 @@
         MODE = { kind: 'pvp' }; PICK.teams = [null, null]; teamPicker(0)
       })
     })()
-    addEventListener('resize', function () { if (S && document.body.getAttribute('data-scr') === 'scr-battle') { if (PV()) { layoutHand(U('hand', 0)); layoutHand(U('hand', 1)) } else layoutHand(); FX.setArena($('bt-scene'), M.bg, lib) } })
+    addEventListener('resize', function () { if (S && document.body.getAttribute('data-scr') === 'scr-battle') { if (PV()) { layoutHand(U('hand', 0)); layoutHand(U('hand', 1)) } else layoutHand(); FX.setArena($('bt-scene'), M.bg, lib); if (WX_PORT['bt-scene'] !== (innerHeight > innerWidth)) weather($('bt-scene'), M.bg, 0.16) } })
     setSound(P.sound && !globalSoundOff(), true)
   }
 

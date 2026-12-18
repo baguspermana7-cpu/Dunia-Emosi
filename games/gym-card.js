@@ -1879,5 +1879,7 @@
     // test seam (PRD-87 M8t): the Tebak Tipe choice exactly as the overlay builds it
     _typeChoice: function (t) { return typeChoice(t) + '</button>' },
     // test seams (PRD-81b): the prize of a won gym exactly as result() gives it, and result() itself on a finished duel
-    _reward: function (tid, wild) { S.prize = reward(tid || (trainers()[0] || {}).id, wild); showPack(); return S.prize }, _result: function () { return result() }, catalog: function () { return catalog().list.map(function (m) { return m.slug }) } }
+    _reward: function (tid, wild) { S.prize = reward(tid || (trainers()[0] || {}).id, wild); showPack(); return S.prize }, _result: function () { return result() }, catalog: function () { return catalog().list.map(function (m) { return m.slug }) },
+    // test seam: every catalogue card's type, forms included (they are not in GCDex)
+    catalogTypes: function () { var o = {}; catalog().list.forEach(function (m) { o[m.slug] = m.type }); return o } }
 })()

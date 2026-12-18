@@ -272,7 +272,8 @@ try {
     // B17 (v66.1, owner 2026-12-18 "button utk sort based on type ... atau suatu kombinasi"): one chip per owned type,
     // several on at once; the grid holds exactly the owned cards of the chosen types; Semua tipe clears; chips >= 48 px
     {
-      const own = await p.evaluate(() => { const a = GymCard.save().album, by = {}; (window.GCDex || []).forEach(r => { if (a[r[1]]) by[r[1]] = r[3] }); return by })
+      // every owned catalogue card, forms included: a pack can give a form that GCDex does not list (CI 2026-12-18: 9 of 8)
+      const own = await p.evaluate(() => { const a = GymCard.save().album, t = GymCard.catalogTypes(), by = {}; Object.keys(t).forEach(sl => { if (a[sl]) by[sl] = t[sl] }); return by })
       const types = [...new Set(Object.values(own))]
       if (types.length >= 2) {
         const [t1, t2] = types

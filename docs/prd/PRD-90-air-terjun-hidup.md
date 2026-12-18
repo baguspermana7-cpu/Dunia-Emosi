@@ -1,7 +1,7 @@
 # PRD-90: Permukaan mengalir hidup (12 teknik shader, untuk semua game)
 
-Status: fase 1 dibangun v66.0j (2026-12-18): kit `DuniaFlow` + Duel Kartu gym air (bagian 7); fase 3 sebagian v66.2:
-lava gym api Duel Kartu (bagian 8). Pengguna: anak 5-8 tahun.
+Status: fase 1 dibangun v66.0j (2026-12-18): kit `DuniaFlow` + Duel Kartu gym air (bagian 7); fase 3 sebagian v66.2-v66.3:
+lava gym api Duel Kartu (bagian 8), Garasi Tempur Gunung Api (bagian 9). Pengguna: anak 5-8 tahun.
 
 Pemilik 2026-12-18: "Ini itu bukan hanya air terjun tapi utk semua, audit total apa yg perlu di implementation pada
 specific game". Jadi 12 teknik di bawah menjadi **satu kit bersama** (`DuniaFlow`) dengan preset per jenis permukaan,
@@ -185,5 +185,24 @@ Temuan saat memeriksa tangkapan: pita lava piksel `dunia-weather` (mode `lava` u
 dengan balok oranye setinggi layar, menimpa jatuhan yang dilukis. Di gambar yang lavanya kini mengalir, pita itu tidak
 dipasang; tanpa WebGL pita kembali (W10: kanvas cuaca 0 bersama aliran, 1 tanpa WebGL).
 
-Belum: Garasi Tempur `kanyon-lava` / `gunung-api`, G13C (`pokemon-run.html`), Bawah Laut (`caustics`), pantai dan
+## 9. Fase 3, bagian kedua: Garasi Tempur Gunung Api (v66.3, 2026-12-18)
+
+Arena `gunung-api` (Raja Magma, dan pertandingan bebas/PvP yang mengundinya) kini mengalirkan lava lukisannya sendiri:
+- lanskap: 5 jatuhan (kaskade kiri dalam dua bagian, mulut tengkorak, jatuhan di bawahnya, satu di kanan) dengan 3 kolam;
+- potret: mulut tengkorak.
+
+W1 lanskap: 0.98 / 1.0 / 1.0 / 0.8 / 0.88, kolam 0.9 / 0.975 / 0.9; potret 0.92.
+
+Kanvas dipasang **di dalam lapisan paralaks** `.px-bg`, di samping `.px-img`. Lapisan itu bergeser dan diskalakan tiap
+frame, jadi kanvas ikut bergerak tanpa hitungan tambahan (W11: kotak kanvas sama dengan kotak gambar, selisih < 1.5 px).
+Saat layar diputar, gambar arena berganti land/port, dan aliran dipasang ulang dengan titik gambar baru. Sebelumnya cuaca
+juga tidak dipasang ulang saat diputar dan memakai gambar lama. Pita lava piksel tidak dipasang selama lava mengalir;
+tanpa WebGL pita kembali.
+
+Bukti merah: `garasi-tempur.js` lama dengan titik yang sudah ada gagal W11 dua kali (kanvas 0, pita piksel 1); baru 63/63.
+
+Belum: `kanyon-lava`. Air terjunnya dilukis abu-abu bercorak; detektor air W1 (biru atau sangat terang) tidak
+mengenalinya, dan jatuhan lavanya tipis (W1 0.45-0.56). Perlu detektor per gambar sebelum dipasang, tidak ditebak.
+
+Belum juga: G13C (`pokemon-run.html`), Bawah Laut (`caustics`), pantai dan
 sungai.
