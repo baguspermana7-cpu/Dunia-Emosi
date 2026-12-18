@@ -24,6 +24,8 @@ node tools/qa-sakuga-wired.mjs
 node tools/test-bengkel-core.mjs
 echo "== Duel Kartu engine: fair rules, evolution, balance, 2,000-seed correctness (PRD-81 K1-K6, K13, K14)"
 SIM=800 node tools/test-gym-card-engine.mjs   # release run: SIM=4000
+echo "== Duel Kartu tactic cards: conditions, Batu Evolusi, deck rules, 2,000 random decks, meta triangle, type balance, gym bands (PRD-92 C1-C5, D1-D2, F1, M1-M3)"
+node tools/test-prd92-engine.mjs
 echo "== Buku Kartu species list matches POKEMON_DB in game.js (PRD-81b)"
 node tools/build-gc-dex.mjs --check
 echo "== FastNoiseLite vendor pin: sha256, no network/eval, deterministic (PRD-81)"
@@ -339,6 +341,8 @@ if [ "${CI_SMOKE:-}" = "1" ]; then
   run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd90-flow.mjs
   echo "== control motion: switch squash, hold to confirm, magnet, pause menu from the tap, slider tilt, tab indicator, skeleton morph, reduced motion (PRD-91 M1-M6)"
   run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd91-kit.mjs
+  echo "== Duel Kartu tactic cards by real taps: sideways card fits its slot at 5 sizes, held jagoan cannot attack, deck builder rules, saved deck dealt, wake question, Segel chains + coins, reduced motion (PRD-92 T1-T7)"
+  run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd92-tactics.mjs
   echo "== Legenda Mengamuk bonus round: 3x legend, P1/P2 corners, projectile lowers HP, debris + lightning, ends in 20 s, reduced motion (PRD-83)"
   run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd83-legenda.mjs
   echo "== play feel: G8 wrong tile shakes, G18 quiz reports answers, screens fade in, pictures breathe (PRD-63 A)"

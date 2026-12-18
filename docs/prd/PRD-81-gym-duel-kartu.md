@@ -654,3 +654,11 @@ gate juga memindah jagoan dari dek ke tangan dulu, supaya hukum pilih jagoan sel
   diputar 180 derajat). Perayaan diperpanjang dari 3 ke 6 detik. `result()` kini hanya berjalan sekali per duel;
   panggilan kedua sebelumnya menggambar pita ganda dan membaca `players` dari null. Gate 81b B15.
 - Nama "Farfetch'd" dan "Sirfetch'd" tampil sebagai `&#39;`: `build-gc-dex.mjs` kini mengurai entitas HTML. Gate 81b B16.
+
+## 22. v66.1 (owner 2026-12-18): saring tipe di Susun timmu, Kartu Taktik (PRD-92)
+
+- Susun timmu: baris chip tipe (pilih satu atau beberapa, misalnya Air + Naga) menyaring kartu milik anak; "Semua
+  tipe" menghapus saringan; jumlah kartu yang tampil ditulis ("57 kartu: Air + Naga"). Gate `qa-prd81b-album` B17.
+- Kartu non-Pokemon: lihat [PRD-92](PRD-92-kartu-taktik.md). Aturan adil berubah dari "kartu bantuan sama, urutan
+  sama" menjadi "anggaran sama" (10 kartu, paling banyak 20 poin, jagoan di posisi dek yang sama). Band K2 bagian ini
+  tetap terpenuhi dengan gym memakai dek gaya tipenya (PRD-92 M3).

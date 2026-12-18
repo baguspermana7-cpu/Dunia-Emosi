@@ -19,7 +19,11 @@
     heal: { col: '#5FBF6A', label: 'Pulih' }, shield: { col: '#E8C25A', label: 'Perisai' }, boost: { col: '#F08A3C', label: 'Jurus naik' },
     skip: { col: '#7FA7C9', label: 'Tertidur' }, stun: { col: '#E8B84A', label: 'Pusing' }, down: { col: '#A08A6A', label: 'Jurus turun' },
     swapIn: { col: '#6FB0A0', label: 'Ganti' }, star: { col: '#F5D27A', label: 'Bintang' }, weather: { col: '#78B4D8', label: 'Cuaca' },
-    typeQuiz: { col: '#D9A441', label: 'Tebak' }, revive: { col: '#F2E3B0', label: 'Bangkit' }, draw: { col: '#C9B48A', label: 'Ambil kartu' }
+    typeQuiz: { col: '#D9A441', label: 'Tebak' }, revive: { col: '#F2E3B0', label: 'Bangkit' }, draw: { col: '#C9B48A', label: 'Ambil kartu' },
+    // PRD-92 tactic cards
+    stone: { col: '#F2A33A', label: 'Evolusi' }, seal: { col: '#E8B84A', label: 'Segel' }, sleep: { col: '#8FB8D8', label: 'Tidur' },
+    poison: { col: '#8FB03A', label: 'Racun' }, cure: { col: '#7FD6C8', label: 'Penawar' }, mirror: { col: '#CFE6EE', label: 'Cermin' },
+    pull: { col: '#D8754A', label: 'Tarik' }, call: { col: '#F2B866', label: 'Panggil' }
   }
   function reduced () { try { return W.matchMedia('(prefers-reduced-motion: reduce)').matches } catch (e) { return false } }
   function rectOf (x) {
@@ -122,11 +126,60 @@
       return [{ transform: 'translate(' + x + 'px,' + y0 + 'px) scale(.5)', opacity: 0 }, { transform: 'translate(' + (x + 10) + 'px,' + (y0 - 24) + 'px) scale(1)', opacity: 1, offset: .4 }, { transform: 'translate(' + (x + 24) + 'px,' + (y0 - 70) + 'px) scale(1.2)', opacity: 0 }]
     }, 1300)
     if (kind === 'stun') return ring(el, 'stars', 1300)
+    // PRD-92 conditions: each has its own particle and path
+    if (kind === 'para') return Promise.all([ring(el, 'volt', 900), burst(el, 'spark', 10, function (i, n, r) {
+      var a = i / n * Math.PI * 2, d = Math.max(r.width, r.height) * .55
+      return [{ transform: 'translate(0,0) scale(.4) rotate(' + (a * 57) + 'deg)', opacity: 0 }, { transform: 'translate(' + Math.cos(a) * d * .6 + 'px,' + Math.sin(a) * d * .6 + 'px) scale(1.2) rotate(' + (a * 57 + 40) + 'deg)', opacity: 1, offset: .25 },
+        { transform: 'translate(' + Math.cos(a) * d + 'px,' + Math.sin(a) * d + 'px) scale(.5) rotate(' + (a * 57 + 90) + 'deg)', opacity: 0 }]
+    }, 700)])
+    if (kind === 'seal') return chains(el)
+    if (kind === 'sleep') return effect('skip', el)
+    if (kind === 'poison') return burst(el, 'bub', 12, function (i, n, r) {
+      var x = (i / n - .5) * r.width * .8, y0 = r.height * .45
+      return [{ transform: 'translate(' + x + 'px,' + y0 + 'px) scale(.3)', opacity: 0 }, { transform: 'translate(' + (x + (i % 2 ? 8 : -8)) + 'px,' + (y0 - r.height * .4) + 'px) scale(1)', opacity: .95, offset: .5 }, { transform: 'translate(' + x + 'px,' + (-r.height * .5) + 'px) scale(1.4)', opacity: 0 }]
+    }, 1200)
+    if (kind === 'burn') return burst(el, 'ember', 16, function (i, n, r) {
+      var x = (i / n - .5) * r.width
+      return [{ transform: 'translate(' + x + 'px,' + r.height * .5 + 'px) scale(.8)', opacity: 0 }, { transform: 'translate(' + x * .9 + 'px,' + r.height * .2 + 'px) scale(1.3)', opacity: 1, offset: .3 }, { transform: 'translate(' + x * .6 + 'px,' + (-r.height * .6) + 'px) scale(.2)', opacity: 0 }]
+    }, 1000)
+    if (kind === 'wet') return burst(el, 'drop', 12, function (i, n, r) {
+      var x = (i / n - .5) * r.width * 1.1
+      return [{ transform: 'translate(' + x + 'px,' + (-r.height * .7) + 'px) scale(.6)', opacity: 0 }, { transform: 'translate(' + x + 'px,' + (-r.height * .3) + 'px) scale(1)', opacity: 1, offset: .3 }, { transform: 'translate(' + x + 'px,' + r.height * .55 + 'px) scale(.8)', opacity: 0 }]
+    }, 900)
+    if (kind === 'mirror') return ring(el, 'mirror', 1000)
+    if (kind === 'stone') return Promise.all([ring(el, 'stone', 1100), burst(el, 'shard', 12, function (i, n, r) {
+      var a = i / n * Math.PI * 2, d = Math.max(r.width, r.height) * .7
+      return [{ transform: 'translate(' + Math.cos(a) * d * .15 + 'px,' + Math.sin(a) * d * .15 + 'px) scale(1) rotate(0deg)', opacity: 1 }, { transform: 'translate(' + Math.cos(a) * d + 'px,' + Math.sin(a) * d + 'px) scale(.3) rotate(' + (i % 2 ? 200 : -200) + 'deg)', opacity: 0 }]
+    }, 900)])
     if (kind === 'star') return burst(el, 'star', 8, function (i, n, r) {
       var a = i / n * Math.PI * 2, d = r.width * .7
       return [{ transform: 'translate(0,0) scale(.3) rotate(0deg)', opacity: 0 }, { transform: 'translate(' + Math.cos(a) * d * .5 + 'px,' + Math.sin(a) * d * .5 + 'px) scale(1) rotate(90deg)', opacity: 1, offset: .4 }, { transform: 'translate(' + Math.cos(a) * d + 'px,' + Math.sin(a) * d + 'px) scale(.4) rotate(180deg)', opacity: 0 }]
     }, 800)
     return Promise.resolve()
   }
-  W.GCTableFX = { fly: fly, showcase: showcase, effect: effect, bump: bump, KIND: KIND }
+  // Segel Rantai: two gold chains sweep in from the corners and lock across the card with a padlock
+  function chains (el) {
+    var r = rectOf(el); if (!r || reduced()) return Promise.resolve()
+    var c = centre(r), w = r.width * 1.5, all = []
+    ;[[-1, 35], [1, -35]].forEach(function (k, i) {
+      var d = node('gc-chain'); d.style.cssText = 'left:' + (c.x - w / 2) + 'px;top:' + (c.y - 9) + 'px;width:' + w + 'px'
+      all.push(play(d, [{ transform: 'translateX(' + (k[0] * w) + 'px) rotate(' + k[1] + 'deg)', opacity: 0 }, { transform: 'translateX(0) rotate(' + k[1] + 'deg)', opacity: 1, offset: .45 },
+        { transform: 'translateX(0) rotate(' + k[1] + 'deg) scale(1.04)', opacity: 1, offset: .8 }, { transform: 'translateX(0) rotate(' + k[1] + 'deg)', opacity: 0 }], 1300, EASE, i * 120).then(function () { d.remove() }))
+    })
+    var lk = node('gc-lock'); lk.style.cssText = 'left:' + (c.x - 22) + 'px;top:' + (c.y - 24) + 'px'
+    all.push(play(lk, [{ transform: 'scale(2.2)', opacity: 0 }, { transform: 'scale(2.2)', opacity: 0, offset: .4 }, { transform: 'scale(1)', opacity: 1, offset: .55 }, { transform: 'scale(1.12)', opacity: 1, offset: .62 }, { transform: 'scale(1)', opacity: 1, offset: .85 }, { transform: 'scale(1)', opacity: 0 }], 1300, 'ease-out').then(function () { lk.remove() }))
+    return Promise.all(all)
+  }
+  // LP paid for a seal: gold coins leave the payer's LP and fall into the sealed card
+  function coins (from, to, n) {
+    var a = rectOf(from), b = rectOf(to); if (!a || !b || reduced()) return Promise.resolve()
+    var p = centre(a), q = centre(b), all = []
+    for (var i = 0; i < (n || 4); i++) {
+      var d = node('gc-pt coin'), dx = (i - 1.5) * 14
+      all.push(play(d, [{ transform: 'translate(' + (p.x + dx) + 'px,' + p.y + 'px) scale(.6)', opacity: 0 }, { transform: 'translate(' + ((p.x + q.x) / 2 + dx) + 'px,' + (Math.min(p.y, q.y) - 60) + 'px) scale(1.2)', opacity: 1, offset: .45 },
+        { transform: 'translate(' + q.x + 'px,' + q.y + 'px) scale(.5)', opacity: 0 }], 760, 'cubic-bezier(.3, .7, .3, 1)', i * 90).then((function (x) { return function () { x.remove() } })(d)))
+    }
+    return Promise.all(all)
+  }
+  W.GCTableFX = { chains: chains, coins: coins, fly: fly, showcase: showcase, effect: effect, bump: bump, KIND: KIND }
 })(window, document)

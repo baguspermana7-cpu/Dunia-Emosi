@@ -21,6 +21,7 @@
 //   B12 (PRD-91) favourite: a heart fills with red liquid; the Favorit tab lists the card
 //   B13 (v66.0k) a card not owned yet opens on a stage: face down from its slot, grows and turns to its face, Esc back
 //   B14 (v66.0k) Susun timmu: a tap toggles in place, team row + Simpan in the bar, region tabs filter
+//   B17 (v66.1) Susun timmu type chips: several on at once, the grid = the owned cards of the chosen types
 //   B15 (v66.0k) Lawan Teman result: the winner on a wide ribbon for each side of the table
 //   B16 card names are plain text (no HTML entity)
 //   B10 an attack shows its English name, and the Indonesian one under it at 40-50 % of that size, both uncut
@@ -267,6 +268,25 @@ try {
       const undo = await p.evaluate(() => document.querySelectorAll('#gc-root .gc-team button').length)
       ok(after.same && after.on && after.team.includes(sl0) && after.inBar && /^Pilih \d+ lagi$/.test(after.save) && (tabs.length ? tabs[0].name === 'Semua' : regions <= 1) && (!kanto || (filt && filt.n > 0 && filt.all1)) && undo === before.n,
         `B14 ${w}x${h} Susun timmu: tap ${ms} ms, same grid ${after.same}, card on ${after.on}, team row ${after.team.length}, Simpan in the bar "${after.save}"; tabs ${tabs.map(t => t.name).join(',')} (owned regions ${regions}), Kanto ${JSON.stringify(filt)}; tap again removes (${undo})`)
+    }
+    // B17 (v66.1, owner 2026-12-18 "button utk sort based on type ... atau suatu kombinasi"): one chip per owned type,
+    // several on at once; the grid holds exactly the owned cards of the chosen types; Semua tipe clears; chips >= 48 px
+    {
+      const own = await p.evaluate(() => { const a = GymCard.save().album, by = {}; (window.GCDex || []).forEach(r => { if (a[r[1]]) by[r[1]] = r[3] }); return by })
+      const types = [...new Set(Object.values(own))]
+      if (types.length >= 2) {
+        const [t1, t2] = types
+        const grid = () => p.evaluate(() => [...document.querySelectorAll('#gc-root [data-scr="mine"] .gc-alb [data-act="mine-pick"]')].map(e => e.dataset.slug))
+        const chip = async t => { await p.evaluate(t => document.querySelector(`#gc-root .gc-tchip[data-t="${t}"]`).scrollIntoView({ inline: 'center', block: 'nearest' }), t); await tap(p, `#gc-root .gc-tchip[data-t="${t}"]`); await sleep(120) }
+        await chip(t1); const g1 = await grid()
+        await chip(t2); const g2 = await grid()
+        const chips = await p.evaluate(() => [...document.querySelectorAll('#gc-root .gc-tchip')].map(c => { const q = c.getBoundingClientRect(); return { t: c.dataset.t, on: c.getAttribute('aria-pressed') === 'true', h: q.height, w: q.width, cut: [...c.querySelectorAll('b')].some(b => b.scrollWidth > b.clientWidth + 1) } }))
+        const want = s => Object.keys(own).filter(k => s.includes(own[k])).sort().join()
+        await chip(''); const g0 = await grid()
+        const okSet = g1.slice().sort().join() === want([t1]) && g2.slice().sort().join() === want([t1, t2]) && g0.length === Object.keys(own).length
+        const okChips = chips.filter(c => c.on).map(c => c.t).sort().join() === [t1, t2].sort().join() && chips.every(c => c.h >= 47.5 && c.w >= 47.5 && !c.cut)
+        ok(okSet && okChips, `B17 ${w}x${h} type chips: ${t1} ${g1.length}, ${t1}+${t2} ${g2.length}, Semua tipe ${g0.length} of ${Object.keys(own).length}; on ${chips.filter(c => c.on).map(c => c.t)}; every chip >= 48 px and uncut ${chips.every(c => c.h >= 47.5 && c.w >= 47.5 && !c.cut)}`)
+      } else ok(false, `B17 ${w}x${h} the seed owns ${types.length} type(s): the chip law cannot run`)
     }
     const picks = await p.evaluate(() => [...document.querySelectorAll('#gc-root .gc-alb-slot.own')].slice(-6).map(e => e.dataset.slug))
     const dis = []

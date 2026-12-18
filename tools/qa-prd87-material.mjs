@@ -393,7 +393,9 @@ for (const size of SIZES) {
   // text cannot be read); the copy is 1.6x wider (or 60 % of the screen width where the arena card is already large),
   // fits the screen, and Tutup closes it
   const m19 = await (async () => {
-    const small = await page.evaluate(() => { const k = document.querySelector('#gc-root .gc-slot.op .gk'); return k ? k.getBoundingClientRect().width : 0 })
+    // PRD-92: a card turning sideways or back (420 ms) has a wider box mid-turn; measure it once the turn has ended
+    await page.waitForFunction(() => { const g = document.querySelector('#gc-root .gc-slot.op .gk'); return !g || !g.getAnimations().some(a => a.playState === 'running' && a.effect && a.effect.getKeyframes().some(k => k.rotate)) }, { timeout: 3000 }).catch(() => {})
+    const small =await page.evaluate(() => { const k = document.querySelector('#gc-root .gc-slot.op .gk'); return k ? k.getBoundingClientRect().width : 0 })
     if (!small) return 'no rival card'
     await tap(page, '#gc-root .gc-slot.op .gk'); await sleep(500)
     const big = await page.evaluate(() => { const k = document.querySelector('#gc-root .gc-over .gk'), c = document.querySelector('#gc-root .gc-over [data-act="close"]'); if (!k) return null; const r = k.getBoundingClientRect(), b = c && c.getBoundingClientRect(); return { w: r.width, top: r.top, bottom: r.bottom, left: r.left, right: r.right, vw: innerWidth, vh: innerHeight, close: !!b && b.bottom <= innerHeight + 1 && b.height >= 48 } })

@@ -53,13 +53,53 @@
     { id: 'gc-cuaca',    name: 'Ubah Cuaca',     effect: 'weather',  value: 3, icon: 'cuaca',    text: 'Ganti medan selama 3 giliran' },
     { id: 'gc-tebak',    name: 'Tebak Tipe',     effect: 'typeQuiz', value: 1, icon: 'tebak',    text: 'Jawab soal tipe: benar = jurus +1 giliran ini' },
     { id: 'gc-bangkit',  name: 'Bangkit',        effect: 'revive',   value: 1, icon: 'bangkit',  text: 'Kembalikan 1 jagoan pingsan ke tanganmu' },
-    { id: 'gc-cari',     name: 'Cari Kartu',     effect: 'draw',     value: 2, icon: 'cari',     text: 'Ambil 2 kartu dari dek' }
+    { id: 'gc-cari',     name: 'Cari Kartu',     effect: 'draw',     value: 2, icon: 'cari',     text: 'Ambil 2 kartu dari dek' },
+    // PRD-92 Kartu Taktik (owner 2026-12-18 "kartu non pokemon ... bener2 lbh bervariasi dan balance agar ada suatu meta")
+    { id: 'gc-batu',     name: 'Batu Evolusi',   effect: 'stone',    value: 0, icon: 'batu',     text: 'Jagoanmu langsung berevolusi 1 tahap' },
+    { id: 'gc-segel',    name: 'Segel Rantai',   effect: 'seal',     value: 2, icon: 'segel',    text: 'Bayar 2 LP: jagoan lawan tak bisa menyerang dan tak dapat Bintang giliran depan' },
+    { id: 'gc-tidur',    name: 'Lagu Tidur',     effect: 'sleep',    value: 2, icon: 'tidur',    text: 'Jagoan lawan tertidur sampai menjawab soal bangun' },
+    { id: 'gc-racun',    name: 'Serbuk Racun',   effect: 'poison',   value: 3, icon: 'racun',    text: 'Jagoan lawan -1 HP di awal 3 gilirannya' },
+    { id: 'gc-penawar',  name: 'Penawar',        effect: 'cure',     value: 1, icon: 'penawar',  text: 'Hapus kondisi jagoanmu dan pulihkan 1 HP' },
+    { id: 'gc-cermin',   name: 'Cermin',         effect: 'mirror',   value: 1, icon: 'cermin',   text: 'Kondisi berikutnya berbalik ke lawan' },
+    { id: 'gc-jaring',   name: 'Jaring Tarik',   effect: 'pull',     value: 1, icon: 'jaring',   text: 'Lawan menukar jagoannya; yang ditarik kembali ke bentuk awal' },
+    { id: 'gc-panggil',  name: 'Panggil Teman',  effect: 'call',     value: 1, icon: 'panggil',  text: 'Ambil 1 jagoan dan 1 kartu lain dari dek' }
   ]
   // FAIR duel (owner 2026-12-12: "super adil", only speed, right/wrong and a minor element effect decide).
   // Both decks hold the SAME 10 support cards and the engine deals them in the SAME order to both sides.
   // Cards that changed damage or took a turn away (semangat, ngantuk, pusing, lemas, cuaca) are out of the mix;
   // their definitions stay so an old saved duel still loads.
   var MIX = { 'gc-ramuan': 2, 'gc-perisai': 2, 'gc-bintang': 2, 'gc-tukar': 1, 'gc-tebak': 1, 'gc-bangkit': 1, 'gc-cari': 1 }
+  // PRD-92 Dek Taktik: each side picks DECK_N tactic cards worth at most DECK_PTS points, at most DECK_COPY of one kind.
+  // Both sides have the same budget (owner 2026-12-18 "balance agar ada suatu meta": the old rule dealt the same cards to
+  // both sides, which leaves nothing to choose). Points come from tools/test-prd92-engine.mjs (each card's worth to a deck).
+  var PTS = { 'gc-ramuan': 3, 'gc-perisai': 3, 'gc-racun': 3, 'gc-semangat': 2, 'gc-bintang': 2, 'gc-jaring': 2, 'gc-tidur': 2,
+    'gc-cermin': 2, 'gc-penawar': 2, 'gc-segel': 2, 'gc-batu': 2, 'gc-tebak': 1, 'gc-cari': 1, 'gc-tukar': 1, 'gc-lemas': 1,
+    'gc-bangkit': 1, 'gc-panggil': 1 }
+  var DECK_N = 10, DECK_PTS = 20, DECK_COPY = 2
+  // ready-made decks: one per play style. Seimbang = the old mirror mix. The gyms use the style of their type.
+  var PRESET = {
+    seimbang: { name: 'Seimbang', text: 'Pulih, penawar, Bintang, semangat', ids: ['gc-ramuan', 'gc-ramuan', 'gc-perisai', 'gc-penawar', 'gc-bintang', 'gc-bintang', 'gc-semangat', 'gc-tukar', 'gc-bangkit', 'gc-cari'] },
+    kendali:  { name: 'Kendali',  text: 'Segel, tidur, dan racun', ids: ['gc-segel', 'gc-segel', 'gc-tidur', 'gc-tidur', 'gc-racun', 'gc-racun', 'gc-lemas', 'gc-cari', 'gc-tukar', 'gc-tebak'] },
+    bertahan: { name: 'Bertahan', text: 'Penawar, cermin, perisai', ids: ['gc-penawar', 'gc-penawar', 'gc-cermin', 'gc-cermin', 'gc-perisai', 'gc-perisai', 'gc-ramuan', 'gc-bangkit', 'gc-cari', 'gc-tebak'] },
+    evolusi:  { name: 'Evolusi',  text: 'Batu evolusi dan jurus kuat', ids: ['gc-batu', 'gc-batu', 'gc-semangat', 'gc-semangat', 'gc-bintang', 'gc-bintang', 'gc-cari', 'gc-cari', 'gc-jaring', 'gc-tebak'] }
+  }
+  var GYM_STYLE = { psychic: 'kendali', ghost: 'kendali', poison: 'kendali', dark: 'kendali', bug: 'kendali',
+    rock: 'bertahan', steel: 'bertahan', ground: 'bertahan', fairy: 'bertahan', water: 'bertahan', ice: 'bertahan',
+    dragon: 'evolusi', fire: 'evolusi', fighting: 'evolusi', electric: 'evolusi', flying: 'evolusi' }
+  // a tactic deck is valid when it has DECK_N known cards, at most DECK_COPY of each, within DECK_PTS points
+  function deckCheck (ids) {
+    if (!Array.isArray(ids)) return 'notAList'
+    if (ids.length !== DECK_N) return 'count'
+    var n = {}, pts = 0
+    for (var i = 0; i < ids.length; i++) {
+      if (!PTS[ids[i]]) return 'unknown'
+      n[ids[i]] = (n[ids[i]] || 0) + 1
+      if (n[ids[i]] > DECK_COPY) return 'copies'
+      pts += PTS[ids[i]]
+    }
+    return pts > DECK_PTS ? 'points' : null
+  }
+  function deckPts (ids) { return (ids || []).reduce(function (a, id) { return a + (PTS[id] || 0) }, 0) }
   var TEAM_SIZE = 6                       // both sides field exactly 6 jagoan (short teams repeat)
   var MON_HP = 14                         // every jagoan: same HP ... (owner 2026-12-13: 8 = one strong hit, no time to evolve)
   var ATTACKS = [{ cost: 1, dmg: 3 }, { cost: 2, dmg: 8 }]   // ... and the same two attacks; best hit 8 + 2 speed = 10 < 14, so no jagoan falls to one hit
@@ -142,7 +182,7 @@
   }
   // a deck: exactly TEAM_SIZE jagoan (a short team repeats its members) + the support mix.
   // returns { defs: {id: def}, ids: [id...] } with the jagoan first, then the supports in MIX order.
-  function deck (team, tier, side) {
+  function deck (team, tier, side, tactic) {
     var defs = {}, ids = [], seen = {}, uniq = []
     ;(team || []).forEach(function (p) { if (p && p.slug && !seen[p.slug]) { seen[p.slug] = 1; uniq.push(p) } })
     if (!uniq.length) uniq = [{ slug: 'pikachu', name: 'Pikachu', type: 'electric' }]
@@ -151,7 +191,8 @@
       if (k >= uniq.length) d.id += ':' + k
       defs[d.id] = d; ids.push(d.id)
     }
-    Object.keys(MIX).forEach(function (id) { for (var i = 0; i < MIX[id]; i++) ids.push(id) })
+    if (tactic && !deckCheck(tactic)) tactic.forEach(function (id) { ids.push(id) })
+    else Object.keys(MIX).forEach(function (id) { for (var i = 0; i < MIX[id]; i++) ids.push(id) })
     return { defs: defs, ids: ids }
   }
   // the gym's main type: the most frequent type in its team (ties: first seen)
@@ -166,6 +207,7 @@
   Object.keys(SIGNATURE).forEach(function (t) { var s = SIGNATURE[t]; s.id = 'sig:' + t; s.type = t; s.cat = 'sig'; BY[s.id] = s })
 
   W.GCCards = { MOVE_EN: MOVE_EN, MOVE_BY_TYPE: MOVE_BY_TYPE, TEAM_SIZE: TEAM_SIZE, MON_HP: MON_HP, ATTACKS: ATTACKS, TYPES: TYPES, TYPE_ID: TYPE_ID, TYPE_COLOR: TYPE_COLOR, SUPPORT: SUPPORT, MIX: MIX, SIGNATURE: SIGNATURE,
+    PTS: PTS, DECK_N: DECK_N, DECK_PTS: DECK_PTS, DECK_COPY: DECK_COPY, PRESET: PRESET, GYM_STYLE: GYM_STYLE, deckCheck: deckCheck, deckPts: deckPts,
     FIELD: FIELD, WEATHER: WEATHER, field: field, mon: mon, deck: deck, mainType: mainType,
     get: function (id) { return BY[id] || null } }
   if (typeof module !== 'undefined' && module.exports) module.exports = W.GCCards

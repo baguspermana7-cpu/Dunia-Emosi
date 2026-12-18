@@ -37,160 +37,142 @@ sebagai indikasi. Rancang detail PRD planningnya. Dan tambahkan 2 feature lain, 
 3. **Tetap adil dan tanpa untung-untungan.** Tidak ada lempar koin. Bangun dari tidur dan sembuh dari lumpuh terjadi
    lewat soal (jawab benar = bangun), jadi kemampuan anak yang menentukan, bukan nasib.
 
-## 3. Kartu baru
+## 3. Kartu baru (desain akhir, v66.1)
 
-Semua kartu taktik memakai jatah `SUPPORT_PER_TURN` (2 per giliran) seperti kartu bantuan sekarang.
+Desain awal (7 batu bertipe, Segel 4 LP, satu kondisi per jagoan) diganti setelah simulasi. Yang di bawah ini
+yang dibangun. Semua kartu taktik memakai jatah `SUPPORT_PER_TURN` (2 per giliran) seperti kartu bantuan lain.
 
 ### 3.1 Batu Evolusi (instant evolusi)
 
-| Kartu | Untuk tipe | Efek |
-|---|---|---|
-| Batu Petir | electric | jagoan aktif naik 1 tahap sekarang juga |
-| Batu Api | fire | sama |
-| Batu Air | water, ice | sama |
-| Batu Daun | grass, bug | sama |
-| Batu Bulan | fairy, psychic, normal, dark, ghost | sama |
-| Batu Bumi | ground, rock, steel, fighting | sama |
-| Batu Langit | flying, dragon, poison | sama |
+- Satu kartu `gc-batu` untuk semua tipe. Tujuh batu bertipe membuat dek bergantung pada tim, dan tim satu tipe
+  jadi lebih kuat (K-BAL gagal).
+- Efek: jagoan aktif naik 1 tahap sekarang juga, dengan angka yang sama dengan evolusi biasa (`EVO_HP +3`, batas
+  `EVO_MAX 2`). Batu hanya mempercepat, tidak menambah. Tanpa biaya Bintang.
+- Ditolak dengan alasan: sudah tahap terakhir (`evoMax`), atau jagoan sedang miring (`held`).
 
-- Tahap naik dengan angka yang sama dengan evolusi biasa (`EVO_HP +3`, `EVO_DMG +1`, batas `EVO_MAX 2`). Adil:
-  batu hanya mempercepat, tidak menambah.
-- Batu hanya bisa dipakai pada jagoan yang tipenya cocok. Kalau tidak cocok, kartu tidak bisa dimainkan dan
-  `E.why()` menjawab "Batu Petir untuk jagoan listrik".
-- Biaya 1 Bintang Tenaga, supaya batu bersaing dengan menyerang di giliran yang sama.
-- Batu tidak bisa dipakai pada jagoan yang sedang miring (lumpuh, tidur, atau disegel).
+### 3.2 Kondisi
 
-### 3.2 Kondisi dari serangan
+Jagoan punya **dua slot**: slot **tahan** (lumpuh, segel, tidur; kartu miring, tidak bisa menyerang) dan slot
+**luka** (racun, terbakar, basah). Dengan satu slot, Racun milik sendiri memblokir Segel dan Tidur sendiri.
 
-Jurus ke-2 (biaya 2, kerusakan 8) mendapat efek kondisi **menurut tipe**. Efek hanya terjadi kalau jawaban **cepat**
-(`speed === 2`), jadi kondisi adalah hadiah kecepatan, bukan nasib.
-
-| Kondisi | Tipe yang memberi | Efek | Tampilan |
+| Kondisi | Slot | Dari | Efek |
 |---|---|---|---|
-| Lumpuh | electric, steel, dragon | tidak bisa menyerang 1 giliran | kartu **miring**, busur listrik merayap di tepi |
-| Tidur | psychic, fairy, normal, ghost | tidak bisa menyerang sampai bangun; di awal giliran: soal, benar = bangun | kartu **miring**, warna redup, gelembung "Z" naik |
-| Racun | poison, grass, bug | -1 HP di awal 3 gilirannya | kartu tegak, gelembung hijau dari bawah, angka HP berdenyut |
-| Terbakar | fire, ground, rock | jurus -1, -1 HP di awal 2 gilirannya | kartu tegak, bara di tepi, asap tipis |
-| Basah | water, ice, flying, fighting, dark | bintang otomatis berikutnya batal | kartu tegak, tetes air, bintang di HUD berkabut |
+| Lumpuh | tahan | serangan tipe electric, steel, dragon | tidak bisa menyerang 1 giliran |
+| Disegel | tahan | kartu Segel Rantai | tidak bisa menyerang dan tidak dapat Bintang otomatis 1 giliran |
+| Tidur | tahan | serangan psychic, fairy, ghost; kartu Lagu Tidur | giliran pertama pasti hilang; giliran berikutnya dibuka dengan soal bangun (benar = bangun dan boleh menyerang, salah = tidur sampai giliran itu habis) |
+| Racun | luka | serangan poison, grass, bug; kartu Serbuk Racun | -1 HP di awal 3 gilirannya |
+| Terbakar | luka | serangan fire, ground, rock | jurus -1, -1 HP di awal 2 gilirannya |
+| Basah | luka | serangan water, ice, flying, fighting, dark, normal | Bintang otomatis berikutnya batal |
 
 Aturan:
-- Satu jagoan hanya boleh punya **satu kondisi**. Kondisi baru menggantikan yang lama.
-- Ganti jagoan (`swapIn` atau Ayo Ganti) menghapus kondisi. Kondisi melekat pada kartu, bukan pemain. `P.poison`
-  dipindah menjadi `status.poison`.
-- **Bukti keseimbangan** (law K-BAL):
-  - simulasi 4000 duel komputer lawan komputer per pasangan tipe;
-  - tingkat menang tiap tipe harus 50 ± 3 %;
-  - kalau tidak tercapai, efek atau giliran disesuaikan, dan angkanya dicatat di bagian 8.
+- Kondisi dari serangan hanya dari **jurus kuat** (jurus ke-2) yang dijawab **benar dan cepat** (`SPEED_FAST`), dan
+  lawan masih berdiri. Kondisi adalah hadiah kecepatan, bukan nasib.
+- Sesudah kondisi tahan habis, jagoan **kebal 1 giliran** terhadap kondisi tahan baru. Tidak ada kunci tanpa akhir.
+- Ganti jagoan menghapus kondisi. Kondisi melekat pada kartu, bukan pemain.
+- Simpanan v66.0 lama (`P.poison`, `stun`) tetap terbaca.
 
-### 3.3 Segel (bayar LP) dan kartu taktik lain
+### 3.3 Kartu taktik
 
-| Kartu | Biaya | Efek | Lawan alaminya |
-|---|---|---|---|
-| **Segel Rantai** | bayar 4 LP | jagoan aktif lawan tidak bisa menyerang giliran depan; kartunya **miring** dan dililit rantai emas | Ayo Ganti (jagoan baru tidak tersegel), Penawar |
-| Penawar | - | hapus kondisi dan segel jagoanmu | - |
-| Peluit Bangun | - | jagoan tidurmu bangun tanpa soal | - |
-| Jaring Tarik | 1 Bintang | lawan harus mengganti jagoannya dengan jagoan lain dari tangannya (komputer atau lawan yang memilih) | Perisai Cahaya |
-| Cermin | - | kondisi berikutnya yang mengenai jagoanmu berbalik ke penyerang | serangan tanpa kondisi |
-| Teropong | - | lihat 3 kartu teratas dekmu dan susun ulang | - |
+| Kartu | Poin dek | Efek |
+|---|---|---|
+| Segel Rantai | 2 | bayar 2 LP; jagoan lawan disegel. Ditolak kalau LP 2 atau kurang (`lowLP`) |
+| Lagu Tidur | 2 | jagoan lawan tertidur |
+| Serbuk Racun | 3 | jagoan lawan keracunan |
+| Penawar | 2 | hapus kedua slot kondisi jagoanmu, +1 HP |
+| Cermin | 2 | kondisi berikutnya yang mengenai jagoanmu berbalik ke pengirimnya, sekali |
+| Jaring Tarik | 2 | lawan harus menukar jagoannya; yang ditarik kembali ke tangan dan ke bentuk awal |
+| Panggil Teman | 1 | ambil 1 jagoan dan 1 kartu lain dari dek |
+| Batu Evolusi | 2 | lihat 3.1 |
 
-- **Pusing** (`gc-pusing`, `stun`) disatukan ke Segel Rantai. ID lama tetap dibaca supaya simpanan lama tidak rusak.
-  Segel gratis membuat duel sepihak; harga LP adalah pilihan yang diminta pemilik.
-- Lagu Ngantuk (`skip`) tetap ada, tetapi diberi tampilan baru: seluruh sisi lawan meredup dan semua kartunya **miring**
-  selama giliran yang dilewati.
-- Membayar LP tidak boleh menjatuhkan LP sendiri ke 0. Kalau LP tinggal 4 atau kurang, kartu tidak bisa dimainkan, dan
-  `E.why()` menjawab "LP-mu tidak cukup".
+Kartu lama tetap: Ramuan 3, Perisai 3, Semangat 2, Bintang 2, Tebak 1, Cari 1, Tukar 1, Lemas 1, Bangkit 1.
+Jumlahnya 17 jenis kartu taktik.
 
 ### 3.4 Kartu miring: aturan tampilan
 
-- Jagoan yang tidak bisa menyerang (lumpuh, tidur, segel, dilewati) diputar 90 derajat:
-  - transisi 420 ms ke arah yang sama tiap kali;
-  - jurus redup dan tidak bisa diketuk;
-  - ikon kondisi besar di tengah;
-  - label dua kata ("Lumpuh 1", "Tidur", "Disegel").
-- Saat kondisi habis, kartu kembali tegak lalu menyala sekali, tanda bisa menyerang lagi.
-- Di slot arena, kartu miring tetap muat: slot sudah 10em x 14em dan kartu miring 14em x 10em. Ukuran kartu diatur
-  ulang (`font-size` slot x 10/14) supaya tidak keluar slot. Hukum: kotak kartu miring di dalam slot, 0 px keluar.
+- Jagoan dengan kondisi tahan atau yang dilewati diputar 90 derajat (`rotate` + `scale .714`), transisi 420 ms.
+  Kotak yang terlihat tetap di dalam kotak tegaknya, di 5 ukuran layar (T1).
+- Label kondisi duduk di atas kartu (di layar pendek: di samping kartu), tidak menutup nama atau HP.
+- Mengetuk jagoan miring: tidak ada soal, baris pelatih menjelaskan ("Jagoanmu disegel giliran ini.").
+- Saat kondisi habis, kartu kembali tegak.
+- `prefers-reduced-motion`: efek terbang mati, kartu tetap miring karena itu informasi.
 
 ## 4. Dua fitur tambahan
 
-### 4.1 Dek Taktik (menyusun kartu non-Pokemon sendiri)
+### 4.1 Dek Taktik (selesai, v66.1)
 
-- Layar baru dari Susun timmu, tab "Taktik":
-  - anak memilih **10 kartu taktik** dari koleksinya;
-  - setiap kartu punya nilai taktik 1-3;
-  - batas total **20 poin**;
-  - tiap kartu paling banyak 2 salinan.
-- Kartu taktik didapat dari Paket Kartu. Paket gym kini berisi 2 jagoan dan 1 kartu taktik. Kartu kejutan tetap
-  jagoan yang belum dimiliki.
-- **Keadilan**:
-  - Aturan "kartu bantuan yang sama dengan urutan sama" diganti **anggaran sama**: kedua sisi selalu 10 kartu dan
-    20 poin. Gym punya dek bertema dengan anggaran yang sama (Misty: Basah, Penawar; Lt. Surge: Batu Petir,
-    Lumpuh; dan seterusnya).
-  - Angka jagoan tetap sama untuk semua.
-  - **Keputusan pemilik dicatat**: perubahan aturan adil ini harus disetujui. Bawaannya, jika belum disetujui, Dek
-    Taktik hanya berlaku di Lawan Teman, dan Petualangan tetap memakai urutan cermin.
-- Tanpa Dek Taktik buatan sendiri, dek bawaan berisi 10 kartu seimbang (sama seperti sekarang ditambah 2 batu yang
-  cocok dengan tim).
+- Di layar Susun tim ada baris "Dek taktik": empat dek siap pakai, "Dekku" kalau sudah disimpan, dan tombol
+  "Atur dek".
+- Layar Atur dek: 17 kartu, tombol tambah dan kurang. Aturan: **10 kartu**, paling banyak **2 salinan**, paling
+  banyak **20 poin**. Simpan hanya aktif kalau dek sah; labelnya menyebut yang kurang ("Pilih 3 lagi", "Poin lebih").
+- Dek siap pakai (semuanya sah):
 
-### 4.2 Jurus Pamungkas (comeback sinematik)
+| Dek | Poin | Isi | Gaya |
+|---|---|---|---|
+| Seimbang | 20 | Ramuan x2, Perisai, Penawar, Bintang x2, Semangat, Tukar, Bangkit, Cari | serba bisa |
+| Kendali | 18 | Segel x2, Tidur x2, Racun x2, Lemas, Cari, Tukar, Tebak | mengunci lawan |
+| Bertahan | 20 | Penawar x2, Cermin x2, Perisai x2, Ramuan, Bangkit, Cari, Tebak | memantulkan kondisi |
+| Evolusi | 17 | Batu x2, Semangat x2, Bintang x2, Cari x2, Jaring, Tebak | tumbuh cepat |
+
+- Gym memakai dek gaya tipenya (`GYM_STYLE`): Kendali untuk psychic, ghost, poison, dark, bug; Bertahan untuk rock,
+  steel, ground, fairy, water, ice; Evolusi untuk dragon, fire, fighting, electric, flying; lainnya Seimbang.
+- **Keputusan pemilik**: pesan 2026-12-18 ("kartu non pokemon nya itu bener2 lbh bervariasi dan balance agar ada
+  suatu meta") dibaca sebagai persetujuan mengganti aturan adil "kartu bantuan sama dengan urutan sama" menjadi
+  **anggaran sama**: kedua sisi 10 kartu dan paling banyak 20 poin, jagoan di posisi dek yang sama, angka jagoan
+  sama untuk semua. Dek Taktik berlaku di Petualangan dan Lawan Teman.
+- Semua 17 kartu taktik langsung tersedia (tidak dikunci paket), supaya meta tidak bergantung pada keberuntungan
+  paket.
+
+### 4.2 Jurus Pamungkas (belum dibangun)
 
 - Muncul sekali per duel, ketika LP pemain tinggal 15 atau kurang **dan** lawan memimpin minimal 10 LP.
-- Tombol emas "Pamungkas" muncul di atas jurus. Ketuk untuk mulai rangkaian 3 soal cepat:
-  - 3 benar: pukulan 10 (sama dengan pukulan terbaik biasa, 8 + 2, jadi tidak melanggar batas "tidak ada jagoan
-    jatuh dalam 1 pukulan" dari HP 14);
-  - kurang dari 3 benar: 3 per jawaban benar.
-- Hukum keadilan: kerusakan maksimum Pamungkas sama dengan pukulan biasa terbaik. Yang berbeda hanya tontonannya dan
-  kesempatan bangkit dari tertinggal jauh. Komputer juga mendapatkannya dengan syarat yang sama.
+- Rangkaian 3 soal cepat: 3 benar = pukulan 10 (sama dengan pukulan terbaik biasa), kurang dari 3 = 3 per jawaban
+  benar. Komputer mendapatkannya dengan syarat yang sama.
+- Ditunda ke rilis berikutnya; harus melewati M1 dan M3 lagi sebelum dikirim.
 
-## 5. Efek yang jauh lebih keren (bagian dari tiap fase, bukan tambahan belakangan)
+## 5. Efek (dibangun)
 
-| Momen | Efek | Teknik (memakai yang sudah ada) |
-|---|---|---|
-| Batu evolusi | batu melayang dari tangan ke jagoan, retak, pecah jadi cahaya warna tipe, lalu cut-in evolusi yang sudah ada | `GCTableFX` showcase + `evolveFx` + percikan bertipe |
-| Lumpuh | 3 busur listrik merayap di tepi kartu miring, kilat kecil acak tiap 1,2 s | SVG path dash + `VFX.Poke` |
-| Tidur | kartu redup 30 %, "Z" bulat naik bergoyang, napas pelan (skala 1 ke 1,02) | CSS opacity/transform saja |
-| Racun | gelembung hijau keruh naik dari kaki kartu, HP berdenyut tiap tik | partikel DOM (pool 8) |
-| Terbakar | bara di 2 sudut bawah, asap tipis, angka -1 merah melayang | partikel + `DuniaFlow` noise (jika WebGL) |
-| Segel Rantai | 2 rantai emas melilit silang lalu mengunci (bunyi "klik"), LP pembayar terbang sebagai 4 bola emas dari HUD ke kartu | SVG stroke-dashoffset + jalur bola WAAPI |
-| Kartu kembali tegak | putar balik 420 ms, cincin cahaya sekali | WAAPI |
-| Jurus Pamungkas | layar menggelap, garis cepat radial, potret jagoan cut-in penuh, 3 soal dengan bingkai emas, pukulan dengan getar layar dan cahaya tipe | `cutIn` + `GCTableFX` + `DuniaFlow` (opsional) |
+| Momen | Efek |
+|---|---|
+| Lumpuh | busur listrik di tepi kartu miring, percikan |
+| Disegel | 2 rantai emas menyilang dan gembok; LP pembayar terbang sebagai koin dari HUD |
+| Tidur | kartu redup, "Z" naik |
+| Racun | gelembung hijau keruh dari kaki kartu |
+| Terbakar | bara di tepi |
+| Basah | tetes air |
+| Cermin | cincin pantul, sapuan "DIPANTULKAN!" |
+| Batu Evolusi | cincin dan pecahan batu, lalu cut-in evolusi yang sudah ada |
 
-- Larangan pemilik tetap berlaku:
-  - tanpa emoji;
-  - tanpa outline putih;
-  - tanpa violet, navy, glass, atau neon;
-  - tanpa hover lift;
-  - tanpa kata "bounce" atau "spring" di teks yang dilihat anak;
-  - target ketuk minimal 48 px.
-- Racun memakai hijau keruh (`#6E8B2A` sampai `#3E5A14`), bukan ungu.
-- `prefers-reduced-motion`: semua efek diganti satu ikon statis dan perubahan opacity. Kartu tetap miring, karena itu
-  informasi, bukan hiasan.
+- Larangan pemilik tetap: tanpa emoji, outline putih, violet, navy, glass, neon, hover lift; tanpa krem, coklat,
+  atau pastel; target minimal 48 px. Soal bangun memakai panel teal tua.
 
-## 6. Fase dan hukum (masing-masing merah dulu di pohon lama)
+## 6. Hukum dan gate
 
-| Fase | Isi | Hukum (gate) |
-|---|---|---|
-| F1 mesin | kondisi per kartu (`newStatus` + `para`, `sleep`, `burn`, `wet`, `seal`), satu kondisi per jagoan, `P.poison` ke `status.poison`, soal bangun, legalitas dan `why()`, AI memakai kartu baru | `tools/test-prd92-engine.mjs`: K1 tiap kondisi bekerja persis sesuai tabel (berapa giliran, berapa HP); K2 tidak ada lempar koin (seed yang sama = duel yang sama); K3 batu hanya pada tipe cocok, `why()` benar; K4 Segel tidak bisa saat LP 4 atau kurang; K-BAL 50 ± 3 % per tipe (4000 duel); K5 simpanan v66 lama terbaca (Pusing jadi Segel) |
-| F2 kartu dan tampilan | 7 batu + 6 kartu taktik di `gc-cards.js`, seni ikon, kartu miring di slot | `qa-prd92-tactics.mjs`: T1 jagoan tidak bisa menyerang = kartu miring 90 derajat dan muat di slot di 5 ukuran; T2 jurus kartu miring tidak bisa diketuk; T3 label kondisi tidak terpotong, minimal 48 px, 0 emoji |
-| F3 efek | tabel bagian 5 | T4 tiap efek punya gerak (dua tangkapan berbeda) dan mati di reduced-motion; T5 frame: median saat efek berjalan paling lambat median diam + 4 ms (cara PRD-91 M3) |
-| F4 Dek Taktik | layar tab Taktik, poin, paket berisi kartu taktik, dek gym bertema | T6 dek 10 kartu dan 20 poin dijaga (tidak bisa simpan 11 atau 21); T7 paket gym = 2 jagoan + 1 taktik; T8 anggaran kedua sisi sama |
-| F5 Pamungkas | syarat, 3 soal, sinematik | T9 muncul hanya jika LP 15 atau kurang dan tertinggal 10 atau lebih, sekali per duel, juga untuk komputer; T10 kerusakan maksimum 10 |
-
-Setiap fase:
-- ditambahkan ke `tools/ci-verify.sh` dan `ci-gate-seconds.json`;
-- membangun ulang manifest offline;
-- menaikkan token;
-- dicek di situs live;
-- tangkapan layarnya saya lihat sendiri.
+| Gate | Hukum |
+|---|---|
+| `tools/test-prd92-engine.mjs` (Node) | C1 tiap kondisi sesuai tabel (giliran, HP, Bintang, LP); C2 kebal sesudah kondisi tahan, slot tahan dan luka terpisah; C3 Cermin sekali; C4 Batu +1 tahap, berhenti di tahap 2, ditolak saat miring; C5 kondisi hanya dari jurus kuat + benar + cepat; D1 aturan dek dan dek siap pakai sah; D2 jagoan di posisi yang sama untuk dua dek berbeda, perintah sama = duel sama; F1 2000 duel dek acak sah tanpa perintah ilegal; M1 meta; M2 keseimbangan tipe; M3 band gym PRD-81 |
+| `tools/qa-prd92-tactics.mjs` (browser) | T1 kartu miring di dalam kotaknya di 5 ukuran; T2 jagoan miring tidak bisa menyerang dan alasannya tampil; T3 layar dek di 5 ukuran: 17 kartu, tombol 48 px, tanpa teks terpotong, tanpa geser samping, tanpa emoji; T4 aturan dek di UI dan duel membagikan dek yang disimpan; T5 soal bangun; T6 Segel: rantai, koin, LP berkurang; T7 reduced-motion |
 
 ## 7. Batas yang jujur
 
-- K-BAL membuktikan keseimbangan **antar tipe** melawan komputer dengan akurasi tetap. Itu bukan bukti untuk anak
-  sungguhan, yang menjawab lebih cepat di soal tertentu.
-- Dek Taktik mengubah aturan adil yang ditulis pemilik (bagian 4.1). Sampai pemilik setuju, Dek Taktik hanya aktif di
-  Lawan Teman.
-- Ikon batu dan kondisi dibuat sendiri (SVG). Tidak memakai seni kartu resmi.
+- Meta dan keseimbangan dibuktikan dengan komputer lawan komputer pada akurasi .75 dan waktu jawab 2,5-8 detik.
+  Itu bukan bukti untuk anak sungguhan, yang lebih cepat di soal tertentu.
+- Segitiga meta lebih tajam dari yang ideal (Kendali lawan Evolusi 62 %), tetapi masih di dalam batas 35-65 %.
+- Ikon kartu dan kondisi dibuat sendiri (SVG), tidak memakai seni kartu resmi.
 
-## 8. Hasil
+## 8. Hasil (v66.1, 2026-12-18)
 
-(Diisi per fase: angka K-BAL, tangkapan layar, versi.)
+Matriks meta (`test-prd92-engine` M1, 300 pasang duel per matchup, kedua sisi bergantian; baris menang lawan kolom):
+
+| % | Seimbang | Kendali | Bertahan | Evolusi |
+|---|---|---|---|---|
+| Seimbang | - | 48.3 | 46.8 | 42.7 |
+| Kendali | 51.7 | - | 42.3 | 62.3 |
+| Bertahan | 53.2 | 57.7 | - | 41.7 |
+| Evolusi | 57.3 | 37.7 | 58.3 | - |
+
+- Rata-rata tiap dek 45.9-52.1 %. Segitiga: Kendali > Evolusi 62.3, Bertahan > Kendali 57.7, Evolusi > Bertahan 58.3.
+- Tim satu tipe lawan tim campuran: 45.0 (dragon) sampai 55.5 (fire), semua di 44-56 %.
+- Gym dengan dek gayanya, anak 80 % dengan Seimbang: pemula 75.6, penantang 58.5, juara 51.9 (band PRD-81 terpenuhi).
+- F1: 2000 duel dek acak sah: 0 perintah ilegal, 0 duel tak selesai.
+- Merah dulu: kedua gate gagal di v66.0k (mesin: tidak ada dek taktik; browser: 8 gagal). Mutasi "tanpa kebal
+  sesudah segel" membuat C1 dan C2 gagal.

@@ -26,7 +26,25 @@
     alreadyDown: 'Jurus lawan sudah dilemahkan.', starFull: 'Bintangmu sudah penuh.', weatherOn: 'Cuacamu masih berlaku.',
     noMonInHand: 'Tidak ada kartu jagoan di tanganmu.', stunned: 'Jagoanmu pusing, belum bisa menyerang.',
     needStar: 'Bintangmu kurang untuk jurus ini.', notAMon: 'Ini bukan kartu jagoan.', notASupport: 'Ini bukan kartu bantuan.',
-    noMon: 'Turunkan jagoan dulu.', noTarget: 'Belum ada lawan di arena.', noKO: 'Belum ada jagoan yang pingsan.', handFull: 'Tanganmu sudah penuh kartu.'
+    noMon: 'Turunkan jagoan dulu.', noTarget: 'Belum ada lawan di arena.', noKO: 'Belum ada jagoan yang pingsan.', handFull: 'Tanganmu sudah penuh kartu.',
+    paralyzed: 'Jagoanmu lumpuh giliran ini. Pakai kartu atau ketuk Selesai.', sealed: 'Jagoanmu disegel giliran ini. Pakai kartu atau ketuk Selesai.',
+    asleep: 'Jagoanmu tertidur. Penawar atau Ayo Ganti bisa menolong.', held: 'Jagoanmu sedang tertahan.', evoMax: 'Jagoanmu sudah di bentuk terkuat.',
+    lowLP: 'LP-mu tidak cukup untuk membayar segel.', alreadyCond: 'Jagoan itu sudah kena kondisi yang sama jenisnya.', resists: 'Jagoan itu baru lepas dan masih kebal 1 giliran.',
+    nothingToCure: 'Jagoanmu sehat, tidak perlu Penawar.', alreadyMirror: 'Cermin sudah terpasang.', noMonInDeck: 'Tidak ada jagoan di dek, atau tanganmu penuh.'
+  }
+  // PRD-92 conditions: label (badge, banner) and whether the card turns sideways (it cannot attack)
+  var COND = { para: { name: 'Lumpuh', big: 'LUMPUH!', side: 1 }, seal: { name: 'Disegel', big: 'DISEGEL!', side: 1 }, sleep: { name: 'Tidur', big: 'TERTIDUR!', side: 1 },
+    poison: { name: 'Racun', big: 'KERACUNAN!' }, burn: { name: 'Terbakar', big: 'TERBAKAR!' }, wet: { name: 'Basah', big: 'BASAH KUYUP!' } }
+  // the condition drawn ON the card while it lasts (CSS loops; still pictures under reduced motion)
+  function condFx (cond, ail) {
+    var h = ''
+    if (cond === 'para') h += '<svg class="cf-arc" viewBox="0 0 100 140"><path d="M4 30l14 8-6 10 16 6M96 96l-14-6 6-12-16-4M30 136l8-14 10 6 6-14"/></svg>'
+    if (cond === 'seal') h += '<svg class="cf-chain" viewBox="0 0 100 140"><path class="a" d="M-6 6 106 134"/><path class="b" d="M106 6-6 134"/><rect class="lock" x="38" y="58" width="24" height="22" rx="4"/><path class="shackle" d="M43 58v-7a7 7 0 0 1 14 0v7"/></svg>'
+    if (cond === 'sleep') h += '<i class="cf-z z1">Z</i><i class="cf-z z2">Z</i><i class="cf-z z3">Z</i>'
+    if (ail === 'poison') h += '<i class="cf-bub b1"></i><i class="cf-bub b2"></i><i class="cf-bub b3"></i><i class="cf-bub b4"></i>'
+    if (ail === 'burn') h += '<i class="cf-ember e1"></i><i class="cf-ember e2"></i><i class="cf-ember e3"></i>'
+    if (ail === 'wet') h += '<i class="cf-drop d1"></i><i class="cf-drop d2"></i><i class="cf-drop d3"></i>'
+    return h
   }
 
   /* ── helpers ─────────────────────────────────────────────────────────── */
@@ -239,8 +257,10 @@
       }).join('') + '</div>' +
       '<div class="gk-foot">' + symbols(d.type) + evoPips(evo, live, emax) + '</div><div class="gk-holo"></div><div class="gk-light"></div><div class="gk-spec"></div></div>'
   }
-  var SUP_COLOR = { revive: '#C0392B', draw: '#1F7A8C', heal: '#2EAA4E', shield: '#2B66B8', boost: '#E8601C', skip: '#3F68A8', stun: '#C99A00', down: '#6B5B4B', swapIn: '#1F9AA0', star: '#E09A00', weather: '#2F86D8', typeQuiz: '#D2478F' }
-  var SUP_RIB = { revive: 'BANGKIT', draw: 'AMBIL KARTU', heal: 'PULIH', shield: 'BERTAHAN', boost: 'POWER-UP', skip: 'LAWAN LEWAT', stun: 'LAWAN DIAM', down: 'LAWAN LEMAH', swapIn: 'GANTI JAGOAN', star: 'TENAGA', weather: 'CUACA', typeQuiz: 'TEBAK' }
+  var SUP_COLOR = { revive: '#C0392B', draw: '#1F7A8C', heal: '#2EAA4E', shield: '#2B66B8', boost: '#E8601C', skip: '#3F68A8', stun: '#C99A00', down: '#6B5B4B', swapIn: '#1F9AA0', star: '#E09A00', weather: '#2F86D8', typeQuiz: '#D2478F',
+    stone: '#B8641C', seal: '#8A6A12', sleep: '#3A7CA5', poison: '#5E7A22', cure: '#2E9A8C', mirror: '#4F8296', pull: '#A8452A', call: '#B86E1E' }
+  var SUP_RIB = { revive: 'BANGKIT', draw: 'AMBIL KARTU', heal: 'PULIH', shield: 'BERTAHAN', boost: 'POWER-UP', skip: 'LAWAN LEWAT', stun: 'LAWAN DIAM', down: 'LAWAN LEMAH', swapIn: 'GANTI JAGOAN', star: 'TENAGA', weather: 'CUACA', typeQuiz: 'TEBAK',
+    stone: 'EVOLUSI', seal: 'SEGEL', sleep: 'TIDUR', poison: 'RACUN', cure: 'PENAWAR', mirror: 'PANTUL', pull: 'TARIK', call: 'PANGGIL' }
   // support pictures (64x64 SVG, drawn here)
   var SUP_SVG = {
     revive: '<path d="M32 58C14 46 6 34 6 22a13 13 0 0 1 26-4 13 13 0 0 1 26 4c0 12-8 24-26 36z" fill="#E74C3C" stroke="#7B1E14" stroke-width="3"/><path d="M32 18v24M20 30h24" stroke="#fff" stroke-width="6" stroke-linecap="round"/>',
@@ -254,7 +274,15 @@
     swapIn: '<path d="M14 26a18 18 0 0 1 32-8l4-6v16H34l6-5a12 12 0 0 0-20 3zM50 38a18 18 0 0 1-32 8l-4 6V36h16l-6 5a12 12 0 0 0 20-3z" fill="#1F9AA0" stroke="#0E5A5E" stroke-width="2.5" stroke-linejoin="round"/>',
     star: '<path d="M32 4l8 17 18 2-13 13 4 18-17-9-17 9 4-18L6 23l18-2z" fill="#FFC53D" stroke="#9A6A00" stroke-width="3" stroke-linejoin="round"/>',
     weather: '<circle cx="22" cy="22" r="11" fill="#FFC53D" stroke="#B47B00" stroke-width="3"/><path d="M20 52a10 10 0 0 1 2-20 14 14 0 0 1 26 4 8 8 0 0 1 0 16z" fill="#fff" stroke="#2F86D8" stroke-width="3"/>',
-    typeQuiz: '<circle cx="32" cy="32" r="26" fill="#D2478F" stroke="#8A1F57" stroke-width="3"/><path d="M24 25a8 8 0 1 1 12 7c-3 2-4 3-4 7" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/><circle cx="32" cy="48" r="3.5" fill="#fff"/>'
+    typeQuiz: '<circle cx="32" cy="32" r="26" fill="#D2478F" stroke="#8A1F57" stroke-width="3"/><path d="M24 25a8 8 0 1 1 12 7c-3 2-4 3-4 7" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/><circle cx="32" cy="48" r="3.5" fill="#fff"/>',
+    stone: '<path d="M32 4 52 22 44 56H20L12 22z" fill="#F2A33A" stroke="#7A3A0A" stroke-width="3" stroke-linejoin="round"/><path d="M32 4 38 22 32 56 26 22z" fill="#FFD27A"/><path d="M12 22h40" stroke="#7A3A0A" stroke-width="2.5"/><path d="M42 10l3-6 2 6 6 2-6 2-2 6-3-6-6-2z" fill="#FFF3C4"/>',
+    seal: '<g fill="none" stroke="#7A5A08" stroke-width="3"><rect x="6" y="14" width="18" height="11" rx="5.5" fill="#E8B84A" transform="rotate(35 15 19)"/><rect x="21" y="26" width="18" height="11" rx="5.5" fill="#F5D27A" transform="rotate(35 30 31)"/><rect x="36" y="38" width="18" height="11" rx="5.5" fill="#E8B84A" transform="rotate(35 45 43)"/></g><rect x="22" y="40" width="20" height="16" rx="3" fill="#C99A00" stroke="#5A4000" stroke-width="3"/><path d="M26 40v-6a6 6 0 0 1 12 0v6" fill="none" stroke="#5A4000" stroke-width="3"/>',
+    sleep: '<path d="M40 8a22 22 0 1 0 16 36A20 20 0 0 1 40 8z" fill="#7FB0D8" stroke="#1F4E6E" stroke-width="3"/><path d="M38 14h12L38 26h12M44 32h8l-8 8h8" fill="none" stroke="#fff" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>',
+    poison: '<path d="M24 6h16v8c10 4 14 12 14 22a22 22 0 0 1-44 0c0-10 4-18 14-22z" fill="#8FB03A" stroke="#3E5A14" stroke-width="3"/><circle cx="26" cy="36" r="5" fill="#3E5A14"/><circle cx="40" cy="42" r="4" fill="#3E5A14"/><circle cx="34" cy="28" r="3" fill="#D8E8A8"/><rect x="22" y="2" width="20" height="7" rx="2" fill="#5A4022"/>',
+    cure: '<rect x="20" y="4" width="24" height="10" rx="3" fill="#E8F7F2" stroke="#1E6A60" stroke-width="3"/><path d="M18 14h28v40a6 6 0 0 1-6 6H24a6 6 0 0 1-6-6z" fill="#7FD6C8" stroke="#1E6A60" stroke-width="3"/><path d="M28 30h8v6h6v8h-6v6h-8v-6h-6v-8h6z" fill="#fff"/>',
+    mirror: '<ellipse cx="32" cy="26" rx="18" ry="22" fill="#CFE6EE" stroke="#2E5A6A" stroke-width="4"/><path d="M22 20l8-8M24 30l14-14" stroke="#fff" stroke-width="4" stroke-linecap="round"/><rect x="28" y="46" width="8" height="16" rx="3" fill="#8A5A2B" stroke="#4A2E12" stroke-width="2.5"/>',
+    pull: '<path d="M8 8h48M8 8v48M20 8v48M32 8v48M44 8v48M8 20h48M8 32h48M8 44h48" stroke="#E8C8A0" stroke-width="2.5"/><rect x="6" y="6" width="52" height="52" rx="6" fill="none" stroke="#7A2A14" stroke-width="3"/><path d="M48 50 30 32m0 0v10m0-10h10" stroke="#A8452A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>',
+    call: '<rect x="6" y="12" width="28" height="40" rx="5" fill="#F2B866" stroke="#6A3A0E" stroke-width="3"/><circle cx="20" cy="28" r="7" fill="#fff" stroke="#6A3A0E" stroke-width="2.5"/><path d="M42 20h14M49 13v14" stroke="#B86E1E" stroke-width="5" stroke-linecap="round"/><path d="M38 42c4-6 12-6 16 0" stroke="#6A3A0E" stroke-width="3" fill="none" stroke-linecap="round"/>'
   }
   function supCard (d, o) {
     o = o || {}
@@ -614,12 +642,31 @@
   }
   function mineList () {
     var a = owned(), g = S.mineGen || 0, f = favs()
-    return catalog().list.filter(function (m) { return a[m.slug] && (g === FAV_TAB ? f[m.slug] : (!g || m.gen === g)) })
+    var ty = S.mineTypes || []
+    return catalog().list.filter(function (m) { return a[m.slug] && (g === FAV_TAB ? f[m.slug] : (!g || m.gen === g)) && (!ty.length || ty.indexOf(m.type) >= 0) })
+  }
+  // owner 2026-12-18 "button utk sort based on type air, naga, grass, batu dll atau suatu kombinasi": one chip per type the
+  // child owns; several chips can be on at once (Air + Es = any card of either); none on = every type. Counts follow the region tab.
+  function mineTypeRow () {
+    var a = owned(), g = S.mineGen || 0, f = favs(), n = {}, ty = S.mineTypes || []
+    catalog().list.forEach(function (m) { if (a[m.slug] && (g === FAV_TAB ? f[m.slug] : (!g || m.gen === g))) n[m.type] = (n[m.type] || 0) + 1 })
+    var types = C.TYPES.filter(function (t) { return n[t] || ty.indexOf(t) >= 0 })
+    if (types.length < 2) return ''
+    return '<button type="button" class="gc-tchip all' + (ty.length ? '' : ' on') + '" data-act="mine-type" data-t="" aria-pressed="' + !ty.length + '"><b>Semua tipe</b></button>' +
+      types.map(function (t) {
+        var on = ty.indexOf(t) >= 0
+        return '<button type="button" class="gc-tchip' + (on ? ' on' : '') + '" data-act="mine-type" data-t="' + t + '" aria-pressed="' + on + '" style="--t:' + (C.TYPE_COLOR[t] || '#8A8F6A') + '">' +
+          typeIcon(t) + '<b>' + esc(typeName(t)) + '</b><small>' + (n[t] || 0) + '</small></button>'
+      }).join('')
   }
   function mineFill () {
     var box = S.root && S.root.querySelector('[data-scr="mine"] .gc-alb'); if (!box) return
     var g = S.mineGen || 0
-    box.innerHTML = mineList().map(function (m) { return albumSlot(m, 'mine-pick', S.pickMine.indexOf(m.slug) >= 0) }).join('')
+    var list = mineList()
+    box.innerHTML = list.length ? list.map(function (m) { return albumSlot(m, 'mine-pick', S.pickMine.indexOf(m.slug) >= 0) }).join('') : '<p class="gc-mine-none">Belum ada kartu tipe ini di sini.</p>'
+    var tr = S.root.querySelector('[data-scr="mine"] .gc-types')
+    if (tr) { var sx = tr.scrollLeft; tr.innerHTML = mineTypeRow(); tr.hidden = !tr.innerHTML; tr.scrollLeft = sx; fitText(tr) }
+    var cnt = S.root.querySelector('[data-scr="mine"] .gc-mine-shown'); if (cnt) cnt.textContent = list.length + ' kartu' + ((S.mineTypes || []).length ? ': ' + S.mineTypes.map(typeName).join(' + ') : '')
     Array.prototype.forEach.call(S.root.querySelectorAll('.gc-gen'), function (t) { var on = +t.getAttribute('data-g') === g; t.classList.toggle('on', on); t.setAttribute('aria-selected', String(on)) })
     fitText(box)
   }
@@ -637,11 +684,66 @@
         return '<button type="button" class="gc-gen' + (x.k === FAV_TAB ? ' fav' : '') + (x.k === g ? ' on' : '') + '" role="tab" aria-selected="' + (x.k === g) + '" data-act="mine-gen" data-g="' + x.k + '">' +
           '<b>' + x.t.name + '</b><small>' + x.t.got + ' kartu</small><i aria-hidden="true"></i></button>'
       }).join('') + '</div>' : '') +
+      '<div class="gc-types" role="group" aria-label="Tipe (bisa pilih beberapa)"></div><p class="gc-muted gc-mine-shown" aria-live="polite"></p>' +
       '<div class="gc-alb"></div></div>'
     mineFill(); mineSync()
     var K = W.DuniaKit, gens = S.root.querySelector('.gc-gens')
     if (K && gens) { var seg = K.segment(gens, '.gc-gen'), on = gens.querySelector('.gc-gen.on'); if (seg && on) requestAnimationFrame(function () { seg.to(on, true) }) }
     fitText(S.root)
+  }
+  /* ── PRD-92 Dek Taktik ───────────────────────────────────────────────── */
+  // which tactic deck a seat uses: a ready-made style (Seimbang, Kendali, Bertahan, Evolusi) or 'mine' (the child's own)
+  function tselOf (pi) {
+    var k = S.mode === 'pvp' ? (S.tsel && S.tsel[pi]) : S.save.tsel
+    if (k === 'mine' && myDeckOk()) return 'mine'
+    return C.PRESET[k] ? k : 'seimbang'
+  }
+  function myDeckOk () { return !!(S.save && S.save.tdeck && !C.deckCheck(S.save.tdeck)) }
+  function tacticOf (k) { return k === 'mine' && myDeckOk() ? S.save.tdeck.slice() : (C.PRESET[k] || C.PRESET.seimbang).ids.slice() }
+  function tdeckRow (pi) {
+    var cur = tselOf(pi), keys = Object.keys(C.PRESET).concat(myDeckOk() ? ['mine'] : [])
+    return '<div class="gc-tdeck" data-p="' + pi + '"><span class="gc-tdeck-l">Kartu taktik</span><div class="gc-tdeck-row" role="radiogroup" aria-label="Dek kartu taktik">' +
+      keys.map(function (k) {
+        var pr = C.PRESET[k], nm = pr ? pr.name : 'Dekku', tx = pr ? pr.text : C.deckPts(S.save.tdeck) + ' poin'
+        return '<button type="button" class="gc-tsel' + (k === cur ? ' on' : '') + '" role="radio" aria-checked="' + (k === cur) + '" data-act="tsel" data-k="' + k + '" data-p="' + pi + '"><b>' + esc(nm) + '</b><small>' + esc(tx) + '</small></button>'
+      }).join('') + '<button type="button" class="gc-tsel gc-tsel-edit" data-act="deck" data-p="' + pi + '"><b>Atur dek</b><small>susun sendiri</small></button></div></div>'
+  }
+  function deckIds () { return Object.keys(C.PTS) }
+  function deckSync (msg) {
+    var scr = S.root.querySelector('[data-scr="deck"]'); if (!scr) return
+    var ids = S.deckEdit, n = {}, pts = C.deckPts(ids), bad = C.deckCheck(ids)
+    ids.forEach(function (id) { n[id] = (n[id] || 0) + 1 })
+    scr.querySelector('.gc-deck-pts').textContent = pts + ' / ' + C.DECK_PTS + ' poin'
+    scr.querySelector('.gc-deck-n').textContent = ids.length + ' / ' + C.DECK_N + ' kartu'
+    scr.querySelector('.gc-deck-meter i').style.transform = 'scaleX(' + Math.min(1, pts / C.DECK_PTS) + ')'
+    scr.querySelector('.gc-deck-meter').classList.toggle('over', pts > C.DECK_PTS)
+    var sv = scr.querySelector('[data-act="deck-save"]')
+    sv.disabled = !!bad
+    sv.textContent = !bad ? 'Simpan' : (ids.length < C.DECK_N ? 'Pilih ' + (C.DECK_N - ids.length) + ' lagi' : (bad === 'points' ? 'Poin lebih' : 'Belum pas'))
+    Array.prototype.forEach.call(scr.querySelectorAll('.gc-dk-tile'), function (t) {
+      var id = t.getAttribute('data-id'), k = n[id] || 0, cost = C.PTS[id]
+      t.querySelector('.gc-dk-n').textContent = k
+      t.classList.toggle('on', k > 0)
+      t.querySelector('[data-act="deck-sub"]').disabled = k === 0
+      t.querySelector('[data-act="deck-add"]').disabled = k >= C.DECK_COPY || ids.length >= C.DECK_N || pts + cost > C.DECK_PTS
+    })
+    scr.querySelector('.gc-deck-msg').textContent = msg || (bad === 'points' ? 'Poinnya lebih dari ' + C.DECK_PTS + '. Kurangi kartu yang mahal.' : (ids.length < C.DECK_N ? 'Pilih ' + C.DECK_N + ' kartu, paling banyak ' + C.DECK_COPY + ' kartu yang sama.' : 'Dekmu siap.'))
+  }
+  function showDeck (pi) {
+    S.deckFor = pi || 0
+    S.deckEdit = tacticOf(tselOf(S.deckFor))
+    S.root.innerHTML = '<div class="gc-screen" data-scr="deck"><div class="gc-bar"><button type="button" class="gc-btn ghost" data-act="deck-back">Kembali</button><h2>Dek taktik</h2>' +
+      '<button type="button" class="gc-btn gc-mine-save" data-act="deck-save">Simpan</button></div>' +
+      '<div class="gc-deck-head"><div class="gc-deck-meter" aria-hidden="true"><i></i></div><b class="gc-deck-pts"></b><b class="gc-deck-n"></b></div>' +
+      '<p class="gc-deck-msg" aria-live="polite"></p>' +
+      '<div class="gc-tdeck-row gc-deck-presets"><span class="gc-tdeck-l">Mulai dari</span>' + Object.keys(C.PRESET).map(function (k) { return '<button type="button" class="gc-tsel" data-act="deck-preset" data-k="' + k + '"><b>' + esc(C.PRESET[k].name) + '</b><small>' + esc(C.PRESET[k].text) + '</small></button>' }).join('') + '</div>' +
+      '<div class="gc-dk-grid">' + deckIds().map(function (id) {
+        var d = C.get(id)
+        return '<div class="gc-dk-tile" data-id="' + id + '"><span class="gc-dk-cost" aria-label="' + C.PTS[id] + ' poin">' + C.PTS[id] + '</span>' + supCard(d, {}) +
+          '<div class="gc-dk-ctl"><button type="button" class="gc-dk-b" data-act="deck-sub" data-id="' + id + '" aria-label="Kurangi ' + esc(d.name) + '">\u2212</button><b class="gc-dk-n">0</b>' +
+          '<button type="button" class="gc-dk-b" data-act="deck-add" data-id="' + id + '" aria-label="Tambah ' + esc(d.name) + '">+</button></div></div>'
+      }).join('') + '</div></div>'
+    deckSync(); fitText(S.root)
   }
   // owner 2026-12-13: Duel Kartu opens on the mode (Petualangan or Lawan Teman). Petualangan: pick a team, then a gym.
   // Lawan Teman: both players type a name and pick a face, then player 1 picks a team, then player 2.
@@ -666,7 +768,7 @@
       var cur = step === 'team2' ? S.packs[1] : (S.save.pack || (pack() && pack().id))
       var title = step === 'team2' ? cfg.names[1] + ': pilih tim' : (pv ? cfg.names[0] + ': pilih tim' : 'Pilih timmu')
       S.root.innerHTML = '<div class="gc-screen" data-scr="' + step + '"><div class="gc-bar"><button type="button" class="gc-btn ghost" data-act="' + (step === 'team2' ? 'start-team' : (pv ? 'start-names' : 'start-mode')) + '">Kembali</button>' +
-        '<h2>' + esc(title) + '</h2></div>' +
+        '<h2>' + esc(title) + '</h2></div>' + tdeckRow(step === 'team2' ? 1 : 0) +
         '<div class="gc-packs">' + '<button type="button" class="gc-pack gc-pack-build" data-act="mine" style="--t:#C99A00"><span class="gc-pack-art" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></svg></span><b>Susun timmu</b></button>' +
         (minePack() ? packTile(minePack(), cur === 'mine') : '') + packs().map(function (p) { return packTile(p, p.id === cur) }).join('') + '</div>' +
         '<div class="gc-dock"><button type="button" class="gc-btn" data-act="' + (step === 'team' ? 'team-next' : 'pvp-go') + '"' + (cur ? '' : ' disabled') + '>' + (step === 'team' ? 'Lanjut' : 'Mulai duel') + '</button></div></div>'
@@ -769,10 +871,11 @@
       if (S.mode === 'pvp') {
         var p2 = packById(S.packs[1]) || pk
         var nm = pvpCfg().names
-        S.st = E.create({ seed: seed, p1: { name: nm[0], team: pk.team, tier: TIER[pk.tier] || 1 }, p2: { name: nm[1], team: p2.team, tier: TIER[p2.tier] || 1 }, gymType: C.mainType(pk.team) })
+        S.st = E.create({ seed: seed, p1: { name: nm[0], team: pk.team, tier: TIER[pk.tier] || 1, tactic: tacticOf(tselOf(0)) }, p2: { name: nm[1], team: p2.team, tier: TIER[p2.tier] || 1, tactic: tacticOf(tselOf(1)) }, gymType: C.mainType(pk.team) })
       } else {
-        S.st = E.create({ seed: seed, p1: { name: 'Kamu', team: pk.team, tier: TIER[pk.tier] || 1 },
-          p2: { name: t.name, team: t.team, tier: gymTier(t) }, gymType: C.mainType(t.team) })
+        // PRD-92: the child's tactic deck against the gym's own style deck (same 10 cards / 20 points budget)
+        S.st = E.create({ seed: seed, p1: { name: 'Kamu', team: pk.team, tier: TIER[pk.tier] || 1, tactic: tacticOf(tselOf(0)) },
+          p2: { name: t.name, team: t.team, tier: gymTier(t), tactic: (C.PRESET[C.GYM_STYLE[C.mainType(t.team)]] || C.PRESET.seimbang).ids.slice() }, gymType: C.mainType(t.team) })
       }
       S.save.played = 1
     }
@@ -865,12 +968,27 @@
         if (P.boost) b.push('<span class="gc-badge boost">Jurus +' + P.boost + '</span>')
         if (P.poison) b.push('<span class="gc-badge poison">Racun ' + P.poison + '</span>')
         if (P.skip) b.push('<span class="gc-badge">Ngantuk</span>')
+        // PRD-92: a held jagoan (cannot attack) lies sideways with its condition drawn on it
+        if (S0.cond && COND[S0.cond]) b.push('<span class="gc-badge c-' + S0.cond + '">' + COND[S0.cond].name + (S0.cond === 'sleep' ? '' : ' ' + S0.condT) + '</span>')
+        if (S0.ail && COND[S0.ail]) b.push('<span class="gc-badge c-' + S0.ail + '">' + COND[S0.ail].name + ' ' + S0.ailT + '</span>')
+        if (S0.mirror) b.push('<span class="gc-badge c-mirror">Cermin</span>')
+        var sideways = !!(S0.cond && COND[S0.cond] && COND[S0.cond].side) || !!P.skip
         var frac = A.hp / A.maxHp
         var live = A
         if (S.hold && S.hold.inst === live.inst) live = Object.assign({}, live, S.hold.live)   // evolution not revealed yet
         slot.innerHTML = monCard(d, live, { inst: A.inst, attacks: !!P.active && A.inst === P.active.inst && (pvp ? pi === st.active : x[0] === 'me') }) +
+          '<div class="gc-cond-fx" aria-hidden="true">' + condFx(S0.cond, S0.ail) + '</div>' +
           '<div class="gc-badges">' + b.join('') + '</div>' + hpBar(x[0], A.inst, frac, live.hp, live.maxHp)
-      } else slot.innerHTML = ''
+        var was = slot.getAttribute('data-held') === '1'
+        slot.classList.toggle('held', sideways); slot.setAttribute('data-held', sideways ? '1' : '0')
+        slot.setAttribute('data-cond', S0.cond || ''); slot.setAttribute('data-ail', S0.ail || '')
+        // turning: the card arrives at its old angle and turns, so the child sees it lie down or stand up
+        var gk = slot.querySelector('.gk')
+        // the badges and the condition drawing follow the CARD, not the slot (on a tablet the slot is far wider than the card)
+        if (gk) { slot.style.setProperty('--gkL', gk.offsetLeft + 'px'); slot.style.setProperty('--gkT', gk.offsetTop + 'px'); slot.style.setProperty('--gkW', gk.offsetWidth + 'px')
+          slot.style.setProperty('--gkH', gk.offsetHeight + 'px'); slot.style.setProperty('--gkR', Math.max(0, slot.clientWidth - gk.offsetLeft - gk.offsetWidth) + 'px') }
+        if (gk && was !== sideways && !reduced()) anim(gk, [{ rotate: was ? '90deg' : '0deg', scale: was ? '.714' : '1' }, { rotate: sideways ? '90deg' : '0deg', scale: sideways ? '.714' : '1' }], 420, EASE5)
+      } else { slot.innerHTML = ''; slot.classList.remove('held'); slot.setAttribute('data-held', '0'); slot.removeAttribute('data-cond'); slot.removeAttribute('data-ail') }
     })
     drainTrails()
     var fd = E.fieldDef(st)
@@ -936,6 +1054,13 @@
   }
 
   function coachTip (L) {
+    var t = coachTip0(L), st = S.st, me = st.players[st.active], hc = me.active && me.active.status && me.active.status.cond
+    // PRD-92: a held jagoan lies sideways; the coach line says why it cannot attack, before any suggestion
+    var say = { para: 'Jagoanmu lumpuh giliran ini.', seal: 'Jagoanmu disegel giliran ini.', sleep: 'Jagoanmu tertidur.' }[hc]
+    if (t && say) t = Object.assign({}, t, { text: say + ' ' + t.text })
+    return t
+  }
+  function coachTip0 (L) {
     var st = S.st, me = st.players[st.active], op = st.players[1 - st.active]
     var c = E.ai(JSON.parse(JSON.stringify(st)), 'juara', 1)
     if (!c) return null
@@ -987,7 +1112,7 @@
     }
     if (act === 'pk-all') { S.prize.cards.forEach(function (c, i) { setTimeout(function () { flip(i) }, reduced() ? 0 : i * 260) }); return }
     if (act === 'pk-done') { S.prize = null; return showStart('mode') }
-    if (act === 'mine') { S.pickMine = null; S.mineGen = 0; S.mineFrom = S.root.querySelector('[data-scr="team2"]') ? 'team2' : 'team'; return showMine() }
+    if (act === 'mine') { S.pickMine = null; S.mineGen = 0; S.mineTypes = []; S.mineFrom = S.root.querySelector('[data-scr="team2"]') ? 'team2' : 'team'; return showMine() }
     if (act === 'mine-back') { S.pickMine = null; return showStart(S.mineFrom || 'team') }
     if (act === 'mine-pick') {
       var sl = b.getAttribute('data-slug'), at = S.pickMine.indexOf(sl), cap = mineNeed()
@@ -997,7 +1122,36 @@
       try { if (W.SFXEngine && soundOn()) W.SFXEngine.click() } catch (e) {}
       mineSync(); return
     }
+    if (act === 'tsel') {
+      var tk = b.getAttribute('data-k'), tp = +b.getAttribute('data-p') || 0
+      if (S.mode === 'pvp') { S.tsel = S.tsel || []; S.tsel[tp] = tk } else { S.save.tsel = tk; store() }
+      var row = b.closest('.gc-tdeck'); if (row) row.outerHTML = tdeckRow(tp)
+      try { W.SFXEngine && W.SFXEngine.play && W.SFXEngine.play('click') } catch (e) {}
+      return
+    }
+    if (act === 'deck') { S.deckFrom = S.root.querySelector('[data-scr="team2"]') ? 'team2' : 'team'; return showDeck(+b.getAttribute('data-p') || 0) }
+    if (act === 'deck-back') return showStart(S.deckFrom || 'team')
+    if (act === 'deck-preset') { S.deckEdit = C.PRESET[b.getAttribute('data-k')].ids.slice(); return deckSync('Dek ' + C.PRESET[b.getAttribute('data-k')].name + ' dimuat. Ubah sesukamu.') }
+    if (act === 'deck-add' || act === 'deck-sub') {
+      var did = b.getAttribute('data-id')
+      if (act === 'deck-sub') { var at2 = S.deckEdit.lastIndexOf(did); if (at2 >= 0) S.deckEdit = S.deckEdit.slice(0, at2).concat(S.deckEdit.slice(at2 + 1)) }
+      else if (!b.disabled) S.deckEdit = S.deckEdit.concat(did)
+      try { W.SFXEngine && W.SFXEngine.play && W.SFXEngine.play('click') } catch (e) {}
+      return deckSync()
+    }
+    if (act === 'deck-save') {
+      if (C.deckCheck(S.deckEdit)) return deckSync()
+      S.save.tdeck = S.deckEdit.slice()
+      if (S.mode === 'pvp') { S.tsel = S.tsel || []; S.tsel[S.deckFor] = 'mine' } else S.save.tsel = 'mine'
+      store(); return showStart(S.deckFrom || 'team')
+    }
     if (act === 'mine-gen') { S.mineGen = +b.getAttribute('data-g') || 0; return mineFill() }
+    if (act === 'mine-type') {
+      var tt = b.getAttribute('data-t'), cur = (S.mineTypes || []).slice(), ti = cur.indexOf(tt)
+      S.mineTypes = !tt ? [] : (ti >= 0 ? cur.filter(function (x) { return x !== tt }) : cur.concat(tt))
+      try { W.SFXEngine && W.SFXEngine.play && W.SFXEngine.play('click') } catch (e) {}
+      return mineFill()
+    }
     if (act === 'mine-save') {
       S.save.mine = S.pickMine.slice(); S.pickMine = null
       if (S.mineFrom === 'team2') S.packs[1] = 'mine'; else S.save.pack = 'mine'
@@ -1107,6 +1261,7 @@
     if (S.mode === 'pvp' || st.active === S.view) {
       if (st.phase === 'challenge') return askMath()
       if (st.phase === 'typequiz') return askType()
+      if (st.phase === 'wake') return askWake()
       if (st.phase === 'weather') return askWeather()
       if (st.phase === 'promote') return askPromote()
       render(); return
@@ -1167,6 +1322,24 @@
         if (!right) ov.querySelector('.gc-ql').textContent = 'Jawabannya ' + q.ans + '. Hampir!'
         if (right) { var sp = E.speedBonus(ms); ov.querySelector('.gc-ql').textContent = sp === 2 ? 'Cepat sekali! +2' : (sp === 1 ? 'Benar! +1' : 'Benar!') }
         wait(right ? 420 : 1100).then(function () { ov.remove(); res(send({ type: 'answer', correct: right, ms: ms })) })
+      })
+    })
+  }
+  // PRD-92 sleep: the turn opens with a wake question; right = awake now (and may attack), wrong = asleep this turn
+  function askWake () {
+    var q = mathQ(); S.ans = String(q.ans)   // test seam: GymCard.answer()
+    var me = S.st.players[S.st.active], nm = me.active ? (E.def(S.st, me.active.inst) || {}).name : 'Jagoan'
+    var ov = overlay('<div class="gc-q gc-wake" role="dialog" aria-label="Soal bangun"><div class="gc-ql">' + esc(nm) + ' tertidur. Jawab benar untuk membangunkannya!</div>' +
+      '<div class="gc-qt">' + esc(String(q.q).replace(/\s*=\s*\?\s*$/, '')) + ' = ?</div><div class="gc-choices">' +
+      q.choices.map(function (c) { return '<button type="button" class="gc-choice" data-v="' + esc(c) + '">' + esc(c) + '</button>' }).join('') + '</div></div>')
+    return new Promise(function (res) {
+      ov.addEventListener('click', function h (e) {
+        var b = e.target.closest('.gc-choice'); if (!b) return
+        ov.removeEventListener('click', h)
+        var right = String(b.getAttribute('data-v')) === String(q.ans)
+        ov.querySelectorAll('.gc-choice').forEach(function (x) { if (String(x.getAttribute('data-v')) === String(q.ans)) x.classList.add('right'); else if (x === b) x.classList.add('wrong') })
+        ov.querySelector('.gc-ql').textContent = right ? nm + ' bangun!' : 'Jawabannya ' + q.ans + '. ' + nm + ' masih tidur giliran ini.'
+        wait(right ? 520 : 1200).then(function () { ov.remove(); res(send({ type: 'wake', correct: right })) })
       })
     })
   }
@@ -1436,6 +1609,7 @@
     if (lp !== undefined) v.lp = lp
   }
   function vhFree (pi) { if (S.vh) delete S.vh[pi] }
+  function lpEl (pi) { return $('.gc-side.' + (pi === S.view ? 'me' : 'op') + ' .gc-lp') }
   // owner 2026-12-14 "berubah sekilas ke mega, lalu balik, lalu evolusi": the engine state already holds the new form,
   // so the evolution hold must be in place before the FIRST render after a command, not only once the events play
   function holdEvolution (events) {
@@ -1492,14 +1666,29 @@
         }
         case 'heal': vhSet(ev.p, ev.hp, ev.lp); render(); p = float(slotCard(ev.p), '+' + ev.amount, 'heal'); try { W.VFX && W.VFX.Poke && W.VFX.Poke.status('heal', slotCard(ev.p)) } catch (e) {} break
         case 'status': render(); if (ev.status === 'shield') { try { W.VFX && W.VFX.Poke && W.VFX.Poke.status('shield', slotCard(ev.p)) } catch (e) {} }
-          p = Promise.all([wait(reduced() ? 60 : 260), FXK() && ev.status !== 'shield' ? FXK().effect(ev.status, slotCard(ev.p)) : null]); break
+          p = Promise.all([wait(reduced() ? 60 : 260), FXK() && ev.status !== 'shield' ? FXK().effect(ev.status, slotCard(ev.p)) : null])
+          // PRD-92: a condition is announced in a band; a hold says the card cannot attack next turn
+          if (COND[ev.status]) {
+            var cn = (E.def(S.st, ev.card) || {}).name || 'Jagoan', cx = COND[ev.status]
+            var sub = ev.status === 'sleep' ? cn + ' tidak bisa menyerang sampai bangun' : (cx.side ? cn + ' tidak bisa menyerang giliran depan' : (ev.status === 'wet' ? cn + ': Bintang giliran depan hilang' : cn + ' -1 HP di awal ' + ev.value + ' gilirannya' + (ev.status === 'burn' ? ', jurus -1' : '')))
+            p = Promise.all([p, sweep(cx.big, (ev.from === 'attack' ? 'Serangan cepat! ' : (ev.from === 'mirror' ? 'Berbalik! ' : '')) + sub, 'skip', S.mode === 'pvp' && ev.p === 1)])
+          }
+          break
+        case 'statusEnd': render(); p = COND[ev.status] && COND[ev.status].side ? float(slotCard(ev.p), ev.status === 'sleep' ? 'Bangun!' : 'Lepas!', 'heal') : wait(reduced() ? 40 : 160); break
+        case 'pay': vhSet(ev.p, undefined, ev.lp); render(); p = Promise.all([float(lpEl(ev.p), '-' + ev.amount + ' LP', 'small'), FXK() && FXK().coins ? FXK().coins(lpEl(ev.p), slotCard(1 - ev.p), ev.amount) : null]); break
+        case 'mirror': render(); p = Promise.all([FXK() ? FXK().effect('mirror', slotCard(ev.p)) : null, sweep('DIPANTULKAN!', 'Cermin mengembalikan ' + ((COND[ev.cond] || {}).name || 'kondisi') + ' ke lawan', 'bonus', S.mode === 'pvp' && ev.p === 1)]); break
+        case 'asleep': render(); p = sweep('TERTIDUR!', ((E.def(S.st, ev.card) || {}).name || 'Jagoan') + ' tidak bisa menyerang giliran ini', 'skip', S.mode === 'pvp' && ev.p === 1); break
+        case 'wake': render(); p = ev.correct ? wait(60) : float(slotCard(ev.p), 'Masih ngantuk', 'small'); break
+        case 'starLost': render(); p = float(slotCard(ev.p), ev.why === 'seal' ? 'Bintang terkunci' : 'Bintang basah', 'small'); break
         case 'signature': render(); p = signature(ev); break
         case 'weather': render(); p = sweep('CUACA ' + C.WEATHER[ev.kind].name.toUpperCase() + '!', 'Medan berubah', 'weather', faceP2()); break
         case 'typeAnswer': render(); p = ev.correct ? float(slotCard(ev.p), 'Jurus +' + ev.value, 'heal') : wait(100); break
         case 'chip': vhSet(ev.p, ev.hp, ev.lp, ev.card); render(); p = float(slotCard(ev.p), '-' + ev.amount, 'small'); break
         case 'skipTurn': render(); p = sweep('TERTIDUR!', who(ev.p) + ' lewat 1 giliran', 'skip', S.mode === 'pvp' && ev.p === 1); break
         case 'turnStart': render(); p = S.st.phase === 'over' ? wait(40) : (S.mode === 'adv' ? (ev.p === 0 ? banner('Giliranmu!') : wait(reduced() ? 40 : 200)) : banner('Giliran ' + who(ev.p) + '!', false, ev.p === 1)); break
-        case 'evolve': if (S.vh && S.vh[ev.p] && S.vh[ev.p].act) S.vh[ev.p].act = Object.assign({}, S.vh[ev.p].act, { hp: ev.hp, maxHp: ev.maxHp }); p = evolveFx(ev); break
+        case 'evolve': if (S.vh && S.vh[ev.p] && S.vh[ev.p].act) S.vh[ev.p].act = Object.assign({}, S.vh[ev.p].act, { hp: ev.hp, maxHp: ev.maxHp })
+          // Batu Evolusi: the stone cracks into light on the jagoan before the evolution cut-in
+          p = ev.stone && FXK() ? FXK().effect('stone', slotCard(ev.p)).then(function () { return evolveFx(ev) }) : evolveFx(ev); break
         case 'revive': render(); if (FXK()) FXK().fly(pileEl(ev.p, '.gc-trash'), handEl(ev.p), cardHTML(ev.card, {}), { ms: 520, w: 90, arc: 60 }).then(function () { trashLand(ev.p, -1) }); else trashLand(ev.p, -1)
           p = sweep('BANGKIT!', who(ev.p) + ': ' + (E.def(S.st, ev.card) || {}).name + ' kembali ke tangan', 'revive', S.mode === 'pvp' && ev.p === 1); break
         case 'koReward': render(); p = sweep('BONUS KARTU!', who(ev.p) + ' dapat 1 kartu karena K.O.', 'bonus', S.mode === 'pvp' && ev.p === 1); break
@@ -1643,6 +1832,8 @@
     _pick: function (only) { askPromote(only); return true },
     // test seam (PRD-90 W10): a real duel against one trainer, without walking the list
     _duel: function (tid, mode) { startDuel(tid, false, mode); return !!S.st },
+    // test seam (PRD-92): change the duel state (a condition, a card in hand), then draw it
+    _set: function (fn, ask) { fn(S.st); render(); if (ask) after(); return true },
     // test seam (PRD-87 M8t): the Tebak Tipe choice exactly as the overlay builds it
     _typeChoice: function (t) { return typeChoice(t) + '</button>' },
     // test seams (PRD-81b): the prize of a won gym exactly as result() gives it, and result() itself on a finished duel

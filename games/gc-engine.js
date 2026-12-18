@@ -83,7 +83,59 @@
   }
 
   /* ── setup ───────────────────────────────────────────────────────────── */
-  function newStatus () { return { stun: 0, resist: 0, down: 0, downT: 0, shield: 0, shieldT: 0 } }
+  function newStatus () { return { stun: 0, resist: 0, down: 0, downT: 0, shield: 0, shieldT: 0, cond: null, condT: 0, ail: null, ailT: 0, mirror: 0 } }
+  /* PRD-92 conditions, on the card (a swap or a K.O. clears them). Two slots: one HOLD (para, seal, sleep: the card
+   * stops attacking) in status.cond, one HURT (poison, burn, wet) in status.ail, so a poison never blocks a seal.
+   *   para  (Lumpuh)   cannot attack its next turn                                  card turned sideways
+   *   seal  (Disegel)  the same and no Bintang that turn, from Segel Rantai (paid in LP)  card turned sideways
+   *   sleep (Tidur)    cannot attack: its first turn for sure, then each turn opens with a wake question (2 turns at most)
+   *   poison (Racun)   -1 HP at the start of 3 own turns
+   *   burn  (Terbakar) attacks -1 and -1 HP at the start of 2 own turns
+   *   wet   (Basah)    the next turn's automatic Bintang does not come
+   * After para, seal or sleep ends the jagoan resists those three for one turn (no lock).
+   * From an attack: the STRONG attack answered right AND fast gives the attacker's type condition (below). */
+  var COND_OF = { electric: 'para', steel: 'para', dragon: 'para', psychic: 'sleep', fairy: 'sleep', ghost: 'sleep',
+    poison: 'poison', grass: 'poison', bug: 'poison', fire: 'burn', ground: 'burn', rock: 'burn',
+    water: 'wet', ice: 'wet', flying: 'wet', fighting: 'wet', dark: 'wet', normal: 'wet' }
+  var COND_T = { para: 1, seal: 1, sleep: 2, poison: 3, burn: 2, wet: 1 }
+  var HOLD = { para: 1, seal: 1, sleep: 1 }            // the conditions that stop an attack (and turn the card)
+  function held (tr) { var s = tr && tr.status; return !!(s && HOLD[s.cond]) }
+  // can this condition land on the jagoan now? (one condition at a time; a hold is resisted for one turn after one ends)
+  function condBlock (tr, c) {
+    if (!tr) return 'noTarget'
+    var s = tr.status
+    if (HOLD[c]) { if (s.cond) return 'alreadyCond'; if (s.resist > 0 || s.stun > 0) return 'resists'; return null }
+    return s.ail ? 'alreadyCond' : null
+  }
+  function putCond (tr, c, n) { if (HOLD[c]) { tr.status.cond = c; tr.status.condT = n } else { tr.status.ail = c; tr.status.ailT = n } }
+  // put condition c on player pi's active jagoan; a Cermin on it sends the condition back to the other side once
+  function setCond (st, pi, c, n, ev, from) {
+    var P = st.players[pi], tr = P.active
+    if (condBlock(tr, c)) return false
+    if (tr.status.mirror) {
+      tr.status.mirror = 0
+      ev.push({ t: 'mirror', p: pi, card: tr.inst, cond: c })
+      var Q = st.players[1 - pi]
+      if (Q.active && !condBlock(Q.active, c) && !Q.active.status.mirror) { putCond(Q.active, c, n || COND_T[c]); ev.push({ t: 'status', p: 1 - pi, card: Q.active.inst, status: c, value: n || COND_T[c], from: 'mirror' }) }
+      return true
+    }
+    putCond(tr, c, n || COND_T[c])
+    ev.push({ t: 'status', p: pi, card: tr.inst, status: c, value: n || COND_T[c], from: from || null })
+    return true
+  }
+  function endCond (st, pi, ev, hurt) {
+    var tr = st.players[pi].active; if (!tr) return
+    var s = tr.status, c = hurt ? s.ail : s.cond; if (!c) return
+    if (hurt) { s.ail = null; s.ailT = 0 } else { s.cond = null; s.condT = 0; s.resist = 1 }
+    ev.push({ t: 'statusEnd', p: pi, card: tr.inst, status: c })
+  }
+  // one evolution stage now (right answer chain or Batu Evolusi): same +HP / +damage for every species
+  function evolveNow (st, pi) {
+    var P = st.players[pi], A = P.active
+    A.evo = (A.evo || 0) + 1; A.maxHp += RULES.EVO_HP; A.hp += RULES.EVO_HP; A.form = formOf(def(st, A.inst), A.evo)
+    P.evo[A.inst] = { n: A.evo, rights: A.rights || 0 }
+    return { t: 'evolve', p: pi, card: A.inst, stage: A.evo, form: A.form, hp: A.hp, maxHp: A.maxHp, real: A.form.look !== 'power' }
+  }
   function monState (st, inst, P) {
     var d = def(st, inst), w = (P.wounds && P.wounds[inst]) || 0
     if (w) delete P.wounds[inst]
@@ -96,7 +148,7 @@
       gymType: gymType, weather: null, maxTurns: o.maxTurns || RULES.MAX_TURNS, cards: {}, defs: {}, players: [], seen: {},
       log: [], pending: null, next: 1 }
     ;[o.p1, o.p2].forEach(function (p, pi) {
-      var dk = C.deck(p.team, p.tier || 1, pi)
+      var dk = C.deck(p.team, p.tier || 1, pi, p.tactic)
       Object.keys(dk.defs).forEach(function (id) { st.defs[id] = dk.defs[id] })
       var deck = dk.ids.map(function (id) { var inst = 'c' + (st.next++); st.cards[inst] = id; return inst })
       st.players.push({ name: p.name || ('Pemain ' + (pi + 1)), deck: deck, hand: [], discard: [], active: null, lp: RULES.LP,
@@ -106,12 +158,17 @@
     // one shuffle of slot KINDS, used for both decks: same support card at the same position for both sides,
     // jagoan at the same positions (each side's own jagoan in its own team order)
     var order = shuffle(st, st.players[0].deck.map(function (x) { return st.cards[x] }))
+    // PRD-92: two different tactic decks keep the same SLOT pattern (jagoan at the same positions for both), and each
+    // side's tactic cards fill its own support slots in its own shuffled order
+    var mirror = JSON.stringify(st.players[0].deck.map(function (x) { return st.cards[x] }).filter(function (id) { return id.indexOf('m:') !== 0 }).sort()) ===
+      JSON.stringify(st.players[1].deck.map(function (x) { return st.cards[x] }).filter(function (id) { return id.indexOf('m:') !== 0 }).sort())
     var ev = []
+    st.tactic = !mirror
     st.players.forEach(function (P, pi) {
       var mons = P.deck.filter(function (x) { return cat(st, x) === 'mon' }), pool = {}
       P.deck.forEach(function (x) { if (cat(st, x) !== 'mon') (pool[st.cards[x]] = pool[st.cards[x]] || []).push(x) })
-      var mi = 0
-      P.deck = order.map(function (id) { return id.indexOf('m:') === 0 ? mons[mi++] : pool[id].shift() })
+      var mi = 0, own = mirror ? null : shuffle(st, P.deck.filter(function (x) { return cat(st, x) !== 'mon' })), si = 0
+      P.deck = order.map(function (id) { return id.indexOf('m:') === 0 ? mons[mi++] : (own ? own[si++] : pool[id].shift()) })
       P.hand = P.deck.slice(0, RULES.HAND_START); P.deck = P.deck.slice(RULES.HAND_START)
       // an opening hand always holds a jagoan (same rule as gt-engine)
       var hasMon = P.hand.some(function (x) { return cat(st, x) === 'mon' })
@@ -155,8 +212,8 @@
     var m = tgt ? typeMult(d.type, tgt.type) : 1
     var out = { base: atk.dmg + (tr.evo || 0) * RULES.EVO_DMG, evo: (tr.evo || 0) * RULES.EVO_DMG, cost: atk.cost, star: tr.star, mult: m,
       type: m >= 1.5 ? RULES.TYPE_BONUS : 0, weak: m <= 0.5 ? RULES.TYPE_IMMUNE : (m < 1 ? RULES.TYPE_WEAK : 0),
-      field: 0, boost: P.boost, combo: 0, down: 0 }
-    out.total = Math.max(1, out.base + out.type - out.weak + out.boost)   // right answer, slow
+      field: 0, boost: P.boost, combo: 0, down: 0, burn: stat(tr).ail === 'burn' ? 1 : 0 }
+    out.total = Math.max(1, out.base + out.type - out.weak + out.boost - out.burn)   // right answer, slow
     out.glance = RULES.WRONG_DMG                                          // wrong answer
     out.right = out.total + RULES.SPEED_FAST                              // right answer, fast (best case)
     out.rightOk = out.total + RULES.SPEED_OK
@@ -172,8 +229,9 @@
     if (st.phase === 'challenge') return cmd.type === 'answer' ? null : 'answerFirst'
     if (st.phase === 'typequiz') return cmd.type === 'typeAnswer' ? null : 'answerFirst'
     if (st.phase === 'weather') return (cmd.type === 'pickWeather' && C.WEATHER[cmd.kind]) ? null : 'pickWeatherFirst'
+    if (st.phase === 'wake') return cmd.type === 'wake' ? null : 'answerFirst'
     if (st.phase === 'promote') return (cmd.type === 'promote' && P.hand.indexOf(cmd.card) >= 0 && cat(st, cmd.card) === 'mon') ? null : 'chooseFirst'
-    if (cmd.type === 'answer' || cmd.type === 'typeAnswer' || cmd.type === 'pickWeather' || cmd.type === 'promote') return 'noQuestion'
+    if (cmd.type === 'answer' || cmd.type === 'typeAnswer' || cmd.type === 'pickWeather' || cmd.type === 'promote' || cmd.type === 'wake') return 'noQuestion'
     var inHand = cmd.card && P.hand.indexOf(cmd.card) >= 0
     switch (cmd.type) {
       case 'playMon':
@@ -200,6 +258,17 @@
         if (a.effect === 'revive' && !P.discard.some(function (x) { return cat(st, x) === 'mon' })) return 'noKO'
         if (a.effect === 'revive' && P.hand.length >= RULES.HAND_LIMIT) return 'handFull'
         if (a.effect === 'draw' && (P.hand.length >= RULES.HAND_LIMIT - 1 || (!P.deck.length && !P.discard.some(function (x) { return cat(st, x) === 'sup' && x !== cmd.card })))) return 'handFull'
+        if (a.effect === 'stone') {
+          if ((P.active.evo || 0) >= RULES.EVO_MAX) return 'evoMax'
+          if (P.active.star < a.value) return 'needStar'
+          if (held(P.active)) return 'held'
+        }
+        if (a.effect === 'seal') { if (P.lp <= a.value) return 'lowLP'; var sb = condBlock(O.active, 'seal'); if (sb) return sb }
+        if (a.effect === 'sleep' || a.effect === 'poison') { var cb = condBlock(O.active, a.effect); if (cb) return cb }
+        if (a.effect === 'cure' && !ms.cond && !ms.ail && P.active.hp >= P.active.maxHp) return 'nothingToCure'
+        if (a.effect === 'mirror' && ms.mirror) return 'alreadyMirror'
+        if (a.effect === 'pull' && (!O.active || !O.hand.some(function (x) { return cat(st, x) === 'mon' }))) return 'noTarget'
+        if (a.effect === 'call' && (P.hand.length >= RULES.HAND_LIMIT || !P.deck.some(function (x) { return cat(st, x) === 'mon' }))) return 'noMonInDeck'
         if (a.effect === 'swapIn') {
           if (P.noSwap > 0) return 'noSwap'
           if (!P.hand.some(function (x) { return cat(st, x) === 'mon' })) return 'noMonInHand'
@@ -213,6 +282,10 @@
         var atk = def(st, P.active.inst).attacks[cmd.attack]
         if (!atk) return 'noSuchAttack'
         if (stat(P.active).stun > 0) return 'stunned'
+        var hc = stat(P.active).cond
+        if (hc === 'para') return 'paralyzed'
+        if (hc === 'seal') return 'sealed'
+        if (hc === 'sleep') return 'asleep'
         if (P.active.star < atk.cost) return 'needStar'
         return null
       }
@@ -272,16 +345,16 @@
       if (k === 'boost') { P.boost += v; ev.push({ t: 'status', p: pi, status: 'boost', value: v }) }
       if (k === 'heal' && P.active) { var h0 = P.active.hp; P.active.hp = Math.min(P.active.maxHp, P.active.hp + v); var hl = P.active.hp - h0; P.lp = Math.min(RULES.LP, P.lp + hl); ev.push({ t: 'heal', p: pi, amount: hl, hp: P.active.hp, lp: P.lp }) }
       if (k === 'shield' && P.active) { var S = P.active.status; S.shield = Math.max(S.shield, v); S.shieldT = RULES.SHIELD_TURNS; ev.push({ t: 'status', p: pi, card: P.active.inst, status: 'shield', value: S.shield }) }
-      if (k === 'stun' && O.active) { var os = O.active.status; if (!os.stun && !os.resist) { os.stun = 1; ev.push({ t: 'status', p: 1 - pi, card: O.active.inst, status: 'stun' }) } }
+      if (k === 'stun' && O.active) setCond(st, 1 - pi, 'para', 1, ev, 'sig')
       if (k === 'down' && O.active) { O.active.status.down = Math.max(O.active.status.down, v); O.active.status.downT = 1; ev.push({ t: 'status', p: 1 - pi, card: O.active.inst, status: 'down', value: O.active.status.down }) }
       if (k === 'skip' && !O.skip && !O.skipImmune) { O.skip = 1; ev.push({ t: 'status', p: 1 - pi, status: 'skip' }) }
-      if (k === 'poison') { O.poison = v; ev.push({ t: 'status', p: 1 - pi, status: 'poison', value: v }) }
+      if (k === 'poison' && O.active) setCond(st, 1 - pi, 'poison', v, ev, 'sig')
       if (k === 'noSwap') { O.noSwap = v; ev.push({ t: 'status', p: 1 - pi, status: 'noSwap', value: v }) }
       if (k === 'discard') {
         var sups = O.hand.filter(function (x) { return cat(st, x) === 'sup' })
         if (sups.length) { var c = sups[Math.floor(rand(st) * sups.length)]; O.hand.splice(O.hand.indexOf(c), 1); O.discard.push(c); ev.push({ t: 'discard', p: 1 - pi, card: c, forced: true }) }
       }
-      if (k === 'cleanse' && P.active) { var Q = P.active.status; Q.stun = 0; Q.down = 0; Q.downT = 0; P.poison = 0; ev.push({ t: 'statusEnd', p: pi, status: 'all' }) }
+      if (k === 'cleanse' && P.active) { var Q = P.active.status; Q.stun = 0; Q.down = 0; Q.downT = 0; P.poison = 0; Q.cond = null; Q.condT = 0; Q.ail = null; Q.ailT = 0; ev.push({ t: 'statusEnd', p: pi, status: 'all' }) }
     })
   }
   function tickStatus (st, pi, ev) {
@@ -292,6 +365,7 @@
     if (S.stun > 0) { S.stun--; if (!S.stun) { S.resist = 1; ev.push({ t: 'statusEnd', p: pi, card: tr.inst, status: 'stun' }) } } else if (S.resist > 0) S.resist--
     if (S.downT > 0) { S.downT--; if (!S.downT) { S.down = 0; ev.push({ t: 'statusEnd', p: pi, card: tr.inst, status: 'down' }) } }
     if (S.shieldT > 0) { S.shieldT--; if (!S.shieldT) { S.shield = 0; ev.push({ t: 'statusEnd', p: pi, card: tr.inst, status: 'shield' }) } }
+    if (HOLD[S.cond]) { S.condT--; if (S.condT <= 0) endCond(st, pi, ev) }
   }
 
   function startTurn (st, ev) {
@@ -318,8 +392,12 @@
   function turnBody (st, ev) {
     var pi = st.active, P = st.players[pi]
     if (P.hand.length < RULES.HAND_LIMIT) draw1(st, P, pi, ev); else ev.push({ t: 'drawSkip', p: pi })
-    if (P.active.star < RULES.STAR_MAX) { P.active.star++; ev.push({ t: 'star', p: pi, star: P.active.star }) }
-    if (P.poison > 0) { P.poison--; hurt(st, pi, 1, ev, 'poison') }
+    var CS = P.active.status
+    if (CS.ail === 'wet') { ev.push({ t: 'starLost', p: pi, why: 'wet' }); endCond(st, pi, ev, true) }
+    else if (CS.cond === 'seal') ev.push({ t: 'starLost', p: pi, why: 'seal' })   // the chains hold the Bintang too
+    else if (P.active.star < RULES.STAR_MAX) { P.active.star++; ev.push({ t: 'star', p: pi, star: P.active.star }) }
+    if (P.poison > 0) { P.poison--; hurt(st, pi, 1, ev, 'poison') }   // a v66.0 saved duel (poison on the player)
+    if (CS.ail === 'poison' || CS.ail === 'burn') { hurt(st, pi, 1, ev, CS.ail); CS.ailT--; if (CS.ailT <= 0) endCond(st, pi, ev, true) }
     if (st.weather && st.weather.kind === 'sand') {
       var ty = def(st, P.active.inst).type
       if (C.WEATHER.sand.plus.indexOf(ty) < 0) hurt(st, pi, C.WEATHER.sand.chip, ev, 'sand')
@@ -331,6 +409,11 @@
       return endTurn(st, ev)
     }
     P.skipImmune = false
+    // asleep: the turn opens with a wake question (right = awake now and may attack)
+    // the first turn asleep is lost for sure (no question yet), so Lagu Tidur always costs the other side one attack
+    if (P.active && P.active.status.cond === 'sleep') {
+      if (P.active.status.condT < COND_T.sleep) { st.phase = 'wake'; ev.push({ t: 'wakeQ', p: pi, card: P.active.inst }) } else ev.push({ t: 'asleep', p: pi, card: P.active.inst })
+    }
   }
   function endTurn (st, ev) {
     var pi = st.active, P = st.players[pi]
@@ -356,10 +439,7 @@
     var evolved = null
     if (correct) {
       var A = P.active; A.rights = (A.rights || 0) + 1
-      if ((A.evo || 0) < RULES.EVO_MAX && A.rights >= RULES.EVO_RIGHTS * ((A.evo || 0) + 1)) {
-        A.evo = (A.evo || 0) + 1; A.maxHp += RULES.EVO_HP; A.hp += RULES.EVO_HP; A.form = formOf(def(st, A.inst), A.evo)
-        evolved = { t: 'evolve', p: pi, card: A.inst, stage: A.evo, form: A.form, hp: A.hp, maxHp: A.maxHp, real: A.form.look !== 'power' }
-      }
+      if ((A.evo || 0) < RULES.EVO_MAX && A.rights >= RULES.EVO_RIGHTS * ((A.evo || 0) + 1)) evolved = evolveNow(st, pi)
       P.evo[A.inst] = { n: A.evo || 0, rights: A.rights }
     }
     var AS = P.active.status; AS.down = 0; AS.downT = 0
@@ -376,6 +456,10 @@
       target: O.active.inst, lp: O.lp, combo: P.combo, star: P.active.star })
     if (evolved) ev.push(evolved)
     st.pending = null; st.phase = 'turn'
+    if (correct && sp === RULES.SPEED_FAST && pend.attack === 1 && O.active.hp > 0) {
+      var cond = COND_OF[def(st, P.active.inst).type] || 'wet'
+      if (!condBlock(O.active, cond)) setCond(st, 1 - pi, cond, 0, ev, 'attack')
+    }
     if (O.active.hp === 0) {
       var ko = O.active.inst
       O.discard.push(ko); O.active = null; delete O.evo[ko]   // a fainted jagoan comes back (Bangkit) in its first form
@@ -423,6 +507,22 @@
           P.wounds[back] = Math.floor(md.hp / 2); P.hand.push(back)
           ev.push({ t: 'revive', p: pi, card: back, hp: md.hp - P.wounds[back] })
         }
+        if (a.effect === 'stone') { P.active.star -= a.value; ev.push({ t: 'star', p: pi, star: P.active.star }); ev.push(Object.assign(evolveNow(st, pi), { stone: true })) }
+        if (a.effect === 'seal') { P.lp -= a.value; ev.push({ t: 'pay', p: pi, amount: a.value, lp: P.lp }); setCond(st, 1 - pi, 'seal', 1, ev, 'card') }
+        if (a.effect === 'sleep') setCond(st, 1 - pi, 'sleep', a.value, ev, 'card')
+        if (a.effect === 'poison') setCond(st, 1 - pi, 'poison', a.value, ev, 'card')
+        if (a.effect === 'cure') { if (S.cond || S.ail) { S.cond = null; S.condT = 0; S.ail = null; S.ailT = 0; ev.push({ t: 'statusEnd', p: pi, card: P.active.inst, status: 'all' }) } S.stun = 0; S.down = 0; S.downT = 0
+          var c0 = P.active.hp; P.active.hp = Math.min(P.active.maxHp, P.active.hp + a.value); var cl = P.active.hp - c0; P.lp = Math.min(RULES.LP, P.lp + cl); if (cl) ev.push({ t: 'heal', p: pi, amount: cl, hp: P.active.hp, lp: P.lp }) }
+        if (a.effect === 'mirror') { S.mirror = 1; ev.push({ t: 'status', p: pi, card: P.active.inst, status: 'mirror' }) }
+        if (a.effect === 'pull') {
+          var pc = O.hand.filter(function (x) { return cat(st, x) === 'mon' })[0], oo = O.active
+          // like a card game's evolution cards, the pulled jagoan goes back to its first form
+          O.hand.splice(O.hand.indexOf(pc), 1); wound(O, oo); O.hand.push(oo.inst); if (O.evo[oo.inst]) O.evo[oo.inst] = { n: 0, rights: 0 }
+          var pn = monState(st, pc, O); pn.star = oo.star; O.active = pn
+          ev.push({ t: 'playMon', p: 1 - pi, card: pc, swap: oo.inst, pulled: true, star: pn.star })
+        }
+        if (a.effect === 'call') { var ci = P.deck.findIndex(function (x) { return cat(st, x) === 'mon' }); var cc = P.deck.splice(ci, 1)[0]; P.hand.push(cc); ev.push({ t: 'draw', p: pi, card: cc, called: true })
+          if (P.hand.length < RULES.HAND_LIMIT) draw1(st, P, pi, ev) }
         if (a.effect === 'draw') { for (var dn = 0; dn < a.value && P.hand.length < RULES.HAND_LIMIT; dn++) draw1(st, P, pi, ev) }
         if (a.effect === 'weather') { st.phase = 'weather'; st.pending = { card: cmd.card, turns: a.value }; ev.push({ t: 'weatherPick', p: pi }) }
         if (a.effect === 'typeQuiz') { st.phase = 'typequiz'; st.pending = { card: cmd.card, value: a.value + (baseField(st).quiz || 0) }; ev.push({ t: 'typeQuiz', p: pi }) }
@@ -447,6 +547,11 @@
         st.pending = { attack: cmd.attack }; st.phase = 'challenge'
         ev.push({ t: 'challenge', p: pi, attack: cmd.attack, preview: preview(st, cmd.attack) }); return
       case 'answer': return resolveAttack(st, !!cmd.correct, cmd.ms, ev)
+      case 'wake':
+        st.phase = 'turn'
+        ev.push({ t: 'wake', p: pi, correct: !!cmd.correct })
+        if (cmd.correct) { endCond(st, pi, ev); P.right++ } else P.wrong++
+        return
       case 'endTurn': return endTurn(st, ev)
     }
   }
@@ -470,6 +575,7 @@
     if (st.phase === 'over') return out
     if (st.phase === 'challenge') return [{ type: 'answer', correct: true, ms: 3000, p: p }, { type: 'answer', correct: false, ms: 3000, p: p }]
     if (st.phase === 'typequiz') return [{ type: 'typeAnswer', correct: true, p: p }, { type: 'typeAnswer', correct: false, p: p }]
+    if (st.phase === 'wake') return [{ type: 'wake', correct: true, p: p }, { type: 'wake', correct: false, p: p }]
     if (st.phase === 'weather') return Object.keys(C.WEATHER).map(function (k) { return { type: 'pickWeather', kind: k, p: p } })
     if (st.phase === 'promote') return P.hand.filter(function (c) { return cat(st, c) === 'mon' }).map(function (c) { return { type: 'promote', card: c, p: p } })
     P.hand.forEach(function (c) { tryCmd({ type: 'playMon', card: c }); tryCmd({ type: 'playSup', card: c }) })
@@ -499,13 +605,25 @@
     if (O.active) def(st, O.active.inst).attacks.forEach(function (a) { best = Math.max(best, a.dmg) })
     var canAtk = L.some(function (c) { return c.type === 'attack' })
     var c
+    var mc = stat(P.active).cond || stat(P.active).ail
+    if ((c = by('cure')) && (stat(P.active).cond || stat(P.active).ail === 'poison' || stat(P.active).ail === 'burn')) return c
     if ((c = by('heal')) && frac <= (top ? 0.55 : 0.4)) return c
+    if ((c = by('stone')) && (canAtk || P.active.star >= 2) && roll()) return c
+    if ((c = by('call')) && roll()) return c
+    // a seal is worth it when the other jagoan will have its strong attack next turn (1 Bintang now + 1 at its turn)
+    if ((c = by('seal')) && O.active && P.lp > 10 && O.active.star >= 1 && roll()) return c
+    if ((c = by('sleep')) && O.active && O.active.star >= 1 && roll()) return c
+    if ((c = by('poison')) && O.active && O.active.hp >= 6 && roll()) return c
+    if ((c = by('mirror')) && O.active && roll()) return c
+    if ((c = by('pull')) && O.active && (O.active.star >= 2 || (O.active.evo || 0) > 0 || held(O.active) === false && O.active.hp <= 6) && roll()) return c
     if ((c = by('draw')) && roll()) return c
     if ((c = by('revive')) && roll()) return c
     if ((c = by('star')) && !canAtk && roll()) return c
-    if ((c = by('swapIn')) && O.active && top) {
-      var mine = strongVs(st, P.active.inst, O.active.inst)
-      var tt = P.hand.filter(function (x) { return cat(st, x) === 'mon' && strongVs(st, x, O.active.inst) > mine })[0]
+    if ((c = by('swapIn')) && O.active) {
+      // PRD-92: every level swaps a held (sideways) or badly hurt jagoan out; juara also swaps for a better type
+      var mine = strongVs(st, P.active.inst, O.active.inst), monsH = P.hand.filter(function (x) { return cat(st, x) === 'mon' })
+      var tt = top ? monsH.filter(function (x) { return strongVs(st, x, O.active.inst) > mine })[0] : null
+      if (!tt && (held(P.active) || frac <= 0.3 || stat(P.active).ail === 'poison' || stat(P.active).ail === 'burn')) tt = monsH[0]
       if (tt) return { type: 'playSup', card: c.card, target: tt, p: p }
     }
     if ((c = by('shield')) && O.active && best >= 5 && frac < 0.9 && roll()) return c
@@ -527,6 +645,7 @@
     var a = acc === undefined ? LEVELS[level].acc : acc, R = ms || LEVELS[level].ms
     if (st.phase === 'challenge') { var ok = rand(st) < a; return { type: 'answer', correct: ok, ms: Math.round(R[0] + rand(st) * (R[1] - R[0])), p: p } }
     if (st.phase === 'typequiz') return { type: 'typeAnswer', correct: rand(st) < a, p: p }
+    if (st.phase === 'wake') return { type: 'wake', correct: rand(st) < a, p: p }
     if (st.phase === 'weather') return { type: 'pickWeather', kind: bestWeather(st, p), p: p }
     if (st.phase === 'promote') return L[0]   // the first jagoan in hand: the same one the old automatic rule sent in
     var pick = function (t, f) { return L.filter(function (c) { return c.type === t && (!f || f(c)) })[0] }
@@ -548,7 +667,7 @@
     return { type: 'endTurn', p: p }
   }
 
-  W.GCEngine = { RULES: RULES, LEVELS: LEVELS, speedBonus: speedBonus, formOf: formOf, evoMax: evoMax, why: check, stat: stat, create: create, apply: apply, legal: legal, ai: ai,
+  W.GCEngine = { COND_OF: COND_OF, COND_T: COND_T, held: held, RULES: RULES, LEVELS: LEVELS, speedBonus: speedBonus, formOf: formOf, evoMax: evoMax, why: check, stat: stat, create: create, apply: apply, legal: legal, ai: ai,
     preview: preview, def: def, fieldDef: fieldDef, fieldMod: fieldMod,
     hash: function (st) { var s = JSON.stringify([st.players, st.turn, st.active, st.phase, st.winner, st.rng, st.weather]); var h = 2166136261; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) } return (h >>> 0).toString(16) } }
   if (typeof module !== 'undefined' && module.exports) module.exports = W.GCEngine
