@@ -166,7 +166,7 @@ Bug yang ditangkap gate sebelum rilis: shader gagal kompilasi (presisi `t` beda 
 tergambar karena `var quad` di dalam fungsi menutupi buffer `quad` (W3 depth 0, W5 0).
 
 Batas yang tersisa: performa diukur di headless (draw 0.4 ms per frame); tablet sungguhan belum diukur. Lava, sungai,
-pantai dan kaustik (bagian 6, prioritas 3-5) belum dibangun.
+pantai dan kaustik (bagian 6, prioritas 3-5) belum dibangun saat itu (kemudian: bagian 8-12).
 
 ## 8. Fase 3, bagian pertama: lava gym api (v66.2, 2026-12-18)
 

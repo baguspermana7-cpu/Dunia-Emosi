@@ -1,6 +1,6 @@
 # PRD-92 Kartu Taktik: batu evolusi, kondisi (lumpuh, tidur, racun, terbakar), segel bayar LP, kartu miring
 
-Status: rancangan, 2026-12-18. Belum dibangun.
+Status: dibangun v66.1 (2026-12-18, bagian 8); Jurus Pamungkas v66.2 (bagian 9). Rancangan awal ditulis 2026-12-18.
 
 Permintaan pemilik (2026-12-18): "Kartu2 non pokemon buat tambahin. Misal ada kartu batu petir dipakai bisa instant
 evolusi, atau ada serangan yg paralyze atau sleep dan kartu2 lain agar ada meta dan seru gamenya. Atau kartu yg membuat
