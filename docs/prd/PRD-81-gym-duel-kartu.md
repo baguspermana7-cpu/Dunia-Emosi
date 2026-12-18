@@ -639,3 +639,18 @@ Ditemukan CI v66.0j (K12, 320x568): kartu di layar "Pilih jagoan berikutnya" mew
 113 px, jadi kartu hanya 5,5em padahal tata letaknya 10em; dengan tiga jagoan nama turun ke 7 px dan tetap terpotong
 ("Charmand", "Vine W", "Scratc"). Kini font kartu pilih = 10cqw dari kolomnya sendiri (maks 24 px / 3,6vh). Seam K.O.
 gate juga memindah jagoan dari dek ke tangan dulu, supaya hukum pilih jagoan selalu punya pilihan (CI 390x844 picks []).
+
+## 21. v66.0k (owner 2026-12-18, tablet)
+
+- Buku Kartu: setiap slot bisa diketuk, termasuk kartu yang belum dimiliki. Kartu keluar dari slotnya tertutup, membesar
+  ke tengah, berbalik ke wajahnya, lalu mendarat di panggung bercahaya warna tipe (sinar berputar, butir cahaya naik,
+  percikan, kilau melintas). Kartu bisa diseret untuk dimiringkan. Kartu yang belum dimiliki menampilkan pita
+  "Belum punya" di atas kartu (gambar tetap utuh) dan cara mendapatkannya. Tutup atau Esc mengembalikan kartu ke slotnya.
+  Gate 81b B13.
+- Susun timmu: tab wilayah (hanya wilayah yang punya kartu), baris tim 6 slot, Simpan di bilah atas dengan label
+  "Pilih n lagi". Ketukan tidak lagi membangun ulang seluruh layar: 0,7-0,9 detik per ketuk pada 1.031 kartu (CPU 4x)
+  menjadi 2-11 ms. Gate 81b B14.
+- Lawan Teman: pemenang tampil di pita merah-emas besar dengan wajah dan nama, sekali untuk tiap sisi meja (satu
+  diputar 180 derajat). Perayaan diperpanjang dari 3 ke 6 detik. `result()` kini hanya berjalan sekali per duel;
+  panggilan kedua sebelumnya menggambar pita ganda dan membaca `players` dari null. Gate 81b B15.
+- Nama "Farfetch'd" dan "Sirfetch'd" tampil sebagai `&#39;`: `build-gc-dex.mjs` kini mengurai entitas HTML. Gate 81b B16.

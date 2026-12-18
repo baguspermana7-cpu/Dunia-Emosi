@@ -314,7 +314,7 @@ for (const size of SIZES) {
   ok(music.length >= 1 && music.every(p => p.vol >= 0.2 && p.vol <= 0.3), `${tag} the duel plays the gym battle track at 20-30 % (${music.length} plays, volume ${music.map(p => p.vol)[0]})`)
   ok(banners.some(t => /pingsan/.test(t)) && banners.some(t => /maju/.test(t)), `${tag} a KO is told (fainted banner) and the next Pokemon is announced (${banners.filter(t => /pingsan|maju/.test(t)).slice(0, 3).join(' | ')})`)
   const res = await page.$('#gc-root .gc-result')
-  // owner 2026-12-13: after the legend the match is over: a final count (LP + bonus), ~3 s celebration, then the start
+  // owner 2026-12-13: after the legend the match is over: a final count (LP + bonus), ~6 s celebration (v66.0k, was 3 s), then the start
   // menu by itself; no "main lagi" button. Read it BEFORE the screenshot: under load a screenshot outlasted the 3 s
   // and the rows read empty (rows [], btns 0 on 2 sizes, 2026-12-15)
   const fin = await page.evaluate(() => ({ won: !!(window.GymCard.state() && window.GymCard.state().winner === 0),   // the prize follows the duel's winner, as the badge does
@@ -323,12 +323,12 @@ for (const size of SIZES) {
   const tRes = Date.now()
   // PRD-81b (v66.0i): a won Petualangan opens the Paket Kartu instead; anything else returns to the start menu
   let backAt = null, backTo = null
-  while (Date.now() - tRes < 6000) {
+  while (Date.now() - tRes < 9000) {
     backTo = await page.evaluate(() => document.querySelector('#gc-root [data-scr="pack"]') ? 'pack' : (document.querySelector('#gc-root [data-act="adv"]') ? 'menu' : null))
     if (backTo) { backAt = Date.now() - tRes; break } await sleep(150)
   }
   ok(!!res && !fin.again && fin.btns === 0 && fin.rows.length === 2 && fin.rows.every(t => /LP \d+/.test(t) && /bonus \d+/.test(t)), `${tag} the result is a final count (LP + bonus) without a play-again button (${JSON.stringify(fin)})`)
-  ok(backAt !== null && backAt <= 4500 && backTo === (fin.won ? 'pack' : 'menu'), `${tag} after the celebration the next screen comes by itself: ${backTo} after ${backAt} ms (won ${fin.won}: want ${fin.won ? 'pack' : 'menu'})`)
+  ok(backAt !== null && backAt <= 7500 && backTo === (fin.won ? 'pack' : 'menu'), `${tag} after the celebration the next screen comes by itself: ${backTo} after ${backAt} ms (won ${fin.won}: want ${fin.won ? 'pack' : 'menu'})`)
   // a K.O. with 2+ jagoan in hand comes up in the long first-size duel; the engine law K16 covers it over 25+ cases
   if (first || picks.length) ok(picks.length >= 1 && picks.every(x => x.n >= 2 && x.got === x.want), `${tag} after a K.O. the player picks the next jagoan and that one comes in (${JSON.stringify(picks.slice(0, 3))})`)
   // owner 2026-12-15 "kok masih samping-sampingan? tidak berhadap-hadapan" (1280x800): side by side is not facing.

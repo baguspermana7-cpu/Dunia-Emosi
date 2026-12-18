@@ -185,7 +185,11 @@ try {
     const edgesP = sample(page, () => { const bx = document.querySelector('#gc-root .gc-gens'), b = bx.getBoundingClientRect(), i = document.querySelector('#gc-root .dk-seg-ind').getBoundingClientRect(); return [i.left - b.left + bx.scrollLeft, i.right - b.left + bx.scrollLeft] }, 1600)
     await page.click('#gc-root .gc-gen[data-g="5"]')
     const edges = (await edgesP).filter(e => Math.abs(e[0] - r0[0]) > 0.5 || Math.abs(e[1] - r0[1]) > 0.5)   // from the first frame that moved
-    const L = edges.map(e => e[0]), R = edges.map(e => e[1])
+    // v66.0k: where it ENDS is read once it has stopped (up to 5 s): under a loaded machine the 1.6 s sample ended before
+    // the spring settled and failed the old tree too (380-604 vs 514-606, load 7.7)
+    let fin = await at('#gc-root .dk-seg-ind')
+    for (let i = 0, still = 0; i < 50 && still < 3; i++) { await sleep(100); const f = await at('#gc-root .dk-seg-ind'); still = Math.abs(f[0] - fin[0]) < 0.5 && Math.abs(f[1] - fin[1]) < 0.5 ? still + 1 : 0; fin = f }
+    const L = edges.map(e => e[0]).concat(fin[0]), R = edges.map(e => e[1]).concat(fin[1])
     const k = Math.min(3, L.length - 1), fl = (L[k] - r0[0]) / (t5[0] - r0[0]), fr = (R[k] - r0[1]) / (t5[1] - r0[1])
     ok(fr > fl + 0.1 && Math.abs(L[L.length - 1] - t5[0]) < 2 && Math.abs(R[R.length - 1] - t5[1]) < 2, `M4 tab indicator: after ${k} frames the leading (right) edge is ${Math.round(fr * 100)} % of its way, the trailing edge ${Math.round(fl * 100)} %; it ends on the tab (${Math.round(L[L.length - 1])}-${Math.round(R[R.length - 1])} vs ${Math.round(t5[0])}-${Math.round(t5[1])})`)
     if (SHOTS) await page.screenshot({ path: `${SHOTS}/91-tabs-1280x800.png` })

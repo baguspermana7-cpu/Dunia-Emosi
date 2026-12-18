@@ -467,7 +467,9 @@
     var a = owned(), n = a[m.slug] || 0, col = C.TYPE_COLOR[String(m.type || 'normal').toLowerCase()] || '#8A8F6A'
     var no = m.no ? '#' + ('00' + m.no).slice(-3) : ''
     var rc = m.rare ? ' rare' : ''
-    if (!n) return '<div class="gc-alb-slot' + rc + '" style="--t:' + col + '" aria-label="Belum punya"><span class="gc-alb-win"><img alt="" loading="lazy" decoding="async" src="' + esc(thumb(m.slug)) + '"></span><b>' + (no || '?') + '</b></div>'
+    // owner 2026-12-18: a card not owned yet is a silhouette that can still be tapped: it flies up and turns to its face
+    if (!n) return act === 'alb-card' ? '<button type="button" class="gc-alb-slot' + rc + '" data-act="alb-card" data-slug="' + esc(m.slug) + '" style="--t:' + col + '" aria-label="' + (no || 'Kartu') + ', belum punya"><span class="gc-alb-win"><img alt="" loading="lazy" decoding="async" src="' + esc(thumb(m.slug)) + '"></span><b>' + (no || '?') + '</b></button>'
+      : '<div class="gc-alb-slot' + rc + '" style="--t:' + col + '" aria-label="Belum punya"><span class="gc-alb-win"><img alt="" loading="lazy" decoding="async" src="' + esc(thumb(m.slug)) + '"></span><b>' + (no || '?') + '</b></div>'
     var fv = act === 'alb-card' && S.save.fav && S.save.fav[m.slug] ? ' fav' : ''
     return '<button type="button" class="gc-alb-slot own' + rc + fv + (on ? ' on' : '') + '" data-act="' + act + '" data-slug="' + esc(m.slug) + '"' + (act === 'mine-pick' ? ' aria-pressed="' + !!on + '"' : '') + ' style="--t:' + col + '" aria-label="' + esc(m.name) + '">' +
       '<span class="gc-alb-win">' + typeIcon(String(m.type || 'normal').toLowerCase()) + (no ? '<i class="gc-alb-no">' + no + '</i>' : '') + (m.rare ? '<i class="gc-alb-star" aria-hidden="true"></i>' : '') + '<img alt="" loading="lazy" decoding="async" src="' + esc(thumb(m.slug)) + '"></span><b>' + esc(m.name) + '</b>' +
@@ -529,22 +531,116 @@
   function favBtn (slug) {
     return '<button type="button" class="gc-fav" data-act="fav" data-slug="' + esc(slug) + '" aria-label="Favorit" aria-pressed="' + !!favs()[slug] + '"><span>Favorit</span></button>'
   }
-  function showCard (slug) {
-    var m = catalog().by[slug] || {}
-    var mine = owned()[slug]
-    var ov = overlay('<div class="gc-peek" role="dialog" aria-label="Kartu">' + (m.rare ? rareTag() : '') + bigCard(slug) +
+  // owner 2026-12-18 "saat diklik ada animasi flip dan membesar ... spektakuler, backgroundnya sangat bagus": every album
+  // slot, owned or not, opens its card on a stage. The card leaves its slot face down, grows to the centre, turns to its
+  // face and lands in light (rays and motes in the card's type colour, sparks, a shine across the foil); a drag turns it
+  // in the hand. A card not owned yet shows its face with "Belum punya" and how it is won. Tutup sends it back to its slot.
+  function showCard (slug, from) {
+    var m = catalog().by[slug] || {}, mine = owned()[slug], type = String(m.type || 'normal').toLowerCase(), col = C.TYPE_COLOR[type] || '#8A8F6A'
+    var motes = ''; for (var i = 0; i < 16; i++) motes += '<i style="--x:' + Math.round(Math.random() * 100) + '%;--d:' + (5 + Math.random() * 6).toFixed(1) + 's;--w:' + (-Math.random() * 8).toFixed(1) + 's;--s:' + (4 + Math.random() * 7).toFixed(0) + 'px"></i>'
+    var ov = overlay('<div class="gc-stage' + (m.rare ? ' rare' : '') + '" style="--t:' + col + '" data-act="close" aria-hidden="true"><i class="gc-stage-rays"></i><i class="gc-stage-glow"></i><span class="gc-stage-motes">' + motes + '</span></div>' +
+      '<div class="gc-peek gc-show' + (mine ? '' : ' lock') + '" role="dialog" aria-label="Kartu ' + esc(m.name || '') + (mine ? '' : ', belum punya') + '">' + (m.rare ? rareTag() : '') +
+      '<div class="gc-show-card"><div class="gc-show-in">' + cardBack() + '<div class="gc-show-face">' + bigCard(slug) + (mine ? '' : '<span class="gc-lock-tag">Belum punya</span>') + '</div></div></div>' +
+      (mine ? '' : '<p class="gc-lock-how">Menangkan duel gym: paket hadiahnya memberi kartu yang belum kamu punya.</p>') +
       '<div class="gc-peek-row">' + (mine ? favBtn(slug) : '') + '<button type="button" class="gc-btn ghost" data-act="close">Tutup</button></div></div>')
+    ov.classList.add('gc-over-show')
     var fb = ov.querySelector('.gc-fav'); if (fb && W.DuniaKit) W.DuniaKit.heart(fb, !!favs()[slug])
-    fitText(ov); ov.querySelector('[data-act="close"]').focus()
+    fitText(ov)
+    var card = ov.querySelector('.gc-show-card'), inn = ov.querySelector('.gc-show-in'), src = from && from.isConnected ? from.querySelector('.gc-alb-win') || from : null
+    var fly = function (back) {
+      if (!src || reduced()) return null
+      var a = src.getBoundingClientRect(), b = card.getBoundingClientRect(); if (!a.width || !b.width) return null
+      return 'translate(' + (a.left + a.width / 2 - b.left - b.width / 2).toFixed(1) + 'px,' + (a.top + a.height / 2 - b.top - b.height / 2).toFixed(1) + 'px) scale(' + (a.width / b.width).toFixed(3) + ')'
+    }
+    var t0 = fly()
+    try { if (W.SFXEngine && soundOn()) W.SFXEngine[m.rare ? 'levelup' : 'star']() } catch (e) {}
+    var land = function () {
+      if (!ov.isConnected) return
+      ov.classList.add('landed')
+      var r = card.getBoundingClientRect()
+      if (!reduced()) { sparks(r.left + r.width / 2, r.top + r.height / 2, m.rare ? '#F5D27A' : col, m.rare ? 26 : 16, true); sparks(r.left + r.width / 2, r.top + r.height / 2, '#FFF6DC', 10, false) }
+    }
+    if (t0) {
+      anim(card, [{ transform: t0 }, { transform: 'translateY(-4%) scale(1.04)', offset: .62 }, { transform: 'none' }], 760, EASE5)
+      anim(inn, [{ transform: 'rotateY(180deg)' }, { transform: 'rotateY(180deg)', offset: .3 }, { transform: 'rotateY(-12deg)', offset: .82 }, { transform: 'rotateY(0deg)' }], 900, EASE5).then(land)
+    } else land()
+    // a drag turns the card in the hand; let go and it settles back
+    var drag = null
+    card.addEventListener('pointerdown', function (e) { drag = { x: e.clientX, y: e.clientY }; inn.classList.add('drag'); try { card.setPointerCapture(e.pointerId) } catch (x) {} })
+    card.addEventListener('pointermove', function (e) { if (!drag) return; inn.style.setProperty('--ry', Math.max(-35, Math.min(35, (e.clientX - drag.x) / 4)).toFixed(1) + 'deg'); inn.style.setProperty('--rx', Math.max(-25, Math.min(25, -(e.clientY - drag.y) / 5)).toFixed(1) + 'deg') })
+    var up = function () { if (!drag) return; drag = null; inn.classList.remove('drag'); inn.style.setProperty('--ry', '0deg'); inn.style.setProperty('--rx', '0deg') }
+    card.addEventListener('pointerup', up); card.addEventListener('pointercancel', up)
+    ov.__close = function () {
+      if (ov.__closing) return; ov.__closing = true
+      document.removeEventListener('keydown', esc0, true)
+      var t1 = fly(true), done = function () { ov.remove(); if (src && src.isConnected) { var b = src.closest('button'); if (b) b.focus() } }
+      if (!t1) return done()
+      ov.classList.add('leaving')
+      Promise.all([anim(card, [{ transform: 'none' }, { transform: t1 }], 520, EASE5), anim(inn, [{ transform: 'rotateY(0deg)' }, { transform: 'rotateY(180deg)' }], 520, EASE5)]).then(done)
+    }
+    // Esc from anywhere while the stage is open (a tap on the card or the stage can move the focus out of the dialog)
+    var esc0 = function (e) { if (e.key !== 'Escape') return; if (!ov.isConnected) return document.removeEventListener('keydown', esc0, true); e.preventDefault(); ov.__close() }
+    document.addEventListener('keydown', esc0, true)
+    ov.querySelector('.gc-peek-row [data-act="close"]').focus()
+  }
+  // owner 2026-12-18: Susun timmu holds every card the child owns (up to 1,031): one tab per region keeps it short, and a
+  // tap toggles the card IN PLACE (the whole screen was rebuilt per tap: 0.9 s at 1,031 cards on a slow tablet, "not
+  // responding"). The 6 chosen sit in a row under the bar with Simpan beside them (a dock at the screen's bottom edge can
+  // sit under a tablet's system bar), and Simpan says how many are still missing instead of silently doing nothing.
+  function mineNeed () { return Math.min(C.TEAM_SIZE, ownCount()) }
+  function mineTray () {
+    var need = mineNeed(), out = ''
+    for (var i = 0; i < C.TEAM_SIZE; i++) {
+      var sl = S.pickMine[i], m = sl && catalog().by[sl]
+      out += m ? '<button type="button" class="gc-team-slot on" data-act="mine-pick" data-slug="' + esc(sl) + '" aria-label="' + esc(m.name) + ', keluarkan dari tim" style="--t:' + (C.TYPE_COLOR[String(m.type || 'normal').toLowerCase()] || '#8A8F6A') + '"><img alt="" decoding="async" src="' + esc(thumb(sl)) + '"><b>' + (i + 1) + '</b></button>'
+        : '<span class="gc-team-slot' + (i < need ? '' : ' off') + '" aria-hidden="true"><b>' + (i + 1) + '</b></span>'
+    }
+    return out
+  }
+  function mineSync (msg) {
+    var r = S.root, need = mineNeed(), n = S.pickMine.length; if (!r) return
+    var tr = r.querySelector('.gc-team'); if (tr) tr.innerHTML = mineTray()
+    var c = r.querySelector('.gc-alb-count'); if (c) c.textContent = n + ' / ' + need
+    var sv = r.querySelector('[data-act="mine-save"]'); if (sv) { sv.disabled = !(n === need && n); sv.textContent = n === need && n ? 'Simpan tim' : 'Pilih ' + (need - n) + ' lagi' }
+    var co = r.querySelector('.gc-team-msg'); if (co) co.textContent = msg || (n === need && n ? 'Timmu lengkap. Ketuk Simpan tim.' : 'Ketuk kartu untuk masuk tim. Ketuk lagi untuk keluar.')
+    Array.prototype.forEach.call(r.querySelectorAll('.gc-alb .gc-alb-slot[data-act="mine-pick"]'), function (b) {
+      var on = S.pickMine.indexOf(b.getAttribute('data-slug')) >= 0
+      if (b.classList.contains('on') === on) return
+      b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on))
+      var ck = b.querySelector('.gc-pack-ok')
+      if (on && !ck) b.insertAdjacentHTML('beforeend', '<span class="gc-pack-ok" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9.5 16.2 5.3 12l-1.4 1.4 5.6 5.6L21.1 7.4 19.7 6z"/></svg></span>')
+      if (!on && ck) ck.remove()
+    })
+  }
+  function mineList () {
+    var a = owned(), g = S.mineGen || 0, f = favs()
+    return catalog().list.filter(function (m) { return a[m.slug] && (g === FAV_TAB ? f[m.slug] : (!g || m.gen === g)) })
+  }
+  function mineFill () {
+    var box = S.root && S.root.querySelector('[data-scr="mine"] .gc-alb'); if (!box) return
+    var g = S.mineGen || 0
+    box.innerHTML = mineList().map(function (m) { return albumSlot(m, 'mine-pick', S.pickMine.indexOf(m.slug) >= 0) }).join('')
+    Array.prototype.forEach.call(S.root.querySelectorAll('.gc-gen'), function (t) { var on = +t.getAttribute('data-g') === g; t.classList.toggle('on', on); t.setAttribute('aria-selected', String(on)) })
+    fitText(box)
   }
   function showMine () {
-    var a = owned(), have = catalog().list.filter(function (m) { return a[m.slug] }), need = Math.min(C.TEAM_SIZE, have.length)
+    var a = owned()
     S.pickMine = S.pickMine || ((S.save.mine || []).filter(function (sl) { return a[sl] }))
-    var n = S.pickMine.length
+    // tabs: Semua, then only the regions (and Favorit) where the child owns a card
+    var tabs = tabCounts().map(function (t, k) { return { t: t, k: k } }).filter(function (x) { return x.k === 0 || x.t.got > 0 })
+    if (!tabs.some(function (x) { return x.k === (S.mineGen || 0) })) S.mineGen = 0
+    var g = S.mineGen || 0
     S.root.innerHTML = '<div class="gc-screen" data-scr="mine"><div class="gc-bar"><button type="button" class="gc-btn ghost" data-act="mine-back">Kembali</button><h2>Susun timmu</h2>' +
-      '<span class="gc-muted gc-alb-count" style="margin-left:auto">' + n + ' / ' + need + '</span></div>' +
-      '<div class="gc-alb">' + have.map(function (m) { return albumSlot(m, 'mine-pick', S.pickMine.indexOf(m.slug) >= 0) }).join('') + '</div>' +
-      '<div class="gc-dock"><button type="button" class="gc-btn" data-act="mine-save"' + (n === need && n ? '' : ' disabled') + '>Simpan tim</button></div></div>'
+      '<span class="gc-muted gc-alb-count" style="margin-left:auto"></span><button type="button" class="gc-btn gc-mine-save" data-act="mine-save" disabled>Simpan tim</button></div>' +
+      '<div class="gc-team-box"><div class="gc-team" aria-label="Timmu"></div><p class="gc-team-msg" aria-live="polite"></p></div>' +
+      (tabs.length > 2 ? '<div class="gc-gens" role="tablist" aria-label="Wilayah">' + tabs.map(function (x) {
+        return '<button type="button" class="gc-gen' + (x.k === FAV_TAB ? ' fav' : '') + (x.k === g ? ' on' : '') + '" role="tab" aria-selected="' + (x.k === g) + '" data-act="mine-gen" data-g="' + x.k + '">' +
+          '<b>' + x.t.name + '</b><small>' + x.t.got + ' kartu</small><i aria-hidden="true"></i></button>'
+      }).join('') + '</div>' : '') +
+      '<div class="gc-alb"></div></div>'
+    mineFill(); mineSync()
+    var K = W.DuniaKit, gens = S.root.querySelector('.gc-gens')
+    if (K && gens) { var seg = K.segment(gens, '.gc-gen'), on = gens.querySelector('.gc-gen.on'); if (seg && on) requestAnimationFrame(function () { seg.to(on, true) }) }
     fitText(S.root)
   }
   // owner 2026-12-13: Duel Kartu opens on the mode (Petualangan or Lawan Teman). Petualangan: pick a team, then a gym.
@@ -875,7 +971,7 @@
     if (act === 'team-next' || act === 'to-mode') { if (S.mode !== 'pvp') return showList(); S.packs[1] = S.packs[1] || pack().id; return showStart('team2') }
     if (act === 'start-team') return showStart('team')
     if (act === 'album') { S.prize = null; return showAlbum() }
-    if (act === 'alb-card') return showCard(b.getAttribute('data-slug'))
+    if (act === 'alb-card') return showCard(b.getAttribute('data-slug'), b)
     if (act === 'pk-flip') return flip(+b.getAttribute('data-i'))
     if (act === 'pk-tear') return tear()
     if (act === 'alb-gen') { S.albGen = +b.getAttribute('data-g') || 0; return S.root.querySelector('.gc-alb') ? albFill() : showAlbum() }
@@ -891,14 +987,17 @@
     }
     if (act === 'pk-all') { S.prize.cards.forEach(function (c, i) { setTimeout(function () { flip(i) }, reduced() ? 0 : i * 260) }); return }
     if (act === 'pk-done') { S.prize = null; return showStart('mode') }
-    if (act === 'mine') { S.pickMine = null; S.mineFrom = S.root.querySelector('[data-scr="team2"]') ? 'team2' : 'team'; return showMine() }
+    if (act === 'mine') { S.pickMine = null; S.mineGen = 0; S.mineFrom = S.root.querySelector('[data-scr="team2"]') ? 'team2' : 'team'; return showMine() }
     if (act === 'mine-back') { S.pickMine = null; return showStart(S.mineFrom || 'team') }
     if (act === 'mine-pick') {
-      var sl = b.getAttribute('data-slug'), at = S.pickMine.indexOf(sl), cap = Math.min(C.TEAM_SIZE, ownCount())
-      if (at >= 0) S.pickMine.splice(at, 1); else if (S.pickMine.length < cap) S.pickMine.push(sl); else return
-      var y = (S.root.querySelector('.gc-screen') || {}).scrollTop || 0; showMine(); var sc = S.root.querySelector('.gc-screen'); if (sc) sc.scrollTop = y
-      var nb = S.root.querySelector('[data-slug="' + sl + '"]'); if (nb) nb.focus(); return
+      var sl = b.getAttribute('data-slug'), at = S.pickMine.indexOf(sl), cap = mineNeed()
+      if (at >= 0) S.pickMine.splice(at, 1)
+      else if (S.pickMine.length < cap) S.pickMine.push(sl)
+      else { var tr = S.root.querySelector('.gc-team'); anim(tr, [{ transform: 'translateX(0)' }, { transform: 'translateX(-8px)' }, { transform: 'translateX(6px)' }, { transform: 'translateX(0)' }], 300); return mineSync('Timmu sudah ' + cap + '. Ketuk kartu di tim untuk mengeluarkannya.') }
+      try { if (W.SFXEngine && soundOn()) W.SFXEngine.click() } catch (e) {}
+      mineSync(); return
     }
+    if (act === 'mine-gen') { S.mineGen = +b.getAttribute('data-g') || 0; return mineFill() }
     if (act === 'mine-save') {
       S.save.mine = S.pickMine.slice(); S.pickMine = null
       if (S.mineFrom === 'team2') S.packs[1] = 'mine'; else S.save.pack = 'mine'
@@ -918,7 +1017,7 @@
     if (act === 'start') return startDuel(b.getAttribute('data-tid'), false)
     if (act === 'again') return startDuel(S.tid, false, S.mode)
     if (act === 'quit') { store(); return S.mode === 'pvp' ? showStart('mode') : showList() }
-    if (act === 'close') { var ov = b.closest('.gc-over'); if (ov) ov.remove(); return }
+    if (act === 'close') { var ov = b.closest('.gc-over'); if (ov && ov.__close) return ov.__close(); if (ov) ov.remove(); return }
     if (!S.st || S.busy) return
     if (S.mode === 'pvp') { var seat = seatOf(b); if (seat !== null && seat !== S.st.active) return } else if (S.st.active !== S.view) return
     if (act === 'atk') return attackPick(b)
@@ -1469,9 +1568,9 @@
       '<span>' + esc(r.name) + (r.calmed ? ' tenang' : ' pergi') + ' · skor bonus ' + r.scores[0] + (S.mode === 'adv' ? ' · Kristal Legenda ' + lg.crystals : '') + '</span></div>'
   }
   // owner 2026-12-13: after the legend round the match is over. The final count (LP left + the legend bonus) decides
-  // the winner, the winner is celebrated for about 3 s, then the app goes back to the start menu by itself. No "main
+  // the winner, the winner is celebrated for about 6 s, then the app goes back to the start menu by itself. No "main
   // lagi" button: the next match starts from the menu.
-  var CELEBRATE_MS = 3000
+  var CELEBRATE_MS = 6000   // 3 s was gone before two children at one tablet had read who won (owner 2026-12-18)
   function tally () {
     var st = S.st, sc = (S.legendRes && S.legendRes.scores) || [0, 0]
     var rows = st.players.map(function (P, i) { var b = sc[i] || 0; return { name: S.mode === 'adv' && i === 0 ? 'Kamu' : P.name, lp: P.lp, bonus: b, total: P.lp + b } })
@@ -1479,6 +1578,10 @@
     return { rows: rows, winner: w }
   }
   function result () {
+    // once per duel: a second call (the end path and a test seam, or two end events) drew a second set of ribbons and,
+    // after the first one had cleared the duel, read players of null (v66.0k, gate 81b B15)
+    if (!S.st || S.resultFor === S.st) return
+    S.resultFor = S.st
     bgm(false)
     var st = S.st, me = st.players[0], t = trainer(S.tid), pvp = S.mode === 'pvp', fin = tally(), w = fin.winner
     var starsN = 0
@@ -1491,8 +1594,17 @@
     }
     S.save.battle = null; store()
     var head = w === null ? 'Seri!' : esc(fin.rows[w].name) + ' menang!'
-    var ov = overlay('<div class="gc-result gc-final" role="dialog" aria-label="Hasil akhir" aria-live="polite">' +
-      '<div class="gc-muted">Hasil akhir</div><h2>' + head + '</h2>' +
+    // owner 2026-12-18 "banner besar pemenangnya player berapa nggak kelihatan": the winner was a 22 px line in a small
+    // card that faced only player 1. Now a wide ribbon with the winner's face and name; in Lawan Teman a second ribbon
+    // turned to the player across the table, so both read it
+    var fs = w === null ? '' : faceOf(w), ff = faceFit(fs)
+    var crown = '<svg class="gc-winban-crown" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l4.5 3.5L12 4l4.5 7.5L21 8l-2 11H5z"/></svg>'
+    var ban = function (flip) {
+      return '<div class="gc-winban' + (flip ? ' flip' : '') + (w === null ? ' draw' : '') + '"' + (flip ? ' aria-hidden="true"' : '') + '><i class="gc-winban-rays" aria-hidden="true"></i>' +
+        (w === null ? '' : '<span class="gc-winban-face">' + crown + '<span class="gc-winban-ring"><img alt="" class="' + ff.cls + '" style="' + ff.css + '" src="' + esc(fs) + '"></span></span>') + '<b>' + head + '</b></div>'
+    }
+    var ov = overlay((pvp ? ban(true) : '') + ban(false) + '<div class="gc-result gc-final" role="dialog" aria-label="Hasil akhir: ' + head + '" aria-live="polite">' +
+      '<div class="gc-muted">Hasil akhir</div>' +
       '<div class="gc-tally">' + fin.rows.map(function (r, i) {
         return '<div class="gc-trow' + (i === w ? ' win' : '') + '"><b>' + esc(r.name) + '</b><span>LP ' + r.lp + ' + bonus ' + r.bonus + '</span><strong>' + r.total + '</strong></div>'
       }).join('') + '</div>' +
@@ -1530,7 +1642,7 @@
     // test seam (PRD-87 M7b): the K.O. pick row with the current hand, without waiting for a K.O.
     _pick: function (only) { askPromote(only); return true },
     // test seam (PRD-90 W10): a real duel against one trainer, without walking the list
-    _duel: function (tid) { startDuel(tid); return !!S.st },
+    _duel: function (tid, mode) { startDuel(tid, false, mode); return !!S.st },
     // test seam (PRD-87 M8t): the Tebak Tipe choice exactly as the overlay builds it
     _typeChoice: function (t) { return typeChoice(t) + '</button>' },
     // test seams (PRD-81b): the prize of a won gym exactly as result() gives it, and result() itself on a finished duel

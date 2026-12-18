@@ -123,6 +123,7 @@ Owner minta PRD untuk SEMUA sisanya, supaya tiap ide dikerjakan sampai tuntas â€
 | [PRD-89](PRD-89-tanda-jawaban.md) | Tanda jawaban sama di semua game: benar hijau pekat, salah merah pekat, menang atas warna pilihan, soal warna, dan chip tipe; gate `qa-answer-marks` | owner 2026-12-14 |
 | [PRD-90](PRD-90-air-terjun-hidup.md) | Permukaan mengalir hidup: kit shader `DuniaFlow` 12 teknik (panning noise, UV distortion, curvature mask, edge falloff, opacity, vertex displacement, depth gradient, flow map, partikel, kabut, pelangi) + audit semua game | owner 2026-12-16/18 | fase 1 dibangun v66.0j (Duel Kartu gym air) |
 | [PRD-91](PRD-91-gerak-kontrol.md) | Gerak kontrol: 10 transisi (sakelar squash, tahan-konfirmasi, tombol magnet, pil tepi-depan, kerangka jadi kartu, tombol jadi progres, menu dari titik ketuk, cari melebar, slider miring, hati cairan) `DuniaKit` | owner 2026-12-16 | dibangun v66.0j |
+| [PRD-92](PRD-92-kartu-taktik.md) | Kartu Taktik Duel Kartu: 7 batu evolusi (instant evolusi tipe cocok), kondisi lumpuh/tidur/racun/terbakar/basah dari jawaban cepat, Segel Rantai bayar LP, kartu miring saat tidak bisa menyerang, Dek Taktik 10 kartu/20 poin, Jurus Pamungkas | owner 2026-12-18 | rancangan |
 
 ## Urutan & perkiraan
 | Gelombang | Isi | Perkiraan |

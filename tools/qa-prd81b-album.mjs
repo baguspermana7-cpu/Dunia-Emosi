@@ -10,7 +10,7 @@
 //   B4 the album survives a reload; prizes of one gym give every card of its team before any copy, and the wild card
 //      is a species not owned yet
 //   B5 the album lists every catalog card once; owned = a button >= 48 px that opens the large card, not owned = a
-//      silhouette that is not a button
+//      silhouette that is still a button (v66.0k)
 //   B6 Susun timmu: Simpan only at 6 picks; the next duel's jagoan are exactly those 6 and have the same numbers as
 //      every card (fair: hp MON_HP, the attack damage of GCCards.ATTACKS)
 //   B8 (v66.0j) the pack comes sealed; a tap tears it and the 3 cards rise. A legendary (tier 4, 79 species) is a rare
@@ -19,6 +19,10 @@
 //      exactly that region's cards (Johto = #152-#251)
 //   B11 (PRD-91) search: the magnifier opens into a field; name and number filter the album; Esc closes
 //   B12 (PRD-91) favourite: a heart fills with red liquid; the Favorit tab lists the card
+//   B13 (v66.0k) a card not owned yet opens on a stage: face down from its slot, grows and turns to its face, Esc back
+//   B14 (v66.0k) Susun timmu: a tap toggles in place, team row + Simpan in the bar, region tabs filter
+//   B15 (v66.0k) Lawan Teman result: the winner on a wide ribbon for each side of the table
+//   B16 card names are plain text (no HTML entity)
 //   B10 an attack shows its English name, and the Indonesian one under it at 40-50 % of that size, both uncut
 //   B7 at 390x844, 844x390, 1280x800 and 320x568 on every 81b screen: no cut text, no sideways scroll, targets >= 48 px,
 //      0 emoji, 0 page errors
@@ -85,17 +89,46 @@ try {
     await tap(p, '#gc-root [data-act="album"]'); await p.waitForSelector('#gc-root [data-scr="album"]')
     await look('album')
     if (full) {
-      const a = await p.evaluate(() => { const slots = [...document.querySelectorAll('#gc-root .gc-alb > *')], own = slots.filter(e => e.matches('button.own')), not = slots.filter(e => !e.matches('button'))
-        return { n: slots.length, own: own.length, not: not.length, small: own.filter(e => e.getBoundingClientRect().height < 48).length, notFocus: not.every(e => e.tabIndex < 0 && !e.querySelector('button')), uniq: new Set(own.map(e => e.dataset.slug)).size, cat: GymCard.catalog().length, owned: Object.keys(GymCard.save().album).length } })
+      // v66.0k (owner 2026-12-18): a card not owned yet is still a button: it opens its card on the stage (B13)
+      const a = await p.evaluate(() => { const slots = [...document.querySelectorAll('#gc-root .gc-alb > *')], own = slots.filter(e => e.matches('button.own')), not = slots.filter(e => !e.matches('.own'))
+        return { n: slots.length, own: own.length, not: not.length, small: slots.filter(e => e.getBoundingClientRect().height && e.getBoundingClientRect().height < 48).length, notFocus: not.every(e => e.matches('button') && / belum punya$/.test(e.getAttribute('aria-label') || '')), uniq: new Set(own.map(e => e.dataset.slug)).size, cat: GymCard.catalog().length, owned: Object.keys(GymCard.save().album).length } })
       await tap(p, '#gc-root .gc-alb-slot.own')
-      await p.waitForSelector('#gc-root .gc-over .gk', { timeout: 4000 }).catch(() => {})
+      await p.waitForSelector('#gc-root .gc-over.landed .gk', { timeout: 4000 }).catch(() => {})   // measured once it has landed (v66.0k flight)
       const big = await p.evaluate(() => { const g = document.querySelector('#gc-root .gc-over .gk'); return g ? { label: g.getAttribute('aria-label'), w: Math.round(g.getBoundingClientRect().width) } : null })
       const first = await p.evaluate(() => document.querySelector('#gc-root .gc-alb-slot.own').getAttribute('aria-label'))
       await look('album-card')
-      await tap(p, '#gc-root .gc-over [data-act="close"]'); await sleep(200)
+      await tap(p, '#gc-root .gc-over .gc-peek-row [data-act="close"]'); await sleep(900)
       const closed = await p.evaluate(() => !document.querySelector('#gc-root .gc-over'))
       ok(a.n === a.cat && a.own === a.owned && a.own + a.not === a.n && !a.small && a.notFocus && big && big.label.startsWith(first + ',') && big.w > 150 && closed,
-        `B5 album: ${a.n} slots for ${a.cat} catalog cards, ${a.own} owned buttons (${a.small} under 48 px), ${a.not} silhouettes not buttons; tap opens "${big && big.label}" ${big && big.w} px wide; Tutup closes: ${closed}`)
+        `B5 album: ${a.n} slots for ${a.cat} catalog cards, ${a.own} owned buttons (${a.small} under 48 px), ${a.not} silhouettes, each a button "belum punya"; tap opens "${big && big.label}" ${big && big.w} px wide; Tutup closes: ${closed}`)
+    }
+    // B13 (v66.0k, owner 2026-12-18) a card not owned yet opens on a stage: it leaves its slot face down (back showing,
+    // centre within 24 px of the slot), grows to the centre, turns to its face (identity at rest, >= 1.8x the slot),
+    // says "Belum punya" without covering the picture, and Esc sends it back and gives the focus to its slot
+    {
+      const sel = '#gc-root .gc-alb button.gc-alb-slot:not(.own)'
+      const el = await p.$(sel)
+      if (!el) ok(false, `B13 ${w}x${h} stage: no tappable slot for a card not owned yet`)
+      else {
+      await el.evaluate(e => e.scrollIntoView({ block: 'center' })); await sleep(150)
+      const sr = await el.evaluate(e => { const q = (e.querySelector('.gc-alb-win') || e).getBoundingClientRect(); return { x: q.left + q.width / 2, y: q.top + q.height / 2, w: q.width } })
+      const r = await el.boundingBox(); await p.mouse.click(r.x + r.width / 2, r.y + r.height / 2)
+      const s0 = await p.evaluate(() => { const c = document.querySelector('#gc-root .gc-show-card'), i = document.querySelector('#gc-root .gc-show-in'); if (!c) return null; const q = c.getBoundingClientRect(); const m = new DOMMatrix(getComputedStyle(i).transform); return { x: q.left + q.width / 2, y: q.top + q.height / 2, back: m.m11 < -0.9 } })
+      await sleep(1300)
+      const s1 = await p.evaluate(() => { const c = document.querySelector('#gc-root .gc-show-card'), i = document.querySelector('#gc-root .gc-show-in'), tag = document.querySelector('#gc-root .gc-lock-tag'), win = document.querySelector('#gc-root .gc-show .gk-win'); if (!c) return null
+        const q = c.getBoundingClientRect(), m = new DOMMatrix(getComputedStyle(i).transform), t = tag && tag.getBoundingClientRect(), w = win && win.getBoundingClientRect()
+        return { w: q.width, cx: q.left + q.width / 2, face: m.isIdentity, landed: document.querySelector('#gc-root .gc-over').classList.contains('landed'), tag: tag && tag.textContent, cover: !!(t && w && t.bottom > w.top + 2), label: document.querySelector('#gc-root .gc-show').getAttribute('aria-label') } })
+      await p.keyboard.press('Escape')
+      await p.waitForFunction(() => !document.querySelector('#gc-root .gc-over'), { timeout: 4000 }).catch(() => {})   // the card flies back (520 ms; longer on a loaded machine)
+      const s2 = await p.evaluate(() => ({ gone: !document.querySelector('#gc-root .gc-over'), focus: !!(document.activeElement && document.activeElement.matches('button.gc-alb-slot:not(.own)')) }))
+      ok(!!s0 && s0.back && Math.hypot(s0.x - sr.x, s0.y - sr.y) <= 24 && !!s1 && s1.face && s1.landed && s1.w >= Math.min(1.8 * sr.w, 0.6 * Math.min(w, h)) && Math.abs(s1.cx - w / 2) <= w * 0.3 && s1.tag === 'Belum punya' && !s1.cover && / belum punya$/.test(s1.label) && s2.gone && s2.focus,
+        `B13 ${w}x${h} stage: starts on its slot face down (${s0 && Math.round(Math.hypot(s0.x - sr.x, s0.y - sr.y))} px, back ${s0 && s0.back}), lands face up ${s1 && s1.face} ${s1 && Math.round(s1.w)} px (slot ${Math.round(sr.w)}), tag "${s1 && s1.tag}" covers picture ${s1 && s1.cover}; Esc closes ${s2.gone}, focus back on the slot ${s2.focus}`)
+      }
+    }
+    if (full) {
+      // B16 a name is plain text: POKEMON_DB stores "Farfetch&#39;d" for its own innerHTML; the album showed the entity
+      const ent = await p.evaluate(() => (window.GCDex || []).filter(r => /&#?\w+;/.test(r[2])).map(r => r[2]))
+      ok(ent.length === 0, `B16 card names carry no HTML entity (${ent.length}: ${ent.slice(0, 3).join(' ')})`)
     }
     await tap(p, '#gc-root [data-act="start-mode"]'); await p.waitForSelector('#gc-root [data-scr="mode"]')
 
@@ -111,7 +144,7 @@ try {
       return { owned: Object.keys(a).length, unowned: team.filter(s => !a[s]).length } }, tid)
     await p.waitForFunction(() => !GymCard.busy(), { timeout: 15000 }).catch(() => {})
     await p.evaluate(() => { const st = GymCard.state(); st.phase = 'over'; st.winner = 0; st.players[0].right = 4; st.players[0].wrong = 0; GymCard._result() })
-    await p.waitForSelector('#gc-root [data-scr="pack"]', { timeout: 8000 })
+    await p.waitForSelector('#gc-root [data-scr="pack"]', { timeout: 12000 })
     await look('pack-sealed')
     const sealed = await p.evaluate(() => ({ seal: !!document.querySelector('#gc-root .gc-seal'), cards: document.querySelectorAll('#gc-root .gc-pk-card').length }))
     await tap(p, '#gc-root .gc-seal')
@@ -183,7 +216,7 @@ try {
       await tap(p, '#gc-root .gc-fav'); await sleep(900)
       await look('album-fav')
       const hv = await p.evaluate(() => { const b = document.querySelector('#gc-root .gc-fav'), l = b.querySelector('.dk-liq'); return { pressed: b.getAttribute('aria-pressed'), liq: l ? l.getAttribute('transform') : null } })
-      await tap(p, '#gc-root .gc-over [data-act="close"]'); await sleep(200)
+      await tap(p, '#gc-root .gc-over .gc-peek-row [data-act="close"]'); await sleep(900)
       await tap(p, '#gc-root .gc-gen[data-g="10"]'); await sleep(300)
       const favList = await p.evaluate(() => [...document.querySelectorAll('#gc-root .gc-alb > .gc-alb-slot')].map(e => e.getAttribute('data-slug')))
       ok(hv.pressed === 'true' && /translate\(0 [0-9.]+\)/.test(hv.liq || '') && favList.length === 1 && favList[0] === favSlug,
@@ -212,6 +245,29 @@ try {
     // B6 own team
     await tap(p, '#gc-root [data-act="adv"]'); await p.waitForSelector('#gc-root [data-scr="team"]')
     await tap(p, '#gc-root [data-act="mine"]'); await p.waitForSelector('#gc-root [data-scr="mine"]')
+    // B14 (v66.0k, owner 2026-12-18 "simpan tim tidak bisa, not responding"; 1,031 cards need region tabs): a tap
+    // toggles the card IN PLACE (the grid is the same node, no rebuild), the team row shows it, Simpan stays in the bar and
+    // says how many are missing; the region tabs list only regions with owned cards and filter the grid
+    {
+      await p.evaluate(() => { window.__grid = document.querySelector('#gc-root [data-scr="mine"] .gc-alb') })
+      const sl0 = await p.evaluate(() => document.querySelector('#gc-root .gc-alb .gc-alb-slot.own:not(.on)').dataset.slug)
+      const before = await p.evaluate(() => ({ n: document.querySelectorAll('#gc-root .gc-team button').length, save: document.querySelector('#gc-root .gc-bar [data-act="mine-save"]') ? document.querySelector('#gc-root [data-act="mine-save"]').textContent : null }))
+      const t0 = Date.now(); await tap(p, `#gc-root .gc-alb [data-slug="${sl0}"]`); const ms = Date.now() - t0
+      const after = await p.evaluate(sl => { const g = document.querySelector('#gc-root [data-scr="mine"] .gc-alb'), b = g.querySelector(`[data-slug="${sl}"]`)
+        return { same: g === window.__grid, on: b.classList.contains('on') && b.getAttribute('aria-pressed') === 'true', team: [...document.querySelectorAll('#gc-root .gc-team button')].map(e => e.dataset.slug), save: document.querySelector('#gc-root [data-act="mine-save"]').textContent, inBar: !!document.querySelector('#gc-root .gc-bar [data-act="mine-save"]') } }, sl0)
+      const tabs = await p.evaluate(() => [...document.querySelectorAll('#gc-root [data-scr="mine"] .gc-gen')].map(t => ({ g: +t.dataset.g, name: t.querySelector('b').textContent })))
+      // the tab row appears only when the owned cards span 2+ regions (Semua + one region would be the same list twice)
+      const regions = await p.evaluate(() => { const a = GymCard.save().album; return new Set((window.GCDex || []).filter(r => a[r[1]]).map(r => r[4])).size })
+      const kanto = tabs.find(t => t.g === 1)
+      let filt = null
+      if (kanto) { await tap(p, '#gc-root [data-scr="mine"] .gc-gen[data-g="1"]'); await sleep(200)
+        filt = await p.evaluate(() => { const ids = [...document.querySelectorAll('#gc-root .gc-alb .gc-alb-slot')].map(e => +(e.querySelector('.gc-alb-no') || {}).textContent?.replace('#', '')); return { n: ids.length, all1: ids.every(x => x >= 1 && x <= 151) } })
+        await tap(p, '#gc-root [data-scr="mine"] .gc-gen[data-g="0"]'); await sleep(200) }
+      await tap(p, `#gc-root .gc-alb [data-slug="${sl0}"]`); await sleep(100)
+      const undo = await p.evaluate(() => document.querySelectorAll('#gc-root .gc-team button').length)
+      ok(after.same && after.on && after.team.includes(sl0) && after.inBar && /^Pilih \d+ lagi$/.test(after.save) && (tabs.length ? tabs[0].name === 'Semua' : regions <= 1) && (!kanto || (filt && filt.n > 0 && filt.all1)) && undo === before.n,
+        `B14 ${w}x${h} Susun timmu: tap ${ms} ms, same grid ${after.same}, card on ${after.on}, team row ${after.team.length}, Simpan in the bar "${after.save}"; tabs ${tabs.map(t => t.name).join(',')} (owned regions ${regions}), Kanto ${JSON.stringify(filt)}; tap again removes (${undo})`)
+    }
     const picks = await p.evaluate(() => [...document.querySelectorAll('#gc-root .gc-alb-slot.own')].slice(-6).map(e => e.dataset.slug))
     const dis = []
     for (const sl of picks) { dis.push(await p.evaluate(() => document.querySelector('#gc-root [data-act="mine-save"]').disabled)); await tap(p, `#gc-root [data-slug="${sl}"]`); await sleep(60) }
@@ -227,6 +283,18 @@ try {
     const same = duel.slugs.length === picks.length && picks.every(s => duel.slugs.includes(s))
     if (full || w === 1280) ok(dis.every(Boolean) && en && tile === true && same && duel.fair && duel.n === 6, `B6 own team: Simpan disabled before 6 (${dis.map(x => x ? 1 : 0).join('')}), enabled at 6 ${en}; tile selected ${tile}; duel jagoan ${duel.slugs.join(',')} = picks ${same}; same numbers as every card ${duel.fair}`)
 
+    // B15 (v66.0k, owner 2026-12-18 "banner besar pemenangnya player berapa nggak kelihatan"): the Lawan Teman result
+    // shows the winner on a wide ribbon, once for each side of the table (one turned 180 deg), name >= 28 px, uncut
+    {
+      await p.evaluate(() => { window.GymLegend = null; GymCard._duel((window.TRAINERS || [])[0] ? TRAINERS[0].id : 'brock', 'pvp') }); await sleep(2500)
+      await p.evaluate(() => { const st = GymCard.state(); [...document.querySelectorAll('#gc-root .gc-over')].forEach(o => o.remove()); st.winner = 1; st.players[0].lp = 0; st.players[1].lp = 12; st.phase = 'over'; GymCard._result() })
+      await sleep(900)
+      const rb = await p.evaluate(() => [...document.querySelectorAll('#gc-root .gc-winban')].map(e => { const b = e.querySelector('b'), r = e.getBoundingClientRect()
+        return { text: b.textContent, fs: parseFloat(getComputedStyle(e).fontSize), flip: getComputedStyle(e).rotate === '180deg', cut: b.scrollWidth > b.clientWidth + 1, inView: r.top >= -1 && r.bottom <= innerHeight + 1 && r.left >= -1 && r.right <= innerWidth + 1, face: !!e.querySelector('img') } }))
+      const want = await p.evaluate(() => GymCard.state().players[1].name + ' menang!')
+      ok(rb.length === 2 && rb.filter(x => x.flip).length === 1 && rb.every(x => x.text === want && x.fs >= 28 && !x.cut && x.inView && x.face),
+        `B15 ${w}x${h} winner ribbons: ${JSON.stringify(rb)} (want "${want}" twice, one turned)`)
+    }
     ok(!lay.length && !errs.length, `B7 ${w}x${h}: layout defects ${lay.length} ${lay.slice(0, 3).join(' | ')}; page errors ${errs.length} ${errs[0] || ''}`)
     await c.close()
   }
