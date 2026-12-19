@@ -28,11 +28,7 @@ Permintaan owner, 2026-12-19:
 - Jalur satu lagu (Mojo) tidak berubah.
 - `state()` mendapat `src`.
 
-**Hak cipta.** Kedua lagu adalah lagu tema acara TV yang diberikan owner. Repo dan situs ini publik, jadi berkasnya ikut
-tersebar ke umum. Ini sama dengan lagu tema Mojo (commit e2f14754). Pemilik hak cipta bisa meminta berkas diturunkan.
-Bila itu terjadi, gantinya bisa:
-- lagu orisinal, atau
-- lagu yang dimuat dari perangkat sendiri, tanpa unggah.
+**Lisensi.** Kedua lagu adalah lagu tema acara TV. Owner, 2026-12-19: "Itu saya ada licence. Dan dapat izin pakai".
 
 ### Hukum (gate `tools/qa-bengkel-bgm.mjs`, di CI)
 
