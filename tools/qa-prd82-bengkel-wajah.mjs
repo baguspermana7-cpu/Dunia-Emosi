@@ -158,7 +158,7 @@ try {
 
   // K4 + and - buttons, limits 40 % and 200 %
   await fresh()
-  await law('K4', 'size buttons (>= 48 px) step 20 %, clamp at 40 % and 200 %, the handle shows the percentage', async () => {
+  await law('K4', 'size buttons (>= 48 px) step 20 % up to 200 % then 100 %, clamp at 40 % and 1000 %, the handle shows the percentage', async () => {
     await tap(0, 0)
     await pickPreset('riang')
     await tap(0, 0)
@@ -166,13 +166,15 @@ try {
     const sizes = await page.$$eval('#face-handle button', buttons => buttons.map(b => { const r = b.getBoundingClientRect(); return Math.floor(Math.min(r.width, r.height)) }))
     need(sizes.length === 4 && Math.min(...sizes) >= 48, 'handle buttons ' + sizes)   // smaller, bigger, remove + flip (PRD-85)
     const up = [], down = []
-    for (let i = 0; i < 7; i++) { await tapButton('face-bigger'); up.push((await S()).faces[0].scale) }
+    for (let i = 0; i < 15; i++) { await tapButton('face-bigger'); up.push((await S()).faces[0].scale) }
     need(await page.$eval('#face-bigger', e => e.disabled), 'bigger is not disabled at the limit')
-    for (let i = 0; i < 10; i++) { await tapButton('face-smaller'); down.push((await S()).faces[0].scale) }
+    const top = await page.$eval('#face-size', e => e.textContent)
+    need(top === '1000%', 'label at the top ' + top)
+    for (let i = 0; i < 18; i++) { await tapButton('face-smaller'); down.push((await S()).faces[0].scale) }
     need(await page.$eval('#face-smaller', e => e.disabled), 'smaller is not disabled at the limit')
     const label = await page.$eval('#face-size', e => e.textContent)
-    need(Math.max(...up) === 2 && Math.min(...down) === .4 && up[0] === 1.2 && label === '40%', 'up ' + up + ' down ' + down + ' label ' + label)
-    return 'bigger: ' + up.join(', ') + '; smaller: ' + down.join(', ') + '; label ' + label
+    need(Math.max(...up) === 10 && up.indexOf(10) === 12 && up[4] === 2 && up[5] === 3 && Math.min(...down) === .4 && up[0] === 1.2 && label === '40%', 'up ' + up + ' down ' + down + ' label ' + label)
+    return 'bigger: ' + up.join(', ') + ' (top ' + top + '); smaller: ' + down.join(', ') + '; label ' + label
   })
 
   // K5 pinch with two real touches
@@ -277,14 +279,14 @@ try {
     await page.reload()
     await page.waitForFunction(() => globalThis.render_game_to_text && JSON.parse(render_game_to_text()).active)
     await page.evaluate(() => {
-      avatarScopedSet('bengkel-balok-v1', JSON.stringify({ slot: 0, slots: [JSON.stringify({ v: 1, stamps: [{ key: 'face-custom', vector: 'face-custom', x: 0, y: 0, hue: 1, brightness: 0, cells: [[0, 0]], parts: { eye: 'laser', mouth: 'smile' }, scale: 9 }] }), null, null] }))
+      avatarScopedSet('bengkel-balok-v1', JSON.stringify({ slot: 0, slots: [JSON.stringify({ v: 1, stamps: [{ key: 'face-custom', vector: 'face-custom', x: 0, y: 0, hue: 1, brightness: 0, cells: [[0, 0]], parts: { eye: 'laser', mouth: 'smile' }, scale: 12 }] }), null, null] }))
     })
     const errorsBefore = errors.length
     await page.reload()
     await page.waitForFunction(() => globalThis.render_game_to_text && JSON.parse(render_game_to_text()).active)
     const bad = await S()
     need(bad.stamps.length === 0 && errors.length === errorsBefore, 'bad parts: ' + bad.stamps.length + ' stamps, ' + (errors.length - errorsBefore) + ' new errors')
-    return 'reload: parts equal, size 0.6, at (0,0); second child: 0 faces; unknown eye "laser" + size 9: opens empty, 0 errors'
+    return 'reload: parts equal, size 0.6, at (0,0); second child: 0 faces; unknown eye "laser" + size 12: opens empty, 0 errors'
   })
 
   // K10 alive: blink drawn, per-face phase, schedule, glance, talk, yawn

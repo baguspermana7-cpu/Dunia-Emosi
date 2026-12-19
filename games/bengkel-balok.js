@@ -2085,9 +2085,12 @@
   }
   // Belah: a tap on a character cuts it in the middle of its longer side; the two halves stand one cell apart, a half
   // without a face gets a ready face, and the reading line says "8 = 4 + 4". Blocks that cross the cut become unit blocks.
+  // v66.13: any connected group of blocks can be cut, with or without a face. Before, only a group that already had a
+  // face counted, so a tower built from blocks answered every tap with the same "Ketuk tokoh" line and nothing happened.
   function splitAt(p) {
-    const c = cellAt(p), body = bodiesOf(state).find(b => b.cells.some(cell => cell.x === c.x && cell.y === c.y))
-    if (!body) { notice('Ketuk tokoh yang mau dibelah'); return }
+    const c = cellAt(p), cells = core.groups(state).find(g => g.some(cell => cell.x === c.x && cell.y === c.y))
+    const body = cells && { n: cells.length, cells }
+    if (!body) { notice('Di sini kosong. Ketuk balok yang mau dibelah'); return }
     if (body.n < 2) { notice('Satu kotak tidak bisa dibelah'); return }
     const xs = body.cells.map(k => k.x), ys = body.cells.map(k => k.y), w = Math.max(...xs) - Math.min(...xs) + 1, h = Math.max(...ys) - Math.min(...ys) + 1
     const across = w >= h, lo = across ? Math.min(...xs) : Math.min(...ys), size = across ? w : h
@@ -2107,11 +2110,22 @@
       const [x, y] = [stamp.x + stamp.cells[0][0], stamp.y + stamp.cells[0][1]]
       if (keys.has(x + ',' + y)) halves[side(x, y)].push(stamp)
     }
-    const away = halves[0].map(stamp => ({ ...stamp, x: stamp.x - (across ? 1 : 0), y: stamp.y - (across ? 0 : 1) }))
-    let next = stamps.map(stamp => { const k = halves[0].indexOf(stamp); return k >= 0 ? away[k] : stamp })
+    // v66.13: the half that moves must land on free cells with no other block beside it. Before, the first half always
+    // went one cell back, so a square split next to a tower became part of that tower ("4 = 2 + 2" left a 5 behind).
+    // Try the first half one cell back, the second one cell on, then two cells; no room means no cut.
+    const others = new Set([...core.occupied(state).keys()].filter(k => !keys.has(k)))
+    const clear = (h, d) => body.cells.filter(k => side(k.x, k.y) === h).every(k => {
+      const x = k.x + (across ? d : 0), y = k.y + (across ? 0 : d)
+      return [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].every(([ox, oy]) => !others.has((x + ox) + ',' + (y + oy)))
+    })
+    const move = (across ? [[0, -1], [1, 1], [0, -2], [1, 2]] : [[0, -1], [0, -2]]).find(([h, d]) => clear(h, d))   // a cut tower: only the top half rises, never into the ground
+    if (!move) { notice('Tidak ada tempat untuk membelah. Geser dulu tokohnya'); return }
+    const [mover, d] = move
+    const shifted = halves[mover].map(stamp => ({ ...stamp, x: stamp.x + (across ? d : 0), y: stamp.y + (across ? 0 : d) }))
+    let next = stamps.map(stamp => { const k = halves[mover].indexOf(stamp); return k >= 0 ? shifted[k] : stamp })
     const counts = [0, 1].map(h => body.cells.filter(k => side(k.x, k.y) === h).length)
     for (const h of [0, 1]) {
-      const list = h ? halves[1] : away
+      const list = h === mover ? shifted : halves[h]
       if (list.some(stamp => isFace(stamp))) continue
       const blocks = list.filter(stamp => stamp.vector === 'block')
       if (!blocks.length) continue
@@ -2200,7 +2214,9 @@
   function resizeBy(delta) {
     const index = state.stamps.indexOf(selectedFace)
     if (index < 0) return
-    const from = selectedFace.scale || 1, scale = core.clampScale(from + delta)
+    // 20 % steps up to 200 %, then 100 % steps to the 1000 % top, so the biggest face is 13 taps away and not 45
+    const from = selectedFace.scale || 1, big = delta > 0 ? from >= 2 - .001 : from > 2 + .001
+    const scale = core.clampScale(big ? from + Math.sign(delta) : from + delta)
     if (scale === from) return
     change(core.patch(state, index, { scale }))
     selectedFace = state.stamps[index]

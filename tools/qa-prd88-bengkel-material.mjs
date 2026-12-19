@@ -309,6 +309,52 @@ await law('N35', 'join and split: character 5 dropped against character 3 -> one
   return 'join: 1 character of 8, 1 face, "' + text + '"; split: 2 x 4 cells, 2 faces, "' + stext + '"; undo exact both times (label ' + label + ')'
 })
 
+// v66.13, owner screenshot "BUG PARAH ... BELAH TOKOHNYA TIDAK BISA": towers built from blocks without a face answered
+// every tap with "Ketuk tokoh yang mau dibelah" and stayed whole.
+await law('N35b', 'Belah cuts a tower with no face: tower 3 -> "3 = 1 + 2", square 2 x 2 -> "4 = 2 + 2", each half a character with a face; a tap on empty cells says so and changes nothing', async () => {
+  await fresh()
+  await press('#stamp'); await cells([[-2, 0], [-2, 1], [-2, 2], [1, 1], [2, 1], [1, 2], [2, 2]])
+  const groups = () => page.evaluate(() => BengkelView.limbs().map(b => b.cells.length).sort((a, b) => a - b).join('/'))
+  await press('#belah'); await tap(-2, 1); await sleep(200)
+  const t1 = await noticeText(), g1 = await groups()
+  need(/3 = 1 \+ 2/.test(t1), 'tower 3: reading line "' + t1 + '"')
+  need(g1 === '1/2', 'tower 3: characters ' + g1)
+  await tap(1, 1); await sleep(200)
+  const t2 = await noticeText(), g2 = await groups()
+  need(/4 = 2 \+ 2/.test(t2), 'square: reading line "' + t2 + '"')
+  need(g2 === '1/2/2/2', 'square: characters ' + g2)
+  const before = JSON.stringify((await S()).stamps)
+  await tap(6, -3); await sleep(150)
+  const t3 = await noticeText()
+  need(/kosong/.test(t3), 'a tap on empty cells reads "' + t3 + '"')
+  need(JSON.stringify((await S()).stamps) === before, 'a tap on empty cells changed the stamps')
+  if (process.env.QA_SHOTS) await page.screenshot({ path: path.join(shots, 'n35b-belah.png') })
+  return '"' + t1 + '" -> ' + g1 + '; "' + t2 + '" -> ' + g2 + '; empty: "' + t3 + '"'
+})
+
+// v66.13: the owner's row (towers one cell apart). The left half of the square always moved one cell back and stuck to
+// the tower beside it: "4 = 2 + 2" on the line, but the board showed 1/2/5.
+await law('N35c', 'Belah next to a neighbour: the square one cell from tower 3 splits into 2 + 2 and neither half joins the tower (characters 2/2/2/3), no cell holds two blocks', async () => {
+  await fresh()
+  await press('#stamp'); await cells([[-4, 1], [-4, 2], [-2, 0], [-2, 1], [-2, 2], [0, 1], [1, 1], [0, 2], [1, 2]])
+  await press('#belah'); await tap(0, 1); await sleep(200)
+  const text = await noticeText()
+  const blocks = (await S()).stamps.filter(s => s.vector === 'block').flatMap(s => s.cells.map(([dx, dy]) => (s.x + dx) + ',' + (s.y + dy)))
+  const left = new Set(blocks), sizes = []   // connected groups of blocks, faces or not (BengkelView.limbs() lists faced ones only)
+  for (const start of blocks) {
+    if (!left.delete(start)) continue
+    const queue = [start]
+    for (const key of queue) { const [x, y] = key.split(',').map(Number); for (const n of [(x + 1) + ',' + y, (x - 1) + ',' + y, x + ',' + (y + 1), x + ',' + (y - 1)]) if (left.delete(n)) queue.push(n) }
+    sizes.push(queue.length)
+  }
+  const g = sizes.sort((a, b) => a - b).join('/')
+  need(/4 = 2 \+ 2/.test(text), 'reading line "' + text + '"')
+  need(g === '2/2/2/3', 'characters ' + g + ' (want 2/2/2/3)')
+  need(blocks.length === new Set(blocks).size, (blocks.length - new Set(blocks).size) + ' cells hold two blocks')
+  if (process.env.QA_SHOTS) await page.screenshot({ path: path.join(shots, 'n35c-belah-row.png') })
+  return '"' + text + '" -> ' + g + ', ' + blocks.length + ' blocks on ' + new Set(blocks).size + ' cells'
+})
+
 await law('N36', 'even/odd and party: a double tap on a 7-cell character -> "Ganjil, sisa 1", stamps unchanged; Musik plays 8 beats with every character hopping; reduced motion: no hop', async () => {
   await fresh()
   await press('#stamp'); await cells(row(0, 6, 2)); await giveFace(0, 2)

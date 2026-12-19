@@ -1544,3 +1544,32 @@ malam dan Karya malam di 390x844). Dilihat sendiri: panduan dengan jari dan cinc
 "Persegi 2 x 2 = 4", balok di udara saat jatuh (1280x800), Katalog, Karya, Wajah siang dan malam. Temuan: di 390x844
 ketukan gate di sel (3, -2) jatuh di luar kertas yang sempit, jadi gambar "jatuh" di ukuran itu tidak menampilkan
 balok di udara; ini batas adegan gate, bukan cacat permainan. Dengan 88g, N1-N26 hijau; PRD-88 selesai.
+
+## Perbaikan v66.13: Belah tidak bekerja
+
+Owner 2026-12-19: "BUG PARAH, INI FEATURE BELAH TOKOHNYA TIDAK BISA". Screenshot: menara 2, menara 3 dan persegi 2 x 2,
+semuanya tanpa wajah.
+
+**Penyebab 1.** `splitAt` hanya menerima kelompok balok yang sudah punya wajah (`bodiesOf`).
+- Menara tanpa wajah menjawab setiap ketukan dengan kalimat yang sama, "Ketuk tokoh yang mau dibelah", dan tetap utuh.
+  Bagi anak, alatnya terasa mati.
+- Perbaikan: setiap kelompok balok tersambung bisa dibelah. Belahan tanpa wajah mendapat wajah siap pakai, seperti
+  aturan semula.
+- Ketukan di sel kosong kini berkata "Di sini kosong. Ketuk balok yang mau dibelah".
+
+**Penyebab 2**, ditemukan saat memeriksa: belahan pertama selalu digeser satu sel ke belakang tanpa memeriksa tetangga.
+- Di deretan owner (menara berjarak satu sel), persegi yang dibelah menempel ke menara 3.
+- Kalimat bacaannya "4 = 2 + 2", tetapi papan menunjukkan 1/2/5.
+- Perbaikan: belahan yang digeser harus mendarat di sel kosong, tanpa balok lain di sebelahnya. Urutan coba:
+  1. belahan pertama mundur 1;
+  2. belahan kedua maju 1;
+  3. lalu jarak 2.
+- Menara yang dibelah tegak hanya mengangkat belahan atas, tidak pernah ke dalam tanah.
+- Tanpa tempat: "Tidak ada tempat untuk membelah. Geser dulu tokohnya", dan papan tidak berubah.
+
+| Hukum | Hasil baru | Merah dulu |
+|---|---|---|
+| N35b | menara 3 tanpa wajah: "3 = 1 + 2" lalu 1/2; persegi: "4 = 2 + 2"; sel kosong: pesan "kosong", papan tetap | "Ketuk tokoh yang mau dibelah" (pohon v66.12) |
+| N35c | persegi di sebelah menara 3: "4 = 2 + 2", kelompok 2/2/2/3, 9 balok di 9 sel | kode antara: kelompok 1/2/5 |
+
+Ke-8 gate Bengkel hijau di pohon baru (prd88 43/43 dengan N35b dan N35c; prd82 19/19; prd86 20/20). Screenshot dilihat.

@@ -65,7 +65,8 @@ assert.equal(core.undo(history), history)
   const moved = core.move(board, core.attached(board, 0), 3, -2)
   assert.deepEqual([moved.stamps[0].x, moved.stamps[0].y, moved.stamps[1].x, moved.stamps[1].y], [5, -1, 5, -1])
   assert.equal(core.undo(moved).stamps, board.stamps)               // one step brings both back
-  assert.equal(core.clampScale(9), 2)
+  assert.equal(core.clampScale(12), 10)   // v66.13: top 1000 % (was 200 %)
+  assert.equal(core.clampScale(9), 9)
   assert.equal(core.clampScale(0.01), 0.4)
   const big = core.patch(board, 1, { scale: 1.4 }), live = core.patchLive(board, 1, { scale: 1.8 })
   assert.equal(big.stamps[1].scale, 1.4)
@@ -75,7 +76,7 @@ assert.equal(core.undo(history), history)
   assert.equal(core.restore(core.serialise(big)).stamps[1].scale, 1.4)
   const bad = fields => core.restore(JSON.stringify({ v: 1, stamps: [{ ...board.stamps[1], ...fields }] })).stamps.length
   assert.equal(bad({}), 1)
-  for (const fields of [{ scale: 2.5 }, { scale: 0.2 }, { scale: 'x' }, { parts: { eye: 'laser', mouth: 'cat' } }, { parts: { eye: 'star' } }, { parts: { eye: 'star', mouth: 'cat', hat: 1 } }, { parts: undefined }]) assert.equal(bad(fields), 0)
+  for (const fields of [{ scale: 10.5 }, { scale: 0.2 }, { scale: 'x' }, { parts: { eye: 'laser', mouth: 'cat' } }, { parts: { eye: 'star' } }, { parts: { eye: 'star', mouth: 'cat', hat: 1 } }, { parts: undefined }]) assert.equal(bad(fields), 0)
   assert.equal(bad({ vector: 'block', parts: parts }), 0)           // parts belong to custom faces only
   // PRD-88 17.6: hue 101 is the neutral pot (white, grey, black); 102 and -1 are still refused; a cheek part is a part
   assert.equal(bad({ vector: 'block', parts: undefined, hue: 101, brightness: 47 }), 1)

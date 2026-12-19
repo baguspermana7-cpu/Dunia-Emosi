@@ -16,7 +16,7 @@
     topper: ['none', 'hat', 'cap', 'crown', 'flower', 'propeller', 'headband', 'spiky', 'beanie', 'hardhat', 'antenna', 'tophat', 'bowler', 'beret', 'ranger', 'catears', 'bearears', 'bunnyears', 'horns', 'halo', 'chef', 'cowboy', 'pirate', 'wizard', 'viking', 'party', 'sprout', 'headphones', 'grad'],
     cheek: ['blush', 'none', 'freckles', 'nose', 'plaster', 'clown', 'whiskers', 'sweat', 'tears', 'stars']
   }
-  const SCALE_MIN = 0.4, SCALE_MAX = 2
+  const SCALE_MIN = 0.4, SCALE_MAX = 10   // v66.13 owner: "ZOOM WAJAH BUAT BISA 1000%" (was 2)
   const GROUND_Y = 3   // PRD-86: the top edge of the ground row; blocks rest on row GROUND_Y - 1
   const clampScale = n => Math.round(Math.min(SCALE_MAX, Math.max(SCALE_MIN, n)) * 100) / 100
   const create = () => ({ stamps: [], history: [] })

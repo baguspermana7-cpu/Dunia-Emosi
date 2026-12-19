@@ -244,3 +244,21 @@ NANTI (belum dibuat):
 `games/data/bengkel-balok-core.js` (bagian wajah, ukuran, pindah, hapus-per-indeks, validasi ketat),
 `tools/qa-prd82-bengkel-wajah.mjs` (gerbang baru), `tools/test-bengkel-core.mjs` (uji inti), `docs/prd/README.md` (baris indeks), PRD ini.
 Tidak ada naikan token rilis, tidak ada dorong ke `main`.
+
+## Tambahan v66.13: wajah sampai 1000%
+
+Owner 2026-12-19: "ZOOM WAJAH BUAT BISA 1000% MAX INI 200%". Tujuannya wajah yang pas untuk tokoh besar, misalnya
+lembar 10 x 10 = 100 balok.
+- Batas atas `SCALE_MAX` naik dari 2 menjadi 10 (`games/data/bengkel-balok-core.js`). Batas bawah tetap 40%.
+- Tombol [+]: langkah 20% sampai 200%, lalu 100% per ketukan sampai 1000%. Dari 100%, 1000% tercapai dalam 13 ketukan,
+  bukan 45. Tombol [-] memakai langkah yang sama ke arah sebaliknya.
+- Cubit dua jari dijepit 0,4 sampai 10.
+- Data simpanan dengan skala di atas 10 tetap ditolak.
+
+Hukum K4 diubah:
+- Naik: 1.2 ... 2, 3 ... 10. Turun: 9 ... 2, 1.8 ... 0.4.
+- Label "1000%" tampil di puncak, dan tombol [+] mati di sana.
+- Pohon lama merah ("label at the top 200%"), baru hijau 19/19.
+
+`test-bengkel-core` memeriksa `clampScale(12) = 10` dan `clampScale(9) = 9`. Screenshot 1000% di 1000x657 sudah dilihat:
+pegangan tetap di dalam layar.
