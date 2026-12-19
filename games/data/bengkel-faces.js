@@ -2,7 +2,7 @@
  * the outlined sheet) and version C (138 faces, the glossy sheet); version A is the 72 drawn faces in bengkel-balok.js.
  * A cell marked G on the sheet (tens face + units face) holds two faces: 51a is the tens face, 51b the units face.
  * Cut by tools/bengkel-faces/ (the sheet's own pixels, numbers and grid removed); atlases are lossless WebP, so every
- * colour is the sheet's own. One row per face:
+ * colour is the sheet's own (tools/bengkel-faces/split-atlas.py cuts them under 1 MB). One row per face:
  *   [id, number, w, h, baseX, baseY, mouth, eyes]
  *   mouth = [x, y, w, h, atlasX, atlasY] or 0          (stretches down from its top edge when the face talks)
  *   eye   = [pupil x, y, w, h, atlasX, atlasY,  lid x, y, w, h, atlasX, atlasY,  room]
@@ -12,7 +12,8 @@
 ;(function (W) {
   'use strict'
   W.BengkelPicFaces = {
-    atlas: { B: 'assets/bengkel-faces/faces-b.webp', C: 'assets/bengkel-faces/faces-c.webp' },
+    // each atlas is cut on rows no sprite crosses into pieces under 1 MB (PRD-63 E3 image ratchet); [file, first atlas row]
+    atlas: { B: [['assets/bengkel-faces/faces-b-1.webp', 0], ['assets/bengkel-faces/faces-b-2.webp', 343]], C: [['assets/bengkel-faces/faces-c-1.webp', 0], ['assets/bengkel-faces/faces-c-2.webp', 366]] },
     faces: [
     ["B1",1,107,108,122,127,[26,72,55,34,0,626],[[38,26,38,40,488,573,22,14,61,60,526,508,5]]],
     ["B2",2,126,107,361,127,[37,70,51,35,1746,573],[]],

@@ -504,16 +504,26 @@
   const picById = new Map(PIC.faces.map(row => [row[0], row]))
   const picAtlas = {}
   const picLabel = id => id.slice(1)
+  // an atlas comes in pieces (each under 1 MB); a face is drawn once every piece of its version has loaded
   function atlasFor(id) {
     const key = id[0]
-    let img = picAtlas[key]
-    if (!img && PIC.atlas[key]) {
-      img = picAtlas[key] = new Image()
-      img.decoding = 'async'
-      img.onload = () => { render(); if (faceDialog.open && !$('face-presets').hidden) facePresets() }   // thumbs drawn before it came
-      img.src = PIC.atlas[key]
+    let parts = picAtlas[key]
+    if (!parts && PIC.atlas[key]) {
+      parts = picAtlas[key] = PIC.atlas[key].map(([src, y0]) => {
+        const img = new Image()
+        img.decoding = 'async'
+        img.onload = () => { render(); if (faceDialog.open && !$('face-presets').hidden) facePresets() }   // thumbs drawn before it came
+        img.src = src
+        return { img, y0 }
+      })
     }
-    return img && img.complete && img.naturalWidth ? img : null
+    return parts && parts.every(p => p.img.complete && p.img.naturalWidth) ? parts : null
+  }
+  // one sprite from the atlas: the piece that holds its first row (no sprite crosses a cut)
+  function blit(g, parts, sx, sy, sw, sh, dx, dy, dw, dh) {
+    let p = parts[0]
+    for (const q of parts) if (sy >= q.y0) p = q
+    g.drawImage(p.img, sx, sy - p.y0, sw, sh, dx, dy, dw, dh)
   }
   function drawPicFace(g, id, a) {
     const row = picById.get(id), img = row && atlasFor(id)
@@ -528,15 +538,15 @@
     g.scale(k, k)
     g.imageSmoothingEnabled = true
     g.imageSmoothingQuality = 'high'
-    g.drawImage(img, bx, by, w, h, 0, 0, w, h)
+    blit(g, img, bx, by, w, h, 0, 0, w, h)
     if (mouth && open > .01) {
       const [x, y, mw, mh, ax, ay] = mouth
-      g.drawImage(img, ax, ay, mw, mh, x, y, mw, mh * (1 + .45 * Math.min(1, open)))   // from its top edge, so it covers itself
+      blit(g, img, ax, ay, mw, mh, x, y, mw, mh * (1 + .45 * Math.min(1, open)))   // from its top edge, so it covers itself
     }
     for (const e of eyes) {
       const [px, py, pw, ph, pax, pay, lx, ly, lw, lh, lax, lay, room] = e
-      if (room > 0) g.drawImage(img, pax, pay, pw, ph, px + look * room, py, pw, ph)
-      if (lid > .02) { const cut = Math.max(1, lh * lid); g.drawImage(img, lax, lay, lw, cut, lx, ly, lw, cut) }
+      if (room > 0) blit(g, img, pax, pay, pw, ph, px + look * room, py, pw, ph)
+      if (lid > .02) { const cut = Math.max(1, lh * lid); blit(g, img, lax, lay, lw, cut, lx, ly, lw, cut) }
     }
     g.restore()
   }

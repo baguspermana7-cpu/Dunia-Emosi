@@ -67,7 +67,7 @@ async function cards(version) {
     await choose(version, r)
     if (await page.$eval('#face-range button:nth-child(' + (r + 1) + ')', b => b.disabled)) continue
     if (version !== 'A') {   // the atlas has arrived and the sheet has been redrawn with it
-      await page.waitForFunction(v => performance.getEntriesByType('resource').some(e => e.name.includes('faces-' + v.toLowerCase() + '.webp') && e.responseEnd > 0), { timeout: 15000 }, version)
+      await page.waitForFunction(v => performance.getEntriesByType('resource').filter(e => e.name.includes('faces-' + v.toLowerCase() + '-') && e.responseEnd > 0).length >= 2, { timeout: 15000 }, version)
       await sleep(500)
     }
     out.push(...await page.$$eval('#face-presets button', bs => bs.map(b => ({ no: b.querySelector('.face-no')?.textContent || '', label: b.getAttribute('aria-label'), png: b.querySelector('canvas').toDataURL() }))))
