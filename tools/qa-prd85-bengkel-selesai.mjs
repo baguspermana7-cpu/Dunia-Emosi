@@ -133,7 +133,10 @@ try {
     let s = await S()
     need(faces(s).length === 1 && s.selected >= 0, 'face not selected: faces ' + faces(s).length + ' selected ' + s.selected)
     need(!!(await page.$('#face-flip')), 'no #face-flip button')
-    await sleep(1100)   // a placed face cheers (arc eyes) for 700 ms: compare calm faces only
+    // a placed face cheers, and since v66.10 laughs for 1.3 s (squeezed eyes, mouth going): compare calm faces only.
+    // Wait for the state, not a fixed time: a 1.1 s sleep caught the laugh on CI (IoU 0.40 vs 0.45)
+    await page.waitForFunction(() => { const f = JSON.parse(render_game_to_text()).faces || []; return f.length && f[0].mood === 'calm' }, { timeout: 5000 })
+    await sleep(100)
     const A = await crop()
     await click('face-flip'); await sleep(120)
     const B = await crop()
