@@ -108,6 +108,13 @@ dialog::backdrop { background: rgba(33, 22, 17, .79); }
 #face-version button { min-width: 50px; min-height: 50px; font-size: 16px; font-weight: 800; }
 #face-range button { min-width: 58px; min-height: 50px; font-size: 13px; font-weight: 800; padding-inline: 6px; }
 .face-filter button:disabled { opacity: .45; cursor: default; }
+#face-random { min-width: 72px; min-height: 50px; font-size: 15px; font-weight: 800; margin-left: auto; }
+.face-recent { padding: 8px 10px 0; }
+.face-recent h3 { margin: 0 0 4px; font-size: 13px; font-weight: 800; }
+/* one row that scrolls sideways, so the sheet below stays where it was */
+.face-recent-row { display: grid; grid-auto-flow: column; grid-auto-columns: 104px; gap: 8px; overflow-x: auto; padding-bottom: 6px; scrollbar-width: thin; }
+.face-recent-row button { position: relative; display: grid; justify-items: center; align-content: center; gap: 2px; min-height: 76px; padding: 18px 2px 4px; font-size: 12px; line-height: 1.15; }
+.face-recent-row canvas { width: 88px; height: 68px; }
 .face-grid button { position: relative; padding-top: 18px; }
 .face-no { position: absolute; top: 3px; left: 6px; font-size: 12px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
 #face-mix { display: grid; gap: 6px; padding: 10px; }

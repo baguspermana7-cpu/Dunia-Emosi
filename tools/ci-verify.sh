@@ -24,6 +24,7 @@ node tools/qa-sakuga-wired.mjs
 node tools/test-bengkel-core.mjs
 echo "== Duel Kartu engine: fair rules, evolution, balance, 2,000-seed correctness (PRD-81 K1-K6, K13, K14)"
 SIM=800 node tools/test-gym-card-engine.mjs   # release run: SIM=4000
+node tools/test-poke-signatures.mjs   # Duel Kartu: 18 different cinematic attacks, K.O. longer and denser, reduced motion a short fade, no node leaks
 echo "== Duel Kartu tactic cards + Jurus Pamungkas: conditions, Batu Evolusi, deck rules, 2,000 random decks, comeback, meta triangle, type balance, gym bands (PRD-92 C1-C5, P1-P4, D1-D2, F1, M1-M3)"
 node tools/test-prd92-engine.mjs
 echo "== Duel Kartu 81c bracket: semis then final, draw replays, immutable, 2000 random cups (PRD-81c C1-C4)"

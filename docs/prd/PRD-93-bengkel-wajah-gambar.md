@@ -61,3 +61,20 @@ Gate: `tools/qa-bengkel-pic-faces.mjs`, 9/9. Pada pohon lama 1/9 merah.
 - P7: 0 galat.
 
 Gate lama yang menghitung 72 preset sekaligus (K1 PRD-82, N28 PRD-88) kini menghitung lintas rentang.
+
+## Fase 2 (v66.10): lebih seru
+
+Owner 2026-12-19: "Tambahkan feature2 atau improve uiux agar lebih bagus dan seru".
+
+- **Tertawa saat menempel.** Wajah yang baru ditempel tertawa selama 1,3 s: mata menyipit dan mulut buka-tutup cepat.
+  Berlaku untuk wajah gambar dan wajah vektor. Dengan gerak dikurangi, mulut terbuka diam, tanpa buka-tutup.
+- **Terakhir dipakai.** Baris di atas lembar wajah memuat maksimal 8 wajah yang terakhir ditempel anak itu, yang
+  terbaru di depan. Simpanannya per anak (`avatarScopedSet('bengkel-face-recent')`). Baris bergulir ke samping.
+  - Kartunya menulis versi dan nomor (misalnya C51a), karena barisnya campuran versi.
+  - Wajah racikan tidak masuk karena tidak punya nomor.
+- **Acak.** Tombol "Acak" memilih satu wajah secara acak dari versi dan rentang nomor yang sedang tampil.
+
+Hukum di gate yang sama:
+- P8: wajah yang baru menempel `happy` dengan minimal 3 bukaan mulut berbeda dalam 0,8 s, lalu tenang lagi.
+- P9: baris Terakhir urut terbaru dulu, tetap ada setelah muat ulang, dan ketukannya memilih wajah itu.
+- P10: Acak memberi minimal 3 wajah berbeda dalam 8 ketukan, semuanya C 51-75, dan tombolnya >= 48 px.

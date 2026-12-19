@@ -1,0 +1,2 @@
+leaf = sheet([[((j-2)*0.12*sin(pi*(i+0.3)/10.6), i/10.0-0.5, 0.06*(i/10.0)*(i/10.0) - 0.05*abs(j-2)*sin(pi*(i+0.3)/10.6)) for j in range(5)] for i in range(11)], t=0.03) | mat("leaf", color=(0.30,0.72,0.16), roughness=0.45) | smooth(60)
+rib = tube([(0,-0.6,0.02),(0,-0.25,0.03),(0,0.15,0.035),(0,0.46,0.07)], r=0.013) | mat("rib", color=(0.80,0.95,0.42), roughness=0.5)

@@ -1,0 +1,1 @@
+star = extrude2d([(0.5*cos(pi/2+k*pi/5)*(1 - 0.55*(0.5-0.5*cos(pi*k))), 0.5*sin(pi/2+k*pi/5)*(1 - 0.55*(0.5-0.5*cos(pi*k)))) for k in range(10)], -0.09, 0.09) | bevel(all, 0.06, segs=2) | mat("star", color=(1.0,0.78,0.30), roughness=0.3, emissive=(0.35,0.18,0.02)) | smooth(40)

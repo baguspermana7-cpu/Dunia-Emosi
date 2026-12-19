@@ -583,7 +583,8 @@
   // How alive a face is right now. Blink = scaleY of the eyes, glance = a pupil shift, mouth = a small opening;
   // each face keeps its own beat (a hash of where it stands) so two faces never blink together.
   const SLEEP_AFTER = Number(new URLSearchParams(location.search).get('sleep')) || 20000
-  const joy = new WeakMap()
+  const joy = new WeakMap(), laughs = new WeakMap()
+  const LAUGH_MS = 1300   // a face that has just been stuck on laughs: squeezed eyes, the mouth going ha-ha-ha
   let lastTouch = performance.now()
   const cheer = stamps => { const until = performance.now() + 700; for (const s of stamps) if (isFace(s)) joy.set(s, until) }
   // PRD-88 F7: a face that was just split looks surprised for a moment; a face that is counting talks
@@ -605,11 +606,13 @@
     return { blink, pupil, open }
   }
   function faceState(stamp, now) {
-    const mood = gesture?.drag?.set?.has(stamp) || (shock.get(stamp) ?? 0) > now ? 'surprised' : (joy.get(stamp) ?? 0) > now ? 'happy' : (talk.get(stamp) ?? 0) > now ? 'calm' : now - lastTouch > SLEEP_AFTER ? 'sleepy' : 'calm'
+    const laughing = (laughs.get(stamp) ?? 0) > now
+    const mood = gesture?.drag?.set?.has(stamp) || (shock.get(stamp) ?? 0) > now ? 'surprised' : laughing || (joy.get(stamp) ?? 0) > now ? 'happy' : (talk.get(stamp) ?? 0) > now ? 'calm' : now - lastTouch > SLEEP_AFTER ? 'sleepy' : 'calm'
     const talking = (talk.get(stamp) ?? 0) > now
     const brow = mood === 'surprised' ? 1 : mood === 'happy' ? .5 : mood === 'sleepy' ? -.6 : 0
-    if (reduced()) return { ...CALM, brow, mood, ...(talking ? { open: .3 } : {}) }   // no idle loops: only the swap of state
+    if (reduced()) return { ...CALM, brow, mood, ...(talking ? { open: .3 } : laughing ? { open: .5 } : {}) }   // no idle loops: only the swap of state
     const b = beat(stamp, now)
+    if (laughing && mood === 'happy') return { blink: .25, pupil: 0, brow, open: .3 + .65 * Math.abs(Math.sin(now / 75)), mood, spin: now / 140 }
     return { blink: b.blink, pupil: b.pupil, brow, open: talking ? .15 + .35 * Math.abs(Math.sin(now / 95)) : mood === 'calm' ? b.open : 0, mood: talking ? 'talk' : mood, spin: now / 140 }
   }
   globalThis.bengkelBeat = beat   // read by tools/qa-prd82-bengkel-wajah.mjs: the schedule over simulated minutes
@@ -2178,6 +2181,9 @@
     if (!reduced()) { born.set(face, performance.now()); kick(POP_MS) }
     selectedFace = face
     cheer([face])
+    laughs.set(face, performance.now() + LAUGH_MS)
+    kick(LAUGH_MS)
+    rememberFace(pendingFace.key)
     addFx('ring', c.x, c.y)
     addFx('sparks', c.x, c.y)
     tock()
@@ -2265,7 +2271,7 @@
   }
 
   function pickFace(face) {
-    pendingFace = { parts: { ...face.parts }, name: face.name }
+    pendingFace = { parts: { ...face.parts }, name: face.name, key: face.key }
     faceDialog.close()
     setTool('face')
     if (!hint('face')) notice('Ketuk balok untuk menempelkan wajah')
@@ -2279,7 +2285,40 @@
     n: row[1], label: picLabel(row[0]), name: version + ' ' + picLabel(row[0]),
     parts: { eye: 'round', mouth: 'smile', brow: 'none', topper: 'none', cheek: 'none', pic: row[0] }
   }))
-  const versionFaces = version => version === 'A' ? FACE_PRESETS.map((face, i) => ({ ...face, n: i + 1, label: String(i + 1) })) : picFaces(version)
+  const versionFaces = version => (version === 'A' ? FACE_PRESETS.map((face, i) => ({ ...face, n: i + 1, label: String(i + 1) })) : picFaces(version))
+    .map(face => ({ ...face, key: version + face.label }))
+  // the faces a child stuck on last (newest first, per child), and a pick at random from the version and numbers shown
+  const RECENT_KEY = 'bengkel-face-recent', RECENT_MAX = 8
+  const faceByKey = key => key && versionFaces(key[0]).find(face => face.key === key)
+  function recentFaces() {
+    let keys = []
+    try { keys = JSON.parse(avatarScopedGet(RECENT_KEY, '[]')) } catch (error) { keys = [] }
+    return (Array.isArray(keys) ? keys : []).map(faceByKey).filter(Boolean)
+  }
+  function rememberFace(key) {
+    if (!faceByKey(key)) return   // a mixed face has no number to come back to
+    const keys = [key].concat(recentFaces().map(face => face.key).filter(k => k !== key)).slice(0, RECENT_MAX)
+    avatarScopedSet(RECENT_KEY, JSON.stringify(keys))
+  }
+  function randomFace() {
+    const [lo, hi] = FACE_RANGES[faceRange], shown = versionFaces(faceVersion).filter(face => face.n >= lo && face.n <= hi)
+    click()
+    pickFace(shown[Math.floor(Math.random() * shown.length)])
+  }
+  function faceButton(face, withVersion) {
+    const button = document.createElement('button'), name = document.createElement('span'), no = document.createElement('b'), version = face.key[0]
+    button.type = 'button'
+    button.dataset.face = face.key
+    button.setAttribute('aria-label', version === 'A' ? 'Wajah ' + face.name.toLowerCase() : 'Wajah versi ' + version + ' nomor ' + face.label)
+    no.className = 'face-no'
+    no.textContent = withVersion ? face.key : face.label   // the recent row mixes versions, so it names the version too
+    name.textContent = version === 'A' ? face.name : ''
+    button.append(no, faceThumb(face.parts, 120, 92))
+    if (version === 'A') button.append(name)
+    button.onclick = () => { if (performance.now() - dragEnded < 400) return; pickFace(face) }   // a drop is not also a tap
+    button.addEventListener('pointerdown', event => beginSheetDrag(event, face, button))
+    return button
+  }
   function faceFilters() {
     for (const button of document.querySelectorAll('#face-version button')) button.setAttribute('aria-pressed', button.dataset.v === faceVersion)
     const all = versionFaces(faceVersion)
@@ -2300,20 +2339,10 @@
   function facePresets() {
     faceFilters()
     const [lo, hi] = FACE_RANGES[faceRange]
-    $('face-presets').replaceChildren(...versionFaces(faceVersion).filter(face => face.n >= lo && face.n <= hi).map(face => {
-      const button = document.createElement('button'), name = document.createElement('span'), no = document.createElement('b')
-      button.type = 'button'
-      button.dataset.face = faceVersion + face.label
-      button.setAttribute('aria-label', faceVersion === 'A' ? 'Wajah ' + face.name.toLowerCase() : 'Wajah versi ' + faceVersion + ' nomor ' + face.label)
-      no.className = 'face-no'
-      no.textContent = face.label
-      name.textContent = faceVersion === 'A' ? face.name : ''
-      button.append(no, faceThumb(face.parts, 120, 92))
-      if (faceVersion === 'A') button.append(name)
-      button.onclick = () => { if (performance.now() - dragEnded < 400) return; pickFace(face) }   // a drop is not also a tap
-      button.addEventListener('pointerdown', event => beginSheetDrag(event, face, button))
-      return button
-    }))
+    $('face-presets').replaceChildren(...versionFaces(faceVersion).filter(face => face.n >= lo && face.n <= hi).map(face => faceButton(face, false)))
+    const recent = recentFaces()
+    $('face-recent').hidden = !recent.length || $('face-presets').hidden
+    $('face-recent-row').replaceChildren(...recent.map(face => faceButton(face, true)))
   }
 
   // PRD-84: a face can be dragged from the sheet straight onto a block. Mouse: just drag. Touch: hold a moment (so the
@@ -2338,7 +2367,7 @@
     drag.ghost.setAttribute('aria-hidden', 'true')
     drag.ghost.append(faceThumb(drag.face.parts, 120, 92))
     document.body.append(drag.ghost)
-    pendingFace = { parts: { ...drag.face.parts }, name: drag.face.name }
+    pendingFace = { parts: { ...drag.face.parts }, name: drag.face.name, key: drag.face.key }
     setTool('face')
     faceDialog.classList.add('lifting')
     tone(330)
@@ -2413,6 +2442,7 @@
       $(panel).hidden = !on
     }
     $('face-filter').hidden = name !== 'presets'
+    $('face-recent').hidden = true   // facePresets() shows it again when there is a face to come back to
     if (name === 'mix') faceMix()
     else facePresets()
   }
@@ -2685,6 +2715,7 @@
     $('face-tab-presets').onclick = () => faceTab('presets')
     for (const button of document.querySelectorAll('#face-version button')) button.onclick = () => setFaceFilter(button.dataset.v, faceRange)
     document.querySelectorAll('#face-range button').forEach((button, i) => { button.onclick = () => setFaceFilter(faceVersion, i) })
+    $('face-random').onclick = randomFace
     $('face-tab-mix').onclick = () => faceTab('mix')
     $('face-tab-presets').addEventListener('keydown', faceTabKey)
     $('face-tab-mix').addEventListener('keydown', faceTabKey)

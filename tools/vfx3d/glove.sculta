@@ -1,0 +1,5 @@
+body = revolve([(0,-0.36),(0.26,-0.33),(0.37,-0.14),(0.38,0.08),(0.32,0.26),(0.18,0.37),(0,0.4)], segs=28) | scale(1.05,0.78,1) | mat("glove", color=(0.86,0.12,0.10), roughness=0.35) | smooth(60)
+thumb = revolve([(0,-0.26),(0.15,-0.2),(0.17,0.04),(0.12,0.2),(0,0.25)], segs=20) | rot(0,-28,0) | move(-0.38,-0.02,-0.06) | mat("glove", color=(0.86,0.12,0.10), roughness=0.35) | smooth(60)
+seam = torus(0.3, 0.025) | scale(1.05,0.78,1) | move(0,0,0.06) | rot(0,90,0) | mat("seam", color=(0.55,0.05,0.04), roughness=0.5)
+cuff = cyl(0.29, 0.26, segs=28) | scale(1,0.8,1) | move(0,0,-0.48) | mat("cuff", color=(0.97,0.95,0.9), roughness=0.5) | smooth(40)
+band = cyl(0.3, 0.06, segs=28) | scale(1,0.8,1) | move(0,0,-0.5) | mat("band", color=(0.86,0.12,0.10), roughness=0.4) | smooth(40)

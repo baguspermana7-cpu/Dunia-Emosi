@@ -1595,7 +1595,7 @@
     var charge = anim(from, [{ transform: 'none', filter: 'none' }, { transform: 'scale(1.06)', filter: 'brightness(1.25) drop-shadow(0 0 18px ' + col + ')' }], 260, EASE)
     // 2. owner 2026-12-13 "pokemon jangan keluar dari frame saat menyerang, micro movement aja": the Pokemon stays inside
     // its card window and makes a small lunge toward the target (a few px, a slight scale), then settles back
-    var pop = null, ra = art && art.getBoundingClientRect(), rt = to.getBoundingClientRect()
+    var pop = null, sig = null, ra = art && art.getBoundingClientRect(), rt = to.getBoundingClientRect()
     return charge.then(function () {
       if (ra && !reduced()) {
         var dx = (rt.left + rt.width / 2) - (ra.left + ra.width / 2), dy = (rt.top + rt.height / 2) - (ra.top + ra.height / 2), L = Math.hypot(dx, dy) || 1
@@ -1606,9 +1606,19 @@
       }
     }).then(function () {
       // 3. the attack itself (shared VFX grammar) or a type ring as fallback
+      // owner 2026-12-19 "projectile dan effect serangannya kurang cinematic": every type has its own signature attack
+      // (VFX.Poke.signature); a K.O. or a big hit (super effective / fast answer) plays the full cinematic version.
+      // The impact lands at sig.landMs: only then do HP and the number move (the order below), and the card is not
+      // re-rendered before the rest of the effect (sig.ms) is over.
       var fx = false
-      try { if (P && P.ready && P.ready()) fx = P.launch(type, pop || from, to, { duration: 300, superEff: ev.breakdown.superEff, crit: ev.breakdown.speed === 2, arena: arena }) } catch (e) {}
-      return wait(fx ? 300 : 120)
+      try {
+        if (P && P.ready && P.ready()) {
+          var opt = { duration: 300, superEff: ev.breakdown.superEff, crit: ev.breakdown.speed === 2, big: big, ko: ev.hpAfter === 0, arena: arena }
+          sig = P.signature ? P.signature(type, pop || from, to, opt) : false
+          fx = sig || P.launch(type, pop || from, to, opt)
+        }
+      } catch (e) {}
+      return wait(sig ? sig.landMs : (fx ? 300 : 120))
     }).then(function () {
       // 4. impact: flash, ring, sparks, recoil, camera punch, number
       var c = to.getBoundingClientRect(), cx = c.left + c.width / 2, cy = c.top + c.height * 0.45
@@ -1630,7 +1640,7 @@
         : float(to, ev.absorbed ? '-' + ev.dmg + ' (perisai tahan ' + ev.absorbed + ')' : String(ev.dmg), big ? 'big' : '', tag)
       // 5. the Pokemon returns into its card
       var back = pop ? anim(pop, [{ transform: getComputedStyle(pop).transform, opacity: 1 }, { transform: 'translate(0,0) scale(1)', opacity: 1 }], 360, EASE).then(function () { pop.remove(); if (art) art.style.opacity = '' }) : Promise.resolve()
-      return Promise.all([fp, back]).then(function () { render() })
+      return Promise.all([fp, back, wait(sig ? Math.max(0, sig.ms - sig.landMs) : 0)]).then(function () { render() })
     })
   }
   // evolution: white-out silhouette, light column, the new form fades in, banner

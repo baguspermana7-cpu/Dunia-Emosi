@@ -158,6 +158,55 @@ try {
     need(digits === 0, digits + ' numbers written on the canvas')
     return frames.size + ' different frames in 8 s; numbers written on the canvas ' + digits
   })
+  // v66.10 (owner 2026-12-19 "tambahkan fitur agar lebih seru"): the face laughs when it sticks, the sheet remembers the
+  // faces a child used last, and Acak picks one at random from what the sheet shows
+  await law('P8', 'a face that has just been stuck on laughs (happy, mouth going), then calms down', async () => {
+    await openSheet(); await choose('B', 0)
+    const key = await page.$eval('#face-presets button', b => b.dataset.face)
+    await (await page.$('#face-presets button')).tap()
+    await page.waitForFunction(() => !document.getElementById('face-dialog').open)
+    await sleep(150)
+    await tap(2, 2)
+    const moods = [], opens = new Set()
+    for (let i = 0; i < 7; i++) {
+      const f = (await S()).faces.find(x => x.x === 2 && x.y === 2)
+      need(f, 'no face at 2,2')
+      moods.push(f.mood); opens.add(f.open)
+      await sleep(110)
+    }
+    await sleep(1400)
+    const after = (await S()).faces.find(x => x.x === 2 && x.y === 2).mood
+    need(moods.every(m => m === 'happy') && opens.size >= 3 && after !== 'happy', 'moods ' + moods.join() + ', ' + opens.size + ' mouth openings, after ' + after)
+    globalThis.__p8 = key
+    return 'stuck ' + key + ': moods ' + moods.join(',') + ', ' + opens.size + ' different mouth openings in 0.8 s, 1.4 s later ' + after
+  })
+  await law('P9', 'Terakhir dipakai: newest first, kept after a reload, a tap picks the face again', async () => {
+    await fresh(390, 844, true)
+    await openSheet()
+    const row = await page.$$eval('#face-recent:not([hidden]) #face-recent-row button', bs => bs.map(b => b.dataset.face + ':' + b.querySelector('.face-no').textContent))
+    await page.screenshot({ path: path.join(shots, 'recent-390x844.png') })
+    need(row.length === 2 && row[0].startsWith(globalThis.__p8 + ':' + globalThis.__p8) && row[1] === 'C51a:C51a', 'row ' + row.join())
+    await (await page.$('#face-recent-row button:nth-child(2)')).tap()
+    await page.waitForFunction(() => !document.getElementById('face-dialog').open)
+    const pending = (await S()).pending
+    need(pending === 'C 51a', 'picked ' + pending)
+    return 'row after reload ' + row.join(' ') + '; its 2nd card picks "' + pending + '"'
+  })
+  await law('P10', 'Acak picks at random, only from the version and numbers shown, button >= 48 px', async () => {
+    const names = new Set()
+    let box
+    for (let i = 0; i < 8; i++) {
+      await openSheet(); await choose('C', 2)
+      box = await page.$eval('#face-random', b => { const r = b.getBoundingClientRect(); return Math.round(r.width) + 'x' + Math.round(r.height) })
+      await (await page.$('#face-random')).tap()
+      await page.waitForFunction(() => !document.getElementById('face-dialog').open)
+      names.add((await S()).pending)
+    }
+    const bad = [...names].filter(n => !/^C (5[1-9]|6\d|7[0-5])[ab]?$/.test(n))
+    const [w, h] = box.split('x').map(Number)
+    need(!bad.length && names.size >= 3 && w >= 48 && h >= 48, 'names ' + [...names].join() + ', button ' + box)
+    return names.size + ' different faces in 8 taps, all C 51-75 (' + [...names].join(', ') + '); button ' + box
+  })
   await law('P7', 'no page errors', async () => {
     need(!errors.length, errors.slice(0, 3).join(' | '))
     return '0 errors'

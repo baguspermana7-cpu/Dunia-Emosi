@@ -910,6 +910,11 @@
     "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, reads QA_BASE"
   },
   {
+    "file": "tools/qa-poke-cinematic.mjs",
+    "decision": "add-later",
+    "reason": "2026-12-19: its fps laws (>= 50 fps isolated, not slower than the old effect in the table) need a quiet machine; run by hand under the browser lock before changing games/vfx-poke.js. The structure laws are covered in CI by tools/test-poke-signatures.mjs"
+  },
+  {
     "file": "tools/qa-vfx-poke.mjs",
     "decision": "add-later",
     "reason": "reviewed 2026-12-06 (by reading, not run): browser gate, reads QA_BASE"

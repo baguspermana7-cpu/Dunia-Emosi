@@ -7,18 +7,18 @@
 <title>Bengkel Balok</title>
 <link rel="icon" href="data:,">
 <link rel="manifest" href="../manifest.json">
-<link rel="stylesheet" href="../assets/fonts/fonts.css?v=v66.9-20261219e">
-<link rel="stylesheet" href="data/dunia-material.css?v=v66.9-20261219e">
-<link rel="stylesheet" href="bengkel-balok.css?v=v66.9-20261219e">
-<script src="data/speak.js?v=v66.9-20261219e"></script>
-<script src="data/freeze-watchdog.js?v=v66.9-20261219e"></script>
-<script defer src="data/save-engine.js?v=v66.9-20261219e"></script>
-<script defer src="data/bengkel-balok-core.js?v=v66.9-20261219e"></script>
-<script defer src="data/bengkel-faces.js?v=v66.9-20261219e"></script>
-<script defer src="bengkel-balok.js?v=v66.9-20261219e"></script>
-<script defer src="data/page-mute.js?v=v66.9-20261219e" data-native="#sound" data-own="#sound"></script>
-<script src="vendor/sakuga/core.js?v=v66.9-20261219e" defer></script>
-<script src="data/dunia-sakuga.js?v=v66.9-20261219e" defer></script>
+<link rel="stylesheet" href="../assets/fonts/fonts.css?v=v66.10-20261219f">
+<link rel="stylesheet" href="data/dunia-material.css?v=v66.10-20261219f">
+<link rel="stylesheet" href="bengkel-balok.css?v=v66.10-20261219f">
+<script src="data/speak.js?v=v66.10-20261219f"></script>
+<script src="data/freeze-watchdog.js?v=v66.10-20261219f"></script>
+<script defer src="data/save-engine.js?v=v66.10-20261219f"></script>
+<script defer src="data/bengkel-balok-core.js?v=v66.10-20261219f"></script>
+<script defer src="data/bengkel-faces.js?v=v66.10-20261219f"></script>
+<script defer src="bengkel-balok.js?v=v66.10-20261219f"></script>
+<script defer src="data/page-mute.js?v=v66.10-20261219f" data-native="#sound" data-own="#sound"></script>
+<script src="vendor/sakuga/core.js?v=v66.10-20261219f" defer></script>
+<script src="data/dunia-sakuga.js?v=v66.10-20261219f" defer></script>
 </head>
 <body>
 <header>
@@ -166,7 +166,12 @@
       <button type="button" aria-pressed="false">51-75</button>
       <button type="button" aria-pressed="false">76-100</button>
     </div>
+    <button type="button" id="face-random">Acak</button>
   </div>
+  <section id="face-recent" class="face-recent" aria-labelledby="face-recent-h" hidden>
+    <h3 id="face-recent-h">Terakhir dipakai</h3>
+    <div id="face-recent-row" class="face-recent-row"></div>
+  </section>
   <div id="face-presets" class="face-grid" role="tabpanel"></div>
   <div id="face-mix" hidden>
     <div class="mix-row"><span>Mata</span><div id="mix-eyes" class="mix-choices"></div></div>
