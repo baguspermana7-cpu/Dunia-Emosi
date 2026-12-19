@@ -24,6 +24,7 @@
 //   B17 (v66.1) Susun timmu type chips: several on at once, the grid = the owned cards of the chosen types
 //   B15 (v66.0k) Lawan Teman result: the winner on a wide ribbon for each side of the table
 //   B16 card names are plain text (no HTML entity)
+//   B18 (v66.9) a Lawan Teman duel opens a 3-card pack too, labelled for the winner, added to the album
 //   B10 an attack shows its English name, and the Indonesian one under it at 40-50 % of that size, both uncut
 //   B7 at 390x844, 844x390, 1280x800 and 320x568 on every 81b screen: no cut text, no sideways scroll, targets >= 48 px,
 //      0 emoji, 0 page errors
@@ -317,7 +318,7 @@ try {
     {
       await p.evaluate(() => { window.GymLegend = null; GymCard._duel((window.TRAINERS || [])[0] ? TRAINERS[0].id : 'brock', 'pvp') })
       await p.waitForFunction(() => { const st = GymCard.state(); return !!(st && st.players) }, { timeout: 8000 }).catch(() => {}); await sleep(1500)
-      await p.evaluate(() => { const st = GymCard.state(); [...document.querySelectorAll('#gc-root .gc-over')].forEach(o => o.remove()); st.winner = 1; st.players[0].lp = 0; st.players[1].lp = 12; st.phase = 'over'; GymCard._result() })
+      await p.evaluate(() => { const st = GymCard.state(); [...document.querySelectorAll('#gc-root .gc-over')].forEach(o => o.remove()); st.winner = 1; st.players[0].lp = 0; st.players[1].lp = 12; st.phase = 'over'; window.__alb0 = Object.values(GymCard.save().album || {}).reduce((a, b) => a + b, 0); GymCard._result() })
       // awaited, not timed: a fixed 0.9 s found no ribbon once on a loaded machine (v66.2 local run)
       await p.waitForFunction(() => { const r = [...document.querySelectorAll('#gc-root .gc-winban')].map(e => e.getBoundingClientRect())
         const key = JSON.stringify(r.map(q => [Math.round(q.top), Math.round(q.left)])), ok = r.length === 2 && r.every(q => q.top >= -1 && q.bottom <= innerHeight + 1 && q.left >= -1 && q.right <= innerWidth + 1)
@@ -327,6 +328,18 @@ try {
       const want = await p.evaluate(() => GymCard.state().players[1].name + ' menang!')
       ok(rb.length === 2 && rb.filter(x => x.flip).length === 1 && rb.every(x => x.text === want && x.fs >= 28 && !x.cut && x.inView && x.face),
         `B15 ${w}x${h} winner ribbons: ${JSON.stringify(rb)} (want "${want}" twice, one turned)`)
+    }
+    // B18 (owner 2026-12-19 "Buku kartu juga bisa dapat baru walau main pvp"): after the Lawan Teman result a sealed
+    // pack opens on its own; torn and turned with real taps it adds 3 cards to the album, labelled for the winner
+    if (full || w === 1280) {
+      const got = await p.waitForSelector('#gc-root [data-scr="pack"]', { timeout: 9000 }).then(() => true).catch(() => false)
+      const lab = got ? await p.evaluate(() => document.querySelector('#gc-root [data-scr="pack"] .gc-bar .gc-muted').textContent) : ''
+      const want = 'Hadiah untuk ' + await p.evaluate(() => GymCard.state() ? GymCard.state().players[1].name : (GymCard.save().pvp || {}).names[1])
+      if (got) { await tap(p, '#gc-root .gc-seal'); await p.waitForSelector('#gc-root [data-act="pk-all"]', { timeout: 4000 }).catch(() => {}); await tap(p, '#gc-root [data-act="pk-all"]'); await sleep(1600) }
+      const pk = await p.evaluate(() => ({ open: document.querySelectorAll('#gc-root .gc-pk-card.open').length, sum: Object.values(GymCard.save().album || {}).reduce((a, b) => a + b, 0), before: window.__alb0 }))
+      await look('pvp-pack')
+      ok(got && lab === want && pk.open === 3 && pk.sum === pk.before + 3,
+        `B18 ${w}x${h} Lawan Teman pack: shown ${got}, label "${lab}" (want "${want}"), ${pk.open} cards turned, album ${pk.before} -> ${pk.sum}`)
     }
     ok(!lay.length && !errs.length, `B7 ${w}x${h}: layout defects ${lay.length} ${lay.slice(0, 3).join(' | ')}; page errors ${errs.length} ${errs[0] || ''}`)
     await c.close()

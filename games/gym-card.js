@@ -418,8 +418,22 @@
   // from the whole database (one not owned yet while any is left), so every species of the album can be collected
   function reward (tid, wildSlug) {
     var t = trainer(tid); if (!t) return null
+    var R = rewardFrom(t.team, wildSlug); if (R) R.tid = t.id
+    return R
+  }
+  // owner 2026-12-19 "Buku kartu juga bisa dapat baru walau main pvp": a Lawan Teman duel (and a cup match) opens a pack
+  // too: 2 cards from the two teams that played, the not-yet-owned ones first, and 1 wild card
+  function rewardPvp (st, w) {
+    var team = [].concat(packTeam(0), packTeam(1))
+    var R = rewardFrom(team); if (!R) return null
+    R.from = w === null ? 'Hadiah duel seri' : 'Hadiah untuk ' + st.players[w].name
+    R.type = C.mainType(team)
+    return R
+  }
+  function packTeam (pi) { var p = pi ? (packById(S.packs[1]) || pack()) : pack(); return (p && p.team) || [] }
+  function rewardFrom (team, wildSlug) {
     var a = owned(), seen = {}, pool = []
-    ;(t.team || []).forEach(function (m) { if (m && m.slug && !seen[m.slug] && catalog().by[m.slug]) { seen[m.slug] = 1; pool.push(m) } })
+    ;(team || []).forEach(function (m) { if (m && m.slug && !seen[m.slug] && catalog().by[m.slug]) { seen[m.slug] = 1; pool.push(m) } })
     if (!pool.length) return null
     var shuffle = function (l) { for (var i = l.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), x = l[i]; l[i] = l[j]; l[j] = x } return l }
     var pick = shuffle(pool.filter(function (m) { return !a[m.slug] })).concat(shuffle(pool.filter(function (m) { return a[m.slug] })))
@@ -431,7 +445,7 @@
     pick.push((wildSlug && catalog().by[wildSlug]) || wild[Math.floor(Math.random() * wild.length)])
     var cards = pick.map(function (m, i) { var isNew = !a[m.slug]; a[m.slug] = (a[m.slug] || 0) + 1; return { slug: m.slug, isNew: isNew, wild: i === 2, rare: !!(catalog().by[m.slug] || {}).rare } })
     store()
-    return { tid: t.id, cards: cards, sealed: true }
+    return { cards: cards, sealed: true }
   }
   // a rare (legendary) card wears gold foil and twinkles; its numbers are the numbers of every card (C.mon)
   function bigCard (slug) {
@@ -449,11 +463,11 @@
   function showPack () {
     S.st = null; bgm(false)
     var R = S.prize; if (!R) return showStart('mode')
-    var t = trainer(R.tid), head = '<div class="gc-screen" data-scr="pack"><div class="gc-bar"><h2>Paket Kartu</h2>' +
-      '<span class="gc-muted" style="margin-left:auto">Hadiah dari ' + esc(t ? t.name : '') + '</span></div>'
+    var t = R.tid ? trainer(R.tid) : null, head = '<div class="gc-screen" data-scr="pack"><div class="gc-bar"><h2>Paket Kartu</h2>' +
+      '<span class="gc-muted" style="margin-left:auto">' + esc(t ? 'Hadiah dari ' + t.name : (R.from || 'Hadiah duel')) + '</span></div>'
     if (R.sealed) {
       // the sealed booster: foil in the gym's type colour, crimped ends, the gym's badge; a tap tears the top strip off
-      var type = t ? C.mainType(t.team) : 'normal', badge = ''
+      var type = t ? C.mainType(t.team) : (R.type || 'normal'), badge = ''
       try { if (t && W.hasBadgeImg && W.hasBadgeImg(t.id)) badge = '<img class="gc-seal-badge" alt="" src="' + esc(W.badgeImgUrl(t.id)) + '">' } catch (e) {}
       if (!badge) badge = '<span class="gc-seal-badge">' + typeIcon(type) + '</span>'
       S.root.innerHTML = head + '<div class="gc-pk-row"><button type="button" class="gc-seal" data-act="pk-tear" style="--t:' + (C.TYPE_COLOR[type] || '#8A8F6A') + '" aria-label="Paket kartu tersegel, ketuk untuk menyobek">' +
@@ -1188,7 +1202,7 @@
       return
     }
     if (act === 'pk-all') { S.prize.cards.forEach(function (c, i) { setTimeout(function () { flip(i) }, reduced() ? 0 : i * 260) }); return }
-    if (act === 'pk-done') { S.prize = null; return showStart('mode') }
+    if (act === 'pk-done') { var toCup = S.prize && S.prize.cup; S.prize = null; return toCup ? showCup() : showStart('mode') }
     if (act === 'mine') { S.pickMine = null; S.mineGen = 0; S.mineTypes = []; S.mineFrom = S.root.querySelector('[data-scr="team2"]') ? 'team2' : 'team'; return showMine() }
     if (act === 'mine-back') { S.pickMine = null; return showStart(S.mineFrom || 'team') }
     if (act === 'mine-pick') {
@@ -1897,6 +1911,7 @@
     }
     // PRD-81c: a cup match's winner moves on; a draw is played again (a cup needs a winner)
     var cupC = pvp ? cupPlaying() : null, cupLine = ''
+    if (pvp) { S.prize = rewardPvp(st, w); if (S.prize && cupC) S.prize.cup = true }
     if (cupC) { var ci = cupC.playing; S.save.cup = W.GCCup.record(cupC, ci, w); cupLine = w === null ? 'Seri: pertandingan ini diulang' : (ci === 2 ? 'Juara turnamen!' : CUP_STAGE[ci] + ' selesai') }
     S.save.battle = null; store()
     var head = w === null ? 'Seri!' : esc(fin.rows[w].name) + ' menang!'
