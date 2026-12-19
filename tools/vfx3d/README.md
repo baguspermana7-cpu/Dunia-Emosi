@@ -11,3 +11,8 @@ background-position step animation while the piece flies.
 
 Pieces: leaf (grass, flying debris), rock (rock, ground, flying debris), ice, blade (steel), star (fairy), gem
 (psychic), drop (water), glove (fighting).
+
+Added 2026-12-19 ("banyak vfx utk pertarungan", in addition to the effects already there): flame (fire, dragon mix),
+bolt (electric), feather (flying), bubble (poison, yellow-green), scale (dragon, orange), wisp (ghost, teal),
+crescent (dark, crimson). They fly as impact debris (`SHATTER` in `games/vfx-poke.js`), so every type now throws
+3D pieces. Colours follow `HUEFIX`: no violet anywhere.

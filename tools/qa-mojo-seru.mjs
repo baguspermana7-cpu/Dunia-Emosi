@@ -114,6 +114,15 @@ for (const [width, height] of sizes) {
     await p.screenshot({ path: `${out}/${width}x${height}-streak.png` })
     check(ss.streak >= 6 && dom.on, `${width}x${height} streak: the badge shows after 6 stars (state ${ss.streak}, DOM on ${dom.on}, text "${dom.text}")`)
     check(ss.bigBursts >= 1, `${width}x${height} streak: the 5th star gave a big burst (${ss.bigBursts})`)
+    // the floating page sound button must not sit on the HUD (844x390 had it over the timer: "00:" cut off)
+    await sleep(400)   // page-mute re-places itself every 300 ms
+    const hud = await p.evaluate(() => {
+      const m = document.getElementById('dunia-page-mute'), box = e => e && e.getBoundingClientRect()
+      if (!m || m.hidden) return { mute: 'hidden', hits: [] }
+      const a = box(m), hits = ['.mc-timer', '.mc-streak'].filter(s => { const e = document.querySelector(s), b = box(e); return e && b.width > 0 && getComputedStyle(e).display !== 'none' && a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top })
+      return { mute: Math.round(a.left) + ',' + Math.round(a.top), hits }
+    })
+    check(!hud.hits.length, `${width}x${height} HUD: the sound button (${hud.mute}) covers nothing of the timer or badge (${hud.hits.join(',') || 'none'})`)
     all.push('streak')
   }
 

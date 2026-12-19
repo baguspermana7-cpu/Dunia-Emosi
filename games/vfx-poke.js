@@ -402,13 +402,17 @@
   }
   // the type's 3D pieces thrown out of the target on impact, falling under gravity while they tumble
   var SHATTER = { water: ['drop', 'drop'], grass: ['leaf', 'leaf'], bug: ['leaf', 'leaf'], rock: ['rock', 'rock'], ground: ['rock', 'rock'], ice: ['ice', 'shard'], steel: ['blade', 'shard'],
-    fairy: ['star', 'star'], psychic: ['gem', 'orb'], flying: ['leaf', 'leaf'], fighting: ['rock', 'rock'], normal: ['star', 'star'] }
+    fairy: ['star', 'star'], psychic: ['gem', 'orb'], flying: ['feather', 'leaf'], fighting: ['rock', 'rock'], normal: ['star', 'star'],
+    // 2026-12-19 "banyak vfx utk pertarungan": seven more Sculta pieces, so every type now throws 3D debris on impact
+    fire: ['flame', 'flame'], electric: ['bolt', 'bolt'], poison: ['bubble', 'bubble'], ghost: ['wisp', 'wisp'], dragon: ['scale', 'scale'], dark: ['crescent', 'crescent'] }
+  var SHATTER_MIX = { flying: 'leaf', dragon: 'flame' }   // every 2nd chip of these types is this model
   function shatter (c) {
     var sh = SHATTER[c.t]; if (!sh) return
-    var n = c.ko ? 14 : (c.big ? 10 : 6), dur = c.big ? 900 : 480, i
+    // a late landing (fire volleys land at 1340 ms) gets shorter debris, so a K.O. stays inside 2.2 s
+    var n = c.ko ? 14 : (c.big ? 10 : 6), dur = c.big ? Math.min(900, 2150 - c.L) : 480, i
     for (i = 0; i < n; i++) {
       var a = -Math.PI / 2 + (i / (n - 1) - 0.5) * 2.6 + rnd(-0.15, 0.15), v = (c.big ? 170 : 110) * rnd(0.6, 1.1), sz = (c.big ? 26 : 20) * rnd(0.8, 1.2)
-      var p = node('sig-chip:' + c.t, Math.round(sz), 99993); skin3d(p, sh[0], sz); c.n++
+      var p = node('sig-chip:' + c.t, Math.round(sz), 99993); skin3d(p, (i % 2 && SHATTER_MIX[c.t]) || sh[0], sz); c.n++
       var pts = [], q
       for (q = 0; q <= 6; q++) { var k = q / 6; pts.push(P(k * dur, c.b.x + Math.cos(a) * v * k, c.b.y + Math.sin(a) * v * k + 260 * k * k, 1 - 0.3 * k, rnd(-40, 40) * k, q === 0 ? 1 : (k > 0.7 ? 1 - (k - 0.7) / 0.3 : 1))) }
       track(c, p, pts)

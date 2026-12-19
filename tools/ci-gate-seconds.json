@@ -107,6 +107,8 @@
   "qa-prd66b-kosakata-bank.mjs": 3,
   "qa-prd58a-levels.mjs": 3,
   "build-offline-manifest.mjs": 2,
-  "qa-prd63d-review-hub.mjs": 2
+  "qa-prd63d-review-hub.mjs": 2,
+  "static-block": 307,
+  "soal-engine-step": 15
  }
 }

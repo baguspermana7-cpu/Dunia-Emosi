@@ -254,6 +254,16 @@ D2 (lima game mulai dari tingkat penguasaan), D3 (huruf dan kata masuk antrean u
 - **E6 hijau (v66.0h, run 49703060098, 7fa73623).** Enam pecahan 21,4 / 21,6 / 21,7 / 22,1 / 23,0 / 23,2 menit,
   semua di bawah 25; deploy sukses, token live v66.0-20261215h. Dua run sebelumnya (v66.0g 27,6 menit terlama,
   v66.0f 39,2) merah untuk hukum ini.
+- **E6 v66.12: 12 pecahan, gate statis sekali.** Owner 2026-12-19: "CI nya help agar cepet live". Run 0c9607b6 (v66.11)
+  menunjukkan enam pecahan masing-masing sekitar 25 menit di langkah Gates, dan setiap pecahan mengulang blok statis
+  (sekitar 5 menit).
+  - Kini blok statis hanya berjalan di pecahan 0. Lokal, tanpa `CI_SHARD`, blok itu tetap berjalan.
+  - Matriks naik ke 12 pecahan. `ci-shard-plan.mjs` membebani pecahan 0 dengan `static-block` (307 s) dan
+    `soal-engine-step` sebelum membagi gate browser.
+  - Prediksi: 677-713 s gate per pecahan, yaitu sekitar 12 menit (dulu sekitar 25). Gate terpanjang,
+    `qa-landscape-choices` (713 s), sendirian di satu pecahan.
+  - `ci-gate-seconds-update.mjs` kini menyimpan `static-block` (nilai terbesar, karena pecahan lain melapor 0 s).
+  - `test-ci-shards`: 5/5 hijau.
 - **`qa-museum-art` diperbaiki dan masuk CI (v66.0g).** Hitungan beku 36/33/3 diganti invarian: setiap kartu punya
   gambar atau SVG, semua gambar termuat dan menghadap kanan, kartu membuka detail bergambar (`#g18-modal` atau
   `#g18-light-modal`). Hijau: 60 kartu, 60 gambar, modal `001.webp`. Merah pada mutasi (satu gambar ke berkas yang

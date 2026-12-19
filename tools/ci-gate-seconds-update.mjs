@@ -17,7 +17,8 @@ for (const j of jobs) {
     if (!/^gate seconds shard/.test(a.title || '')) continue
     for (const part of a.message.split(',')) {
       const m = part.trim().match(/^(\d+) (\S+)$/)
-      if (m && m[2] !== 'static-block') fresh[m[2]] = +m[1]
+      // static-block: since v66.12 only shard 0 runs the static gates (the others report ~0 s), so keep the largest
+      if (m) fresh[m[2]] = m[2] === 'static-block' ? Math.max(fresh[m[2]] || 0, +m[1]) : +m[1]
     }
   }
 }

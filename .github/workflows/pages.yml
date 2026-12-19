@@ -23,10 +23,11 @@ jobs:
     # PRD-63 E6: one job took 75+ min, so the browser gates run as parallel shards (the static gates run in each shard).
     # v66.0g: six shards split by measured seconds (tools/ci-shard-plan.mjs + tools/ci-gate-seconds.json); four shards of
     # "every fourth gate" left shard 0 at 38-42 min. tools/test-ci-shards.mjs proves the shards cover every gate once.
+    # v66.12: twelve shards, the static gates only in shard 0 (they ran in every shard): ~25 min per shard -> ~12.
     strategy:
       fail-fast: false   # each shard reports its own failures; deploy still needs all of them
       matrix:
-        shard: [0, 1, 2, 3, 4, 5]
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
     timeout-minutes: 60
     steps:
       - name: Checkout
@@ -65,7 +66,7 @@ jobs:
       - name: Gates
         env:
           CI_SMOKE: '1'
-          CI_SHARD: '${{ matrix.shard }}/6'
+          CI_SHARD: '${{ matrix.shard }}/12'
           CI_TIMES: '${{ runner.temp }}/gate-times.txt'
         # The failing lines go out as annotations too: they are readable through the public API without a login.
         run: |

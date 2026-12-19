@@ -24,11 +24,14 @@
   var ON = (tag && tag.getAttribute('data-on')) || 'true', AVOID = tag && tag.getAttribute('data-avoid')
   var SIZE = 52, GAP = 10, btn = null, nat = null
 
-  function onScreen (e) {
+  // drawn: a data-avoid element (a HUD panel) counts once it is drawn. HUD layers are often pointer-events:none, and the
+  // hit test below sees straight through them (Mojo 844x390: the button sat on the timer, "00:" cut off)
+  function onScreen (e, drawn) {
     if (!e || !e.getClientRects().length) return false
     var r = e.getBoundingClientRect(), s = W.getComputedStyle(e)
     if (r.width < 20 || r.height < 20 || s.visibility === 'hidden' || +s.opacity < 0.1) return false
     if (r.bottom <= 0 || r.right <= 0 || r.top >= W.innerHeight || r.left >= W.innerWidth) return false
+    if (drawn) return true
     var t = D.elementFromPoint(Math.min(W.innerWidth - 1, r.left + r.width / 2), Math.min(W.innerHeight - 1, r.top + r.height / 2))
     return !!t && (e.contains(t) || t.contains(e))
   }
@@ -55,12 +58,13 @@
   }
   // top right, or below whatever control already sits there
   function place () {
-    var x = W.innerWidth - SIZE - GAP, y = GAP, els = D.querySelectorAll('button,a[href],[role="button"],input,select' + (AVOID ? ',' + AVOID : '')), n, i
+    var x = W.innerWidth - SIZE - GAP, y = GAP, els = D.querySelectorAll('button,a[href],[role="button"],input,select' + (AVOID ? ',' + AVOID : '')), n, i, hud = AVOID ? D.querySelectorAll(AVOID) : []
+    var isHud = function (e) { for (var k = 0; k < hud.length; k++) if (hud[k] === e) return true; return false }
     btn.style.visibility = 'hidden'   // not in the way of its own measurement
     for (n = 0; n < 5; n++) {
       var moved = false
       for (i = 0; i < els.length; i++) {
-        var e = els[i]; if (e === btn || !onScreen(e)) continue
+        var e = els[i]; if (e === btn || !onScreen(e, isHud(e))) continue
         var r = e.getBoundingClientRect()
         if (r.right > x - 4 && r.left < x + SIZE + 4 && r.bottom > y - 4 && r.top < y + SIZE + 4) { y = Math.ceil(r.bottom) + 8; moved = true }
       }

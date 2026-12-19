@@ -8,6 +8,10 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
+# v66.12: the static gates run once, in shard 0 (with CI_SHARD unset, i.e. locally, always). They were repeated in all six
+# shards, about 5 min each; tools/ci-shard-plan.mjs gives shard 0 their measured seconds before it places browser gates.
+if [ -z "${CI_SHARD:-}" ] || [ "${CI_SHARD%%/*}" = "0" ]; then
+
 echo "== cache tokens: one token per shared file"
 node tools/normalize-cache-tokens.mjs --check
 
@@ -159,6 +163,8 @@ node tools/test-prd65e-why.mjs   # PRD-65E: every option of every SIM question h
 echo "== shared mastery settles a child near 75 % right, per child (PRD-10)"
 node tools/qa-mastery.mjs
 node tools/qa-error-kinds.mjs
+
+fi   # end of the static gates (shard 0 only)
 
 # PRD-63 E6: the browser gates can be split over parallel CI jobs. CI_SHARD=k/n runs every n-th gate starting at k
 # (unset = all of them). CI_DRY=1 prints the gates of the shard without running them (tools/test-ci-shards.mjs).

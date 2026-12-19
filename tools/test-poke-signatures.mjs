@@ -55,7 +55,7 @@ function run (type, { big = false, ko = false, reduced = false } = {}) {
   for (const p of projectiles) end = Math.max(end, p.t0 + p.dur)
   const sweepAnim = anims.some(a => a.kf.some(k => k.transform && /translate|rotate|scale/.test(k.transform)) && !a.node.attrs['data-vfx']) || anims.some(a => a.kf.some(k => k.transform && /translate/.test(k.transform)))
   const info = { kind: (ret && ret.kind) || (projectiles.length ? 'projectile' : 'none'), nodes: fxLog.length + plays.length, labels, end, land: landAt == null ? (ret && ret.landMs) || end : landAt,
-    sweep: projectiles.length > 0 || sweepAnim, leaked: leakedNodes.length, ret }
+    sweep: projectiles.length > 0 || sweepAnim, leaked: leakedNodes.length, ret, models: [...new Set(created.map(n => n.attrs['data-vfx3d']).filter(Boolean))].sort() }
   return info
 }
 
@@ -95,6 +95,16 @@ if (TABLE) for (const t of TYPES) { const r = rows[t]; console.log(t.padEnd(9), 
   ok(leak.length === 0, `L4 every created effect node is removed again (leaking: ${leak.join(', ') || 'none'})`)
   const late = TYPES.filter(t => rows[t].ko.land > rows[t].ko.end || rows[t].ko.land < 200)
   ok(late.length === 0, `L4 the impact lands inside the effect and not instantly (bad: ${late.map(t => t + ' land ' + rows[t].ko.land + ' end ' + rows[t].ko.end).join(', ') || 'none'})`)
+}
+// L5 (2026-12-19 "banyak vfx utk pertarungan"): every type throws 3D Sculta pieces on a big hit, each strip exists
+{
+  const none = TYPES.filter(t => !rows[t].big.models.length)
+  ok(none.length === 0, `L5 every type throws 3D pieces on a big hit (without: ${none.join(', ') || 'none'})`)
+  const all = [...new Set(TYPES.flatMap(t => [...rows[t].big.models, ...rows[t].ko.models]))].sort()
+  const missing = all.filter(m => { try { return readFileSync(path.join(ROOT, 'games/assets/vfx3d', m + '.webp')).length < 4000 } catch (_) { return true } })
+  ok(all.length >= 15 && missing.length === 0, `L5 ${all.length} different 3D pieces in use (${all.join(',')}), every strip file exists (missing: ${missing.join(',') || 'none'})`)
+  const red = TYPES.filter(t => rows[t].red.models.length)
+  ok(red.length === 0, `L5 reduced motion throws no 3D pieces (with: ${red.join(', ') || 'none'})`)
 }
 console.log(fail ? `\n${fail} FAILED, ${pass} passed` : `\nALL ${pass} CHECKS PASS`)
 process.exit(fail ? 1 : 0)

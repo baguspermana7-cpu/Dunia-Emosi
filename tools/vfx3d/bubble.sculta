@@ -1,0 +1,4 @@
+blob = sphere(0.34) | mat("pois", color=(0.62,0.80,0.12), roughness=0.15, emissive=(0.14,0.22,0.0)) | smooth(60)
+b2 = sphere(0.18) | move(0.3,0.22,0.04) | mat("pois", color=(0.62,0.80,0.12), roughness=0.15, emissive=(0.14,0.22,0.0)) | smooth(60)
+b3 = sphere(0.12) | move(-0.3,-0.24,0.08) | mat("pois2", color=(0.45,0.66,0.08), roughness=0.15, emissive=(0.1,0.16,0.0)) | smooth(60)
+shine = sphere(0.08) | scale(1.4,1,0.5) | move(-0.12,0.14,0.3) | mat("shine", color=(1,1,1), emissive=(0.95,1.0,0.85))

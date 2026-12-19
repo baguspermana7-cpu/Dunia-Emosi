@@ -39,3 +39,14 @@ Gate Mojo lama dibandingkan pada pohon lama dan baru:
 - `qa-mojo-chase`, `qa-mojo-fx`, `qa-mojo-scene-life`: gagal sama persis di kedua pohon. Penyebabnya beban mesin
   (pemeriksaan frame 4x CPU dan timeout).
 - `qa-mojo-chase-atmos` (orphan): pohon lama timeout sebelum sampai ke cek "no DOM layer", jadi belum bisa dibandingkan.
+
+## Perbaikan v66.12: tombol suara menutup jam
+
+Di layar mendatar (844x390 dan 1280x800), tombol suara mengambang dari `data/page-mute.js` menutup jam, sehingga "00:"
+terpotong.
+- Penyebab: lapisan HUD Mojo memakai `pointer-events:none`. Uji `elementFromPoint` di `onScreen()` menembus lapisan
+  itu, jadi jam tidak dianggap tampil.
+- Perbaikan: elemen dalam daftar `data-avoid` cukup diuji tampil, tanpa uji `elementFromPoint`. Halaman Mojo kini
+  mendaftarkan `.mc-timer` dan `.mc-streak`.
+- Hukum HUD di `tools/qa-mojo-seru.mjs`: tombol suara tidak menimpa jam atau lencana di ketiga ukuran. Pohon lama merah
+  di 844x390 dan 1280x800.

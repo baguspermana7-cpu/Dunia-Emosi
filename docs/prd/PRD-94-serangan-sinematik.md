@@ -45,3 +45,33 @@ untuk buat 3D".
   - di meja duel tidak lebih lambat dari efek lama (median 3 sampel);
   - node sebelum = sesudah.
 - Regresi: `qa-prd81-gym-card`, `qa-freeze-card`, `test-gym-card-engine`.
+
+## Tambahan v66.12: tujuh kepingan 3D lagi
+
+Owner 2026-12-19: "Banyak vfx utk pertarungan add sebagai tambahan".
+
+Tidak ada efek lama yang dibuang. Tujuh kepingan baru dibuat di Sculta, lewat jalur yang sama (`tools/vfx3d/`):
+
+| Kepingan | Tipe |
+|---|---|
+| flame | fire; juga separuh serpihan dragon |
+| bolt | electric |
+| feather | flying, berselang dengan leaf |
+| bubble | poison (hijau-kuning) |
+| scale | dragon (oranye) |
+| wisp | ghost (teal) |
+| crescent | dark (merah tua) |
+
+- Kepingan itu terbang sebagai serpihan saat serangan mendarat. Kini ke-18 tipe melempar kepingan 3D.
+- Warna mengikuti `HUEFIX`, jadi tidak ada violet.
+- Serpihan K.O. memendek bila serangan mendarat lambat. Contoh: api mendarat di 1340 ms, jadi K.O. tetap di bawah 2,2 s.
+
+Hukum L5 di `tools/test-poke-signatures.mjs`:
+- Setiap tipe melempar kepingan 3D pada pukulan besar.
+- Ada 15 kepingan berbeda, dan setiap file strip ada.
+- Reduced motion tidak melempar kepingan.
+- Merah pada kode lama: "without: fire, electric, poison, ghost, dragon, dark". Kode baru 11/11.
+
+Paket "kue-labs" di itch.io tidak dipakai. Ketujuh paketnya berbayar (USD 2,45 per paket), dan isinya scene Godot, bukan
+gambar. Bila owner membelinya, efeknya bisa dirender ke strip dengan Godot headless. Lisensinya mengizinkan pemakaian di
+game, tetapi melarang redistribusi file mentah.
