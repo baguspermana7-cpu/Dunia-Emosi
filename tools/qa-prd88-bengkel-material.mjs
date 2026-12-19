@@ -418,6 +418,32 @@ await law('N39b', 'Angka and Wajah handles sit by their own tag or face on the p
   return 'num handle centre ' + Math.round(ncx) + ',' + Math.round(ncy) + ' by its tag ' + Math.round(own.x) + ',' + Math.round(own.y) + ' (gap ' + Math.round(side) + ' px), covers 0 tags; face handle centre x ' + Math.round((f.l + f.r) / 2) + ' over face ' + Math.round(fx)
 })
 
+await law('N39c', 'Angka on phone and tablet (390x844, 844x390, 800x1280): tower tag and free tag placed, the handle stays on the paper, buttons >= 48 px, covers no tag, 0 page errors', async () => {
+  const out = [], before = errors.length
+  for (const [w, h] of [[390, 844], [844, 390], [800, 1280]]) {
+    await fresh(w, h)
+    await press('#stamp'); await cells([[1, 1], [1, 2], [1, 3]])
+    await press('#angka'); await tap(1, 2); await sleep(250)
+    await tap(2, 1); await sleep(250)   // a free tag right next to the tower's tag: the handle must miss both
+    const r = await page.evaluate(() => {
+      const hd = document.getElementById('num-handle'), b = hd.getBoundingClientRect(), p = document.getElementById('world').getBoundingClientRect()
+      const nums = JSON.parse(render_game_to_text()).nums.map(q => ({ ...q, x: q.x + p.left, y: q.y + p.top }))
+      const small = [...hd.querySelectorAll('button')].map(e => e.getBoundingClientRect()).filter(q => q.width < 47.5 || q.height < 47.5).length
+      return { hidden: hd.hidden, l: b.left, t: b.top, r: b.right, b: b.bottom, p: [p.left, p.top, p.right, p.bottom], nums, small }
+    })
+    const size = w + 'x' + h
+    need(!r.hidden && r.nums.length === 2 && r.nums.some(q => q.live && q.n === 3), size + ' tags ' + JSON.stringify(r.nums) + ' hidden ' + r.hidden)
+    need(r.l >= r.p[0] - .5 && r.t >= r.p[1] - .5 && r.r <= r.p[2] + .5 && r.b <= r.p[3] + .5, size + ' handle ' + [r.l, r.t, r.r, r.b].map(Math.round) + ' off the paper ' + r.p.map(Math.round))
+    need(r.small === 0, size + ' ' + r.small + ' handle buttons under 48 px')
+    const covered = r.nums.filter(q => q.x > r.l && q.x < r.r && q.y > r.t && q.y < r.b)
+    need(!covered.length, size + ' handle covers ' + JSON.stringify(covered))
+    if (process.env.QA_SHOTS) await page.screenshot({ path: path.join(shots, 'n39c-angka-' + size + '.png') })
+    out.push(size + ' handle ' + [r.l, r.t, r.r, r.b].map(Math.round).join(','))
+  }
+  need(errors.length === before, 'page errors: ' + errors.slice(before, before + 3).join(' | '))
+  return out.join('; ') + '; 0 page errors'
+})
+
 await law('N36', 'even/odd and party: a double tap on a 7-cell character -> "Ganjil, sisa 1", stamps unchanged; Musik plays 8 beats with every character hopping; reduced motion: no hop', async () => {
   await fresh()
   await press('#stamp'); await cells(row(0, 6, 2)); await giveFace(0, 2)

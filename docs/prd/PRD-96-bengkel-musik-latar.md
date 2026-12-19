@@ -97,3 +97,9 @@ Hukum N39b (`tools/qa-prd88-bengkel-material.mjs`), dalam piksel halaman:
 
 Pohon v66.14 merah: "num handle 596,211,834,271 is not by its tag at 781,369". Pohon baru hijau: pegangan di bawah label
 pilihan (jarak 17 px), 0 label tertutup. Screenshot 1000x657 sudah dilihat.
+
+Hukum N39c: di 390x844, 844x390 dan 800x1280 dibuat menara 3 berlabel dan satu label bebas tepat di sebelahnya.
+- Pegangan tetap di atas kertas, semua tombolnya >= 48 px, dan tidak menutupi label mana pun.
+- 0 galat halaman.
+- Screenshot 390x844 dan 844x390 sudah dilihat.
+- Pegangan boleh menutupi sebagian balok selama sebuah label terpilih, sama seperti pegangan Wajah.
