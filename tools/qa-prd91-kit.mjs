@@ -96,9 +96,10 @@ try {
     const mid = await page.evaluate(() => new DOMMatrix(getComputedStyle(document.querySelector('#qa-hold .dk-hold-fill')).transform).a)
     await page.mouse.up()
     const drain = await sample(page, () => new DOMMatrix(getComputedStyle(document.querySelector('#qa-hold .dk-hold-fill')).transform).a, 900)
-    const dm = motion([mid, ...drain], mid, 0)
-    ok(mid > 0.35 && mid < 0.65 && (await page.evaluate(() => window.__qaConf)) === 0 && dm.distinct >= 8 && dm.jump <= 0.4 && dm.end < 0.02,
-      `${size} M4 hold 0.6 s: fill ${mid.toFixed(2)}, no confirm, drains through ${dm.distinct} values to ${dm.end}`)
+    const dm = motion([mid, ...drain], mid, 0), conf = await page.evaluate(() => window.__qaConf)
+    // v66.15: jump and confirms printed too; CI run 50519098614 failed this law with every printed value in range
+    ok(mid > 0.35 && mid < 0.65 && conf === 0 && dm.distinct >= 8 && dm.jump <= 0.4 && dm.end < 0.02,
+      `${size} M4 hold 0.6 s: fill ${mid.toFixed(2)}, ${conf} confirms, drains through ${dm.distinct} values to ${dm.end}, largest step ${dm.jump.toFixed(2)}`)
     await page.mouse.down(); await sleep(1500); await page.mouse.up(); await sleep(200)
     ok((await page.evaluate(() => window.__qaConf)) === 1, `${size} M4 hold 1.5 s confirms once (${await page.evaluate(() => window.__qaConf)})`)
 
