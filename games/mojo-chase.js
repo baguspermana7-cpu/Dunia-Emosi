@@ -228,6 +228,7 @@
       '<div class="mc-title ol">' + (FOE.title || 'KEJAR ' + FOE.N.toUpperCase() + '!') + '</div><div class="mc-loc ol"></div><div class="mc-dist"></div></div>' +
       '<button class="mc-pause" type="button" aria-label="Jeda"></button>' +
       '<div class="mc-counters"><span class="mc-cnt star"><img alt="" src="' + lib('mojo-chase/items/star') + '"><b class="ol">0</b></span><span class="mc-cnt crate"><img alt="" src="' + lib('mojo-chase/items/crate') + '"><b class="ol">0</b></span></div>' +
+      '<div class="mc-streak"><b>0</b><span>BERUNTUN</span></div><div class="mc-shout" aria-live="polite"></div>' +
       '<div class="mc-timer"><i></i><b class="ol">00:00</b></div>' +
       '<div class="mc-sign mc-place hide"><div class="plank"><svg viewBox="0 0 84 40"><path d="M2 38 L26 8 L38 22 L50 4 L82 38 Z" fill="#fff3dc" stroke="#4e2710" stroke-width="3" stroke-linejoin="round"/></svg><span></span><svg viewBox="0 0 84 30"><path d="M8 15 H62 M50 4 L66 15 L50 26" fill="none" stroke="#fff3dc" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></div><i class="post"></i></div>' +
       '<div class="mc-call"><img alt="" src="' + (cfg.callerPic || lib('mojo-char/bo')) + '"><span></span></div><div class="mc-edu"></div><div class="mc-reticle" role="button" aria-label="Tembakkan roket jaring"></div>' +
@@ -245,7 +246,7 @@
     function q (s) { return host.querySelector(s) }
     var H = { hearts: q('.mc-hearts'), fill: q('.mc-prog .bar i'), car: q('.mc-prog .car'), dist: q('.mc-dist'), star: q('.mc-cnt.star b'), crate: q('.mc-cnt.crate b'),
       starBox: q('.mc-cnt.star'), crateBox: q('.mc-cnt.crate'), timer: q('.mc-timer b'), call: q('.mc-call'), callT: q('.mc-call span'), edu: q('.mc-edu'), ret: q('.mc-reticle'),
-      gad: q('.mc-gadget'), skip: q('.mc-skip'), gadN: q('.mc-gadget b'), up: q('.mc-btn.u'), jb: q('.mc-btn.j'), leap: q('.mc-leap'), swipe: q('.mc-swipe'), mission: q('.mc-mission'), place: q('.mc-place'), count: q('.mc-count'), callImg: q('.mc-call img') }
+      gad: q('.mc-gadget'), skip: q('.mc-skip'), gadN: q('.mc-gadget b'), up: q('.mc-btn.u'), jb: q('.mc-btn.j'), leap: q('.mc-leap'), swipe: q('.mc-swipe'), mission: q('.mc-mission'), place: q('.mc-place'), count: q('.mc-count'), callImg: q('.mc-call img'), streak: q('.mc-streak'), streakN: q('.mc-streak b'), shout: q('.mc-shout') }
     q('.mc-mission span').textContent = cfg.mission || stage.mission
     var PLACE = cfg.place || stage.place || ''   // a host race names its own place (Blippi: the level's name)
     q('.mc-place span').textContent = PLACE.toUpperCase(); q('.mc-loc').textContent = PLACE
@@ -332,9 +333,11 @@
       punch: 0, tunnel: 0, eduDone: false, edu: null, eduSeg: -1, eduResult: null, gadgetUsed: false, lockT: 0, cap: null, resolveT: 0,
       targetLane: 1, targetLanePos: 1, targetNext: 3, nextRow: 30, rows: 0, starsSpawned: 0, tutorial: 0, brok: 0, recoveryMs: [], lastHitAt: 0,
       frames: [], tierFrames: { 0: [], 1: [], 2: [] }, auto: null, paused: false, policeZ: 0, finishSeg: -1, heartT: 0, comets: [], rings: [], bursts: [],
-      goT: 0, hop: 0, hopMax: 0.5, patQ: [], patIn: 6, patRows: 0, patNames: [], sprintDue: true, dropT: 11, drops: 0, jumps: 0, cdT: 0, cdN: 0, smokeAcc: 0, smoke: 0, squealAt: -9, nearAt: -9, near: 0, tauntAt: -9, taunts: 0, robHop: 0, targetSeenT: -9 }
+      goT: 0, hop: 0, hopMax: 0.5, patQ: [], patIn: 6, patRows: 0, patNames: [], sprintDue: true, dropT: 11, drops: 0, jumps: 0, cdT: 0, cdN: 0, smokeAcc: 0, smoke: 0, squealAt: -9, nearAt: -9, near: 0, tauntAt: -9, taunts: 0, robHop: 0, targetSeenT: -9,
+      // "lebih seru" layer (owner 2026-12-19): the star streak, the chained near miss, the camera punch, the turbo moment, the trail, the slow finish
+      streak: 0, streakBest: 0, bigBursts: 0, nearChain: 0, nearChainT: -99, zoom: 0, zoomHold: 0, turbos: 0, turboOn: false, trailN: 0, trailKind: '', celT: 0, slows: 0, shouts: 0, shoutText: '' }
     // the robber's comic balloon ("Kamu jelek!"), the near-miss pop and the tyre skid marks: fixed records, reused
-    var TN = { on: false, t: 0, text: '', top: 0, gad: null }, NM = { on: false, t: 0, x: 0, y: 0 }, SK = []
+    var TN = { on: false, t: 0, text: '', top: 0, gad: null }, NM = { on: false, t: 0, x: 0, y: 0, text: 'Nyaris!' }, SK = []
     for (var sk0 = 0; sk0 < 20; sk0++) SK.push({ on: false, x: 0, y: 0, t: 0, w: 0 })
     var rowSt = { tier: cfg.speed_profile || stage.tier, assist: 0, obs: OBS_SET[stage.biome] || OBS_SET.coastal, reach: 7, starLane: 1, row: ['', '', ''], flavour: stage.biome, rot: 0 }
     for (var hs = 0, hh = 0; hs < stage.id.length; hs++) hh = (hh * 31 + stage.id.charCodeAt(hs)) | 0
@@ -521,7 +524,7 @@
       if (t === 'star' || t === 'coin') {
         S.stars += t === 'coin' ? 2 : 1; S.prog += 0.003; S.boostCharge = Math.min(1, S.boostCharge + 0.12)
         S.combo = S.t - (S.lastPick || -9) < 1.2 ? Math.min(6, (S.combo || 0) + 1) : 0; S.lastPick = S.t
-        AU.chime(S.combo); ring(sx, sy, S.combo >= 3 ? 1 : 0); comet(sx, sy)
+        AU.chime(S.combo); ring(sx, sy, S.combo >= 3 ? 1 : 0); comet(sx, sy); streakUp()
         if (S.combo >= 2 && S.state === 'active') call('Kombo ' + (S.combo + 1) + '!', 700, 'combo')
         burst(sx, sy, 10, TEX.sparkle, 520 * v.u, 0.55, cp * 0.16, true)
         var g = FX.spawn(TEX.glowY, sx, sy, 0, 0, 0.35, cp * 0.9, true); if (g) g.grow = cp * 1.2
@@ -594,7 +597,7 @@
         return
       }
       S.brokWhy = 'brok'; S.brokType = o.type
-      S.hits++; S.brok++; S.hearts = Math.max(0, S.hearts - 1); S.heartT = 0
+      S.hits++; S.brok++; S.hearts = Math.max(0, S.hearts - 1); S.heartT = 0; S.streak = 0; setStreak(false)
       if (MODE === 'escape') { S.press = Math.min(1, (S.press || 0) + 0.3); call(FOE.N + ' makin dekat!', 1200, 'press') }
       taunt('Kamu jelek!')
       // the no-stack window is what keeps one bump from eating three hearts; 1.4 s at chase speed swallowed the
@@ -636,13 +639,77 @@
         TN.gad = { l: (gb.left - hr.left - 8) / v.css, t: (gb.top - hr.top - 8) / v.css }
       } catch (e) { TN.top = v.h * 0.12; TN.gad = null }
     }
-    /* a near miss: a hazard slid past while Mojo was still changing lane */
-    function nearMiss () {
-      if (S.t - S.nearAt < 2.5) return
-      S.nearAt = S.t; S.near++; S.stars += 1
+    /* a near miss: a hazard slid past while Mojo was still changing lane. Owner 2026-12-19 ("lebih seru"): sparks fly off the
+       side it passed, a second one within 5 s chains ("Nyaris x2!", 2 stars) and the picture gives a small camera punch. */
+    function nearMiss (side) {
+      if (S.t - S.nearAt < 1.2) return
+      S.nearChain = S.t - S.nearChainT < 5 ? S.nearChain + 1 : 1; S.nearChainT = S.t
+      S.nearAt = S.t; S.near++; S.stars += S.nearChain >= 2 ? 2 : 1
       var m = mojoXY(), cp = carPx()
-      NM.on = true; NM.t = 0; NM.x = m.x; NM.y = m.y - cp * 1.05
-      AU.chime(2); comet(m.x, m.y - cp * 0.8); burst(m.x, m.y - cp * 0.9, 8, TEX.sparkle, 420 * v.u, 0.5, cp * 0.12, true)
+      NM.on = true; NM.t = 0; NM.x = m.x; NM.y = m.y - cp * 1.05; NM.text = S.nearChain >= 2 ? 'Nyaris x' + S.nearChain + '!' : 'Nyaris!'
+      AU.chime(Math.min(6, 1 + S.nearChain)); comet(m.x, m.y - cp * 0.8); burst(m.x, m.y - cp * 0.9, 8, TEX.sparkle, 420 * v.u, 0.5, cp * 0.12, true)
+      for (var i = 0; i < (RM ? 4 : 14); i++) {
+        var p = FX.spawn(TEX.glowY, m.x + side * cp * 0.42, m.y - cp * (0.1 + Math.random() * 0.3), side * (120 + Math.random() * 320) * v.u, -(60 + Math.random() * 200) * v.u, 0.4 + Math.random() * 0.25, cp * 0.07, true)
+        if (p) { p.ay = 700 * v.u; p.drag = 1.5 }
+      }
+      pulse(0.03)
+    }
+    /* camera punch: the picture pushes in a little and eases back (never under reduced motion) */
+    function pulse (k) { if (!RM) S.zoom = Math.max(S.zoom, k) }
+    /* a big word in the middle of the road: NGEBUT! / BERUNTUN 5! / SALIP! (DOM, opacity + transform only) */
+    function shout (text, kind) {
+      S.shouts++; S.shoutText = text; S.shoutAt = S.t
+      H.shout.textContent = text; H.shout.className = 'mc-shout ' + (kind || ''); void H.shout.offsetWidth; H.shout.classList.add('on')
+      clearTimeout(S.shT); S.shT = setTimeout(function () { H.shout.classList.remove('on') }, 1100)
+    }
+    /* the star streak: stars in a row without a crash. Every fifth is a big reward (3 stars + a turbo + a burst). */
+    function setStreak (big) {
+      H.streakN.textContent = String(S.streak)
+      var on = S.streak >= 2; H.streak.classList.toggle('on', on)
+      if (on) { H.streak.classList.remove('pop'); void H.streak.offsetWidth; H.streak.classList.add('pop') }
+      if (big) { H.streak.classList.remove('big'); void H.streak.offsetWidth; H.streak.classList.add('big') } else if (!on) H.streak.classList.remove('big')
+    }
+    function streakUp () {
+      S.streak++; if (S.streak > S.streakBest) S.streakBest = S.streak
+      var big = S.streak % 5 === 0 && (S.state === 'active' || S.state === 'lock')
+      setStreak(big); if (big) bigStar()
+    }
+    function bigStar () {
+      S.bigBursts++; S.stars += 3; S.prog += 0.004
+      var m = mojoXY(), cp = carPx()
+      shout('BERUNTUN ' + S.streak + '!', 'big'); S.boost = Math.max(S.boost, 0.9); AU.chime(6); AU.boost && AU.boost()
+      ring(m.x, m.y - cp * 0.5, 1); ring(m.x, m.y - cp * 0.5, 0)
+      burst(m.x, m.y - cp * 0.6, RM ? 14 : 44, TEX.sparkle, 1100 * v.u, 1.0, cp * 0.2, true)
+      var g = FX.spawn(TEX.rays, m.x, m.y - cp * 0.6, 0, 0, 0.7, cp * 3.2, true); if (g) { g.grow = cp * 1.6; g.rot = 0.01; g.vr = RM ? 0 : 1.6; g.a = 0.8 }
+      pulse(0.05); call('Bintang besar! Ngebut!', 1300, 'streak', true)
+    }
+    /* the turbo moment: the first frame of any boost (pad, button, box, streak reward) */
+    function turboStart () {
+      S.turbos++; pulse(0.045)
+      if (S.t - (S.shoutAt || -9) > 0.9) shout('NGEBUT!', 'fast')
+    }
+    /* a per-vehicle trail while boosting (colour from the form's perk) and gold stars after a streak of 3 */
+    var TRAILK = { boost: 'glowO', grip: 'glowY', jump: 'glowC', snow: 'glowW', recover: 'glowY', heal: 'glowR', splash: 'glowC', fly: 'glowW' }
+    function trail (dt, q, a, k, ox, oy) {
+      var cp = carPx(), boosting = S.boost > 0, tk = boosting ? (TRAILK[perk] || 'glowO') : 'sparkle', pts = a.exhaust && a.exhaust.length ? a.exhaust : [[a.cx, a.base * 0.82]]
+      S.trailKind = tk
+      S.trailAcc = (S.trailAcc || 0) + dt * (boosting ? 70 : 26) * q * (RM ? 0.4 : 1)
+      for (var n = 0; S.trailAcc >= 1 && n < 6; n++) {
+        S.trailAcc -= 1
+        for (var i = 0; i < pts.length; i++) {
+          var p = FX.spawn(TEX[tk], ox + pts[i][0] * k + (Math.random() - 0.5) * cp * 0.04, oy + pts[i][1] * k, (Math.random() - 0.5) * 50 * v.u, 20 * v.u, boosting ? 0.5 : 0.7, cp * (boosting ? 0.17 : 0.12), true)
+          if (p) { p.grow = -cp * (boosting ? 0.2 : 0.1); p.flow = 1; S.trailN++; if (!boosting) { p.rot = Math.random() * 6; p.vr = (Math.random() - 0.5) * 6 } }
+        }
+      }
+      if (S.trailAcc > 6) S.trailAcc = 0
+    }
+    /* the finish party: a rotating ray fan behind the car and a rain of stars from the top of the picture */
+    function celebrate () { S.celT = RM ? 1.4 : 2.8; S.rainAcc = 0 }
+    function drawRays () {
+      if (!(S.celT > 0)) return
+      var cp = carPx(), m = mojoXY(), rs = cp * 5.2
+      c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = Math.min(1, S.celT / 0.8) * (RM ? 0.2 : 0.3)
+      c.translate(m.x, m.y - cp * 0.6); if (!RM) c.rotate(S.t * 0.6); c.drawImage(TEX.rays, -rs / 2, -rs / 2, rs, rs); c.restore()
     }
     /* tyre smoke: from the rear wheels (per-form emitters), mostly the OUTER wheel of the turn. Rain = water spray,
        snow = snow spray, dirt biomes = dust; boats/hovercraft spray water; aerial forms emit nothing. */
@@ -737,6 +804,8 @@
     // -- and only then the cheer. ESCAPE: the finish is reached, a cheer over the road.
     function winRace () {
       S.state = 'won'; S.wonT = 0; S.stop = 1; S.cheered = false; AU.siren(false)
+      S.slows++; if (!RM) { S.hitStop = 1.1; S.hitScale = 0.32; S.zoomHold = 1.4 }
+      shout(MODE === 'race' ? 'SALIP!' : 'FINIS!', 'fin')
       API.clearAhead(5); H.edu.classList.remove('on')   // a clear road for the overtake; no lane question over it
       if (MODE === 'race') {
         S.passFrom = S.passGap = gap0(); S.slip = 1
@@ -749,7 +818,7 @@
     }
     function cheer () {
       if (S.cheered) return
-      S.cheered = true
+      S.cheered = true; celebrate(); shout('HEBAT!', 'fin')
       var m = mojoXY(), cp = carPx(), cols = [TEX.glowY, TEX.glowR, TEX.glowB, TEX.glowC, TEX.glowP]
       var bx = m.x, by = m.y - cp * 0.9
       burst(bx, by, 40, TEX.sparkle, 1200 * v.u, 1.1, cp * 0.2, true)
@@ -776,7 +845,7 @@
     }
     function gameOver () {
       if (S.state === 'over' || finished) return
-      S.state = 'over'; S.goT = 0; AU.siren(false); AU.engine(0); S.overs = (S.overs || 0) + 1
+      S.state = 'over'; S.goT = 0; AU.siren(false); AU.engine(0); S.overs = (S.overs || 0) + 1; H.streak.classList.remove('on', 'big'); H.shout.classList.remove('on')
       var hs = ''; for (var i = 0; i < 3; i++) hs += '<img class="off" alt="" src="' + lib('mojo-chase/items/heart') + '">'
       showCard('<h2 class="fk">' + (S.caughtBy ? FOE.N + ' menyusulmu!' : 'Yah, ' + HERO + ' kehabisan nyawa!') + '</h2><div class="cast"><img alt="" src="' + (cfg.callerPic || lib('mojo-char/bo')) + '"></div>' +
         '<div class="hearts-row">' + hs + '</div><p>Tidak apa-apa! Ayo coba lagi, pasti bisa.</p><div class="why"><span>Bintang terkumpul: ' + S.stars + '</span><span>Perjalanan: ' + Math.round(Math.min(1, S.prog) * 100) + '%</span></div>',
@@ -784,6 +853,7 @@
     }
     function result () {
       S.state = 'result'; AU.siren(false); AU.engine(0)
+      H.streak.classList.remove('on', 'big'); H.shout.classList.remove('on')
       var starsR = 1 + (S.stars >= starGoal() ? 1 : 0) + (S.hits <= 2 ? 1 : 0), st = ''
       for (var i = 1; i <= 3; i++) st += '<img class="' + (i <= starsR ? '' : 'off') + '" alt="" src="' + lib('mojo-chase/items/star') + '">'
       var e = S.eduResult
@@ -887,6 +957,7 @@
       if (S.state === 'swop') mult = 0.5 + S.phaseT * 0.4
       if (S.state === 'cut' || S.state === 'countdown') { mult = 0; S.speed = 0 }
       S.speed += (mult - S.speed) * Math.min(1, dt * 4)
+      if (S.boost > 0 && !S.turboOn) { S.turboOn = true; if (S.state === 'active' || S.state === 'lock') turboStart() } else if (!(S.boost > 0)) S.turboOn = false
       if (!S.boost || S.boost <= 0) S.boostCharge = Math.min(1, S.boostCharge + dt / (perk === 'boost' ? 4 : 5))
       if (PACEK) TEAMK = PACEK[0] + (PACEK[1] - PACEK[0]) * clamp(S.prog || 0, 0, 1)
       var dz = BASE_SPEED * TEAMK * S.speed * dt, prevPZ = S.z + Z_P
@@ -939,7 +1010,7 @@
           } else if (d < reach && S.spin <= 0.6 && !(haz && S.hop > 0 && S.hopMax > 0.5 && !S.jmp)) {
             var sp = laneScreen(o.lane, pz)
             if (haz) hit(o, sp.x, sp.y); else pick(o, sp.x, sp.y)
-          } else if (info.kind === 'block' && d < 0.95 && S.recover <= 0 && (S.state === 'active' || S.state === 'lock')) nearMiss()
+          } else if (info.kind === 'block' && d < 0.95 && S.recover <= 0 && (S.state === 'active' || S.state === 'lock')) nearMiss(o.lane > S.lanePos ? 1 : -1)
         }
       }
       // the education gate
@@ -987,6 +1058,12 @@
       // fx timers
       S.shake = Math.max(0, S.shake - dt * 1.6); S.flash = Math.max(0, S.flash - dt * 2.4); S.squash = (S.squash || 0) > 0 ? Math.max(0, S.squash - dt * (S.jmp || S.jumpCd > 0 || S.crouch > 0 ? 3.2 : 1)) : Math.min(0, (S.squash || 0) + dt * 1.4)
       if (S.punch > 0) { S.punch -= dt; canvas.classList.toggle('punch', S.punch > 0) }
+      var zt = S.zoomHold > 0 ? 0.07 : 0; S.zoomHold = Math.max(0, S.zoomHold - dtr); S.zoom += (zt - S.zoom) * Math.min(1, dt * (zt > S.zoom ? 9 : 5))
+      if (S.celT > 0) {
+        S.celT -= dtr; S.rainAcc += dtr * (RM ? 6 : 26) * QUAL[quality].cap
+        for (var rn = 0; S.rainAcc >= 1 && rn < 4; rn++) { S.rainAcc -= 1; var rp = FX.spawn(TEX.sparkle, Math.random() * v.w, -10 * v.u, (Math.random() - 0.5) * 60 * v.u, (RM ? 120 : 240 + Math.random() * 200) * v.u, 1.9, carPx() * (0.1 + Math.random() * 0.08), true); if (rp) { rp.ay = RM ? 0 : 160 * v.u; rp.rot = 0.01; rp.vr = (Math.random() - 0.5) * 5 } }
+        if (S.rainAcc > 4) S.rainAcc = 0
+      }
       if (callT > 0) { callT -= dtr; if (callT <= 0) H.call.classList.remove('on') }
       // emitters
       emit(dt)
@@ -1024,6 +1101,7 @@
           var cols = [TEX.glowY, TEX.glowR, TEX.glowB, TEX.glowC, TEX.glowP]
           for (var i = 0; i < 70; i++) { var p = FX.spawn(img['fx/confetti'] || cols[i % 5], tp.x, ty, (Math.random() - 0.5) * 1400 * v.u, -(400 + Math.random() * 900) * v.u, 2.2, cp * 0.09, false); if (p) { p.ay = 900 * v.u; p.drag = 1.2; p.vr = (Math.random() - 0.5) * 12; p.rot = 1 } }
           for (var fw = 0; fw < 4; fw++) { var fx = v.w * (0.2 + fw * 0.2), fy = v.hy * (0.3 + (fw % 2) * 0.2); burst(fx, fy, 26, cols[fw % 5], 700 * v.u, 1.2, cp * 0.1, true); if (img['fx/fireworks']) { var fwp = FX.spawn(img['fx/fireworks'], fx, fy, 0, 0, 1.1, cp * 0.6, true); if (fwp) fwp.grow = cp * 0.8 } }
+          S.slows++; if (!RM) S.zoomHold = 1.3; shout('TANGKAP!', 'fin'); celebrate()
           call('Hore! Kena jaring!', 1500, 'netok', true); taunt(rr() < 0.5 ? 'Waduh!' : 'Ampun!', true)
           if (H.callImg) { H.callImg.src = cfg.callerPic || lib('mojo-char/bo-celebrate'); H.call.classList.add('cheer') }   // Bo cheers the capture
         }
@@ -1038,6 +1116,8 @@
       var a = rearA || { cx: 149, base: 247, bw: 179, dust: [], exhaust: [], kind: 'ground' }, k = cp / a.bw, ox = m.x - a.cx * k, oy = m.y - a.base * k + bob()
       // exhaust puffs (boost: flame)
       if (Math.random() < dt * 14 * q) for (var i = 0; i < a.exhaust.length; i++) { var ex = a.exhaust[i], p = FX.spawn(TEX.puff, ox + ex[0] * k, oy + ex[1] * k, (Math.random() - 0.5) * 40 * v.u, 30 * v.u, 0.7, cp * 0.1, false); if (p) { p.grow = cp * 0.25; p.a = 0.28; p.flow = 0.9 } }
+      // per-vehicle trail (boost) / gold stars (a streak of 3 or more)
+      if ((S.boost > 0 || S.streak >= 3) && S.speed > 0.4 && (S.state === 'active' || S.state === 'lock' || S.state === 'tutorial')) trail(dt, q, a, k, ox, oy)
       // wheel dust / water spray
       if (S.speed > 0.4 && Math.random() < dt * 22 * q) for (var j = 0; j < a.dust.length; j++) {
         var dd = a.dust[j], tex = a.kind === 'water' || a.kind === 'amph' ? (img['fx/splash'] || TEX.puff) : stage.biome === 'snow' ? (img['fx/snow-spray'] || TEX.puff) : TEX.puff
@@ -1114,12 +1194,13 @@
       var P = S.prof, pt = P ? performance.now() : 0
       function mark (k) { if (!P) return; if (W.__mcFlush) c.getImageData(0, 0, 1, 1); var n = performance.now(); P[k] = (P[k] || 0) * 0.95 + (n - pt) * 0.05; pt = n }
       c.save()
+      if (S.zoom > 0.002 && !RM) { var zk = 1 + S.zoom; c.translate(v.cx, v.playerY); c.scale(zk, zk); c.translate(-v.cx, -v.playerY) }
       if (S.shake > 0 && !RM) c.translate((Math.random() - 0.5) * S.shake * 26 * v.u, (Math.random() - 0.5) * S.shake * 18 * v.u)
       var A5 = atmFrame()
       if (!OFFK('bk')) { scene.drawBack(c, cam.y, quality, BK); scene.biomeLight(c) }   // (the atmosphere's sky is drawn once, at the 'pre' point inside drawBack: a 'late' call would paint over FAR/MID) mark('back')
       var night = scene.night
       if (!OFFK('road')) TR.renderRoad(c, track, cam, v, drawN, segSpr, A5 && A5.roadSeg ? roadOv : null); mark('road')
-      if (!(W.__mcOff && W.__mcOff.sh)) scene.shimmer(c, canvas, quality); drawLaneFx(); drawSkids(); if (!(W.__mcOff && W.__mcOff.pl)) drawPlayer(night); if (MODE === 'escape') drawEscape(); mark('player')
+      if (!(W.__mcOff && W.__mcOff.sh)) scene.shimmer(c, canvas, quality); drawLaneFx(); drawSkids(); drawRays(); if (!(W.__mcOff && W.__mcOff.pl)) drawPlayer(night); if (MODE === 'escape') drawEscape(); mark('player')
       if (!OFFK('fx')) { FX.draw(c, false); FX.draw(c, true) } mark('fx')
       drawSpeedLines()
       drawOverlays()
@@ -1588,8 +1669,8 @@
       NM.t += FDT; if (NM.t > 0.9) { NM.on = false; return }
       var t = NM.t, sc = RM ? 1 : t < 0.1 ? t / 0.1 * 1.2 : t < 0.2 ? 1.2 - (t - 0.1) * 2 : 1, fs = Math.round(Math.max(uiPx(11), 12 / v.css))
       c.save(); c.globalAlpha = t > 0.6 ? 1 - (t - 0.6) / 0.3 : 1; c.translate(NM.x, NM.y - t * 50 * v.u); c.scale(sc, sc)
-      c.font = uiFont(fs); c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round'; c.lineWidth = fs * 0.22; c.strokeStyle = '#10264f'
-      c.strokeText('Nyaris!', 0, 0); c.fillStyle = '#ffd54a'; c.fillText('Nyaris!', 0, 0); c.restore()
+      c.font = uiFont(fs); c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round'; c.lineWidth = fs * 0.22; c.strokeStyle = '#4a2410'
+      c.strokeText(NM.text, 0, 0); c.fillStyle = '#ffd54a'; c.fillText(NM.text, 0, 0); c.restore()
     }
 
     /* HUD (writes only on change) */
@@ -1785,6 +1866,8 @@
           // the BROK gate (owner 2026-10-07): which branch swallowed the last hit, whether a burst is on
           // screen, and how big it actually drew relative to the car
           hearts: S.hearts, brokWhy: S.brokWhy || null, lastHitType: S.lastHitType || null, brokType: S.brokType || null, lastHitPerk: S.lastHitPerk || null,
+          streak: S.streak, streakBest: S.streakBest, bigBursts: S.bigBursts, nearChain: S.nearChain, zoom: S.zoom, turbos: S.turbos, trailN: S.trailN, trailKind: S.trailKind, celT: S.celT, slows: S.slows, shouts: S.shouts, shoutText: S.shoutText,
+          streakOn: H.streak.classList.contains('on'), streakText: H.streakN.textContent, shoutOn: H.shout.classList.contains('on'), shoutNow: H.shout.textContent, hitStop: S.hitStop, shake: S.shake, rm: RM,
           crashFx: S.crashFx || null, dizzy: S.dizzy || null, burstOn: S.bursts.filter(function (b) { return b.on }).length, brokDraw: S.brokDraw || null, call: H.call && H.call.classList.contains('on') ? H.callT.textContent : null }
       },
       // drive one obstacle type into Mojo with the current form, from a clean state: which branch takes it?
@@ -1804,6 +1887,9 @@
       tap: function (what) { if (what === 'go') { var b = host.querySelector('#mc-go'); if (b) b.click() } },
       force: function (o) { for (var k in o) S[k] = o[k] },
       jump: function () { jump() },
+      // QA: put one object on the road `ahead` segments in front of the car; ahead(): what comes within 3 s (type, lane, seconds)
+      spawnAt: function (type, lane, ahead) { return !!addObj(type, lane, Math.floor((S.z + Z_P) / TR.SEG) + (ahead || 30)) },
+      ahead: function () { var pz = S.z + Z_P, sp = BASE_SPEED * TEAMK * Math.max(0.4, S.speed), r = []; for (var i = 0; i < POOL.length; i++) { var o = POOL[i]; if (!o.on || o.taken) continue; var sec = (o.seg * TR.SEG + TR.SEG / 2 - pz) / sp; if (sec > -0.2 && sec < 3) r.push({ type: o.type, lane: o.lane, secs: sec }) } return r },
       clearObjs: function () { for (var i = 0; i < POOL.length; i++) POOL[i].on = false },   // QA: drop every object already on the road
       spawnLeap: function (ahead) { var si = Math.floor((S.z + Z_P) / TR.SEG) + (ahead || 40); for (var l = 0; l < 3; l++) addObj('leapbar', l, si) },
       quality: function (qv, lock) { quality = qv; S.qLock = !!lock; resize() }, profile: function (on) { S.prof = on ? {} : null },

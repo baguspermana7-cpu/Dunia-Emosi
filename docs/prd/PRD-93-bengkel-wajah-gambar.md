@@ -67,7 +67,7 @@ Gate lama yang menghitung 72 preset sekaligus (K1 PRD-82, N28 PRD-88) kini mengh
 Owner 2026-12-19: "Tambahkan feature2 atau improve uiux agar lebih bagus dan seru".
 
 - **Tertawa saat menempel.** Wajah yang baru ditempel tertawa selama 1,3 s: mata menyipit dan mulut buka-tutup cepat.
-  Berlaku untuk wajah gambar dan wajah vektor. Dengan gerak dikurangi, mulut terbuka diam, tanpa buka-tutup.
+  Berlaku untuk wajah gambar dan wajah vektor. Dengan gerak dikurangi, tawanya hanya wajah senang (ganti keadaan), tanpa buka-tutup.
 - **Terakhir dipakai.** Baris di atas lembar wajah memuat maksimal 8 wajah yang terakhir ditempel anak itu, yang
   terbaru di depan. Simpanannya per anak (`avatarScopedSet('bengkel-face-recent')`). Baris bergulir ke samping.
   - Kartunya menulis versi dan nomor (misalnya C51a), karena barisnya campuran versi.

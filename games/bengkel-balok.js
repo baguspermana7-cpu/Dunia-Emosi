@@ -610,7 +610,7 @@
     const mood = gesture?.drag?.set?.has(stamp) || (shock.get(stamp) ?? 0) > now ? 'surprised' : laughing || (joy.get(stamp) ?? 0) > now ? 'happy' : (talk.get(stamp) ?? 0) > now ? 'calm' : now - lastTouch > SLEEP_AFTER ? 'sleepy' : 'calm'
     const talking = (talk.get(stamp) ?? 0) > now
     const brow = mood === 'surprised' ? 1 : mood === 'happy' ? .5 : mood === 'sleepy' ? -.6 : 0
-    if (reduced()) return { ...CALM, brow, mood, ...(talking ? { open: .3 } : laughing ? { open: .5 } : {}) }   // no idle loops: only the swap of state
+    if (reduced()) return { ...CALM, brow, mood, ...(talking ? { open: .3 } : {}) }   // no idle loops: only the swap of state (a laugh is the happy face)
     const b = beat(stamp, now)
     if (laughing && mood === 'happy') return { blink: .25, pupil: 0, brow, open: .3 + .65 * Math.abs(Math.sin(now / 75)), mood, spin: now / 140 }
     return { blink: b.blink, pupil: b.pupil, brow, open: talking ? .15 + .35 * Math.abs(Math.sin(now / 95)) : mood === 'calm' ? b.open : 0, mood: talking ? 'talk' : mood, spin: now / 140 }
