@@ -393,6 +393,31 @@ await law('N39', 'Angka: a tap on a tower puts its number above it, the number f
   return 'tower 3 -> 3 above it, 4th block -> 4, free tag 1 -> 3 with + +, dragged to (3, 1), Belah -> 2, undo -> 4, reload keeps both; handle buttons ' + sizes.join('/') + ' px'
 })
 
+await law('N39b', 'Angka and Wajah handles sit by their own tag or face on the page (centre within 3 px, gap <= 24 px), and the Angka handle never covers another tag', async () => {
+  await fresh()
+  const look = sel => page.evaluate(sel => {   // page px: the handle box, the paper box, and the tags moved onto the page
+    const h = document.getElementById(sel).getBoundingClientRect(), w = document.getElementById('world').getBoundingClientRect()
+    return { hidden: document.getElementById(sel).hidden, l: h.left, t: h.top, r: h.right, b: h.bottom, nums: JSON.parse(render_game_to_text()).nums.map(q => ({ ...q, x: q.x + w.left, y: q.y + w.top })), wl: w.left, wt: w.top }
+  }, sel)
+  await press('#angka'); await tap(5, 0); await sleep(200); await tap(5, 1); await sleep(250)   // the lower tag is selected last: a handle above it would sit on the upper one
+  const n = await look('num-handle')
+  need(!n.hidden && n.nums.length === 2, 'handle hidden or tags ' + JSON.stringify(n.nums))
+  const covered = n.nums.filter(q => q.x > n.l - 12 && q.x < n.r + 12 && q.y > n.t - 12 && q.y < n.b + 12)
+  need(covered.length === 0, 'num handle ' + [n.l, n.t, n.r, n.b].map(Math.round) + ' covers tag(s) ' + JSON.stringify(covered))
+  const own = n.nums.reduce((m, q) => q.y > m.y ? q : m)   // the lower tag is the selected one
+  const ncx = (n.l + n.r) / 2, ncy = (n.t + n.b) / 2
+  const side = Math.abs(ncx - own.x) <= 3 ? Math.min(Math.abs(n.b - (own.y - 14)), Math.abs(n.t - (own.y + 14))) : Math.abs(ncy - own.y) <= 3 ? Math.min(Math.abs(n.r - (own.x - 20)), Math.abs(n.l - (own.x + 20))) : 1e9
+  need(side <= 24, 'num handle ' + [n.l, n.t, n.r, n.b].map(Math.round) + ' is not by its tag at ' + Math.round(own.x) + ',' + Math.round(own.y))
+  if (process.env.QA_SHOTS) await page.screenshot({ path: path.join(shots, 'n39b-angka-handle.png') })
+  // Wajah: the size handle is centred over the face it sizes
+  await press('#stamp'); await cells([[2, 2], [2, 3]]); await giveFace(2, 2); await tap(2, 2); await sleep(250)
+  const f = await look('face-handle'), { camera } = await S()
+  const fx = f.wl + camera.x + 2.5 * camera.zoom, fy = f.wt + camera.y + 2.5 * camera.zoom
+  need(!f.hidden && Math.abs((f.l + f.r) / 2 - fx) <= 3 && (f.b <= fy || f.t >= fy), 'face handle ' + [f.l, f.t, f.r, f.b].map(Math.round) + ' vs face centre ' + Math.round(fx) + ',' + Math.round(fy))
+  if (process.env.QA_SHOTS) await page.screenshot({ path: path.join(shots, 'n39b-wajah-handle.png') })
+  return 'num handle centre ' + Math.round(ncx) + ',' + Math.round(ncy) + ' by its tag ' + Math.round(own.x) + ',' + Math.round(own.y) + ' (gap ' + Math.round(side) + ' px), covers 0 tags; face handle centre x ' + Math.round((f.l + f.r) / 2) + ' over face ' + Math.round(fx)
+})
+
 await law('N36', 'even/odd and party: a double tap on a 7-cell character -> "Ganjil, sisa 1", stamps unchanged; Musik plays 8 beats with every character hopping; reduced motion: no hop', async () => {
   await fresh()
   await press('#stamp'); await cells(row(0, 6, 2)); await giveFace(0, 2)

@@ -80,3 +80,20 @@ Bug yang ditemukan gate sebelum rilis: setelah + pertama, pegangan hilang. Penye
 label terpilih diperbarui. Sekarang label dipilih sebelum `change()`.
 
 Screenshot 1000x657 sudah dilihat: label hijau "4" di atas menara, label oranye "3" bebas dengan pegangannya.
+
+### v66.15: pegangan Angka di tempat yang benar
+
+Dua cacat pegangan Angka v66.14 ditemukan saat memeriksa catatan "pegangan bisa menutupi label lain":
+- **Pegangan bergeser 66, 68 px ke kiri atas (1000x657).** Posisinya dihitung dalam piksel kertas, tetapi elemennya
+  tetap di `<body>`. Pegangan Wajah dipindah ke wadah kertas saat mulai (`canvas.parentNode.appendChild`); pegangan
+  Angka tidak. Sekarang dipindah dengan cara yang sama, dan `pointerdown` di pegangan tidak sampai ke kertas.
+- **Pegangan bisa menutupi label lain.** Sekarang dicoba berurutan: di atas, di bawah, kanan, kiri. Yang dipakai
+  adalah tempat pertama di layar yang tidak menutupi label lain (jarak 12 px).
+
+Hukum N39b (`tools/qa-prd88-bengkel-material.mjs`), dalam piksel halaman:
+- dua label bebas bertumpuk, yang bawah dipilih;
+- pegangan Angka berada tepat di tengah label pilihannya (3 px), berjarak <= 24 px, dan tidak menutupi label mana pun;
+- pegangan Wajah tetap tepat di atas wajahnya.
+
+Pohon v66.14 merah: "num handle 596,211,834,271 is not by its tag at 781,369". Pohon baru hijau: pegangan di bawah label
+pilihan (jarak 17 px), 0 label tertutup. Screenshot 1000x657 sudah dilihat.

@@ -2182,16 +2182,18 @@
     change(core.removeAt(state, index))
     tone(196); say('Angka dihapus.')
   }
-  // the handle floats above the selected tag (below it when there is no room); - and + only for a free tag
+  // the handle floats by the selected tag (above, else below, right, left: never over another tag); - and + only for a free tag
   function updateNumHandle() {
     const handle = $('num-handle'), r = tool === 'number' && selectedNum && numRects.find(q => q.stamp === selectedNum)
     if (!r || gesture?.numDrag) { if (!handle.hidden) handle.hidden = true; return }
     if (handle.hidden) handle.hidden = false
     const w = handle.offsetWidth || 220, h = handle.offsetHeight || 62
-    let ty = r.y0 - h - 10
-    if (ty < 4) ty = r.y1 + 10
-    ty = Math.max(4, Math.min(height - h - 4, ty))
-    const tx = Math.max(4, Math.min(width - w - 4, (r.x0 + r.x1) / 2 - w / 2))
+    // above, below, right, left of the tag: the first slot on screen that covers no other tag wins (v66.15)
+    const cx = (r.x0 + r.x1) / 2 - w / 2, cy = (r.y0 + r.y1) / 2 - h / 2
+    const fit = ([x, y]) => [Math.max(4, Math.min(width - w - 4, x)), Math.max(4, Math.min(height - h - 4, y))]
+    const slots = [[cx, r.y0 - h - 10], [cx, r.y1 + 10], [r.x1 + 10, cy], [r.x0 - w - 10, cy]].map(fit)
+    const clear = ([x, y]) => !(x < r.x1 && x + w > r.x0 && y < r.y1 && y + h > r.y0) && numRects.every(q => q === r || q.x1 < x - 12 || q.x0 > x + w + 12 || q.y1 < y - 12 || q.y0 > y + h + 12)
+    const [tx, ty] = slots.find(clear) || slots[r.y0 - h - 10 < 4 ? 1 : 0]
     handle.style.transform = 'translate(' + Math.round(tx) + 'px,' + Math.round(ty) + 'px)'
     $('num-value').textContent = r.live ? r.n + ' (ikut tokoh)' : String(r.n)
     $('num-less').disabled = r.live || r.n <= 0
@@ -2895,6 +2897,8 @@
     $('face-remove').onclick = removeFace
     $('face-handle').addEventListener('pointerdown', event => event.stopPropagation())
     canvas.parentNode.appendChild($('face-handle'))
+    $('num-handle').addEventListener('pointerdown', event => event.stopPropagation())
+    canvas.parentNode.appendChild($('num-handle'))   // v66.15: placed in paper px like the face handle; left in <body> it sat 66, 68 px up-left of its tag
     $('rotate').onclick = () => { rotation = (rotation + 1) % 4; render() }
     $('undo').onclick = undoStep
     $('shelf-all').onclick = pickStamps
