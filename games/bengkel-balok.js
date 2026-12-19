@@ -17,8 +17,8 @@
   const drawAssets = new Map()
   const camera = { x: 0, y: 0, zoom: 20 }
   const pointers = new Map()
-  const toolNames = { erase: 'Penghapus', dropper: 'Penetes', pan: 'Penggeser bidang', move: 'Pemindah balok', tower: 'Pemindah menara', split: 'Pembelah tokoh' }
-  const TOOL_BUTTON = { stamp: 'stamp', erase: 'erase', dropper: 'dropper', pan: 'pan', face: 'wajah', move: 'pindah', tower: 'menara', split: 'belah' }
+  const toolNames = { erase: 'Penghapus', dropper: 'Penetes', pan: 'Penggeser bidang', move: 'Pemindah balok', tower: 'Pemindah menara', split: 'Pembelah tokoh', number: 'Angka' }
+  const TOOL_BUTTON = { stamp: 'stamp', erase: 'erase', dropper: 'dropper', pan: 'pan', face: 'wajah', move: 'pindah', tower: 'menara', split: 'belah', number: 'angka' }
   let state = core.create(), entries = [], active = 0, rotation = 0
   let tool = 'stamp', hue = 12, brightness = 0, grid = true, night = false
   let pointer = null, hovering = false, gesture = null, clearTimer, noticeTimer, audio
@@ -62,6 +62,7 @@
     flip: 'M12 3v18M8 7l-4 5 4 5M16 7l4 5-4 5',
     gravity: 'M12 3v12m-5-5 5 5 5-5M4 21h16',
     split: 'M12 3v4m0 3v4m0 3v4M4 7h5v10H4zM15 7h5v10h-5z',
+    number: 'M4 6h16v12H4zM9 9.5l2-1.5v8M14 9h3l-2.5 3.5Q17 12.5 17 14.5t-3 1.5',
     star: 'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z',
     music: 'M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z'
   }
@@ -738,6 +739,7 @@
   }
 
   function drawDecoration(g, stamp, x, y, size) {
+    if (stamp.vector === 'num') return   // v66.14: number tags are drawn by drawNums, above everything on the board
     const asset = drawAssets.get(stamp.key)
     g.save()
     g.translate(x, y)
@@ -1261,6 +1263,7 @@
     drawPairs(now)
     drawChip(now)
     drawShapeChip(now)
+    drawNums(now)
     drawMedal(now)
     drawGuide(now)
     const ghost = preview()
@@ -1288,6 +1291,7 @@
     setText('count', group ? group.length + ' kotak' : '')
     setText('stamp-name', tool === 'face' ? 'Wajah' + (pendingFace ? ': ' + pendingFace.name : '') : toolNames[tool] || chosen()?.name || 'Memuat katalog')
     updateHandle()
+    updateNumHandle()
   }
 
   // legacy faces blink and every face changes mood: redraw only when one of those changes
@@ -1346,6 +1350,7 @@
     document.querySelector('.readout').dataset.tool = tool   // PRD-88 7.4: the read-out's rim names the tool
     $('rotate').disabled = tool !== 'stamp'
     if (tool !== 'face') selectedFace = null
+    if (tool !== 'number') selectedNum = null
     render()
   }
 
@@ -1595,7 +1600,26 @@
     return !DuniaSpeak.soundOn()   // the one shared read of the sound setting (audit A-13)
   }
 
+  // v66.14 PRD-96: background music. The owner's two theme recordings take turns (A B A B ...) at 25 % volume through
+  // the shared DuniaMusic player (first tap starts it, a hidden tab pauses it). It follows the page's sound switch and
+  // its own Musik latar switch in the menu (kept on the device), and dips while the Pesta musik tune plays.
+  const BGM_KEY = 'bengkel-musik-latar'
+  const bgm = globalThis.DuniaMusic ? DuniaMusic.track(['../assets/audio/bengkel-tema-1.mp3', '../assets/audio/bengkel-tema-2.mp3'], { vol: .25 }) : null
+  let bgmOn = true
+  try { bgmOn = localStorage.getItem(BGM_KEY) !== 'off' } catch (error) {}
+  function music(off = muted()) {
+    bgm?.want(bgmOn && !off)
+    $('musik-latar').setAttribute('aria-pressed', bgmOn)
+  }
+  function toggleMusic() {
+    bgmOn = !bgmOn
+    try { localStorage.setItem(BGM_KEY, bgmOn ? 'on' : 'off') } catch (error) {}
+    music()
+    notice(bgmOn ? (muted() ? 'Musik latar menyala saat suara dinyalakan' : 'Musik latar menyala') : 'Musik latar mati')
+  }
+
   function refreshSound(off) {
+    music(off)
     $('sound').setAttribute('aria-pressed', !off)
     $('sound').setAttribute('aria-label', off ? 'Nyalakan suara' : 'Matikan suara')
     icon($('sound'), off ? 'silent' : 'sound')
@@ -1827,6 +1851,7 @@
       else if (stroking()) strokeAt(pointer)
       else if (tool === 'move' || tool === 'tower') beginDrag(pointer, undefined, tool === 'tower')
       else if (tool === 'face') beginFaceTouch(pointer)
+      else if (tool === 'number') { const tag = numAt(pointer); if (tag) gesture.numDrag = { stamp: tag, ox: 0, oy: 0 } }
     }
     if (pointers.size === 2) {   // a second finger soon after the first: that was a pinch, not a placement
       const onFace = tool === 'face' && selectedFace && state.stamps.includes(selectedFace) && nearFace(selectedFace, pinch().anchor)
@@ -1860,6 +1885,7 @@
         camera.y += pointer.y - gesture.last.y
       }
       if (gesture.drag) { gesture.drag.ox = pointer.x - gesture.start.x; gesture.drag.oy = pointer.y - gesture.start.y }   // 1:1, no easing
+      if (gesture.numDrag) { gesture.numDrag.ox = pointer.x - gesture.start.x; gesture.numDrag.oy = pointer.y - gesture.start.y }
       gesture.last = pointer
     }
     render()
@@ -1873,6 +1899,7 @@
       if (tap && tool === 'dropper') pickUp()
       if (tap && gesture?.countBody) tapBody(gesture.countBody)
       if (tap && tool === 'split') splitAt(pointer)
+      if (tool === 'number' && event.type === 'pointerup') { if (gesture?.numDrag) { if (tap) selectNum(gesture.numDrag.stamp); else dropNum(gesture.numDrag.stamp, pointer) } else if (tap) placeNum(pointer) }
       if (tap && tool === 'face' && gesture && !gesture.onFace) placeFace(pointer)
       endDrag(event.type !== 'pointerup')
       if (gesture?.faceResize) commitResize()
@@ -2014,6 +2041,7 @@
   const TUNE = [523, 659, 784, 659, 587, 698, 784, 1047]
   let party = null
   function toggleParty() {
+    bgm?.duck(party ? 1 : .3)   // the party tune on top of the theme: the theme steps back while it plays
     if (party) { clearInterval(party.timer); party = null; $('musik').setAttribute('aria-pressed', 'false'); $('main-menu').setAttribute('aria-pressed', 'false'); notice('Musik berhenti'); return }
     let beat = 0
     party = { beats: 0, hopped: new Set(), timer: setInterval(() => {
@@ -2048,6 +2076,126 @@
     if (shapeChip) addFx('burst', shapeChip.x - 1, shapeChip.y, 2, 1)
     award('tantangan_pertama')
     $('challenge').hidden = true; $('tantang').setAttribute('aria-pressed', 'false')   // the next press offers the next card
+  }
+
+
+  // ---- v66.14 Angka: number tags (owner 2026-12-19 "button utk trigger ada angka bisa ditaruh di atas baloknya. Bisa
+  // ditaruh dimana aja"). A tag is a stamp { vector: 'num', n } on one cell. On a block it belongs to that block's
+  // group: it floats above the group, shows the group's size live (a split, a join or more blocks change it) and moves
+  // with it. On an empty cell it is free and shows its own n (0-100), set with the - and + of its handle. One tag per
+  // group is drawn; a dragged tag lands wherever the finger lets go.
+  let selectedNum = null, lastNum = 1, numRects = []
+  const groupAt = (x, y) => groups.find(cells => cells.some(cell => cell.x === x && cell.y === y))
+  function numInfo(stamp) {
+    const group = groupAt(stamp.x, stamp.y)
+    if (!group) return { live: false, n: stamp.n ?? 0, x: stamp.x + .5, y: stamp.y + .5, group: null }
+    const xs = group.map(c => c.x), ys = group.map(c => c.y)
+    return { live: true, n: group.length, x: (Math.min(...xs) + Math.max(...xs) + 1) / 2, y: Math.min(...ys) - .55, group }
+  }
+  function drawNums(now) {
+    numRects = []
+    const z = camera.zoom, shown = new Set(), drag = gesture?.numDrag
+    for (const stamp of state.stamps) {
+      if (stamp.vector !== 'num') continue
+      const info = numInfo(stamp)
+      if (info.group) { if (shown.has(info.group)) continue; shown.add(info.group) }
+      const size = Math.max(18, Math.min(64, z * .62)), text = String(info.n)
+      ctx.save()
+      ctx.font = '900 ' + size + 'px Nunito, system-ui, sans-serif'
+      const h = size * 1.3, w = Math.max(h, ctx.measureText(text).width + size * .8)
+      let cx = camera.x + info.x * z, cy = camera.y + info.y * z
+      if (drag?.stamp === stamp) { cx += drag.ox; cy += drag.oy }
+      const pop = born.has(stamp) ? Math.min(1, (now - born.get(stamp)) / POP_MS) : 1
+      const k = reduced() ? 1 : .6 + .4 * ease(pop)
+      ctx.globalAlpha = reduced() ? Math.max(.2, pop) : 1
+      ctx.translate(cx, cy); ctx.scale(k, k)
+      ctx.fillStyle = 'rgba(0, 0, 0, .18)'; ctx.beginPath(); ctx.roundRect(-w / 2, -h / 2 + 3, w, h, h / 2); ctx.fill()
+      ctx.fillStyle = info.live ? '#1e7a3c' : '#c2410c'   // green: follows a character; orange: free
+      ctx.beginPath(); ctx.roundRect(-w / 2, -h / 2, w, h, h / 2); ctx.fill()
+      ctx.fillStyle = '#fbf1dc'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'
+      ctx.fillText(text, 0, size * .06)
+      if (selectedNum === stamp) { ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 3; ctx.setLineDash([6, 4]); ctx.beginPath(); ctx.roundRect(-w / 2 - 5, -h / 2 - 5, w + 10, h + 10, h / 2 + 5); ctx.stroke() }
+      ctx.restore()
+      numRects.push({ stamp, n: info.n, live: info.live, x0: cx - w / 2, y0: cy - h / 2, x1: cx + w / 2, y1: cy + h / 2 })
+    }
+  }
+  function numAt(p) {   // the tag under the finger, 8 px of slack so a small tag is easy to grab
+    for (let i = numRects.length - 1; i >= 0; i--) {
+      const r = numRects[i]
+      if (p.x >= r.x0 - 8 && p.x <= r.x1 + 8 && p.y >= r.y0 - 8 && p.y <= r.y1 + 8) return r.stamp
+    }
+    return null
+  }
+  function tagOf(group, except) {
+    return group && state.stamps.find(stamp => stamp.vector === 'num' && stamp !== except && group.some(c => c.x === stamp.x && c.y === stamp.y))
+  }
+  function selectNum(stamp) {
+    selectedNum = stamp
+    const info = numInfo(stamp)
+    say('Angka ' + info.n)
+    render()
+  }
+  function placeNum(p) {
+    const c = cellAt(p), group = groupAt(c.x, c.y)
+    const own = tagOf(group)
+    if (own) return selectNum(own)
+    let x = c.x, y = c.y, n = lastNum
+    if (group) {   // the tag sits on the group's top cell, middle of that row: it rides with the top block
+      const top = Math.min(...group.map(k => k.y)), row = group.filter(k => k.y === top).sort((a, b) => a.x - b.x)
+      x = row[row.length >> 1].x; y = top; n = group.length
+    }
+    const placed = core.place(state, { key: 'num', vector: 'num', cells: [[0, 0]] }, x, y, 0, 0)
+    if (placed === state) { notice('Kertas sudah penuh'); return }
+    const tag = { ...placed.stamps.at(-1), n }
+    selectedNum = tag   // chosen before change(): change() draws, and the handle finds its tag in that drawing
+    born.set(tag, performance.now())   // drawNums: a pop with motion, a fade without
+    change({ stamps: placed.stamps.slice(0, -1).concat(tag), history: placed.history })   // one undo step
+    kick(POP_MS)
+    notice(group ? 'Angka ' + n + ' ikut tokohnya' : 'Angka ' + n + '. Ubah dengan tombol - dan +'); say('Angka ' + n)
+    tone(587)
+  }
+  function dropNum(stamp, p) {
+    const index = state.stamps.indexOf(stamp)
+    if (index < 0) return
+    const c = cellAt(p), group = groupAt(c.x, c.y), from = numInfo(stamp)
+    if (tagOf(group, stamp)) { notice('Tokoh ini sudah punya angka'); render(); return }
+    const tag = { ...stamp, x: c.x, y: c.y, n: group ? stamp.n : Math.min(100, from.n) }   // pulled off a character it keeps the number it showed
+    selectedNum = tag
+    change({ stamps: state.stamps.map((s, i) => i === index ? tag : s), history: state.history.concat([state.stamps]).slice(-100) })
+    const now = numInfo(tag)
+    notice(now.live ? 'Angka ' + now.n + ' ikut tokohnya' : 'Angka ' + now.n); tock(.8)
+  }
+  function numStep(delta) {
+    const index = state.stamps.indexOf(selectedNum)
+    if (index < 0 || numInfo(selectedNum).live) return
+    const n = Math.max(0, Math.min(100, (selectedNum.n ?? 0) + delta))
+    if (n === selectedNum.n) return
+    const next = core.patch(state, index, { n })
+    selectedNum = next.stamps[index]; lastNum = n
+    change(next)
+    say(String(n)); tone(delta > 0 ? 494 : 440)
+  }
+  function removeNum() {
+    const index = state.stamps.indexOf(selectedNum)
+    if (index < 0) return
+    selectedNum = null
+    change(core.removeAt(state, index))
+    tone(196); say('Angka dihapus.')
+  }
+  // the handle floats above the selected tag (below it when there is no room); - and + only for a free tag
+  function updateNumHandle() {
+    const handle = $('num-handle'), r = tool === 'number' && selectedNum && numRects.find(q => q.stamp === selectedNum)
+    if (!r || gesture?.numDrag) { if (!handle.hidden) handle.hidden = true; return }
+    if (handle.hidden) handle.hidden = false
+    const w = handle.offsetWidth || 220, h = handle.offsetHeight || 62
+    let ty = r.y0 - h - 10
+    if (ty < 4) ty = r.y1 + 10
+    ty = Math.max(4, Math.min(height - h - 4, ty))
+    const tx = Math.max(4, Math.min(width - w - 4, (r.x0 + r.x1) / 2 - w / 2))
+    handle.style.transform = 'translate(' + Math.round(tx) + 'px,' + Math.round(ty) + 'px)'
+    $('num-value').textContent = r.live ? r.n + ' (ikut tokoh)' : String(r.n)
+    $('num-less').disabled = r.live || r.n <= 0
+    $('num-more').disabled = r.live || r.n >= 100
   }
 
   // ---- PRD-88 phase 88-3: join and split (F3) ----------------------------------------------------------------
@@ -2721,6 +2869,11 @@
     $('pindah').onclick = () => { click(); setTool('move'); hint('move') }
     $('menara').onclick = () => { click(); setTool('tower'); hint('tower') }
     $('belah').onclick = () => { $('main-dialog').close(); setTool('split'); notice('Ketuk tokoh yang mau dibelah') }
+    $('musik-latar').onclick = () => { $('main-dialog').close(); toggleMusic() }
+    $('angka').onclick = () => { $('main-dialog').close(); setTool('number'); notice('Ketuk tokoh untuk angkanya, atau tempat kosong') }
+    $('num-less').onclick = () => numStep(-1)
+    $('num-more').onclick = () => numStep(1)
+    $('num-remove').onclick = () => removeNum()
     $('jatuh').onclick = dropAll
     $('main-menu').onclick = () => $('main-dialog').showModal()
     $('main-close').onclick = () => $('main-dialog').close()
@@ -2808,6 +2961,7 @@
   })
 
   globalThis.BengkelView = {   // PRD-88 test seams (N27 limbs, N33 counting, N34 shapes; 88a: color, paint for N1-N3)
+    bgm: () => bgm ? { ...bgm.state(), on: bgmOn } : null,   // v66.14 PRD-96
     color, paint, sliderHue, notice,
     limbs: () => living.map(body => ({ ...limbs(body), cells: body.cells.map(cell => [cell.x, cell.y]) })),
     counting: () => counting && { n: counting.n, shown: Math.min(counting.n, Math.floor((performance.now() - counting.t) / counting.step) + 1), said: counting.said },
@@ -2818,6 +2972,7 @@
   }
   globalThis.render_game_to_text = () => JSON.stringify({
     camera, cursor: cursor(), ghost: preview(), stamps: state.stamps, active: chosen()?.key,
+    nums: numRects.map(r => ({ n: r.n, live: r.live, x: Math.round((r.x0 + r.x1) / 2), y: Math.round((r.y0 + r.y1) / 2) })),   // v66.14 drawn tags, canvas px
     ...(() => {   // PRD-88 8.7: falling while any stamp is still in the air; landings so far on the last tap; stamps squashing now
       const at = performance.now() - (lastFall ? lastFall.t : 0), d = lastFall ? [...lastFall.dur.values()] : []
       return { falling: fall && d.some(ms => at < ms) ? 1 : 0, landings: d.filter(ms => at >= ms).length, squash: fall ? d.filter(ms => at >= ms && at < ms + SQUASH_MS).length : 0 }

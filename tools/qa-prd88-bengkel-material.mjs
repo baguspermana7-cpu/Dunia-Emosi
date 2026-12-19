@@ -59,7 +59,7 @@ async function tap(cx, cy) {
   await page.touchscreen.tap(r.left + camera.x + (cx + .5) * camera.zoom, r.top + camera.y + (cy + .5) * camera.zoom); await sleep(70)
 }
 async function press(selector) {
-  if (/^#(belah|musik|tantang)$/.test(selector) && !(await page.$eval('#main-dialog', d => d.open))) { await pressRaw('#main-menu'); await page.waitForFunction(() => document.getElementById('main-dialog').open); await sleep(150) }
+  if (/^#(belah|angka|musik|tantang)$/.test(selector) && !(await page.$eval('#main-dialog', d => d.open))) { await pressRaw('#main-menu'); await page.waitForFunction(() => document.getElementById('main-dialog').open); await sleep(150) }
   return pressRaw(selector)
 }
 async function pressRaw(selector) {
@@ -353,6 +353,44 @@ await law('N35c', 'Belah next to a neighbour: the square one cell from tower 3 s
   need(blocks.length === new Set(blocks).size, (blocks.length - new Set(blocks).size) + ' cells hold two blocks')
   if (process.env.QA_SHOTS) await page.screenshot({ path: path.join(shots, 'n35c-belah-row.png') })
   return '"' + text + '" -> ' + g + ', ' + blocks.length + ' blocks on ' + new Set(blocks).size + ' cells'
+})
+
+// v66.14, owner 2026-12-19: "Kasih button utk trigger ada angka bisa ditaruh di atas baloknya. Bisa ditaruh dimana aja."
+await law('N39', 'Angka: a tap on a tower puts its number above it, the number follows the tower (more blocks, Belah); a tap on empty paper puts a free number set by - and +; a drag moves it anywhere; undo and a reload keep it; handle >= 48 px', async () => {
+  await fresh()
+  const tags = async () => (await S()).nums
+  await press('#stamp'); await cells([[0, 0], [0, 1], [0, 2]])
+  await press('#angka')
+  need(await page.$eval('#angka', e => e.getAttribute('aria-pressed')) === 'true', 'Angka is not the pressed tool')
+  await tap(0, 1); await sleep(250)
+  let t = await tags()
+  const { camera } = await S(), towerTop = camera.y + 0 * camera.zoom
+  need(t.length === 1 && t[0].n === 3 && t[0].live && t[0].y < towerTop, 'tower 3: tags ' + JSON.stringify(t) + ' (tower top at ' + Math.round(towerTop) + ' px)')
+  await press('#stamp'); await tap(0, -1); await sleep(150)
+  t = await tags()
+  need(t.length === 1 && t[0].n === 4, 'after a 4th block: ' + JSON.stringify(t))
+  await press('#angka'); await tap(5, -2); await sleep(250)
+  const sizes = await page.$$eval('#num-handle button', bs => bs.map(b => { const r = b.getBoundingClientRect(); return Math.floor(Math.min(r.width, r.height)) }))
+  need(!(await page.$eval('#num-handle', e => e.hidden)) && Math.min(...sizes) >= 48, 'handle after a free tag: hidden or buttons ' + sizes)
+  const trail = [JSON.stringify(await tags())]
+  for (let i = 0; i < 2; i++) { await pressRaw('#num-more'); await sleep(150); trail.push(JSON.stringify(await tags())) }
+  t = await tags()
+  const free = t.find(q => !q.live)
+  need(free && free.n === 3, 'free tag after + + : ' + trail.join(' -> '))
+  await dragCells([5, -2], [3, 1]); await sleep(200)
+  const moved = (await S()).stamps.find(st => st.vector === 'num' && st.n === 3 && st.x === 3 && st.y === 1)
+  need(moved, 'the dragged tag is not on (3, 1): ' + JSON.stringify((await S()).stamps.filter(st => st.vector === 'num')))
+  await press('#belah'); await tap(0, 1); await sleep(250)
+  t = await tags()
+  need(t.some(q => q.live && q.n === 2) && t.length === 2, 'after Belah 4: ' + JSON.stringify(t))
+  await press('#undo'); await sleep(150)
+  t = await tags()
+  need(t.some(q => q.live && q.n === 4), 'undo after Belah: ' + JSON.stringify(t))
+  await page.reload(); await page.waitForFunction(() => globalThis.render_game_to_text && JSON.parse(render_game_to_text()).active); await sleep(300)
+  t = await tags()
+  need(t.length === 2 && t.some(q => q.live && q.n === 4) && t.some(q => !q.live && q.n === 3), 'after a reload: ' + JSON.stringify(t))
+  if (process.env.QA_SHOTS) { await press('#angka'); await tap(3, 1); await sleep(300); await page.screenshot({ path: path.join(shots, 'n39-angka.png') }) }
+  return 'tower 3 -> 3 above it, 4th block -> 4, free tag 1 -> 3 with + +, dragged to (3, 1), Belah -> 2, undo -> 4, reload keeps both; handle buttons ' + sizes.join('/') + ' px'
 })
 
 await law('N36', 'even/odd and party: a double tap on a 7-cell character -> "Ganjil, sisa 1", stamps unchanged; Musik plays 8 beats with every character hopping; reduced motion: no hop', async () => {

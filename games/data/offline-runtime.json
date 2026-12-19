@@ -6101,6 +6101,10 @@
    "games/vendor/sakuga/core.js?v={v}",
    "games/vfx-engine.js?v={v}",
    "games/vfx-poke.js?v={v}"
+  ],
+  "33": [
+   "assets/audio/bengkel-tema-1.mp3",
+   "assets/audio/bengkel-tema-2.mp3"
   ]
  }
 }

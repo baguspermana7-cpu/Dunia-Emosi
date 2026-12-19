@@ -7,18 +7,19 @@
 <title>Bengkel Balok</title>
 <link rel="icon" href="data:,">
 <link rel="manifest" href="../manifest.json">
-<link rel="stylesheet" href="../assets/fonts/fonts.css?v=v66.13-20261219a">
-<link rel="stylesheet" href="data/dunia-material.css?v=v66.13-20261219a">
-<link rel="stylesheet" href="bengkel-balok.css?v=v66.13-20261219a">
-<script src="data/speak.js?v=v66.13-20261219a"></script>
-<script src="data/freeze-watchdog.js?v=v66.13-20261219a"></script>
-<script defer src="data/save-engine.js?v=v66.13-20261219a"></script>
-<script defer src="data/bengkel-balok-core.js?v=v66.13-20261219a"></script>
-<script defer src="data/bengkel-faces.js?v=v66.13-20261219a"></script>
-<script defer src="bengkel-balok.js?v=v66.13-20261219a"></script>
-<script defer src="data/page-mute.js?v=v66.13-20261219a" data-native="#sound" data-own="#sound"></script>
-<script src="vendor/sakuga/core.js?v=v66.13-20261219a" defer></script>
-<script src="data/dunia-sakuga.js?v=v66.13-20261219a" defer></script>
+<link rel="stylesheet" href="../assets/fonts/fonts.css?v=v66.14-20261219a">
+<link rel="stylesheet" href="data/dunia-material.css?v=v66.14-20261219a">
+<link rel="stylesheet" href="bengkel-balok.css?v=v66.14-20261219a">
+<script src="data/speak.js?v=v66.14-20261219a"></script>
+<script src="data/freeze-watchdog.js?v=v66.14-20261219a"></script>
+<script defer src="data/save-engine.js?v=v66.14-20261219a"></script>
+<script defer src="data/bengkel-balok-core.js?v=v66.14-20261219a"></script>
+<script defer src="data/bengkel-faces.js?v=v66.14-20261219a"></script>
+<script src="dunia-music.js?v=v66.14-20261219a"></script>
+<script defer src="bengkel-balok.js?v=v66.14-20261219a"></script>
+<script defer src="data/page-mute.js?v=v66.14-20261219a" data-native="#sound" data-own="#sound"></script>
+<script src="vendor/sakuga/core.js?v=v66.14-20261219a" defer></script>
+<script src="data/dunia-sakuga.js?v=v66.14-20261219a" defer></script>
 </head>
 <body>
 <header>
@@ -105,6 +106,8 @@
   </div>
   <div class="main-items">
     <button id="belah" data-icon="split" aria-pressed="false"><span>Belah tokoh</span><small>Ketuk tokoh untuk membaginya dua</small></button>
+    <button id="musik-latar" data-icon="music" aria-pressed="true"><span>Musik latar</span><small>Dua lagu tema bergantian, pelan</small></button>
+    <button id="angka" data-icon="number" aria-pressed="false"><span>Angka</span><small>Taruh angka di atas tokoh atau di mana saja</small></button>
     <button id="musik" data-icon="music" aria-pressed="false"><span>Pesta musik</span><small>Semua tokoh melompat ikut lagu</small></button>
     <button id="tantang" data-icon="star" aria-pressed="false"><span>Tantangan</span><small>Buat bentuk yang diminta</small></button>
   </div>
@@ -191,6 +194,12 @@
   <button id="face-bigger" data-icon="plus" aria-label="Perbesar wajah" title="Perbesar wajah"></button>
   <button id="face-flip" data-icon="flip" aria-label="Balik wajah" title="Balik wajah kiri ke kanan"></button>
   <button id="face-remove" aria-label="Hapus wajah" title="Hapus wajah">Hapus</button>
+</div>
+<div id="num-handle" role="group" aria-label="Angka" hidden>
+  <button id="num-less" data-icon="minus" aria-label="Kurangi angka" title="Kurangi angka"></button>
+  <output id="num-value" aria-live="polite">1</output>
+  <button id="num-more" data-icon="plus" aria-label="Tambah angka" title="Tambah angka"></button>
+  <button id="num-remove" aria-label="Hapus angka" title="Hapus angka">Hapus</button>
 </div>
 </body>
 </html>

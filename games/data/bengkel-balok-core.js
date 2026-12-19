@@ -185,6 +185,7 @@
       (stamp.flip === undefined || typeof stamp.flip === 'boolean') &&   // PRD-85 mirrored face
       (stamp.scale === undefined || (typeof stamp.scale === 'number' && stamp.scale >= SCALE_MIN && stamp.scale <= SCALE_MAX)) &&
       (stamp.parts === undefined ? stamp.vector !== 'face-custom' : (stamp.vector === 'face-custom' && validParts(stamp.parts))) &&
+      (stamp.n === undefined ? stamp.vector !== 'num' : (stamp.vector === 'num' && integer(stamp.n, 0, 100))) &&   // v66.14 number tag
       Array.isArray(stamp.cells) && stamp.cells.length > 0 && stamp.cells.length <= 100 &&
       stamp.cells.every(cell => Array.isArray(cell) && cell.length === 2 &&
         cell.every(n => integer(n, -100, 100)))

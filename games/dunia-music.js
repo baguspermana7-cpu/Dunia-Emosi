@@ -3,9 +3,10 @@
  * Blippi's air race; 40-60 % volume; "loop deliver dengan sempurna").
  *
  *   var m = DuniaMusic.track(src, { vol: 0.5 })   // one per song
+ *   var m = DuniaMusic.track([srcA, srcB], { vol: 0.25 })   // two songs taking turns, A B A B ... (v66.14, Bengkel)
  *   m.want(bool)        // play / fade out (call it as often as you like; it is idempotent)
  *   m.duck(k)           // 0..1 multiplier (e.g. under a narrator's voice)
- *   m.state()           // { playing, vol, t }
+ *   m.state()           // { playing, vol, t, src }
  *
  * The files are prepared by tools/make-music-loop.py: the tail is crossfaded into the head, so the last sample flows
  * into the first. An <audio loop> still clicks or gaps at the wrap (decoder padding), so each track runs TWO players
@@ -21,7 +22,8 @@
   function track (src, o) {
     o = o || {}
     var A = [new Audio(), new Audio()], cur = 0, vol = 0, wantOn = false, duck = 1, xf = -1, base = o.vol == null ? 0.5 : o.vol
-    A.forEach(function (a) { a.preload = 'auto'; a.src = src; a.volume = 0 })
+    // two songs: each player holds one, so every hand-over at the end of a file switches song (one or two songs only)
+    A.forEach(function (a, i) { a.preload = 'auto'; a.src = Array.isArray(src) ? src[i % src.length] : src; a.volume = 0 })
     function play (a) { var p = a.play(); if (p && p.catch) p.catch(function () {}) }
     var T = {
       want: function (v) {
@@ -30,7 +32,7 @@
         wantOn = v
       },
       duck: function (k) { duck = Math.max(0, Math.min(1, k)) },
-      state: function () { return { playing: !A[cur].paused, vol: +vol.toFixed(2), t: +A[cur].currentTime.toFixed(1) } },
+      state: function () { return { playing: !A[cur].paused, vol: +vol.toFixed(2), t: +A[cur].currentTime.toFixed(1), src: A[cur].src.split('/').pop().split('?')[0] } },
       tick: function () {
         var on = wantOn && gesture && !D.hidden
         var target = on ? base * duck : 0

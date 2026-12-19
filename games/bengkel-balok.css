@@ -127,11 +127,11 @@ dialog::backdrop { background: rgba(33, 22, 17, .79); }
 .mix-preview-row { display: flex; align-items: center; gap: 12px; padding-top: 4px; }
 .mix-preview-row canvas { width: 88px; height: 88px; border: 2px solid var(--ink); border-radius: 12px; background: var(--paper); }
 #mix-place { min-width: 120px; background: var(--sun); }
-#face-handle { position: absolute; left: 0; top: 0; z-index: 4; display: flex; align-items: center; gap: 4px; padding: 4px; background: var(--card); border: 2px solid var(--ink); border-radius: 16px; box-shadow: 0 3px 0 var(--ink); transition: opacity .15s cubic-bezier(.23, 1, .32, 1); }
-#face-handle { flex-wrap: wrap; justify-content: center; max-width: calc(100% - 8px); }   /* PRD-85: with the flip button it is 284 px; on a narrow paper it wraps to two rows instead of spilling over a rail */
-#face-handle button { padding: 4px; }
-#face-handle #face-remove { padding: 4px 10px; font-size: 14px; }
-#face-size { min-width: 46px; text-align: center; font-size: 14px; font-variant-numeric: tabular-nums; }
+#face-handle, #num-handle { position: absolute; left: 0; top: 0; z-index: 4; display: flex; align-items: center; gap: 4px; padding: 4px; background: var(--card); border: 2px solid var(--ink); border-radius: 16px; box-shadow: 0 3px 0 var(--ink); transition: opacity .15s cubic-bezier(.23, 1, .32, 1); }
+#face-handle, #num-handle { flex-wrap: wrap; justify-content: center; max-width: calc(100% - 8px); }   /* PRD-85: with the flip button it is 284 px; on a narrow paper it wraps to two rows instead of spilling over a rail */
+#face-handle button, #num-handle button { padding: 4px; }
+#face-handle #face-remove, #num-handle #num-remove { padding: 4px 10px; font-size: 14px; }
+#face-size, #num-value { min-width: 46px; text-align: center; font-size: 14px; font-variant-numeric: tabular-nums; }
 /* the sheet fades and rises 150 ms on open and close (opacity + transform only) */
 #face-dialog { opacity: 0; transform: translateY(12px); transition: opacity .15s cubic-bezier(.23, 1, .32, 1), transform .15s cubic-bezier(.23, 1, .32, 1), overlay .15s allow-discrete, display .15s allow-discrete; }
 #face-dialog[open] { opacity: 1; transform: none; }
@@ -140,7 +140,7 @@ dialog::backdrop { background: rgba(33, 22, 17, .79); }
 @media (prefers-reduced-motion: reduce) {
   #face-dialog { transform: none; transition: opacity .08s linear, overlay .08s allow-discrete, display .08s allow-discrete; }
   @starting-style { #face-dialog[open] { transform: none; } }
-  #face-handle { transition: opacity .08s linear; }
+  #face-handle, #num-handle { transition: opacity .08s linear; }
 }
 @media (max-width: 429px) {
   .rail { gap: 4px; padding: 6px; }   /* PRD-85: 8 tools still fit one column of the short upright-phone bench (Jatuhkan sits in the right rail, PRD-86) */
@@ -238,7 +238,7 @@ button[aria-pressed="true"]:active { box-shadow: inset 0 1px 0 rgba(255, 236, 19
   background: var(--bb-nail) 0 0 / 8px 8px no-repeat border-box, var(--bb-nail) 100% 0 / 8px 8px no-repeat border-box, var(--bb-nail) 0 100% / 8px 8px no-repeat border-box, var(--bb-bevel-wood) border-box;
   -webkit-mask: linear-gradient(black 0 0) border-box, linear-gradient(black 0 0) padding-box; -webkit-mask-composite: xor; mask: linear-gradient(black 0 0) border-box exclude, linear-gradient(black 0 0) padding-box; }
 .workspace::before { content: ''; position: absolute; inset: var(--bb-frame-paper); z-index: 1; pointer-events: none; box-shadow: var(--bb-paper-shade); border-radius: 2px; }
-.readout, #notice, .play-fab, #face-handle { z-index: 2; }
+.readout, #notice, .play-fab, #face-handle, #num-handle { z-index: 2; }
 .pots button:active:not(:disabled) { box-shadow: 0 1px 0 var(--pot-2); }   /* a pot keeps its own colour lip when pressed */
 .readout { border: 2px solid transparent; background: var(--bb-plate) padding-box, var(--gc-bevel-bronze) border-box; color: var(--gc-cream); box-shadow: var(--gc-emboss-dark); top: 10px; left: 10px; }
 .readout span { color: var(--gc-mute); opacity: 1; }
@@ -337,8 +337,8 @@ dialog { border: 4px solid transparent; border-radius: 18px; color: var(--bb-ink
 @media (max-width: 520px) { .karya-cards { grid-template-columns: 1fr; } .karya-card { grid-template-columns: 120px 1fr; justify-items: start; align-items: center; min-height: 0; } .karya-card canvas { grid-row: span 2; width: 120px; } }
 @media (prefers-reduced-motion: reduce) { .karya-card.shine::after { animation: none; } }
 /* PRD-88 7.10: the face size handle is a lacquer plate in bronze; its size reads as a gold badge */
-#face-handle { border-color: transparent; background: var(--bb-plate) padding-box, var(--gc-bevel-bronze) border-box; box-shadow: var(--gc-emboss-dark), 0 4px 0 var(--gc-bronze-4); }
-#face-size { min-width: 52px; height: 28px; display: inline-grid; place-items: center; border-radius: 14px; background: var(--gc-bevel-gold); color: var(--gc-ink); font-weight: 800;
+#face-handle, #num-handle { border-color: transparent; background: var(--bb-plate) padding-box, var(--gc-bevel-bronze) border-box; box-shadow: var(--gc-emboss-dark), 0 4px 0 var(--gc-bronze-4); }
+#face-size, #num-value { min-width: 52px; height: 28px; display: inline-grid; place-items: center; border-radius: 14px; background: var(--gc-bevel-gold); color: var(--gc-ink); font-weight: 800;
   box-shadow: inset 0 0 0 1px var(--gc-gold-4); }
 /* chosen items inside the dialogs wear the same gold as a chosen tool, with dark ink day and night (night ink on gold
    was 2.91, N8d) */
