@@ -496,7 +496,53 @@
     }
   }
 
+  // ---- picture faces (owner's sheets, 2026-12-19): versions B and C, cut by tools/bengkel-faces/, drawn from two
+  // lossless atlases so every colour is the sheet's own. Each one lives: the lids close over the eyes (the lid is the
+  // eye's own frame colour), the pupils glance as far as the white allows, the mouth stretches down when it talks.
+  // The number is the face's name in the sheet; it is shown in the picker and never drawn on a block.
+  const PIC = globalThis.BengkelPicFaces || { atlas: {}, faces: [] }
+  const picById = new Map(PIC.faces.map(row => [row[0], row]))
+  const picAtlas = {}
+  const picLabel = id => id.slice(1)
+  function atlasFor(id) {
+    const key = id[0]
+    let img = picAtlas[key]
+    if (!img && PIC.atlas[key]) {
+      img = picAtlas[key] = new Image()
+      img.decoding = 'async'
+      img.onload = () => { render(); if (faceDialog.open && !$('face-presets').hidden) facePresets() }   // thumbs drawn before it came
+      img.src = PIC.atlas[key]
+    }
+    return img && img.complete && img.naturalWidth ? img : null
+  }
+  function drawPicFace(g, id, a) {
+    const row = picById.get(id), img = row && atlasFor(id)
+    if (!img) return
+    const [, , w, h, bx, by, mouth, eyes] = row
+    const k = .98 / Math.max(w, h)
+    const lid = a.mood === 'sleepy' ? Math.max(.45, (1 - a.blink) / .9) : Math.min(1, Math.max(0, (1 - a.blink) / .9))
+    const look = Math.max(-1, Math.min(1, (drawFace.look?.[0] ?? 0) + a.pupil * .85))
+    const open = a.mood === 'surprised' ? .6 : a.mood === 'happy' ? Math.max(a.open, .3) : a.open
+    g.save()
+    g.translate(.5 - w * k / 2, .5 - h * k / 2)
+    g.scale(k, k)
+    g.imageSmoothingEnabled = true
+    g.imageSmoothingQuality = 'high'
+    g.drawImage(img, bx, by, w, h, 0, 0, w, h)
+    if (mouth && open > .01) {
+      const [x, y, mw, mh, ax, ay] = mouth
+      g.drawImage(img, ax, ay, mw, mh, x, y, mw, mh * (1 + .45 * Math.min(1, open)))   // from its top edge, so it covers itself
+    }
+    for (const e of eyes) {
+      const [px, py, pw, ph, pax, pay, lx, ly, lw, lh, lax, lay, room] = e
+      if (room > 0) g.drawImage(img, pax, pay, pw, ph, px + look * room, py, pw, ph)
+      if (lid > .02) { const cut = Math.max(1, lh * lid); g.drawImage(img, lax, lay, lw, cut, lx, ly, lw, cut) }
+    }
+    g.restore()
+  }
+
   function drawFaceParts(g, p, a) {
+    if (p.pic) { drawPicFace(g, p.pic, a); return }
     const look = [Math.max(-1, Math.min(1, (drawFace.look?.[0] ?? 0) + a.pupil * .7)), drawFace.look?.[1] ?? 0]
     g.lineCap = g.lineJoin = 'round'
     const cheek = p.cheek || 'blush'   // a face saved before PRD-88 has no cheek part and keeps its blush
@@ -1334,7 +1380,7 @@
   }
   // PRD-84: a polite live region for screen readers, apart from the visible notice (what a face just did)
   function say(message) { $('announce').textContent = message }
-  const partWords = parts => 'mata ' + PART_NAMES.eye[parts.eye].toLowerCase() + ', mulut ' + PART_NAMES.mouth[parts.mouth].toLowerCase() +
+  const partWords = parts => parts.pic ? 'gambar versi ' + parts.pic[0] + ' nomor ' + picLabel(parts.pic) : 'mata ' + PART_NAMES.eye[parts.eye].toLowerCase() + ', mulut ' + PART_NAMES.mouth[parts.mouth].toLowerCase() +
     (parts.brow && parts.brow !== 'none' ? ', alis ' + PART_NAMES.brow[parts.brow].toLowerCase() : '') +
     (parts.topper && parts.topper !== 'none' ? ', ' + PART_NAMES.topper[parts.topper].toLowerCase() : '') +
     (parts.cheek && parts.cheek !== 'blush' && parts.cheek !== 'none' ? ', ' + PART_NAMES.cheek[parts.cheek].toLowerCase() : '')
@@ -2215,13 +2261,45 @@
     if (!hint('face')) notice('Ketuk balok untuk menempelkan wajah')
   }
 
+  // the sheet of ready faces: version A (the 72 drawn faces), B and C (the owner's picture sheets), shown 25 numbers at a
+  // time; the number in each card is the face's number on its sheet
+  const FACE_RANGES = [[1, 25], [26, 50], [51, 75], [76, 100]]
+  let faceVersion = 'A', faceRange = 0
+  const picFaces = version => PIC.faces.filter(row => row[0][0] === version).map(row => ({
+    n: row[1], label: picLabel(row[0]), name: version + ' ' + picLabel(row[0]),
+    parts: { eye: 'round', mouth: 'smile', brow: 'none', topper: 'none', cheek: 'none', pic: row[0] }
+  }))
+  const versionFaces = version => version === 'A' ? FACE_PRESETS.map((face, i) => ({ ...face, n: i + 1, label: String(i + 1) })) : picFaces(version)
+  function faceFilters() {
+    for (const button of document.querySelectorAll('#face-version button')) button.setAttribute('aria-pressed', button.dataset.v === faceVersion)
+    const all = versionFaces(faceVersion)
+    document.querySelectorAll('#face-range button').forEach((button, i) => {
+      const [lo, hi] = FACE_RANGES[i]
+      button.setAttribute('aria-pressed', i === faceRange)
+      button.disabled = !all.some(face => face.n >= lo && face.n <= hi)
+    })
+  }
+  function setFaceFilter(version, range) {
+    faceVersion = version
+    const all = versionFaces(version), [lo, hi] = FACE_RANGES[range]
+    faceRange = all.some(face => face.n >= lo && face.n <= hi) ? range : 0
+    click()
+    facePresets()
+    $('face-presets').scrollTop = 0
+  }
   function facePresets() {
-    $('face-presets').replaceChildren(...FACE_PRESETS.map(face => {
-      const button = document.createElement('button'), name = document.createElement('span')
+    faceFilters()
+    const [lo, hi] = FACE_RANGES[faceRange]
+    $('face-presets').replaceChildren(...versionFaces(faceVersion).filter(face => face.n >= lo && face.n <= hi).map(face => {
+      const button = document.createElement('button'), name = document.createElement('span'), no = document.createElement('b')
       button.type = 'button'
-      button.setAttribute('aria-label', 'Wajah ' + face.name.toLowerCase())
-      name.textContent = face.name
-      button.append(faceThumb(face.parts, 120, 92), name)
+      button.dataset.face = faceVersion + face.label
+      button.setAttribute('aria-label', faceVersion === 'A' ? 'Wajah ' + face.name.toLowerCase() : 'Wajah versi ' + faceVersion + ' nomor ' + face.label)
+      no.className = 'face-no'
+      no.textContent = face.label
+      name.textContent = faceVersion === 'A' ? face.name : ''
+      button.append(no, faceThumb(face.parts, 120, 92))
+      if (faceVersion === 'A') button.append(name)
       button.onclick = () => { if (performance.now() - dragEnded < 400) return; pickFace(face) }   // a drop is not also a tap
       button.addEventListener('pointerdown', event => beginSheetDrag(event, face, button))
       return button
@@ -2324,6 +2402,7 @@
       $(id).setAttribute('tabindex', on ? '0' : '-1')
       $(panel).hidden = !on
     }
+    $('face-filter').hidden = name !== 'presets'
     if (name === 'mix') faceMix()
     else facePresets()
   }
@@ -2594,6 +2673,8 @@
     $('wajah').onclick = () => { click(); if (tool === 'face' || !pendingFace) openFaces(); else setTool('face') }
     $('face-close').onclick = () => faceDialog.close()
     $('face-tab-presets').onclick = () => faceTab('presets')
+    for (const button of document.querySelectorAll('#face-version button')) button.onclick = () => setFaceFilter(button.dataset.v, faceRange)
+    document.querySelectorAll('#face-range button').forEach((button, i) => { button.onclick = () => setFaceFilter(faceVersion, i) })
     $('face-tab-mix').onclick = () => faceTab('mix')
     $('face-tab-presets').addEventListener('keydown', faceTabKey)
     $('face-tab-mix').addEventListener('keydown', faceTabKey)

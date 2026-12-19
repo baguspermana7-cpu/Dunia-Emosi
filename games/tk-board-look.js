@@ -5,7 +5,9 @@
  *    foam rings round rocks and ripple rings under the vessel, water glints, cloud shadows and a glint sweep, a
  *    sea-cliff (or hull) skirt under the board, and now and then a fish jump, a dolphin or gulls.
  *  - background (#tkb-bg, first child of the .tkg root, under every panel): the scene painting breathes, two cloud
- *    bands drift, a ray fan sways, themed particles drift, a far flyer crosses.
+ *    bands drift, a ray fan sways, themed particles drift, a far flyer crosses. PRD-90 (v66.8): where the painting
+ *    has a spot in games/data/flow-spots.js its own water moves too (DuniaFlow inside .tkb-paint, so it breathes with
+ *    the painting; held while the board is paused; destroyed with the board). A moving sea replaces the CSS glints.
  *  - sounds (WebAudio synth, quiet, rate limited): gulls, soft waves, a buoy bell, a ship horn on the goal. Mute =
  *    the game's own rule: the global 'dunia-emosi-sound' key and the G30 speaker (#sndfab / #btn-sound aria-pressed).
  *    No AudioContext is made before the child's first touch.
@@ -61,6 +63,7 @@
   var root = null, board = null, T = 0, theme = 'coast', sea = true, RM = OSRM, won = false, gapT = 0, gapB = 0
   var bg = null, ground = null, amb = null, skirt = null, obs = [], ticker = 0, flyT = 0, paused = null, openAt = 0
   var nextWave = 0, nextGull = 0, nextBell = 0, nextActor = 0
+  var flow = null, flowKey = '', flowSea = false
   var log = []
 
   function attach (r) {
@@ -88,6 +91,7 @@
   }
   function detach () {
     obs.forEach(function (o) { o.disconnect() }); obs = []
+    dropFlow(); flowKey = ''
     if (root) { root.classList.remove('tkb-on', 'tkb-pause', 'tkb-rm'); root.removeAttribute('data-tkb-sea') }
     root = board = bg = ground = amb = skirt = null; paused = null
   }
@@ -104,14 +108,29 @@
     if (!bg) return
     var b = root.style.background || '', paint = bg.querySelector('.tkb-paint')
     if (paint.__b !== b) { paint.__b = b; paint.style.background = b }
+    var hadSea = flowSea; syncFlow(paint, b)
     var t = themeOf(b)
-    if (t !== theme || !bg.getAttribute('data-tkb')) { theme = t; bg.setAttribute('data-tkb', t); root.setAttribute('data-tkb-th', t); particles() }
+    if (t !== theme || !bg.getAttribute('data-tkb') || hadSea !== flowSea) { theme = t; bg.setAttribute('data-tkb', t); root.setAttribute('data-tkb-th', t); particles() }
   }
+  // the painting's water: the spot table is keyed by the library picture in the painting's url (-land / -port)
+  function syncFlow (paint, b) {
+    var m = /url\(["']?([^"')]*tk-scene\/([a-z0-9-]+?-(?:land|port))\.(?:webp|png|jpe?g)[^"')]*)["']?\)/.exec(dec(b)), key = m ? 'tk-scene/' + m[2] : ''
+    if (key === flowKey) return   // tried once per picture (no retry loop when WebGL is missing)
+    dropFlow(); flowKey = key
+    var sp = key && W.DuniaFlowSpots && W.DuniaFlowSpots[key]
+    if (!sp || !W.DuniaFlow) return
+    var sea = sp.spots.some(function (x) { return x.kind === 'sea' })
+    try { flow = W.DuniaFlow.mount(paint, { spots: sp.spots, img: sp.img, pos: 'bottom', mask: sea ? m[1] : null, z: 0 }) } catch (e) { flow = null }
+    flowSea = !!flow && sea
+    if (flow && paused) flow.hold(true)
+  }
+  function dropFlow () { if (flow) { try { flow.destroy() } catch (e) {} } flow = null; flowSea = false }
   function particles () {
     var box = bg.querySelector('.tkb-parts'); box.innerHTML = ''
     if (RM) return
     ;(RECIPE[theme] || RECIPE.coast).forEach(function (r) {
       for (var i = 0; i < r[1]; i++) {
+        if (r[0] === 'glint' && flowSea) return   // the moving sea has its own glints
         var p = node('i', 'tkb-p tkb-anim tkb-' + r[0]), s = p.style, d
         if (r[0] === 'glint') { d = rnd(1.8, 3.6); s.left = rnd(3, 97) + '%'; s.top = rnd(56, 92) + '%'; s.setProperty('--sz', rnd(10, 18).toFixed(0) + 'px') }
         else if (r[0] === 'star') { d = rnd(2.4, 5); s.left = rnd(2, 98) + '%'; s.top = rnd(6, 44) + '%'; s.setProperty('--sz', rnd(2, 4.5).toFixed(1) + 'px') }
@@ -265,6 +284,7 @@
     if (!root) return
     var p = !running(); if (p === paused) return
     paused = p; root.classList.toggle('tkb-pause', p)
+    if (flow) flow.hold(p)
     if (amb && W.Animation) [].forEach.call(amb.children, function (e) { (e.getAnimations ? e.getAnimations() : []).forEach(function (a) { p ? a.pause() : a.play() }) })
   }
   function onRoot (ms) {
@@ -375,6 +395,7 @@
   W.TKBoardLook = {
     LOOK: LOOK, themeOf: themeOf, voice: voice, log: log, actor: function () { actor() }, fly: fly, soundOn: soundOn,
     apply: function () { var r = root; detach(); if (r && r.isConnected) attach(r); else scan() },
-    state: function () { return { on: !!root, tile: T, theme: theme, sea: sea, rm: RM, paused: !!paused, gap: [Math.round(gapT), Math.round(gapB)], won: won, parts: bg ? bg.querySelectorAll('.tkb-p').length : 0 } }
+    state: function () { return { on: !!root, tile: T, theme: theme, sea: sea, rm: RM, paused: !!paused, gap: [Math.round(gapT), Math.round(gapB)], won: won, parts: bg ? bg.querySelectorAll('.tkb-p').length : 0, flow: flow ? flowKey : '' } },
+    flow: function () { return flow }
   }
 })(window, document)

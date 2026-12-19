@@ -167,11 +167,14 @@
   }
 
   const integer = (n, min, max) => Number.isInteger(n) && n >= min && n <= max
+  // a picture face from the owner's sheets (games/data/bengkel-faces.js): version B or C, number 1-100, a or b in a G cell
+  const validPic = pic => typeof pic === 'string' && /^[BC](?:100|[1-9][0-9]?)[ab]?$/.test(pic)
   function validParts(parts) {
     return !!parts && typeof parts === 'object' && !Array.isArray(parts) &&
       FACE_PARTS.eye.includes(parts.eye) && FACE_PARTS.mouth.includes(parts.mouth) &&
       FACE_PARTS.brow.includes(parts.brow ?? 'none') && FACE_PARTS.topper.includes(parts.topper ?? 'none') && FACE_PARTS.cheek.includes(parts.cheek ?? 'blush') &&
-      Object.keys(parts).every(key => key in FACE_PARTS)
+      (parts.pic === undefined || validPic(parts.pic)) &&
+      Object.keys(parts).every(key => key in FACE_PARTS || key === 'pic')
   }
   function validStamp(stamp) {
     return stamp && typeof stamp.key === 'string' && /^[a-z0-9-]{1,64}$/.test(stamp.key) &&
@@ -201,7 +204,7 @@
   }
 
   return { create, place, hit, erase, clear, undo, merge, occupied, groups,
-    FACE_PARTS, SCALE_MIN, SCALE_MAX, GROUND_Y, settle, clampScale, validParts, hitBlock, attached, move, patch, patchLive, removeAt,
+    FACE_PARTS, SCALE_MIN, SCALE_MAX, GROUND_Y, settle, clampScale, validParts, validPic, hitBlock, attached, move, patch, patchLive, removeAt,
     count: state => occupied(state).size,
     serialise: state => JSON.stringify({ v: 1, stamps: state.stamps }), restore }
 })

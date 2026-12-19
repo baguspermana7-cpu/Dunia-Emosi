@@ -20,6 +20,11 @@
 //                     picture's posts and hulls stay unlit (mask), glints gather in the sun's column, no violet, cheap,
 //                     one still frame on reduced motion; in the game inside the sky layer under every button, a turn
 //                     of the screen swaps picture and sea, without WebGL the picture alone and no error
+//   W14 Timmy Kapal play screen (phase 5b): one flow canvas inside the breathing painting where the painting has a
+//                     spot, none where it has not; every tk-scene spot entry is mounted on some board and every spot
+//                     shows >= 15 % clear of the board and panels at 1280x800, 390x844 or 800x1280 (the jungle falls,
+//                     0 % at all three, and the landscape island-cliff bay, 10 %, were dropped); a moving sea replaces the css glints; held under a question;
+//                     no canvas left behind after 10 boards; without WebGL the css glints come back, no error
 //   W1 runs on EVERY picture in flow-spots.js (the first version only read the two Mojo fixtures, so the gym spots
 //   were never checked); W2-W8 run on the two Mojo fixtures and the lava picture (lavafall: no bow, so no 'prism')
 // Usage: QA_BASE=http://127.0.0.1:8089 node tools/qa-prd90-flow.mjs [shotsDir]
@@ -368,6 +373,95 @@ try {
       ok(!l.cv && l.n === 0 && l.pic === 'land' && errors.length === 0, `W13 Timmy Kapal home without WebGL: sea canvas ${l.cv}, the picture alone (${l.pic}), page errors ${errors.length}`)
     }
     await page.close()
+  }
+  // W14 Timmy Kapal's play screen (phase 5b, v66.8): the painting's water moves under the board, where it is SEEN
+  {
+    const W14 = [['kontiki'], ['calypso'], ['vasa'], ['nautilus'], ['mayflower'], ['cuttysark'], ['missouri'], ['britannic']]
+    const vis = {}, mounted = new Set(); let bad = [], glint = [], keep = [], noSpot = null
+    for (const [w, h] of [[1280, 800], [390, 844], [800, 1280]]) {
+      const page = await b.newPage(), errors = []; page.on('pageerror', e => errors.push(e.message))
+      await page.setViewport({ width: w, height: h })
+      await page.evaluateOnNewDocument(() => { try { localStorage.setItem('dunia-active-slot', '0') } catch (e) {} })
+      await page.goto(BASE + '/games/timmy-kapal.html', { waitUntil: 'domcontentloaded', timeout: 60000 })
+      await page.waitForFunction(() => window.__tk && window.TKBoardLook, { timeout: 20000 }); await sleep(800)
+      await page.evaluate(() => { __tk.unlockAll(); __tk.fast(true) })
+      for (const [wid, chapScene] of W14) {
+        // the world's first grid level; for a chapter world, the first grid step played in that scene
+        const go = await page.evaluate((id, sc) => { const L = TKWorlds.get(id).levels
+          if (!sc) { const k = L.findIndex(l => l.type === 'grid'); if (k < 0) return 'none'; __tk.start(id, k); return 'level ' + k }
+          for (let n = 0; n < L.length; n++) { const st = L[n].steps || []; for (let i = 0; i < st.length; i++) if (st[i].type === 'grid' && (st[i].scene || L[n].scene) === sc) { __tk.chapter(n + 1, i, id); return 'chapter ' + (n + 1) + ' step ' + i } }
+          return 'none' }, wid, chapScene)
+        await page.waitForFunction(() => document.querySelector('.tkg.tkb-on .tkb-paint'), { timeout: 10000 }).catch(() => {}); await sleep(1800)
+        const r = await page.evaluate(() => {
+          const st = TKBoardLook.state(), root = document.querySelector('.tkg.tkb-on'); if (!root) return null
+          const bg = root.querySelector('.tkb-bg'), paint = bg.querySelector('.tkb-paint'), cv = paint.querySelectorAll('canvas.dflow'), f = TKBoardLook.flow()
+          const glints = bg.querySelectorAll('.tkb-glint').length, pic = (getComputedStyle(paint).backgroundImage.match(/tk-scene\/([a-z0-9-]+)/) || [])[1]
+          if (!st.flow) return { key: '', pic, cv: cv.length, glints, parts: st.parts }
+          const b = root.getBoundingClientRect(), sp = DuniaFlowSpots[st.flow]
+          const s = Math.max(b.width / sp.img[0], b.height / sp.img[1]), ox = b.left + (b.width - sp.img[0] * s) / 2, oy = b.top + b.height - sp.img[1] * s
+          const alpha = c => { const m = c.match(/rgba?\(([^)]+)\)/); if (!m) return 0; const v = m[1].split(',').map(Number); return v.length > 3 ? v[3] : 1 }
+          // a point is seen when what lies over the painting there is (nearly) transparent: panels, glass, art cover it
+          const seen = (x, y) => { if (x < 0 || y < 0 || x >= innerWidth || y >= innerHeight) return 0; let cover = 0
+            for (const e of document.elementsFromPoint(x, y)) { if (e === root || bg.contains(e)) break
+              const cs = getComputedStyle(e); if (cs.visibility === 'hidden' || +cs.opacity === 0) continue
+              if (e.tagName === 'IMG' || e.tagName === 'CANVAS' || e.closest('svg') || cs.backgroundImage !== 'none') { cover = 1; break }
+              cover = 1 - (1 - cover) * (1 - alpha(cs.backgroundColor)); if (cover > 0.9) break }
+            return cover < 0.2 ? 1 : 0 }
+          const L = (a, c, t) => [a[0] + (c[0] - a[0]) * t, a[1] + (c[1] - a[1]) * t]
+          const share = sp.spots.map(q => { let n = 0, v = 0
+            for (let j = 0; j < 10; j++) for (let i = 0; i < 10; i++) { const u = (i + 0.5) / 10, t = (j + 0.5) / 10
+              const P = q.kind === 'sea' ? L(L(q.quad[0], q.quad[1], u), L(q.quad[3], q.quad[2], u), t) : q.kind === 'caustics' ? [u, 0.45 + t * 0.55]
+                : [L([q.top[0], q.top[2]], [q.bottom[0], q.bottom[2]], t)[0] + (L([q.top[1], 0], [q.bottom[1], 0], t)[0] - L([q.top[0], 0], [q.bottom[0], 0], t)[0]) * u, q.top[2] + (q.bottom[2] - q.top[2]) * t]
+              n++; v += seen(ox + P[0] * sp.img[0] * s, oy + P[1] * sp.img[1] * s) }
+            return +(v / n).toFixed(2) })
+          return { key: st.flow, pic, cv: cv.length, pe: cv[0] ? getComputedStyle(cv[0]).pointerEvents : null, running: f ? f.state().running : false,
+            sea: sp.spots.some(q => q.kind === 'sea'), glints, parts: st.parts, share }
+        })
+        const tag = `${w}x${h} ${wid} (${go})`
+        if (!r) { bad.push(tag + ': no board'); continue }
+        if (!r.key) { if (wid === 'britannic' && w === 1280) noSpot = r; if (r.cv) bad.push(tag + ': a canvas with no spot'); continue }
+        mounted.add(r.key); (vis[r.key] = vis[r.key] || []).push(r.share)
+        if (r.cv !== 1 || r.pe !== 'none' || !r.running || r.key !== 'tk-scene/' + r.pic) bad.push(`${tag}: ${r.key} canvases ${r.cv}, taps ${r.pe}, running ${r.running}, picture ${r.pic}`)
+        if (r.sea && r.glints) glint.push(`${tag}: ${r.glints} css glints over a moving sea`)
+        if (r.key === 'tk-scene/underwater-land' && !r.parts) keep.push(`${tag}: no bubbles`)
+      }
+      if (w === 1280) {
+        // held while the board pauses (a question opens: tkg--ask), runs on after; then no canvas is left behind
+        await page.evaluate(() => { const k = TKWorlds.get('kontiki').levels.findIndex(l => l.type === 'grid'); __tk.start('kontiki', k) })
+        await page.waitForFunction(() => TKBoardLook.flow() && TKBoardLook.flow().state().frames > 3, { timeout: 10000 }).catch(() => {})
+        await page.evaluate(() => document.querySelector('.tkg.tkb-on').classList.add('tkg--ask')); await sleep(1200)
+        const h0 = await page.evaluate(() => TKBoardLook.flow().state()); await sleep(700); const h1 = await page.evaluate(() => TKBoardLook.flow().state())
+        await page.evaluate(() => document.querySelector('.tkg.tkb-on').classList.remove('tkg--ask')); await sleep(1200)
+        const h2 = await page.evaluate(() => TKBoardLook.flow().state())
+        ok(!h0.running && h1.frames === h0.frames && h2.running && h2.frames > h1.frames, `W14 held under a question: running ${h0.running}, frames ${h0.frames} -> ${h1.frames} in 0.7 s; after it: running ${h2.running}, frames ${h2.frames}`)
+        const left = await page.evaluate(() => document.querySelectorAll('canvas.dflow').length)
+        ok(left <= 2 && errors.length === 0, `W14 after ${W14.length + 1} boards: canvases in the page ${left} (the home sea + this board), page errors ${errors.length} ${errors.slice(0, 2).join(' | ')}`)
+        if (SHOTS) await page.screenshot({ path: `${SHOTS}/90-tk-play-kontiki-1280x800.png` })
+      }
+      await page.close()
+    }
+    const tkKeys = await (async () => { const { page } = await harness('mojo-bg/waterfall-land', '390x844'); const k = await page.evaluate(() => Object.keys(DuniaFlowSpots).filter(x => /^tk-scene\//.test(x) && !/sunset-port/.test(x))); await page.close(); return k })()
+    // sunset-port is the home picture (W13): no grid board plays in 'harbor-dawn' (counted in tk-worlds.js), so it is
+    // not asked of the play screen
+    const unused = tkKeys.filter(k => !mounted.has(k))
+    ok(bad.length === 0 && unused.length === 0, `W14 every board with a spot shows one flow canvas inside the painting (taps pass, running, the painting's own picture); every tk-scene spot entry is mounted on some play screen: ${[...mounted].length} keys${unused.length ? ', NEVER mounted: ' + unused.join(' ') : ''}${bad.length ? ' | ' + bad.join(' | ') : ''}`)
+    const low = Object.keys(vis).flatMap(k => vis[k][0].map((_, i) => [k, i, Math.max(...vis[k].map(a => a[i]))]).filter(x => x[2] < 0.15))
+    ok(low.length === 0, `W14 every spot is seen: its best share clear of the board and panels over 1280x800, 390x844, 800x1280 is >= 15 %: ${Object.keys(vis).map(k => k.slice(9) + ' ' + vis[k][0].map((_, i) => Math.max(...vis[k].map(a => a[i]))).join('/')).join(', ')}${low.length ? ' | TOO HIDDEN: ' + low.map(x => x[0] + '#' + x[1] + ' ' + x[2]).join(', ') : ''}`)
+    ok(glint.length === 0 && keep.length === 0, `W14 a moving sea replaces the css glints; underwater keeps its bubbles${glint.concat(keep).length ? ': ' + glint.concat(keep).join(' | ') : ''}`)
+    ok(noSpot && noSpot.cv === 0 && !noSpot.key, `W14 a painting with no spot (Britannic, ${noSpot && noSpot.pic}) gets no flow canvas: ${noSpot && noSpot.cv}`)
+    // without WebGL: the board and its css life only, no error, the css glints come back
+    {
+      const page = await b.newPage(), errors = []; page.on('pageerror', e => errors.push(e.message))
+      await page.setViewport({ width: 1280, height: 800 })
+      await page.evaluateOnNewDocument(() => { try { localStorage.setItem('dunia-active-slot', '0') } catch (e) {}
+        const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (k) { return /webgl/.test(k) && this.className === 'dflow' ? null : g.apply(this, arguments) } })
+      await page.goto(BASE + '/games/timmy-kapal.html', { waitUntil: 'domcontentloaded', timeout: 60000 })
+      await page.waitForFunction(() => window.__tk && window.TKBoardLook, { timeout: 20000 }); await sleep(800)
+      await page.evaluate(() => { __tk.unlockAll(); __tk.fast(true); __tk.start('calypso', TKWorlds.get('calypso').levels.findIndex(l => l.type === 'grid')) }); await sleep(2500)
+      const r = await page.evaluate(() => ({ cv: document.querySelectorAll('.tkb-paint canvas').length, flow: TKBoardLook.state().flow, glints: document.querySelectorAll('.tkb-bg .tkb-glint').length }))
+      ok(r.cv === 0 && !r.flow && r.glints > 0 && errors.length === 0, `W14 without WebGL: flow canvases ${r.cv}, css glints back ${r.glints}, page errors ${errors.length}`)
+      await page.close()
+    }
   }
   // W9 no WebGL
   {

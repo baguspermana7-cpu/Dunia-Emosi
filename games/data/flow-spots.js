@@ -74,6 +74,25 @@
     'tk-scene/sunset-port-port': { img: [870, 2000], spots: [
       { kind: 'sea', quad: [[0.38, 0.558], [1.0, 0.55], [1.0, 0.685], [0.38, 0.585]], sun: 0.775 }
     ] },
+    // PRD-90 phase 5b (v66.8): Timmy Kapal's play screen (tk-board-look mounts these over the breathing painting,
+    // 'center bottom / cover'). Measured on the play screen, water left clear by the board and the panels: 9-21 % of
+    // the screen (a glass panel shows 10-29 % more). The world map shows 11-18 % (sky behind the title) and the atlas
+    // 0 %, so those stay still. W1 per spot (sea: the mask rule; caustics: open water above the floor).
+    // jungle-falls (Kon-Tiki): only the lagoon (.68 land / .77 port). Its two white falls (W1 .94 / .92 land, .87 / .94
+    // port) sit behind the command panel (landscape) and the board (portrait): 0 % of them shows at 1280x800, 390x844
+    // and 800x1280, so they are not mounted (a spot nobody sees is dead code; the gate holds every spot to >= 15 %).
+    'tk-scene/jungle-falls-land': { img: [2000, 1329], spots: [{ kind: 'sea', quad: [[0.36, 0.70], [1.0, 0.70], [1.0, 0.98], [0.36, 0.98]], gain: 0.8 }] },
+    'tk-scene/jungle-falls-port': { img: [894, 2000], spots: [{ kind: 'sea', quad: [[0.25, 0.67], [0.95, 0.67], [0.95, 0.82], [0.25, 0.82]], gain: 0.8 }] },
+    // harbor-dock (Mayflower, Cutty Sark, Queen Mary, Missouri, Arizona): the open sea from the islands' waterline to
+    // the dock edge; posts and barrels are masked (.71 land / .92 port)
+    'tk-scene/harbor-dock-land': { img: [2000, 1387], spots: [{ kind: 'sea', quad: [[0.04, 0.545], [1.0, 0.545], [1.0, 0.815], [0.04, 0.815]] }] },
+    'tk-scene/harbor-dock-port': { img: [914, 2000], spots: [{ kind: 'sea', quad: [[0.12, 0.615], [1.0, 0.615], [1.0, 0.765], [0.12, 0.765]] }] },
+    // island-cliff (Calypso, Vasa): the bay between the beach and the right cliff, down to the fence (W1 .94). Portrait
+    // only: in landscape the board covers the bay's whole height and 10 % of it shows, so the landscape bay stays still
+    'tk-scene/island-cliff-port': { img: [914, 2000], spots: [{ kind: 'sea', quad: [[0.05, 0.585], [0.88, 0.585], [0.88, 0.69], [0.05, 0.69]] }] },
+    // underwater (Nautilus): the caustic net on the sand floor, as Garasi Tempur's Bawah Laut
+    'tk-scene/underwater-land': { img: [2000, 1299], spots: [{ kind: 'caustics', rect: [0, 0, 1, 1], floor: 0.8, rays: 3, gain: 0.85 }] },
+    'tk-scene/underwater-port': { img: [877, 2000], spots: [{ kind: 'caustics', rect: [0, 0, 1, 1], floor: 0.78, rays: 3, gain: 0.8, seed: 3 }] },
     // the two Mojo pictures are the gate's fixtures (qa-prd90-flow); no Mojo screen shows them yet (Pegunungan plays on
     // 'rockslide'), so they are mounted nowhere until a level uses them
     'mojo-bg/waterfall-port': { img: [504, 1007], spots: [

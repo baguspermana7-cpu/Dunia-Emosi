@@ -7,17 +7,18 @@
 <title>Bengkel Balok</title>
 <link rel="icon" href="data:,">
 <link rel="manifest" href="../manifest.json">
-<link rel="stylesheet" href="../assets/fonts/fonts.css?v=v66.7-20261219c">
-<link rel="stylesheet" href="data/dunia-material.css?v=v66.7-20261219c">
-<link rel="stylesheet" href="bengkel-balok.css?v=v66.7-20261219c">
-<script src="data/speak.js?v=v66.7-20261219c"></script>
-<script src="data/freeze-watchdog.js?v=v66.7-20261219c"></script>
-<script defer src="data/save-engine.js?v=v66.7-20261219c"></script>
-<script defer src="data/bengkel-balok-core.js?v=v66.7-20261219c"></script>
-<script defer src="bengkel-balok.js?v=v66.7-20261219c"></script>
-<script defer src="data/page-mute.js?v=v66.7-20261219c" data-native="#sound" data-own="#sound"></script>
-<script src="vendor/sakuga/core.js?v=v66.7-20261219c" defer></script>
-<script src="data/dunia-sakuga.js?v=v66.7-20261219c" defer></script>
+<link rel="stylesheet" href="../assets/fonts/fonts.css?v=v66.8-20261219d">
+<link rel="stylesheet" href="data/dunia-material.css?v=v66.8-20261219d">
+<link rel="stylesheet" href="bengkel-balok.css?v=v66.8-20261219d">
+<script src="data/speak.js?v=v66.8-20261219d"></script>
+<script src="data/freeze-watchdog.js?v=v66.8-20261219d"></script>
+<script defer src="data/save-engine.js?v=v66.8-20261219d"></script>
+<script defer src="data/bengkel-balok-core.js?v=v66.8-20261219d"></script>
+<script defer src="data/bengkel-faces.js?v=v66.8-20261219d"></script>
+<script defer src="bengkel-balok.js?v=v66.8-20261219d"></script>
+<script defer src="data/page-mute.js?v=v66.8-20261219d" data-native="#sound" data-own="#sound"></script>
+<script src="vendor/sakuga/core.js?v=v66.8-20261219d" defer></script>
+<script src="data/dunia-sakuga.js?v=v66.8-20261219d" defer></script>
 </head>
 <body>
 <header>
@@ -152,6 +153,19 @@
   <div class="face-tabs" role="tablist">
     <button id="face-tab-presets" role="tab" aria-selected="true" aria-controls="face-presets" tabindex="0">Siap pakai</button>
     <button id="face-tab-mix" role="tab" aria-selected="false" aria-controls="face-mix" tabindex="-1">Racik</button>
+  </div>
+  <div id="face-filter" class="face-filter">
+    <div id="face-version" role="group" aria-label="Versi wajah">
+      <button type="button" data-v="A" aria-pressed="true" aria-label="Versi A">A</button>
+      <button type="button" data-v="B" aria-pressed="false" aria-label="Versi B">B</button>
+      <button type="button" data-v="C" aria-pressed="false" aria-label="Versi C">C</button>
+    </div>
+    <div id="face-range" role="group" aria-label="Nomor wajah">
+      <button type="button" aria-pressed="true">1-25</button>
+      <button type="button" aria-pressed="false">26-50</button>
+      <button type="button" aria-pressed="false">51-75</button>
+      <button type="button" aria-pressed="false">76-100</button>
+    </div>
   </div>
   <div id="face-presets" class="face-grid" role="tabpanel"></div>
   <div id="face-mix" hidden>

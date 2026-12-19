@@ -132,6 +132,13 @@ while ((t = tileRe.exec(index))) {
       }
     }
   })
+  // an atlas a data file names in full (Bengkel Balok's picture faces, games/data/bengkel-faces.js: two lossless WebP
+  // atlases, 3.1 MB, too big for the whole-folder rule above; without them the B and C faces draw nothing offline)
+  files.filter(f => /bengkel-faces\.js$/.test(f.split('?')[0])).forEach(f => {
+    const txt = fs.readFileSync(path.join(ROOT, decodeURIComponent(f.split('?')[0])), 'utf8'), re = /['"`](assets\/[\w./-]+\.webp)['"`]/g
+    let m
+    while ((m = re.exec(txt))) { const d = path.posix.join(path.posix.dirname(file), m[1]); if (fs.existsSync(path.join(ROOT, d))) put(d, true) }
+  })
   games[id] = { page, files: files.sort() }
 }
 // PRD-60: English Adventure has no beranda tile (it opens from G27 and G28), so no loop above reaches it. Listed here so

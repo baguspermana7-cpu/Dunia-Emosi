@@ -335,6 +335,8 @@ if [ "${CI_SMOKE:-}" = "1" ]; then
   run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd86-bengkel-jatuh.mjs
   # PRD-88 17 (88-0): limbs join the body on L/T/stair shapes, 36 faces + new parts, stamp and pattern pickers in a pop-up
   run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd88-bengkel-material.mjs
+  # PRD-93: picture faces from the owner sheets: versions A/B/C + ranges, 72/124/138 faces, stick + reload, alive, no number on the block
+  run env QA_BASE="http://127.0.0.1:$port" node tools/qa-bengkel-pic-faces.mjs
   echo "== Duel Kartu by real taps: start, modes, full duel, resume, Lawan Teman, no cut text, 48 px, 5 sizes (PRD-81 K7-K12, K14)"
   run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd81-gym-card.mjs
   echo "== Duel Kartu 81b: Buku Kartu (every species), Paket Kartu after a won gym, Tim Buatanku, 4 sizes (PRD-81b B1-B7)"

@@ -6,6 +6,7 @@
  *   var fx = DuniaFlow.mount(host, { spots, img: [w, h], z, quality })   // null when WebGL is missing
  *   fx.set({ off: { pan: true, ... } })   switch single techniques off (tests prove each one is real)
  *   fx.state()   { frames, avgMs, particles, quality, reduced, spots, running }
+ *   fx.hold(on)  true keeps the last frame still while the host pauses its own life; false runs on
  *   fx.destroy()
  *
  * A spot (in the picture's own 0..1 coordinates; the canvas maps them with the same "cover, centre" fit as CSS):
@@ -288,7 +289,7 @@
         if (p.life <= 0 || (p.vy > 0 && p.y > by + w * 0.15)) list.splice(i, 1)
       }
     }
-    var t0 = performance.now(), last = 0, raf = 0, visible = true, onScreen = true, slow = 0, snapCb = null, fixT = null
+    var t0 = performance.now(), last = 0, raf = 0, visible = true, onScreen = true, held = false, slow = 0, snapCb = null, fixT = null
     function drawSpot (sp, k, t, dt) {
       var pr = PRESET[sp.kind] || PRESET.waterfall, spd = pr.speed * (sp.speed || 1)
       if (sp.kind === 'sea') {
@@ -368,7 +369,7 @@
     }
     function frame (now) {
       raf = 0
-      if (!visible || !onScreen) { st.running = false; return }
+      if (!visible || !onScreen || held) { st.running = false; return }
       if (now - last < 1000 / 30 - 2) { raf = W.requestAnimationFrame(frame); return }
       var dt = Math.min(0.1, (now - (last || now)) / 1000); last = now
       var a = performance.now(), t = fixT != null ? fixT : st.reduced ? 3.3 : (now - t0) / 1000
@@ -385,7 +386,7 @@
       if (st.reduced) { st.running = false; return }
       st.running = true; raf = W.requestAnimationFrame(frame)
     }
-    function kick () { if (!raf && visible && onScreen) raf = W.requestAnimationFrame(frame) }
+    function kick () { if (!raf && visible && onScreen && !held) raf = W.requestAnimationFrame(frame) }
     fit()
     var ro = W.ResizeObserver ? new ResizeObserver(function () { fit(); if (st.reduced) kick() }) : null; if (ro) ro.observe(host)
     var io = W.IntersectionObserver ? new IntersectionObserver(function (es) { onScreen = es[0].isIntersecting; kick() }) : null; if (io) io.observe(host)
@@ -401,6 +402,8 @@
       // test seam: the pixels of the next frame, read right after it is drawn (the drawing buffer is not preserved)
       snap: function (cb) { snapCb = cb; last = 0; kick() },
       map: function () { return map },
+      // hold(true) keeps the last frame still (the host pauses its own life: a question, an overlay); hold(false) runs on
+      hold: function (on) { held = !!on; if (!held) { last = 0; kick() } return api },
       destroy: function () { if (raf) W.cancelAnimationFrame(raf); raf = 0; visible = false; if (ro) ro.disconnect(); if (io) io.disconnect(); D.removeEventListener('visibilitychange', vis); cv.remove() }
     }
     return api

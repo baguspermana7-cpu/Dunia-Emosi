@@ -102,7 +102,14 @@ await law('N28', 'faces: 72 named presets that all look different, every new par
   await fresh()
   await press('#wajah')
   await page.waitForFunction(() => document.getElementById('face-dialog').open); await sleep(250)
-  const presets = await page.$$eval('#face-presets button', buttons => buttons.map(button => ({ name: button.textContent, png: button.querySelector('canvas').toDataURL() })))
+  // owner 2026-12-19: 25 numbers at a time; collect version A across its ranges
+  const presets = []
+  for (let i = 0; i < 4; i++) {
+    if (await page.$eval('#face-range button:nth-child(' + (i + 1) + ')', b => b.disabled)) continue
+    await page.$eval('#face-range button:nth-child(' + (i + 1) + ')', b => b.click()); await sleep(120)
+    presets.push(...await page.$$eval('#face-presets button', buttons => buttons.map(button => ({ name: button.textContent, png: button.querySelector('canvas').toDataURL() }))))
+  }
+  await page.$eval('#face-range button', b => b.click()); await sleep(120)
   const legacy = hash(presets.slice(0, 24).map(p => p.png).join(''))
   await page.$eval('#face-tab-mix', element => element.click()); await sleep(150)
   const rows = await page.$$eval('.mix-choices', rows => rows.map(row => ({ id: row.id, n: row.children.length, png: [...row.querySelectorAll('canvas')].map(c => c.toDataURL()), labels: [...row.children].map(b => b.getAttribute('aria-label')) })))

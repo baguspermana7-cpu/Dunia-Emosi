@@ -98,7 +98,14 @@ try {
     await page.waitForFunction(() => document.getElementById('face-dialog').open)
     await sleep(250)
     await page.screenshot({ path: path.join(shots, 'sheet-presets-1000x657.png') })
-    const presets = await page.$$eval('#face-presets button', buttons => buttons.length)
+    // owner 2026-12-19: the ready faces come 25 numbers at a time (1-25, 26-50, 51-75, 76-100); version A holds 72
+    let presets = 0
+    for (const range of await page.$$('#face-range button')) {
+      if (await range.evaluate(b => b.disabled)) continue
+      await range.tap(); await sleep(120)
+      presets += await page.$$eval('#face-presets button', buttons => buttons.length)
+    }
+    await (await page.$('#face-range button')).tap(); await sleep(120)
     need(presets === 72, presets + ' ready faces, want 72')
     await (await page.$('#face-tab-mix')).tap()
     await sleep(200)

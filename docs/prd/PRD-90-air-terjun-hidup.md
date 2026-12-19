@@ -317,3 +317,28 @@ Lukisan landscape punya tiga jatuhan lava dan dua air terjun putih. Potret hanya
 Dengan ini setiap lukisan yang tampil dan punya air atau lava yang bisa dibuat mengalir sudah dipasang. Yang tidak
 dipasang ditulis dengan alasannya di bagian 7, 10, 11 dan 12.
 
+## 13. Fase 5b: layar main Timmy Kapal (v66.8, 2026-12-19)
+
+Bagian 11 menunda latar level Timmy Kapal karena keterlihatannya belum diukur. Sekarang diukur di layar main sungguhan
+(1280x800, 390x844, 800x1280), dengan papan dan panel di tempatnya: air yang tidak tertutup papan dan panel 9-21 % dari
+layar. Peta dunia memperlihatkan 11-18 % (langit di belakang judul) dan atlas 0 %, jadi keduanya tetap diam.
+
+- Dipasang oleh `games/tk-board-look.js` di atas lukisan yang bernapas (`center bottom / cover`), satu kanvas, z 0:
+  - `jungle-falls` (Kon-Tiki): laguna saja, `sea` dengan topeng gambar (W1 .68 land, .77 port);
+  - `harbor-dock` (Mayflower, Cutty Sark, Queen Mary, Missouri, Arizona): laut terbuka sampai tepi dermaga (.71, .92);
+  - `island-cliff` (Calypso, Vasa): teluk di potret saja (.94);
+  - `underwater` (Nautilus): jaring kaustik di lantai pasir, seperti Garasi Bawah Laut.
+- Tidak dipasang, dengan alasan terukur:
+  - dua air terjun putih `jungle-falls` (W1 .87-.94): tertutup panel perintah (landscape) dan papan (potret), 0 %
+    terlihat di ketiga ukuran;
+  - teluk `island-cliff` landscape: papan menutup seluruh tingginya, 10 % terlihat;
+  - `sunset-port` di layar main: dunia harbor-dawn tidak punya papan grid, jadi lukisannya tidak pernah tampil di sana.
+- Laut menggantikan kilau partikel di gambar yang sama; gelembung bawah laut tetap. Tanpa WebGL kilau kembali.
+- Saat permainan berhenti (`tkg--ask`, jeda) frame terakhir ditahan: `DuniaFlow` mendapat `fx.hold(on)`. Mount dicoba
+  sekali per gambar, jadi tanpa WebGL tidak ada percobaan ulang di setiap perubahan gaya.
+- Gate W14 (`tools/qa-prd90-flow.mjs`, 102/102): tiap spot >= 15 % terlihat di layar main pada ketiga ukuran; setiap
+  kunci `tk-scene` kecuali sunset-port terpasang; satu kanvas di dalam lukisan, ketukan tembus, berjalan, gambar cocok;
+  hold saat `tkg--ask`; <= 2 kanvas setelah 9 papan; tanpa WebGL kilau kembali.
+- Merah: versi pertama gate merah pada air terjun jungle (0.00 terlihat), teluk island-cliff landscape (0.10) dan
+  sunset-port (tidak pernah terpasang); ketiganya lalu dicabut dari daftar dengan alasan di atas.
+
