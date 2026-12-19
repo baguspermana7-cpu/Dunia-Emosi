@@ -24,7 +24,9 @@ async function tap (page, sel) {
   throw new Error('cannot tap ' + sel)
 }
 async function table (w, h, reduced) {
-  const page = await browser.newPage(), errors = []
+  // its own browser context: the first table opens a pack and saves progress, and the next table then never sees the
+  // start screen ("cannot tap [data-act=adv]")
+  const page = await (await browser.createBrowserContext()).newPage(), errors = []
   page.on('pageerror', e => errors.push(e.message))
   await page.setViewport({ width: w, height: h, hasTouch: true, isMobile: w < 900 })
   if (reduced) await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }])
