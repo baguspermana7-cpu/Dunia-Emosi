@@ -55,6 +55,13 @@ async function endDuel (p, seat) {
     st.players[0].lp = seat === 1 ? 0 : 10; st.players[1].lp = seat === 0 ? 0 : 10; st.winner = seat; st.phase = 'over'; GymCard._result() }, seat)
   await p.waitForFunction(() => document.querySelectorAll('#gc-root .gc-winban').length >= 1, { timeout: 6000 }).catch(() => {})
   const res = await p.evaluate(() => ({ ban: [...document.querySelectorAll('#gc-root .gc-winban b')].map(b => b.textContent)[0], line: (document.querySelector('#gc-root .gc-cup-line') || {}).textContent || '' }))
+  // v66.9: a Lawan Teman result (cup matches too) first opens a 3-card pack; its "Selesai" leads back to the bracket
+  const scr = await p.waitForFunction(() => { const e = document.querySelector('#gc-root .gc-screen'), s = e && e.getAttribute('data-scr'); return (s === 'cup' || s === 'pack') && s }, { timeout: 15000 }).then(h => h.jsonValue())
+  res.pack = scr === 'pack'
+  if (res.pack) {
+    await tap(p, '#gc-root .gc-seal'); await p.waitForSelector('#gc-root [data-act="pk-all"]', { timeout: 4000 }); await tap(p, '#gc-root [data-act="pk-all"]')
+    await p.waitForSelector('#gc-root [data-act="pk-done"]', { timeout: 6000 }); await tap(p, '#gc-root [data-act="pk-done"]')
+  }
   await waitScr(p, 'cup', 15000)
   return res
 }
@@ -107,7 +114,7 @@ try {
     // T4: Semifinal 2 ends in a draw and is played again
     await tap(p, '#gc-root [data-act="cup-play"]'); await waitScr(p, 'team'); await tap(p, '#gc-root [data-act="team-next"]'); await waitScr(p, 'team2'); await tap(p, '#gc-root [data-act="pvp-go"]')
     const dr = await endDuel(p, null), br2 = await bracket(p)
-    ok(dr.ban === 'Seri!' && /diulang/.test(dr.line) && br2[1].now && br2[1].rows.every(x => !/^[+-]/.test(x)), `T4 draw: ribbon "${dr.ban}", "${dr.line}", Semifinal 2 still next ${br2[1].now} ${JSON.stringify(br2[1].rows)}`)
+    ok(dr.ban === 'Seri!' && dr.pack && /diulang/.test(dr.line) && br2[1].now && br2[1].rows.every(x => !/^[+-]/.test(x)), `T4 draw: ribbon "${dr.ban}", pack then back to the bracket ${dr.pack}, "${dr.line}", Semifinal 2 still next ${br2[1].now} ${JSON.stringify(br2[1].rows)}`)
     // T5b: reload in the middle of the Semifinal 2 duel, resume it, Cici (seat 0) wins
     await tap(p, '#gc-root [data-act="cup-play"]'); await waitScr(p, 'team'); await tap(p, '#gc-root [data-act="team-next"]'); await waitScr(p, 'team2'); await tap(p, '#gc-root [data-act="pvp-go"]')
     await p.waitForFunction(() => GymCard.state() && GymCard.state().players, { timeout: 10000 }); await sleep(800)
