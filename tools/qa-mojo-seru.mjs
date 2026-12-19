@@ -166,9 +166,11 @@ for (const [width, height] of sizes) {
   // (a again) BROK clears the streak + the badge hides; also the hit-stop
   if (process.env.QA_BROK !== '0') {
     await p.evaluate(() => __mojoChase.auto(null))
-    await p.evaluate(() => { __mojoChase.force({ tauntAt: -99 }); __mojoChase.emitTest('brok') })
+    // the streak is read in the same task as the crash (hit() is synchronous): within the 400 ms below a star on the road
+    // can be picked again, which read "state 1" on the CI runner (5d45899a) although the reset had happened
+    const afterHit = await p.evaluate(() => { __mojoChase.clearObjs(); __mojoChase.force({ tauntAt: -99 }); __mojoChase.emitTest('brok'); return __mojoChase.state().streak })
     await sleep(400)
-    sb = await state(p)
+    sb = { ...(await state(p)), streak: afterHit }
     const dom = await p.evaluate(() => { const e = document.querySelector('.mc-streak'); return { on: e && e.classList.contains('on') } })
     await p.screenshot({ path: `${out}/${width}x${height}-brok.png` })
     check(sb.streak === 0 && !dom.on, `${width}x${height} brok: a crash resets the streak and hides the badge (state ${sb.streak}, DOM on ${dom.on})`)
