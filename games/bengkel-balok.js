@@ -966,41 +966,53 @@
     return living.map(body => (limbView.get(body.faces[0]) || []).map(l => ({ ...l, from: r(l.from), to: r(l.to), w0: Math.round(l.w0 * 10) / 10, w1: Math.round(l.w1 * 10) / 10 })))
   }
   // a living character: breathes, hops when it grows, waves two arms, stands on two feet
+  // v66.26 (owner video 2026-12-20 "susah positioningnya karena gerak2"): while the child works on a character's face or
+  // accessory (selected, or being dragged) that character stands still: no breath, sway, hop or bob
+  function holdStill(body) {
+    if (tool === 'face' && selectedFace && body.stamps.includes(selectedFace)) return true
+    if (tool === 'accessory' && selectedAcc && body.stamps.includes(selectedAcc)) return true
+    if (gesture?.drag?.set && body.stamps.some(stamp => gesture.drag.set.has(stamp))) return true
+    return !!(gesture?.accDrag && body.stamps.includes(gesture.accDrag.stamp))
+  }
+  // v66.26 (owner screenshot 2026-12-20 "di random kondisi karakter tidak mau pegang"): limbs grow with the character.
+  // 1 up to a 4-cell side, then with the longest side (5 x 10 -> 2.5), at most 3
+  const limbScale = body => clamp(Math.max(body.x1 - body.x0, body.y1 - body.y0) / 4, 1, 3)
   function drawBody(body, now, skip) {
-    const z = camera.zoom, calmly = reduced(), beat = calmly ? 0 : Math.sin(now / 520 + body.x0), hop = now - (hops.get(body.faces[0]) ?? -1e9)
-    const lift = (calmly ? 0 : beat * z * .03) - (hop < 420 ? Math.abs(Math.sin(hop / 420 * Math.PI * 2)) * z * .28 * (1 - hop / 420) : 0)
+    const still = holdStill(body), k = limbScale(body)
+    const z = camera.zoom, calmly = reduced() || still, beat = calmly ? 0 : Math.sin(now / 520 + body.x0), hop = now - (hops.get(body.faces[0]) ?? -1e9)
+    const lift = still ? 0 : (calmly ? 0 : beat * z * .03) - (hop < 420 ? Math.abs(Math.sin(hop / 420 * Math.PI * 2)) * z * .28 * (1 - hop / 420) : 0)
     const cx = camera.x + (body.x0 + body.x1) / 2 * z, foot = camera.y + body.y1 * z
     const face = body.faces[0], joints = limbs(body), armY = camera.y + joints.armAt * z, swing = calmly ? .2 : Math.sin(now / 380 + body.x0) * .35
     const roots = [0, 1].map(i => [camera.x + joints.shoulders[i][0] * z + (i ? -1 : 1) * z * .05, armY])
-    const bob = perform(body, roots, z, now)
+    const bob = still ? (perform(body, roots, z, now), 0) : perform(body, roots, z, now)
     ctx.save()
     ctx.translate(0, lift + bob * z)
-    const sway = swayOf(body, now)   // a tall tower sways, about its feet
+    const sway = still ? 0 : swayOf(body, now)   // a tall tower sways, about its feet
     ctx.translate(cx, foot); ctx.transform(1, 0, sway, 1, 0, 0); ctx.translate(-cx, -foot)
     ctx.lineCap = 'round'; ctx.strokeStyle = INK; ctx.lineWidth = Math.max(2, z * .09)
     // PRD-97 phase 3: a hand that holds an accessory reaches its grip with a two-part arm. Order: blocks, then the
     // holding arm (in front of the chest, else a guitar held across the body shows floating hands), then the held
     // accessory, then the hand (the grip covers the handle). Free arms stay behind the body.
     const holds = holdsOf(body, roots, z), late = [], seen = []
-    const tone = limbTones(body, joints), limbSeen = []
+    const tone = limbTones(body, joints), limbSeen = [], kw = Math.min(2, k)
     for (const side of [-1, 1]) {   // legs first, so the body covers their tops
       const lx = camera.x + joints.feet[side < 0 ? 0 : 1][0] * z, legTone = tone.legs[side < 0 ? 0 : 1]
-      const leg = line([lx, foot - z * .12], [lx + side * z * .06, foot + z * .3 - lift], 8)
-      drawLimb(leg, LEG_W[0] * z, LEG_W[1] * z, legTone)
-      limbSeen.push({ kind: 'leg', side: side < 0 ? 'left' : 'right', from: leg[0], to: leg.at(-1), w0: LEG_W[0] * z, w1: LEG_W[1] * z, fill: legTone.fill })
-      const sx = camera.x + joints.shoulders[side < 0 ? 0 : 1][0] * z, hx = sx + side * z * .38, hy = armY - z * (.12 + (side < 0 ? swing : -swing) * .5)
+      const leg = line([lx, foot - z * .12], [lx + side * z * .06 * kw, foot + z * .3 * kw - lift], 8)
+      drawLimb(leg, LEG_W[0] * z * kw, LEG_W[1] * z * kw, legTone)
+      limbSeen.push({ kind: 'leg', side: side < 0 ? 'left' : 'right', from: leg[0], to: leg.at(-1), w0: LEG_W[0] * z * kw, w1: LEG_W[1] * z * kw, fill: legTone.fill })
+      const sx = camera.x + joints.shoulders[side < 0 ? 0 : 1][0] * z, hx = sx + side * z * .38 * kw, hy = armY - z * (.12 + (side < 0 ? swing : -swing) * .5) * kw
       const i = side < 0 ? 0 : 1, hold = holds[i], grab = grabOf(face, i, hold, now)
       if (grab) {
         // easing in and out of a grip: the target slides between the swinging hand and the grip (220 ms)
-        const t = [hx + (grab.at[0] - hx) * grab.k, hy + (grab.at[1] - hy) * grab.k], arm = solveArm(roots[i], t, ARM * z, side)
-        late.push([roots[i], arm.elbow, arm.hand, tone.arms[i]])
-        limbSeen.push({ kind: 'arm', side: i ? 'right' : 'left', from: roots[i], to: arm.hand, w0: ARM_W[0] * z, w1: ARM_W[1] * z, fill: tone.arms[i].fill, held: true })
+        const t = [hx + (grab.at[0] - hx) * grab.k, hy + (grab.at[1] - hy) * grab.k], dd = Math.hypot(t[0] - roots[i][0], t[1] - roots[i][1]), arm = solveArm(roots[i], t, dd > 2 * ARM * z * k * STRETCH ? dd * .55 : ARM * z * k, side)   // beyond the old reach the parts grow to a bit over half the way, so the elbow still bends
+        late.push([roots[i], arm.elbow, arm.hand, tone.arms[i], kw])
+        limbSeen.push({ kind: 'arm', side: i ? 'right' : 'left', from: roots[i], to: arm.hand, w0: ARM_W[0] * z * kw, w1: ARM_W[1] * z * kw, fill: tone.arms[i].fill, held: true })
         seen.push({ side: i ? 'right' : 'left', shoulder: roots[i], elbow: arm.elbow, hand: arm.hand, target: hold ? hold.at : null, acc: hold ? hold.stamp.acc : null, grip: hold ? hold.grip : null, stretch: arm.stretch, k: grab.k })
         continue
       }
       const arm = curve([sx - side * z * .05, armY], [sx + side * z * .2, armY + z * .1], [hx, hy], 12)
-      drawLimb(arm, ARM_W[0] * z, ARM_W[1] * z, tone.arms[i])
-      limbSeen.push({ kind: 'arm', side: i ? 'right' : 'left', from: arm[0], to: arm.at(-1), w0: ARM_W[0] * z, w1: ARM_W[1] * z, fill: tone.arms[i].fill })
+      drawLimb(arm, ARM_W[0] * z * kw, ARM_W[1] * z * kw, tone.arms[i])
+      limbSeen.push({ kind: 'arm', side: i ? 'right' : 'left', from: arm[0], to: arm.at(-1), w0: ARM_W[0] * z * kw, w1: ARM_W[1] * z * kw, fill: tone.arms[i].fill })
       seen.push({ side: i ? 'right' : 'left', shoulder: roots[i], elbow: null, hand: [hx, hy], target: null, acc: null, grip: null, stretch: 1, k: 0 })
     }
     handView.set(face, seen)
@@ -1014,14 +1026,14 @@
     drawStamps(ctx, body.stamps.filter(stamp => !skip.has(stamp) && !carried.has(stamp)), camera)
     drawFace.look = null
     ctx.lineJoin = 'round'
-    for (const [root, elbow, hand, limbTone] of late) drawLimb([...line(root, elbow, 6), ...line(elbow, hand, 7).slice(1)], ARM_W[0] * z, ARM_W[1] * z, limbTone)
+    for (const [root, elbow, hand, limbTone, kl] of late) drawLimb([...line(root, elbow, 6), ...line(elbow, hand, 7).slice(1)], ARM_W[0] * z * kl, ARM_W[1] * z * kl, limbTone)
     drawStamps(ctx, body.stamps.filter(stamp => carried.has(stamp) && !skip.has(stamp)), camera)
     const sticks = sticksOf(holds, z)
     ctx.save(); ctx.strokeStyle = '#8a5a2b'; ctx.lineWidth = Math.max(2, z * .07)
     for (const [[hx, hy], [tx, ty]] of sticks) { ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(tx, ty); ctx.stroke(); ctx.fillStyle = '#c98b4b'; ctx.beginPath(); ctx.arc(tx, ty, z * .055, 0, Math.PI * 2); ctx.fill() }
     ctx.restore()
     performView.set(face, [...new Set(holds.filter(Boolean).map(hold => hold.stamp))].filter(stamp => performs.has(stamp)).map(stamp => performInfo(stamp, face, z, sticks)))
-    for (const [, , [hx, hy], limbTone] of late) { ctx.fillStyle = limbTone.fill; ctx.strokeStyle = limbTone.edge; ctx.lineWidth = Math.max(1, z * .025); ctx.beginPath(); ctx.arc(hx, hy, ARM_W[1] * z / 2, 0, Math.PI * 2); ctx.fill(); ctx.stroke() }   // the hand over the accessory
+    for (const [, , [hx, hy], limbTone, kl] of late) { ctx.fillStyle = limbTone.fill; ctx.strokeStyle = limbTone.edge; ctx.lineWidth = Math.max(1, z * .025); ctx.beginPath(); ctx.arc(hx, hy, ARM_W[1] * z * kl / 2, 0, Math.PI * 2); ctx.fill(); ctx.stroke() }   // the hand over the accessory
     ctx.restore()
   }
   // characters and shimmer blocks need frames all the time (about 30 a second), but only while they exist and are seen
@@ -2612,8 +2624,13 @@
   // which accessory each hand holds: the front one first; a two-grip item needs both hands, grips matched to the
   // shoulders by the shorter total reach; a one-grip item takes the nearer free hand
   function holdsOf(body, roots, z) {
-    const reach = 2 * ARM * z * STRETCH, free = [true, true], out = [null, null]
+    const reach0 = 2 * ARM * z * limbScale(body) * STRETCH, free = [true, true], out = [null, null]
     const far = (i, p) => Math.hypot(p[0] - roots[i][0], p[1] - roots[i][1])
+    // v66.26: a grip on the body or within .6 cell of it is always in reach (it was a fixed 1.85 cells from the shoulder,
+    // so on a tall character a guitar held at the belly was "too far" and both arms hung free)
+    const box = [camera.x + (body.x0 - .6) * z, camera.y + (body.y0 - .6) * z, camera.x + (body.x1 + .6) * z, camera.y + (body.y1 + .6) * z]
+    const near = p => p[0] >= box[0] && p[0] <= box[2] && p[1] >= box[1] && p[1] <= box[3]
+    const out_of = (i, p) => far(i, p) > reach0 && !near(p)
     for (const stamp of accOrder(body.stamps).reverse()) {
       const hold = accLib()?.get(stamp.acc)?.hold
       if (!hold?.grips?.length) continue
@@ -2621,11 +2638,11 @@
       if (pts.length > 1) {
         if (!free[0] || !free[1]) continue
         const swap = far(0, pts[1]) + far(1, pts[0]) < far(0, pts[0]) + far(1, pts[1]), order = swap ? [1, 0] : [0, 1]
-        if (far(0, pts[order[0]]) > reach || far(1, pts[order[1]]) > reach) continue
+        if (out_of(0, pts[order[0]]) || out_of(1, pts[order[1]])) continue
         for (const i of [0, 1]) { out[i] = { stamp, grip: order[i], at: pts[order[i]], act: hold.act }; free[i] = false }
       } else {
         const i = [0, 1].filter(k => free[k]).sort((a, b) => far(a, pts[0]) - far(b, pts[0]))[0]
-        if (i === undefined || far(i, pts[0]) > reach) continue
+        if (i === undefined || out_of(i, pts[0])) continue
         out[i] = { stamp, grip: 0, at: pts[0], act: hold.act }; free[i] = false
       }
     }
@@ -2775,6 +2792,11 @@
     ctx.restore()
   }
   // the handle floats beside the selected accessory (above, else below, right, left), always on the paper
+  // the paper's star button (main menu) in paper px, padded 4 px; nothing floating may sit on it
+  function menuBox() {
+    const m = $('main-menu')?.getBoundingClientRect(), p = canvas.getBoundingClientRect()
+    return m && m.width ? [m.left - p.left - 4, m.top - p.top - 4, m.right - p.left + 4, m.bottom - p.top + 4] : [0, 0, 0, 0]
+  }
   function updateAccHandle() {
     const handle = $('acc-handle'), s = tool === 'accessory' && selectedAcc && state.stamps.includes(selectedAcc) ? selectedAcc : null
     if (!s || gesture?.accDrag) { if (!handle.hidden) handle.hidden = true; return }
@@ -2790,7 +2812,8 @@
     const boxes = list.filter(o => o !== s).map(o => { const oc = accCentre(o), os = accSize(o), half = Math.hypot(os.w, os.h) * z / 2; return [oc.x - half, oc.y - half, oc.x + half, oc.y + half] })
       .concat([...core.occupied(state).values()].map(({ x, y }) => [camera.x + x * z, camera.y + y * z, camera.x + (x + 1) * z, camera.y + (y + 1) * z]))
     const cover = (x, y, [a, b, c, d]) => Math.max(0, Math.min(x + w, c) - Math.max(x, a)) * Math.max(0, Math.min(y + h, d) - Math.max(y, b))
-    const cost = ([x, y]) => cover(x, y, [r.x0, r.y0, r.x1, r.y1]) * 100 + boxes.reduce((sum, box) => sum + cover(x, y, box), 0)
+    const star = menuBox()   // v66.26: the taller handle (arrow row) reached the paper's star button; never cover it
+    const cost = ([x, y]) => cover(x, y, star) * 10000 + cover(x, y, [r.x0, r.y0, r.x1, r.y1]) * 100 + boxes.reduce((sum, box) => sum + cover(x, y, box), 0)
     const [tx, ty] = slots.reduce((best, slot) => cost(slot) < cost(best) ? slot : best)
     handle.style.transform = 'translate(' + Math.round(tx) + 'px,' + Math.round(ty) + 'px)'
     $('acc-bigger').disabled = s.s >= ACC_MAX
@@ -3088,6 +3111,38 @@
     selectedFace = state.stamps[resize.index] || null
   }
 
+  // v66.26 (owner 2026-12-20 "ditambahkan buton up-down-left-right utk geser object adjust posisinya")
+  const NUDGE = .1
+  function nudgePad(handleId, move) {   // its own row at the foot of the handle
+    const row = document.createElement('div')
+    row.className = 'nudge-row'
+    for (const [dir, dx, dy, word] of [['left', -1, 0, 'kiri'], ['up', 0, -1, 'atas'], ['down', 0, 1, 'bawah'], ['right', 1, 0, 'kanan']]) {
+      const button = document.createElement('button')
+      button.type = 'button'; button.dataset.nudge = dir
+      button.setAttribute('aria-label', 'Geser ' + word + ' sedikit'); button.title = 'Geser ' + word
+      icon(button, dir)
+      button.onclick = () => move(dx * NUDGE, dy * NUDGE)
+      row.append(button)
+    }
+    $(handleId).append(row)
+  }
+  function nudgeFace(dx, dy) {
+    const index = state.stamps.indexOf(selectedFace)
+    if (index < 0) return
+    const to = faceDrop(selectedFace, dx * camera.zoom, dy * camera.zoom)
+    if (!to) { notice('Wajah menempel di balok ya'); tone(220); return }
+    change(core.patch(state, index, to))
+    selectedFace = state.stamps[index]
+    tock(.4)
+  }
+  function nudgeAcc(dx, dy) {
+    const index = state.stamps.indexOf(selectedAcc)
+    if (index < 0) return
+    const s = selectedAcc, next = accAt3(s, s.x + .5 + s.ox + dx, s.y + .5 + s.oy + dy)
+    selectedAcc = next
+    change(step(state.stamps.map((stamp, i) => i === index ? next : stamp)))
+    tock(.4)
+  }
   function resizeBy(delta) {
     const index = state.stamps.indexOf(selectedFace)
     if (index < 0) return
@@ -3136,10 +3191,11 @@
     const w = handle.offsetWidth || 230, h = handle.offsetHeight || 62
     const reach = scale * z / 2, cx = camera.x + (facePos(face)[0] + .5) * z, cy = camera.y + (facePos(face)[1] + .5) * z
     const roof = face.parts.topper !== 'none' ? .3 * scale * z : 0
+    const tx = Math.max(4, Math.min(width - w - 4, cx - w / 2)), star = menuBox()
+    const onStar = y => tx < star[2] && tx + w > star[0] && y < star[3] && y + h > star[1]
     let ty = cy - reach - roof - h - 8
-    if (ty < 4) ty = cy + reach + 8
+    if (ty < 4 || onStar(ty)) ty = cy + reach + 8   // v66.26: above would cover the star button (main menu): go below
     ty = Math.max(4, Math.min(height - h - 4, ty))
-    const tx = Math.max(4, Math.min(width - w - 4, cx - w / 2))
     const key = Math.round(tx) + ',' + Math.round(ty) + ',' + scale + ',' + w + ',' + h
     if (key === handleKey) return
     handleKey = key
@@ -3634,6 +3690,8 @@
     $('mix-place').onclick = () => pickFace({ parts: mixParts, name: 'Racikan' })
     $('face-bigger').onclick = () => resizeBy(.2)
     $('face-smaller').onclick = () => resizeBy(-.2)
+    nudgePad('face-handle', nudgeFace)
+    nudgePad('acc-handle', nudgeAcc)
     $('face-flip').onclick = flipFace
     $('face-remove').onclick = removeFace
     $('face-handle').addEventListener('pointerdown', event => event.stopPropagation())

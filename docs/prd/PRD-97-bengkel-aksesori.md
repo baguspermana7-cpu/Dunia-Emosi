@@ -463,3 +463,22 @@ read): right edge 1210 px inside paper 1214 px.
   others are untouched.
 - Gate `tools/qa-bengkel-limbs-save.mjs` M1-M7. Red on live v66.22: 1/7 (only "0 errors" passed). Green: 7/7.
   prd88 N16 now expects 7 cards.
+
+## 13. v66.26: two owner "critical bug" reports (2026-12-20)
+- **"susah positioningnya karena gerak2 ... ditambahkan buton up-down-left-right"** (tablet video: a 5 x 10 tower
+  swaying while its face was being placed). (a) The face handle and the accessory handle get an arrow row
+  (`[data-nudge]`, `.nudge-row`): .1 cell per tap, one undo step each; a face keeps the free-position rules (re-anchors
+  to the block under it, at most 1.5 cell past it). (b) `holdStill(body)`: while a character's face or accessory is
+  selected or dragged it stops breathing, swaying, hopping and bobbing.
+- **"di random kondisi karakter tidak mau pegang"** (screenshot: guitar at the belly of a 5 x 10 tower, arms hanging).
+  Reach was a fixed 2 x .42 x 2.2 = 1.85 cells from the shoulders. Now any grip on the body or within .6 cell of it is
+  in reach; arms are as long as needed (part length = max(.42 x limbScale, .55 x distance), so the elbow still bends);
+  `limbScale` = longest side / 4, clamped 1..3; limb widths grow up to 2x on big characters.
+- Gate `tools/qa-bengkel-nudge-hold.mjs` R1-R6. Red on v66.25: 1/6 (R1 "guitar-star at 2,5: 0 hands (want 2)").
+  Green 6/6.
+- Found by `qa-prd101` Y8 while releasing: the taller handles (arrow row) covered the paper's star button (main menu)
+  at 390 px, so the child's next tap on the star hit the handle. `menuBox()`: the accessory handle scores covering
+  the star at 10000 per px (its own item 100); the face handle goes below its face when above would cover the star.
+  Law R7 (12 cases, 390x844 + 844x390, character on the floor, 2 and 4 rows up): red on the old placement
+  ("the star centre hits face-handle"), green after. Gates whose old assumptions counted the new buttons:
+  `qa-prd82` K4 (counts non-arrow buttons, arrows checked separately), `qa-prd88` N10 (button order skips `[data-nudge]`).

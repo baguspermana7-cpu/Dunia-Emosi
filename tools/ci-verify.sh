@@ -361,6 +361,8 @@ if [ "${CI_SMOKE:-}" = "1" ]; then
   run env QA_BASE="http://127.0.0.1:$port" node tools/qa-bengkel-face-free.mjs
   # v66.23: arms and legs are tapered limbs in the colour of their block; seven places for works, a full sheet asks which to replace (owner 2026-12-20)
   run env QA_BASE="http://127.0.0.1:$port" node tools/qa-bengkel-limbs-save.mjs
+  # v66.26 owner critical bugs: arrow pads in the face/accessory handles, a character stands still while its part is selected, big characters reach what is on their body
+  run env QA_BASE="http://127.0.0.1:$port" node tools/qa-bengkel-nudge-hold.mjs
   # v66.25 PRD-101: numbers and symbols 0-9 . + - x ÷ ^ √ = < > ∞ in the accessories library, true glyph shapes, a face on one comes alive
   run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd101-bengkel-simbol.mjs
   # v66.23 PRD-103 phase 1: Tantangan as math practice: generated targets per family and level, a fair checker, adaptive level, hints, learning log

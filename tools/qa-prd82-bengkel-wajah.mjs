@@ -163,8 +163,10 @@ try {
     await pickPreset('riang')
     await tap(0, 0)
     need(!(await page.$eval('#face-handle', e => e.hidden)), 'handle hidden after placing a face')
-    const sizes = await page.$$eval('#face-handle button', buttons => buttons.map(b => { const r = b.getBoundingClientRect(); return Math.floor(Math.min(r.width, r.height)) }))
+    const sizes = await page.$$eval('#face-handle button:not([data-nudge])', buttons => buttons.map(b => { const r = b.getBoundingClientRect(); return Math.floor(Math.min(r.width, r.height)) }))
     need(sizes.length === 4 && Math.min(...sizes) >= 48, 'handle buttons ' + sizes)   // smaller, bigger, remove + flip (PRD-85)
+    const arrows = await page.$$eval('#face-handle [data-nudge]', buttons => buttons.map(b => { const r = b.getBoundingClientRect(); return Math.floor(Math.min(r.width, r.height)) }))
+    need(arrows.length === 4 && Math.min(...arrows) >= 48, 'arrow buttons ' + arrows)   // v66.26: left, up, down, right
     const up = [], down = []
     for (let i = 0; i < 15; i++) { await tapButton('face-bigger'); up.push((await S()).faces[0].scale) }
     need(await page.$eval('#face-bigger', e => e.disabled), 'bigger is not disabled at the limit')
