@@ -451,7 +451,9 @@ await law('B3', 'pictures: every tab loads every picture (naturalWidth > 0); one
   await fresh()
   const errStart = errors.length
   await press('#aksesori'); await sleep(200)
-  const cats = await page.$$eval('.acc-tabs button[data-cat]', bs => bs.map(b => b.dataset.cat))
+  // PRD-101: the vector tab "Angka & Simbol" draws itself and has no picture files; this law is about the picture tabs
+  const drawn = await page.evaluate(() => globalThis.BengkelAccessories.categories().filter(c => !globalThis.BengkelAccessories.items(c.id).some(i => i.src)).map(c => c.id))
+  const cats = (await page.$$eval('.acc-tabs button[data-cat]', bs => bs.map(b => b.dataset.cat))).filter(cat => cat === 'shapes' || !drawn.includes(cat))
   need(cats.length >= 6 && cats[0] === 'shapes', 'tabs ' + cats.join(','))
   let pictures = 0
   const firsts = []

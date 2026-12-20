@@ -130,7 +130,7 @@ dialog::backdrop { background: rgba(33, 22, 17, .79); }
 #face-handle, #num-handle, #acc-handle { position: absolute; left: 0; top: 0; z-index: 4; display: flex; align-items: center; gap: 4px; padding: 4px; background: var(--card); border: 2px solid var(--ink); border-radius: 16px; box-shadow: 0 3px 0 var(--ink); transition: opacity .15s cubic-bezier(.23, 1, .32, 1); }
 #face-handle, #num-handle, #acc-handle { flex-wrap: wrap; justify-content: center; max-width: calc(100% - 8px); }   /* PRD-85: with the flip button it is 284 px; on a narrow paper it wraps to two rows instead of spilling over a rail */
 #face-handle button, #num-handle button, #acc-handle button { padding: 4px; }
-#face-handle #face-remove, #num-handle #num-remove, #acc-handle #acc-remove { padding: 4px 10px; font-size: 14px; }
+#face-handle #face-remove, #num-handle #num-remove, #acc-handle #acc-remove, #acc-handle #acc-unface { padding: 4px 10px; font-size: 14px; }
 #face-size, #num-value, #acc-size { min-width: 46px; text-align: center; font-size: 14px; font-variant-numeric: tabular-nums; }
 /* the sheet fades and rises 150 ms on open and close (opacity + transform only) */
 #face-dialog { opacity: 0; transform: translateY(12px); transition: opacity .15s cubic-bezier(.23, 1, .32, 1), transform .15s cubic-bezier(.23, 1, .32, 1), overlay .15s allow-discrete, display .15s allow-discrete; }

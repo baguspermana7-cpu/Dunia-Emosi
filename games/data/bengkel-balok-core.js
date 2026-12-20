@@ -176,7 +176,14 @@
       typeof stamp.s === 'number' && stamp.s >= .01 && stamp.s <= 10 &&   // owner 2026-12-20: 1 % to 1000 %, aspect kept by the item
       typeof stamp.rot === 'number' && stamp.rot >= 0 && stamp.rot < 360 &&
       integer(stamp.z, -100000, 100000) && typeof stamp.color === 'string' && /^#[0-9a-f]{6}$/i.test(stamp.color) &&
+      validSymFace(stamp) &&
       stamp.cells.length === 1
+  }
+  // PRD-101: a number or sign shape (id sym-*) may carry a custom face, kept inside its own stamp so it moves, turns,
+  // flips, scales, copies, layers and undoes with the shape. Only the face parts the core already validates.
+  function validSymFace(stamp) {
+    if (stamp.face === undefined) return true
+    return !!stamp.face && typeof stamp.face === 'object' && !Array.isArray(stamp.face) && /^sym-[a-z0-9-]{1,35}$/.test(stamp.acc) && validParts(stamp.face.parts)
   }
   // a picture face from the owner's sheets (games/data/bengkel-faces.js): version B or C, number 1-100, a or b in a G cell
   const validPic = pic => typeof pic === 'string' && /^[BC](?:100|[1-9][0-9]?)[ab]?$/.test(pic)
@@ -204,9 +211,13 @@
         cell.every(n => integer(n, -100, 100)))
   }
 
+  const omitFace = ({ face, ...rest }) => rest
+
   function restore(raw) {
     try {
       const data = JSON.parse(raw)
+      // PRD-101: a face that does not pass costs the shape its face, never the whole work
+      if (data?.v === 1 && Array.isArray(data.stamps)) data.stamps = data.stamps.map(stamp => stamp?.vector === 'acc' && stamp.face !== undefined && !validSymFace(stamp) ? omitFace(stamp) : stamp)
       if (data?.v === 1 && Array.isArray(data.stamps) &&
           data.stamps.length <= STAMP_LIMIT && data.stamps.every(validStamp)) {
         return { stamps: data.stamps, history: [] }

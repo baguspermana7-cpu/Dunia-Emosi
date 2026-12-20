@@ -1,6 +1,16 @@
 # PRD-101: Bengkel Balok, Angka & Simbol di Accessories Library
 
-Status: dirancang, belum dikerjakan. Tidak ada kode yang diubah oleh dokumen ini.
+Status: fase V+1 (simbol statis) dan V+2 (wajah hidup) dikerjakan (2026-12-20); V+3 (cubit dan pemilih warna) belum.
+Gate: `tools/qa-prd101-bengkel-simbol.mjs` (hukum Y1-Y9) dan L10 di `tools/test-bengkel-core.mjs`. Penyimpangan dari rancangan di
+bawah, ditulis jujur:
+- Glif ditulis tangan sebagai tabel skeleton di `games/data/bengkel-symbols.js`, bukan dihasilkan oleh skrip Python; tidak
+  ada raster acuan `tools/fixtures/symbols/`. Pengganti hukum S3a/S3b: gate membaca piksel glif (lubang, titik uji per
+  tanda, tepi gelap) dan membandingkan angka dengan angka Nunito yang ditebalkan sama dengan glif.
+- Tebal garis angka 0,17 sel (bukan 0,30): pada 0,30 lubang 4, 6, 8, 9 tertutup. Tanda 0,22; kurang 0,24.
+- Gerak berkurang: bentuk dan wajahnya tidak bergerak sama sekali (tanpa napas 0,25x); hanya berganti keadaan: setengah
+  kedip pelan tiap 5 dtk, wajah senang, mulut terbuka saat bicara, mata mengikuti jari. 12 gambar per detik.
+- Kunci tingkat atas `sx` tidak ditulis; `v` tetap 1.
+- Simbol di luar layar tidak dikecualikan dari penghitungan (seluruh kanvas digambar ulang tiap bingkai).
 Berkas yang dibaca untuk dokumen ini: `games/bengkel-balok.js` (v66.18, 3423 baris), `games/data/bengkel-balok-core.js`,
 `games/data/bengkel-accessories.js`, `games/data/bengkel-accessories-sheet1.js`, `games/bengkel-balok.html`,
 `tools/build-bengkel-accessories.py`, `tools/build-offline-manifest.mjs`, `docs/prd/PRD-97-bengkel-aksesori.md`.
@@ -504,10 +514,10 @@ Batas jujur:
 
 ## 8. Hukum dan bukti (headless, merah dulu di pohon lama)
 
-Semua dijalankan di peramban headless lewat gate baru `tools/qa-bengkel-simbol.mjs`, ditulis dari kontrak ini
+Semua dijalankan di peramban headless lewat gate baru `tools/qa-prd101-bengkel-simbol.mjs`, ditulis dari kontrak ini
 **sebelum** fitur ada (seperti `qa-bengkel-accessories.mjs`, kepala berkas), dengan server di port bebas (bukan
 8081 dan bukan 8166) dan kunci peramban bersama:
-`TMPDIR=$HOME/.cache/qa-tmp flock -w 3500 /tmp/claude-1000/kereta-browser.lock timeout 900 env QA_BASE=http://127.0.0.1:<port> node tools/qa-bengkel-simbol.mjs`
+`TMPDIR=$HOME/.cache/qa-tmp flock -w 3500 /tmp/claude-1000/kereta-browser.lock timeout 900 env QA_BASE=http://127.0.0.1:<port> node tools/qa-prd101-bengkel-simbol.mjs`
 (pola `qa-bengkel-accessories.mjs:3-8`). Tiap hukum berjalan walau hukum sebelumnya gagal. Tiap hukum punya mutasi
 yang sengaja membuatnya merah; hukum yang tidak bisa merah tidak dipercaya.
 
@@ -559,7 +569,7 @@ sesudah dorong (periksa `origin/main` dan ambil berkas langsung, bukan hanya sta
 
 ## 10. Daftar berkas yang akan berubah (bukan sekarang)
 
-Baru: `games/data/bengkel-symbols.js` (dihasilkan), `tools/build-bengkel-symbols.py`, `tools/qa-bengkel-simbol.mjs`,
+Baru: `games/data/bengkel-symbols.js` (dihasilkan), `tools/build-bengkel-symbols.py`, `tools/qa-prd101-bengkel-simbol.mjs`,
 `tools/fixtures/symbols/*.png`, `tools/fixtures/bengkel-save-v66.18.json`.
 Diubah: `games/bengkel-balok.html` (tag skrip, `#acc-unface`, token versi), `games/bengkel-balok.js`
 (`placeFace`, `drawAcc`, `symAnim`, `live`, cubit, pot, seam `symFrames`/`symFace`), `games/data/bengkel-balok-core.js`

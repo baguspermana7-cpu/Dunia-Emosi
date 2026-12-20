@@ -195,4 +195,22 @@ rejectMutation(9, "(stamp.vector === 'acc' && validAcc(stamp))", 'true', model =
   assert.equal(model.restore(JSON.stringify({ v: 1, stamps: [{ ...acc, acc: undefined }] })).stamps.length, 0)   // an acc stamp without its item
   assert.equal(model.occupied(model.restore(JSON.stringify(good))).size, 1)   // an accessory never occupies a cell
 })
+// PRD-101: a number or sign shape (sym-*) may carry a custom face inside its stamp; a bad face costs the face, not the work.
+// The mutation lets any face through (the check is replaced by true).
+rejectMutation(10, 'return !!stamp.face && typeof stamp.face', 'return true || typeof stamp.face', model => {
+  const sym = { key: 'acc', vector: 'acc', x: 0, y: 0, hue: 0, brightness: 0, cells: [[0, 0]], acc: 'sym-3', ox: 0, oy: 0, s: 1, rot: 0, flip: false, z: 0, color: '#f4c430' }
+  const parts = { eye: 'round', mouth: 'smile', brow: 'raised', topper: 'none', cheek: 'blush' }
+  const withFace = { ...sym, face: { parts } }
+  assert.deepEqual(model.restore(JSON.stringify({ v: 1, stamps: [withFace] })).stamps[0], withFace)   // kept byte for byte
+  assert.equal(model.serialise(model.restore(JSON.stringify({ v: 1, stamps: [withFace] }))), JSON.stringify({ v: 1, stamps: [withFace] }))
+  const loaded = face => model.restore(JSON.stringify({ v: 1, stamps: [sym, { ...sym, z: 1, face }] })).stamps
+  for (const face of [{ parts: { ...parts, eye: 'no-such-eye' } }, { parts: null }, {}, null, 'x', [], { parts: { ...parts, pic: 'Z9' } }]) {
+    const stamps = loaded(face)
+    assert.equal(stamps.length, 2, 'a bad face emptied the work: ' + JSON.stringify(face))
+    assert.equal('face' in stamps[1], false, 'kept a bad face ' + JSON.stringify(face))
+  }
+  const notSym = model.restore(JSON.stringify({ v: 1, stamps: [{ ...withFace, acc: 'star' }] })).stamps   // a plain shape takes no face
+  assert.equal(notSym.length, 1)
+  assert.equal('face' in notSym[0], false)
+})
 console.log('PASS Bengkel core — placement, colours, connected cells, whole-stamp erase, round-trip, corrupt data, 100 undo steps, settle')

@@ -1025,10 +1025,12 @@
     ctx.restore()
   }
   // characters and shimmer blocks need frames all the time (about 30 a second), but only while they exist and are seen
-  const liveNeed = () => !document.hidden && ((!reduced() && (guiding || living.length > 0 || state.stamps.some(stamp => stamp.pattern === 4))) || performs.size > 0)
+  let symLiveFor = null, symLiveCount = 0   // PRD-101: a shape with a face keeps frames coming, also under reduced motion (12 a second then)
+  const symLive = () => { if (symLiveFor !== state.stamps) { symLiveFor = state.stamps; symLiveCount = state.stamps.filter(stamp => stamp.vector === 'acc' && stamp.face).length } return symLiveCount > 0 }
+  const liveNeed = () => !document.hidden && ((!reduced() && (guiding || living.length > 0 || state.stamps.some(stamp => stamp.pattern === 4))) || performs.size > 0 || symLive())
   function live() {
     const need = liveNeed()
-    if (need && !liveRaf) { let last = 0; const tick = time => { liveRaf = 0; if (!liveNeed()) return; if (time - last > 30) { last = time; if (!raf) render() } liveRaf = requestAnimationFrame(tick) }; liveRaf = requestAnimationFrame(tick) }
+    if (need && !liveRaf) { let last = 0; const tick = time => { liveRaf = 0; if (!liveNeed()) return; if (time - last > (reduced() ? 80 : 30)) { last = time; if (!raf) render() } liveRaf = requestAnimationFrame(tick) }; liveRaf = requestAnimationFrame(tick) }
     if (!need && liveRaf) { cancelAnimationFrame(liveRaf); liveRaf = 0 }
   }
   document.addEventListener('visibilitychange', () => live())
@@ -1316,6 +1318,7 @@
   function setText(id, text) { if (shown[id] !== text) { shown[id] = text; $(id).textContent = text } }
   function render() {
     const now = performance.now()
+    renderNo++; symView = []
     if (glide) {
       const k = Math.min(1, (now - glide.t) / GLIDE_MS), e = ease(k)
       for (const key of ['x', 'y', 'zoom']) camera[key] = glide.from[key] + (glide.to[key] - glide.from[key]) * e
@@ -2407,16 +2410,62 @@
     if (drag?.stamp === stamp) { cx += drag.ox; cy += drag.oy }
     g.save()
     g.translate(cx, cy); g.rotate(v.rot * Math.PI / 180); if (v.flip) g.scale(-1, 1)
-    const size = accSize(stamp)
-    paintAcc(g, accLib()?.get(stamp.acc), size.w * z, size.h * z, stamp.color, z)
+    const size = accSize(stamp), item = accLib()?.get(stamp.acc), h = size.h * z
+    const faced = stamp.face && item?.face   // PRD-101: a number or sign with a custom face is a character
+    const now = clockPin ?? performance.now(), live = !!faced && g === ctx, a = live ? symAnim(stamp, now, h) : SYM_STILL
+    if (faced) { g.translate(0, h / 2 - a.lift); g.transform(1, 0, a.sway, 1, 0, 0); g.scale(a.sx, a.sy); g.translate(0, -h / 2) }   // breathe on its foot
+    paintAcc(g, item, size.w * z, h, stamp.color, z)
+    if (faced) drawSymFace(g, stamp, item, h, live, now, cx, cy, v)
     g.restore()
   }
-  function accAt(p) {   // the topmost accessory under the finger (8 px of slack), its own rotation undone
+  // ---- PRD-101: Angka & Simbol with a face. The face is kept inside the shape's own stamp, so it moves, turns, flips,
+  // scales, copies, layers and undoes with the shape. A shape with a face breathes (a lift and a squeeze on its foot, a
+  // sway), blinks, glances, talks and looks at the finger, from the same clock and schedule as a block character.
+  // Reduced motion (owner rule: gentler, not absent): the shape and its face never move; the face only swaps state, a slow
+  // half-blink every 5 s, a happy face for a laugh, the mouth open while it talks, the eyes on the finger.
+  const SYM_STILL = { lift: 0, sx: 1, sy: 1, sway: 0 }
+  const symPhase = stamp => mix32(stamp.x + stamp.z * 31, stamp.y)
+  function symAnim(stamp, now, h) {
+    if (reduced()) return SYM_STILL
+    const ph = symPhase(stamp) / 4294967296 * TAU, b = Math.sin(now / 520 + ph)
+    return { lift: (b + 1) / 2 * .03 * h, sx: 1 - b * .012, sy: 1 + b * .012, sway: Math.sin(now / 900 + ph) * .02 }
+  }
+  function symFaceState(stamp, now) {
+    const laughing = (laughs.get(stamp) ?? 0) > now, joyful = (joy.get(stamp) ?? 0) > now, talking = (talk.get(stamp) ?? 0) > now
+    const mood = laughing || joyful ? 'happy' : 'calm', brow = mood === 'happy' ? .5 : 0
+    if (reduced()) return { ...CALM, blink: (now + symPhase(stamp) % 5000) % 5000 < 320 ? .35 : 1, brow, mood, ...(talking ? { open: .3 } : {}) }
+    const b = beat({ x: stamp.x + stamp.z * 31, y: stamp.y }, now)
+    if (laughing) return { blink: .25, pupil: 0, brow, open: .3 + .65 * Math.abs(Math.sin(now / 75)), mood, spin: now / 140 }
+    return { blink: b.blink, pupil: b.pupil, brow, open: talking ? .15 + .35 * Math.abs(Math.sin(now / 95)) : joyful ? 0 : b.open, mood: talking ? 'talk' : mood, spin: now / 140 }
+  }
+  let renderNo = 0, symView = [], symSeen = []   // test seams: the faces drawn this frame, and when frames drew them
+  function drawSymFace(g, stamp, item, h, live, now, cx, cy, v) {
+    const f = item.face, k = h / item.h, side = f.s * k, st = live ? symFaceState(stamp, now) : CALM
+    const turn = v.rot * Math.PI / 180, ox = f.x * k * (v.flip ? -1 : 1), oy = f.y * k
+    const fx = cx + ox * Math.cos(turn) - oy * Math.sin(turn), fy = cy + ox * Math.sin(turn) + oy * Math.cos(turn)
+    const d = Math.hypot((gaze?.x ?? fx) - fx, (gaze?.y ?? fy) - fy) || 1
+    const look = live && gaze ? [(gaze.x - fx) / d * Math.min(1, d / (camera.zoom * 2)) * .8, (gaze.y - fy) / d * Math.min(1, d / (camera.zoom * 2)) * .8] : null
+    const before = drawFace.look
+    drawFace.look = look
+    g.save()
+    g.translate(f.x * k, f.y * k)
+    if (v.flip) g.scale(-1, 1)   // the shape's flip mirrors where the face sits, never the face itself
+    g.translate(-side / 2, -side / 2); g.scale(side, side)
+    drawFaceParts(g, stamp.face.parts, st)
+    g.restore()
+    drawFace.look = before
+    if (live) {
+      symView.push({ acc: stamp.acc, cx: fx, cy: fy, size: side, blink: st.blink, pupil: st.pupil, open: st.open, look: look || [0, 0], mood: st.mood })
+      if (symSeen.at(-1)?.no !== renderNo) { symSeen.push({ no: renderNo, t: performance.now() }); if (symSeen.length > 200) symSeen.splice(0, 100) }
+    }
+  }
+  const isSym = stamp => /^sym-/.test(stamp.acc)
+  function accAt(p, ok, slack = 8) {   // the topmost accessory under the finger (8 px of slack), its own rotation undone
     const list = accOrder(state.stamps), z = camera.zoom
     for (let i = list.length - 1; i >= 0; i--) {
       const s = list[i], c = accCentre(s), a = -s.rot * Math.PI / 180, dx = p.x - c.x, dy = p.y - c.y, size = accSize(s)
       const lx = dx * Math.cos(a) - dy * Math.sin(a), ly = dx * Math.sin(a) + dy * Math.cos(a)
-      if (Math.abs(lx) <= size.w * z / 2 + 8 && Math.abs(ly) <= size.h * z / 2 + 8) return s
+      if ((!ok || ok(s)) && Math.abs(lx) <= size.w * z / 2 + slack && Math.abs(ly) <= size.h * z / 2 + slack) return s
     }
     return null
   }
@@ -2453,6 +2502,7 @@
   }
   function selectAcc(stamp) {
     selectedAcc = stamp
+    if (stamp.face) talk.set(stamp, performance.now() + 900)   // PRD-101: a shape with a face says its name
     say(accLib()?.get(stamp.acc)?.name || 'Aksesori')
     render()
   }
@@ -2498,6 +2548,24 @@
     selectedAcc = null
     change(core.removeAt(state, index))
     tone(196); say('Aksesori dihapus.')
+  }
+  function unfaceButton() {   // made the first time a shape with a face is selected, so the page's own button list is unchanged
+    let button = $('acc-unface')
+    if (!button) {
+      button = document.createElement('button')
+      button.id = 'acc-unface'; button.type = 'button'; button.textContent = 'Lepas wajah'; button.title = 'Lepas wajah'; button.setAttribute('aria-label', 'Lepas wajah')
+      button.onclick = accUnface
+      $('acc-handle').insertBefore(button, $('acc-remove'))
+    }
+    return button
+  }
+  function accUnface() {   // PRD-101: take the face off a number or sign; one undo step
+    const index = state.stamps.indexOf(selectedAcc)
+    if (index < 0 || !selectedAcc.face) return
+    const { face, ...bare } = selectedAcc
+    selectedAcc = bare
+    change(step(state.stamps.map((s, i) => i === index ? bare : s)))
+    notice('Wajah dilepas'); tock(.8)
   }
   // layers, as in a drawing app: front / back jump to the end, forward / backward pass one neighbour
   function accLayer(kind) {
@@ -2711,6 +2779,8 @@
     const handle = $('acc-handle'), s = tool === 'accessory' && selectedAcc && state.stamps.includes(selectedAcc) ? selectedAcc : null
     if (!s || gesture?.accDrag) { if (!handle.hidden) handle.hidden = true; return }
     if (handle.hidden) handle.hidden = false
+    if (s.face) unfaceButton().hidden = false
+    else if ($('acc-unface')) $('acc-unface').hidden = true
     const w = handle.offsetWidth || 300, h = handle.offsetHeight || 112, c = accCentre(s), size = accSize(s), R = Math.hypot(size.w, size.h) * camera.zoom / 2 + 8
     const r = { x0: c.x - R, y0: c.y - R, x1: c.x + R, y1: c.y + R }
     const fit = ([x, y]) => [Math.max(4, Math.min(width - w - 4, x)), Math.max(4, Math.min(height - h - 4, y))]
@@ -2765,6 +2835,7 @@
       return b
     }))
     if (!dialog.open) dialog.showModal()
+    dialog.querySelector('.acc-tabs [aria-selected="true"]')?.scrollIntoView({ inline: 'nearest', block: 'nearest' })   // PRD-101: seven tabs no longer fit on a phone; the open one is kept in view
   }
   function armAcc(item) {
     $('acc-dialog').close()
@@ -2969,7 +3040,24 @@
     beginDrag(p, state.stamps.indexOf(face))
   }
 
+  // PRD-101: the Wajah tool on a number or sign gives that shape the face (drawn above blocks, so it wins a shared point)
+  function faceSym(sym) {
+    const index = state.stamps.indexOf(sym), item = accLib()?.get(sym.acc), now = performance.now()
+    if (index < 0 || !item?.face) return
+    change(core.patch(state, index, { face: { parts: { ...pendingFace.parts } } }))
+    const next = state.stamps[index]
+    selectedFace = null
+    if (!reduced()) { born.set(next, now); kick(POP_MS) }
+    joy.set(next, now + 700); laughs.set(next, now + LAUGH_MS)
+    if (!reduced()) kick(LAUGH_MS)
+    rememberFace(pendingFace.key)
+    if (!reduced()) { addFx('ring', next.x, next.y); addFx('sparks', next.x, next.y) }
+    tock(); tone(523)
+    say('Wajah ' + pendingFace.name.toLowerCase() + ' menempel di ' + item.name.toLowerCase() + '.')
+  }
   function placeFace(p) {
+    const sym = accAt(p, isSym, 0)
+    if (sym) return pendingFace ? faceSym(sym) : openFaces()
     const c = cellAt(p)
     if (core.hitBlock(state, c.x, c.y) < 0) {
       selectedFace = null
@@ -3212,7 +3300,7 @@
     faceDialog.classList.remove('lifting')
     hovering = false
     const p = event.type === 'pointerup' ? dropPoint(drag) : null
-    if (p && p.inside && core.hitBlock(state, cellAt(p).x, cellAt(p).y) >= 0) {
+    if (p && p.inside && (core.hitBlock(state, cellAt(p).x, cellAt(p).y) >= 0 || accAt(p, isSym, 0))) {
       faceDialog.close()
       pointer = { x: p.x, y: p.y }
       placeFace(pointer)
@@ -3623,6 +3711,7 @@
 
   globalThis.BengkelView = {   // PRD-88 test seams (N27 limbs, N33 counting, N34 shapes; 88a: color, paint for N1-N3)
     bgm: () => bgm ? { ...bgm.state(), on: bgmOn } : null,   // v66.14 PRD-96
+    symFace: () => symView.map(v => ({ ...v })), symFrames: () => symSeen.filter(f => performance.now() - f.t < 1000).length,   // PRD-101
     accs: accView, accColor, hands: handsView, limbShapes: limbsView, accPatch, performs: performsView, clock,   // v66.17 PRD-97
     color, paint, sliderHue, notice,
     limbs: () => living.map(body => ({ ...limbs(body), cells: body.cells.map(cell => [cell.x, cell.y]) })),
