@@ -365,3 +365,29 @@ Tiap rilis harus melewati:
 - Seam: `BengkelView.hands()`, dan `BengkelView.accPatch(i, {rot, s, ...})` lewat `core.validStamp`, yang kini
   diekspor.
 
+
+## 9. Hotfix v66.19 (2026-12-20): balok tidak bisa ditaruh (macet)
+
+Laporan owner di tablet: "CRITICAL BUG, ini tidak bisa di taruh baloknya stuck". Ketukan di kertas tidak menaruh apa
+pun sampai halaman dimuat ulang.
+
+**Akar masalah.** `games/bengkel-balok.js` menyimpan setiap jari yang turun di map `pointers`, dan jari kedua dianggap
+pinch (zoom, tanpa menaruh). Sentuhan yang diambil sistem tidak pernah mengirim `pointerup` maupun `pointercancel`:
+gestur tiga jari untuk tangkapan layar, menarik panel notifikasi, gelembung aplikasi lain, pindah aplikasi. Akibatnya
+jari itu tertinggal di map, sehingga setiap ketukan berikutnya terbaca sebagai jari kedua (pinch) dan tidak pernah
+menaruh balok. Fitur aksesori tidak terlibat. Repro di live v66.16 dengan ketukan biasa tetap menaruh (4/4); macet
+hanya muncul setelah sentuhan yang hilang.
+
+**Perbaikan.**
+- Pointer primer selalu memulai kontak baru. Jari yang dilacak tetapi tidak lagi memegang capture kanvas dibuang.
+- `visibilitychange` (hidden) dan `blur` mengosongkan map dan gestur.
+- `setPointerCapture` yang gagal (pointer sudah hilang menurut browser) tidak dimasukkan ke map.
+
+**Bukti.** `tools/qa-bengkel-stuck.mjs`, terpasang di `ci-verify.sh`:
+- S1: sentuhan hilang, lalu 3 ketukan menaruh 3 balok.
+- S2: capture gagal tidak meracuni map.
+- S3: pindah aplikasi di tengah sentuhan, ketukan berikutnya menaruh.
+- S4: pinch dua jari tetap zoom (51 ke 72) dan tidak menaruh.
+
+Merah pada v66.18: 1/4 (S1 3 ketukan = 0 balok, S2 = 0, S3 = 0). Hijau sesudah perbaikan: 4/4. 10 gate Bengkel lain
+tetap hijau.

@@ -1871,13 +1871,28 @@
     return { anchor: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }, size: Math.hypot(a.x - b.x, a.y - b.y) }
   }
 
+  // v66.19 (owner 2026-12-20 "CRITICAL BUG ... stuck"): a touch the system takes away (a three-finger screenshot, the
+  // notification shade, a floating bubble, an app switch) never sends pointerup or pointercancel. Left in `pointers`, it
+  // made every later tap a "second finger": a pinch, which places nothing, until a reload. A primary pointer starts a
+  // fresh contact (no other finger is down), and every finger we track holds our capture; anything else is stale.
+  function dropStalePointers(event) {
+    for (const id of [...pointers.keys()]) if (event?.isPrimary || !canvas.hasPointerCapture(id)) pointers.delete(id)
+    if (!pointers.size && gesture) { endDrag(true); endStroke(false); gesture = null }
+  }
+  function forgetPointers() { pointers.clear(); if (gesture) { endDrag(true); endStroke(false); gesture = null } }
+  document.addEventListener('visibilitychange', () => { if (document.hidden) forgetPointers() })
+  window.addEventListener('blur', forgetPointers)
   canvas.addEventListener('pointerdown', event => {
     if (event.button !== 0) return
+    dropStalePointers(event)
+    try { canvas.setPointerCapture(event.pointerId) } catch (error) {
+      if (error?.name !== 'NotFoundError' && error?.name !== 'InvalidStateError') throw error
+      return   // the pointer is already gone (the browser says so): tracking it would leave a stale finger
+    }
     pointer = position(event)
     gaze = pointer
     hovering = true
     pointers.set(event.pointerId, pointer)
-    canvas.setPointerCapture(event.pointerId)
     if (pointers.size === 1) {
       gesture = { start: pointer, last: pointer, moved: false, t: performance.now(), base: state, cells: new Set(), cell: '' }
       const at = cellAt(pointer), body = tool === 'stamp' ? living.find(b => b.keys.has(at.x + ',' + at.y)) : null
