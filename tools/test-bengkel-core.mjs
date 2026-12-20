@@ -182,4 +182,17 @@ rejectMutation(8, 'moving.has(home)', 'false', model => {   // faces must ride w
   const landed = model.settle(board)
   assert.equal(landed.stamps[1].y, landed.stamps[0].y)
 })
+// PRD-97 accessories: a free accessory round-trips; every bad field is refused (A8). The mutation drops the check.
+rejectMutation(9, "(stamp.vector === 'acc' && validAcc(stamp))", 'true', model => {
+  const unit = { key: 'unit', vector: 'block', cells: [[0, 0]] }
+  const board = model.place(model.create(), unit, 0, 0, 12, 0)
+  const acc = { key: 'acc', vector: 'acc', x: 0, y: 0, hue: 0, brightness: 0, cells: [[0, 0]], acc: 'star', ox: 1.37, oy: -2.4, s: 1.5, rot: 45, flip: true, z: 3, color: '#f4c430' }
+  const good = { v: 1, stamps: board.stamps.concat(acc) }
+  assert.deepEqual(model.restore(JSON.stringify(good)).stamps[1], acc)
+  const bad = fields => model.restore(JSON.stringify({ v: 1, stamps: board.stamps.concat({ ...acc, ...fields }) })).stamps.length
+  for (const fields of [{ ox: null }, { ox: 'x' }, { s: 0 }, { s: .009 }, { s: 10.5 }, { s: '1' }, { rot: 400 }, { rot: -1 }, { color: 'red' }, { z: 1.5 }, { acc: 'Bad Id' }, { cells: [[0, 0], [1, 0]] }, { vector: 'block' }])
+    assert.equal(bad(fields), 0, 'accepted ' + JSON.stringify(fields))
+  assert.equal(model.restore(JSON.stringify({ v: 1, stamps: [{ ...acc, acc: undefined }] })).stamps.length, 0)   // an acc stamp without its item
+  assert.equal(model.occupied(model.restore(JSON.stringify(good))).size, 1)   // an accessory never occupies a cell
+})
 console.log('PASS Bengkel core — placement, colours, connected cells, whole-stamp erase, round-trip, corrupt data, 100 undo steps, settle')

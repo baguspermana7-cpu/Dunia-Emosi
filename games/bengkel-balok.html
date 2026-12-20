@@ -7,19 +7,21 @@
 <title>Bengkel Balok</title>
 <link rel="icon" href="data:,">
 <link rel="manifest" href="../manifest.json">
-<link rel="stylesheet" href="../assets/fonts/fonts.css?v=v66.16-20261220a">
-<link rel="stylesheet" href="data/dunia-material.css?v=v66.16-20261220a">
-<link rel="stylesheet" href="bengkel-balok.css?v=v66.16-20261220a">
-<script src="data/speak.js?v=v66.16-20261220a"></script>
-<script src="data/freeze-watchdog.js?v=v66.16-20261220a"></script>
-<script defer src="data/save-engine.js?v=v66.16-20261220a"></script>
-<script defer src="data/bengkel-balok-core.js?v=v66.16-20261220a"></script>
-<script defer src="data/bengkel-faces.js?v=v66.16-20261220a"></script>
-<script src="dunia-music.js?v=v66.16-20261220a"></script>
-<script defer src="bengkel-balok.js?v=v66.16-20261220a"></script>
-<script defer src="data/page-mute.js?v=v66.16-20261220a" data-native="#sound" data-own="#sound"></script>
-<script src="vendor/sakuga/core.js?v=v66.16-20261220a" defer></script>
-<script src="data/dunia-sakuga.js?v=v66.16-20261220a" defer></script>
+<link rel="stylesheet" href="../assets/fonts/fonts.css?v=v66.17-20261220a">
+<link rel="stylesheet" href="data/dunia-material.css?v=v66.17-20261220a">
+<link rel="stylesheet" href="bengkel-balok.css?v=v66.17-20261220a">
+<script src="data/speak.js?v=v66.17-20261220a"></script>
+<script src="data/freeze-watchdog.js?v=v66.17-20261220a"></script>
+<script defer src="data/save-engine.js?v=v66.17-20261220a"></script>
+<script defer src="data/bengkel-balok-core.js?v=v66.17-20261220a"></script>
+<script defer src="data/bengkel-faces.js?v=v66.17-20261220a"></script>
+<script defer src="data/bengkel-accessories.js?v=v66.17-20261220a"></script>
+<script defer src="data/bengkel-accessories-sheet1.js?v=v66.17-20261220a"></script>
+<script src="dunia-music.js?v=v66.17-20261220a"></script>
+<script defer src="bengkel-balok.js?v=v66.17-20261220a"></script>
+<script defer src="data/page-mute.js?v=v66.17-20261220a" data-native="#sound" data-own="#sound"></script>
+<script src="vendor/sakuga/core.js?v=v66.17-20261220a" defer></script>
+<script src="data/dunia-sakuga.js?v=v66.17-20261220a" defer></script>
 </head>
 <body>
 <header>
@@ -108,6 +110,7 @@
     <button id="belah" data-icon="split" aria-pressed="false"><span>Belah tokoh</span><small>Ketuk tokoh untuk membaginya dua</small></button>
     <button id="musik-latar" data-icon="music" aria-pressed="true"><span>Musik latar</span><small>Dua lagu tema bergantian, pelan</small></button>
     <button id="angka" data-icon="number" aria-pressed="false"><span>Angka</span><small>Taruh angka di atas tokoh atau di mana saja</small></button>
+    <button id="aksesori" data-icon="accessory" aria-pressed="false"><span>Accessories Library</span><small>Bentuk bebas untuk tokoh</small></button>
     <button id="musik" data-icon="music" aria-pressed="false"><span>Pesta musik</span><small>Semua tokoh melompat ikut lagu</small></button>
     <button id="tantang" data-icon="star" aria-pressed="false"><span>Tantangan</span><small>Buat bentuk yang diminta</small></button>
   </div>
@@ -194,6 +197,29 @@
   <button id="face-bigger" data-icon="plus" aria-label="Perbesar wajah" title="Perbesar wajah"></button>
   <button id="face-flip" data-icon="flip" aria-label="Balik wajah" title="Balik wajah kiri ke kanan"></button>
   <button id="face-remove" aria-label="Hapus wajah" title="Hapus wajah">Hapus</button>
+</div>
+<dialog id="acc-dialog" aria-labelledby="acc-title">
+  <div class="dialog-bar">
+    <h2 id="acc-title">Accessories Library</h2>
+    <button id="acc-close" data-icon="close" aria-label="Tutup aksesori" title="Tutup aksesori"></button>
+  </div>
+  <div class="face-tabs acc-tabs" role="tablist" aria-label="Jenis aksesori"></div>
+  <p class="acc-hint">Ketuk bentuk, lalu ketuk kertas. Atau seret bentuk ke kertas.</p>
+  <div id="acc-grid" class="face-grid acc-grid" role="tabpanel"></div>
+</dialog>
+<div id="acc-handle" role="group" aria-label="Atur aksesori" hidden>
+  <button id="acc-smaller" data-icon="minus" aria-label="Perkecil aksesori" title="Perkecil"></button>
+  <output id="acc-size" aria-live="polite">100%</output>
+  <button id="acc-bigger" data-icon="plus" aria-label="Perbesar aksesori" title="Perbesar"></button>
+  <button id="acc-rotl" data-icon="rotl" aria-label="Putar ke kiri" title="Putar ke kiri"></button>
+  <button id="acc-rotr" data-icon="rotr" aria-label="Putar ke kanan" title="Putar ke kanan"></button>
+  <button id="acc-flip" data-icon="flip" aria-label="Balik aksesori" title="Balik"></button>
+  <button id="acc-dup" data-icon="dup" aria-label="Gandakan aksesori" title="Gandakan"></button>
+  <button id="acc-front" data-icon="front" aria-label="Paling depan" title="Paling depan"></button>
+  <button id="acc-forward" data-icon="forward" aria-label="Maju selapis" title="Maju selapis"></button>
+  <button id="acc-backward" data-icon="backward" aria-label="Mundur selapis" title="Mundur selapis"></button>
+  <button id="acc-back" data-icon="back" aria-label="Paling belakang" title="Paling belakang"></button>
+  <button id="acc-remove" aria-label="Hapus aksesori" title="Hapus aksesori">Hapus</button>
 </div>
 <div id="num-handle" role="group" aria-label="Angka" hidden>
   <button id="num-less" data-icon="minus" aria-label="Kurangi angka" title="Kurangi angka"></button>

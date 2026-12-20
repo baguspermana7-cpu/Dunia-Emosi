@@ -26,6 +26,7 @@ node tools/qa-local-refs.mjs
 echo "== every page loads the Sakuga core + button module, both precached (PRD-46)"
 node tools/qa-sakuga-wired.mjs
 node tools/test-bengkel-core.mjs
+python3 tools/build-bengkel-accessories.py --check   # PRD-97 B1/B2: 100 accessory pictures fresh from the source strips, <= 40 kB each, transparent corners, no holes in dark items, no dark rim
 echo "== Duel Kartu engine: fair rules, evolution, balance, 2,000-seed correctness (PRD-81 K1-K6, K13, K14)"
 SIM=800 node tools/test-gym-card-engine.mjs   # release run: SIM=4000
 node tools/test-poke-signatures.mjs   # Duel Kartu: 18 different cinematic attacks, K.O. longer and denser, reduced motion a short fade, no node leaks
@@ -348,6 +349,8 @@ if [ "${CI_SMOKE:-}" = "1" ]; then
   run env QA_BASE="http://127.0.0.1:$port" node tools/qa-bengkel-pic-faces.mjs
   # PRD-96: Bengkel Balok background music: two theme songs take turns at 20-30 %, sound switch, Musik latar switch kept, dips under Pesta musik, hidden tab pauses
   run env QA_BASE="http://127.0.0.1:$port" node tools/qa-bengkel-bgm.mjs
+  # PRD-97: Accessories Library: 12 shapes + the owner's 100 pictures, free placement off the grid, size 1-1000 %, turn, flip, copy, layers, rides with Menara/Jatuh, not clipped, own colour, saved, 3 sizes, offline
+  run env QA_BASE="http://127.0.0.1:$port" node tools/qa-bengkel-accessories.mjs
   echo "== Duel Kartu by real taps: start, modes, full duel, resume, Lawan Teman, no cut text, 48 px, 5 sizes (PRD-81 K7-K12, K14)"
   run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd81-gym-card.mjs
   echo "== Duel Kartu 81b: Buku Kartu (every species), Paket Kartu after a won gym, Tim Buatanku, 4 sizes (PRD-81b B1-B7)"

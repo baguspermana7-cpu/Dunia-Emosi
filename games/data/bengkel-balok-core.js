@@ -167,6 +167,17 @@
   }
 
   const integer = (n, min, max) => Number.isInteger(n) && n >= min && n <= max
+  // PRD-97 accessory: a free position (cells from its anchor cell's centre, unbounded but finite), a scale of the item's own size, a
+  // rotation, a layer and its own colour. The item id is kept even when this page's library does not know it.
+  const finite = (n, limit) => typeof n === 'number' && Number.isFinite(n) && Math.abs(n) <= limit
+  function validAcc(stamp) {
+    return typeof stamp.acc === 'string' && /^[a-z0-9-]{1,40}$/.test(stamp.acc) &&
+      finite(stamp.ox, 200) && finite(stamp.oy, 200) &&
+      typeof stamp.s === 'number' && stamp.s >= .01 && stamp.s <= 10 &&   // owner 2026-12-20: 1 % to 1000 %, aspect kept by the item
+      typeof stamp.rot === 'number' && stamp.rot >= 0 && stamp.rot < 360 &&
+      integer(stamp.z, -100000, 100000) && typeof stamp.color === 'string' && /^#[0-9a-f]{6}$/i.test(stamp.color) &&
+      stamp.cells.length === 1
+  }
   // a picture face from the owner's sheets (games/data/bengkel-faces.js): version B or C, number 1-100, a or b in a G cell
   const validPic = pic => typeof pic === 'string' && /^[BC](?:100|[1-9][0-9]?)[ab]?$/.test(pic)
   function validParts(parts) {
@@ -186,6 +197,7 @@
       (stamp.scale === undefined || (typeof stamp.scale === 'number' && stamp.scale >= SCALE_MIN && stamp.scale <= SCALE_MAX)) &&
       (stamp.parts === undefined ? stamp.vector !== 'face-custom' : (stamp.vector === 'face-custom' && validParts(stamp.parts))) &&
       (stamp.n === undefined ? stamp.vector !== 'num' : (stamp.vector === 'num' && integer(stamp.n, 0, 100))) &&   // v66.14 number tag
+      (stamp.acc === undefined ? stamp.vector !== 'acc' : (stamp.vector === 'acc' && validAcc(stamp))) &&   // v66.17 accessory (PRD-97)
       Array.isArray(stamp.cells) && stamp.cells.length > 0 && stamp.cells.length <= 100 &&
       stamp.cells.every(cell => Array.isArray(cell) && cell.length === 2 &&
         cell.every(n => integer(n, -100, 100)))

@@ -134,8 +134,10 @@ while ((t = tileRe.exec(index))) {
   })
   // an atlas a data file names in full (Bengkel Balok's picture faces, games/data/bengkel-faces.js: two lossless WebP
   // atlases, 3.1 MB, too big for the whole-folder rule above; without them the B and C faces draw nothing offline)
-  files.filter(f => /bengkel-faces\.js$/.test(f.split('?')[0])).forEach(f => {
-    const txt = fs.readFileSync(path.join(ROOT, decodeURIComponent(f.split('?')[0])), 'utf8'), re = /['"`](assets\/[\w./-]+\.webp)['"`]/g
+  // PRD-97 phase 2: the accessory pictures (games/data/bengkel-accessories-sheet1.js, 100 WebP, 1.0 MB, named in full as
+  // '../assets/bengkel-aksesori/<id>.webp') come the same way; their folder also holds the source strips, never loaded
+  files.filter(f => /bengkel-(?:faces|accessories-sheet1)\.js$/.test(f.split('?')[0])).forEach(f => {
+    const txt = fs.readFileSync(path.join(ROOT, decodeURIComponent(f.split('?')[0])), 'utf8'), re = /['"`]((?:\.\.\/)*assets\/[\w./-]+\.webp)['"`]/g
     let m
     while ((m = re.exec(txt))) { const d = path.posix.join(path.posix.dirname(file), m[1]); if (fs.existsSync(path.join(ROOT, d))) put(d, true) }
   })

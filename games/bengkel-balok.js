@@ -17,8 +17,8 @@
   const drawAssets = new Map()
   const camera = { x: 0, y: 0, zoom: 20 }
   const pointers = new Map()
-  const toolNames = { erase: 'Penghapus', dropper: 'Penetes', pan: 'Penggeser bidang', move: 'Pemindah balok', tower: 'Pemindah menara', split: 'Pembelah tokoh', number: 'Angka' }
-  const TOOL_BUTTON = { stamp: 'stamp', erase: 'erase', dropper: 'dropper', pan: 'pan', face: 'wajah', move: 'pindah', tower: 'menara', split: 'belah', number: 'angka' }
+  const toolNames = { erase: 'Penghapus', dropper: 'Penetes', pan: 'Penggeser bidang', move: 'Pemindah balok', tower: 'Pemindah menara', split: 'Pembelah tokoh', number: 'Angka', accessory: 'Aksesori' }
+  const TOOL_BUTTON = { stamp: 'stamp', erase: 'erase', dropper: 'dropper', pan: 'pan', face: 'wajah', move: 'pindah', tower: 'menara', split: 'belah', number: 'angka', accessory: 'aksesori' }
   let state = core.create(), entries = [], active = 0, rotation = 0
   let tool = 'stamp', hue = 12, brightness = 0, grid = true, night = false
   let pointer = null, hovering = false, gesture = null, clearTimer, noticeTimer, audio
@@ -64,7 +64,16 @@
     split: 'M12 3v4m0 3v4m0 3v4M4 7h5v10H4zM15 7h5v10h-5z',
     number: 'M4 6h16v12H4zM9 9.5l2-1.5v8M14 9h3l-2.5 3.5Q17 12.5 17 14.5t-3 1.5',
     star: 'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z',
-    music: 'M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z'
+    music: 'M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z',
+    // v66.17 PRD-97 accessories: the library (three shapes) and the handle's turn, copy and layer buttons
+    accessory: 'M7.5 4a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7M17 3l4 7h-8zM4 14h7v7H4zM17.5 13.5l1.2 2.4 2.6.4-1.9 1.8.5 2.6-2.4-1.3-2.4 1.3.5-2.6-1.9-1.8 2.6-.4z',
+    rotl: 'M4 4v6h6M5 10a8 8 0 1 1 2 6',
+    rotr: 'M20 4v6h-6M19 10a8 8 0 1 0-2 6',
+    dup: 'M8 8h12v12H8zM4 16V4h12',
+    front: 'M9 9h11v11H9zM4 4h11v3M4 4v11h3',
+    forward: 'M12 20V7M6 12l6-6 6 6M5 3h14',
+    backward: 'M12 4v13M6 12l6 6 6-6M5 21h14',
+    back: 'M4 4h11v11H4zM9 17v3h11V9h-3'
   }
 
   function icon(element, key) {
@@ -740,6 +749,7 @@
 
   function drawDecoration(g, stamp, x, y, size) {
     if (stamp.vector === 'num') return   // v66.14: number tags are drawn by drawNums, above everything on the board
+    if (stamp.vector === 'acc') return drawAcc(g, stamp, x, y, size)   // v66.17 PRD-97: free accessories
     const asset = drawAssets.get(stamp.key)
     g.save()
     g.translate(x, y)
@@ -852,9 +862,10 @@
   function drawStamps(g, stamps, view) {
     drawBlocks(g, core.occupied({ stamps }), view)
     for (const stamp of stamps) {
-      if (stamp.vector === 'block') continue
+      if (stamp.vector === 'block' || stamp.vector === 'acc') continue
       drawDecoration(g, stamp, view.x + stamp.x * view.zoom, view.y + stamp.y * view.zoom, view.zoom)
     }
+    for (const stamp of accOrder(stamps)) drawDecoration(g, stamp, view.x + stamp.x * view.zoom, view.y + stamp.y * view.zoom, view.zoom)   // PRD-97: above faces, by layer
   }
 
   function drawGrid() {
@@ -1290,8 +1301,10 @@
     const group = groups.find(cells => cells.some(cell => cell.x === point.x && cell.y === point.y))
     setText('count', group ? group.length + ' kotak' : '')
     setText('stamp-name', tool === 'face' ? 'Wajah' + (pendingFace ? ': ' + pendingFace.name : '') : toolNames[tool] || chosen()?.name || 'Memuat katalog')
+    drawAccOverlay()
     updateHandle()
     updateNumHandle()
+    updateAccHandle()
   }
 
   // legacy faces blink and every face changes mood: redraw only when one of those changes
@@ -1351,6 +1364,7 @@
     $('rotate').disabled = tool !== 'stamp'
     if (tool !== 'face') selectedFace = null
     if (tool !== 'number') selectedNum = null
+    if (tool !== 'accessory') { selectedAcc = null; pendingAcc = null }
     render()
   }
 
@@ -1852,6 +1866,7 @@
       else if (tool === 'move' || tool === 'tower') beginDrag(pointer, undefined, tool === 'tower')
       else if (tool === 'face') beginFaceTouch(pointer)
       else if (tool === 'number') { const tag = numAt(pointer); if (tag) gesture.numDrag = { stamp: tag, ox: 0, oy: 0 } }
+      else if (tool === 'accessory' && !pendingAcc) { const acc = accAt(pointer); if (acc) gesture.accDrag = { stamp: acc, ox: 0, oy: 0 } }
     }
     if (pointers.size === 2) {   // a second finger soon after the first: that was a pinch, not a placement
       const onFace = tool === 'face' && selectedFace && state.stamps.includes(selectedFace) && nearFace(selectedFace, pinch().anchor)
@@ -1886,6 +1901,7 @@
       }
       if (gesture.drag) { gesture.drag.ox = pointer.x - gesture.start.x; gesture.drag.oy = pointer.y - gesture.start.y }   // 1:1, no easing
       if (gesture.numDrag) { gesture.numDrag.ox = pointer.x - gesture.start.x; gesture.numDrag.oy = pointer.y - gesture.start.y }
+      if (gesture.accDrag) { gesture.accDrag.ox = pointer.x - gesture.start.x; gesture.accDrag.oy = pointer.y - gesture.start.y }   // free, 1:1
       gesture.last = pointer
     }
     render()
@@ -1899,6 +1915,7 @@
       if (tap && tool === 'dropper') pickUp()
       if (tap && gesture?.countBody) tapBody(gesture.countBody)
       if (tap && tool === 'split') splitAt(pointer)
+      if (tool === 'accessory' && event.type === 'pointerup') { const d = gesture?.accDrag; if (d) { if (tap) selectAcc(d.stamp); else dropAcc(d.stamp, d.ox, d.oy) } else if (tap && pendingAcc) placeAcc(pointer); else if (tap && selectedAcc) { selectedAcc = null; render() } }
       if (tool === 'number' && event.type === 'pointerup') { if (gesture?.numDrag) { if (tap) selectNum(gesture.numDrag.stamp); else dropNum(gesture.numDrag.stamp, pointer) } else if (tap) placeNum(pointer) }
       if (tap && tool === 'face' && gesture && !gesture.onFace) placeFace(pointer)
       endDrag(event.type !== 'pointerup')
@@ -2199,6 +2216,307 @@
     $('num-less').disabled = r.live || r.n <= 0
     $('num-more').disabled = r.live || r.n >= 100
   }
+
+  // ---- v66.17 PRD-97 Accessories Library (owner 2026-12-20). An accessory is a stamp { vector: 'acc', acc, ox, oy, w,
+  // h, rot, flip, z, color } on one ANCHOR cell (x, y). Its centre is that cell's centre + (ox, oy) cells: free and
+  // unbounded, never snapped to the grid. Anchored on a block cell it rides with that block (core: a decoration rides
+  // with the block under its first cell), so it moves, falls and splits with its character. It never occupies a cell,
+  // is drawn after faces in layer order (z), is never clipped to the blocks, and keeps its own colour. The items come
+  // from the registry in games/data/bengkel-accessories.js; a later category needs no change here.
+  let selectedAcc = null, pendingAcc = null, accCat = 'shapes', accSheetDrag = null
+  const ACC_NEAR = 1.5   // within this many cells of a block, an accessory belongs to that character
+  const accImages = new Map()
+  const accLib = () => globalThis.BengkelAccessories
+  // size in cells: the item's own size times the scale s (1 % to 1000 %), so the shape is never stretched
+  function accSize(stamp) { const item = accLib()?.get(stamp.acc); return { w: (item?.w || 1) * stamp.s, h: (item?.h || 1) * stamp.s } }
+  function accOrder(stamps) {   // drawing order: layer, then stamp order
+    return stamps.map((stamp, i) => [stamp, i]).filter(([stamp]) => stamp.vector === 'acc').sort((a, b) => a[0].z - b[0].z || a[1] - b[1]).map(([stamp]) => stamp)
+  }
+  function accCentre(stamp, view = camera) {
+    return { x: view.x + (stamp.x + .5 + stamp.ox) * view.zoom, y: view.y + (stamp.y + .5 + stamp.oy) * view.zoom }
+  }
+  function darker(hex, k = .38) {
+    const n = parseInt(hex.slice(1), 16)
+    return 'rgb(' + [n >> 16, (n >> 8) & 255, n & 255].map(v => Math.round(v * (1 - k))).join(',') + ')'
+  }
+  function paintAcc(g, item, w, h, color, z) {   // centred on 0,0
+    g.lineJoin = 'round'; g.lineWidth = Math.max(1.5, z * .05)
+    if (item?.path) { item.path(g, w, h); g.fillStyle = color; g.fill(); g.strokeStyle = darker(color); g.stroke() }
+    else if (item?.draw) item.draw(g, w, h, color)
+    else if (item?.src) {
+      let img = accImages.get(item.src)
+      if (!img) { img = new Image(); img.onload = () => render(); img.src = item.src; accImages.set(item.src, img) }
+      if (img.complete && img.naturalWidth) g.drawImage(img, -w / 2, -h / 2, w, h)
+    } else { g.setLineDash([6, 4]); g.strokeStyle = darker(color); g.strokeRect(-w / 2, -h / 2, w, h); g.setLineDash([]) }   // an item this page does not know yet: kept and shown as a box
+  }
+  function drawAcc(g, stamp, x, y, z) {   // x, y: the anchor cell's top-left corner in canvas px
+    let cx = x + (.5 + stamp.ox) * z, cy = y + (.5 + stamp.oy) * z
+    const drag = gesture?.accDrag
+    if (drag?.stamp === stamp) { cx += drag.ox; cy += drag.oy }
+    g.save()
+    g.translate(cx, cy); g.rotate(stamp.rot * Math.PI / 180); if (stamp.flip) g.scale(-1, 1)
+    const size = accSize(stamp)
+    paintAcc(g, accLib()?.get(stamp.acc), size.w * z, size.h * z, stamp.color, z)
+    g.restore()
+  }
+  function accAt(p) {   // the topmost accessory under the finger (8 px of slack), its own rotation undone
+    const list = accOrder(state.stamps), z = camera.zoom
+    for (let i = list.length - 1; i >= 0; i--) {
+      const s = list[i], c = accCentre(s), a = -s.rot * Math.PI / 180, dx = p.x - c.x, dy = p.y - c.y, size = accSize(s)
+      const lx = dx * Math.cos(a) - dy * Math.sin(a), ly = dx * Math.sin(a) + dy * Math.cos(a)
+      if (Math.abs(lx) <= size.w * z / 2 + 8 && Math.abs(ly) <= size.h * z / 2 + 8) return s
+    }
+    return null
+  }
+  // the anchor of a free point (fx, fy in cells): the nearest block cell within ACC_NEAR, else the cell under it
+  function accAnchor(fx, fy) {
+    let best = null, score = Infinity
+    for (const { x, y } of core.occupied(state).values()) {
+      const gap = Math.hypot(Math.max(x - fx, 0, fx - x - 1), Math.max(y - fy, 0, fy - y - 1))
+      const s = gap + Math.hypot(fx - x - .5, fy - y - .5) / 1000
+      if (gap <= ACC_NEAR && s < score) { best = { x, y }; score = s }
+    }
+    return best || { x: Math.floor(fx), y: Math.floor(fy) }
+  }
+  const r3 = n => Math.round(n * 1000) / 1000
+  function accAt3(stamp, fx, fy) {   // the same accessory re-anchored with its centre at (fx, fy)
+    const a = accAnchor(fx, fy)
+    return { ...stamp, x: a.x, y: a.y, ox: clamp(r3(fx - a.x - .5), -200, 200), oy: clamp(r3(fy - a.y - .5), -200, 200) }
+  }
+  const accTop = () => accOrder(state.stamps).reduce((top, s) => Math.max(top, s.z + 1), 0)
+  const step = stamps => ({ stamps, history: state.history.concat([state.stamps]).slice(-100) })   // one undo step
+  function placeAcc(p, id = pendingAcc) {
+    const item = accLib()?.get(id)
+    if (!item) return
+    const placed = core.place(state, { key: 'acc', vector: 'acc', cells: [[0, 0]] }, 0, 0, 0, 0)
+    if (placed === state) { notice('Kertas sudah penuh'); return }
+    const acc = accAt3({ ...placed.stamps.at(-1), acc: item.id, ox: 0, oy: 0, s: 1, rot: 0, flip: false, z: accTop(), color: item.color },
+      (p.x - camera.x) / camera.zoom, (p.y - camera.y) / camera.zoom)
+    selectedAcc = acc   // chosen before change(): change() draws, and the handle finds its accessory in that drawing
+    pendingAcc = null   // one shape per pick (PRD-97 2.1): the next tap selects or moves, it does not stamp again
+    born.set(acc, performance.now())
+    change({ stamps: placed.stamps.slice(0, -1).concat(acc), history: placed.history })
+    kick(POP_MS)
+    notice(item.name + '. Seret untuk memindah, atur dengan tombolnya'); say(item.name); tone(587)
+  }
+  function selectAcc(stamp) {
+    selectedAcc = stamp
+    say(accLib()?.get(stamp.acc)?.name || 'Aksesori')
+    render()
+  }
+  function dropAcc(stamp, dx, dy) {
+    const index = state.stamps.indexOf(stamp)
+    if (index < 0) return
+    const next = accAt3(stamp, stamp.x + .5 + stamp.ox + dx / camera.zoom, stamp.y + .5 + stamp.oy + dy / camera.zoom)
+    selectedAcc = next
+    change(step(state.stamps.map((s, i) => i === index ? next : s)))
+    notice(core.hitBlock(state, next.x, next.y) >= 0 ? 'Aksesori ikut tokohnya' : 'Aksesori bebas'); tock(.8)
+  }
+  const ACC_MIN = .01, ACC_MAX = 10   // owner 2026-12-20: "skala 1% hingga maksimum 1000%"
+  const accScale = v => Math.round(clamp(v, ACC_MIN, ACC_MAX) * 10000) / 10000
+  const ACC_EDITS = {
+    bigger: s => ({ s: accScale(s.s * 1.25) }),
+    smaller: s => ({ s: accScale(s.s * .8) }),
+    rotl: s => ({ rot: (s.rot + 345) % 360 }),
+    rotr: s => ({ rot: (s.rot + 15) % 360 }),
+    flip: s => ({ flip: !s.flip })
+  }
+  function accEdit(kind) {
+    const index = state.stamps.indexOf(selectedAcc)
+    if (index < 0) return
+    const fields = ACC_EDITS[kind](selectedAcc)
+    if (Object.keys(fields).every(key => fields[key] === selectedAcc[key])) { notice(kind === 'bigger' ? 'Sudah paling besar' : 'Sudah paling kecil'); return }
+    const next = core.patch(state, index, fields)
+    selectedAcc = next.stamps[index]
+    change(next)
+    tone(kind === 'bigger' ? 494 : kind === 'smaller' ? 440 : 523)
+  }
+  function accDuplicate() {
+    if (!state.stamps.includes(selectedAcc)) return
+    if (state.stamps.length >= core.STAMP_LIMIT) { notice('Kertas sudah penuh'); return }
+    const copy = { ...selectedAcc, ox: clamp(r3(selectedAcc.ox + .5), -200, 200), oy: clamp(r3(selectedAcc.oy + .5), -200, 200), z: accTop() }
+    selectedAcc = copy
+    born.set(copy, performance.now())
+    change(step(state.stamps.concat(copy)))
+    kick(POP_MS); notice('Aksesori digandakan'); tone(587)
+  }
+  function accRemove() {
+    const index = state.stamps.indexOf(selectedAcc)
+    if (index < 0) return
+    selectedAcc = null
+    change(core.removeAt(state, index))
+    tone(196); say('Aksesori dihapus.')
+  }
+  // layers, as in a drawing app: front / back jump to the end, forward / backward pass one neighbour
+  function accLayer(kind) {
+    const list = accOrder(state.stamps), at = list.indexOf(selectedAcc)
+    if (at < 0) return
+    const order = list.filter(s => s !== selectedAcc)
+    const to = kind === 'front' ? order.length : kind === 'back' ? 0 : kind === 'forward' ? Math.min(order.length, at + 1) : Math.max(0, at - 1)
+    if (to === at) { notice(kind === 'front' || kind === 'forward' ? 'Sudah paling depan' : 'Sudah paling belakang'); return }
+    order.splice(to, 0, selectedAcc)
+    const rank = new Map(order.map((s, i) => [s, i]))
+    let picked = selectedAcc
+    const stamps = state.stamps.map(s => {
+      if (!rank.has(s) || rank.get(s) === s.z) return s
+      const n = { ...s, z: rank.get(s) }
+      if (s === selectedAcc) picked = n
+      return n
+    })
+    selectedAcc = picked
+    change(step(stamps))
+    notice({ front: 'Paling depan', back: 'Paling belakang', forward: 'Maju selapis', backward: 'Mundur selapis' }[kind]); tock(.8)
+  }
+  function accView() {   // test seam: centre, size in canvas px, in drawing order
+    return accOrder(state.stamps).map(s => {
+      const c = accCentre(s), size = accSize(s), z = camera.zoom
+      return { acc: s.acc, x: Math.round(c.x * 10) / 10, y: Math.round(c.y * 10) / 10, w: Math.round(size.w * z * 10) / 10, h: Math.round(size.h * z * 10) / 10, s: s.s, rot: s.rot, flip: !!s.flip, z: s.z, color: s.color, sel: s === selectedAcc, anchor: [s.x, s.y], ox: s.ox, oy: s.oy }
+    })
+  }
+  function accColor(index, color) {   // PRD-97: each accessory keeps its own colour (no picker yet; a test seam for now)
+    const stamp = accOrder(state.stamps)[index], at = state.stamps.indexOf(stamp)
+    if (at < 0 || !/^#[0-9a-f]{6}$/i.test(color)) return false
+    const next = core.patch(state, at, { color })
+    if (selectedAcc === stamp) selectedAcc = next.stamps[at]
+    change(next)
+    return true
+  }
+  // the armed accessory under the finger, and a dashed ring round the selected one
+  function drawAccOverlay() {
+    const z = camera.zoom
+    if (tool === 'accessory' && pendingAcc && hovering && !gesture && pointer) {
+      const item = accLib()?.get(pendingAcc)
+      if (item) { ctx.save(); ctx.globalAlpha = .54; ctx.translate(pointer.x, pointer.y); paintAcc(ctx, item, item.w * z, item.h * z, item.color, z); ctx.restore() }
+    }
+    if (tool !== 'accessory' || !selectedAcc || !state.stamps.includes(selectedAcc)) return
+    const c = accCentre(selectedAcc), drag = gesture?.accDrag, size = accSize(selectedAcc)
+    ctx.save()
+    ctx.translate(c.x + (drag?.stamp === selectedAcc ? drag.ox : 0), c.y + (drag?.stamp === selectedAcc ? drag.oy : 0))
+    ctx.rotate(selectedAcc.rot * Math.PI / 180)
+    ctx.strokeStyle = GOLD; ctx.lineWidth = 3; ctx.setLineDash([7, 5])
+    ctx.strokeRect(-size.w * z / 2 - 6, -size.h * z / 2 - 6, size.w * z + 12, size.h * z + 12)
+    ctx.restore()
+  }
+  // the handle floats beside the selected accessory (above, else below, right, left), always on the paper
+  function updateAccHandle() {
+    const handle = $('acc-handle'), s = tool === 'accessory' && selectedAcc && state.stamps.includes(selectedAcc) ? selectedAcc : null
+    if (!s || gesture?.accDrag) { if (!handle.hidden) handle.hidden = true; return }
+    if (handle.hidden) handle.hidden = false
+    const w = handle.offsetWidth || 300, h = handle.offsetHeight || 112, c = accCentre(s), size = accSize(s), R = Math.hypot(size.w, size.h) * camera.zoom / 2 + 8
+    const r = { x0: c.x - R, y0: c.y - R, x1: c.x + R, y1: c.y + R }
+    const fit = ([x, y]) => [Math.max(4, Math.min(width - w - 4, x)), Math.max(4, Math.min(height - h - 4, y))]
+    const slots = [[c.x - w / 2, r.y0 - h - 6], [c.x - w / 2, r.y1 + 6], [r.x1 + 6, c.y - h / 2], [r.x0 - w - 6, c.y - h / 2]].map(fit)
+    // the slot that covers least: its own accessory counts most, then the other accessories and the blocks
+    const z = camera.zoom, list = accOrder(state.stamps), at = list.indexOf(s)
+    const boxes = list.filter(o => o !== s).map(o => { const oc = accCentre(o), os = accSize(o), half = Math.hypot(os.w, os.h) * z / 2; return [oc.x - half, oc.y - half, oc.x + half, oc.y + half] })
+      .concat([...core.occupied(state).values()].map(({ x, y }) => [camera.x + x * z, camera.y + y * z, camera.x + (x + 1) * z, camera.y + (y + 1) * z]))
+    const cover = (x, y, [a, b, c, d]) => Math.max(0, Math.min(x + w, c) - Math.max(x, a)) * Math.max(0, Math.min(y + h, d) - Math.max(y, b))
+    const cost = ([x, y]) => cover(x, y, [r.x0, r.y0, r.x1, r.y1]) * 100 + boxes.reduce((sum, box) => sum + cover(x, y, box), 0)
+    const [tx, ty] = slots.reduce((best, slot) => cost(slot) < cost(best) ? slot : best)
+    handle.style.transform = 'translate(' + Math.round(tx) + 'px,' + Math.round(ty) + 'px)'
+    $('acc-bigger').disabled = s.s >= ACC_MAX
+    $('acc-smaller').disabled = s.s <= ACC_MIN
+    $('acc-size').textContent = Math.round(s.s * 100) + '%'
+    $('acc-front').disabled = $('acc-forward').disabled = at === list.length - 1
+    $('acc-back').disabled = $('acc-backward').disabled = at === 0
+  }
+  // the library sheet: tabs and items come from the registry each time it opens
+  function accThumb(item) {
+    if (item.src) {   // a picture: the browser loads and paints it (a canvas thumb would stay blank until the file arrived)
+      const img = document.createElement('img')
+      img.src = item.src; img.alt = ''; img.width = 72; img.height = 56; img.loading = 'lazy'; img.decoding = 'async'; img.draggable = false
+      return img
+    }
+    const c = document.createElement('canvas'), dpr = Math.min(2, devicePixelRatio || 1)
+    c.width = 72 * dpr; c.height = 56 * dpr
+    const g = c.getContext('2d'), k = Math.min(56 / item.w, 44 / item.h) * .82
+    g.scale(dpr, dpr); g.translate(36, 28)
+    paintAcc(g, item, item.w * k, item.h * k, item.color, 34)
+    return c
+  }
+  function openAccDialog() {
+    const lib = accLib(), dialog = $('acc-dialog')
+    if (!lib) { notice('Aksesori belum termuat'); return }
+    const cats = lib.categories()
+    if (!cats.some(c => c.id === accCat)) accCat = cats[0]?.id
+    dialog.querySelector('.acc-tabs').replaceChildren(...cats.map(c => {
+      const b = document.createElement('button')
+      b.type = 'button'; b.dataset.cat = c.id; b.textContent = c.name
+      b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', c.id === accCat)
+      b.onclick = () => { accCat = c.id; openAccDialog() }
+      return b
+    }))
+    $('acc-grid').replaceChildren(...lib.items(accCat).map(item => {
+      const b = document.createElement('button'), name = document.createElement('span')
+      b.type = 'button'; b.dataset.acc = item.id; b.title = item.name; b.setAttribute('aria-label', item.name)
+      name.textContent = item.name
+      b.append(accThumb(item), name)
+      b.onclick = () => { if (performance.now() - dragEnded < 400) return; armAcc(item) }   // a drop is not also a tap
+      b.addEventListener('pointerdown', event => beginAccDrag(event, item, b))
+      return b
+    }))
+    if (!dialog.open) dialog.showModal()
+  }
+  function armAcc(item) {
+    $('acc-dialog').close()
+    setTool('accessory')
+    selectedAcc = null   // the old selection's handle would float over the paper and swallow the placing tap
+    pendingAcc = item.id
+    notice('Ketuk kertas untuk menaruh ' + item.name.toLowerCase()); say(item.name)
+    render()
+  }
+  // drag an item from the sheet straight onto the paper (the face sheet's drag: a hold on touch, a move with a mouse)
+  function beginAccDrag(event, item, button) {
+    if (event.button !== 0 || accSheetDrag) return
+    accSheetDrag = { id: event.pointerId, item, button, x: event.clientX, y: event.clientY, x0: event.clientX, y0: event.clientY, on: false, touch: event.pointerType !== 'mouse', ghost: null }
+    if (accSheetDrag.touch) accSheetDrag.timer = setTimeout(liftAcc, HOLD_MS)
+    button.setPointerCapture(event.pointerId)
+    button.addEventListener('pointermove', moveAccDrag)
+    button.addEventListener('pointerup', endAccDrag)
+    button.addEventListener('pointercancel', endAccDrag)
+  }
+  function liftAcc() {
+    const drag = accSheetDrag
+    if (!drag || drag.on) return
+    drag.on = true
+    drag.ghost = document.createElement('div')
+    drag.ghost.className = 'face-ghost acc-ghost'
+    drag.ghost.setAttribute('aria-hidden', 'true')
+    drag.ghost.append(accThumb(drag.item))
+    document.body.append(drag.ghost)
+    $('acc-dialog').classList.add('lifting')
+    tone(330); say('Menyeret ' + drag.item.name.toLowerCase() + '. Lepas di kertas.')
+    followAccDrag()
+  }
+  function followAccDrag() {
+    const drag = accSheetDrag
+    drag.ghost.style.transform = 'translate(' + Math.round(drag.x - 36) + 'px,' + Math.round(drag.y - (drag.touch ? GHOST_LIFT : 0) - 28) + 'px)'
+  }
+  function moveAccDrag(event) {
+    const drag = accSheetDrag
+    if (!drag || event.pointerId !== drag.id) return
+    drag.x = event.clientX; drag.y = event.clientY
+    if (!drag.on && !drag.touch && Math.hypot(drag.x - drag.x0, drag.y - drag.y0) > DRAG_PX) liftAcc()
+    if (drag.on) followAccDrag()
+  }
+  function endAccDrag(event) {
+    const drag = accSheetDrag
+    if (!drag || event.pointerId !== drag.id) return
+    clearTimeout(drag.timer)
+    accSheetDrag = null
+    for (const [type, fn] of [['pointermove', moveAccDrag], ['pointerup', endAccDrag], ['pointercancel', endAccDrag]]) drag.button.removeEventListener(type, fn)
+    if (!drag.on) return
+    dragEnded = performance.now()
+    drag.ghost.remove()
+    $('acc-dialog').classList.remove('lifting')
+    const rect = canvas.getBoundingClientRect(), y = event.clientY - (drag.touch ? GHOST_LIFT : 0)
+    const inside = event.type === 'pointerup' && event.clientX >= rect.left && event.clientX <= rect.right && y >= rect.top && y <= rect.bottom
+    if (!inside) { notice('Lepas bentuk di atas kertas'); return }
+    $('acc-dialog').close()
+    setTool('accessory')
+    placeAcc({ x: event.clientX - rect.left, y: y - rect.top }, drag.item.id)
+  }
+  document.addEventListener('touchmove', event => { if (accSheetDrag?.on) event.preventDefault() }, { passive: false })
 
   // ---- PRD-88 phase 88-3: join and split (F3) ----------------------------------------------------------------
   // the characters of a state: per connected group with a face, its size and the indices of its faces
@@ -2873,6 +3191,17 @@
     $('belah').onclick = () => { $('main-dialog').close(); setTool('split'); notice('Ketuk tokoh yang mau dibelah') }
     $('musik-latar').onclick = () => { $('main-dialog').close(); toggleMusic() }
     $('angka').onclick = () => { $('main-dialog').close(); setTool('number'); notice('Ketuk tokoh untuk angkanya, atau tempat kosong') }
+    // v66.17 PRD-97 Accessories Library and the selected accessory's handle
+    $('aksesori').onclick = () => { $('main-dialog').close(); setTool('accessory'); openAccDialog() }
+    $('acc-close').onclick = () => $('acc-dialog').close()
+    $('acc-smaller').onclick = () => accEdit('smaller')
+    $('acc-bigger').onclick = () => accEdit('bigger')
+    $('acc-rotl').onclick = () => accEdit('rotl')
+    $('acc-rotr').onclick = () => accEdit('rotr')
+    $('acc-flip').onclick = () => accEdit('flip')
+    $('acc-dup').onclick = accDuplicate
+    $('acc-remove').onclick = accRemove
+    for (const kind of ['front', 'forward', 'backward', 'back']) $('acc-' + kind).onclick = () => accLayer(kind)
     $('num-less').onclick = () => numStep(-1)
     $('num-more').onclick = () => numStep(1)
     $('num-remove').onclick = () => removeNum()
@@ -2898,7 +3227,9 @@
     $('face-handle').addEventListener('pointerdown', event => event.stopPropagation())
     canvas.parentNode.appendChild($('face-handle'))
     $('num-handle').addEventListener('pointerdown', event => event.stopPropagation())
-    canvas.parentNode.appendChild($('num-handle'))   // v66.15: placed in paper px like the face handle; left in <body> it sat 66, 68 px up-left of its tag
+    canvas.parentNode.appendChild($('num-handle'))
+    $('acc-handle').addEventListener('pointerdown', event => event.stopPropagation())
+    canvas.parentNode.appendChild($('acc-handle'))   // placed in paper px, like the face and number handles   // v66.15: placed in paper px like the face handle; left in <body> it sat 66, 68 px up-left of its tag
     $('rotate').onclick = () => { rotation = (rotation + 1) % 4; render() }
     $('undo').onclick = undoStep
     $('shelf-all').onclick = pickStamps
@@ -2966,6 +3297,7 @@
 
   globalThis.BengkelView = {   // PRD-88 test seams (N27 limbs, N33 counting, N34 shapes; 88a: color, paint for N1-N3)
     bgm: () => bgm ? { ...bgm.state(), on: bgmOn } : null,   // v66.14 PRD-96
+    accs: accView, accColor,   // v66.17 PRD-97
     color, paint, sliderHue, notice,
     limbs: () => living.map(body => ({ ...limbs(body), cells: body.cells.map(cell => [cell.x, cell.y]) })),
     counting: () => counting && { n: counting.n, shown: Math.min(counting.n, Math.floor((performance.now() - counting.t) / counting.step) + 1), said: counting.said },
@@ -2977,6 +3309,7 @@
   globalThis.render_game_to_text = () => JSON.stringify({
     camera, cursor: cursor(), ghost: preview(), stamps: state.stamps, active: chosen()?.key,
     nums: numRects.map(r => ({ n: r.n, live: r.live, x: Math.round((r.x0 + r.x1) / 2), y: Math.round((r.y0 + r.y1) / 2) })),   // v66.14 drawn tags, canvas px
+    accs: accView(),   // v66.17 PRD-97 accessories in drawing order, canvas px
     ...(() => {   // PRD-88 8.7: falling while any stamp is still in the air; landings so far on the last tap; stamps squashing now
       const at = performance.now() - (lastFall ? lastFall.t : 0), d = lastFall ? [...lastFall.dur.values()] : []
       return { falling: fall && d.some(ms => at < ms) ? 1 : 0, landings: d.filter(ms => at >= ms).length, squash: fall ? d.filter(ms => at >= ms && at < ms + SQUASH_MS).length : 0 }
