@@ -588,3 +588,14 @@ cincin benturan; cincin efek Kartu Jaga memakai kelas lain agar tidak memicu ala
 
 Setiap fase dirilis bila gerbangnya hijau; nomor versi diambil saat rilis.
 
+
+## 13. Hasil (v66.27, 2026-12-21)
+- Rilis v66.27 memuat kartu taktik (13 kartu, `games/data/gc-art.js` untuk gambarnya) dan zona Kartu Jaga yang menghadap ke atas.
+- Gerbang `tools/qa-prd100-kartu-taktik.mjs` (+ `qa-prd100-browser.mjs`), dipasang di `ci-verify.sh` sesudah PRD-99.
+  - Pohon gabungan: 127 lulus, 0 gagal. Bagian mesin saja: 83/0 dalam 43 detik.
+  - Merah di origin/main (dijalankan agen): B1 "17 cards (13 with a kind chip: 0), 0 tabs", B2 "0 played", B6 "GymCard.guardMs is not a function".
+- Gerbang lama di pohon gabungan: `qa-prd81` 193/0, `qa-prd81b` 36/0, `qa-prd81c` 11/0, `qa-prd99` 83/0.
+- Preset dek Jaga disetel ulang menjadi 16 poin, rata-rata 48,5 %; `test-prd92-engine` 29/0.
+- Belum dikerjakan:
+  - `GYM_STYLE` belum diubah, jadi dek gym komputer belum memakai kartu baru.
+  - Lencana petunjuk di tombol serang belum ada.

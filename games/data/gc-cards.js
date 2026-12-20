@@ -62,7 +62,23 @@
     { id: 'gc-penawar',  name: 'Penawar',        effect: 'cure',     value: 1, icon: 'penawar',  text: 'Hapus kondisi jagoanmu dan pulihkan 1 HP' },
     { id: 'gc-cermin',   name: 'Cermin',         effect: 'mirror',   value: 1, icon: 'cermin',   text: 'Kondisi berikutnya berbalik ke lawan' },
     { id: 'gc-jaring',   name: 'Jaring Tarik',   effect: 'pull',     value: 1, icon: 'jaring',   text: 'Lawan menukar jagoannya; yang ditarik kembali ke bentuk awal' },
-    { id: 'gc-panggil',  name: 'Panggil Teman',  effect: 'call',     value: 1, icon: 'panggil',  text: 'Ambil 1 jagoan dan 1 kartu lain dari dek' }
+    { id: 'gc-panggil',  name: 'Panggil Teman',  effect: 'call',     value: 1, icon: 'panggil',  text: 'Ambil 1 jagoan dan 1 kartu lain dari dek' },
+    // PRD-100 Kartu Taktik baru (owner 2026-12-20: "kartu non pokemon kurang banyak ... ada kartu trap bisa dipasang, 1 aja").
+    // No hidden trap: a Kartu Jaga is played FACE UP into the one guard zone, fires once on the other side's next turn.
+    // kind: guard (zone, one per player) | quick (free, one per turn) | arena (one for both sides) | tool (sticks to the jagoan)
+    { id: 'gc-pantul',   name: 'Dinding Pantul',  kind: 'guard', trig: 'hitStrong', effect: 'pantul',   value: 3, icon: 'pantul',   text: 'Jurus kuat lawan memantul: dia kena separuhnya' },
+    { id: 'gc-bertahan', name: 'Sikap Bertahan',  kind: 'guard', trig: 'declare',   effect: 'bertahan', value: 3, icon: 'bertahan', text: 'Serangan lawan batal. Jagoannya jadi bertahan' },
+    { id: 'gc-jubah',    name: 'Jubah Redam',     kind: 'guard', trig: 'hit',       effect: 'jubah',    value: 3, icon: 'jubah',    text: 'Serangan lawan giliran depan jadi separuh' },
+    { id: 'gc-tumbuh',   name: 'Jerat Tumbuh',    kind: 'guard', trig: 'evolve',    effect: 'tumbuh',   value: 2, icon: 'tumbuh',   text: 'Evolusi lawan batal satu kali' },
+    { id: 'gc-peluit',   name: 'Peluit Larangan', kind: 'guard', trig: 'tactic',    effect: 'peluit',   value: 2, icon: 'peluit',   text: 'Bayar 2 LP: kartu taktik lawan batal' },
+    { id: 'gc-tameng',   name: 'Tameng Terakhir', kind: 'guard', trig: 'lethal',    effect: 'tameng',   value: 1, icon: 'tameng',   text: 'Pukulan mematikan: jagoanmu sisa 1 HP' },
+    { id: 'gc-licin',    name: 'Lubang Licin',    kind: 'guard', trig: 'enter',     effect: 'licin',    value: 3, icon: 'licin',    text: 'Jagoan lawan yang masuk kena 3 kerusakan' },
+    { id: 'gc-sapu',     name: 'Sapu Bersih',     kind: 'quick', effect: 'sapu',   value: 2, icon: 'sapu',   text: 'Bayar 2 LP: buang kartu jaga, arena, atau alat lawan' },
+    { id: 'gc-kejar',    name: 'Kejar Poin',      kind: 'quick', effect: 'kejar',  value: 3, icon: 'kejar',  text: 'LP-mu kalah 8: pulih 3 HP dan Bintang +1' },
+    { id: 'gc-taman',    name: 'Taman Pemulih',   kind: 'arena', effect: 'taman',  value: 1, icon: 'taman',  text: 'Tiap awal giliran, jagoan yang terluka pulih 1 HP' },
+    { id: 'gc-sunyi',    name: 'Gelanggang Sunyi', kind: 'arena', effect: 'sunyi', value: 0, icon: 'sunyi',  text: 'Kartu jaga tidak bisa dipasang atau menyala' },
+    { id: 'gc-sabuk',    name: 'Sabuk Tekad',     kind: 'tool',  effect: 'sabuk',  value: 1, icon: 'sabuk',  text: 'Semua jurus jagoan ini +1' },
+    { id: 'gc-gelang',   name: 'Gelang Penangkal', kind: 'tool', effect: 'gelang', value: 0, icon: 'gelang', text: 'Jagoan ini kebal lumpuh, segel, tidur, bertahan' }
   ]
   // FAIR duel (owner 2026-12-12: "super adil", only speed, right/wrong and a minor element effect decide).
   // Both decks hold the SAME 10 support cards and the engine deals them in the SAME order to both sides.
@@ -74,28 +90,37 @@
   // both sides, which leaves nothing to choose). Points come from tools/test-prd92-engine.mjs (each card's worth to a deck).
   var PTS = { 'gc-ramuan': 3, 'gc-perisai': 3, 'gc-racun': 3, 'gc-semangat': 2, 'gc-bintang': 2, 'gc-jaring': 2, 'gc-tidur': 2,
     'gc-cermin': 2, 'gc-penawar': 2, 'gc-segel': 2, 'gc-batu': 2, 'gc-tebak': 1, 'gc-cari': 1, 'gc-tukar': 1, 'gc-lemas': 1,
-    'gc-bangkit': 1, 'gc-panggil': 1 }
+    'gc-bangkit': 1, 'gc-panggil': 1,
+    // PRD-100 (starting values; the simulation in tools/test-prd100-engine.mjs / qa-prd100-kartu-taktik.mjs may move them)
+    'gc-pantul': 3, 'gc-bertahan': 3, 'gc-jubah': 3, 'gc-tumbuh': 2, 'gc-peluit': 3, 'gc-tameng': 2, 'gc-licin': 1,
+    'gc-sapu': 2, 'gc-kejar': 2, 'gc-taman': 2, 'gc-sunyi': 2, 'gc-sabuk': 3, 'gc-gelang': 2 }
+  // PRD-100: at most 3 Kartu Jaga, 2 Arena, 2 Alat in one deck (the old decks hold none, so they stay valid)
+  var KIND_MAX = { guard: 3, arena: 2, tool: 2 }, KIND_CODE = { guard: 'guards', arena: 'arenas', tool: 'tools' }
   var DECK_N = 10, DECK_PTS = 20, DECK_COPY = 2
   // ready-made decks: one per play style. Seimbang = the old mirror mix. The gyms use the style of their type.
   var PRESET = {
     seimbang: { name: 'Seimbang', text: 'Pulih, penawar, Bintang, semangat', ids: ['gc-ramuan', 'gc-ramuan', 'gc-perisai', 'gc-penawar', 'gc-bintang', 'gc-bintang', 'gc-semangat', 'gc-tukar', 'gc-bangkit', 'gc-cari'] },
     kendali:  { name: 'Kendali',  text: 'Segel, tidur, dan racun', ids: ['gc-segel', 'gc-segel', 'gc-tidur', 'gc-tidur', 'gc-racun', 'gc-racun', 'gc-lemas', 'gc-cari', 'gc-tukar', 'gc-tebak'] },
     bertahan: { name: 'Bertahan', text: 'Penawar, cermin, perisai', ids: ['gc-penawar', 'gc-penawar', 'gc-cermin', 'gc-cermin', 'gc-perisai', 'gc-perisai', 'gc-ramuan', 'gc-bangkit', 'gc-cari', 'gc-tebak'] },
-    evolusi:  { name: 'Evolusi',  text: 'Batu evolusi dan jurus kuat', ids: ['gc-batu', 'gc-batu', 'gc-semangat', 'gc-semangat', 'gc-bintang', 'gc-bintang', 'gc-cari', 'gc-cari', 'gc-jaring', 'gc-tebak'] }
+    evolusi:  { name: 'Evolusi',  text: 'Batu evolusi dan jurus kuat', ids: ['gc-batu', 'gc-batu', 'gc-semangat', 'gc-semangat', 'gc-bintang', 'gc-bintang', 'gc-cari', 'gc-cari', 'gc-jaring', 'gc-tebak'] },
+    // PRD-100: three Kartu Jaga and the Sapu that answers a rival's (16 points; tuned in tools/test-prd92-engine.mjs M1 so the five decks stay within 45-55 %)
+    jaga:     { name: 'Jaga',     text: 'Kartu jaga dan sapu bersih', ids: ['gc-pantul', 'gc-tumbuh', 'gc-peluit', 'gc-sapu', 'gc-cari', 'gc-cari', 'gc-tukar', 'gc-bangkit', 'gc-bangkit', 'gc-tebak'] }
   }
   var GYM_STYLE = { psychic: 'kendali', ghost: 'kendali', poison: 'kendali', dark: 'kendali', bug: 'kendali',
     rock: 'bertahan', steel: 'bertahan', ground: 'bertahan', fairy: 'bertahan', water: 'bertahan', ice: 'bertahan',
     dragon: 'evolusi', fire: 'evolusi', fighting: 'evolusi', electric: 'evolusi', flying: 'evolusi' }
+  function kindOf (id) { for (var i = 0; i < SUPPORT.length; i++) if (SUPPORT[i].id === id) return SUPPORT[i].kind || null; return null }
   // a tactic deck is valid when it has DECK_N known cards, at most DECK_COPY of each, within DECK_PTS points
   function deckCheck (ids) {
     if (!Array.isArray(ids)) return 'notAList'
     if (ids.length !== DECK_N) return 'count'
-    var n = {}, pts = 0
+    var n = {}, pts = 0, k = {}
     for (var i = 0; i < ids.length; i++) {
       if (!PTS[ids[i]]) return 'unknown'
       n[ids[i]] = (n[ids[i]] || 0) + 1
       if (n[ids[i]] > DECK_COPY) return 'copies'
       pts += PTS[ids[i]]
+      var kd = kindOf(ids[i]); if (kd && KIND_MAX[kd]) { k[kd] = (k[kd] || 0) + 1; if (k[kd] > KIND_MAX[kd]) return KIND_CODE[kd] }
     }
     return pts > DECK_PTS ? 'points' : null
   }
@@ -207,7 +232,7 @@
   Object.keys(SIGNATURE).forEach(function (t) { var s = SIGNATURE[t]; s.id = 'sig:' + t; s.type = t; s.cat = 'sig'; BY[s.id] = s })
 
   W.GCCards = { MOVE_EN: MOVE_EN, MOVE_BY_TYPE: MOVE_BY_TYPE, TEAM_SIZE: TEAM_SIZE, MON_HP: MON_HP, ATTACKS: ATTACKS, TYPES: TYPES, TYPE_ID: TYPE_ID, TYPE_COLOR: TYPE_COLOR, SUPPORT: SUPPORT, MIX: MIX, SIGNATURE: SIGNATURE,
-    PTS: PTS, DECK_N: DECK_N, DECK_PTS: DECK_PTS, DECK_COPY: DECK_COPY, PRESET: PRESET, GYM_STYLE: GYM_STYLE, deckCheck: deckCheck, deckPts: deckPts,
+    PTS: PTS, KIND_MAX: KIND_MAX, kindOf: kindOf, DECK_N: DECK_N, DECK_PTS: DECK_PTS, DECK_COPY: DECK_COPY, PRESET: PRESET, GYM_STYLE: GYM_STYLE, deckCheck: deckCheck, deckPts: deckPts,
     FIELD: FIELD, WEATHER: WEATHER, field: field, mon: mon, deck: deck, mainType: mainType,
     get: function (id) { return BY[id] || null } }
   if (typeof module !== 'undefined' && module.exports) module.exports = W.GCCards

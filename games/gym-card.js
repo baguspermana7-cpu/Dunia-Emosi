@@ -26,16 +26,19 @@
     alreadyDown: 'Jurus lawan sudah dilemahkan.', starFull: 'Bintangmu sudah penuh.', weatherOn: 'Cuacamu masih berlaku.',
     noMonInHand: 'Tidak ada kartu jagoan di tanganmu.', stunned: 'Jagoanmu pusing, belum bisa menyerang.',
     needStar: 'Bintangmu kurang untuk jurus ini.', notAMon: 'Ini bukan kartu jagoan.', notASupport: 'Ini bukan kartu bantuan.',
-    noMon: 'Turunkan jagoan dulu.', noTarget: 'Belum ada lawan di arena.', noKO: 'Belum ada jagoan yang pingsan.', handFull: 'Tanganmu sudah penuh kartu.',
+    noMon: 'Turunkan jagoan dulu.', noTarget: 'Belum ada sasaran untuk kartu ini.', noKO: 'Belum ada jagoan yang pingsan.', handFull: 'Tanganmu sudah penuh kartu.',
     paralyzed: 'Jagoanmu lumpuh giliran ini. Pakai kartu atau ketuk Selesai.', sealed: 'Jagoanmu disegel giliran ini. Pakai kartu atau ketuk Selesai.',
     asleep: 'Jagoanmu tertidur. Penawar atau Ayo Ganti bisa menolong.', held: 'Jagoanmu sedang tertahan.', evoMax: 'Jagoanmu sudah di bentuk terkuat.',
-    lowLP: 'LP-mu tidak cukup untuk membayar segel.', alreadyCond: 'Jagoan itu sudah kena kondisi yang sama jenisnya.', resists: 'Jagoan itu baru lepas dan masih kebal 1 giliran.',
+    lowLP: 'LP-mu tidak cukup untuk membayar kartu ini.', alreadyCond: 'Jagoan itu sudah kena kondisi yang sama jenisnya.', resists: 'Jagoan itu baru lepas dan masih kebal 1 giliran.',
     nothingToCure: 'Jagoanmu sehat, tidak perlu Penawar.', alreadyMirror: 'Cermin sudah terpasang.', noMonInDeck: 'Tidak ada jagoan di dek, atau tanganmu penuh.',
+    guardFull: 'Kartu Jaga sudah ada. Satu saja yang boleh.', quickLimit: 'Kartu kilat cuma satu tiap giliran.', sunyi: 'Gelanggang Sunyi: kartu jaga tidak bisa dipasang.',
+    arenaOn: 'Arena itu sudah terpasang.', hasTool: 'Jagoanmu sudah memakai alat.', notBehind: 'Kartu ini hanya bila LP-mu kalah 8 atau lebih.',
+    ward: 'Jagoan itu memakai Gelang: kondisi tidak masuk.', guarded: 'Jagoanmu sedang bertahan giliran ini.',
     finUsed: 'Jurus Pamungkas sudah dipakai di duel ini.', finNotYet: 'Jurus Pamungkas muncul saat LP-mu tinggal sedikit dan lawan jauh unggul.'
   }
   // PRD-92 conditions: label (badge, banner) and whether the card turns sideways (it cannot attack)
   var COND = { para: { name: 'Lumpuh', big: 'LUMPUH!', side: 1 }, seal: { name: 'Disegel', big: 'DISEGEL!', side: 1 }, sleep: { name: 'Tidur', big: 'TERTIDUR!', side: 1 },
-    poison: { name: 'Racun', big: 'KERACUNAN!' }, burn: { name: 'Terbakar', big: 'TERBAKAR!' }, wet: { name: 'Basah', big: 'BASAH KUYUP!' } }
+    guard: { name: 'Bertahan', big: 'BERTAHAN!', side: 1 }, poison: { name: 'Racun', big: 'KERACUNAN!' }, burn: { name: 'Terbakar', big: 'TERBAKAR!' }, wet: { name: 'Basah', big: 'BASAH KUYUP!' } }
   // the condition drawn ON the card while it lasts (CSS loops; still pictures under reduced motion)
   function condFx (cond, ail) {
     var h = ''
@@ -141,7 +144,7 @@
     } else if (S.bgm) S.bgm.pause()
   }
   if (W.document) W.document.addEventListener('visibilitychange', function () { if (S.bgm) { if (W.document.hidden) S.bgm.pause(); else if (S.st && S.st.phase !== 'over' && S.root) bgm(true) } })
-  function who (p) { return S.mode === 'adv' && p === 0 ? 'Kamu' : S.st.players[p].name }
+  function who (p) { return S.mode === 'adv' && p === 0 ? 'Kamu' : ((S.st && S.st.players[p]) || {}).name || '' }   // v66.27: effect callbacks can land after the duel closed (the prize screen sets S.st = null)
   var TIER = { base: 1, final: 2, mega: 3 }
   function groupOf (t) { return trainers().filter(function (x) { return x.group === t.group }) }
   function gymTier (t) { var i = groupOf(t).indexOf(t); return i < 3 ? 1 : (i < 6 ? 2 : 3) }
@@ -298,12 +301,19 @@
     pull: '<path d="M8 8h48M8 8v48M20 8v48M32 8v48M44 8v48M8 20h48M8 32h48M8 44h48" stroke="#E8C8A0" stroke-width="2.5"/><rect x="6" y="6" width="52" height="52" rx="6" fill="none" stroke="#7A2A14" stroke-width="3"/><path d="M48 50 30 32m0 0v10m0-10h10" stroke="#A8452A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>',
     call: '<rect x="6" y="12" width="28" height="40" rx="5" fill="#F2B866" stroke="#6A3A0E" stroke-width="3"/><circle cx="20" cy="28" r="7" fill="#fff" stroke="#6A3A0E" stroke-width="2.5"/><path d="M42 20h14M49 13v14" stroke="#B86E1E" stroke-width="5" stroke-linecap="round"/><path d="M38 42c4-6 12-6 16 0" stroke="#6A3A0E" stroke-width="3" fill="none" stroke-linecap="round"/>'
   }
+  // PRD-100: the pictures, colours and ribbons of the 13 Kartu Taktik baru live in data/gc-art.js (window.GCArt)
+  ;(function () {
+    var A = W.GCArt; if (!A) return
+    Object.keys(A.svg).forEach(function (k) { SUP_SVG[k] = A.svg[k]; SUP_COLOR[k] = A.color[k]; SUP_RIB[k] = A.ribbon[k] })
+    var X = W.GCTableFX; if (X && X.KIND) Object.keys(A.fx).forEach(function (k) { X.KIND[k] = A.fx[k] })
+  })()
+  function kindWord (d) { return d && d.kind && W.GCArt && W.GCArt.KIND_WORD ? W.GCArt.KIND_WORD[d.kind] || '' : '' }
   function supCard (d, o) {
     o = o || {}
-    return '<div class="gk gk-sup gk-idle" style="--t:' + SUP_COLOR[d.effect] + '"' + (o.inst ? ' data-inst="' + o.inst + '"' : '') + ' aria-label="' + esc(d.name + '. ' + d.text) + '">' +
+    return '<div class="gk gk-sup gk-idle" style="--t:' + (SUP_COLOR[d.effect] || '#777') + '"' + (o.inst ? ' data-inst="' + o.inst + '"' : '') + ' aria-label="' + esc(d.name + '. ' + d.text) + '">' +
       '<div class="gk-head"><span class="gk-n">' + esc(d.name) + '</span></div>' +
-      '<div class="gk-win"><span class="gk-ic" aria-hidden="true"><svg viewBox="0 0 64 64">' + SUP_SVG[d.effect] + '</svg></span></div>' +
-      '<span class="gk-rib">' + SUP_RIB[d.effect] + '</span><div class="gk-text">' + esc(d.text) + '</div><div class="gk-light"></div><div class="gk-spec"></div></div>'
+      '<div class="gk-win"><span class="gk-ic" aria-hidden="true"><svg viewBox="0 0 64 64">' + (SUP_SVG[d.effect] || '') + '</svg></span>' + (kindWord(d) ? '<span class="gk-kind">' + kindWord(d) + '</span>' : '') + '</div>' +
+      '<span class="gk-rib">' + (SUP_RIB[d.effect] || '') + '</span><div class="gk-text">' + esc(d.text) + '</div><div class="gk-light"></div><div class="gk-spec"></div></div>'
   }
   // ── PRD-81 v66.0j trading-card table: deck socket + Buangan (trash) pile per player ─────────────────────────────
   // S.th[p] = cards the engine already moved into (+) or out of (-) the trash whose flight has not played yet
@@ -311,7 +321,7 @@
   function miniFace (inst) {
     var d = E.def(S.st, inst); if (!d) return ''
     if (d.cat === 'mon') return '<img alt="" src="' + esc(thumb(d.slug)) + '">'
-    return '<span class="gc-trash-ic" style="--t:' + SUP_COLOR[d.effect] + '"><svg viewBox="0 0 64 64" aria-hidden="true">' + SUP_SVG[d.effect] + '</svg></span>'
+    return '<span class="gc-trash-ic" style="--t:' + SUP_COLOR[d.effect] + '"><svg viewBox="0 0 64 64" aria-hidden="true">' + (SUP_SVG[d.effect] || '') + '</svg></span>'
   }
   function pilesRender (st) {
     Array.prototype.forEach.call(S.root.querySelectorAll('.gc-piles'), function (pl) {
@@ -340,7 +350,8 @@
   function trashDelta (events) {
     var d = { 0: 0, 1: 0 }
     events.forEach(function (e) {
-      if (e.t === 'support') d[e.p]++
+      if (e.t === 'support') { if (!(e.kind === 'guard' || e.kind === 'arena' || e.kind === 'tool')) d[e.p]++ }   // PRD-100: a guard, an arena and a tool stay on the table
+      if (e.t === 'guardFire' || e.t === 'guardEnd' || e.t === 'arenaEnd' || e.t === 'toolLost' || (e.t === 'cancel' && e.moved)) d[e.p]++
       if (e.t === 'ko') d[e.p]++
       if (e.t === 'revive') d[e.p]--
       if (e.t === 'reshuffle') d[e.p] -= e.n
@@ -750,22 +761,30 @@
   function deckSync (msg) {
     var scr = S.root.querySelector('[data-scr="deck"]'); if (!scr) return
     var ids = S.deckEdit, n = {}, pts = C.deckPts(ids), bad = C.deckCheck(ids)
-    ids.forEach(function (id) { n[id] = (n[id] || 0) + 1 })
+    var kc = {}
+    ids.forEach(function (id) { n[id] = (n[id] || 0) + 1; var kk = C.kindOf(id); if (kk) kc[kk] = (kc[kk] || 0) + 1 })
     scr.querySelector('.gc-deck-pts').textContent = pts + ' / ' + C.DECK_PTS + ' poin'
     scr.querySelector('.gc-deck-n').textContent = ids.length + ' / ' + C.DECK_N + ' kartu'
     scr.querySelector('.gc-deck-meter i').style.transform = 'scaleX(' + Math.min(1, pts / C.DECK_PTS) + ')'
     scr.querySelector('.gc-deck-meter').classList.toggle('over', pts > C.DECK_PTS)
     var sv = scr.querySelector('[data-act="deck-save"]')
     sv.disabled = !!bad
-    sv.textContent = !bad ? 'Simpan' : (ids.length < C.DECK_N ? 'Pilih ' + (C.DECK_N - ids.length) + ' lagi' : (bad === 'points' ? 'Poin lebih' : 'Belum pas'))
+    sv.textContent = !bad ? 'Simpan' : (ids.length < C.DECK_N ? 'Pilih ' + (C.DECK_N - ids.length) + ' lagi' : ({ points: 'Poin lebih', guards: 'Jaga lebih', arenas: 'Arena lebih', tools: 'Alat lebih' }[bad] || 'Belum pas'))
     Array.prototype.forEach.call(scr.querySelectorAll('.gc-dk-tile'), function (t) {
-      var id = t.getAttribute('data-id'), k = n[id] || 0, cost = C.PTS[id]
+      var id = t.getAttribute('data-id'), k = n[id] || 0, cost = C.PTS[id], kd = C.kindOf(id)
       t.querySelector('.gc-dk-n').textContent = k
       t.classList.toggle('on', k > 0)
       t.querySelector('[data-act="deck-sub"]').disabled = k === 0
-      t.querySelector('[data-act="deck-add"]').disabled = k >= C.DECK_COPY || ids.length >= C.DECK_N || pts + cost > C.DECK_PTS
+      t.querySelector('[data-act="deck-add"]').disabled = k >= C.DECK_COPY || ids.length >= C.DECK_N || pts + cost > C.DECK_PTS || !!(kd && C.KIND_MAX[kd] && (kc[kd] || 0) >= C.KIND_MAX[kd])
     })
-    scr.querySelector('.gc-deck-msg').textContent = msg || (bad === 'points' ? 'Poinnya lebih dari ' + C.DECK_PTS + '. Kurangi kartu yang mahal.' : (ids.length < C.DECK_N ? 'Pilih ' + C.DECK_N + ' kartu, paling banyak ' + C.DECK_COPY + ' kartu yang sama.' : 'Dekmu siap.'))
+    scr.querySelector('.gc-deck-msg').textContent = msg || (bad === 'points' ? 'Poinnya lebih dari ' + C.DECK_PTS + '. Kurangi kartu yang mahal.' : (/^(guards|arenas|tools)$/.test(bad || '') ? 'Paling banyak 3 Kartu Jaga, 2 Arena, 2 Alat.' : (ids.length < C.DECK_N ? 'Pilih ' + C.DECK_N + ' kartu, paling banyak ' + C.DECK_COPY + ' kartu yang sama.' : 'Dekmu siap.')))
+  }
+  var DECK_TABS = [['', 'Semua'], ['guard', 'Jaga'], ['quick', 'Kilat'], ['arena', 'Arena'], ['tool', 'Alat'], ['plain', 'Biasa']]
+  function deckTabs () {
+    var scr = S.root.querySelector('[data-scr="deck"]'); if (!scr) return
+    var k = S.deckTab || ''
+    Array.prototype.forEach.call(scr.querySelectorAll('.gc-dk-tab'), function (t) { var on = (t.getAttribute('data-k') || '') === k; t.classList.toggle('on', on); t.setAttribute('aria-checked', String(on)) })
+    Array.prototype.forEach.call(scr.querySelectorAll('.gc-dk-tile'), function (t) { t.hidden = !!k && t.getAttribute('data-kind') !== k })
   }
   function showDeck (pi) {
     S.deckFor = pi || 0
@@ -774,14 +793,15 @@
       '<button type="button" class="gc-btn gc-mine-save" data-act="deck-save">Simpan</button></div>' +
       '<div class="gc-deck-head"><div class="gc-deck-meter" aria-hidden="true"><i></i></div><b class="gc-deck-pts"></b><b class="gc-deck-n"></b></div>' +
       '<p class="gc-deck-msg" aria-live="polite"></p>' +
+      '<div class="gc-tdeck-row gc-dk-tabs" role="radiogroup" aria-label="Jenis kartu">' + DECK_TABS.map(function (t) { return '<button type="button" class="gc-dk-tab" role="radio" aria-checked="false" data-act="deck-tab" data-k="' + t[0] + '">' + t[1] + '</button>' }).join('') + '</div>' +
       '<div class="gc-tdeck-row gc-deck-presets"><span class="gc-tdeck-l">Mulai dari</span>' + Object.keys(C.PRESET).map(function (k) { return '<button type="button" class="gc-tsel" data-act="deck-preset" data-k="' + k + '"><b>' + esc(C.PRESET[k].name) + '</b><small>' + esc(C.PRESET[k].text) + '</small></button>' }).join('') + '</div>' +
       '<div class="gc-dk-grid">' + deckIds().map(function (id) {
         var d = C.get(id)
-        return '<div class="gc-dk-tile" data-id="' + id + '"><span class="gc-dk-cost" aria-label="' + C.PTS[id] + ' poin">' + C.PTS[id] + '</span>' + supCard(d, {}) +
+        return '<div class="gc-dk-tile" data-id="' + id + '" data-kind="' + (C.kindOf(id) || 'plain') + '"><span class="gc-dk-cost" aria-label="' + C.PTS[id] + ' poin">' + C.PTS[id] + '</span>' + supCard(d, {}) +
           '<div class="gc-dk-ctl"><button type="button" class="gc-dk-b" data-act="deck-sub" data-id="' + id + '" aria-label="Kurangi ' + esc(d.name) + '">\u2212</button><b class="gc-dk-n">0</b>' +
           '<button type="button" class="gc-dk-b" data-act="deck-add" data-id="' + id + '" aria-label="Tambah ' + esc(d.name) + '">+</button></div></div>'
       }).join('') + '</div></div>'
-    deckSync(); fitText(S.root)
+    S.deckTab = ''; deckTabs(); deckSync(); fitText(S.root)
   }
   // owner 2026-12-13: Duel Kartu opens on the mode (Petualangan or Lawan Teman). Petualangan: pick a team, then a gym.
   // Lawan Teman: both players type a name and pick a face, then player 1 picks a team, then player 2.
@@ -1013,7 +1033,7 @@
       (pvpT ? '<div class="gc-tray top" data-p="1"><div class="gc-hand" data-p="1" aria-label="Kartu di tangan ' + esc(S.st.players[1].name) + '"></div><span class="gc-piles" data-p="1"><span class="gc-deck" aria-hidden="true"><i></i><b>0</b></span><button type="button" class="gc-trash" data-act="trash" data-p="1" aria-label="Buangan"><span class="gc-trash-top"></span><b>0</b></button></span><button type="button" class="gc-btn gc-end" data-act="end" data-p="1">Selesai</button></div>' : '') +
       '<div class="gc-side op"><span class="gc-face"><img alt=""></span><span class="gc-hud"><span class="gc-who"></span><span class="gc-lp"><b></b><small>LP</small><span class="gc-lpbar"><i class="tr"></i><i class="fl"></i></span></span><span class="gc-hud-row"><span class="gc-left" aria-label="Jagoan tersisa"></span><span class="gc-starbar" aria-label="Bintang Tenaga"></span></span></span>' + (pvpT ? '' : '<span class="gc-piles op" data-p="1"><span class="gc-deck" aria-hidden="true"><i></i><b>0</b></span><button type="button" class="gc-trash" data-act="trash" data-p="1" aria-label="Buangan"><span class="gc-trash-top"></span><b>0</b></button></span>') + '</div>' +
       '<div class="gc-field"></div>' +
-      '<div class="gc-arena"><div class="gc-slot op"></div><div class="gc-slot me"></div><div class="gc-mid"></div></div>' +
+      '<div class="gc-arena"><div class="gc-slot op"></div><div class="gc-slot me"></div><div class="gc-zonebar"><button type="button" class="gc-gz op" data-act="zone" data-p="1"></button><button type="button" class="gc-gz me" data-act="zone" data-p="0"></button><button type="button" class="gc-arenabar" data-act="arena" hidden></button></div><div class="gc-mid"></div></div>' +
       // owner 2026-12-12: no coach line and no "1 Pasang kartu / 2 Serang / 3 Selesai" on the table: the glowing card
       // shows the next move; the coach text stays for screen readers only
       '<div class="gc-coach gc-sr" aria-live="polite"></div>' +
@@ -1033,6 +1053,8 @@
       if (fsp && W.DuniaFlow) S.flow = W.DuniaFlow.mount($('.gc-table'), { spots: fsp.spots, img: fsp.img, z: -1 }) } catch (e) { S.flow = null }
     // no WebGL (mount() returned null): the pixel lava band comes back, so the fire gym never loses its lava
     try { if (lavaFlows && !S.flow && !S.wx) S.wx = DuniaWeather.mount($('.gc-arena'), { mode: 'lava', bgUrl: BG_BASE + (t || trainers()[0]).bg, band: 0.16 }) } catch (e) {}
+    // PRD-102: the sun or moon crosses the arena and the light of the whole table follows it (arena-light.js; reads this duel, never writes it)
+    try { if (S.al) S.al.destroy(); S.al = W.ArenaLight ? W.ArenaLight.mount($('.gc-arena'), { skin: 'duel', plate: bgT.bg }) : null } catch (e) { S.al = null }
     loadNoise().then(function () { if (S.st) { S.tex = {}; render() } })
     render()
     var intro = !resume
@@ -1082,6 +1104,7 @@
         var sb = ''; for (var si = 0; si < E.RULES.STAR_MAX; si++) sb += '<i class="gc-star' + (P.active && si < P.active.star ? ' on' : '') + '"></i>'
         sbar.innerHTML = sb; sbar.setAttribute('aria-label', 'Bintang Tenaga ' + (P.active ? P.active.star : 0) + ' dari ' + E.RULES.STAR_MAX)
       }
+      zoneRender(pi)
       var vh = S.vh && S.vh[pi]
       lpTo(side, pi, vh ? vh.lp : P.lp)
       var left = (P.active ? 1 : 0) + P.hand.concat(P.deck).filter(function (x) { return E.def(st, x).cat === 'mon' }).length, lo = ''
@@ -1105,6 +1128,8 @@
         if (S0.cond && COND[S0.cond]) b.push('<span class="gc-badge c-' + S0.cond + '">' + COND[S0.cond].name + (S0.cond === 'sleep' ? '' : ' ' + S0.condT) + '</span>')
         if (S0.ail && COND[S0.ail]) b.push('<span class="gc-badge c-' + S0.ail + '">' + COND[S0.ail].name + ' ' + S0.ailT + '</span>')
         if (S0.mirror) b.push('<span class="gc-badge c-mirror">Cermin</span>')
+        var toolI = zv().t[pi], toolD = toolI ? E.def(st, toolI) : null
+        if (toolD) b.push('<span class="gc-badge tool">' + esc(toolD.effect === 'sabuk' ? 'Sabuk +1' : 'Gelang') + '</span>')
         var sideways = !!(S0.cond && COND[S0.cond] && COND[S0.cond].side) || !!P.skip
         var frac = A.hp / A.maxHp
         var live = A
@@ -1123,6 +1148,7 @@
         if (gk && was !== sideways && !reduced()) anim(gk, [{ rotate: was ? '90deg' : '0deg', scale: was ? '.714' : '1' }, { rotate: sideways ? '90deg' : '0deg', scale: sideways ? '.714' : '1' }], 420, EASE5)
       } else { slot.innerHTML = ''; slot.classList.remove('held'); slot.setAttribute('data-held', '0'); slot.removeAttribute('data-cond'); slot.removeAttribute('data-ail') }
     })
+    arenaRender(zv())
     drainTrails()
     var fd = E.fieldDef(st)
     var fl = $('.gc-field')
@@ -1189,7 +1215,7 @@
   function coachTip (L) {
     var t = coachTip0(L), st = S.st, me = st.players[st.active], hc = me.active && me.active.status && me.active.status.cond
     // PRD-92: a held jagoan lies sideways; the coach line says why it cannot attack, before any suggestion
-    var say = { para: 'Jagoanmu lumpuh giliran ini.', seal: 'Jagoanmu disegel giliran ini.', sleep: 'Jagoanmu tertidur.' }[hc]
+    var say = { guard: 'Jagoanmu bertahan giliran ini.', para: 'Jagoanmu lumpuh giliran ini.', seal: 'Jagoanmu disegel giliran ini.', sleep: 'Jagoanmu tertidur.' }[hc]
     if (t && say) t = Object.assign({}, t, { text: say + ' ' + t.text })
     return t
   }
@@ -1316,12 +1342,15 @@
     if (act === 'again') return startDuel(S.tid, false, S.mode)
     if (act === 'quit') { store(); return S.mode === 'pvp' ? (cupPlaying() ? showCup() : showStart('mode')) : showList() }
     if (act === 'close') { var ov = b.closest('.gc-over'); if (ov && ov.__close) return ov.__close(); if (ov) ov.remove(); return }
+    if (act === 'zone') return showZone(+b.getAttribute('data-p'))
+    if (act === 'arena') return showZone(0, true)
+    if (act === 'deck-tab') { S.deckTab = b.getAttribute('data-k') || ''; return deckTabs() }
     if (!S.st || S.busy) return
     if (S.mode === 'pvp') { var seat = seatOf(b); if (seat !== null && seat !== S.st.active) return } else if (S.st.active !== S.view) return
     if (act === 'atk') return attackPick(b)
     if (act === 'end') return send({ type: 'endTurn' })
     if (act === 'trash') return showTrash(+b.getAttribute('data-p'))
-    if (act === 'use') { var inst = b.getAttribute('data-inst'), kind = b.getAttribute('data-kind'); b.closest('.gc-over').remove(); return send({ type: kind, card: inst }) }
+    if (act === 'use') { var inst = b.getAttribute('data-inst'), kind = b.getAttribute('data-kind'), tg = b.getAttribute('data-target'); b.closest('.gc-over').remove(); var uc = { type: kind, card: inst }; if (tg) uc.target = tg; return send(uc) }
     if (b.matches('.gc-hand .gk[data-inst]')) return preview(b.getAttribute('data-inst'), b)
   }
   // which seat a table control belongs to: a tray's own cards and Selesai, or a seat's card on the arena
@@ -1381,8 +1410,12 @@
     var why = E.why(S.st, { type: kind, card: inst, p: S.st.active })
     if (why) return refuse(el, why)
     var label = d.cat === 'mon' ? (S.st.players[S.st.active].active ? 'Ganti ke jagoan ini' : 'Turunkan ke arena') : 'Pakai kartu'
-    var ov = overlay(cardHTML(inst, {}) + '<div class="gc-row"><button type="button" class="gc-btn ghost" data-act="close">Batal</button>' +
-      '<button type="button" class="gc-btn" data-act="use" data-kind="' + kind + '" data-inst="' + inst + '">' + label + '</button></div>')
+    // PRD-100 Sapu Bersih: the child chooses what to sweep away (one button per target that exists)
+    var SAPU = { guard: 'Buang Kartu Jaga lawan', tool: 'Buang alat lawan', arena: 'Buang arena' }
+    var go = d.effect === 'sapu' && E.sapuTargets
+      ? '<div class="gc-sapu">' + E.sapuTargets(S.st, S.st.active).map(function (t) { return '<button type="button" class="gc-btn" data-act="use" data-kind="' + kind + '" data-inst="' + inst + '" data-target="' + t + '">' + SAPU[t] + '</button>' }).join('') + '</div>'
+      : '<button type="button" class="gc-btn" data-act="use" data-kind="' + kind + '" data-inst="' + inst + '">' + label + '</button>'
+    var ov = overlay(cardHTML(inst, {}) + '<div class="gc-row"><button type="button" class="gc-btn ghost" data-act="close">Batal</button>' + (d.effect === 'sapu' ? '' : go) + '</div>' + (d.effect === 'sapu' ? go : ''))
     fitText(ov)
     var t = ov.querySelector('[data-act="use"]'); if (t) t.focus()
     if (W.speak && d.text) { try { W.speak(d.name + '. ' + d.text) } catch (e) {} }
@@ -1583,11 +1616,11 @@
     S.root.appendChild(f)
     return anim(f, [{ transform: 'translateY(8px) scale(.8)', opacity: 0 }, { transform: 'translateY(-20px) scale(1)', opacity: 1, offset: 0.25 }, { transform: 'translateY(-48px)', opacity: 0 }], 900).then(function () { f.remove() })
   }
-  function banner (text, gold, flip) {
+  function banner (text, gold, flip, ms) {
     if (!S.root) return Promise.resolve()
     var b = document.createElement('div'); b.className = 'gc-banner' + (gold ? ' gold' : '') + (flip ? ' flip' : ''); b.innerHTML = '<span>' + esc(text) + '</span>'
     S.root.appendChild(b)
-    return anim(b, [{ transform: 'translateX(-30%)', opacity: 0 }, { transform: 'none', opacity: 1, offset: 0.3 }, { transform: 'none', opacity: 1, offset: 0.75 }, { transform: 'translateX(20%)', opacity: 0 }], 1000).then(function () { b.remove() })
+    return anim(b, [{ transform: 'translateX(-30%)', opacity: 0 }, { transform: 'none', opacity: 1, offset: 0.3 }, { transform: 'none', opacity: 1, offset: 0.75 }, { transform: 'translateX(20%)', opacity: 0 }], ms || 1000).then(function () { b.remove() })
   }
   // owner 2026-12-13 "ada pokemon kalah itu ada banner lewat K.O, atau event-event lainnya": a wide slanted band with
   // speed stripes sweeps across the arena, big word plus one line. kind = ko | super | shield | combo | revive | bonus | weather | skip
@@ -1682,7 +1715,7 @@
       var tag = ev.breakdown.superEff ? 'SUPER!' : (ev.breakdown.speed === 2 ? 'CEPAT!' : '')
       // owner 2026-12-13 "kena serangan tapi healthbar tidak berkurang": a Perisai that takes the whole hit is said in
       // words, so an unchanged HP bar is never a mystery
-      var tname = ((S.st.players[1 - ev.p].active && E.def(S.st, ev.target)) || {}).name || ''
+      var tname = ((S.st && S.st.players[1 - ev.p].active && E.def(S.st, ev.target)) || {}).name || ''   // v66.27: this runs after the hit animation; the duel may be closed by then (CI qa-prd99 R6 "reading 'players'")
       var fp = ev.absorbed && !ev.dmg ? Promise.all([float(to, 'Perisai!', '', ''), sweep('DITAHAN!', 'Perisai ' + tname + ' menahan serangan', 'shield', S.mode === 'pvp' && ev.p === 1)])
         : float(to, ev.absorbed ? '-' + ev.dmg + ' (perisai tahan ' + ev.absorbed + ')' : String(ev.dmg), big ? 'big' : '', tag)
       // 5. the Pokemon returns into its card
@@ -1694,7 +1727,7 @@
   /* ── HUD: trainer face, LP with a damage trail, card HP bar ───────────── */
   function faceOf (pi) {
     if (S.mode === 'pvp') return avatar(pvpCfg().av[pi]).src
-    var P = S.st.players[pi], t = S.mode === 'adv' && pi === 1 ? trainer(S.tid) : null
+    var P = (S.st && S.st.players[pi]) || {}, t = S.mode === 'adv' && pi === 1 ? trainer(S.tid) : null
     try { if (t && W.trainerFaceSrc) return W.trainerFaceSrc(t) } catch (e) {}
     if (S.mode === 'adv' && pi === 0) return '../assets/Pokemon/trainer/player.webp'
     var lead = P.team && P.team[0]; if (!lead) { var pk = pi === 0 ? pack() : packById(S.packs[1]); lead = pk && pk.team[0] }
@@ -1779,10 +1812,54 @@
   // with the final state (damage taken, the fainted Pokemon already replaced). Each seat keeps showing its state from
   // before the command (S.vh) and each event moves it on: HP and LP drop when the hit lands, a fainted Pokemon stays at
   // HP 0 through the K.O. band, the slot stays empty until the next Pokemon is announced.
-  function snapActives () { S.pre = S.st ? S.st.players.map(function (P) { return { act: P.active ? JSON.parse(JSON.stringify(P.active)) : null, lp: P.lp } }) : null }
+  function snapActives () { S.pre = S.st ? S.st.players.map(function (P) { return { act: P.active ? JSON.parse(JSON.stringify(P.active)) : null, lp: P.lp } }) : null; S.preZ = S.st ? zonesNow() : null }
   function holdView () {
     S.vh = S.pre ? { 0: { act: S.pre[0].act, lp: S.pre[0].lp }, 1: { act: S.pre[1].act, lp: S.pre[1].lp } } : null
-    S.pre = null
+    S.zv = S.preZ || null   // PRD-100: the guard, the arena and the tools show what they showed before the command until their event plays
+    S.pre = null; S.preZ = null
+  }
+  // PRD-100 table zones: the face-up Kartu Jaga of each side, the arena, the tool on each active jagoan
+  function zonesNow () {
+    var st = S.st
+    if (!st) return { g: [null, null], a: null, t: [null, null] }   // a redraw after the duel was closed (the prize screen)
+    return { g: st.players.map(function (P) { return P.guard ? P.guard.inst : null }), a: st.arena ? { inst: st.arena.inst, id: st.arena.id, owner: st.arena.owner } : null,
+      t: st.players.map(function (P) { return P.active && P.active.tool ? P.active.tool : null }) }
+  }
+  function zv () { return S.zv || zonesNow() }
+  function sideOf (pi) { return pi === S.view ? 'me' : 'op' }
+  function gzEl (pi) { return S.root && S.root.querySelector('.gc-zonebar .gc-gz[data-p="' + pi + '"]') }
+  function zoneWord (pi) { return S.mode === 'pvp' ? 'P' + (pi + 1) : (pi === S.view ? 'KAMU' : 'LAWAN') }
+  function zoneWho (pi) { return S.mode === 'pvp' && S.st ? S.st.players[pi].name : (pi === S.view ? 'kamu' : 'lawan') }
+  function zoneRender (pi) {
+    var z = zv(), inst = z.g[pi], b = gzEl(pi); if (!b) return
+    var d = inst ? E.def(S.st, inst) : null
+    var key = inst || ''
+    if (b.getAttribute('data-inst') !== key + '|' + zoneWord(pi)) {
+      b.setAttribute('data-inst', key + '|' + zoneWord(pi))
+      b.innerHTML = d ? '<span class="gc-gz-ic" style="--t:' + (SUP_COLOR[d.effect] || '#777') + '"><svg viewBox="0 0 64 64" aria-hidden="true">' + (SUP_SVG[d.effect] || '') + '</svg></span><span class="gc-gz-w">' + zoneWord(pi) + '</span>'
+        : '<span class="gc-gz-ic empty"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 8 52 15v15c0 12-8 20-20 26C20 50 12 42 12 30V15z" fill="none" stroke="currentColor" stroke-width="4" stroke-dasharray="6 6"/></svg></span><span class="gc-gz-w">' + zoneWord(pi) + '</span>'
+    }
+    b.classList.toggle('on', !!d)
+    b.setAttribute('aria-label', 'Kartu Jaga ' + zoneWho(pi) + ': ' + (d ? d.name + ', menghadap atas' : 'kosong'))
+  }
+  function arenaRender (z) {
+    var b = $('.gc-arenabar'); if (!b) return
+    var d = z.a ? C.get(z.a.id) : null
+    b.hidden = !d
+    if (!d) { b.removeAttribute('data-id'); return }
+    if (b.getAttribute('data-id') !== z.a.id) { b.setAttribute('data-id', z.a.id); b.innerHTML = '<span class="gc-ab-ic" style="--t:' + (SUP_COLOR[d.effect] || '#777') + '"><svg viewBox="0 0 64 64" aria-hidden="true">' + (SUP_SVG[d.effect] || '') + '</svg></span><span class="gc-gz-w">ARENA</span>' }
+    b.setAttribute('aria-label', 'Arena: ' + d.name + ', dipasang ' + zoneWho(z.a.owner))
+  }
+  // the small sheet a child opens by tapping a Kartu Jaga (or the arena): the card, and what it does in one line
+  function showZone (pi, arena) {
+    if (!S.st) return
+    var z = zv(), inst = arena ? (z.a && z.a.inst) : z.g[pi], d = inst ? E.def(S.st, inst) : null
+    var rule = d && W.GCArt && W.GCArt.rule ? W.GCArt.rule[d.effect] : ''
+    var html = d ? cardHTML(inst, {}) + '<p class="gc-muted">' + esc(rule || d.text) + '</p>'
+      : '<p class="gc-muted">Belum ada Kartu Jaga. Kartu Jaga dipasang menghadap atas, jadi semua bisa melihatnya. Hanya satu yang boleh terpasang.</p>'
+    var ov = overlay('<div class="gc-peek gc-zonesheet" role="dialog" aria-label="' + esc(d ? d.name : 'Kartu Jaga kosong') + '">' + html + '<button type="button" class="gc-btn" data-act="close">Tutup</button></div>')
+    fitText(ov)
+    var t = ov.querySelector('[data-act="close"]'); if (t) t.focus()
   }
   function vhSet (pi, hp, lp, card) {
     var v = S.vh && S.vh[pi]; if (!v) return
@@ -1807,7 +1884,7 @@
     S.th = trashDelta(events)
     function step () {
       if (!S.root || !S.st) return Promise.resolve()
-      if (i >= events.length) { S.vh = null; S.th = null; render(); return Promise.resolve() }
+      if (i >= events.length) { S.vh = null; S.th = null; S.zv = null; render(); return Promise.resolve() }
       var ev = events[i++], p
       switch (ev.t) {
         case 'attack': vhSet(1 - ev.p, ev.hpAfter, ev.lp, ev.target); p = hit(ev).then(function () {
@@ -1829,8 +1906,12 @@
           // the played skill card rises to the middle, glows in its colour, then drops into its owner's Buangan
           var d = C.get(S.st.cards[ev.card]) || E.def(S.st, ev.card), fx = FXK()
           $('.gc-coach').textContent = who(ev.p) + ' memakai ' + d.name + ': ' + d.text
-          p = fx && !reduced() ? fx.showcase(supCard(d, {}), d.effect, { from: ev.p === 1 && S.mode !== 'pvp' ? $('.gc-side.op') : handEl(ev.p), to: pileEl(ev.p, '.gc-trash') }).then(function () { trashLand(ev.p, 1) })
-            : banner((ev.p === S.view && S.mode === 'adv' ? '' : who(ev.p) + ': ') + d.name).then(function () { trashLand(ev.p, 1) })
+          // PRD-100: a guard flies to its zone, an arena to the arena bar, a tool onto its jagoan; the rest drops into the Buangan
+          var zoneK = ev.kind === 'guard' || ev.kind === 'arena' || ev.kind === 'tool'
+          var dest = ev.kind === 'guard' ? gzEl(ev.p) : (ev.kind === 'arena' ? ($('.gc-arenabar') || $('.gc-arena')) : (ev.kind === 'tool' ? slotCard(ev.p) : pileEl(ev.p, '.gc-trash')))
+          var landed = function () { if (!zoneK) trashLand(ev.p, 1) }
+          p = fx && !reduced() ? fx.showcase(supCard(d, {}), d.effect, { from: ev.p === 1 && S.mode !== 'pvp' ? $('.gc-side.op') : handEl(ev.p), to: dest }).then(landed)
+            : banner((ev.p === S.view && S.mode === 'adv' ? '' : who(ev.p) + ': ') + d.name).then(landed)
           break
         }
         case 'star': render(); p = FXK() ? FXK().effect('star', slotCard(ev.p)) : wait(100); break
@@ -1876,12 +1957,44 @@
           p = ev.stone && FXK() ? FXK().effect('stone', slotCard(ev.p)).then(function () { return evolveFx(ev) }) : evolveFx(ev); break
         case 'revive': render(); if (FXK()) FXK().fly(pileEl(ev.p, '.gc-trash'), handEl(ev.p), cardHTML(ev.card, {}), { ms: 520, w: 90, arc: 60 }).then(function () { trashLand(ev.p, -1) }); else trashLand(ev.p, -1)
           p = sweep('BANGKIT!', who(ev.p) + ': ' + (E.def(S.st, ev.card) || {}).name + ' kembali ke tangan', 'revive', S.mode === 'pvp' && ev.p === 1); break
+        // PRD-100 Kartu Taktik baru
+        case 'guardSet': if (S.zv) S.zv.g[ev.p] = ev.card; render(); p = Promise.all([float(gzEl(ev.p), 'Dipasang', 'heal'), wait(reduced() ? 40 : 180)]); break
+        case 'guardFire': p = guardFx(ev); break
+        case 'guardEnd': {
+          if (S.zv) S.zv.g[ev.p] = null
+          render(); trashLand(ev.p, 1)
+          var gd = E.def(S.st, ev.card) || {}
+          p = ev.why === 'expire' ? wait(reduced() ? 20 : 120) : float(gzEl(ev.p), ev.why === 'swept' ? 'Disapu' : 'Dibuang', 'small'); break
+        }
+        case 'attackCancel': render(); p = sweep('SERANGAN BATAL!', ev.name + ' tidak jadi. Jagoan itu bertahan satu giliran', 'skip', S.mode === 'pvp' && ev.p === 1); break
+        case 'reflect': p = Promise.all([float(slotCard(ev.p), 'Memantul -' + ev.amount, 'small'), FXK() ? FXK().effect('mirror', slotCard(ev.p)) : null]); break
+        case 'cancel': render(); if (ev.moved) trashLand(ev.p, 1); p = banner('KARTU BATAL!', false, S.mode === 'pvp' && ev.p === 1); break
+        case 'arena': if (S.zv) S.zv.a = { inst: ev.card, id: ev.id, owner: ev.p }; render(); p = Promise.all([float($('.gc-arenabar'), 'Arena!', 'heal'), wait(reduced() ? 40 : 200)]); break
+        case 'arenaEnd': if (S.zv) S.zv.a = null; render(); trashLand(ev.p, 1); p = wait(reduced() ? 20 : 160); break
+        case 'toolOn': if (S.zv) S.zv.t[ev.p] = ev.card; render(); p = FXK() ? FXK().effect('star', slotCard(ev.p)) : wait(100); break
+        case 'toolLost': if (S.zv) S.zv.t[ev.p] = null; render(); trashLand(ev.p, 1); p = ev.why === 'ko' ? wait(10) : float(slotCard(ev.p), 'Alat lepas', 'small'); break
+        case 'sweep': p = wait(reduced() ? 20 : 160); break
         case 'koReward': render(); p = sweep('BONUS KARTU!', who(ev.p) + ' dapat 1 kartu karena K.O.', 'bonus', S.mode === 'pvp' && ev.p === 1); break
         default: p = Promise.resolve()
       }
       return p.then(step)
     }
     return step()
+  }
+  // PRD-100: a Kartu Jaga springs. The card leaves its zone for its jagoan, a light goes off, a band names it: under 1.2 s
+  function guardFx (ev) {
+    var t0, d = E.def(S.st, ev.card) || {}, zone = gzEl(ev.p), from = zone && zone.getBoundingClientRect(), host = slotCard(ev.p)
+    var fl = from ? { left: from.left, top: from.top, width: from.width, height: from.height } : null
+    if (S.zv) S.zv.g[ev.p] = null
+    render(); trashLand(ev.p, 1)
+    t0 = performance.now()   // the cinematic itself; the table redraw above is not part of it
+    var fx = FXK(), col = (W.GCArt && W.GCArt.fx[d.effect] || {}).col
+    var parts = [banner(d.name + '!', false, S.mode === 'pvp' && ev.p === 1, reduced() ? 90 : 600)]
+    if (fx && !reduced()) {
+      if (fl && host) parts.push(fx.fly(fl, host, supCard(d, {}), { ms: 360, w: 90, arc: 26, land: false }))
+    }
+    if (host && col) { host.style.setProperty('--gz', col) }
+    return Promise.all(parts).then(function () { S.guardMs = Math.round(performance.now() - t0); S.guardLog = (S.guardLog || []).concat(S.guardMs) })
   }
   function koFx (ev) {
     var card = slotCard(ev.p), name = (E.def(S.st, ev.card) || {}).name, pv = S.mode === 'pvp'
@@ -2025,6 +2138,8 @@
     // test seam (PRD-99 B): the effect of one attack event on the table, for either side
     _hit: function (ev) { return hit(ev) },
     diff: function () { return S.diff },
+    // test seam (PRD-100): how long each Kartu Jaga cinematic took, in ms
+    guardMs: function () { return (S.guardLog || []).slice() },
     // test seam (PRD-92): change the duel state (a condition, a card in hand), then draw it
     _set: function (fn, ask) { fn(S.st); render(); if (ask) after(); return true },
     // test seam (PRD-87 M8t): the Tebak Tipe choice exactly as the overlay builds it

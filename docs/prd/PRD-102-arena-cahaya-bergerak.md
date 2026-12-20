@@ -398,3 +398,21 @@ Satu rilis per fase, rilis kecil, token cache `?v=` dinaikkan di semua skrip (at
 3. Pemilih jam di pengaturan (Otomatis / Pagi / Siang / Sore / Malam). Rekomendasi: fase 3, bukan sekarang; tanpa pemilih, gerbang tetap bisa mengunci jam lewat parameter URL.
 4. Plat malam bergambar untuk stadion terbuka (fase 4). Rekomendasi: tunggu penilaian wash di fase 1; plat AI pernah rusak (`battle-arena.js:313-316`).
 5. Latih tanding Pokemon Run (fase 4). Rekomendasi: ya bila fase 1 sampai 3 lolos; hanya pemasangan modul dengan profil `grade saja`, sekitar 10 baris.
+
+## 10. Hasil (v66.27, 2026-12-21)
+- Rilis v66.27 memasang `games/arena-light.js` + `.css` dan masker langit `gym2_m.sky.webp`.
+  - Matahari/bulan menyeberang arena Duel Kartu dan pertarungan klasik.
+  - Bayangan lantai dan sisi terang kartu mengikuti jam.
+- Gerbang `tools/qa-prd102-arena-light.mjs`, dipasang di `ci-verify.sh`.
+  - Pohon gabungan (dengan PRD-100): 79 lulus, 0 gagal, 0 page error.
+  - Merah di origin/main (agen): 8 lulus, 28 gagal ("ArenaLight is not defined").
+- L16 merah di pohon agen: hutan dE 7,0 dari batas 8.
+  - Plat Duel Kartu selain langit terbuka dan lava kini mendapat lapisan malam 1,4 kali (`L.skin === 'duel'`). Lab sebelumnya hanya dE 2,7-7,8.
+  - Pertarungan klasik tidak disentuh, sehingga lantai 55 % malamnya tetap terjaga. Penyetelan global yang lebih kuat menurunkannya ke 54 %.
+- Pengukuran gerbang diperbaiki, karena duel PRD-100 terus berjalan di antara jepretan:
+  - L16 mengukur plat saja (kartu dan panel dikecualikan).
+  - L4 mengukur di giliran anak yang diam (`.gc-tray.on`) dan menunggu redupnya serangan habis. Panel tangan dan tombol dikecualikan 16 px.
+  - Sebelum perbaikan, nilai baki melompat 16-25 dari 255 karena kartu terbang dan susunan tangan. Sesudahnya 73,8 ±0,2 di 5 fase.
+- Belum dikerjakan:
+  - Legenda Mengamuk, Pokemon Run, dan pemilih jam.
+  - `arena-light.js` berukuran 21,6 KB, di atas batas PRD 14 KB.

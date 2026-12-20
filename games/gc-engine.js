@@ -27,6 +27,15 @@
  * PRD-92 Jurus Pamungkas: once per duel per side, when the side's LP is FIN_LP or less AND the other side leads by
  * FIN_GAP or more. FIN_Q questions in a row; all right = a hit of FIN_ALL, fewer = FIN_EACH per right answer.
  * No Bintang cost, a held (sideways) jagoan cannot use it, a shield absorbs it like an attack, the turn ends.
+ *
+ * PRD-100 Kartu Taktik baru (13 cards, no hidden trap): kinds guard | quick | arena | tool (games/data/gc-cards.js).
+ *   P.guard  = null | { inst, set }  the one face-up Kartu Jaga of a side; it fires ONCE on the other side's next turn
+ *                                    (springGuard) and is thrown away at the start of its owner's next turn
+ *   P.quick  = Taktik Kilat played this turn (free of the 2-card limit, one per turn)
+ *   st.arena = null | { id, owner, inst }  one arena for both sides
+ *   active.tool / active.toolFx      a tool that sticks to the jagoan and goes to the Buangan when it leaves
+ *   status.cond 'guard' (Bertahan)   the attacker cannot attack for its next turn and takes half
+ *   st.resolving                     true while a guard runs: no second guard, no chain
  * ==========================================================================*/
 (function () {
   'use strict'
@@ -103,14 +112,14 @@
   var COND_OF = { electric: 'para', steel: 'para', dragon: 'para', psychic: 'sleep', fairy: 'sleep', ghost: 'sleep',
     poison: 'poison', grass: 'poison', bug: 'poison', fire: 'burn', ground: 'burn', rock: 'burn',
     water: 'wet', ice: 'wet', flying: 'wet', fighting: 'wet', dark: 'wet', normal: 'wet' }
-  var COND_T = { para: 1, seal: 1, sleep: 2, poison: 3, burn: 2, wet: 1 }
-  var HOLD = { para: 1, seal: 1, sleep: 1 }            // the conditions that stop an attack (and turn the card)
+  var COND_T = { para: 1, seal: 1, sleep: 2, poison: 3, burn: 2, wet: 1, guard: 2 }
+  var HOLD = { para: 1, seal: 1, sleep: 1, guard: 1 }            // the conditions that stop an attack (and turn the card)
   function held (tr) { var s = tr && tr.status; return !!(s && HOLD[s.cond]) }
   // can this condition land on the jagoan now? (one condition at a time; a hold is resisted for one turn after one ends)
   function condBlock (tr, c) {
     if (!tr) return 'noTarget'
     var s = tr.status
-    if (HOLD[c]) { if (s.cond) return 'alreadyCond'; if (s.resist > 0 || s.stun > 0) return 'resists'; return null }
+    if (HOLD[c]) { if (tr.toolFx === 'gelang') return 'ward'; if (s.cond) return 'alreadyCond'; if (s.resist > 0 || s.stun > 0) return 'resists'; return null }
     return s.ail ? 'alreadyCond' : null
   }
   function putCond (tr, c, n) { if (HOLD[c]) { tr.status.cond = c; tr.status.condT = n } else { tr.status.ail = c; tr.status.ailT = n } }
@@ -152,14 +161,14 @@
     var gymType = o.gymType || 'normal'
     var st = { v: 1, lib: 'gc', seed: o.seed >>> 0, rng: o.seed | 0, turn: 1, active: 0, phase: 'setup', winner: null, why: null,
       gymType: gymType, weather: null, maxTurns: o.maxTurns || RULES.MAX_TURNS, cards: {}, defs: {}, players: [], seen: {},
-      log: [], pending: null, next: 1 }
+      log: [], pending: null, next: 1, arena: null, resolving: false }
     ;[o.p1, o.p2].forEach(function (p, pi) {
       var dk = C.deck(p.team, p.tier || 1, pi, p.tactic)
       Object.keys(dk.defs).forEach(function (id) { st.defs[id] = dk.defs[id] })
       var deck = dk.ids.map(function (id) { var inst = 'c' + (st.next++); st.cards[inst] = id; return inst })
       st.players.push({ name: p.name || ('Pemain ' + (pi + 1)), deck: deck, hand: [], discard: [], active: null, lp: RULES.LP,
         skip: 0, skipImmune: false, played: 0, swapped: false, wounds: {}, combo: 0, boost: 0, poison: 0, noSwap: 0,
-        sig: null, sigUsed: false, right: 0, wrong: 0, voltUsed: false, fast: 0, evo: {} })
+        sig: null, sigUsed: false, right: 0, wrong: 0, voltUsed: false, fast: 0, evo: {}, guard: null, quick: 0 })
     })
     // one shuffle of slot KINDS, used for both decks: same support card at the same position for both sides,
     // jagoan at the same positions (each side's own jagoan in its own team order)
@@ -216,7 +225,8 @@
     if (!atk) return null
     var tgt = O.active ? def(st, O.active.inst) : null
     var m = tgt ? typeMult(d.type, tgt.type) : 1
-    var out = { base: atk.dmg + (tr.evo || 0) * RULES.EVO_DMG, evo: (tr.evo || 0) * RULES.EVO_DMG, cost: atk.cost, star: tr.star, mult: m,
+    var tb = tr.toolFx === 'sabuk' ? 1 : 0
+    var out = { tool: tb, base: atk.dmg + (tr.evo || 0) * RULES.EVO_DMG + tb, evo: (tr.evo || 0) * RULES.EVO_DMG, cost: atk.cost, star: tr.star, mult: m,
       type: m >= 1.5 ? RULES.TYPE_BONUS : 0, weak: m <= 0.5 ? RULES.TYPE_IMMUNE : (m < 1 ? RULES.TYPE_WEAK : 0),
       field: 0, boost: P.boost, combo: 0, down: 0, burn: stat(tr).ail === 'burn' ? 1 : 0 }
     out.total = Math.max(1, out.base + out.type - out.weak + out.boost - out.burn)   // right answer, slow
@@ -241,6 +251,7 @@
     if (hc === 'para') return 'paralyzed'
     if (hc === 'seal') return 'sealed'
     if (hc === 'sleep') return 'asleep'
+    if (hc === 'guard') return 'guarded'
     return null
   }
   function check (st, cmd) {
@@ -267,8 +278,14 @@
       case 'playSup': {
         if (!inHand || cat(st, cmd.card) !== 'sup') return 'notASupport'
         if (!P.active) return 'noMon'
-        if (P.played >= RULES.SUPPORT_PER_TURN) return 'supportLimit'
         var a = def(st, cmd.card), os = stat(O.active), ms = stat(P.active)
+        // PRD-100: a Taktik Kilat is free of the 2-card limit but only one per turn
+        if (a.kind === 'quick') { if ((P.quick || 0) >= 1) return 'quickLimit' } else if (P.played >= RULES.SUPPORT_PER_TURN) return 'supportLimit'
+        if (a.kind === 'guard') { if (P.guard) return 'guardFull'; if (silenced(st)) return 'sunyi' }
+        if (a.kind === 'arena' && st.arena && st.arena.id === a.id) return 'arenaOn'
+        if (a.kind === 'tool' && P.active.tool) return 'hasTool'
+        if (a.effect === 'sapu') { if (P.lp <= a.value) return 'lowLP'; var tg = sapuTargets(st, st.active); if (!tg.length || (cmd.target && tg.indexOf(cmd.target) < 0)) return 'noTarget' }
+        if (a.effect === 'kejar') { if (O.lp - P.lp < 8) return 'notBehind'; if (P.active.hp >= P.active.maxHp && P.active.star >= RULES.STAR_MAX) return 'fullHP' }
         if (a.effect === 'heal' && P.active.hp >= P.active.maxHp) return 'fullHP'
         if (a.effect === 'shield' && ms.shield > 0) return 'alreadyShield'
         if (a.effect === 'boost' && P.boost > 0) return 'alreadyBoosted'
@@ -309,6 +326,7 @@
         if (hc === 'para') return 'paralyzed'
         if (hc === 'seal') return 'sealed'
         if (hc === 'sleep') return 'asleep'
+        if (hc === 'guard') return 'guarded'
         if (P.active.star < atk.cost) return 'needStar'
         return null
       }
@@ -316,6 +334,46 @@
     }
     return 'unknownCommand'
   }
+
+  /* ── PRD-100: guard zone, arena, tools ───────────────────────────────── */
+  function silenced (st) { return !!(st.arena && st.arena.id === 'gc-sunyi') }
+  // what a Sapu Bersih of side pi can sweep: the other side's guard, the arena, the other side's tool
+  function sapuTargets (st, pi) {
+    var O = st.players[1 - pi], out = []
+    if (O.guard) out.push('guard')
+    if (st.arena) out.push('arena')
+    if (O.active && O.active.tool) out.push('tool')
+    return out
+  }
+  // the Kartu Jaga of side gi, when it answers trigger trig now (nothing while another guard runs or the arena is silent)
+  function guardReady (st, gi, trig) {
+    var G = st.players[gi].guard
+    if (!G || st.resolving || silenced(st)) return null
+    var d = def(st, G.inst)
+    if (!d || d.trig !== trig) return null
+    if (d.effect === 'peluit' && st.players[gi].lp <= 2) return null
+    return d
+  }
+  // fire it: ONCE, no chain. fn(d) runs the effect while st.resolving is true. Returns null when nothing fired.
+  function springGuard (st, gi, trig, ev, fn) {
+    var d = guardReady(st, gi, trig); if (!d) return null
+    var P = st.players[gi], G = P.guard
+    st.resolving = true; P.guard = null; P.discard.push(G.inst)
+    ev.push({ t: 'guardFire', p: gi, card: G.inst, trig: trig, effect: d.effect })
+    var r = fn ? fn(d) : true
+    st.resolving = false
+    return { r: r }
+  }
+  function dropTool (st, pi, ev, why) {
+    var P = st.players[pi], tr = P.active
+    if (!tr || !tr.tool) return
+    P.discard.push(tr.tool); ev.push({ t: 'toolLost', p: pi, card: tr.tool, why: why }); tr.tool = null; tr.toolFx = null
+  }
+  // a jagoan came in on purpose (swap, Ayo Ganti, Jaring Tarik): the guard of guardOwner may hurt it (Lubang Licin)
+  function enterGuard (st, guardOwner, victim, ev) {
+    springGuard(st, guardOwner, 'enter', ev, function (d) { hurt(st, victim, d.value, ev, 'licin') })
+  }
+  function stanceHalf (tr, dmg) { return tr && tr.status && tr.status.cond === 'guard' ? Math.ceil(dmg / 2) : dmg }
 
   /* ── transitions ─────────────────────────────────────────────────────── */
   function draw1 (st, P, pi, ev) {
@@ -397,8 +455,10 @@
     st.active = 1 - st.active
     if (st.active === 0) st.turn++
     var pi = st.active, P = st.players[pi]
-    P.swapped = false; P.played = 0; P.voltUsed = false
+    P.swapped = false; P.played = 0; P.voltUsed = false; P.quick = 0
     ev.push({ t: 'turnStart', p: pi, turn: st.turn })
+    // PRD-100: the Kartu Jaga a side set last turn is thrown away now (it fires once, or it runs out)
+    if (P.guard) { var gg = P.guard; P.guard = null; P.discard.push(gg.inst); ev.push({ t: 'guardEnd', p: pi, card: gg.inst, why: 'expire' }) }
     if (st.turn > st.maxTurns) {
       var a = st.players[0], b = st.players[1]
       if (a.lp !== b.lp) return finish(st, ev, a.lp > b.lp ? 0 : 1, 'turnLimit')
@@ -417,6 +477,8 @@
   function turnBody (st, ev) {
     var pi = st.active, P = st.players[pi]
     if (P.hand.length < RULES.HAND_LIMIT) draw1(st, P, pi, ev); else ev.push({ t: 'drawSkip', p: pi })
+    // PRD-100 Taman Pemulih: each side's hurt jagoan mends 1 HP at the start of its own turn (LP rises with it, like Ramuan)
+    if (st.arena && st.arena.id === 'gc-taman' && P.active.hp < P.active.maxHp) { P.active.hp++; P.lp = Math.min(RULES.LP, P.lp + 1); ev.push({ t: 'heal', p: pi, amount: 1, hp: P.active.hp, lp: P.lp, why: 'taman' }) }
     var CS = P.active.status
     if (CS.ail === 'wet') { ev.push({ t: 'starLost', p: pi, why: 'wet' }); endCond(st, pi, ev, true) }
     else if (CS.cond === 'seal') ev.push({ t: 'starLost', p: pi, why: 'seal' })   // the chains hold the Bintang too
@@ -455,35 +517,49 @@
   }
 
   function resolveAttack (st, correct, ms, ev) {
-    var pi = st.active, P = st.players[pi], O = st.players[1 - pi], pend = st.pending
+    var pi = st.active, P = st.players[pi], O = st.players[1 - pi], pend = st.pending, gi = 1 - pi
     var pv = preview(st, pend.attack), atk = def(st, P.active.inst).attacks[pend.attack]
     var finisher = false, sp = correct ? speedBonus(ms) : 0
     var dmg = correct ? pv.total + sp : pv.glance
     pv.speed = sp; pv.ms = typeof ms === 'number' ? Math.round(ms) : null
+    st.pending = null; st.phase = 'turn'   // before any guard runs: a guard that ends the duel (LP 0) must not be undone below
     P.active.star -= atk.cost
     if (correct) { P.right++; if (sp === RULES.SPEED_FAST) P.fast = (P.fast || 0) + 1 } else P.wrong++
     P.boost = 0
+    var gev = []   // guard events: they play AFTER the attack event (the projectile first, then the wall)
     var evolved = null
     if (correct) {
       var A = P.active; A.rights = (A.rights || 0) + 1
-      if ((A.evo || 0) < RULES.EVO_MAX && A.rights >= RULES.EVO_RIGHTS * ((A.evo || 0) + 1)) evolved = evolveNow(st, pi)
+      if ((A.evo || 0) < RULES.EVO_MAX && A.rights >= RULES.EVO_RIGHTS * ((A.evo || 0) + 1)) {
+        // PRD-100 Jerat Tumbuh: the evolution does not happen, and this right answer does not count towards it
+        if (!springGuard(st, gi, 'evolve', gev, function () { A.rights--; return true })) evolved = evolveNow(st, pi)
+      }
       P.evo[A.inst] = { n: A.evo || 0, rights: A.rights }
     }
     var AS = P.active.status; AS.down = 0; AS.downT = 0
-    var DS = O.active.status, absorbed = 0
+    var DS = O.active.status, absorbed = 0, reflected = 0, raw = dmg
+    // PRD-100 Dinding Pantul (a right STRONG attack): the defender takes nothing and the shield stays; the attacker takes half
+    if (correct && pend.attack === 1 && springGuard(st, gi, 'hitStrong', gev, function () { reflected = Math.min(5, Math.ceil(dmg / 2)); dmg = 0; return true })) { /* reflected */ }
+    // PRD-100 Jubah Redam (any hit worth halving): the first hit of the next turn is halved, before the shield
+    else if (dmg >= 2) springGuard(st, gi, 'hit', gev, function () { dmg = Math.ceil(dmg / 2); return true })
+    dmg = stanceHalf(O.active, dmg)   // PRD-100 Bertahan: a jagoan in the guard stance takes half
     if (DS.shield > 0 && dmg > 0) {
       var cap = DS.shield + (baseField(st).shield || 0)
       absorbed = Math.min(cap, dmg); dmg -= absorbed; DS.shield = 0; DS.shieldT = 0
     }
+    // PRD-100 Tameng Terakhir: a blow that would take the last HP leaves 1 (LP falls only by what HP was lost)
+    if (dmg > 0 && dmg >= O.active.hp) springGuard(st, gi, 'lethal', gev, function () { dmg = O.active.hp - 1; return true })
     var before = O.active.hp
     O.active.hp = Math.max(0, O.active.hp - dmg)
     O.lp = Math.max(0, O.lp - dmg)
     ev.push({ t: 'attack', p: pi, card: P.active.inst, attack: pend.attack, name: atk.name, correct: !!correct, glancing: !correct,
       finisher: finisher && !!correct, breakdown: pv, dmg: dmg, absorbed: absorbed, hpBefore: before, hpAfter: O.active.hp,
-      target: O.active.inst, lp: O.lp, combo: P.combo, star: P.active.star })
+      target: O.active.inst, lp: O.lp, combo: P.combo, star: P.active.star, reflected: reflected || undefined, raw: raw })
+    if (reflected) { ev.push({ t: 'reflect', p: pi, amount: reflected }); hurt(st, pi, reflected, gev, 'reflect') }
+    gev.forEach(function (e) { ev.push(e) })
     if (evolved) ev.push(evolved)
-    st.pending = null; st.phase = 'turn'
-    if (correct && sp === RULES.SPEED_FAST && pend.attack === 1 && O.active.hp > 0) {
+    if (st.phase === 'over') return
+    if (correct && sp === RULES.SPEED_FAST && pend.attack === 1 && O.active.hp > 0 && !reflected) {
       var cond = COND_OF[def(st, P.active.inst).type] || 'wet'
       if (!condBlock(O.active, cond)) setCond(st, 1 - pi, cond, 0, ev, 'attack')
     }
@@ -492,13 +568,16 @@
   // after a hit (attack or Jurus Pamungkas): K.O., the K.O. card, the win, the next turn
   function afterHit (st, pi, ev) {
     var P = st.players[pi], O = st.players[1 - pi]
+    if (st.phase === 'over') return
     if (O.active.hp === 0) {
       var ko = O.active.inst
+      dropTool(st, 1 - pi, ev, 'ko')
       O.discard.push(ko); O.active = null; delete O.evo[ko]   // a fainted jagoan comes back (Bangkit) in its first form
       ev.push({ t: 'ko', p: 1 - pi, card: ko, byP: pi, lp: O.lp })
       if (O.lp > 0 && P.hand.length < RULES.HAND_LIMIT - 1) { var bonus = draw1(st, P, pi, ev); if (bonus) ev.push({ t: 'koReward', p: pi, card: bonus }) }
     }
     if (O.lp <= 0) return finish(st, ev, pi, 'lp')
+    if (P.lp <= 0) return finish(st, ev, 1 - pi, 'lp')   // PRD-100 G8: LP 0 from a reflected hit or poison ends the duel too
     endTurn(st, ev)
   }
   function finaleAnswer (st, correct, ev) {
@@ -508,6 +587,7 @@
     if (F.n < RULES.FIN_Q) return
     st.pending = null; st.phase = 'turn'
     var dmg = F.right === RULES.FIN_Q ? RULES.FIN_ALL : F.right * RULES.FIN_EACH, raw = dmg
+    dmg = stanceHalf(O.active, dmg)
     var DS = O.active.status, absorbed = 0
     if (DS.shield > 0 && dmg > 0) { absorbed = Math.min(DS.shield, dmg); dmg -= absorbed; DS.shield = 0; DS.shieldT = 0 }
     var before = O.active.hp
@@ -527,14 +607,49 @@
         var nm = monState(st, cmd.card, P)
         if (!P.active) { P.active = nm; ev.push({ t: 'playMon', p: pi, card: cmd.card }); return }
         var old = P.active
+        dropTool(st, pi, ev, 'swap')
         wound(P, old); P.deck.push(old.inst)
         nm.star = Math.max(0, old.star - RULES.SWAP_STAR); P.active = nm; P.swapped = true
-        ev.push({ t: 'playMon', p: pi, card: cmd.card, swap: old.inst, star: nm.star }); return
+        ev.push({ t: 'playMon', p: pi, card: cmd.card, swap: old.inst, star: nm.star })
+        enterGuard(st, 1 - pi, pi, ev); return
       }
       case 'playSup': {
-        var a = def(st, cmd.card)
-        P.hand.splice(P.hand.indexOf(cmd.card), 1); P.discard.push(cmd.card); P.played++
-        ev.push({ t: 'support', p: pi, card: cmd.card, effect: a.effect, value: a.value })
+        var a = def(st, cmd.card), kd = a.kind || null, inZone = kd === 'guard' || kd === 'arena' || kd === 'tool'
+        P.hand.splice(P.hand.indexOf(cmd.card), 1)
+        if (!inZone) P.discard.push(cmd.card)   // a guard, an arena and a tool stay on the table until they end
+        if (kd === 'quick') P.quick = (P.quick || 0) + 1; else P.played++
+        ev.push({ t: 'support', p: pi, card: cmd.card, effect: a.effect, value: a.value, kind: kd })
+        // PRD-100 Peluit Larangan: the other side pays 2 LP and a tactic, arena or tool card does nothing
+        if (!kd || kd === 'arena' || kd === 'tool') {
+          var pw = springGuard(st, 1 - pi, 'tactic', ev, function (d) {
+            var G = st.players[1 - pi]; G.lp -= d.value; ev.push({ t: 'pay', p: 1 - pi, amount: d.value, lp: G.lp })
+            if (inZone) P.discard.push(cmd.card)
+            ev.push({ t: 'cancel', p: pi, card: cmd.card, moved: inZone }); return true
+          })
+          if (pw) return
+        }
+        if (kd === 'guard') { P.guard = { inst: cmd.card, set: st.turn }; ev.push({ t: 'guardSet', p: pi, card: cmd.card, effect: a.effect }); return }
+        if (kd === 'arena') {
+          if (st.arena) { st.players[st.arena.owner].discard.push(st.arena.inst); ev.push({ t: 'arenaEnd', p: st.arena.owner, card: st.arena.inst, id: st.arena.id, why: 'replace' }) }
+          st.arena = { id: a.id, owner: pi, inst: cmd.card }; ev.push({ t: 'arena', p: pi, id: a.id, card: cmd.card, effect: a.effect })
+          if (a.effect === 'sunyi') st.players.forEach(function (Q, qi) { if (Q.guard) { var gq = Q.guard; Q.guard = null; Q.discard.push(gq.inst); ev.push({ t: 'guardEnd', p: qi, card: gq.inst, why: 'sunyi' }) } })
+          return
+        }
+        if (kd === 'tool') { P.active.tool = cmd.card; P.active.toolFx = a.effect; ev.push({ t: 'toolOn', p: pi, card: cmd.card, effect: a.effect }); return }
+        if (a.effect === 'sapu') {
+          P.lp -= a.value; ev.push({ t: 'pay', p: pi, amount: a.value, lp: P.lp })
+          var tgs = sapuTargets(st, pi), tg = cmd.target && tgs.indexOf(cmd.target) >= 0 ? cmd.target : tgs[0]
+          ev.push({ t: 'sweep', p: pi, target: tg })
+          if (tg === 'guard') { var gs = O.guard; O.guard = null; O.discard.push(gs.inst); ev.push({ t: 'guardEnd', p: 1 - pi, card: gs.inst, why: 'swept' }) }
+          if (tg === 'arena') { st.players[st.arena.owner].discard.push(st.arena.inst); ev.push({ t: 'arenaEnd', p: st.arena.owner, card: st.arena.inst, id: st.arena.id, why: 'swept' }); st.arena = null }
+          if (tg === 'tool') dropTool(st, 1 - pi, ev, 'swept')
+          return
+        }
+        if (a.effect === 'kejar') {
+          var k0 = P.active.hp; P.active.hp = Math.min(P.active.maxHp, P.active.hp + a.value); var kl = P.active.hp - k0; P.lp = Math.min(RULES.LP, P.lp + kl)
+          if (kl) ev.push({ t: 'heal', p: pi, amount: kl, hp: P.active.hp, lp: P.lp })
+          P.active.star = Math.min(RULES.STAR_MAX, P.active.star + 1); ev.push({ t: 'star', p: pi, star: P.active.star }); return
+        }
         var S = P.active.status
         if (a.effect === 'heal') { var v = a.value + (baseField(st).heal || 0); var h0 = P.active.hp; P.active.hp = Math.min(P.active.maxHp, P.active.hp + v); var hl = P.active.hp - h0; P.lp = Math.min(RULES.LP, P.lp + hl); ev.push({ t: 'heal', p: pi, amount: hl, hp: P.active.hp, lp: P.lp }) }
         if (a.effect === 'shield') { S.shield = a.value; S.shieldT = RULES.SHIELD_TURNS; ev.push({ t: 'status', p: pi, card: P.active.inst, status: 'shield', value: a.value }) }
@@ -547,8 +662,10 @@
           var tc = cmd.target && P.hand.indexOf(cmd.target) >= 0 ? cmd.target : P.hand.filter(function (x) { return cat(st, x) === 'mon' })[0]
           P.hand.splice(P.hand.indexOf(tc), 1)
           var oldT = P.active, nt = monState(st, tc, P)
+          dropTool(st, pi, ev, 'swap')
           wound(P, oldT); P.hand.push(oldT.inst); nt.star = oldT.star; P.active = nt
           ev.push({ t: 'playMon', p: pi, card: tc, swap: oldT.inst, free: true, star: nt.star })
+          enterGuard(st, 1 - pi, pi, ev)
         }
         if (a.effect === 'revive') {
           var ki = -1; for (var q = P.discard.length - 1; q >= 0; q--) if (cat(st, P.discard[q]) === 'mon') { ki = q; break }
@@ -556,7 +673,9 @@
           P.wounds[back] = Math.floor(md.hp / 2); P.hand.push(back)
           ev.push({ t: 'revive', p: pi, card: back, hp: md.hp - P.wounds[back] })
         }
-        if (a.effect === 'stone') { P.active.star -= a.value; ev.push({ t: 'star', p: pi, star: P.active.star }); ev.push(Object.assign(evolveNow(st, pi), { stone: true })) }
+        if (a.effect === 'stone') { P.active.star -= a.value; ev.push({ t: 'star', p: pi, star: P.active.star })
+          // PRD-100 Jerat Tumbuh: the stone is spent and the Bintang paid, but the jagoan does not evolve
+          if (!springGuard(st, 1 - pi, 'evolve', ev, function () { return true })) ev.push(Object.assign(evolveNow(st, pi), { stone: true })) }
         if (a.effect === 'seal') { P.lp -= a.value; ev.push({ t: 'pay', p: pi, amount: a.value, lp: P.lp }); setCond(st, 1 - pi, 'seal', 1, ev, 'card') }
         if (a.effect === 'sleep') setCond(st, 1 - pi, 'sleep', a.value, ev, 'card')
         if (a.effect === 'poison') setCond(st, 1 - pi, 'poison', a.value, ev, 'card')
@@ -566,9 +685,11 @@
         if (a.effect === 'pull') {
           var pc = O.hand.filter(function (x) { return cat(st, x) === 'mon' })[0], oo = O.active
           // like a card game's evolution cards, the pulled jagoan goes back to its first form
+          dropTool(st, 1 - pi, ev, 'pull')
           O.hand.splice(O.hand.indexOf(pc), 1); wound(O, oo); O.hand.push(oo.inst); if (O.evo[oo.inst]) O.evo[oo.inst] = { n: 0, rights: 0 }
           var pn = monState(st, pc, O); pn.star = oo.star; O.active = pn
           ev.push({ t: 'playMon', p: 1 - pi, card: pc, swap: oo.inst, pulled: true, star: pn.star })
+          enterGuard(st, pi, 1 - pi, ev)
         }
         if (a.effect === 'call') { var ci = P.deck.findIndex(function (x) { return cat(st, x) === 'mon' }); var cc = P.deck.splice(ci, 1)[0]; P.hand.push(cc); ev.push({ t: 'draw', p: pi, card: cc, called: true })
           if (P.hand.length < RULES.HAND_LIMIT) draw1(st, P, pi, ev) }
@@ -592,9 +713,17 @@
         if (cmd.correct) { P.boost += val; P.right++ } else P.wrong++
         ev.push({ t: 'typeAnswer', p: pi, correct: !!cmd.correct, value: cmd.correct ? val : 0 }); return
       }
-      case 'attack':
+      case 'attack': {
+        // PRD-100 Sikap Bertahan: the attack is cancelled before the question (the Bintang is paid), and the attacker stands guard
+        var atk0 = def(st, P.active.inst).attacks[cmd.attack]
+        if (springGuard(st, 1 - pi, 'declare', ev, function () {
+          P.active.star -= atk0.cost; ev.push({ t: 'star', p: pi, star: P.active.star })
+          ev.push({ t: 'attackCancel', p: pi, attack: cmd.attack, name: atk0.name, by: 1 - pi })
+          setCond(st, pi, 'guard', COND_T.guard, ev, 'guard'); return true
+        })) return endTurn(st, ev)
         st.pending = { attack: cmd.attack }; st.phase = 'challenge'
         ev.push({ t: 'challenge', p: pi, attack: cmd.attack, preview: preview(st, cmd.attack) }); return
+      }
       case 'answer': return resolveAttack(st, !!cmd.correct, cmd.ms, ev)
       case 'finale':
         P.finUsed = true; st.phase = 'finale'; st.pending = { finale: true, n: 0, right: 0, marks: [] }
@@ -632,7 +761,12 @@
     if (st.phase === 'finale') return [{ type: 'finAnswer', correct: true, p: p }, { type: 'finAnswer', correct: false, p: p }]
     if (st.phase === 'weather') return Object.keys(C.WEATHER).map(function (k) { return { type: 'pickWeather', kind: k, p: p } })
     if (st.phase === 'promote') return P.hand.filter(function (c) { return cat(st, c) === 'mon' }).map(function (c) { return { type: 'promote', card: c, p: p } })
-    P.hand.forEach(function (c) { tryCmd({ type: 'playMon', card: c }); tryCmd({ type: 'playSup', card: c }) })
+    P.hand.forEach(function (c) {
+      tryCmd({ type: 'playMon', card: c })
+      var cd = def(st, c)
+      if (cd && cd.effect === 'sapu') sapuTargets(st, p).forEach(function (t) { tryCmd({ type: 'playSup', card: c, target: t }) })
+      else tryCmd({ type: 'playSup', card: c })
+    })
     if (P.active) def(st, P.active.inst).attacks.forEach(function (_, i) { tryCmd({ type: 'attack', attack: i }) })
     tryCmd({ type: 'finale' })
     tryCmd({ type: 'endTurn' })
@@ -650,6 +784,23 @@
     return best
   }
   function strongVs (st, inst, oppInst) { return oppInst ? typeMult(def(st, inst).type, def(st, oppInst).type) : 1 }
+  // PRD-100: how much a Kartu Jaga is worth to side pi right now, from what is on the table (public numbers only; 0 = do not set it)
+  function guardScore (st, pi, eff) {
+    var P = st.players[pi], O = st.players[1 - pi], my = P.active, op = O.active
+    if (!my || !op) return 0
+    var frac = my.hp / my.maxHp, nextStar = op.star + 1
+    var canAtk = !(stat(op).stun > 0) && !held(op) && !(O.skip > 0), canStrong = canAtk && nextStar >= 2
+    switch (eff) {
+      case 'pantul': return canStrong ? 3 : 0
+      case 'bertahan': return canAtk ? (frac < 0.5 ? 4 : 2.5) : 0
+      case 'jubah': return canAtk ? 3 : 0
+      case 'tumbuh': return (op.evo || 0) < RULES.EVO_MAX ? 2.5 : 0
+      case 'peluit': return P.lp > 6 ? 1.5 : 0
+      case 'tameng': return canAtk && frac < 0.6 ? 3.5 : 0
+      case 'licin': return 1
+    }
+    return 0
+  }
   function aiSupport (st, level, L, easy) {
     var P = st.players[st.active], O = st.players[1 - st.active], p = st.active, top = level === 'juara'
     var cands = L.filter(function (c) { return c.type === 'playSup' })
@@ -691,6 +842,17 @@
       var w = C.WEATHER[bestWeather(st, p)], my = def(st, P.active.inst).type
       if (w.plus.indexOf(my) >= 0 && fieldMod(st, my) <= 0) return c
     }
+    // PRD-100 Kartu Taktik baru (the old policy plays them too, so a deck of them is not dead weight; it does not read the other side's guard)
+    var gb = null, gbs = 0
+    cands.forEach(function (x) { var d = def(st, x.card); if (d.kind !== 'guard' || !O.active) return; var sc = guardScore(st, p, d.effect); if (sc > gbs) { gbs = sc; gb = x } })
+    if (gb && !P.guard && roll()) return gb
+    var sw = cands.filter(function (x) { return def(st, x.card).effect === 'sapu' })
+    if (sw.length && P.lp > 10 && roll()) { var pref = ['guard', 'tool', 'arena']; sw.sort(function (a, b) { return pref.indexOf(a.target) - pref.indexOf(b.target) }); if (sw[0].target !== 'arena' || (st.arena && st.arena.owner !== p)) return sw[0] }
+    if ((c = by('kejar')) && roll()) return c
+    if ((c = by('taman')) && !st.arena && frac <= 0.8 && roll()) return c
+    if ((c = by('sunyi')) && O.guard && roll()) return c
+    if ((c = by('sabuk')) && canAtk && roll()) return c
+    if ((c = by('gelang')) && !P.active.toolFx && roll()) return c
     return null
   }
   // acc / ms override the level (the simulation's child uses them); ms = [lo, hi] answer time
@@ -753,8 +915,8 @@
     var b = ev.breakdown || {}
     return (b.superEff || b.speed === 2 || ev.dmg >= HEAVY) ? 'big' : 'hit'
   }
-  W.GCEngine = { vfxTier: vfxTier, VFX_HEAVY: HEAVY, finaleWhy: finaleWhy, COND_OF: COND_OF, COND_T: COND_T, held: held, RULES: RULES, LEVELS: LEVELS, speedBonus: speedBonus, formOf: formOf, evoMax: evoMax, why: check, stat: stat, create: create, apply: apply, legal: legal, ai: ai,
+  W.GCEngine = { guardScore: guardScore, sapuTargets: sapuTargets, vfxTier: vfxTier, VFX_HEAVY: HEAVY, finaleWhy: finaleWhy, COND_OF: COND_OF, COND_T: COND_T, held: held, RULES: RULES, LEVELS: LEVELS, speedBonus: speedBonus, formOf: formOf, evoMax: evoMax, why: check, stat: stat, create: create, apply: apply, legal: legal, ai: ai,
     preview: preview, def: def, fieldDef: fieldDef, fieldMod: fieldMod,
-    hash: function (st) { var s = JSON.stringify([st.players, st.turn, st.active, st.phase, st.winner, st.rng, st.weather]); var h = 2166136261; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) } return (h >>> 0).toString(16) } }
+    hash: function (st) { var s = JSON.stringify([st.players, st.turn, st.active, st.phase, st.winner, st.rng, st.weather, st.arena || null]); var h = 2166136261; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) } return (h >>> 0).toString(16) } }
   if (typeof module !== 'undefined' && module.exports) module.exports = W.GCEngine
 })()

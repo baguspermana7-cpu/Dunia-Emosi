@@ -149,7 +149,7 @@
 
   function setQuality (q) {
     quality = q
-    light.classList.toggle('off', q < 1)
+    light.classList.toggle('off', q < 1 || yielded)
     cv.style.display = q < 1 ? 'none' : ''
     if (q < 2) light.style.backgroundPosition = '50% 50%,50% 50%,0 0,0 0'
   }
@@ -192,6 +192,8 @@
   // backdrop saturate on top only doubled them (hills 34,197,94 went 11,217,87, the sky clipped), so once the shader is
   // on, dunia-cinema-pixi.js calls inScene(): the light drops to half
   var lightK = 1, inScene = false
+  // PRD-102: a page that draws its own moving light (ArenaLight) asks this one to step aside, so there are not two
+  var yielded = false
   function tick (now) {
     raf = W.requestAnimationFrame(tick); frames++
     if (D.hidden) { last = now; secStart = 0; return }
@@ -313,6 +315,7 @@
     pulse: function (kind) { pulseKind = kind; pulseDur = kind === 'win' ? 900 : 260 },
     theme: function () { return THEMES[theme] },
     inScene: function () { inScene = true; lightK = 0.5 },
+    yieldLight: function (v) { yielded = !!v; if (light) light.classList.toggle('off', quality < 1 || yielded) },
     glfxEnable: function (v) { glOff = !v; drawScenes(0) },
     glfx: function () { return { scenes: gls.length, frames: glFrames } },
     body: function () { return { on: !!body, anims: bodyN, air: bodyAir } },

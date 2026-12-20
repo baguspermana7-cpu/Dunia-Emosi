@@ -482,3 +482,8 @@ read): right edge 1210 px inside paper 1214 px.
   Law R7 (12 cases, 390x844 + 844x390, character on the floor, 2 and 4 rows up): red on the old placement
   ("the star centre hits face-handle"), green after. Gates whose old assumptions counted the new buttons:
   `qa-prd82` K4 (counts non-arrow buttons, arrows checked separately), `qa-prd88` N10 (button order skips `[data-nudge]`).
+- v66.27 follow-up (CI v66.26 failed `qa-prd103-tantangan-main` H5 "gabung@390x844: the card did not finish"): after the
+  first face of a "gabung" card its open handle covered the second character's face cell, so the next tap hit the handle.
+  (a) `pickFace()` clears the selection, as `armAcc()` already did for accessories: picking a face from the sheet means
+  "place a new one". (b) The face handle picks the least-covering slot of above / below / right / left (star 10000 per px,
+  its own face 100, blocks 1), above on a tie.

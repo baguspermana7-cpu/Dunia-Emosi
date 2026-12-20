@@ -1,0 +1,29 @@
+/* ArenaLight (PRD-102). One layer under the cards: the light of the scene moves with the sun or moon.
+   Nothing here blurs, filters or animates a shadow; the moving parts are opacity / transform on single elements. */
+.al-root { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; contain: strict; }
+.al-root.al-fixed { position: fixed; z-index: 2; }
+.al-root > * { position: absolute; pointer-events: none; }
+.al-l { inset: 0; }
+.al-s { left: 0; top: 0; -webkit-mask-size: cover; mask-size: cover; -webkit-mask-position: center; mask-position: center; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
+.al-c { left: 0; top: 30%; width: 220%; height: 70%; will-change: transform; }
+.al-v { inset: 0; opacity: 0; transition: opacity 400ms cubic-bezier(.22, 1, .36, 1);
+  background: radial-gradient(120% 110% at 50% 45%, rgba(14, 22, 22, 0) 45%, rgba(14, 22, 22, .55) 100%); }
+.al-v.on { opacity: .8; transition-duration: 260ms; }
+
+/* Duel Kartu: the arena's own static white spot gives way to the moving light; the cards' light point and shade
+   follow the sun (the same alphas as before, only the direction changes); the floor shadow leans away from it */
+#gc-root .gc-arena.al-on { background: none; }
+#gc-root .gc-arena.al-on .gc-slot .gk.gk-idle { animation: gcIdle 2.8s ease-in-out infinite; }
+#gc-root .gc-arena.al-on .gk-light {
+  background: radial-gradient(circle at var(--lx) var(--ly), rgba(255, 255, 255, .95) 0, rgba(255, 255, 255, .35) 18%, transparent 46%),
+    linear-gradient(var(--al-ang, 180deg), rgba(255, 255, 255, .25), transparent 40%, rgba(0, 0, 0, .25)); }
+#gc-root .gc-arena.al-on .gc-slot::before { transform: translateX(var(--al-sx, 0px)) scaleX(var(--al-sl, 1)); opacity: var(--al-so, 1); }
+
+/* classic battle: the fighters' ground shadows lean the same way */
+body.al-on-classic .ba-fighter::after { transform: translateX(calc(-50% + var(--al-sx, 0px))) scaleX(var(--al-sl, 1)); opacity: var(--al-so, 1); }
+
+/* reduced motion keeps the light moving, only slower and in steps (arena-light.js); the cards stop their own idle sway */
+@media (prefers-reduced-motion: reduce) {
+  #gc-root .gc-arena.al-on .gc-slot .gk.gk-idle { animation: none; }
+  .al-v { transition: none; }
+}

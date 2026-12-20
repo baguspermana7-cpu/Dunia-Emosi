@@ -376,6 +376,10 @@ if [ "${CI_SMOKE:-}" = "1" ]; then
   run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd81b-album.mjs
   echo "== Duel Kartu PRD-99: Mudah/Sedang/Sulit win-rate bands (2,000 seeds), no peeking, decision p95, chooser per child, computer moves always show their effect, gym win = 6 cards, poison LP 0 ends the duel"
   run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd99-duel-tingkat.mjs
+  echo "== Duel Kartu PRD-100: 13 tactic cards, Kartu Jaga (one face-up guard, fires once), the computer plays every new card without peeking, real-tap deck + duel at 3 sizes"
+  run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd100-kartu-taktik.mjs
+  echo "== Duel Kartu PRD-102: the sun/moon crosses the arena with the hour, shade and floor shadows follow it, night keeps contrast, classic battle too"
+  run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd102-arena-light.mjs
   echo "== Duel Kartu 81c Turnamen 4 anak: names, bracket, a cup match is Lawan Teman, draw replays, reload resumes, champion, 5 sizes (PRD-81c T1-T7)"
   run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd81c-cup.mjs
   echo "== Duel Kartu material 87a: tokens, no violet/navy/neon/white ring, no hover, no endless shadow/filter animation, layer budget, layout within 6 px (PRD-87 M1-M5, M10-M13, M15)"

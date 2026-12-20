@@ -20,7 +20,7 @@
   var DIFFS = { mudah: { dAcc: 0, max: 1, k: 1 }, sedang: { dAcc: 0, max: 0.85, k: 1 }, sulit: { dAcc: 0.055, max: 0.90, k: 0.85 } }
   var TOP_K = 6          // plans searched per decision (Sulit)
   var GUARD_MS = 400     // runaway guard only; never reached on a normal machine (the gate asserts it)
-  var WEIGHT = { lp: 1, hp: 0.5, ko: 3, type: 1.2, evo: 0.8, star: 1.6, hold: 2.5, ail: 1, shield: 0.8, dmgToScore: 1.5, koLoss: 5 }
+  var WEIGHT = { lp: 1, hp: 0.5, ko: 3, type: 1.2, evo: 0.8, star: 1.6, hold: 2.5, ail: 1, shield: 0.8, dmgToScore: 1.5, koLoss: 5, guard: 1.5, tool: 1 }
 
   function profile (diff, gymLevel) {
     var E = eng(), L = E.LEVELS[gymLevel] || E.LEVELS.pemula, d = DIFFS[diff] || DIFFS.mudah
@@ -40,6 +40,9 @@
       q.discard.forEach(function (x) { known[x] = 1 })
       q.discard.forEach(seen)
       if (q.active) seen(q.active.inst)
+      // PRD-100: a Kartu Jaga, an Arena and a tool are face up for both players: public by rule, never hidden
+      if (q.guard) seen(q.guard.inst)
+      if (q.active && q.active.tool) seen(q.active.tool)
       if (pi === me) {
         q.hand.forEach(function (x) { known[x] = 1; seen(x) })
         q.deck = q.deck.slice().sort(); q.deck.forEach(function (x) { known[x] = 1; seen(x) })
@@ -51,7 +54,8 @@
       ;['wounds', 'evo'].forEach(function (k) { Object.keys(q[k] || {}).forEach(function (inst) { if (pi !== me && !known[inst]) delete q[k][inst] }) })
       return q
     })
-    return { v: st.v, lib: st.lib, seed: st.seed, rng: 1, turn: st.turn, active: st.active, phase: st.phase, winner: st.winner, why: st.why,
+    if (st.arena) cards[st.arena.inst] = st.cards[st.arena.inst]
+    return { arena: st.arena || null, resolving: false, v: st.v, lib: st.lib, seed: st.seed, rng: 1, turn: st.turn, active: st.active, phase: st.phase, winner: st.winner, why: st.why,
       gymType: st.gymType, weather: st.weather, maxTurns: st.maxTurns, tactic: st.tactic, cards: cards, defs: defs, players: players, seen: {}, log: [],
       pending: st.pending, next: st.next }
   }
@@ -106,6 +110,8 @@
     var E = eng(), P = s.players[me], O = s.players[1 - me]
     if (s.phase === 'over') return s.winner === me ? 1000 : (s.winner === 1 - me ? -1000 : 0)
     var v = WEIGHT.lp * (P.lp - O.lp) + WEIGHT.hp * ((P.active ? P.active.hp : 0) - (O.active ? O.active.hp : 0)) + WEIGHT.ko * (koCount(s, O) - koCount(s, P))
+    v += WEIGHT.guard * ((P.guard ? 1 : 0) - (O.guard ? 1 : 0))
+    if (s.arena && s.arena.id === 'gc-taman' && P.active && O.active) v += Math.max(-3, Math.min(3, 0.4 * ((P.active.maxHp - P.active.hp) - (O.active.maxHp - O.active.hp))))
     if (P.active && O.active) {
       var m1 = multOf({ v: s }, P.active.inst, O.active.inst), m2 = multOf({ v: s }, O.active.inst, P.active.inst)
       v += WEIGHT.type * ((m1 >= 1.5 ? 1 : (m1 < 1 ? -1 : 0)) - (m2 >= 1.5 ? 1 : (m2 < 1 ? -1 : 0)))
@@ -115,6 +121,7 @@
       if (E.held(O.active)) v += WEIGHT.hold
       if (E.stat(P.active).ail) v -= WEIGHT.ail
       if (E.stat(O.active).ail) v += WEIGHT.ail
+      v += WEIGHT.tool * ((P.active.tool ? 1 : 0) - (O.active.tool ? 1 : 0))
     }
     return v
   }
@@ -124,11 +131,14 @@
     if (s.phase !== 'turn' || s.active === me || !O.active || !P.active) return 0
     if (E.stat(O.active).stun > 0 || E.held(O.active) || O.skip > 0) return 0
     var ao = oppAcc(O), best = 0, bestKo = 0, d = E.def(s, O.active.inst)
+    var gd = P.guard && !(s.arena && s.arena.id === 'gc-sunyi') ? E.def(s, P.guard.inst) : null, ge = gd && gd.effect   // PRD-100: my own Kartu Jaga is on the table
     d.attacks.forEach(function (a, i) {
-      if (a.cost > O.active.star) return
+      if (a.cost > O.active.star + (ge ? 1 : 0)) return   // with a guard of mine on the table the next turn's Bintang counts: that is when it answers
       var pv = E.preview(s, i, 1 - me), sh = E.stat(P.active).shield || 0
-      var ev = ao * Math.max(0, pv.total + 1 - sh) + (1 - ao) * 1
-      var cost = ev * WEIGHT.dmgToScore + (pv.rightOk - sh >= P.active.hp ? ao * WEIGHT.koLoss : 0) + (pv.rightOk - sh >= P.lp ? ao * 1000 : 0)
+      var hitN = Math.max(0, pv.total + 1 - sh), rk = pv.rightOk - sh
+      if (ge === 'bertahan') { hitN = 0; rk = 0 } else if (ge === 'pantul' && i === 1) { hitN = 0; rk = 0 } else if (ge === 'jubah') { hitN = Math.ceil(hitN / 2); rk = Math.ceil(rk / 2) }
+      var ev = ao * hitN + (1 - ao) * 1
+      var cost = ev * WEIGHT.dmgToScore + (rk >= P.active.hp && ge !== 'tameng' ? ao * WEIGHT.koLoss : 0) + (rk >= P.lp ? ao * 1000 : 0)
       if (cost > best) best = cost
     })
     return best
@@ -177,6 +187,13 @@
   function wanted (c, L) {
     var E = eng(), v = c.v, P = c.P, O = c.O, my = c.my, op = c.op, g = groupsOf(c, L), out = [], R = E.RULES
     var push = function (cmd, why) { if (cmd) out.push({ cmd: cmd, why: why }) }
+    // PRD-100: read the Kartu Jaga on the table (public) and do not walk into it. Sedang reads Dinding Pantul; Sulit reads every guard.
+    var og = O.guard && !(v.arena && v.arena.id === 'gc-sunyi') ? E.def(v, O.guard.inst) : null, oe = og ? og.effect : null
+    if (oe === 'pantul') g.atk = g.atk.filter(function (x) { return x.attack !== 1 })
+    if (oe === 'bertahan' && c.top) g.atk = []
+    if (oe === 'peluit') g.sup = g.sup.filter(function (x) { var d = E.def(v, x.card); return d.kind === 'quick' || d.kind === 'guard' || ['stone', 'seal', 'sleep', 'poison', 'mirror', 'pull', 'sabuk', 'gelang', 'taman', 'sunyi'].indexOf(d.effect) < 0 })
+    if (oe === 'tumbuh') g.sup = g.sup.filter(function (x) { return E.def(v, x.card).effect !== 'stone' })
+    if (oe === 'licin' && !(c.op && c.thr >= my.hp)) { g.mon = []; g.sup = g.sup.filter(function (x) { return E.def(v, x.card).effect !== 'swapIn' }) }
     var ko = finishing(c, g)
     if (!ko && finaleWanted(c, g)) push(g.fin, 'finale')
     if (ko) push(ko, 'ko')
@@ -211,12 +228,28 @@
       if (op.star >= 1 && !E.stat(my).mirror) push(g.by('mirror'), 'mirror')
       if (os.stun === 0) { /* nothing */ }
     }
+    // PRD-100: own Kartu Jaga, Taktik Kilat, Arena, Alat
+    var sapuTo = function (t) { return g.sup.filter(function (x) { return E.def(v, x.card).effect === 'sapu' && x.target === t })[0] }
+    var hasG = ownHand(P).some(function (x) { return E.def(v, x).kind === 'guard' })
+    if (P.lp > 10 && og && (oe === 'pantul' || (oe === 'bertahan' && c.top) || oe === 'peluit' || oe === 'jubah')) push(sapuTo('guard'), 'sapu')
+    if (P.lp > 12 && op && op.tool) push(sapuTo('tool'), 'sapu')
+    if (P.lp > 12 && v.arena && v.arena.owner !== c.me && ((v.arena.id === 'gc-sunyi' && hasG) || (v.arena.id === 'gc-taman' && frac >= 0.7))) push(sapuTo('arena'), 'sapu')
+    push(g.by('kejar'), 'kejar')
+    if (op && !P.guard) {
+      var gb = null, gbs = 0
+      g.sup.forEach(function (x) { var d = E.def(v, x.card); if (d.kind !== 'guard') return; var sc = E.guardScore(v, c.me, d.effect); if (sc > gbs) { gbs = sc; gb = x } })
+      push(gb, 'guard')
+    }
+    if (!v.arena && frac <= 0.8 && op) push(g.by('taman'), 'arena')
+    if (op && O.guard && !hasG) push(g.by('sunyi'), 'arena')
+    if (canAtkNow(g)) { push(g.by('sabuk'), 'tool') }
     var canAtk = g.atk.length > 0
+    if (op && !(my.toolFx)) push(g.by('gelang'), 'tool')
     if (canAtk) { push(g.by('boost'), 'boost') }
     push(g.by('call'), 'call')
     if (ownHand(P).length <= 5) push(g.by('draw'), 'draw')
     push(g.by('revive'), 'revive')
-    var strong = my && E.def(v, my.inst).attacks[1]
+    var strong = my && oe !== 'pantul' ? E.def(v, my.inst).attacks[1] : null
     if (g.by('star') && (!canAtk || (strong && my.star < strong.cost && my.star + 1 >= strong.cost))) push(g.by('star'), 'star')
     // a full hand wastes the next draw: spend the cheapest harmless card
     if (ownHand(P).length >= R.HAND_LIMIT - 1) { push(g.by('star'), 'room'); push(g.by('heal'), 'room'); push(g.by('boost'), 'room') }
@@ -232,6 +265,7 @@
     push(g.end, 'end')
     return { list: out, g: g, atks: atks }
   }
+  function canAtkNow (g) { return g.atk.length > 0 }
   function pickSedang (c, L) {
     var w = wanted(c, L)
     return w.list.length ? w.list[0].cmd : { type: 'endTurn', p: c.me }
@@ -315,6 +349,7 @@
     var P = v.players[me]
     if (!P.active) return null
     var L = E.legal(v), c = mk(v, me, pr)
+    c.top = diff === 'sulit'
     var cmd = diff === 'sulit' ? pickSulit(c, L, t0) : pickSedang(c, L)
     cmd.p = me
     return E.why(st, cmd) ? { type: 'endTurn', p: me } : cmd

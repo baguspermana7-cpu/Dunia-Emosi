@@ -1631,3 +1631,32 @@
   #gc-root .gc-cup-face.big { width: 52px; height: 52px; }
   #gc-root .gc-cup-crown { top: -14px; width: 26px; height: 26px; }
 }
+
+/* ── PRD-100 Kartu Taktik baru: the Kartu Jaga zone, the arena bar, tool badge, kind chip, deck tabs ──────────── */
+.gk-kind { position: absolute; right: .35em; top: .35em; z-index: 4; font-size: .5em; font-weight: 900; letter-spacing: .06em; line-height: 1; padding: .22em .5em; border-radius: .4em;
+  background: #2E3236; color: #F5D27A; box-shadow: 0 0 0 .08em #8A5A12; }
+#gc-root .gc-zonebar { position: absolute; left: 8px; top: 8px; z-index: 9; display: flex; gap: 6px; align-items: flex-start; }
+#gc-root .gc-gz, #gc-root .gc-arenabar { flex: none; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; width: 56px; min-width: 48px; min-height: 52px; padding: 3px 2px;
+  border: 0; border-radius: 12px; font: inherit; cursor: pointer; background: rgba(46, 50, 54, .72); color: #C9B48A; box-shadow: inset 0 0 0 2px rgba(201, 180, 138, .6); }
+#gc-root .gc-gz.on, #gc-root .gc-arenabar { background: #2E3236; color: #F5D27A; box-shadow: inset 0 0 0 2px #E8B84A, 0 2px 0 rgba(0, 0, 0, .35); }
+#gc-root .gc-arenabar[hidden] { display: none; }
+#gc-root .gc-gz-ic, #gc-root .gc-ab-ic { display: block; width: 28px; height: 28px; }
+#gc-root .gc-gz-ic svg, #gc-root .gc-ab-ic svg { display: block; width: 100%; height: 100%; }
+#gc-root .gc-gz-ic.empty { opacity: .7; }
+#gc-root .gc-gz-w { font-size: 10px; font-weight: 900; letter-spacing: .06em; line-height: 1; }
+#gc-root .gc-gz:active, #gc-root .gc-arenabar:active { transform: scale(.96); }
+#gc-root .gc-badge.tool { background: #8A5A12; color: #FFF3C4; }
+#gc-root .gc-badge.c-guard { background: #C2571A; color: #FFF3C4; }
+#gc-root .gc-zonesheet { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+#gc-root .gc-zonesheet .gk { font-size: min(18px, 4.4vw); }
+#gc-root .gc-sapu { display: flex; flex-direction: column; gap: 8px; align-self: stretch; margin-top: 8px; }
+#gc-root .gc-dk-tabs { flex: none; align-items: center; max-width: 1200px; margin: 8px auto 0; width: 100%; box-sizing: border-box; padding: 0 14px; }
+#gc-root .gc-dk-tab { flex: none; min-height: 48px; min-width: 64px; padding: 0 16px; border: 0; border-radius: 999px; font: inherit; font-size: 15px; font-weight: 900; cursor: pointer; background: #2E3236; color: #F2F4F5; box-shadow: inset 0 0 0 2px #4A4F54; }
+#gc-root .gc-dk-tab.on { background: linear-gradient(180deg, #B8301E, #7A160C); box-shadow: inset 0 0 0 3px #F5C542; }
+#gc-root .gc-dk-tab:active { scale: .97; }
+#gc-root .gc-dk-tile[hidden] { display: none; }
+/* landscape: the HUD plates sit top-left and bottom-right, so the zone bar goes bottom-left of the arena */
+@media (orientation: landscape) { #gc-root .gc-zonebar { top: auto; bottom: 8px; } }
+/* Lawan Teman in portrait: both HUD plates are on the left (top and bottom), so the bar sits between them */
+@media (orientation: portrait) { #gc-root .gc-table.pvp .gc-zonebar { top: 50%; bottom: auto; translate: 0 -50%; } }
+@media (prefers-reduced-motion: reduce) { #gc-root .gc-gz:active, #gc-root .gc-arenabar:active, #gc-root .gc-dk-tab:active { scale: none; transform: none; } }

@@ -3191,11 +3191,16 @@
     const w = handle.offsetWidth || 230, h = handle.offsetHeight || 62
     const reach = scale * z / 2, cx = camera.x + (facePos(face)[0] + .5) * z, cy = camera.y + (facePos(face)[1] + .5) * z
     const roof = face.parts.topper !== 'none' ? .3 * scale * z : 0
-    const tx = Math.max(4, Math.min(width - w - 4, cx - w / 2)), star = menuBox()
-    const onStar = y => tx < star[2] && tx + w > star[0] && y < star[3] && y + h > star[1]
-    let ty = cy - reach - roof - h - 8
-    if (ty < 4 || onStar(ty)) ty = cy + reach + 8   // v66.26: above would cover the star button (main menu): go below
-    ty = Math.max(4, Math.min(height - h - 4, ty))
+    // v66.26: the taller handle (arrow row) must not cover the star button (main menu), nor the blocks a child taps next
+    // (Tantangan "gabung": a face for the second character). Above, below, right, left: the one that covers least wins,
+    // above on a tie (where it always sat)
+    const star = menuBox(), fr = [cx - reach, cy - reach - roof, cx + reach, cy + reach]
+    const fit = ([x, y]) => [Math.max(4, Math.min(width - w - 4, x)), Math.max(4, Math.min(height - h - 4, y))]
+    const slots = [[cx - w / 2, fr[1] - h - 8], [cx - w / 2, fr[3] + 8], [fr[2] + 8, cy - h / 2], [fr[0] - w - 8, cy - h / 2]].map(fit)
+    const cells = [...core.occupied(state).values()].map(({ x, y }) => [camera.x + x * z, camera.y + y * z, camera.x + (x + 1) * z, camera.y + (y + 1) * z])
+    const cover = (x, y, [a, b, c, d]) => Math.max(0, Math.min(x + w, c) - Math.max(x, a)) * Math.max(0, Math.min(y + h, d) - Math.max(y, b))
+    const cost = ([x, y]) => cover(x, y, star) * 10000 + cover(x, y, fr) * 100 + cells.reduce((sum, box) => sum + cover(x, y, box), 0)
+    const [tx, ty] = slots.reduce((best, slot) => cost(slot) < cost(best) ? slot : best)
     const key = Math.round(tx) + ',' + Math.round(ty) + ',' + scale + ',' + w + ',' + h
     if (key === handleKey) return
     handleKey = key
@@ -3226,6 +3231,8 @@
     pendingFace = { parts: { ...face.parts }, name: face.name, key: face.key }
     faceDialog.close()
     setTool('face')
+    selectedFace = null   // v66.26: as armAcc: the old face's handle (taller now) would float over the paper and swallow the placing tap
+    render()
     if (!hint('face')) notice('Ketuk balok untuk menempelkan wajah')
   }
 
