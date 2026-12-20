@@ -928,21 +928,41 @@
     const sway = swayOf(body, now)   // a tall tower sways, about its feet
     ctx.translate(cx, foot); ctx.transform(1, 0, sway, 1, 0, 0); ctx.translate(-cx, -foot)
     ctx.lineCap = 'round'; ctx.strokeStyle = INK; ctx.lineWidth = Math.max(2, z * .09)
+    // PRD-97 phase 3: a hand that holds an accessory reaches its grip with a two-part arm. Order: blocks, then the
+    // holding arm (in front of the chest, else a guitar held across the body shows floating hands), then the held
+    // accessory, then the hand (the grip covers the handle). Free arms stay behind the body.
+    const roots = [0, 1].map(i => [camera.x + joints.shoulders[i][0] * z + (i ? -1 : 1) * z * .05, armY])
+    const holds = holdsOf(body, roots, z), late = [], seen = []
     for (const side of [-1, 1]) {   // legs first, so the body covers their tops
       const lx = camera.x + joints.feet[side < 0 ? 0 : 1][0] * z
       ctx.beginPath(); ctx.moveTo(lx, foot - z * .1); ctx.lineTo(lx, foot + z * .22 - lift); ctx.stroke()
       ctx.fillStyle = INK; ctx.beginPath(); ctx.ellipse(lx + side * z * .07, foot + z * .25 - lift, z * .15, z * .08, 0, 0, Math.PI * 2); ctx.fill()
       const sx = camera.x + joints.shoulders[side < 0 ? 0 : 1][0] * z, hx = sx + side * z * .38, hy = armY - z * (.12 + (side < 0 ? swing : -swing) * .5)
+      const i = side < 0 ? 0 : 1, hold = holds[i], grab = grabOf(face, i, hold, now)
+      if (grab) {
+        // easing in and out of a grip: the target slides between the swinging hand and the grip (220 ms)
+        const t = [hx + (grab.at[0] - hx) * grab.k, hy + (grab.at[1] - hy) * grab.k], arm = solveArm(roots[i], t, ARM * z, side)
+        late.push([roots[i], arm.elbow, arm.hand])
+        seen.push({ side: i ? 'right' : 'left', shoulder: roots[i], elbow: arm.elbow, hand: arm.hand, target: hold ? hold.at : null, acc: hold ? hold.stamp.acc : null, grip: hold ? hold.grip : null, stretch: arm.stretch, k: grab.k })
+        continue
+      }
       ctx.beginPath(); ctx.moveTo(sx - side * z * .05, armY); ctx.quadraticCurveTo(sx + side * z * .2, armY + z * .1, hx, hy); ctx.stroke()
       ctx.fillStyle = skin; ctx.beginPath(); ctx.arc(hx, hy, z * .1, 0, Math.PI * 2); ctx.fill(); ctx.stroke()
+      seen.push({ side: i ? 'right' : 'left', shoulder: roots[i], elbow: null, hand: [hx, hy], target: null, acc: null, grip: null, stretch: 1, k: 0 })
     }
+    handView.set(face, seen)
     ctx.translate(cx, foot); ctx.scale(1 + (calmly ? 0 : beat * .012), 1 - (calmly ? 0 : beat * .012)); ctx.translate(-cx, -foot)
     if (gaze) {   // the eyes turn to the finger
       const fx = camera.x + (face.x + .5) * z, fy = camera.y + (face.y + .4) * z, d = Math.hypot(gaze.x - fx, gaze.y - fy) || 1
       drawFace.look = [(gaze.x - fx) / d * Math.min(1, d / (z * 2)) * .8, (gaze.y - fy) / d * Math.min(1, d / (z * 2)) * .8]
     }
-    drawStamps(ctx, body.stamps.filter(stamp => !skip.has(stamp)), camera)
+    const carried = new Set(holds.filter(Boolean).map(hold => hold.stamp))
+    drawStamps(ctx, body.stamps.filter(stamp => !skip.has(stamp) && !carried.has(stamp)), camera)
     drawFace.look = null
+    ctx.lineJoin = 'round'
+    for (const [root, elbow, hand] of late) { ctx.beginPath(); ctx.moveTo(...root); ctx.lineTo(...elbow); ctx.lineTo(...hand); ctx.stroke() }
+    drawStamps(ctx, body.stamps.filter(stamp => carried.has(stamp) && !skip.has(stamp)), camera)
+    for (const [, , [hx, hy]] of late) { ctx.fillStyle = skin; ctx.beginPath(); ctx.arc(hx, hy, z * .1, 0, Math.PI * 2); ctx.fill(); ctx.stroke() }   // over the accessory
     ctx.restore()
   }
   // characters and shimmer blocks need frames all the time (about 30 a second), but only while they exist and are seen
@@ -2373,6 +2393,72 @@
       return { acc: s.acc, x: Math.round(c.x * 10) / 10, y: Math.round(c.y * 10) / 10, w: Math.round(size.w * z * 10) / 10, h: Math.round(size.h * z * 10) / 10, s: s.s, rot: s.rot, flip: !!s.flip, z: s.z, color: s.color, sel: s === selectedAcc, anchor: [s.x, s.y], ox: s.ox, oy: s.oy }
     })
   }
+  // ---- PRD-97 phase 3: hands hold accessories ----------------------------------------------------------------------
+  // An item with `hold` (games/data/bengkel-accessories-sheet1.js) names one or two grip points in its own box. A grip
+  // follows the accessory's move, size, turn and flip (and a drag in progress) exactly, so the hand is on the handle
+  // in the same frame. Each arm is two equal parts solved by the law of cosines; it stretches evenly up to STRETCH
+  // times when the grip is farther, and beyond that the accessory is not held. Only accessories on a living character.
+  const ARM = .42, STRETCH = 2.2, GRAB_MS = 220
+  const handView = new Map()   // face stamp -> the hands drawn last frame (test seam)
+  const grabs = new WeakMap()  // face stamp -> [left, right] { on, t, at }: a hand eases between swing and grip
+  function gripPoint(stamp, g, z) {   // a grip (item box -.5..5) in canvas px: flip, size, turn, then the centre
+    const c = accCentre(stamp), size = accSize(stamp), a = stamp.rot * Math.PI / 180, drag = gesture?.accDrag
+    const cx = c.x + (drag?.stamp === stamp ? drag.ox : 0), cy = c.y + (drag?.stamp === stamp ? drag.oy : 0)
+    const lx = g[0] * size.w * z * (stamp.flip ? -1 : 1), ly = g[1] * size.h * z
+    return [cx + lx * Math.cos(a) - ly * Math.sin(a), cy + lx * Math.sin(a) + ly * Math.cos(a)]
+  }
+  // which accessory each hand holds: the front one first; a two-grip item needs both hands, grips matched to the
+  // shoulders by the shorter total reach; a one-grip item takes the nearer free hand
+  function holdsOf(body, roots, z) {
+    const reach = 2 * ARM * z * STRETCH, free = [true, true], out = [null, null]
+    const far = (i, p) => Math.hypot(p[0] - roots[i][0], p[1] - roots[i][1])
+    for (const stamp of accOrder(body.stamps).reverse()) {
+      const hold = accLib()?.get(stamp.acc)?.hold
+      if (!hold?.grips?.length) continue
+      const pts = hold.grips.map(g => gripPoint(stamp, g, z))
+      if (pts.length > 1) {
+        if (!free[0] || !free[1]) continue
+        const swap = far(0, pts[1]) + far(1, pts[0]) < far(0, pts[0]) + far(1, pts[1]), order = swap ? [1, 0] : [0, 1]
+        if (far(0, pts[order[0]]) > reach || far(1, pts[order[1]]) > reach) continue
+        for (const i of [0, 1]) { out[i] = { stamp, grip: order[i], at: pts[order[i]], act: hold.act }; free[i] = false }
+      } else {
+        const i = [0, 1].filter(k => free[k]).sort((a, b) => far(a, pts[0]) - far(b, pts[0]))[0]
+        if (i === undefined || far(i, pts[0]) > reach) continue
+        out[i] = { stamp, grip: 0, at: pts[0], act: hold.act }; free[i] = false
+      }
+    }
+    return out
+  }
+  // a two-part arm from s to t (canvas px), each part len long: the elbow by the law of cosines, bent outward and
+  // down (side -1 left, 1 right); stretched evenly when t is farther than both parts
+  function solveArm(s, t, len, side) {
+    const dx = t[0] - s[0], dy = t[1] - s[1], d = Math.hypot(dx, dy) || 1e-6, ux = dx / d, uy = dy / d
+    const stretch = Math.min(STRETCH, Math.max(1, d / (2 * len))), l = len * stretch, reach = Math.min(d, 2 * l)
+    const a = reach / 2, h = Math.sqrt(Math.max(0, l * l - a * a)), px = -uy, py = ux, bend = px * side * .5 + py >= 0 ? 1 : -1
+    return { elbow: [s[0] + ux * a + px * h * bend, s[1] + uy * a + py * h * bend], hand: [s[0] + ux * reach, s[1] + uy * reach], stretch }
+  }
+  // the grip state of one hand: k 0..1 eases in over GRAB_MS when it takes hold, and out from the last grip when it lets
+  // go; null = a free swinging hand
+  function grabOf(face, i, hold, now) {
+    const list = grabs.get(face) || [null, null], g = list[i], on = !!hold
+    grabs.set(face, list)
+    if (!g || g.on !== on) list[i] = { on, t: g ? now : now - GRAB_MS, at: hold ? hold.at : g?.at }
+    const cur = list[i], k = reduced() ? 1 : Math.min(1, (now - cur.t) / GRAB_MS)
+    if (on) { cur.at = hold.at; return { at: hold.at, k: ease(k) } }
+    return k < 1 && cur.at ? { at: cur.at, k: 1 - ease(k) } : null
+  }
+  function handsView() {   // test seam: per living character, its two hands in canvas px
+    return living.map(body => (handView.get(body.faces[0]) || []).map(h => ({ ...h, shoulder: h.shoulder.map(v => Math.round(v * 10) / 10), elbow: h.elbow && h.elbow.map(v => Math.round(v * 10) / 10), hand: h.hand.map(v => Math.round(v * 10) / 10), target: h.target && h.target.map(v => Math.round(v * 10) / 10) })))
+  }
+  function accPatch(index, patch) {   // test seam: set rot / s / ox / oy / flip of accessory `index` (drawing order) through the core check
+    const stamp = accOrder(state.stamps)[index]
+    if (!stamp) return false
+    const next = { ...stamp, ...patch }
+    if (!core.validStamp(next)) return false   // the same check a saved work passes
+    const i = state.stamps.indexOf(stamp)
+    change(step(state.stamps.map((s, k) => k === i ? next : s)))
+    return true
+  }
   function accColor(index, color) {   // PRD-97: each accessory keeps its own colour (no picker yet; a test seam for now)
     const stamp = accOrder(state.stamps)[index], at = state.stamps.indexOf(stamp)
     if (at < 0 || !/^#[0-9a-f]{6}$/i.test(color)) return false
@@ -3297,7 +3383,7 @@
 
   globalThis.BengkelView = {   // PRD-88 test seams (N27 limbs, N33 counting, N34 shapes; 88a: color, paint for N1-N3)
     bgm: () => bgm ? { ...bgm.state(), on: bgmOn } : null,   // v66.14 PRD-96
-    accs: accView, accColor,   // v66.17 PRD-97
+    accs: accView, accColor, hands: handsView, accPatch,   // v66.17 PRD-97
     color, paint, sliderHue, notice,
     limbs: () => living.map(body => ({ ...limbs(body), cells: body.cells.map(cell => [cell.x, cell.y]) })),
     counting: () => counting && { n: counting.n, shown: Math.min(counting.n, Math.floor((performance.now() - counting.t) / counting.step) + 1), said: counting.said },

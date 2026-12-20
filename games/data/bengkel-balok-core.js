@@ -217,7 +217,7 @@
   }
 
   return { create, place, hit, erase, clear, undo, merge, occupied, groups,
-    FACE_PARTS, SCALE_MIN, SCALE_MAX, GROUND_Y, settle, clampScale, validParts, validPic, hitBlock, attached, move, patch, patchLive, removeAt,
+    FACE_PARTS, SCALE_MIN, SCALE_MAX, GROUND_Y, settle, clampScale, validParts, validPic, validStamp, hitBlock, attached, move, patch, patchLive, removeAt,
     count: state => occupied(state).size,
     serialise: state => JSON.stringify({ v: 1, stamps: state.stamps }), restore }
 })

@@ -351,6 +351,8 @@ if [ "${CI_SMOKE:-}" = "1" ]; then
   run env QA_BASE="http://127.0.0.1:$port" node tools/qa-bengkel-bgm.mjs
   # PRD-97: Accessories Library: 12 shapes + the owner's 100 pictures, free placement off the grid, size 1-1000 %, turn, flip, copy, layers, rides with Menara/Jatuh, not clipped, own colour, saved, 3 sizes, offline
   run env QA_BASE="http://127.0.0.1:$port" node tools/qa-bengkel-accessories.mjs
+  # PRD-97 phase 3: a character holds an accessory: grip points + two-part arm (law of cosines), 120 poses, 1 or 2 hands, follows a drag and Menara, hand over the accessory, arms in front
+  run env QA_BASE="http://127.0.0.1:$port" node tools/qa-bengkel-hold.mjs
   echo "== Duel Kartu by real taps: start, modes, full duel, resume, Lawan Teman, no cut text, 48 px, 5 sizes (PRD-81 K7-K12, K14)"
   run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd81-gym-card.mjs
   echo "== Duel Kartu 81b: Buku Kartu (every species), Paket Kartu after a won gym, Tim Buatanku, 4 sizes (PRD-81b B1-B7)"

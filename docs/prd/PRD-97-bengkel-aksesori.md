@@ -339,3 +339,29 @@ Tiap rilis harus melewati:
 - hukum fasenya, merah dulu di pohon lama;
 - semua gate Bengkel dan ci-verify static;
 - pemeriksaan live.
+
+## 8. Hasil v66.18 (2026-12-20): fase 3, tangan memegang
+- 30 item punya titik genggam. Titik diukur di atas kisi 0,1 pada gambarnya: satu tangan (mikrofon, tongkat, balon,
+  ...) atau dua tangan (gitar, drum, piano, piala, buku, bola, ...).
+- **Titik genggam** mengikuti posisi, ukuran, putaran, balik, dan seretan yang sedang berjalan, pada frame yang sama.
+- **Pembagian tangan:**
+  - aksesori paling depan didahulukan;
+  - item dua tangan memakai kedua tangan, dipasangkan dengan jarak total terpendek;
+  - item satu tangan memakai tangan bebas terdekat;
+  - di luar jangkauan 2 × 0,42 sel × 2,2, aksesori tidak dipegang.
+- **Lengan dua ruas sama panjang** (hukum cosinus), siku ke luar dan ke bawah, memanjang rata sampai 2,2 kali.
+  Masuk dan lepas genggam 220 ms.
+- **Urutan gambar** (perubahan dari 4.3, sesudah dilihat di screenshot): balok, lengan yang memegang, aksesori yang
+  dipegang, lalu tangan.
+  - Lengan yang memegang ada di depan dada. Bila di belakang tubuh, gitar dan drum tampak dipegang tangan melayang.
+  - Lengan bebas tetap di belakang tubuh.
+- **Gate `tools/qa-bengkel-hold.mjs`** 5/5; merah 0/4 di v66.17.
+  - C1: 120 pose (putaran 0..345, ukuran 25..400 %). Ujung tangan 0,00 px dari genggam, selisih ruas 0,12 px. Merah
+    bila arah siku dibalik ("elbow bends inward/up (-4.3)").
+  - C2: mikrofon 1 tangan, gitar 2, drum 2, menara tanpa wajah 0.
+  - C3: seretan +12/+18 px dan tangan di genggam; Menara +51 px dan tangan di genggam.
+  - C4: tangan di atas aksesori, di 3 ukuran.
+  - C5: lengan di depan. Merah bila lengan digambar di belakang tubuh (piksel warna balok 246,30,30).
+- Seam: `BengkelView.hands()`, dan `BengkelView.accPatch(i, {rot, s, ...})` lewat `core.validStamp`, yang kini
+  diekspor.
+
