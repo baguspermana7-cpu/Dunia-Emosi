@@ -724,9 +724,15 @@
     if (!s || !a || !b) return false
     var t = String(type).toLowerCase(); if (!SIG[t]) t = 'normal'
     s = fixSet(t, s)
-    var big = !!(o.big || o.ko || o.superEff || o.crit), defSize = Math.max(b.w, b.h, 90), bo = { big: big, superEff: o.superEff, crit: o.crit }
+    var miss = !!o.miss, big = !miss && !!(o.big || o.ko || o.superEff || o.crit), defSize = Math.max(b.w, b.h, 90), bo = { big: big, superEff: o.superEff, crit: o.crit }
     var el = to && typeof to.getBoundingClientRect === 'function' ? to : null
-    function land () { burst(s, t, b, bo, defSize); recoil(el, a, b); shake(o.arena, big ? 11 : 6, big ? 110 : 0) }
+    // PRD-99 miss: the small flight goes past the target's side (a wide line, same direction), and nothing is hit: no burst,
+    // no recoil, no shake, only the soft whiff puff
+    if (miss) {
+      var mx = b.x - a.x, my = b.y - a.y, ml = Math.hypot(mx, my) || 1, off = Math.max(b.w, b.h, 90) * 0.85, sg = a.x <= b.x ? 1 : -1
+      b = { x: b.x + (-my / ml) * off * sg, y: b.y + (mx / ml) * off * sg, w: b.w, h: b.h }
+    }
+    function land () { if (miss) { whiff(t, from, to); return } burst(s, t, b, bo, defSize); recoil(el, a, b); shake(o.arena, big ? 11 : 6, big ? 110 : 0) }
     if (red()) { setTimeout(land, 90); return { kind: 'fade', landMs: 90, ms: 90 + 280, nodes: 0 } }
     var plan = SIG[t], L = plan.land[big ? 1 : 0]
     var c = { t: t, s: s, hue: s.hue, a: a, b: b, big: big, ko: !!o.ko, arena: o.arena, L: L, end: 0, n: 0, W: W.innerWidth || 390, H: W.innerHeight || 844 }

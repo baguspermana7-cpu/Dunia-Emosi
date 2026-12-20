@@ -173,13 +173,14 @@ Perisai lawan menyerap dulu, sisanya mengurangi HP jagoan dan LP pemain.
 ### 5.6 Lawan komputer (Petualangan)
 | Tingkat | Gym | Benar | Waktu jawab |
 |---|---|---|---|
-| pemula | 3 gym pertama tiap wilayah | 68 % | 5,5-10,5 dtk |
+| pemula | 3 gym pertama tiap wilayah | 60 % (kode `LEVELS`; tertulis 68 % di sini sebelum PRD-99) | 5,5-10,5 dtk |
 | penantang | gym tengah | 70 % | 4-9 dtk |
 | juara | gym terakhir wilayah, Rival, Tim Roket | 74 % | 3,5-8 dtk |
 
 Komputer memakai kartu bantuan dengan aturan sederhana (Ramuan saat HP rendah, Perisai sebelum jurus kuat lawan,
 Cari Kartu, Bangkit), memilih jurus yang bisa menjatuhkan lawan, dan kadang menabung bintang untuk jurus kuat.
 Garis pelatih di meja memakai saran komputer tingkat juara untuk menyorot langkah yang baik.
+PRD-99: pemain memilih Mudah / Sedang / Sulit sebelum duel gym; tabel di atas adalah dasar jawaban, pilihan itu menambah kebijakan keputusan dan kemampuan jawab (lihat PRD-99).
 
 ## 6. Meja duel: tata letak [ANAK]
 

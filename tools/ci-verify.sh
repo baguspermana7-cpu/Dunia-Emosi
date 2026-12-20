@@ -370,6 +370,8 @@ if [ "${CI_SMOKE:-}" = "1" ]; then
   run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd81-gym-card.mjs
   echo "== Duel Kartu 81b: Buku Kartu (every species), Paket Kartu after a won gym, Tim Buatanku, 4 sizes (PRD-81b B1-B7)"
   run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd81b-album.mjs
+  echo "== Duel Kartu PRD-99: Mudah/Sedang/Sulit win-rate bands (2,000 seeds), no peeking, decision p95, chooser per child, computer moves always show their effect, gym win = 6 cards, poison LP 0 ends the duel"
+  run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd99-duel-tingkat.mjs
   echo "== Duel Kartu 81c Turnamen 4 anak: names, bracket, a cup match is Lawan Teman, draw replays, reload resumes, champion, 5 sizes (PRD-81c T1-T7)"
   run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd81c-cup.mjs
   echo "== Duel Kartu material 87a: tokens, no violet/navy/neon/white ring, no hover, no endless shadow/filter animation, layer budget, layout within 6 px (PRD-87 M1-M5, M10-M13, M15)"

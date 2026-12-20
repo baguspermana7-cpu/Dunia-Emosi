@@ -355,6 +355,8 @@
     if (take <= 0) return
     P.active.hp -= take; P.lp = Math.max(0, P.lp - take)
     ev.push({ t: 'chip', p: pi, card: P.active.inst, amount: take, why: why, hp: P.active.hp, lp: P.lp })
+    // PRD-99 (G8 of PRD-100): LP 0 from poison, burn or sand ends the duel too (it used to play on at LP 0)
+    if (P.lp <= 0 && st.phase !== 'over') finish(st, ev, 1 - pi, 'lp')
   }
   function applySig (st, pi, ev) {
     var P = st.players[pi], O = st.players[1 - pi], s = C.get(P.sig)
@@ -421,10 +423,12 @@
     else if (P.active.star < RULES.STAR_MAX) { P.active.star++; ev.push({ t: 'star', p: pi, star: P.active.star }) }
     if (P.poison > 0) { P.poison--; hurt(st, pi, 1, ev, 'poison') }   // a v66.0 saved duel (poison on the player)
     if (CS.ail === 'poison' || CS.ail === 'burn') { hurt(st, pi, 1, ev, CS.ail); CS.ailT--; if (CS.ailT <= 0) endCond(st, pi, ev, true) }
+    if (st.phase === 'over') return
     if (st.weather && st.weather.kind === 'sand') {
       var ty = def(st, P.active.inst).type
       if (C.WEATHER.sand.plus.indexOf(ty) < 0) hurt(st, pi, C.WEATHER.sand.chip, ev, 'sand')
     }
+    if (st.phase === 'over') return
 
     if (P.skip > 0) {
       P.skip--; P.skipImmune = true
@@ -646,7 +650,7 @@
     return best
   }
   function strongVs (st, inst, oppInst) { return oppInst ? typeMult(def(st, inst).type, def(st, oppInst).type) : 1 }
-  function aiSupport (st, level, L) {
+  function aiSupport (st, level, L, easy) {
     var P = st.players[st.active], O = st.players[1 - st.active], p = st.active, top = level === 'juara'
     var cands = L.filter(function (c) { return c.type === 'playSup' })
     if (!cands.length || !P.active) return null
@@ -666,7 +670,7 @@
     if ((c = by('sleep')) && O.active && O.active.star >= 1 && roll()) return c
     if ((c = by('poison')) && O.active && O.active.hp >= 6 && roll()) return c
     if ((c = by('mirror')) && O.active && roll()) return c
-    if ((c = by('pull')) && O.active && (O.active.star >= 2 || (O.active.evo || 0) > 0 || held(O.active) === false && O.active.hp <= 6) && roll()) return c
+    if ((c = by('pull')) && O.active && (O.active.star >= 2 || (O.active.evo || 0) > 0 || !easy && held(O.active) === false && O.active.hp <= 6) && roll()) return c   // PRD-99 Mudah: never pull a nearly beaten jagoan (the foe sends a fresh one)
     if ((c = by('draw')) && roll()) return c
     if ((c = by('revive')) && roll()) return c
     if ((c = by('star')) && !canAtk && roll()) return c
@@ -690,8 +694,12 @@
     return null
   }
   // acc / ms override the level (the simulation's child uses them); ms = [lo, hi] answer time
-  function ai (st, level, acc, ms) {
+  // PRD-99 diff: 'sedang' and 'sulit' go to GCAI (gc-ai.js, decided on a public view); 'mudah' is this policy with two safety fixes;
+  // no diff = exactly the policy before PRD-99 (the child in the simulation, the coach, a saved duel from before)
+  function ai (st, level, acc, ms, diff) {
     level = LEVELS[level] ? level : 'pemula'
+    if ((diff === 'sedang' || diff === 'sulit') && W.GCAI) { var hc = W.GCAI.choose(st, level, diff, acc, ms); if (hc) return hc }
+    var easy = diff === 'mudah'
     var P = st.players[st.active], O = st.players[1 - st.active], L = legal(st), p = st.active
     var a = acc === undefined ? LEVELS[level].acc : acc, R = ms || LEVELS[level].ms
     if (st.phase === 'challenge') { var ok = rand(st) < a; return { type: 'answer', correct: ok, ms: Math.round(R[0] + rand(st) * (R[1] - R[0])), p: p } }
@@ -702,7 +710,7 @@
     if (st.phase === 'promote') return L[0]   // the first jagoan in hand: the same one the old automatic rule sent in
     var pick = function (t, f) { return L.filter(function (c) { return c.type === t && (!f || f(c)) })[0] }
     if (!P.active) return pick('playMon') || { type: 'endTurn', p: p }
-    var sup = aiSupport(st, level, L); if (sup) return sup
+    var sup = aiSupport(st, level, L, easy); if (sup) return sup
     // Jurus Pamungkas (the same rule for every level and for the child): take it when its expected hit at this accuracy
     // is at least the best attack's now, or when no attack is possible; it stays open for a later turn otherwise.
     // Expected hit: all FIN_Q right (a^3) = FIN_ALL, otherwise FIN_EACH per right answer -> FIN_EACH*(3a - 3a^3) + FIN_ALL*a^3
@@ -726,6 +734,8 @@
       atks.sort(function (x, y) { return preview(st, y.attack).total - preview(st, x.attack).total })
       // wait for the strong attack when it is one star away and nothing threatens a KO (not for 'pemula')
       var strong = def(st, P.active.inst).attacks[1]
+      // PRD-99 Mudah: a plain K.O. is checked before the wait for the strong attack
+      if (easy && O.active) { var ko0 = atks.filter(function (c) { return preview(st, c.attack).rightOk >= O.active.hp })[0]; if (ko0) return ko0 }
       if (level !== 'pemula' && atks[0].attack === 0 && strong && P.active.star + 1 >= strong.cost && P.active.hp > 4 && rand(st) < 0.5) return { type: 'endTurn', p: p }
       if (O.active) { var ko = atks.filter(function (c) { return preview(st, c.attack).rightOk >= O.active.hp })[0]; if (ko) return ko }
       return atks[0]
@@ -733,7 +743,17 @@
     return { type: 'endTurn', p: p }
   }
 
-  W.GCEngine = { finaleWhy: finaleWhy, COND_OF: COND_OF, COND_T: COND_T, held: held, RULES: RULES, LEVELS: LEVELS, speedBonus: speedBonus, formOf: formOf, evoMax: evoMax, why: check, stat: stat, create: create, apply: apply, legal: legal, ai: ai,
+  // PRD-99 B: how big the effect of an attack is. It follows the RESULT of the attack (a miss, a hit, a big hit, a K.O.),
+  // never who attacked or how long the answer took (the computer's answer time is a simulated number)
+  var HEAVY = 5
+  function vfxTier (ev) {
+    if (!ev) return 'hit'
+    if (ev.glancing) return 'miss'
+    if (ev.hpAfter === 0) return 'ko'
+    var b = ev.breakdown || {}
+    return (b.superEff || b.speed === 2 || ev.dmg >= HEAVY) ? 'big' : 'hit'
+  }
+  W.GCEngine = { vfxTier: vfxTier, VFX_HEAVY: HEAVY, finaleWhy: finaleWhy, COND_OF: COND_OF, COND_T: COND_T, held: held, RULES: RULES, LEVELS: LEVELS, speedBonus: speedBonus, formOf: formOf, evoMax: evoMax, why: check, stat: stat, create: create, apply: apply, legal: legal, ai: ai,
     preview: preview, def: def, fieldDef: fieldDef, fieldMod: fieldMod,
     hash: function (st) { var s = JSON.stringify([st.players, st.turn, st.active, st.phase, st.winner, st.rng, st.weather]); var h = 2166136261; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) } return (h >>> 0).toString(16) } }
   if (typeof module !== 'undefined' && module.exports) module.exports = W.GCEngine

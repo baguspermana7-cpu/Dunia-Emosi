@@ -3,9 +3,9 @@
 // from the album). Laws:
 //   B1 the album holds every species of the game's database (>= 1000, owner 2026-12-16); a fresh child owns exactly
 //      the cards of the team in use, and the mode screen shows "n / N"
-//   B2 a won gym (result() of a finished duel) opens a pack of 3 face-down cards: 2 from the gym's team, the ones the
-//      child did not have first, and 1 wild card from the whole database (not owned yet); new = min(2, team cards not
-//      owned) + 1, and the album grows by exactly that many
+//   B2 a won gym (result() of a finished duel) opens a pack of 6 face-down cards (PRD-99, owner 2026-12-20): 3 from the
+//      gym's team, the ones the child did not have first, and 3 wild cards from the whole database (not owned yet);
+//      new = min(3, team cards not owned) + 3, and the album grows by exactly that many (Lawan Teman stays 3, B18)
 //   B3 a real tap turns each card over; new ones say BARU; after the last, Selesai + Buku Kartu appear
 //   B4 the album survives a reload; prizes of one gym give every card of its team before any copy, and the wild card
 //      is a species not owned yet
@@ -158,13 +158,13 @@ try {
     await look('pack-sealed')
     const sealed = await p.evaluate(() => ({ seal: !!document.querySelector('#gc-root .gc-seal'), cards: document.querySelectorAll('#gc-root .gc-pk-card').length }))
     await tap(p, '#gc-root .gc-seal')
-    await p.waitForFunction(() => document.querySelectorAll('#gc-root .gc-pk-card').length === 3, { timeout: 5000 }).catch(() => {})
+    await p.waitForFunction(() => document.querySelectorAll('#gc-root .gc-pk-card').length === 6, { timeout: 5000 }).catch(() => {})
     await look('pack')
     if (full) ok(sealed.seal && sealed.cards === 0, `B8a the prize comes sealed: booster ${sealed.seal}, cards before the tear ${sealed.cards}`)
     const pk = await p.evaluate(() => ({ cards: document.querySelectorAll('#gc-root .gc-pk-card').length, down: document.querySelectorAll('#gc-root .gc-pk-card:not(.open)').length, owned: Object.keys(GymCard.save().album).length }))
-    const want = Math.min(2, before.unowned) + 1
-    if (full) ok(pk.cards === 3 && pk.down === 3 && pk.owned - before.owned === want, `B2 won gym ${tid}: pack of ${pk.cards}, ${pk.down} face down; album ${before.owned} -> ${pk.owned} (+${pk.owned - before.owned}, team cards not owned ${before.unowned}, want +${want})`)
-    for (let i = 0; i < 3; i++) { await tap(p, `#gc-root .gc-pk-card[data-i="${i}"]`); await sleep(260) }
+    const want = Math.min(3, before.unowned) + 3   // PRD-99 (owner 2026-12-20): a won gym opens 6 cards = 3 of its team + 3 wild
+    if (full) ok(pk.cards === 6 && pk.down === 6 && pk.owned - before.owned === want, `B2 won gym ${tid}: pack of ${pk.cards}, ${pk.down} face down; album ${before.owned} -> ${pk.owned} (+${pk.owned - before.owned}, team cards not owned ${before.unowned}, want +${want})`)
+    for (let i = 0; i < 6; i++) { await tap(p, `#gc-root .gc-pk-card[data-i="${i}"]`); await sleep(260) }
     await p.waitForSelector('#gc-root [data-scr="pack"] [data-act="pk-done"]', { timeout: 4000 }).catch(() => {})
     await sleep(900)
     await look('pack-open')
@@ -176,19 +176,19 @@ try {
       return en && id ? { en: en.textContent, id: id.textContent, r: +(parseFloat(getComputedStyle(id).fontSize) / parseFloat(getComputedStyle(en).fontSize)).toFixed(2) } : { one: an.textContent }
     }))
     const known = await p.evaluate(() => new Set([].concat(...Object.values(GCCards.MOVE_EN))).size)
-    if (full) ok(bi.length === 6 && bi.every(x => x.en && x.r >= 0.4 && x.r <= 0.5 && x.en !== x.id), `B10 attack names: ${bi.length} rows, English big + Indonesian small at ${[...new Set(bi.map(x => x.r))].join('/')} of its size (${bi.slice(0, 2).map(x => x.en + ' / ' + x.id).join(', ')}); ${known} fallback English names`)
-    if (full) ok(fl.open === 3 && fl.news === want && fl.baru === want && fl.done && fl.alb && fl.faces === 3, `B3 taps: ${fl.open} turned, ${fl.baru} BARU (want ${want}), faces drawn ${fl.faces}, Selesai ${fl.done}, Buku Kartu ${fl.alb}`)
+    if (full) ok(bi.length === 12 && bi.every(x => x.en && x.r >= 0.4 && x.r <= 0.5 && x.en !== x.id), `B10 attack names: ${bi.length} rows, English big + Indonesian small at ${[...new Set(bi.map(x => x.r))].join('/')} of its size (${bi.slice(0, 2).map(x => x.en + ' / ' + x.id).join(', ')}); ${known} fallback English names`)
+    if (full) ok(fl.open === 6 && fl.news === want && fl.baru === want && fl.done && fl.alb && fl.faces === 6, `B3 taps: ${fl.open} turned, ${fl.baru} BARU (want ${want}), faces drawn ${fl.faces}, Selesai ${fl.done}, Buku Kartu ${fl.alb}`)
 
     if (full) {
       // B8b a legendary as the wild card
       const rare = await p.evaluate(() => { const a = GymCard.save().album, r = GCDex.filter(x => x[5] === 4); const pick = r.find(x => !a[x[1]]); return { slug: pick[1], n: r.length } })
       await p.evaluate((t, s) => GymCard._reward(t, s), tid, rare.slug)
       await tap(p, '#gc-root .gc-seal')
-      await p.waitForSelector('#gc-root .gc-pk-card[data-i="2"]', { timeout: 5000 })
+      await p.waitForSelector('#gc-root .gc-pk-card[data-i="3"]', { timeout: 5000 })
       await sleep(700)
-      await tap(p, '#gc-root .gc-pk-card[data-i="2"]'); await sleep(1500)
+      await tap(p, '#gc-root .gc-pk-card[data-i="3"]'); await sleep(1500)
       await look('pack-rare')
-      const rr = await p.evaluate(() => { const c = document.querySelector('#gc-root .gc-pk-card[data-i="2"]'), ray = c.querySelector('.gc-pk-rays'), C = GCCards
+      const rr = await p.evaluate(() => { const c = document.querySelector('#gc-root .gc-pk-card[data-i="3"]'), ray = c.querySelector('.gc-pk-rays'), C = GCCards
         const m = c.querySelector('.gk'), mon = s => C.mon({ slug: s, name: s, type: 'psychic' }, 1, 0)
         return { rare: c.classList.contains('rare'), foil: !!c.querySelector('.gk-rare .gk-foil'), tag: (c.querySelector('.gc-rare-tag') || {}).textContent, rays: ray ? +getComputedStyle(ray).opacity : -1,
           cat: GymCard.catalog().length, fair: JSON.stringify(mon('mewtwo').attacks.map(a => [a.dmg, a.cost])) === JSON.stringify(mon('abra').attacks.map(a => [a.dmg, a.cost])) && mon('mewtwo').hp === mon('abra').hp } })
@@ -242,9 +242,9 @@ try {
         for (let k = 0; k < 6; k++) { const a0 = { ...GymCard.save().album }, r = GymCard._reward(t); out.push(r.cards.map(c => (c.isNew ? 'N' : 'o') + (a0[c.slug] ? 1 : 0) + (c.wild ? 'w' : '')).join('')) }
         return out }, tid)
       // a card marked new must not have been owned, and once a prize has an old card every later prize has no new card
-      // team part = the first two cards; the wild card (w) must always be a new species while the database has one left
-      const team = ex.map(s => s.replace(/..w$/, '')), firstOld = team.findIndex(s => s.includes('o'))
-      const lawful = ex.every(s => !/N1|o0/.test(s) && /N0w$/.test(s)) && (firstOld < 0 || team.slice(firstOld + 1).every(s => !s.includes('N')))
+      // team part = the first three cards (PRD-99: a won gym is 3 team + 3 wild); the wild cards (w) must always be new species while the database has some left
+      const team = ex.map(s => s.replace(/(..w){3}$/, '')), firstOld = team.findIndex(s => s.includes('o'))
+      const lawful = ex.every(s => !/N1|o0/.test(s) && /(N0w){3}$/.test(s)) && (firstOld < 0 || team.slice(firstOld + 1).every(s => !s.includes('N')))
       ok(n1 === n0 && n1 > s1.own && lawful, `B4 reload: album ${n0} -> ${n1} after reload; 6 prizes of ${tid}: ${ex.join(' ')} (N new / o copy, digit = owned before, w = wild card)`)
       await p.evaluate(() => GymCard.open({}))
       await p.waitForSelector('#gc-root [data-scr="mode"]')

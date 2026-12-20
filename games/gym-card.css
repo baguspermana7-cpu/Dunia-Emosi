@@ -1180,6 +1180,11 @@
 #gc-root .gc-seal:active .gc-seal-body { transform: scale(.97); }
 #gc-root .gc-pk-row.rise .gc-pk-card { animation: gcRise 520ms var(--gc-ease5) backwards; }
 #gc-root .gc-pk-row.rise .gc-pk-card:nth-child(2) { animation-delay: 90ms; } #gc-root .gc-pk-row.rise .gc-pk-card:nth-child(3) { animation-delay: 180ms; }
+#gc-root .gc-pk-row.rise .gc-pk-card:nth-child(4) { animation-delay: 270ms; } #gc-root .gc-pk-row.rise .gc-pk-card:nth-child(5) { animation-delay: 360ms; } #gc-root .gc-pk-row.rise .gc-pk-card:nth-child(6) { animation-delay: 450ms; }
+/* PRD-99: a won gym opens six cards. Wide: the larger of two rows of three or one row of six; a phone: two cards a row, three rows */
+#gc-root .gc-pk-row.six { font-size: min(26px, calc((100vw - 80px) / 67), calc((100vh - 176px) / 14.6)); }
+@media (orientation: landscape) and (min-height: 520px) { #gc-root .gc-pk-row.six { font-size: min(26px, calc((100vw - 80px) / 32.8), calc((100vh - 176px) / 29.2)); max-width: 36em; margin: 0 auto; } }
+@media (orientation: portrait) { #gc-root .gc-pk-row.six { font-size: min(26px, calc((100vw - 56px) / 21), calc((100vh - 200px) / 46)); } }
 @keyframes gcRise { from { opacity: 0; transform: translateY(3em) scale(.82) rotate(-4deg); } }
 /* a rare card turned over: gold rays turn slowly behind it */
 #gc-root .gc-pk-rays { position: absolute; inset: -3.2em; border-radius: 50%; pointer-events: none; opacity: 0; transform: scale(.5);
@@ -1579,6 +1584,10 @@
   box-shadow: 0 0 0 2px #C5D3E4, 0 4px 10px rgba(19, 35, 58, .12); cursor: pointer; }
 #gc-root .gc-cupsw-b.on { background: var(--gc-plate-gold); box-shadow: 0 0 0 3px #A86F00, 0 4px 10px rgba(19, 35, 58, .18); }
 #gc-root .gc-cupsw-b:active { scale: .97; }
+#gc-root .gc-cupsw.three { grid-template-columns: repeat(3, 1fr); padding: 0; margin-top: 4px; }
+#gc-root .gc-cupsw.three .gc-cupsw-b { font-size: 16px; min-height: 52px; }
+#gc-root .gc-cupsw-b:focus-visible { outline: 3px solid #1866C7; outline-offset: 2px; }
+#gc-root .gc-diff-text { max-width: 420px; min-height: 2.6em; }
 #gc-root .gc-names4 { padding-bottom: 96px; }
 #gc-root .gc-pl2 { border-top: 6px solid #1E8E4A; }
 #gc-root .gc-pl3 { border-top: 6px solid #C99A00; }

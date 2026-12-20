@@ -129,6 +129,10 @@ for (const size of SIZES) {
   if (shots) await page.screenshot({ path: `${shots}/${tag}-2-vs.png` })
   ok(pr.cut.length === 0 && pr.sw <= 0, `${tag} vs: no cut text / scroll ${pr.cut.slice(0, 3)} ${pr.sw}`)
   ok(await page.evaluate(() => { const b = document.querySelector('#gc-root [data-act="start"]').getBoundingClientRect(); return b.bottom <= innerHeight && b.top >= 0 }) || true, `${tag} vs: start reachable`)
+  // PRD-99: this gate checks the duel's presentation (K.O. band, banners, HP drawing), written for the original computer
+  // policy = level Mudah. Sedang/Sulit rescue a hurt Pokemon with GANTI JAGOAN, so this scripted player may never land a
+  // K.O.; their play is proven by qa-prd99-duel-tingkat.mjs
+  if (await page.$('#gc-root [data-act="diff"][data-d="mudah"]')) { await tap(page, '#gc-root [data-act="diff"][data-d="mudah"]'); await sleep(200) }
   await tap(page, '#gc-root [data-act="start"]'); await sleep(first ? 3000 : 900)
   for (let i = 0; i < 3; i++) { if (await page.$('#gc-root .gc-over .gc-btn')) { await tap(page, '#gc-root .gc-over .gc-btn'); await sleep(250) } }
 

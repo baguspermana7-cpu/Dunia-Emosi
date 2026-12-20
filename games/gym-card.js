@@ -148,6 +148,11 @@
   function gymLevel (t) { var g = groupOf(t), i = g.indexOf(t); return (i === g.length - 1 || /rivals|rockets/.test(t.group)) ? 'juara' : (i < 3 ? 'pemula' : 'penantang') }
   function typeName (t) { return C.TYPE_ID[t] || t }
 
+  /* ── PRD-99 opponent level ───────────────────────────────────────────── */
+  var DIFFS = ['mudah', 'sedang', 'sulit'], DIFF_NAME = { mudah: 'Mudah', sedang: 'Sedang', sulit: 'Sulit' }
+  var DIFF_TEXT = { mudah: 'Lawan bermain santai dan menjawab pelan.', sedang: 'Lawan memilih jurus dan kartu dengan lebih cermat.', sulit: 'Lawan berpikir dua langkah, menjawab cepat dan lebih teliti.' }
+  function diffName (d) { return DIFF_NAME[d] || DIFF_NAME.sedang }
+
   /* ── save ────────────────────────────────────────────────────────────── */
   function load () {
     var s = null
@@ -155,11 +160,12 @@
     if (!s || typeof s !== 'object' || s.v !== 1) s = { v: 1, badges: {}, tut: 0, played: 0, battle: null }
     if (!s.badges || typeof s.badges !== 'object') s.badges = {}
     if (s.cup && !(W.GCCup && W.GCCup.valid(s.cup))) s.cup = null
+    s.diff = DIFFS.indexOf(s.diff) >= 0 ? s.diff : 'sedang'   // PRD-99: the opponent level, remembered per child
     if (s.battle && !(s.battle.st && s.battle.st.lib === 'gc' && s.battle.st.players && (s.battle.mode === 'pvp' || trainer(s.battle.tid)) && s.battle.st.players[0].evo)) s.battle = null   // pre-fair-rules saves are dropped
     return s
   }
   function store () {
-    S.save.battle = S.st && S.st.phase !== 'over' ? { tid: S.tid, st: S.st, mode: S.mode } : null
+    S.save.battle = S.st && S.st.phase !== 'over' ? { tid: S.tid, st: S.st, mode: S.mode, diff: S.diff } : null
     var txt = JSON.stringify(S.save)
     try { if (W.avatarScopedSet) W.avatarScopedSet(KEY, txt); else localStorage.setItem(KEY, txt) } catch (e) {}
   }
@@ -354,6 +360,7 @@
     S.root = document.createElement('div'); S.root.id = 'gc-root'
     document.body.appendChild(S.root)
     S.root.addEventListener('click', onClick)
+    S.root.addEventListener('keydown', onKey)
     S.root.addEventListener('pointermove', onMove)
     S.root.addEventListener('pointerleave', function () { onMove({ target: S.root }) })
   }
@@ -414,11 +421,13 @@
     var team = mine.map(function (sl) { return cat.by[sl] }).filter(Boolean)
     return team.length ? { id: 'mine', label: 'Tim Buatanku', tier: 'base', team: team } : null
   }
-  // the prize for a won gym: 2 cards from that gym's team (the ones the child does not have yet first) and 1 wild card
-  // from the whole database (one not owned yet while any is left), so every species of the album can be collected
+  // the prize for a won gym: owner 2026-12-20 "kalau menang jangan hanya dapat 3 kartu, buat aja dapat 6 kartu" =
+  // 3 cards from that gym's team (the ones the child does not have yet first) and 3 wild cards from the whole database
+  // (ones not owned yet while any are left), so every species of the album can be collected
+  var REWARD_TEAM = 3, REWARD_WILD = 3
   function reward (tid, wildSlug) {
     var t = trainer(tid); if (!t) return null
-    var R = rewardFrom(t.team, wildSlug); if (R) R.tid = t.id
+    var R = rewardFrom(t.team, wildSlug, true); if (R) R.tid = t.id
     return R
   }
   // owner 2026-12-19 "Buku kartu juga bisa dapat baru walau main pvp": a Lawan Teman duel (and a cup match) opens a pack
@@ -431,19 +440,26 @@
     return R
   }
   function packTeam (pi) { var p = pi ? (packById(S.packs[1]) || pack()) : pack(); return (p && p.team) || [] }
-  function rewardFrom (team, wildSlug) {
+  // big = a won gym (3 team + 3 wild); Lawan Teman and a cup match keep the pack of 3 (2 team + 1 wild)
+  function rewardFrom (team, wildSlug, big) {
+    var nt = big ? REWARD_TEAM : 2, nw = big ? REWARD_WILD : 1
     var a = owned(), seen = {}, pool = []
     ;(team || []).forEach(function (m) { if (m && m.slug && !seen[m.slug] && catalog().by[m.slug]) { seen[m.slug] = 1; pool.push(m) } })
     if (!pool.length) return null
     var shuffle = function (l) { for (var i = l.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), x = l[i]; l[i] = l[j]; l[j] = x } return l }
     var pick = shuffle(pool.filter(function (m) { return !a[m.slug] })).concat(shuffle(pool.filter(function (m) { return a[m.slug] })))
-    while (pick.length < 2) pick = pick.concat(shuffle(pool.slice()))
-    pick = pick.slice(0, 2)
+    while (pick.length < nt) pick = pick.concat(shuffle(pool.slice()))
+    pick = pick.slice(0, nt)
     var taken = {}; pick.forEach(function (m) { taken[m.slug] = 1 })
-    var all = catalog().list, wild = all.filter(function (m) { return !a[m.slug] && !taken[m.slug] })
-    if (!wild.length) wild = all
-    pick.push((wildSlug && catalog().by[wildSlug]) || wild[Math.floor(Math.random() * wild.length)])
-    var cards = pick.map(function (m, i) { var isNew = !a[m.slug]; a[m.slug] = (a[m.slug] || 0) + 1; return { slug: m.slug, isNew: isNew, wild: i === 2, rare: !!(catalog().by[m.slug] || {}).rare } })
+    var all = catalog().list, fresh = all.filter(function (m) { return !a[m.slug] && !taken[m.slug] })
+    // the wild part: different species, not owned yet while any are left, then the owned ones
+    var wl = shuffle(fresh.slice()).concat(shuffle(all.filter(function (m) { return a[m.slug] && !taken[m.slug] })))
+    if (!wl.length) wl = shuffle(all.slice())
+    var wild = [], got = {}, add = function (m) { if (m && !got[m.slug]) { got[m.slug] = 1; wild.push(m) } }
+    add(wildSlug && catalog().by[wildSlug])
+    for (var wi = 0; wild.length < nw && wi < wl.length; wi++) add(wl[wi])
+    pick = pick.concat(wild.slice(0, nw))
+    var cards = pick.map(function (m, i) { var isNew = !a[m.slug]; a[m.slug] = (a[m.slug] || 0) + 1; return { slug: m.slug, isNew: isNew, wild: i >= nt, rare: !!(catalog().by[m.slug] || {}).rare } })
     store()
     return { cards: cards, sealed: true }
   }
@@ -471,13 +487,13 @@
       try { if (t && W.hasBadgeImg && W.hasBadgeImg(t.id)) badge = '<img class="gc-seal-badge" alt="" src="' + esc(W.badgeImgUrl(t.id)) + '">' } catch (e) {}
       if (!badge) badge = '<span class="gc-seal-badge">' + typeIcon(type) + '</span>'
       S.root.innerHTML = head + '<div class="gc-pk-row"><button type="button" class="gc-seal" data-act="pk-tear" style="--t:' + (C.TYPE_COLOR[type] || '#8A8F6A') + '" aria-label="Paket kartu tersegel, ketuk untuk menyobek">' +
-        '<span class="gc-seal-top" aria-hidden="true"></span><span class="gc-seal-body" aria-hidden="true">' + badge + '<b>PAKET KARTU</b><small>3 kartu</small></span>' +
+        '<span class="gc-seal-top" aria-hidden="true"></span><span class="gc-seal-body" aria-hidden="true">' + badge + '<b>PAKET KARTU</b><small>' + R.cards.length + ' kartu</small></span>' +
         '<span class="gc-seal-foot" aria-hidden="true"></span></button></div>' +
         '<div class="gc-dock"><button type="button" class="gc-btn" data-act="pk-tear">Sobek paket</button></div></div>'
       fitText(S.root); return
     }
     S.root.innerHTML = head +
-      '<div class="gc-pk-row' + (R.fresh ? ' rise' : '') + '">' + R.cards.map(function (c, i) {
+      '<div class="gc-pk-row' + (R.fresh ? ' rise' : '') + (R.cards.length > 3 ? ' six' : '') + '">' + R.cards.map(function (c, i) {
         var m = catalog().by[c.slug]
         return '<button type="button" class="gc-pk-card' + (c.open ? ' open' : '') + (c.isNew ? ' new' : '') + (c.rare ? ' rare' : '') + '" data-act="pk-flip" data-i="' + i + '" aria-pressed="' + !!c.open + '" aria-label="' + (c.open ? esc(m.name) + (c.isNew ? ', kartu baru' : '') : 'Kartu ' + (i + 1) + ', ketuk untuk membuka') + '">' +
           (c.rare ? '<span class="gc-pk-rays" aria-hidden="true"></span>' : '') +
@@ -798,7 +814,7 @@
     }
     var pk = pack()
     S.root.innerHTML = '<div class="gc-screen gc-modes" data-scr="mode"><div class="gc-bar"><button type="button" class="gc-btn ghost" data-act="exit">Kembali</button><h2>Duel Kartu</h2></div>' +
-      (S.save.battle ? '<div class="gc-dock" style="position:static"><button type="button" class="gc-btn" data-act="resume">Lanjutkan duel ' + esc(S.save.battle.mode === 'pvp' ? 'Lawan Teman' : 'melawan ' + trainer(S.save.battle.tid).name) + '</button></div>' : '') +
+      (S.save.battle ? '<div class="gc-dock" style="position:static"><button type="button" class="gc-btn" data-act="resume">Lanjutkan duel ' + esc(S.save.battle.mode === 'pvp' ? 'Lawan Teman' : 'melawan ' + trainer(S.save.battle.tid).name + ' (' + diffName(S.save.battle.diff || 'mudah') + ')') + '</button></div>' : '') +
       '<div class="gc-mode-list">' + modePanels(pk) + albumPanel() + '</div>' +
       '</div>'
     fitText(S.root)
@@ -921,7 +937,7 @@
     var got = Object.keys(S.save.badges).length
     S.root.innerHTML = '<div class="gc-screen" data-scr="list"><div class="gc-bar"><button type="button" class="gc-btn ghost" data-act="start-team">Kembali</button>' +
       '<h2>Duel Kartu</h2><span class="gc-muted" style="margin-left:auto">Lencana kartu ' + got + ' / ' + trainers().length + '</span></div>' +
-      (S.save.battle && S.save.battle.mode !== 'pvp' ? '<div style="padding:12px 14px 0"><button type="button" class="gc-btn" data-act="resume">Lanjutkan duel melawan ' + esc(trainer(S.save.battle.tid).name) + '</button></div>' : '') +
+      (S.save.battle && S.save.battle.mode !== 'pvp' ? '<div style="padding:12px 14px 0"><button type="button" class="gc-btn" data-act="resume">Lanjutkan duel melawan ' + esc(trainer(S.save.battle.tid).name) + ' (' + esc(diffName(S.save.battle.diff || 'mudah')) + ')</button></div>' : '') +
       groups.map(function (g) {
         return '<div class="gc-region"><h3>' + esc(NAMES[g] || g) + '</h3><div class="gc-tcards">' + trainers().filter(function (t) { return t.group === g }).map(function (t) {
           return gymCard(t)
@@ -929,13 +945,37 @@
       }).join('') + '<div style="height:24px"></div></div>'
     fitText(S.root)
   }
+  function diffSwitch () {
+    var cur = S.save.diff
+    return '<div class="gc-cupsw three" role="radiogroup" aria-label="Tingkat lawan">' + DIFFS.map(function (d) {
+      return '<button type="button" class="gc-cupsw-b' + (d === cur ? ' on' : '') + '" role="radio" aria-checked="' + (d === cur) + '" tabindex="' + (d === cur ? 0 : -1) + '" data-act="diff" data-d="' + d + '">' + DIFF_NAME[d] + '</button>'
+    }).join('') + '</div><div class="gc-muted gc-diff-text" aria-live="polite">' + esc(DIFF_TEXT[cur]) + '</div>'
+  }
+  // pick a level in place (the focus stays on the button, so Left / Right keep working)
+  function pickDiff (d, focus) {
+    if (DIFFS.indexOf(d) < 0) return
+    S.save.diff = d; store()
+    var box = S.root.querySelector('.gc-cupsw.three'); if (!box) return
+    ;[].forEach.call(box.querySelectorAll('[data-act="diff"]'), function (b) {
+      var on = b.getAttribute('data-d') === d
+      b.classList.toggle('on', on); b.setAttribute('aria-checked', on); b.tabIndex = on ? 0 : -1
+      if (on && focus) b.focus()
+    })
+    var tx = S.root.querySelector('.gc-diff-text'); if (tx) tx.textContent = DIFF_TEXT[d]
+  }
+  function onKey (e) {
+    var b = e.target && e.target.closest && e.target.closest('[data-act="diff"]'); if (!b) return
+    var k = e.key, i = DIFFS.indexOf(b.getAttribute('data-d')), n = k === 'ArrowRight' || k === 'ArrowDown' ? 1 : (k === 'ArrowLeft' || k === 'ArrowUp' ? -1 : 0)
+    if (!n) return
+    e.preventDefault(); pickDiff(DIFFS[(i + n + DIFFS.length) % DIFFS.length], true)
+  }
   function showVs (tid) {
     var t = trainer(tid); if (!t) return
     var gt = C.mainType(t.team)
     var lead = t.team[t.team.length - 1]
     S.root.innerHTML = '<div class="gc-screen gc-vs" data-scr="vs"><div class="gc-vs-art">' + monCard(C.mon(lead, gymTier(t), 1), null) + '</div><div class="gc-vs-info">' +
       '<div class="gc-muted">' + esc(t.gym || '') + '</div><h2 class="gc-vs-name">' + esc(t.name) + '</h2>' +
-      '<div class="gc-muted">Lawan dengan 6 jagoan. Jawab cepat dan benar untuk menang.</div>' +
+      '<div class="gc-muted">Lawan dengan 6 jagoan. Jawab cepat dan benar untuk menang.</div>' + diffSwitch() +
       '<div class="gc-row"><button type="button" class="gc-btn ghost" data-act="list">Ganti gym</button><button type="button" class="gc-btn" data-act="start" data-tid="' + esc(tid) + '">Mulai duel</button></div></div></div>'
     fitText(S.root)
   }
@@ -946,9 +986,10 @@
     var t = S.mode === 'adv' ? trainer(tid) : null
     if (S.mode === 'adv' && !t && !resume) return showList()
     S.tid = tid
-    if (resume && S.save.battle) { S.st = S.save.battle.st; S.mode = S.save.battle.mode || 'adv'; S.tid = S.save.battle.tid; t = trainer(S.tid) }
+    if (resume && S.save.battle) { S.st = S.save.battle.st; S.mode = S.save.battle.mode || 'adv'; S.tid = S.save.battle.tid; t = trainer(S.tid); S.diff = S.mode === 'adv' ? (DIFFS.indexOf(S.save.battle.diff) >= 0 ? S.save.battle.diff : 'mudah') : null }   // a duel saved before PRD-99 plays on by the old rules
     else {
       var pk = pack(), seed = (Date.now() ^ (Math.random() * 1e9)) >>> 0
+      S.diff = S.mode === 'adv' ? S.save.diff : null   // Lawan Teman has no computer
       if (S.mode === 'pvp') {
         var p2 = packById(S.packs[1]) || pk
         var nm = pvpCfg().names
@@ -959,6 +1000,10 @@
           p2: { name: t.name, team: t.team, tier: gymTier(t), tactic: (C.PRESET[C.GYM_STYLE[C.mainType(t.team)]] || C.PRESET.seimbang).ids.slice() }, gymType: C.mainType(t.team) })
       }
       S.save.played = 1
+    }
+    // PRD-99: the first Sedang / Sulit decision pays for compiling the AI; make it now, behind the intro, on a copy of the duel
+    if (S.mode === 'adv' && S.diff && S.diff !== 'mudah' && S.st && S.st.phase === 'turn') {
+      try { var wm = JSON.parse(JSON.stringify(S.st)); wm.active = 1; if (wm.players[1].active) wm.players[1].active.star = 2; E.ai(wm, 'pemula', undefined, undefined, S.diff) } catch (e) {}
     }
     S.view = 0   // owner 2026-12-13: player 1 always sits at the bottom, player 2 at the top; only the live half changes
     store()
@@ -1266,6 +1311,7 @@
     if (act === 'list') return S.mode === 'pvp' ? showStart('mode') : showList()
     if (act === 'resume') return startDuel(S.save.battle.tid, true)
     if (act === 'gym') { var t = trainer(b.getAttribute('data-tid')); if (!t || !unlocked(t)) return; return showVs(t.id) }
+    if (act === 'diff') return pickDiff(b.getAttribute('data-d'))
     if (act === 'start') return startDuel(b.getAttribute('data-tid'), false)
     if (act === 'again') return startDuel(S.tid, false, S.mode)
     if (act === 'quit') { store(); return S.mode === 'pvp' ? (cupPlaying() ? showCup() : showStart('mode')) : showList() }
@@ -1374,7 +1420,7 @@
     var t = trainer(S.tid), lvl = t ? gymLevel(t) : 'pemula'
     if (!S.st || S.st.phase === 'over' || S.st.active !== 1 || S.mode !== 'adv') return after()
     render()
-    var cmd = E.ai(S.st, lvl)
+    var cmd = E.ai(S.st, lvl, undefined, undefined, S.diff || undefined)
     var pre = S.st.phase === 'challenge' || S.st.phase === 'finale' ? thinking(t.name + ' menjawab...') : wait(reduced() ? 120 : 520)
     return pre.then(function () {
       cmd.id = 'a' + (++S.uid); snapActives(); var r = E.apply(S.st, cmd)
@@ -1581,10 +1627,11 @@
     var from = slotCard(ev.p), to = slotCard(1 - ev.p), d = E.def(S.st, ev.card)
     if (!from || !to) { render(); return Promise.resolve() }
     var type = d.type, P = W.VFX && W.VFX.Poke, col = C.TYPE_COLOR[type] || '#FFC53D', arena = $('.gc-arena')
-    var art = from.querySelector('.gk-win img'), big = !!(ev.breakdown && (ev.breakdown.superEff || (ev.breakdown.speed === 2)))
+    var art = from.querySelector('.gk-win img'), tier = E.vfxTier(ev), big = tier === 'big' || tier === 'ko'
     try { if (W.SFXEngine && W.SFXEngine.playMoveByType) W.SFXEngine.playMoveByType(type) } catch (e) {}
     if (ev.glancing) {
-      try { if (P && P.whiff) P.whiff(type, from, to) } catch (e) {}
+      // PRD-99 B: a miss still shows the attack flying, past the target (the small signature, no burst); the old whiff puff is the fallback
+      try { if (P && P.ready && P.ready() && P.signature) P.signature(type, from, to, { miss: true, duration: 300, arena: arena }) || (P.whiff && P.whiff(type, from, to)); else if (P && P.whiff) P.whiff(type, from, to) } catch (e) {}
       // a miss nudges the card toward the target, whichever way the cards face (column on phones, row on wide screens)
       var gf = from.getBoundingClientRect(), gt = to.getBoundingClientRect(), gx = (gt.left + gt.width / 2) - (gf.left + gf.width / 2), gy = (gt.top + gt.height / 2) - (gf.top + gf.height / 2), gl = Math.hypot(gx, gy) || 1
       return anim(from, [{ transform: 'none' }, { transform: 'translate(' + (gx / gl * 16).toFixed(1) + 'px,' + (gy / gl * 16).toFixed(1) + 'px)' }, { transform: 'none' }], 420)
@@ -1975,6 +2022,9 @@
     _pick: function (only) { askPromote(only); return true },
     // test seam (PRD-90 W10): a real duel against one trainer, without walking the list
     _duel: function (tid, mode) { startDuel(tid, false, mode); return !!S.st },
+    // test seam (PRD-99 B): the effect of one attack event on the table, for either side
+    _hit: function (ev) { return hit(ev) },
+    diff: function () { return S.diff },
     // test seam (PRD-92): change the duel state (a condition, a card in hand), then draw it
     _set: function (fn, ask) { fn(S.st); render(); if (ask) after(); return true },
     // test seam (PRD-87 M8t): the Tebak Tipe choice exactly as the overlay builds it
