@@ -487,3 +487,5 @@ read): right edge 1210 px inside paper 1214 px.
   (a) `pickFace()` clears the selection, as `armAcc()` already did for accessories: picking a face from the sheet means
   "place a new one". (b) The face handle picks the least-covering slot of above / below / right / left (star 10000 per px,
   its own face 100, blocks 1), above on a tie.
+- v66.28: `qa-bengkel-accessories` A8 compared canvas px across a reload; CI's camera zoom settled 2 % differently
+  ("w: 55 -> 56.1"). It now compares `s` and the size in cells (px / zoom): 11/11.

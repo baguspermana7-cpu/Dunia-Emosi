@@ -599,3 +599,4 @@ Setiap fase dirilis bila gerbangnya hijau; nomor versi diambil saat rilis.
 - Belum dikerjakan:
   - `GYM_STYLE` belum diubah, jadi dek gym komputer belum memakai kartu baru.
   - Lencana petunjuk di tombol serang belum ada.
+- v66.28: `qa-prd92-tactics` T3 masih mengharapkan 17 kartu di layar dek, padahal sekarang 17 + 13 = 30. Gerbang sudah diperbarui; hasil 33/0.

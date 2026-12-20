@@ -378,12 +378,15 @@ await law('A8', 'save: a reload keeps every field; core rejects bad values (NaN 
   await press('#aksesori'); await sleep(200)
   await page.$eval('#acc-grid button[data-acc="star"]', e => e.click()); await sleep(150)
   await tapAt(2, 2); await sleep(150)
-  const before = await page.evaluate(() => BengkelView.accs())
+  // v66.27: w and h in CELLS (canvas px / zoom). The camera zoom is not a saved field and can settle 2 % differently
+  // after a reload on a slow runner (CI: "w: 55 -> 56.1"), which is not a save defect
+  const cellsOf = () => page.evaluate(() => { const z = JSON.parse(render_game_to_text()).camera.zoom; return BengkelView.accs().map(a => ({ ...a, w: Math.round(a.w / z * 100) / 100, h: Math.round(a.h / z * 100) / 100 })) })
+  const before = await cellsOf()
   need(before.length === 1, 'placed ' + before.length + ' (want 1)')
   await page.reload(); await page.waitForFunction(() => globalThis.render_game_to_text && JSON.parse(render_game_to_text()).active); await sleep(300)
-  const after = await page.evaluate(() => BengkelView.accs())
+  const after = await cellsOf()
   need(after.length === 1, 'after reload: ' + after.length + ' accessories (want 1)')
-  const fields = ['acc', 'w', 'h', 'rot', 'flip', 'z', 'color']
+  const fields = ['acc', 's', 'w', 'h', 'rot', 'flip', 'z', 'color']
   const diffs = []
   for (const f of fields) if (JSON.stringify(before[0][f]) !== JSON.stringify(after[0][f])) diffs.push(f + ': ' + JSON.stringify(before[0][f]) + ' -> ' + JSON.stringify(after[0][f]))
   need(!diffs.length, 'fields changed after reload: ' + diffs.join('; '))

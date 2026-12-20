@@ -251,8 +251,10 @@
     }
     layers.push('radial-gradient(ellipse 72% 54% at ' + sx.toFixed(1) + '% ' + clamp(sy, 0, 40).toFixed(1) + '%,' + rgba(k.c.key, aKey) + ' 0,' + rgba(k.c.key, aKey * 0.32) + ' 42%,' + rgba(k.c.key, 0) + ' 76%)')
     if (!(m === 'open' && g.vis)) layers.push('linear-gradient(180deg,' + rgba(k.c.top, (m === 'forest' ? 0.52 : 0.30) * k.skyA * st) + ' 0,' + rgba(k.c.hor, (m === 'forest' ? 0.36 : 0.20) * k.skyA * st) + ' 40%,' + rgba(k.c.hor, 0) + ' 66%)')
-    var ambA = k.ambA * st * (L.skin === 'duel' && m !== 'open' && m !== 'lava' ? 1 + 0.4 * (1 - day) : 1)   // the Duel Kartu plates glow by themselves: without a stronger night wash night hardly showed (lab dE 2.7-7.8); the classic battle keeps its own wash (55 % night floor)
-    layers.push('linear-gradient(' + rgba(k.c.amb, ambA) + ',' + rgba(k.c.amb, ambA) + ')')
+    var ambA = k.ambA * st * (L.skin === 'duel' && m !== 'open' && m !== 'lava' ? 1 + 0.7 * (1 - day) : 1)   // the Duel Kartu plates glow by themselves: without a stronger night wash night hardly showed (lab dE 2.7-7.8); the classic battle keeps its own wash (55 % night floor)
+    // the flat ambient wash is the bottom-most paint: a background colour, not a 5th gradient layer (PRD-87 M13 budget of 4)
+    var bc = rgba(k.c.amb, ambA)
+    if (bc !== L.cache.c) { L.cache.c = bc; L.l.style.backgroundColor = bc }
     var bi = layers.join(',')
     if (bi !== L.cache.l) { L.cache.l = bi; L.l.style.backgroundImage = bi }
 

@@ -416,3 +416,6 @@ Satu rilis per fase, rilis kecil, token cache `?v=` dinaikkan di semua skrip (at
 - Belum dikerjakan:
   - Legenda Mengamuk, Pokemon Run, dan pemilih jam.
   - `arena-light.js` berukuran 21,6 KB, di atas batas PRD 14 KB.
+- v66.28 (CI v66.27 gagal di 2 shard):
+  - L16 water2_m dE 6,9: lapisan malam plat Duel dinaikkan menjadi 1,7 kali. Hasilnya L16 lulus 3 kali berturut-turut, L8 dan L5 tetap lulus.
+  - `qa-prd87` M13 "al-l 5bg", padahal anggarannya 4 lapisan: cahaya ambien datar kini memakai `background-color`, bukan lapisan gradien ke-5. Paling banyak 4 lapisan per bingkai, dan `qa-prd87` 130/0.

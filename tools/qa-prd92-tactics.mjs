@@ -84,7 +84,8 @@ try {
       r.querySelectorAll('.gc-bar h2, .gc-btn, .gc-tsel b, .gc-tsel small, .gk-n, .gc-deck-msg, .gc-deck-pts, .gc-deck-n').forEach(e => { if (e.offsetWidth && e.scrollWidth > e.clientWidth + 1) bad.push('cut ' + e.className + ' "' + e.textContent.slice(0, 18) + '"') })
       const sc = r.querySelector('.gc-screen'); if (sc.scrollWidth > sc.clientWidth + 1) bad.push('sideways ' + sc.scrollWidth)
       return { tiles: r.querySelectorAll('.gc-dk-tile').length, bad, text: r.innerText } })
-    ok(d.tiles === 17 && !d.bad.length && !(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u).test(d.text), `T3 ${w}x${h} deck screen: ${d.tiles} cards, problems ${JSON.stringify(d.bad.slice(0, 4))}, emoji ${(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u).test(d.text)}`)
+    // v66.27 PRD-100: 13 tactic cards joined the 17 on the deck screen
+    ok(d.tiles === 17 + 13 && !d.bad.length && !(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u).test(d.text), `T3 ${w}x${h} deck screen: ${d.tiles} cards, problems ${JSON.stringify(d.bad.slice(0, 4))}, emoji ${(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u).test(d.text)}`)
     // T1 + T2 sealed card
     await p.evaluate(() => document.querySelector('#gc-root [data-act="deck-back"]').click()); await sleep(300)
     await myTurn(p)
