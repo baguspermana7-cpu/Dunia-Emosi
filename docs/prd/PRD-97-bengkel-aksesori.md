@@ -391,3 +391,31 @@ hanya muncul setelah sentuhan yang hilang.
 
 Merah pada v66.18: 1/4 (S1 3 ketukan = 0 balok, S2 = 0, S3 = 0). Hijau sesudah perbaikan: 4/4. 10 gate Bengkel lain
 tetap hijau.
+
+## 10. Hasil v66.20 (2026-12-20): fase 4, karakter memainkan yang dipegang, plus suara
+
+- `games/data/bengkel-acc-behaviours.js` (baru): satu perilaku per `act`.
+  - `strum`: gitar, satu petikan tiap .3 s, tangan leher diam.
+  - `sing`: mikrofon diarahkan ke mulut, berjarak .35 sel.
+  - `drum`: dua tangan bergantian, ujung stik tepat di kepala drum.
+  - Lainnya: `blow`, `strike`, `keys`, `wave`, `hold`.
+  - Reduced motion: amplitudo 30 %, tempo 60 %. Gerak tetap ada.
+- `games/bengkel-balok.js`:
+  - `perform()` menghitung pose tiap aksesori yang dipegang dari jam yang sama dengan animasi tubuh.
+  - Tidak ada yang dimainkan selama alat Aksesori dipegang.
+- **Suara** (permintaan owner: "petik gitar, suara drum, jangan di level mengganggu dan tidak terus-terusan"):
+  - `games/data/bengkel-acc-sfx.js` (baru): sintesis Web Audio, tanpa file audio. Master level 0,10. Tiap nada
+    ≤ 350 ms, attack ≥ 5 ms.
+  - Jeda minimum per alat: petik 280 ms, drum 210 ms.
+  - Batas: 4 s main, lalu 12 s diam. Paling banyak 2 suara per detik untuk semua alat. Ikut tombol suara.
+  - Satu peristiwa per pukulan animasi, jadi suara jatuh tepat di pukulan.
+- **Perbaikan selama kerja:**
+  - `render()` di dalam tick `live()` memulai rantai animasi kedua tiap frame sampai halaman macet (gate pertama
+    timeout di semua hukum). `live()` kini dijadwalkan lewat microtask, sesudah tick memasang `liveRaf`.
+  - Gitar ditambah drum memenuhi batas lama 4/detik (17 suara dalam 4 s). Dirasa terlalu ramai, jadi batas turun ke
+    2/detik dan sesi main jadi 4 s.
+- **Gate** `tools/qa-bengkel-play.mjs` (terpasang): D1-D5, E1, E2, F1.
+  - D1-D3: petikan .3 s; mikrofon 0,0° dan .350 sel; drum r −1,000, ujung stik 0,00 px.
+  - D4: reduced motion 30 %.
+  - E1: median frame 1,30 ms untuk 3 karakter.
+  - F1: suara nyala 8 dalam 4 s, mati 0, alat Aksesori 0.

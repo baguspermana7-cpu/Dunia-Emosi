@@ -108,11 +108,12 @@ await law('C2', 'hands: microphone 1, guitar 2, drum 2; a tower without a face h
 await law('C3', 'follows: during a drag the hand is on the moved grip; after Menara moves the tower the hand still holds, one cell over', async () => {
   await seed([acc('mic', 1, 1, .9, 0)])
   const r = await page.$eval('#world', e => e.getBoundingClientRect().toJSON()), z = (await S()).camera.zoom
+  // the accessory tool, nothing armed: menu, Accessories Library, close. The grip at rest is read in the same tool:
+  // outside it the character plays (v66.20 phase 4) and the microphone is posed to the mouth
+  const tap = async sel => { const b = await page.$eval(sel, e => { e.scrollIntoView({ block: 'nearest' }); const q = e.getBoundingClientRect(); return [q.left + q.width / 2, q.top + q.height / 2] }); await page.touchscreen.tap(...b); await sleep(150) }
+  await tap('#main-menu'); await tap('#aksesori'); await tap('#acc-close'); await sleep(300)
   const before = (await hands())[0].find(hand => hand.target)
   need(before, 'nothing held at the start')
-  // the accessory tool, nothing armed: menu, Accessories Library, close
-  const tap = async sel => { const b = await page.$eval(sel, e => { e.scrollIntoView({ block: 'nearest' }); const q = e.getBoundingClientRect(); return [q.left + q.width / 2, q.top + q.height / 2] }); await page.touchscreen.tap(...b); await sleep(150) }
-  await tap('#main-menu'); await tap('#aksesori'); await tap('#acc-close')
   const [a] = await page.evaluate(() => BengkelView.accs())
   const x0 = r.left + a.x, y0 = r.top + a.y
   await page.touchscreen.touchStart(x0, y0)
@@ -123,9 +124,9 @@ await law('C3', 'follows: during a drag the hand is on the moved grip; after Men
   need(during, 'nothing held during the drag')
   need(Math.abs(during.target[0] - before.target[0] - 12) <= 1.5 && Math.abs(during.target[1] - before.target[1] - 18) <= 1.5, 'grip moved by ' + (during.target[0] - before.target[0]).toFixed(1) + ', ' + (during.target[1] - before.target[1]).toFixed(1) + ' (finger 12, 18)')
   need(dist(during.hand, during.target) <= 2, 'during the drag the hand is ' + dist(during.hand, during.target).toFixed(1) + ' px from the grip')
+  // Menara: the whole tower one cell right. Both reads are in Menara, where the character plays (v66.20)
+  await tap('#menara'); await sleep(300)
   const dropped = (await hands())[0].find(hand => hand.target)
-  // Menara: the whole tower one cell right
-  await tap('#menara')
   const camera = (await S()).camera, cell = ([x, y]) => [r.left + camera.x + (x + .5) * z, r.top + camera.y + (y + .5) * z]
   const [ax, ay] = cell([0, 1]), [bx, by] = cell([1, 1])
   await page.touchscreen.touchStart(ax, ay)

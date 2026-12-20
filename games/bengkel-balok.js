@@ -28,6 +28,8 @@
   // PRD-62 section 11: pattern for the next block; living characters (a block group that carries a face)
   const PATTERNS = ['polos', 'garis', 'bintik', 'pelangi', 'kilau']
   let pattern = 0, living = [], alive = new Set(), hops = new WeakMap(), gaze = null, liveRaf = 0
+  const posed = new Map(), performs = new Map(), performView = new Map()   // PRD-97 phase 4: held accessories at play, this frame
+  let clockPin = null   // test seam: a fixed animation clock (ms)
   // PRD-82: face tool state. selectedFace is a stamp object (stamps are replaced, never edited, so it is re-found after every edit)
   let selectedFace = null, pendingFace = null, mixParts = { eye: 'round', mouth: 'smile', brow: 'raised', topper: 'none', cheek: 'blush' }
   let fx = [], settle = null, fall = null, lastFall = null, towerChip = null, tween = null, handleKey = ''
@@ -923,15 +925,16 @@
     const cx = camera.x + (body.x0 + body.x1) / 2 * z, foot = camera.y + body.y1 * z
     const face = body.faces[0], joints = limbs(body), armY = camera.y + joints.armAt * z, swing = calmly ? .2 : Math.sin(now / 380 + body.x0) * .35
     const skin = color(body.hue, body.brightness + 4)
+    const roots = [0, 1].map(i => [camera.x + joints.shoulders[i][0] * z + (i ? -1 : 1) * z * .05, armY])
+    const bob = perform(body, roots, z, now)
     ctx.save()
-    ctx.translate(0, lift)
+    ctx.translate(0, lift + bob * z)
     const sway = swayOf(body, now)   // a tall tower sways, about its feet
     ctx.translate(cx, foot); ctx.transform(1, 0, sway, 1, 0, 0); ctx.translate(-cx, -foot)
     ctx.lineCap = 'round'; ctx.strokeStyle = INK; ctx.lineWidth = Math.max(2, z * .09)
     // PRD-97 phase 3: a hand that holds an accessory reaches its grip with a two-part arm. Order: blocks, then the
     // holding arm (in front of the chest, else a guitar held across the body shows floating hands), then the held
     // accessory, then the hand (the grip covers the handle). Free arms stay behind the body.
-    const roots = [0, 1].map(i => [camera.x + joints.shoulders[i][0] * z + (i ? -1 : 1) * z * .05, armY])
     const holds = holdsOf(body, roots, z), late = [], seen = []
     for (const side of [-1, 1]) {   // legs first, so the body covers their tops
       const lx = camera.x + joints.feet[side < 0 ? 0 : 1][0] * z
@@ -962,13 +965,19 @@
     ctx.lineJoin = 'round'
     for (const [root, elbow, hand] of late) { ctx.beginPath(); ctx.moveTo(...root); ctx.lineTo(...elbow); ctx.lineTo(...hand); ctx.stroke() }
     drawStamps(ctx, body.stamps.filter(stamp => carried.has(stamp) && !skip.has(stamp)), camera)
+    const sticks = sticksOf(holds, z)
+    ctx.save(); ctx.strokeStyle = '#8a5a2b'; ctx.lineWidth = Math.max(2, z * .07)
+    for (const [[hx, hy], [tx, ty]] of sticks) { ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(tx, ty); ctx.stroke(); ctx.fillStyle = '#c98b4b'; ctx.beginPath(); ctx.arc(tx, ty, z * .055, 0, Math.PI * 2); ctx.fill() }
+    ctx.restore()
+    performView.set(face, [...new Set(holds.filter(Boolean).map(hold => hold.stamp))].filter(stamp => performs.has(stamp)).map(stamp => performInfo(stamp, face, z, sticks)))
     for (const [, , [hx, hy]] of late) { ctx.fillStyle = skin; ctx.beginPath(); ctx.arc(hx, hy, z * .1, 0, Math.PI * 2); ctx.fill(); ctx.stroke() }   // over the accessory
     ctx.restore()
   }
   // characters and shimmer blocks need frames all the time (about 30 a second), but only while they exist and are seen
+  const liveNeed = () => !document.hidden && ((!reduced() && (guiding || living.length > 0 || state.stamps.some(stamp => stamp.pattern === 4))) || performs.size > 0)
   function live() {
-    const need = !reduced() && !document.hidden && (guiding || living.length > 0 || state.stamps.some(stamp => stamp.pattern === 4))
-    if (need && !liveRaf) { let last = 0; const tick = time => { liveRaf = 0; if (time - last > 30) { last = time; if (!raf) render() } liveRaf = requestAnimationFrame(tick) }; liveRaf = requestAnimationFrame(tick) }
+    const need = liveNeed()
+    if (need && !liveRaf) { let last = 0; const tick = time => { liveRaf = 0; if (!liveNeed()) return; if (time - last > 30) { last = time; if (!raf) render() } liveRaf = requestAnimationFrame(tick) }; liveRaf = requestAnimationFrame(tick) }
     if (!need && liveRaf) { cancelAnimationFrame(liveRaf); liveRaf = 0 }
   }
   document.addEventListener('visibilitychange', () => live())
@@ -2285,11 +2294,12 @@
     } else { g.setLineDash([6, 4]); g.strokeStyle = darker(color); g.strokeRect(-w / 2, -h / 2, w, h); g.setLineDash([]) }   // an item this page does not know yet: kept and shown as a box
   }
   function drawAcc(g, stamp, x, y, z) {   // x, y: the anchor cell's top-left corner in canvas px
-    let cx = x + (.5 + stamp.ox) * z, cy = y + (.5 + stamp.oy) * z
+    const v = posed.get(stamp) || stamp   // PRD-97 phase 4: an accessory at play is drawn where its behaviour holds it
+    let cx = x + (.5 + v.ox) * z, cy = y + (.5 + v.oy) * z
     const drag = gesture?.accDrag
     if (drag?.stamp === stamp) { cx += drag.ox; cy += drag.oy }
     g.save()
-    g.translate(cx, cy); g.rotate(stamp.rot * Math.PI / 180); if (stamp.flip) g.scale(-1, 1)
+    g.translate(cx, cy); g.rotate(v.rot * Math.PI / 180); if (v.flip) g.scale(-1, 1)
     const size = accSize(stamp)
     paintAcc(g, accLib()?.get(stamp.acc), size.w * z, size.h * z, stamp.color, z)
     g.restore()
@@ -2416,11 +2426,13 @@
   const ARM = .42, STRETCH = 2.2, GRAB_MS = 220
   const handView = new Map()   // face stamp -> the hands drawn last frame (test seam)
   const grabs = new WeakMap()  // face stamp -> [left, right] { on, t, at }: a hand eases between swing and grip
-  function gripPoint(stamp, g, z) {   // a grip (item box -.5..5) in canvas px: flip, size, turn, then the centre
-    const c = accCentre(stamp), size = accSize(stamp), a = stamp.rot * Math.PI / 180, drag = gesture?.accDrag
-    const cx = c.x + (drag?.stamp === stamp ? drag.ox : 0), cy = c.y + (drag?.stamp === stamp ? drag.oy : 0)
-    const lx = g[0] * size.w * z * (stamp.flip ? -1 : 1), ly = g[1] * size.h * z
-    return [cx + lx * Math.cos(a) - ly * Math.sin(a), cy + lx * Math.sin(a) + ly * Math.cos(a)]
+  function gripCells(v, g) {   // a point of the item box (-.5..5) in cells: flip, size, turn, then the centre
+    const size = accSize(v), a = v.rot * Math.PI / 180, lx = g[0] * size.w * (v.flip ? -1 : 1), ly = g[1] * size.h
+    return [v.x + .5 + v.ox + lx * Math.cos(a) - ly * Math.sin(a), v.y + .5 + v.oy + lx * Math.sin(a) + ly * Math.cos(a)]
+  }
+  function gripPoint(stamp, g, z) {   // the same in canvas px, on the posed copy, with a drag in progress
+    const c = gripCells(posed.get(stamp) || stamp, g), drag = gesture?.accDrag
+    return [camera.x + c[0] * z + (drag?.stamp === stamp ? drag.ox : 0), camera.y + c[1] * z + (drag?.stamp === stamp ? drag.oy : 0)]
   }
   // which accessory each hand holds: the front one first; a two-grip item needs both hands, grips matched to the
   // shoulders by the shorter total reach; a one-grip item takes the nearer free hand
@@ -2430,7 +2442,7 @@
     for (const stamp of accOrder(body.stamps).reverse()) {
       const hold = accLib()?.get(stamp.acc)?.hold
       if (!hold?.grips?.length) continue
-      const pts = hold.grips.map(g => gripPoint(stamp, g, z))
+      const pts = hold.grips.map((g, i) => gripPoint(stamp, playGrip(stamp, g, i), z))
       if (pts.length > 1) {
         if (!free[0] || !free[1]) continue
         const swap = far(0, pts[1]) + far(1, pts[0]) < far(0, pts[0]) + far(1, pts[1]), order = swap ? [1, 0] : [0, 1]
@@ -2462,6 +2474,95 @@
     if (on) { cur.at = hold.at; return { at: hold.at, k: ease(k) } }
     return k < 1 && cur.at ? { at: cur.at, k: 1 - ease(k) } : null
   }
+  // ---- PRD-97 phase 4: behaviours ---------------------------------------------------------------------------------
+  // One clock per character (t, seconds; offset by its place so two characters do not move in lockstep). Order each
+  // frame: behaviour -> posed copy of the accessory (rigid: turn, move; never stretched) -> grips -> arms -> drawing.
+  // While the Aksesori tool is in hand nothing plays: the child edits where things really are.
+  const STICK = .3, LIFT = .22   // drum: stick length and lift in the drum's own box
+  function perform(body, roots, z, now) {
+    for (const stamp of body.stamps) { posed.delete(stamp); performs.delete(stamp) }
+    const B = globalThis.BengkelAccBehaviours, face = body.faces[0]
+    if (!B || tool === 'accessory') return 0
+    const t = (clockPin ?? now) / 1000 + body.x0 * .37, o = reduced() ? { amp: .3, tempo: .6 } : { amp: 1, tempo: 1 }
+    let bob = 0
+    for (const hold of holdsOf(body, roots, z)) {
+      if (!hold || performs.has(hold.stamp)) continue
+      const item = accLib().get(hold.stamp.acc), out = B.get(hold.act)(t, o) || {}
+      performs.set(hold.stamp, out)
+      posed.set(hold.stamp, poseOf(hold.stamp, item, out, face))
+      bob = Math.min(bob, out.body?.bob || 0)
+      if (out.talk) talk.set(face, (clockPin ?? now) + 200)
+      if (clockPin === null) beatSfx(hold, t, o.tempo, now)
+    }
+    // after this frame, not inside it: render() runs inside live()'s tick while liveRaf is 0, and a live() call here
+    // started a second animation chain each frame (they doubled until the page hung)
+    if (performs.size && !liveRaf) queueMicrotask(live)
+    return bob
+  }
+  // Owner 2026-12-20: soft guitar plucks, drum taps etc. while a character plays, "not annoying, not non-stop". One
+  // event per stroke of the animation (the same clock, so the sound lands on the stroke); data/bengkel-acc-sfx.js
+  // decides what is actually heard (quiet, gaps per instrument, 4 s of play then 12 s of rest, at most 2 a second)
+  const BEATS = { strum: 1 / .3, drum: 4.8, keys: 3, strike: 1, sing: .8, blow: .8 }, beats = new WeakMap()
+  function beatSfx(hold, t, tempo, now) {
+    const sfx = globalThis.BengkelAccSfx, rate = BEATS[hold.act]
+    if (!sfx || !rate) return
+    const beat = Math.floor(t * rate * tempo), last = beats.get(hold.stamp)
+    beats.set(hold.stamp, beat)
+    if (last === undefined || beat === last) return   // the first frame only sets the count: no sound on a reload
+    sfx.setEnabled(!muted())
+    if (muted() || !globalThis.AudioContext) return
+    audio ||= new AudioContext()
+    sfx.setContext(audio)
+    sfx.hit(hold.act, { side: beat % 2, strength: .7, now })
+  }
+  const mouthOf = face => [face.x + .5 * (face.scale || 1), face.y + .72 * (face.scale || 1)]   // cells
+  function poseOf(stamp, item, out, face) {
+    let ox = stamp.ox, oy = stamp.oy, rot = stamp.rot
+    if (out.aim && item.hold.aim) {   // the aim point to the mouth, gap cells away, along the line from the mouth to where the child put it
+      const size = accSize(stamp), m = mouthOf(face), cx = stamp.x + .5 + ox - m[0], cy = stamp.y + .5 + oy - m[1], d = Math.hypot(cx, cy) || 1, u = [cx / d, cy / d]
+      const al = [item.hold.aim[0] * size.w * (stamp.flip ? -1 : 1), item.hold.aim[1] * size.h], r = Math.hypot(al[0], al[1])
+      const c = [m[0] + u[0] * (out.aim.gap + r), m[1] + u[1] * (out.aim.gap + r)]
+      rot = (Math.atan2(-u[1], -u[0]) - Math.atan2(al[1], al[0])) * 180 / Math.PI
+      ox = c[0] - stamp.x - .5; oy = c[1] - stamp.y - .5
+    }
+    if (out.pose) {
+      const d = out.pose.rot || 0, g = item.hold.grips[out.pose.about]
+      if (d && g) {   // turned about a hand: the hand stays, the rest swings round it
+        const at = gripCells({ ...stamp, ox, oy, rot }, g), a = d * Math.PI / 180, cx = stamp.x + .5 + ox - at[0], cy = stamp.y + .5 + oy - at[1]
+        ox = at[0] + cx * Math.cos(a) - cy * Math.sin(a) - stamp.x - .5
+        oy = at[1] + cx * Math.sin(a) + cy * Math.cos(a) - stamp.y - .5
+      }
+      rot += d; oy += out.pose.dy || 0
+    }
+    return { ...stamp, ox, oy, rot: ((rot % 360) + 360) % 360 }
+  }
+  function playGrip(stamp, g, i) {   // a grip moved by the behaviour, in the item box
+    const out = performs.get(stamp)
+    if (!out) return g
+    if (out.strike) { const side = g[0] < 0 ? -1 : 1; return [g[0] + side * .08, g[1] - STICK - (out.strike[i] || 0) * LIFT] }   // the hand at the top of its stick
+    const d = out.grip?.[i]
+    return d ? [g[0] + d[0], g[1] + d[1]] : g
+  }
+  function sticksOf(holds, z) {   // drum sticks: from the hand to the tip; the tip is on the head when the stick is down
+    const list = []
+    for (const hold of holds) {
+      const out = hold && performs.get(hold.stamp)
+      if (!out?.strike) continue
+      const g = accLib().get(hold.stamp.acc).hold.grips[hold.grip]
+      list.push([hold.at, gripPoint(hold.stamp, [g[0], g[1] - (out.strike[hold.grip] || 0) * LIFT], z)])
+    }
+    return list
+  }
+  function performInfo(stamp, face, z, sticks) {   // test seam: what is played, where (canvas px)
+    const v = posed.get(stamp), item = accLib().get(stamp.acc), m = mouthOf(face), round = q => q.map(n => Math.round(n * 10) / 10)
+    return { acc: stamp.acc, act: item.hold.act, rot: Math.round(v.rot * 100) / 100, centre: round(gripCells(v, [0, 0]).map((n, k) => (k ? camera.y : camera.x) + n * z)),
+      aim: item.hold.aim ? round(gripCells(v, item.hold.aim).map((n, k) => (k ? camera.y : camera.x) + n * z)) : null,
+      mouth: round([camera.x + m[0] * z, camera.y + m[1] * z]), w: Math.round(accSize(v).w * z * 100) / 100, h: Math.round(accSize(v).h * z * 100) / 100,
+      sticks: sticks.map(([a, b]) => [round(a), round(b)]),
+      strikes: (item.hold.act === 'drum' ? item.hold.grips : []).map(g => round(gripCells(v, g).map((n, k) => (k ? camera.y : camera.x) + n * z))) }
+  }
+  function performsView() { return living.map(body => performView.get(body.faces[0]) || []) }
+  function clock(ms) { clockPin = ms === null || ms === undefined ? null : Number(ms); render(); return clockPin }
   function handsView() {   // test seam: per living character, its two hands in canvas px
     return living.map(body => (handView.get(body.faces[0]) || []).map(h => ({ ...h, shoulder: h.shoulder.map(v => Math.round(v * 10) / 10), elbow: h.elbow && h.elbow.map(v => Math.round(v * 10) / 10), hand: h.hand.map(v => Math.round(v * 10) / 10), target: h.target && h.target.map(v => Math.round(v * 10) / 10) })))
   }
@@ -3398,7 +3499,7 @@
 
   globalThis.BengkelView = {   // PRD-88 test seams (N27 limbs, N33 counting, N34 shapes; 88a: color, paint for N1-N3)
     bgm: () => bgm ? { ...bgm.state(), on: bgmOn } : null,   // v66.14 PRD-96
-    accs: accView, accColor, hands: handsView, accPatch,   // v66.17 PRD-97
+    accs: accView, accColor, hands: handsView, accPatch, performs: performsView, clock,   // v66.17 PRD-97
     color, paint, sliderHue, notice,
     limbs: () => living.map(body => ({ ...limbs(body), cells: body.cells.map(cell => [cell.x, cell.y]) })),
     counting: () => counting && { n: counting.n, shown: Math.min(counting.n, Math.floor((performance.now() - counting.t) / counting.step) + 1), said: counting.said },
