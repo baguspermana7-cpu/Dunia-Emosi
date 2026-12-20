@@ -9,6 +9,8 @@
 // L5 Pesta musik: the theme dips under the party tune and comes back after it
 // L6 a hidden tab pauses it
 // L7 both files are served (200, or 304 from the cache) and small (< 400 kB); 0 page errors
+// L8 a strict device (iPad/iPhone Safari, an Android app WebView): play() works only inside a tap and unlocks that one
+//    player, and audio.volume is read-only. The music still starts on the first tap, sounds at 20-30 %, and song 2 follows
 let puppeteer
 try { puppeteer = (await import('puppeteer')).default } catch { puppeteer = (await import('/home/baguspermana7/rz-work/node_modules/puppeteer/lib/esm/puppeteer/puppeteer.js')).default }
 
@@ -125,6 +127,38 @@ await law('L7', 'both files served and small; 0 page errors', async () => {
   need(sizes.every(n => n < 400000), 'sizes ' + sizes)
   need(!errors.length, errors.slice(0, 3).join(' | '))
   return 'served ' + JSON.stringify([...files]) + ', ' + sizes.map(n => Math.round(n / 1024) + ' kB').join(' + ') + ', 0 errors'
+})
+
+await law('L8', 'strict device (play only inside a tap, per player; volume read-only): music on the first tap at 20-30 %, song 2 follows', async () => {
+  const strict = await browser.newPage()
+  const errs = []
+  strict.on('pageerror', error => errs.push(error.message))
+  await strict.evaluateOnNewDocument(() => {
+    // the WebKit / WebView rule: a media element may start only in a tap's own handler; once started it stays allowed
+    const real = HTMLMediaElement.prototype.play, allowed = new WeakSet()
+    HTMLMediaElement.prototype.play = function () {
+      const e = window.event, tap = e && ['pointerup', 'touchend', 'click', 'keydown', 'mouseup'].includes(e.type)
+      if (!tap && !allowed.has(this)) return Promise.reject(new DOMException('no gesture', 'NotAllowedError'))
+      allowed.add(this)
+      return real.call(this)
+    }
+    Object.defineProperty(HTMLMediaElement.prototype, 'volume', { configurable: true, get() { return 1 }, set() {} })   // iOS: always 1
+  })
+  await strict.setViewport({ width: 1000, height: 657, hasTouch: true })
+  await strict.goto(url)
+  await strict.evaluate(() => { localStorage.clear(); localStorage.setItem('dunia-players', JSON.stringify([{ animal: 'qa-alpha' }])); localStorage.setItem('dunia-active-slot', '[0]') })
+  await strict.goto(url)
+  await strict.waitForFunction(() => globalThis.render_game_to_text && JSON.parse(render_game_to_text()).active); await sleep(300)
+  const r = await strict.$eval('#world', element => element.getBoundingClientRect().toJSON())
+  await strict.touchscreen.tap(r.left + r.width * .8, r.top + r.height * .2)
+  const read = () => strict.evaluate(() => globalThis.BengkelView?.bgm?.() ?? null)
+  const wait = async (test, ms, what) => { const end = Date.now() + ms; let last; while (Date.now() < end) { last = await read(); if (last && test(last)) return last; await sleep(100) } throw new Error(what + ' within ' + ms + ' ms; last ' + JSON.stringify(last)) }
+  const one = await wait(b => b.playing && b.out >= .2, 3000, 'no music after the first tap')
+  need(one.out <= .3 && one.src === 'bengkel-tema-1.mp3', 'first song ' + JSON.stringify(one))
+  const two = await wait(b => b.playing && b.src === 'bengkel-tema-2.mp3' && b.out >= .2, 26000, 'song 2 did not follow on a strict device')
+  need(two.out <= .3 && !errs.length, 'song 2 ' + JSON.stringify(two) + ' errors ' + errs.slice(0, 2).join(' | '))
+  await strict.close()
+  return 'song 1 heard at ' + Math.round(one.out * 100) + ' %, then song 2 at ' + Math.round(two.out * 100) + ' %, 0 page errors'
 })
 
 await browser.close()

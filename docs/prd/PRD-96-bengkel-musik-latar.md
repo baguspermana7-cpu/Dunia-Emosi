@@ -103,3 +103,28 @@ Hukum N39c: di 390x844, 844x390 dan 800x1280 dibuat menara 3 berlabel dan satu l
 - 0 galat halaman.
 - Screenshot 390x844 dan 844x390 sudah dilihat.
 - Pegangan boleh menutupi sebagian balok selama sebuah label terpilih, sama seperti pegangan Wajah.
+
+### v66.16: musik juga berbunyi di iPad/iPhone dan aplikasi Android
+
+Owner 2026-12-20: "Background music bengkel balok belum ada?"
+
+Di Chrome desktop, situs live memutar musik setelah ketukan pertama, baik halaman dibuka langsung maupun lewat beranda
+(service worker): lagu 1 pada 25 %, berkas 206. Celahnya ada di pemutar bersama `games/dunia-music.js`:
+- `play()` dipanggil dari pengatur waktu 100 ms, bukan di dalam ketukan. Safari iPad/iPhone dan WebView aplikasi Android
+  hanya mengizinkan pemutar mulai di dalam penanganan ketukan itu sendiri, dan menolaknya tanpa galat.
+- iOS mengunci `audio.volume` di 1, jadi 25 % tidak akan berlaku di sana.
+
+Perbaikan:
+- Setiap ketukan (`pointerup`, `touchend`, `click`, `keydown`) memulai lagu yang diinginkan di dalam ketukan itu.
+- Pemutar kedua dipancing tanpa suara, supaya pergantian lagu nanti boleh dimulai dari pengatur waktu.
+- Bila volume elemen terkunci, level lewat Web Audio gain node.
+- `state().out` = level yang benar-benar diterapkan.
+
+Hukum L8 (`tools/qa-bengkel-bgm.mjs`) meniru perangkat ketat: `play()` hanya boleh di dalam ketukan (per pemutar), dan
+`volume` selalu 1.
+- Kode lama merah: `playing:false` padahal `vol 0.25`, persis gejala "belum ada musik".
+- Kode baru hijau: lagu 1 terdengar 20 %, lalu lagu 2 25 %, 0 galat.
+- Mutasi, gain node dimatikan: merah, `out:1`, yaitu musik 100 %.
+
+Mojo Swoptops (pengguna lain pemutar ini), mode normal dan ketat: lagu tema 54 %, lagu film diam, 0 galat.
+Yang belum bisa dibuktikan: perangkat iOS sungguhan tidak ada di sini. Buktinya adalah tiruan aturan WebKit di atas.
