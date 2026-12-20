@@ -352,3 +352,12 @@ Fase 4: tingkat 4 semua keluarga, alat "Pisah di sini", penyetelan angka adaptif
 1. Fase 1 seperti di bagian 7, atau mulai dari keluarga lain (misal Puluhan lebih dulu)?
 2. Batas atas bilangan: usulan 10 untuk usia 4-5 dan 30 untuk 6-8. Setuju?
 3. Boleh Tantangan memakai kertas sendiri (fase 2), atau harus selalu di karya yang sedang dibuka?
+
+## Results, phase 1 (v66.23)
+Built: `games/data/bengkel-tantangan.js` (generator, checker, adaptive level), `games/data/bengkel-tantangan-ui.js`
+(card above the paper, built on the first Tantangan press), learning-log domain `bengkel`. Gates
+`tools/qa-prd103-tantangan-logika.mjs` (H1-H4: 1,000 seeds per family and level all solvable; checker fixtures;
+adaptive rule over 10,000 simulated children; damaged saves start fresh) and `tools/qa-prd103-tantangan-main.mjs`
+(H5-H11: real-tap play per family at 390x844 / 1000x657 / 2000x1314, hints in order, 48 px, no violet/navy/hover lift,
+learning log, 0 errors). Not built yet (phase 2): hint 4 (full answer), the 5-card session prompt, the Peta, the
+challenge paper, the parent panel, level 4.

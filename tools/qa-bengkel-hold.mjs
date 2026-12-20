@@ -157,7 +157,7 @@ await law('C4', 'look: the hand is drawn over the accessory (skin on the grip pi
 })
 
 // ---- C5 arms in front ---------------------------------------------------------------------------------------------
-await law('C5', 'arms in front: a drum held across the body, the middle of each upper arm is ink over the body (behind the body it would be block colour)', async () => {
+await law('C5', 'arms in front: a drum held across the body, the middle of each upper arm shows the arm fill over the body (behind the body it would be block colour)', async () => {
   await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }])
   await seed([acc('drum', 0, 2, .5, .1, { s: 1.2 })])
   const held = (await hands())[0].filter(hand => hand.target)
@@ -167,8 +167,18 @@ await law('C5', 'arms in front: a drum held across the body, the middle of each 
     // the middle of the upper arm: over the body, clear of the face and the drum
     const p = [hand.shoulder[0] + (hand.elbow[0] - hand.shoulder[0]) * .5, hand.shoulder[1] + (hand.elbow[1] - hand.shoulder[1]) * .5]
     const px = await page.evaluate(([x, y]) => { const c = document.getElementById('world'), r = c.getBoundingClientRect(), k = c.width / r.width; return [...c.getContext('2d').getImageData(Math.round(x * k), Math.round(y * k), 1, 1).data].slice(0, 3) }, p)
-    need(Math.max(...px) < 90, hand.side + ' upper arm at ' + p.map(v => v.toFixed(0)).join(',') + ' is ' + px.join(',') + ' (not ink: the arm is hidden behind the body)')
-    out.push(hand.side + ' ' + px.join(','))
+    // v66.23: an arm is filled in a darker shade of its block, so "in front" = the pixel is the arm's own fill, which
+    // differs from the block colour it would show if hidden behind the body
+    const want = await page.evaluate(side => {
+      const fill = (BengkelView.limbShapes()[0] || []).find(l => l.kind === 'arm' && l.side === side && l.held)?.fill
+      if (!fill) return null
+      const g = document.createElement('canvas').getContext('2d'); g.fillStyle = fill; g.fillRect(0, 0, 1, 1)
+      return [...g.getImageData(0, 0, 1, 1).data].slice(0, 3)
+    }, hand.side)
+    need(want, hand.side + ' held arm has no limb shape')
+    const off = Math.max(...px.map((v, i) => Math.abs(v - want[i])))
+    need(off <= 12, hand.side + ' upper arm at ' + p.map(v => v.toFixed(0)).join(',') + ' is ' + px.join(',') + ', arm fill ' + want.join(',') + ' (the arm is hidden behind the body)')
+    out.push(hand.side + ' ' + px.join(',') + ' = fill ' + want.join(','))
   }
   await page.emulateMediaFeatures([])
   return 'upper-arm pixels ' + out.join('; ')

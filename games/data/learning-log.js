@@ -98,12 +98,13 @@
     besar: 'Huruf besar dan kecil', // PRD-58 C9: skill 'besar-kecil' (label() reads the part before '-')
     num100: 'Bilangan sampai 100', tensones: 'Nilai tempat', // PRD-58 C1/C2
     suku: 'Suku kata', kalimat: 'Membaca kalimat', // PRD-63 63C C6/C7: skills 'suku-kata', 'kalimat'; emosi falls back to DOMAIN
-    uang: 'Menghitung uang', ukur: 'Mengukur dan membandingkan' // PRD-63 63C: C4 / C5 (kind 'uang-jumlah', 'ukur-berat' ...)
+    uang: 'Menghitung uang', ukur: 'Mengukur dan membandingkan', // PRD-63 63C: C4 / C5 (kind 'uang-jumlah', 'ukur-berat' ...)
+    gabung: 'Menggabung bilangan', balok: 'Menyusun bentuk dari balok' // PRD-103: Bengkel Balok Tantangan ('hitung-1' reads 'Berhitung')
   }
   var DOMAIN = {
     matematika: 'Matematika', islam: 'Pengetahuan Islam', arab: 'Huruf Arab', umum: 'Pengetahuan umum',
     logika: 'Logika', bahasa: 'Bahasa', inggris: 'Bahasa Inggris', bentuk: 'Bentuk', emosi: 'Mengenal perasaan',
-    uang: 'Uang', ukur: 'Pengukuran'
+    uang: 'Uang', ukur: 'Pengukuran', bengkel: 'Bengkel Balok'   // PRD-103 (not 'matematika': it must not move the Math quiz level)
   }
   function label (skill, domain) {
     var head = String(skill || '').split('-')[0]

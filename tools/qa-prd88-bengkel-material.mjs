@@ -953,7 +953,7 @@ await law('N9t', 'tray without holes: the pot rack fills the rest of the tray li
 })
 
 // ---- PRD-88 88e: the Karya sheet, the whole download, a picture on every catalogue card -------------------------
-await law('N16', 'Karya: no <select>; 3 cards with a picture (a work card has non-paper pixels, an empty one says "Karya baru"); open 2 then 1 brings back work 1 byte for byte; the open card glows gold; the badge row shows every badge and the same count as earned()', async () => {
+await law('N16', 'Karya: no <select>; 7 cards with a picture (a work card has non-paper pixels, an empty one says "Karya baru"); open 2 then 1 brings back work 1 byte for byte; the open card glows gold; the badge row shows every badge and the same count as earned()', async () => {
   await fresh(1280, 800)
   await press('#stamp'); await cells([[0, 2], [1, 2], [1, 1]])
   const one = JSON.stringify((await S()).stamps)
@@ -969,7 +969,7 @@ await law('N16', 'Karya: no <select>; 3 cards with a picture (a work card has no
   })
   const earnedN = await page.evaluate(() => JSON.parse(avatarScopedGet('bengkel-balok-badges', '[]') || '[]').length).catch(() => -1)
   need(sheet.select === 0, sheet.select + ' <select> in the sheet')
-  need(sheet.cards === 3, sheet.cards + ' cards')
+  need(sheet.cards === 7, sheet.cards + ' cards')   // v66.23: seven places (owner 2026-12-20)
   need(sheet.ink[0] > 50, 'work 1 picture has ' + sheet.ink[0] + ' non-paper pixels')
   need(sheet.names[1] === 'Karya baru' && sheet.names[2] === 'Karya baru', 'empty cards say ' + sheet.names.slice(1))
   need(sheet.glow && sheet.onIndex === 0, 'open card glow ' + sheet.glow + ' at ' + sheet.onIndex)

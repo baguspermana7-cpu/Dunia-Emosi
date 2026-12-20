@@ -446,3 +446,20 @@ handle while it was still `hidden` (0 x 0, so the 230 x 62 guess was used; the r
 place key kept that first wrong spot. Now the handle is unhidden and labelled before it is measured, and its size is
 part of the key. Probe (face on the last cell at the right edge, animation frozen so the tap's own render is the one
 read): right edge 1210 px inside paper 1214 px.
+
+## 12. v66.23: limbs with a shape, seven places for works (owner 2026-12-20)
+- **Limbs.** "Bentuk lengannya tidak hanya garis tapi ada bentuknya dari kecil membesar, begitu juga kakinya. Warnanya
+  ikut warna balok dimana lengan atau kaki itu menempel." Every arm and leg (free, swinging or holding) is a tapered
+  shape: width grows from the joint to a round end (arm .09 -> .27 cell, leg .12 -> .34 cell, growth `t^1.6`, so it
+  stays slim near the body). Fill = the block it grows from, 9 points darker; edge 30 points darker. A holding arm and
+  the hand over the accessory use the same tone. Seam `BengkelView.limbShapes()` (the older `limbs()` seam, N27, is
+  unchanged). qa-bengkel-hold C5 now proves "arm in front" by the arm's own fill instead of ink.
+- **Seven places.** "Tambahkan fitur save ... 7 slot. Klw penuh harus tindih existing." Places 1-3 stay in
+  `bengkel-balok-v1` in its old 3-entry shape; places 4-7 live in `bengkel-balok-extra` (`{cur, slots[4]}`), so a page
+  cached before v66.23 still reads and writes only its three places and can never wipe the other four. The Karya sheet
+  shows 7 cards and a "Kertas baru" button: it opens the first empty place; when all 7 are full the sheet scrolls to
+  its top, shows "Ketujuh tempat sudah penuh. Ketuk karya yang mau ditimpa." and every card gets a dashed outline. The
+  first tap on a card only marks it ("Ketuk lagi untuk menimpa"); the second tap replaces it with a new paper. The 6
+  others are untouched.
+- Gate `tools/qa-bengkel-limbs-save.mjs` M1-M7. Red on live v66.22: 1/7 (only "0 errors" passed). Green: 7/7.
+  prd88 N16 now expects 7 cards.

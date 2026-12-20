@@ -9,7 +9,10 @@
   const saveDialog = $('save-dialog')
   const faceDialog = $('face-dialog')
   const SAVE_KEY = 'bengkel-balok-v1'
-  const SLOT_COUNT = 3
+  // v66.23 (owner 2026-12-20: "7 slot, kalau penuh harus tindih existing"): seven places. Places 1-3 stay in the old key
+  // with its old shape (3 entries), places 4-7 live in EXTRA_KEY: a page cached before v66.23 still reads and writes
+  // only its three places, so it can never wipe the other four (it would, if it found 7 entries it does not accept).
+  const SLOT_COUNT = 7, OLD_COUNT = 3, EXTRA_KEY = 'bengkel-balok-extra'
   const ZOOM_MIN = 12, ZOOM_MAX = 72
   const POP_MS = 160, FADE_MS = 140, GLIDE_MS = 180, BLINK_EVERY = 4200, BLINK_MS = 160, SETTLE_MS = 110, FALL_MS = 420, SQUASH_MS = 120, FX_MS = 260, TWEEN_MS = 140, CHIP_MS = 1100
   const calm = matchMedia('(prefers-reduced-motion: reduce)')
@@ -918,13 +921,56 @@
     const mid = (base[0] + base[1]) / 2, spread = Math.min(.28, (base[1] - base[0]) * .28)
     return { armAt, shoulders: [[arm[0], armAt], [arm[1], armAt]], feet: [[mid - spread, body.y1], [mid + spread, body.y1]] }
   }
+  // v66.23 (owner 2026-12-20, two reference pictures): a limb is not a line. It is thin where it grows from the body and
+  // swells to a round end (the hand, the foot), and it takes the colour of the block it grows from, a shade darker,
+  // with a darker edge. Widths in cells: [at the joint, at the end].
+  const ARM_W = [.09, .27], LEG_W = [.12, .34]
+  const limbView = new Map()   // face stamp -> the limbs drawn last frame (test seam)
+  function blockTone(body, x, y) {   // the block under cell (x, y) of this body, else the body's own colour
+    const b = body.stamps.find(stamp => stamp.vector === 'block' && stamp.cells.some(([dx, dy]) => stamp.x + dx === x && stamp.y + dy === y))
+    const h = b ? b.hue : body.hue, v = b ? b.brightness : body.brightness
+    return { fill: color(h, v - 9), edge: color(h, v - 30), hue: h }
+  }
+  function limbTones(body, joints) {
+    const row = Math.floor(joints.armAt)
+    return {
+      arms: [blockTone(body, Math.floor(joints.shoulders[0][0] + .5), row), blockTone(body, Math.floor(joints.shoulders[1][0] - .5), row)],
+      legs: joints.feet.map(([x]) => blockTone(body, Math.floor(x), body.y1 - 1))
+    }
+  }
+  const line = (a, b, n) => Array.from({ length: n }, (_, i) => [a[0] + (b[0] - a[0]) * i / (n - 1), a[1] + (b[1] - a[1]) * i / (n - 1)])
+  const curve = (a, c, b, n) => Array.from({ length: n }, (_, i) => { const t = i / (n - 1), u = 1 - t; return [u * u * a[0] + 2 * u * t * c[0] + t * t * b[0], u * u * a[1] + 2 * u * t * c[1] + t * t * b[1]] })
+  // a tapered limb along pts (root first): width w0 at the root growing to w1 (mostly in the last part), round at both ends
+  function drawLimb(pts, w0, w1, limbTone) {
+    const n = pts.length, left = [], right = []
+    for (let i = 0; i < n; i++) {
+      const a = pts[Math.max(0, i - 1)], b = pts[Math.min(n - 1, i + 1)], dx = b[0] - a[0], dy = b[1] - a[1], d = Math.hypot(dx, dy) || 1
+      const t = i / (n - 1), w = (w0 + (w1 - w0) * t ** 1.6) / 2
+      left.push([pts[i][0] - dy / d * w, pts[i][1] + dx / d * w]); right.push([pts[i][0] + dy / d * w, pts[i][1] - dx / d * w])
+    }
+    const end = pts[n - 1], prev = pts[n - 2], tip = Math.atan2(end[1] - prev[1], end[0] - prev[0])
+    const root = Math.atan2(pts[1][1] - pts[0][1], pts[1][0] - pts[0][0])
+    ctx.save()
+    ctx.beginPath(); ctx.moveTo(...left[0])
+    for (const q of left.slice(1)) ctx.lineTo(...q)
+    ctx.arc(end[0], end[1], w1 / 2, tip + Math.PI / 2, tip - Math.PI / 2, true)
+    for (const q of right.slice(0, -1).reverse()) ctx.lineTo(...q)
+    ctx.arc(pts[0][0], pts[0][1], w0 / 2, root - Math.PI / 2, root - Math.PI * 1.5, true)
+    ctx.closePath()
+    ctx.fillStyle = limbTone.fill; ctx.fill()
+    ctx.strokeStyle = limbTone.edge; ctx.lineWidth = Math.max(1, w0 * .25); ctx.lineJoin = 'round'; ctx.stroke()
+    ctx.restore()
+  }
+  function limbsView() {   // test seam: per living character, its limbs in canvas px
+    const r = q => q.map(v => Math.round(v * 10) / 10)
+    return living.map(body => (limbView.get(body.faces[0]) || []).map(l => ({ ...l, from: r(l.from), to: r(l.to), w0: Math.round(l.w0 * 10) / 10, w1: Math.round(l.w1 * 10) / 10 })))
+  }
   // a living character: breathes, hops when it grows, waves two arms, stands on two feet
   function drawBody(body, now, skip) {
     const z = camera.zoom, calmly = reduced(), beat = calmly ? 0 : Math.sin(now / 520 + body.x0), hop = now - (hops.get(body.faces[0]) ?? -1e9)
     const lift = (calmly ? 0 : beat * z * .03) - (hop < 420 ? Math.abs(Math.sin(hop / 420 * Math.PI * 2)) * z * .28 * (1 - hop / 420) : 0)
     const cx = camera.x + (body.x0 + body.x1) / 2 * z, foot = camera.y + body.y1 * z
     const face = body.faces[0], joints = limbs(body), armY = camera.y + joints.armAt * z, swing = calmly ? .2 : Math.sin(now / 380 + body.x0) * .35
-    const skin = color(body.hue, body.brightness + 4)
     const roots = [0, 1].map(i => [camera.x + joints.shoulders[i][0] * z + (i ? -1 : 1) * z * .05, armY])
     const bob = perform(body, roots, z, now)
     ctx.save()
@@ -936,24 +982,29 @@
     // holding arm (in front of the chest, else a guitar held across the body shows floating hands), then the held
     // accessory, then the hand (the grip covers the handle). Free arms stay behind the body.
     const holds = holdsOf(body, roots, z), late = [], seen = []
+    const tone = limbTones(body, joints), limbSeen = []
     for (const side of [-1, 1]) {   // legs first, so the body covers their tops
-      const lx = camera.x + joints.feet[side < 0 ? 0 : 1][0] * z
-      ctx.beginPath(); ctx.moveTo(lx, foot - z * .1); ctx.lineTo(lx, foot + z * .22 - lift); ctx.stroke()
-      ctx.fillStyle = INK; ctx.beginPath(); ctx.ellipse(lx + side * z * .07, foot + z * .25 - lift, z * .15, z * .08, 0, 0, Math.PI * 2); ctx.fill()
+      const lx = camera.x + joints.feet[side < 0 ? 0 : 1][0] * z, legTone = tone.legs[side < 0 ? 0 : 1]
+      const leg = line([lx, foot - z * .12], [lx + side * z * .06, foot + z * .3 - lift], 8)
+      drawLimb(leg, LEG_W[0] * z, LEG_W[1] * z, legTone)
+      limbSeen.push({ kind: 'leg', side: side < 0 ? 'left' : 'right', from: leg[0], to: leg.at(-1), w0: LEG_W[0] * z, w1: LEG_W[1] * z, fill: legTone.fill })
       const sx = camera.x + joints.shoulders[side < 0 ? 0 : 1][0] * z, hx = sx + side * z * .38, hy = armY - z * (.12 + (side < 0 ? swing : -swing) * .5)
       const i = side < 0 ? 0 : 1, hold = holds[i], grab = grabOf(face, i, hold, now)
       if (grab) {
         // easing in and out of a grip: the target slides between the swinging hand and the grip (220 ms)
         const t = [hx + (grab.at[0] - hx) * grab.k, hy + (grab.at[1] - hy) * grab.k], arm = solveArm(roots[i], t, ARM * z, side)
-        late.push([roots[i], arm.elbow, arm.hand])
+        late.push([roots[i], arm.elbow, arm.hand, tone.arms[i]])
+        limbSeen.push({ kind: 'arm', side: i ? 'right' : 'left', from: roots[i], to: arm.hand, w0: ARM_W[0] * z, w1: ARM_W[1] * z, fill: tone.arms[i].fill, held: true })
         seen.push({ side: i ? 'right' : 'left', shoulder: roots[i], elbow: arm.elbow, hand: arm.hand, target: hold ? hold.at : null, acc: hold ? hold.stamp.acc : null, grip: hold ? hold.grip : null, stretch: arm.stretch, k: grab.k })
         continue
       }
-      ctx.beginPath(); ctx.moveTo(sx - side * z * .05, armY); ctx.quadraticCurveTo(sx + side * z * .2, armY + z * .1, hx, hy); ctx.stroke()
-      ctx.fillStyle = skin; ctx.beginPath(); ctx.arc(hx, hy, z * .1, 0, Math.PI * 2); ctx.fill(); ctx.stroke()
+      const arm = curve([sx - side * z * .05, armY], [sx + side * z * .2, armY + z * .1], [hx, hy], 12)
+      drawLimb(arm, ARM_W[0] * z, ARM_W[1] * z, tone.arms[i])
+      limbSeen.push({ kind: 'arm', side: i ? 'right' : 'left', from: arm[0], to: arm.at(-1), w0: ARM_W[0] * z, w1: ARM_W[1] * z, fill: tone.arms[i].fill })
       seen.push({ side: i ? 'right' : 'left', shoulder: roots[i], elbow: null, hand: [hx, hy], target: null, acc: null, grip: null, stretch: 1, k: 0 })
     }
     handView.set(face, seen)
+    limbView.set(face, limbSeen)
     ctx.translate(cx, foot); ctx.scale(1 + (calmly ? 0 : beat * .012), 1 - (calmly ? 0 : beat * .012)); ctx.translate(-cx, -foot)
     if (gaze) {   // the eyes turn to the finger
       const fx = camera.x + (facePos(face)[0] + .5) * z, fy = camera.y + (facePos(face)[1] + .4) * z, d = Math.hypot(gaze.x - fx, gaze.y - fy) || 1
@@ -963,14 +1014,14 @@
     drawStamps(ctx, body.stamps.filter(stamp => !skip.has(stamp) && !carried.has(stamp)), camera)
     drawFace.look = null
     ctx.lineJoin = 'round'
-    for (const [root, elbow, hand] of late) { ctx.beginPath(); ctx.moveTo(...root); ctx.lineTo(...elbow); ctx.lineTo(...hand); ctx.stroke() }
+    for (const [root, elbow, hand, limbTone] of late) drawLimb([...line(root, elbow, 6), ...line(elbow, hand, 7).slice(1)], ARM_W[0] * z, ARM_W[1] * z, limbTone)
     drawStamps(ctx, body.stamps.filter(stamp => carried.has(stamp) && !skip.has(stamp)), camera)
     const sticks = sticksOf(holds, z)
     ctx.save(); ctx.strokeStyle = '#8a5a2b'; ctx.lineWidth = Math.max(2, z * .07)
     for (const [[hx, hy], [tx, ty]] of sticks) { ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(tx, ty); ctx.stroke(); ctx.fillStyle = '#c98b4b'; ctx.beginPath(); ctx.arc(tx, ty, z * .055, 0, Math.PI * 2); ctx.fill() }
     ctx.restore()
     performView.set(face, [...new Set(holds.filter(Boolean).map(hold => hold.stamp))].filter(stamp => performs.has(stamp)).map(stamp => performInfo(stamp, face, z, sticks)))
-    for (const [, , [hx, hy]] of late) { ctx.fillStyle = skin; ctx.beginPath(); ctx.arc(hx, hy, z * .1, 0, Math.PI * 2); ctx.fill(); ctx.stroke() }   // over the accessory
+    for (const [, , [hx, hy], limbTone] of late) { ctx.fillStyle = limbTone.fill; ctx.strokeStyle = limbTone.edge; ctx.lineWidth = Math.max(1, z * .025); ctx.beginPath(); ctx.arc(hx, hy, ARM_W[1] * z / 2, 0, Math.PI * 2); ctx.fill(); ctx.stroke() }   // the hand over the accessory
     ctx.restore()
   }
   // characters and shimmer blocks need frames all the time (about 30 a second), but only while they exist and are seen
@@ -1191,7 +1242,7 @@
   // F2: after every change each block group is checked for a square n x n (n >= 2), a rectangle a x b, or a stair
   // 1..k (k >= 3) standing on its lowest row. A new shape gets a label for 1.6 s and 10 sparkles from its corners; the
   // same shape is not celebrated twice in a row; each kind gives its badge the first time.
-  let shapeChip = null, lastShape = '', shapesBefore = new Set()
+  let shapeChip = null, lastShape = '', shapesBefore = new Set(), tantangan = null   // tantangan: the PRD-103 card (set below)
   function shapeOf(cells) {
     const xs = cells.map(c => c.x), ys = cells.map(c => c.y), x0 = Math.min(...xs), x1 = Math.max(...xs) + 1, y0 = Math.min(...ys), y1 = Math.max(...ys) + 1
     const w = x1 - x0, h = y1 - y0, n = cells.length
@@ -1226,7 +1277,6 @@
     addFx('sparkle', sh.x0, sh.y0, sh.w, sh.h)
     notice(sh.text); say(sh.text)
     setTimeout(() => tone(784), 60); setTimeout(() => tone(988), 150)
-    challengeCheck(sh.text)
     award('bentuk_' + sh.kind)
     kick(1600)
   }
@@ -1305,6 +1355,7 @@
     drawChip(now)
     drawShapeChip(now)
     drawNums(now)
+    tantangan?.draw(ctx, camera)
     drawMedal(now)
     drawGuide(now)
     const ghost = preview()
@@ -1450,10 +1501,19 @@
   function readSlots() {
     try {
       const saved = JSON.parse(avatarScopedGet(SAVE_KEY, 'null'))
-      if (Number.isInteger(saved?.slot) && saved.slot >= 0 && saved.slot < SLOT_COUNT &&
-          Array.isArray(saved.slots) && saved.slots.length === SLOT_COUNT) {
+      if (Number.isInteger(saved?.slot) && saved.slot >= 0 && saved.slot < OLD_COUNT &&
+          Array.isArray(saved.slots) && saved.slots.length === OLD_COUNT) {
         slot = saved.slot
-        slots = saved.slots.map(value => typeof value === 'string' ? value : null)
+        slots = [...saved.slots.map(value => typeof value === 'string' ? value : null), ...slots.slice(OLD_COUNT)]
+      }
+    } catch (error) {
+      if (!(error instanceof SyntaxError)) throw error
+    }
+    try {
+      const extra = JSON.parse(avatarScopedGet(EXTRA_KEY, 'null'))
+      if (Array.isArray(extra?.slots) && extra.slots.length === SLOT_COUNT - OLD_COUNT) {
+        slots = [...slots.slice(0, OLD_COUNT), ...extra.slots.map(value => typeof value === 'string' ? value : null)]
+        if (Number.isInteger(extra.cur) && extra.cur >= OLD_COUNT && extra.cur < SLOT_COUNT) slot = extra.cur
       }
     } catch (error) {
       if (!(error instanceof SyntaxError)) throw error
@@ -1466,7 +1526,9 @@
 
   function save() {
     slots = slots.map((value, index) => index === slot ? core.serialise(state) : value)
-    return avatarScopedSet(SAVE_KEY, JSON.stringify({ slot, slots }))
+    const old = avatarScopedSet(SAVE_KEY, JSON.stringify({ slot: slot < OLD_COUNT ? slot : 0, slots: slots.slice(0, OLD_COUNT) }))
+    const extra = avatarScopedSet(EXTRA_KEY, JSON.stringify({ cur: slot >= OLD_COUNT ? slot : null, slots: slots.slice(OLD_COUNT) }))
+    return old && extra
   }
 
   // a character = a connected block group with at least one face on it; its stamps move together
@@ -1493,7 +1555,11 @@
     balok_pertama: 'Balok pertama terpasang', petak_20: 'Bangunan 20 petak', petak_100: 'Bangunan 100 petak',
     corak_pertama: 'Balok bercorak pertama', tokoh_pertama: 'Tokoh balok pertama', tokoh_tiga: 'Tiga tokoh balok',
     tokoh_tumbuh: 'Tokoh balok bertambah besar', wajah_pertama: 'Wajah pertama menempel', karya_disimpan: 'Karya pertama disimpan', karya_diunduh: 'Karya diunduh sebagai gambar',
-    bentuk_persegi: 'Persegi pertama', bentuk_persegi_panjang: 'Persegi panjang pertama', bentuk_tangga: 'Tangga pertama', tantangan_pertama: 'Tantangan balok pertama'
+    bentuk_persegi: 'Persegi pertama', bentuk_persegi_panjang: 'Persegi panjang pertama', bentuk_tangga: 'Tangga pertama', tantangan_pertama: 'Tantangan balok pertama',
+    // PRD-103: one badge the first time a family is finished, one for each level reached
+    tantang_hitung: 'Tantangan Hitung pertama', tantang_hitung_2: 'Hitung tingkat 2', tantang_hitung_3: 'Hitung tingkat 3',
+    tantang_susun: 'Tantangan Susun pertama', tantang_susun_2: 'Susun tingkat 2', tantang_susun_3: 'Susun tingkat 3',
+    tantang_gabung: 'Tantangan Gabung pertama', tantang_gabung_2: 'Gabung tingkat 2', tantang_gabung_3: 'Gabung tingkat 3'
   }
   function earned() {
     try { const list = JSON.parse(avatarScopedGet(BADGE_KEY, '[]')); return Array.isArray(list) ? list : [] } catch (error) { return [] }
@@ -1533,6 +1599,7 @@
     if (!save()) notice('Penyimpanan perangkat tidak tersedia')
     milestones(grew)
     checkShapes()
+    tantangan?.changed()
     render()
   }
 
@@ -1604,8 +1671,43 @@
     if (!save()) notice('Penyimpanan perangkat tidak tersedia')
     render()
   }
+  let replacing = false, replacePick = -1
+  function newPaper() {
+    save()
+    const free = [...Array(SLOT_COUNT).keys()].find(n => !slotStamps(n).length)
+    if (free !== undefined) {
+      if (free !== slot) openSlot(free)
+      saveDialog.close()
+      notice('Kertas baru di tempat ' + (free + 1))
+      tock()
+      return
+    }
+    replacing = true; replacePick = -1
+    karyaSheet()
+    saveDialog.scrollTo({ top: 0, behavior: reduced() ? 'auto' : 'smooth' })   // the sheet was scrolled down to this button; the hint is at its top
+    notice('Tempat penuh. Pilih karya yang mau ditimpa')
+    tone(440)
+  }
+  function replaceSlot(n) {
+    if (replacePick !== n) {   // the first tap only marks it: a work is never lost to one stray tap
+      replacePick = n
+      karyaSheet()
+      notice('Ketuk sekali lagi untuk menimpa karya ' + (n + 1))
+      tone(494)
+      return
+    }
+    slots = slots.map((value, index) => index === n ? null : value)
+    if (n === slot) { state = core.restore(null); groups = core.groups(state); census(); live(); save() } else openSlot(n)
+    replacing = false; replacePick = -1
+    saveDialog.close()
+    render()
+    notice('Karya ' + (n + 1) + ' ditimpa, kertas baru siap')
+    tone(392)
+  }
   function karyaSheet() {
-    $('karya-cards').replaceChildren(...[0, 1, 2].map(n => {
+    $('karya-sheet-hint').hidden = !replacing
+    $('karya-cards').classList.toggle('replacing', replacing)
+    $('karya-cards').replaceChildren(...[...Array(SLOT_COUNT).keys()].map(n => {
       const button = document.createElement('button'), stamps = slotStamps(n), cells = core.count({ stamps })
       button.type = 'button'
       button.className = 'karya-card'
@@ -1615,10 +1717,12 @@
       name.className = 'karya-name'; name.textContent = stamps.length ? 'Karya ' + (n + 1) : 'Karya baru'
       note.className = 'karya-note'
       if (n === slot) note.textContent = 'Sedang dibuka'
+      if (replacing && replacePick === n) { note.textContent = 'Ketuk lagi untuk menimpa'; button.classList.add('pick') }
       button.append(slotThumb(n), name, note)
       if (stamps.length) { const badge = document.createElement('b'); badge.className = 'count-badge'; badge.textContent = cells; button.append(badge) }
       button.setAttribute('aria-label', (stamps.length ? 'Karya ' + (n + 1) + ', ' + cells + ' kotak' : 'Karya baru di tempat ' + (n + 1)) + (n === slot ? ', sedang dibuka' : ''))
       button.onclick = () => {
+        if (replacing) return replaceSlot(n)
         if (n !== slot) { openSlot(n); notice('Karya ' + (n + 1) + ' dibuka'); tock() }
         saveDialog.close()
       }
@@ -2131,30 +2235,17 @@
     notice('Pesta balok!'); say('Musik menyala')
   }
 
-  // F6: an optional challenge card in the reading box; the shape check (F2) or a join (F3) finishes it. No timer, no fail.
-  const CHALLENGES = [
-    { text: 'Buat persegi 2 x 2', done: t => /^Persegi 2 x 2 = 4$/.test(t) },
-    { text: 'Buat tangga 3', done: t => /^Tangga 1 \+ 2 \+ 3 = 6$/.test(t) },
-    { text: 'Buat persegi panjang', done: t => /^Persegi panjang /.test(t) },
-    { text: 'Buat 10 dengan dua tokoh', done: t => /^\d+ \+ \d+ = 10$/.test(t) },
-    { text: 'Buat persegi 3 x 3', done: t => /^Persegi 3 x 3 = 9$/.test(t) }
-  ]
-  let challenge = -1
-  function nextChallenge() {
-    challenge = (challenge + 1) % CHALLENGES.length
-    $('challenge').textContent = 'Tantangan: ' + CHALLENGES[challenge].text
-    $('challenge').hidden = false
-    $('tantang').setAttribute('aria-pressed', 'true')
-    say('Tantangan: ' + CHALLENGES[challenge].text)
-  }
-  function challengeCheck(text) {
-    if (challenge < 0 || !CHALLENGES[challenge].done(text)) return
-    notice('Tantangan selesai: ' + CHALLENGES[challenge].text + '!'); say('Tantangan selesai')
-    if (shapeChip) addFx('burst', shapeChip.x - 1, shapeChip.y, 2, 1)
-    award('tantangan_pertama')
-    $('challenge').hidden = true; $('tantang').setAttribute('aria-pressed', 'false')   // the next press offers the next card
-  }
-
+  // F6 / PRD-103: Tantangan. The card bar (games/data/bengkel-tantangan-ui.js) shows a target, the rules and the level
+  // live in games/data/bengkel-tantangan.js; here only the wiring. No timer, no fail: a miss says how far off.
+  const TK_KEY = 'bengkel-tantangan-v1'
+  tantangan = BengkelTantanganUI.create({
+    T: BengkelTantangan, state: () => state, notice, say, tone, reduced, kick, award, fx: addFx,
+    emit: (type, payload) => { try { globalThis.DuniaEmit?.(type, payload) } catch (error) { /* the learning log is optional */ } },
+    today: () => Math.floor((Date.now() + (globalThis.__reviewOffsetDays || 0) * 864e5 - new Date().getTimezoneOffset() * 6e4) / 864e5),
+    load: () => avatarScopedGet(TK_KEY, ''), save: text => avatarScopedSet(TK_KEY, text),
+    toolLit: (id, on) => { if (on) $(id).dataset.hint = '1'; else delete $(id).dataset.hint },
+    chip: (text, cells) => { if (cells.length) shapeChip = { text, x: (Math.min(...cells.map(c => c[0])) + Math.max(...cells.map(c => c[0])) + 1) / 2, y: Math.min(...cells.map(c => c[1])), t: performance.now() } }
+  })
 
   // ---- v66.14 Angka: number tags (owner 2026-12-19 "button utk trigger ada angka bisa ditaruh di atas baloknya. Bisa
   // ditaruh dimana aja"). A tag is a stamp { vector: 'num', n } on one cell. On a block it belongs to that block's
@@ -2755,7 +2846,7 @@
       const keep = body.faces.slice().sort((a, b) => after.stamps[a].y - after.stamps[b].y)[0]
       const drop = new Set(body.faces.filter(i => i !== keep))
       return { state: { stamps: after.stamps.filter((_, i) => !drop.has(i)), history: after.history }, keep: after.stamps[keep],
-        text: [mine, ...rest].map(o => o.n).join(' + ') + ' = ' + body.n, cells: body.cells }
+        text: [mine, ...rest].map(o => o.n).join(' + ') + ' = ' + body.n, parts: [mine, ...rest].map(o => o.n), cells: body.cells }
     }
     return null
   }
@@ -2765,7 +2856,7 @@
     joy.set(j.keep, performance.now() + 1400)
     addFx('sparkle', Math.min(...xs), Math.min(...ys), Math.max(...xs) - Math.min(...xs) + 1, Math.max(...ys) - Math.min(...ys) + 1)
     notice('Gabung: ' + j.text); say('Gabung: ' + j.text)
-    challengeCheck(j.text)
+    tantangan?.joined(j)
     setTimeout(() => tone(523), 60); setTimeout(() => tone(659), 140); setTimeout(() => tone(784), 220)
     kick(1600)
   }
@@ -3442,7 +3533,7 @@
     $('main-menu').onclick = () => $('main-dialog').showModal()
     $('main-close').onclick = () => $('main-dialog').close()
     $('musik').onclick = () => { $('main-dialog').close(); toggleParty() }
-    $('tantang').onclick = () => { $('main-dialog').close(); nextChallenge() }
+    $('tantang').onclick = () => { $('main-dialog').close(); tantangan.press() }
     $('wajah').onclick = () => { click(); if (tool === 'face' || !pendingFace) openFaces(); else setTool('face') }
     $('face-close').onclick = () => faceDialog.close()
     $('face-tab-presets').onclick = () => faceTab('presets')
@@ -3492,7 +3583,9 @@
     $('active-well').onclick = () => $('catalogue').onclick()
     $('folders').onclick = () => openFolder(null)
     $('catalog-close').onclick = () => catalogue.close()
-    $('save').onclick = () => { click(); karyaSheet(); saveDialog.showModal(); DuniaPageMute.tick() }
+    $('save').onclick = () => { click(); replacing = false; replacePick = -1; karyaSheet(); saveDialog.showModal(); DuniaPageMute.tick() }
+    $('karya-new').onclick = () => { click(); newPaper() }
+    saveDialog.addEventListener('close', () => { replacing = false; replacePick = -1 })
     $('save-close').onclick = () => saveDialog.close()
     $('save-now').onclick = () => {
       const saved = save(), card = document.querySelector('.karya-card[aria-pressed="true"]')
@@ -3530,14 +3623,15 @@
 
   globalThis.BengkelView = {   // PRD-88 test seams (N27 limbs, N33 counting, N34 shapes; 88a: color, paint for N1-N3)
     bgm: () => bgm ? { ...bgm.state(), on: bgmOn } : null,   // v66.14 PRD-96
-    accs: accView, accColor, hands: handsView, accPatch, performs: performsView, clock,   // v66.17 PRD-97
+    accs: accView, accColor, hands: handsView, limbShapes: limbsView, accPatch, performs: performsView, clock,   // v66.17 PRD-97
     color, paint, sliderHue, notice,
     limbs: () => living.map(body => ({ ...limbs(body), cells: body.cells.map(cell => [cell.x, cell.y]) })),
     counting: () => counting && { n: counting.n, shown: Math.min(counting.n, Math.floor((performance.now() - counting.t) / counting.step) + 1), said: counting.said },
     shape: () => ({ label: shapeChip ? shapeChip.text : '', last: lastShape, sparks: fx.filter(e => e.kind === 'sparkle').length * 10 }),
     pairs: () => pairing && { n: pairing.n },
     party: () => party && { beats: party.beats, hopped: party.hopped.size },
-    challenge: () => challenge >= 0 && !$('challenge').hidden ? CHALLENGES[challenge].text : ''
+    challenge: () => tantangan ? tantangan.text() : '',
+    get tantangan() { return tantangan }   // PRD-103 seam: start(key), state(), progress(), idle(ms)
   }
   globalThis.render_game_to_text = () => JSON.stringify({
     camera, cursor: cursor(), ghost: preview(), stamps: state.stamps, active: chosen()?.key,

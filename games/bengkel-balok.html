@@ -7,23 +7,25 @@
 <title>Bengkel Balok</title>
 <link rel="icon" href="data:,">
 <link rel="manifest" href="../manifest.json">
-<link rel="stylesheet" href="../assets/fonts/fonts.css?v=v66.22-20261220a">
-<link rel="stylesheet" href="data/dunia-material.css?v=v66.22-20261220a">
-<link rel="stylesheet" href="bengkel-balok.css?v=v66.22-20261220a">
-<script src="data/speak.js?v=v66.22-20261220a"></script>
-<script src="data/freeze-watchdog.js?v=v66.22-20261220a"></script>
-<script defer src="data/save-engine.js?v=v66.22-20261220a"></script>
-<script defer src="data/bengkel-balok-core.js?v=v66.22-20261220a"></script>
-<script defer src="data/bengkel-faces.js?v=v66.22-20261220a"></script>
-<script defer src="data/bengkel-accessories.js?v=v66.22-20261220a"></script>
-<script defer src="data/bengkel-accessories-sheet1.js?v=v66.22-20261220a"></script>
-<script defer src="data/bengkel-acc-behaviours.js?v=v66.22-20261220a"></script>
-<script defer src="data/bengkel-acc-sfx.js?v=v66.22-20261220a"></script>
-<script src="dunia-music.js?v=v66.22-20261220a"></script>
-<script defer src="bengkel-balok.js?v=v66.22-20261220a"></script>
-<script defer src="data/page-mute.js?v=v66.22-20261220a" data-native="#sound" data-own="#sound"></script>
-<script src="vendor/sakuga/core.js?v=v66.22-20261220a" defer></script>
-<script src="data/dunia-sakuga.js?v=v66.22-20261220a" defer></script>
+<link rel="stylesheet" href="../assets/fonts/fonts.css?v=v66.23-20261220a">
+<link rel="stylesheet" href="data/dunia-material.css?v=v66.23-20261220a">
+<link rel="stylesheet" href="bengkel-balok.css?v=v66.23-20261220a">
+<script src="data/speak.js?v=v66.23-20261220a"></script>
+<script src="data/freeze-watchdog.js?v=v66.23-20261220a"></script>
+<script defer src="data/save-engine.js?v=v66.23-20261220a"></script>
+<script defer src="data/bengkel-balok-core.js?v=v66.23-20261220a"></script>
+<script defer src="data/bengkel-faces.js?v=v66.23-20261220a"></script>
+<script defer src="data/bengkel-accessories.js?v=v66.23-20261220a"></script>
+<script defer src="data/bengkel-accessories-sheet1.js?v=v66.23-20261220a"></script>
+<script defer src="data/bengkel-acc-behaviours.js?v=v66.23-20261220a"></script>
+<script defer src="data/bengkel-acc-sfx.js?v=v66.23-20261220a"></script>
+<script defer src="data/bengkel-tantangan.js?v=v66.23-20261220a"></script>
+<script defer src="data/bengkel-tantangan-ui.js?v=v66.23-20261220a"></script>
+<script src="dunia-music.js?v=v66.23-20261220a"></script>
+<script defer src="bengkel-balok.js?v=v66.23-20261220a"></script>
+<script defer src="data/page-mute.js?v=v66.23-20261220a" data-native="#sound" data-own="#sound"></script>
+<script src="vendor/sakuga/core.js?v=v66.23-20261220a" defer></script>
+<script src="data/dunia-sakuga.js?v=v66.23-20261220a" defer></script>
 </head>
 <body>
 <header>
@@ -114,7 +116,7 @@
     <button id="angka" data-icon="number" aria-pressed="false"><span>Angka</span><small>Taruh angka di atas tokoh atau di mana saja</small></button>
     <button id="aksesori" data-icon="accessory" aria-pressed="false"><span>Accessories Library</span><small>Bentuk bebas untuk tokoh</small></button>
     <button id="musik" data-icon="music" aria-pressed="false"><span>Pesta musik</span><small>Semua tokoh melompat ikut lagu</small></button>
-    <button id="tantang" data-icon="star" aria-pressed="false"><span>Tantangan</span><small>Buat bentuk yang diminta</small></button>
+    <button id="tantang" data-icon="star" aria-pressed="false"><span>Tantangan</span><small>Hitung, susun, dan gabung balok</small></button>
   </div>
 </dialog>
 <dialog id="pick-dialog" aria-labelledby="pick-title">
@@ -143,9 +145,11 @@
     <h2 id="save-title">Karya</h2>
     <button id="save-close" data-icon="close" aria-label="Tutup karya" title="Tutup karya"></button>
   </div>
-  <div id="karya-cards" class="karya-cards" role="group" aria-label="Tiga tempat karya"></div>
+  <p id="karya-sheet-hint" class="karya-hint" hidden>Ketujuh tempat sudah penuh. Ketuk karya yang mau ditimpa.</p>
+  <div id="karya-cards" class="karya-cards" role="group" aria-label="Tujuh tempat karya"></div>
   <div class="save-options">
     <button id="save-now" class="primary">Simpan</button>
+    <button id="karya-new">Kertas baru</button>
     <button id="export">Unduh gambar</button>
   </div>
   <section class="badge-row" aria-labelledby="badge-title">

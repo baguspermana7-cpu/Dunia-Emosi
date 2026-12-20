@@ -312,7 +312,10 @@ dialog { border: 4px solid transparent; border-radius: 18px; color: var(--bb-ink
 #catalog-items button { min-height: 96px; }
 .count-badge { display: inline-grid; place-items: center; min-width: 28px; height: 20px; padding: 0 7px; border-radius: 10px; background: var(--gc-bevel-gold); color: var(--gc-ink);
   font: 800 14px/1 'Nunito', sans-serif; font-variant-numeric: tabular-nums; box-shadow: inset 0 0 0 1px var(--gc-gold-4); }
-.karya-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; padding: 12px 12px 4px; }
+.karya-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; padding: 12px 12px 4px; }   /* v66.23: seven places */
+.karya-hint { margin: 10px 12px 0; padding: 10px 12px; border-radius: 10px; background: var(--card-lo); color: var(--bb-ink); font-weight: 700; }
+.karya-cards.replacing .karya-card { outline: 2px dashed var(--bb-ink); outline-offset: -4px; }
+.karya-cards.replacing .karya-card.pick { outline: 3px solid var(--bb-ink); }
 .karya-card { position: relative; display: grid; justify-items: center; gap: 4px; padding: 8px 6px 10px; min-height: 160px; }
 .karya-card canvas { width: 100%; max-width: 160px; height: auto; aspect-ratio: 160 / 110; border-radius: 8px; box-shadow: var(--gc-inset-soft); }
 .karya-card .count-badge { position: absolute; top: 12px; right: 12px; }
@@ -323,7 +326,7 @@ dialog { border: 4px solid transparent; border-radius: 18px; color: var(--bb-ink
 .karya-card::after { content: ''; position: absolute; inset: 0; border-radius: 12px; background: var(--gc-gold-1); opacity: 0; pointer-events: none; }
 .karya-card.shine::after { animation: karya-shine .4s var(--gc-ease); }
 @keyframes karya-shine { 30% { opacity: .55; } }
-.save-options { grid-template-columns: 1fr 1fr; }
+.save-options { grid-template-columns: 1fr 1fr; position: sticky; bottom: 0; z-index: 1; background: var(--strip); border-top: 1px solid var(--line, rgba(43, 29, 20, .18)); }   /* v66.23: with 7 cards Simpan stays in reach */
 #save-now { background: var(--gc-brush) padding-box, var(--gc-bevel-gold) padding-box, var(--gc-gold-4) border-box; color: var(--gc-ink); box-shadow: var(--gc-emboss), var(--gc-lip-gold); }
 .badge-row { padding: 4px 12px 14px; }
 .badge-row h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; font: 800 15px 'Nunito', sans-serif; }
@@ -358,3 +361,25 @@ dialog { border: 4px solid transparent; border-radius: 18px; color: var(--bb-ink
 .acc-tabs { overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
 .acc-tabs::-webkit-scrollbar { display: none; }
 .acc-tabs button { flex: 0 0 auto; padding: 0 16px; white-space: nowrap; }
+
+/* PRD-103 phase 1: the Tantangan card, one bar above the paper so it never covers the building. Picture, one short
+   sentence, the big number, then Periksa / Lewati / Petunjuk. Children's text 18 px and up, numeral 28 px and up, every
+   target 48 px and up. No hover rule moves anything; reduced motion fades the card in and does nothing else. */
+.tk { flex: none; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "pic text num" "btns btns btns"; gap: 6px 10px; align-items: center; padding: 8px 10px; background: var(--card); border-top: 2px solid var(--ink); }
+.tk.in { animation: tk-in .2s cubic-bezier(.23, 1, .32, 1); }
+@keyframes tk-in { from { opacity: 0; transform: translateY(-6px); } }
+.tk-pic { grid-area: pic; width: 88px; height: 56px; padding: 2px; display: block; }
+.tk-pic canvas { display: block; width: 100%; height: 100%; }
+.tk-pic.big { width: 168px; height: 104px; }
+.tk-text { grid-area: text; min-width: 0; display: grid; gap: 2px; }
+.tk-text p { margin: 0; font-size: 18px; line-height: 1.25; font-weight: 800; }
+#tk-hint:empty { display: none; }
+#tk-hint { color: var(--gc-lacquer); background: var(--sun); border-radius: 10px; padding: 3px 8px; justify-self: start; }
+#tk-num { grid-area: num; min-width: 52px; min-height: 52px; display: grid; place-items: center; padding: 0 10px; border-radius: 14px; background: var(--ink); color: var(--paper); font: 400 32px/1 'Fredoka One', 'Nunito', sans-serif; font-variant-numeric: tabular-nums; }
+.tk-btns { grid-area: btns; display: flex; gap: 8px; }
+.tk-btns button { flex: 1 1 0; min-width: 48px; min-height: 48px; font-size: 18px; font-weight: 800; padding: 4px 8px; }
+#tk-check { background: var(--sun); }
+.tk-btns button[hidden] { display: none; }
+button[data-hint="1"] { outline: 4px solid var(--sun); outline-offset: 2px; background: var(--sun); }
+@media (min-width: 720px) { .tk { grid-template-columns: auto minmax(0, 1fr) auto auto; grid-template-areas: "pic text num btns"; } .tk-btns { min-width: 330px; } }
+@media (prefers-reduced-motion: reduce) { .tk.in { animation: tk-fade .2s linear; } @keyframes tk-fade { from { opacity: 0; } } }

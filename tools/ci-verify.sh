@@ -359,6 +359,11 @@ if [ "${CI_SMOKE:-}" = "1" ]; then
   run env QA_BASE="http://127.0.0.1:$port" node tools/qa-bengkel-play.mjs
   # v66.21: a face goes exactly where the child puts it (owner "wajahnya harus di positioning bebas"), still on its character
   run env QA_BASE="http://127.0.0.1:$port" node tools/qa-bengkel-face-free.mjs
+  # v66.23: arms and legs are tapered limbs in the colour of their block; seven places for works, a full sheet asks which to replace (owner 2026-12-20)
+  run env QA_BASE="http://127.0.0.1:$port" node tools/qa-bengkel-limbs-save.mjs
+  # v66.23 PRD-103 phase 1: Tantangan as math practice: generated targets per family and level, a fair checker, adaptive level, hints, learning log
+  run node tools/qa-prd103-tantangan-logika.mjs
+  run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd103-tantangan-main.mjs
   # v66.21 PRD-98: trains drawn at one body height per lane, front lane in front; a swipe anywhere changes lane by 1
   run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd98-kereta.mjs
   echo "== Duel Kartu by real taps: start, modes, full duel, resume, Lawan Teman, no cut text, 48 px, 5 sizes (PRD-81 K7-K12, K14)"
