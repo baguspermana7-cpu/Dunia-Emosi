@@ -11,9 +11,9 @@
 <meta http-equiv="Expires" content="0">
 <link rel="icon" type="image/png" sizes="32x32" href="../assets/favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="../assets/icon-192.png">
-<link rel="stylesheet" href="du-buttons.css?v=v66.20-20261220a">
+<link rel="stylesheet" href="du-buttons.css?v=v66.21-20261220a">
 <title>Balapan Kereta 🚂</title>
-<link rel="stylesheet" href="../assets/fonts/fonts.css?v=v66.20-20261220a">
+<link rel="stylesheet" href="../assets/fonts/fonts.css?v=v66.21-20261220a">
 <style>
 /* v54.5 — WCAG 2.1 AAA reduced-motion respect for kids with vestibular sensitivity. */
 @media (prefers-reduced-motion: reduce){
@@ -21,7 +21,7 @@
 }
 *{margin:0;padding:0;box-sizing:border-box}
 html,body{width:100%;height:100%;height:100svh;overflow:hidden;background:#050c02;font-family:'Fredoka One',sans-serif;touch-action:none}
-#pixi-canvas{position:fixed;inset:0;width:100vw;height:100svh;display:block}
+#pixi-canvas{position:fixed;inset:0;width:100vw;height:100svh;display:block;touch-action:none}
 
 /* ── HUD ── */
 /* v54.5 — WCAG AA: floored gradient opacity (0.72→0.85) + min tap-target 44px on #btn-back. */
@@ -47,7 +47,7 @@ html,body{width:100%;height:100%;height:100svh;overflow:hidden;background:#050c0
 .cp-dot.reached{opacity:1;transform:scale(1.4)}
 
 /* Bottom controls */
-#ctrl-area{position:fixed;bottom:0;left:0;right:0;z-index:50;padding:10px 14px 14px;background:linear-gradient(0deg,rgba(0,0,0,0.78) 0%,transparent 100%)}
+#ctrl-area{position:fixed;bottom:0;left:0;right:0;z-index:50;touch-action:none;padding:10px 14px 14px;background:linear-gradient(0deg,rgba(0,0,0,0.78) 0%,transparent 100%)}
 #ctrl-row{display:flex;gap:10px;align-items:stretch}
 /* v55.41 B-228 — soft glossy jelly buttons (owner reference). Thick cream ring,
    glossy top→bottom gradient, specular shine dots, soft diffused shadow. */
@@ -241,46 +241,48 @@ html,body{width:100%;height:100%;height:100svh;overflow:hidden;background:#050c0
 /* Flash */
 #flash{position:fixed;inset:0;z-index:99;pointer-events:none;opacity:0;transition:opacity .05s}
 </style>
-<link rel="stylesheet" href="g14-hud.css?v=v66.20-20261220a">
-<script src="speedlines-fx.js?v=v66.20-20261220a"></script><!-- shared turbo speed lines (2026-10-17) -->
+<link rel="stylesheet" href="g14-hud.css?v=v66.21-20261220a">
+<script src="speedlines-fx.js?v=v66.21-20261220a"></script><!-- shared turbo speed lines (2026-10-17) -->
 </head>
 <body>
 <canvas id="pixi-canvas"></canvas>
 <div id="du-build-stamp" style="position:fixed;left:6px;bottom:5px;z-index:99999;font:600 10px/1 system-ui,sans-serif;color:rgba(255,255,255,.34);letter-spacing:.04em;pointer-events:none;user-select:none">v59.1</div>
-<script src="data/emoji-map.js?v=v66.20-20261220a"></script><script src="data/ui-sprites.js?v=v66.20-20261220a"></script><!-- zero-emoji engine -->
-<script src="sw-reload.js?v=v66.20-20261220a"></script>
-<script src="data/speak.js?v=v66.20-20261220a"></script>
-<script src="train-shared.js?v=v66.20-20261220a"></script>
-<script src="data/train-world.js?v=v66.20-20261220a"></script><!-- v55.89 — 275 real-sprite world trains (categorized) -->
-<script src="train-vfx.js?v=v66.20-20261220a"></script>
-<script src="train-bg-engine.js?v=v66.20-20261220a"></script>
-<script src="data/bg-themes.js?v=v66.20-20261220a"></script>
-<script src="data/bg-renderers.js?v=v66.20-20261220a"></script>
-<script src="data/bg-npcs.js?v=v66.20-20261220a"></script>
-<script src="data/bg-audio.js?v=v66.20-20261220a"></script>
-<script src="data/bg-events.js?v=v66.20-20261220a"></script>
+<script src="data/emoji-map.js?v=v66.21-20261220a"></script><script src="data/ui-sprites.js?v=v66.21-20261220a"></script><!-- zero-emoji engine -->
+<script src="sw-reload.js?v=v66.21-20261220a"></script>
+<script src="data/speak.js?v=v66.21-20261220a"></script>
+<script src="train-shared.js?v=v66.21-20261220a"></script>
+<script src="data/train-world.js?v=v66.21-20261220a"></script><!-- v55.89 — 275 real-sprite world trains (categorized) -->
+<script src="train-vfx.js?v=v66.21-20261220a"></script>
+<script src="train-fit.js?v=v66.21-20261220a"></script><!-- PRD-98 body height measured from the sprite -->
+<script src="train-swipe.js?v=v66.21-20261220a"></script><!-- PRD-98 lane swipe anywhere on the play area -->
+<script src="train-bg-engine.js?v=v66.21-20261220a"></script>
+<script src="data/bg-themes.js?v=v66.21-20261220a"></script>
+<script src="data/bg-renderers.js?v=v66.21-20261220a"></script>
+<script src="data/bg-npcs.js?v=v66.21-20261220a"></script>
+<script src="data/bg-audio.js?v=v66.21-20261220a"></script>
+<script src="data/bg-events.js?v=v66.21-20261220a"></script>
 <!-- v54.69 — ObstacleEngine foundation (modular obstacle system, soft-fail, kids-friendly) -->
-<script src="obstacle-engine.js?v=v66.20-20261220a"></script>
-<script src="data/kids-questions.js?v=v66.20-20261220a"></script>
+<script src="obstacle-engine.js?v=v66.21-20261220a"></script>
+<script src="data/kids-questions.js?v=v66.21-20261220a"></script>
 <!-- v55.97 M-303 — SHARED quiz engine (question + answer-choices) for all games -->
-<script src="quiz-engine.js?v=v66.20-20261220a"></script>
+<script src="quiz-engine.js?v=v66.21-20261220a"></script>
 <!-- v56.6 M-303/A-315 — SHARED motion/game-feel engine (frame-rate-independent easing) -->
-<script src="motion.js?v=v66.20-20261220a"></script>
-<script src="data/obstacles.js?v=v66.20-20261220a"></script>
-<script src="data/routes.js?v=v66.20-20261220a"></script>
-<script src="data/reward-catalog.js?v=v66.20-20261220a"></script>
-<script src="data/reward-book.js?v=v66.20-20261220a"></script>
-<script src="reward-gallery.js?v=v66.20-20261220a"></script>
-<script src="settings-modal.js?v=v66.20-20261220a"></script>
+<script src="motion.js?v=v66.21-20261220a"></script>
+<script src="data/obstacles.js?v=v66.21-20261220a"></script>
+<script src="data/routes.js?v=v66.21-20261220a"></script>
+<script src="data/reward-catalog.js?v=v66.21-20261220a"></script>
+<script src="data/reward-book.js?v=v66.21-20261220a"></script>
+<script src="reward-gallery.js?v=v66.21-20261220a"></script>
+<script src="settings-modal.js?v=v66.21-20261220a"></script>
 <audio id="game-bgm" src="../Sounds/train-bgm.mp3" loop preload="auto" style="display:none"></audio>
-<script src="train-bgm.js?v=v66.20-20261220a"></script>
-<script src="indo-scene.js?v=v66.20-20261220a"></script>
-<script src="data/train-wheel-anchors.js?v=v66.20-20261220a"></script>
-<script src="train-journey.js?v=v66.20-20261220a"></script>
-<script src="train-backdrop.js?v=v66.20-20261220a"></script>
-<script src="train-speedfx.js?v=v66.20-20261220a"></script>
-<script src="data/sfx-engine.js?v=v66.20-20261220a"></script><!-- A-347 shared coin + quiz answer cues (owner) -->
-<script src="data/battle-modes.js?v=v66.20-20261220a"></script><!-- A-323b — mode-select + name-entry helpers (train PvP is self-contained below) -->
+<script src="train-bgm.js?v=v66.21-20261220a"></script>
+<script src="indo-scene.js?v=v66.21-20261220a"></script>
+<script src="data/train-wheel-anchors.js?v=v66.21-20261220a"></script>
+<script src="train-journey.js?v=v66.21-20261220a"></script>
+<script src="train-backdrop.js?v=v66.21-20261220a"></script>
+<script src="train-speedfx.js?v=v66.21-20261220a"></script>
+<script src="data/sfx-engine.js?v=v66.21-20261220a"></script><!-- A-347 shared coin + quiz answer cues (owner) -->
+<script src="data/battle-modes.js?v=v66.21-20261220a"></script><!-- A-323b — mode-select + name-entry helpers (train PvP is self-contained below) -->
 <audio id="train-sfx" src="../Sounds/train-crossing-sfx.mp3" preload="auto" style="display:none"></audio>
 
 <!-- v54.17 A1: 3-2-1-GO countdown overlay -->
@@ -553,14 +555,14 @@ function g14RefreshHCBadge(){
 }
 </script>
 
-<script src="data/freeze-watchdog.js?v=v66.20-20261220a"></script>
-<script src="data/save-engine.js?v=v66.20-20261220a"></script>
-<script src="game-modal.js?v=v66.20-20261220a"></script>
+<script src="data/freeze-watchdog.js?v=v66.21-20261220a"></script>
+<script src="data/save-engine.js?v=v66.21-20261220a"></script>
+<script src="game-modal.js?v=v66.21-20261220a"></script>
 
 <div id="flash"></div>
 
 <script src="lib/pixi.min.js?v=8"></script>
-<script src="../shared/rz-responsive.js?v=v66.20-20261220a"></script>
+<script src="../shared/rz-responsive.js?v=v66.21-20261220a"></script>
 <script>
 'use strict'
 // ═══════════════════════════════════════════════════════════
@@ -1055,26 +1057,41 @@ let G14_UNIFORM_H = 120
 // height, all proportional to the viewport at any size. ONE source of truth.
 function g14TrainScale(tex) {
   const W = app.screen.width, H = app.screen.height
-  // v55.8x A-312 — UNIFIED sizing. ONE source of truth: target the single laneH-derived
-  // G14_UNIFORM_H so the loco fills its lane and reads as the focus (≈1.45× laneH tall,
-  // wheels on the rail via the 0.86 anchor, body grows UPWARD). Bounded by width so wide
-  // articulated trains never span the screen. Aspect preserved (uniform scalar on both).
-  // v55.85 — HEIGHT-LOCKED uniform sizing (owner: "dimensinya harus sama, presisi,
-  // proportional, dynamic"). EVERY train renders at EXACTLY G14_UNIFORM_H tall (laneH-
-  // derived → responsive), so player + NPC + every loco are the SAME height regardless of
-  // their art aspect. The old min(h,w) let WIDE sprites (annie 4.33, henry 3.89) hit the
-  // width cap → shorter than target. Wide trains now extend HORIZONTALLY at full height;
-  // a LOOSE width clamp only catches an absurdly long articulated train so it never spans
-  // the whole screen. Aspect preserved (uniform scalar on both axes).
+  // PRD-98 — scale so the BODY (not the whole texture: chimney, pantograph and margin excluded) is
+  // G14_UNIFORM_H tall. Before, the full texture height was G14_UNIFORM_H, so a body ranged from
+  // 44 % to 100 % of it and trains looked unequal. Length stays the sprite's own length (a bullet
+  // train IS longer than a steam loco). Two caps: total height <= 1.30 x the real lane gap (a chimney
+  // may poke into the lane above, a body never does) and width <= 0.60 W (phones).
   const tgtH = (typeof G14_UNIFORM_H !== 'undefined' && G14_UNIFORM_H) ? G14_UNIFORM_H : H * 0.14
-  let s = tgtH / tex.height
-  // v55.86 — LOOSE width clamp (0.86×W). On a WIDE tablet (the owner's device) a normal
-  // loco never clamps → every train holds EXACTLY G14_UNIFORM_H (uniform). The clamp only
-  // bites on a NARROW phone or a freakishly long articulated train so it can't span the
-  // whole screen. Was 0.62×W — too tight on portrait phones (train couldn't reach height).
-  const maxW = W * 0.86
-  if (s * tex.width > maxW) s = maxW / tex.width
+  const m = window.TrainFit ? TrainFit.body(tex) : null
+  if (!m) {   // pixels unreadable: old rule (whole texture = tgtH, loose width clamp)
+    let s0 = tgtH / tex.height
+    if (s0 * tex.width > W * 0.86) s0 = (W * 0.86) / tex.width
+    return s0
+  }
+  let s = tgtH / m.bodyH
+  s = Math.min(s, 1.30 * g14MinLaneGap() / m.visH)
+  s = Math.min(s, 0.60 * W / m.visW)
   return s
+}
+// PRD-98 — the REAL smallest gap between two adjacent lanes (lanes sit on painted rails, so gaps differ).
+function g14MinLaneGap() {
+  if (!laneYs || laneYs.length < 2) return 60
+  let g = Infinity
+  for (let i = 1; i < laneYs.length; i++) g = Math.min(g, laneYs[i] - laneYs[i - 1])
+  return isFinite(g) && g > 4 ? g : 60
+}
+// PRD-98 — ONE rule for the target body height Bt (alias G14_UNIFORM_H) and the obstacle art size.
+// Bt = 0.80 x the smallest real lane gap (bodies of adjacent lanes can then never touch), never above
+// the old play-band rule (0.11 x band, max 175) and never below 30 px.
+// OBS_HIT keeps the collision window at its OLD value (the old Bt x 0.9): gameplay/difficulty do not
+// change, only what is drawn.
+function g14ComputeTrainSize() {
+  const _pb = g14PlayBand(); const _bh = _pb.bandBot - _pb.bandTop
+  const legacy = Math.round(Math.max(64, Math.min(_bh * 0.11, 175)))
+  G14_UNIFORM_H = Math.round(Math.max(30, Math.min(0.80 * g14MinLaneGap(), legacy)))
+  OBS_SIZE = Math.round(G14_UNIFORM_H * 0.9)
+  OBS_HIT = Math.round(legacy * 0.9)
 }
 // v55.84 — ZERO-TOLERANCE wheel anchor. Each loco sprite's wheels sit at a DIFFERENT
 // fraction down its art (measured offline → window.TRAIN_WHEEL_ANCHORS, keyed by file).
@@ -1745,6 +1762,7 @@ async function initPixi() {
     G14_UNIFORM_H = Math.round(Math.max(72, Math.min(laneH * 1.02, H * 0.15)))
     // obstacle emoji size scales with the smaller viewport axis, ≥44px tap target.
     OBS_SIZE = Math.round(Math.max(38, Math.min(Math.min(W, H) * 0.075, 52)))
+    OBS_HIT = OBS_SIZE   // PRD-98 — unchanged collision window on the procedural path
   }
   const _buildProceduralScene = () => {
     buildSky()
@@ -1768,9 +1786,7 @@ async function initPixi() {
     // v55.92 A-312 — train size DECOUPLED from lane spacing (lanes are now SPREAD top/mid/bottom,
     // so laneH is large). Size to a fixed fraction of the PLAY BAND ≈ the accepted 70% look.
     // Player == every NPC. Obstacle just under the loco.
-    { const _pb = g14PlayBand(); const _bh = _pb.bandBot - _pb.bandTop
-      G14_UNIFORM_H = Math.round(Math.max(64, Math.min(_bh * 0.11, 175)))
-      OBS_SIZE = Math.round(G14_UNIFORM_H * 0.9) }
+    g14ComputeTrainSize()   // PRD-98 — body height from the real lane gap
     // v59.76 — no plate (offline / cold cache / 404) ⇒ restore the procedural lane
     // geometry the branch above just overwrote and build the real scene. Without this
     // the child raced across a black void with no sky, no ground and NO RAILS.
@@ -1782,9 +1798,7 @@ async function initPixi() {
       // loco art; the procedural `laneH * 1.02` rule predates it and renders locos
       // ~1.8× too tall, so they bleed across neighbouring lanes and the child can no
       // longer tell which lane he is in.
-      { const _pb = g14PlayBand(); const _bh = _pb.bandBot - _pb.bandTop
-        G14_UNIFORM_H = Math.round(Math.max(64, Math.min(_bh * 0.11, 175)))
-        OBS_SIZE = Math.round(G14_UNIFORM_H * 0.9) }
+      g14ComputeTrainSize()   // PRD-98 — same single rule as the raster path
       _buildProceduralScene()
     }
   } else {
@@ -1792,7 +1806,9 @@ async function initPixi() {
   }
 
   L.obstacles = new PIXI.Container(); stage.addChild(L.obstacles)
-  L.ai = new PIXI.Container(); stage.addChild(L.ai)
+  // PRD-98 — ONE sortable container for the player AND the NPC trains (zIndex = wheel-line y), so the
+  // train on the nearer (lower) lane is always drawn in front. L.ai keeps its name for old callers.
+  L.ai = new PIXI.Container(); L.ai.sortableChildren = true; stage.addChild(L.ai)
 
   buildPlayer()
 
@@ -3421,7 +3437,7 @@ function g14PolishOverlay(g) {
 }
 
 function buildPlayer() {
-  const c = new PIXI.Container(); L.player = c; stage.addChild(c)
+  const c = new PIXI.Container(); L.player = c; L.ai.addChild(c)   // PRD-98 — sibling of the NPCs (shared z-sort)
   // Lock scale.x=1 — drawTrainG authors the sprite right-facing (nose at +X).
   // Any stray negative scale would render the train "backward". Defensive.
   c.scale.x = 1
@@ -3450,6 +3466,7 @@ function buildPlayer() {
   const wheelOffset = -g14WheelMargin()
   c.y = laneYs[S.lane] + wheelOffset
   c._wheelOffset = wheelOffset
+  c.zIndex = c.y   // PRD-98
 
   // Steam container
   L.steam = new PIXI.Container(); stage.addChild(L.steam)
@@ -3582,6 +3599,7 @@ function tickPlayer(delta) {
     g14ApplyDepthScale(L.playerCharImg, effLane)
   }
 
+  L.player.zIndex = L.player.y   // PRD-98 — nearer (lower) lane draws in front, also while changing lane
   // Glow pulse
   if (playerGlow) playerGlow.alpha = 0.18 + Math.sin(S.frame * 0.08) * 0.1
 
@@ -3682,8 +3700,13 @@ function spawnSteam() {
 }
 
 // ── AI Trains ─────────────────────────────────────────────
+// PRD-98 — L.ai now also holds the player's container: remove the NPCs only.
+function g14ClearAI() {
+  if (!L.ai) return
+  L.ai.children.slice().forEach(c => { if (c !== L.player) L.ai.removeChild(c) })
+}
 function buildAI() {
-  L.ai.removeChildren()
+  g14ClearAI()
   S.aiTrains = []
   // v55.32 B-221 — use NPC_TRAINS (excludes PROTECTED + AEG Thomas pack).
   const pool = shuffle([...NPC_TRAINS]).slice(0, AI_COUNT)
@@ -3729,6 +3752,7 @@ function buildAI() {
 
     const aiLane = [0, 1, 2].filter(l => l !== S.lane)[i % 2]
     c.y = laneYs[aiLane] - g14WheelMargin()   // v55.87 — same 10% rail margin as the player
+    c.zIndex = c.y   // PRD-98
     c._aiLane = aiLane; c._aiKey = cfg.key || cfg.name || ''
     // v55.87 — re-fit on resize/rotate (called from the resize handler) so the NPC keeps the
     // uniform height + rail margin at any viewport.
@@ -3932,6 +3956,7 @@ function tickAI(delta) {
         if (ai.container.rotation) { ai.container.rotation *= 0.8; if (Math.abs(ai.container.rotation) < 0.002) ai.container.rotation = 0 }
       }
     }
+    ai.container.zIndex = ai.container.y   // PRD-98 — shared z-sort with the player
     // v55.69 B-278 — depth-scale the AI sprite to its lane (depth == 1.0 since v55.87 → uniform).
     if (ai.container._charImg && laneH) {
       const _el = Math.max(0, Math.min(LANE_COUNT - 1, (ai.container.y - railTop - laneH / 2) / laneH))
@@ -4015,6 +4040,7 @@ const OBS_PER_BIOME = {
   urban:   ['🚧','🛑','⚠️','🚖','🚸'],
   volcano: ['🪨','🔥','💥','⚠️','🛑','🪨']
 }
+let OBS_HIT = 58    // PRD-98 — collision half-window, kept at the pre-PRD-98 value
 let OBS_SIZE = 44   // A-311 — responsive: recomputed from viewport in initPixi
 
 // v55.79 — biome-affinity weighted pick. Backward-compatible: any emoji with no
@@ -4330,7 +4356,7 @@ function tickObstacles(delta) {
 
     // Collision
     if (S.invincible <= 0 && o._lane === S.lane &&
-        o.x > hitZoneX - OBS_SIZE && o.x < hitZoneX + OBS_SIZE) {
+        o.x > hitZoneX - OBS_HIT && o.x < hitZoneX + OBS_HIT) {
       o._alive = false
       o._crashed = true  // v55.7 — mark so off-screen tick doesn't count it as a dodge
       crashHit(o._emoji)  // v54.19 B1
@@ -4339,7 +4365,7 @@ function tickObstacles(delta) {
     // v54.17 A3: near-miss bonus. Fire ONCE when an adjacent-lane obstacle
     // crosses the player column within 1 lane. Rewards close-pass bravery.
     if (!o._nearmissFired && Math.abs(o._lane - S.lane) === 1 &&
-        o.x > hitZoneX - OBS_SIZE && o.x < hitZoneX + OBS_SIZE) {
+        o.x > hitZoneX - OBS_HIT && o.x < hitZoneX + OBS_HIT) {
       o._nearmissFired = true
       g14SpawnNearMiss(playerX, gameTop + laneH * (S.lane + 0.5))
       S.pressure = Math.min(100, S.pressure + 5)
@@ -5247,7 +5273,7 @@ function startRace() {
   // v54.17 A10: milestone tracker (avoid re-firing 100m banner)
   S.lastMilestone = 0
   // v54.17 A14: cloud shadows are created in buildClouds via L.cloudShadows
-  L.obstacles.removeChildren(); L.ai.removeChildren()
+  L.obstacles.removeChildren(); g14ClearAI()
 
   updatePlayerEmoji()
   buildAI()
@@ -5744,9 +5770,7 @@ window.addEventListener('resize', () => {
       // v55.8x A-312 — recompute the SAME play-band layout as initPixi (one source of truth).
       const L0 = g14BackdropLanes()
       laneYs = L0.laneYs; laneH = L0.laneH; railTop = L0.railTop
-      { const _pb = g14PlayBand(); const _bh = _pb.bandBot - _pb.bandTop   // v55.92 — size decoupled
-        G14_UNIFORM_H = Math.round(Math.max(64, Math.min(_bh * 0.11, 175)))
-        OBS_SIZE = Math.round(G14_UNIFORM_H * 0.9) }
+      g14ComputeTrainSize()   // PRD-98 — v55.92 decoupled size, now one function
       if (L._bdHandle) {
         L._bdHandle.refit()   // v55.77 — shared engine re-cover-fits its bands
       } else if (L._backdrop && !L._backdrop.destroyed) {
@@ -5784,6 +5808,7 @@ window.addEventListener('resize', () => {
     laneYs = Array.from({length: LANE_COUNT}, (_, i) => railTop + laneH * i + laneH / 2)
     G14_UNIFORM_H = Math.round(Math.max(72, Math.min(laneH * 1.02, H * 0.15)))
     OBS_SIZE = Math.round(Math.max(38, Math.min(Math.min(W, H) * 0.075, 52)))
+    OBS_HIT = OBS_SIZE
     // Rebuild track infrastructure to match new lane positions
     try {
       if (L.tracks && L.tracks.parent) { L.tracks.parent.removeChild(L.tracks); L.tracks.destroy({children:true}) }
@@ -6038,19 +6063,14 @@ window.addEventListener('keydown', e => {
   if (e.key === 'ArrowDown') { laneDn(); e.preventDefault() }
   if (e.key === ' ') { triggerBoost(); e.preventDefault() }
 })
-// v54.27 I2: swipe handler scoped to #pixi-canvas only. Was on `window` so a
-// tap-drag on the BOOST button (slight finger movement) registered as a swipe
-// and armed a phantom lane change. By restricting to the canvas, taps on HUD
-// elements (BOOST, BACK, train name badge) no longer trigger lane gestures.
-let touchY0 = null
-const _g14SwipeTarget = document.getElementById('pixi-canvas') || document.documentElement
-_g14SwipeTarget.addEventListener('touchstart', e => { touchY0 = e.touches[0].clientY }, {passive:true})
-_g14SwipeTarget.addEventListener('touchend', e => {
-  if (touchY0 === null) return
-  const dy = e.changedTouches[0].clientY - touchY0
-  if (Math.abs(dy) > 40) { dy < 0 ? laneUp() : laneDn() }
-  touchY0 = null
-}, {passive:true})
+// PRD-98 — swipe up/down changes lane from ANYWHERE on screen (shared games/train-swipe.js). The old
+// handler lived on #pixi-canvas only, so a thumb that started on the control band or the HUD (24-41 %
+// of the screen) was swallowed. Buttons keep their own handler (a swipe that starts on one is ignored,
+// so nothing fires twice); laneUp/laneDn keep the S.running gate shared with buttons and keyboard.
+if (window.TrainSwipe) TrainSwipe.attach({
+  up: laneUp, down: laneDn,
+  ignore: '#select-ovl, #quiz-ovl, #g14-mini-quiz, #g14-map-ovl, #g14-tut, #g14vs, .gvs-modal, #settings-modal, #g14-crash-replay'
+})
 
 // ═══════════════════════════════════════════════════════════
 //  HUD
@@ -7472,11 +7492,11 @@ function applyRdeScaling() {
   window.g14StartTournament = function () { startTournamentFlow(); };
 })();
 </script>
-<script src="vfx-engine.js?v=v66.20-20261220a"></script><script src="data/vfx-db.js?v=v66.20-20261220a"></script><script src="vfx-moments.js?v=v66.20-20261220a"></script>
-<script src="dunia-icons.js?v=v66.20-20261220a"></script>
-<script src="dunia-cinema.js?v=v66.20-20261220a" defer></script>
-<script src="vendor/sakuga/core.js?v=v66.20-20261220a" defer></script>
-<script src="data/dunia-sakuga.js?v=v66.20-20261220a" defer></script>
-<script src="dunia-weather.js?v=v66.20-20261220a"></script><script>try { DuniaWeather.mount(document.body, { mode: 'wind', seed: 'balapan-kereta', fixed: true, z: 1, band: 0, intensity: 0.8 }) } catch (e) {}   /* ambient weather over the game canvas, under the HUD */</script>
+<script src="vfx-engine.js?v=v66.21-20261220a"></script><script src="data/vfx-db.js?v=v66.21-20261220a"></script><script src="vfx-moments.js?v=v66.21-20261220a"></script>
+<script src="dunia-icons.js?v=v66.21-20261220a"></script>
+<script src="dunia-cinema.js?v=v66.21-20261220a" defer></script>
+<script src="vendor/sakuga/core.js?v=v66.21-20261220a" defer></script>
+<script src="data/dunia-sakuga.js?v=v66.21-20261220a" defer></script>
+<script src="dunia-weather.js?v=v66.21-20261220a"></script><script>try { DuniaWeather.mount(document.body, { mode: 'wind', seed: 'balapan-kereta', fixed: true, z: 1, band: 0, intensity: 0.8 }) } catch (e) {}   /* ambient weather over the game canvas, under the HUD */</script>
 </body>
 </html>

@@ -194,6 +194,7 @@
       integer(stamp.hue, 0, 101) && integer(stamp.brightness, -50, 50)   /* hue 101 = neutral (white, grey, black), PRD-88 17.6 */ &&
       (stamp.pattern === undefined || integer(stamp.pattern, 1, 4)) &&
       (stamp.flip === undefined || typeof stamp.flip === 'boolean') &&   // PRD-85 mirrored face
+      (stamp.fx === undefined || finite(stamp.fx, 1.5)) && (stamp.fy === undefined || finite(stamp.fy, 1.5)) &&   // v66.20 free face position
       (stamp.scale === undefined || (typeof stamp.scale === 'number' && stamp.scale >= SCALE_MIN && stamp.scale <= SCALE_MAX)) &&
       (stamp.parts === undefined ? stamp.vector !== 'face-custom' : (stamp.vector === 'face-custom' && validParts(stamp.parts))) &&
       (stamp.n === undefined ? stamp.vector !== 'num' : (stamp.vector === 'num' && integer(stamp.n, 0, 100))) &&   // v66.14 number tag

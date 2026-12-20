@@ -1695,6 +1695,8 @@
    "games/train-shared.js?v={v}",
    "games/train-speedfx.js?v={v}",
    "games/train-vfx.js?v={v}",
+   "games/train-fit.js?v={v}",
+   "games/train-swipe.js?v={v}",
    "games/vendor/sakuga/core.js?v={v}",
    "games/vfx-engine.js?v={v}",
    "games/vfx-moments.js?v={v}",

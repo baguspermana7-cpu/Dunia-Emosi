@@ -419,3 +419,23 @@ tetap hijau.
   - D4: reduced motion 30 %.
   - E1: median frame 1,30 ms untuk 3 karakter.
   - F1: suara nyala 8 dalam 4 s, mati 0, alat Aksesori 0.
+
+## 11. v66.21 (2026-12-20): wajah bebas posisi
+
+Owner: "di bengkel balok wajahnya harus di positioning bebas. Ini sepertinya terkunci ke posisi balok."
+
+**Sebelumnya.** Wajah selalu jatuh di tengah satu kotak, baik saat ditaruh maupun setiap kali digeser.
+
+**Sekarang.** Wajah punya kotak jangkar di balok (`x, y`): wajah tetap milik karakter itu dan ikut bergerak bersamanya.
+Di atas jangkar ada geser bebas `fx, fy` dalam sel (ketelitian 0,01, |v| ≤ 1,5).
+- Ketukan menaruh wajah tepat di jari.
+- Geseran mendarat tepat di tempat jari dilepas. Balok di bawah pusat wajah menjadi jangkar baru.
+- Di luar balok, jangkar tetap, dan wajah boleh menggantung sampai 1,5 sel dari jangkarnya.
+- Lebih jauh dari itu ditolak.
+
+Halaman lama yang masih di cache tidak menolak kunci yang tidak dikenalnya, jadi simpanan tidak pernah terhapus.
+
+**Bukti.** `tools/qa-bengkel-face-free.mjs`, terpasang.
+- Merah di live v66.20: 1/5. G1 meleset 0,38 sel. G2 tergeser 0. G3 terkunci ke 1,00/2,00 untuk geseran 1,2/1,7.
+- Hijau: 5/5. Ketuk 1,15/1,35 menghasilkan pusat 1,16/1,34. Geser 0,40/0,30 tepat. Geser 1,2/1,7 tepat dengan jangkar
+  1,2. Setelah muat ulang posisi tetap, dan satu urungkan mengembalikannya.

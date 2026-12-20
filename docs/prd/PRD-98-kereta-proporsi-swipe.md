@@ -387,3 +387,26 @@ Di 844x390 juga: 41 % layar sekarang tak menerima swipe; target 0 % kecuali tomb
 - Kode lama punya gerbang `tools/qa-g14-dimensions.mjs` yang mengukur `getBounds()` penuh dan meloloskan kasus owner.
   Setelah fase 2 gerbang itu diganti (bukan ditambah) dengan P1 sampai P4, kalau tidak dua gerbang saling
   bertentangan.
+
+## 8. Hasil v66.21 (2026-12-20)
+
+- `games/train-fit.js` (baru): tinggi badan kereta diukur dari sprite (pindai alpha). Setiap kereta digambar dengan
+  tinggi badan yang sama per jalur. Jalur depan digambar paling akhir.
+- `games/train-swipe.js` (baru): listener ada di `document`, jadi swipe yang dimulai di pita kontrol atau HUD juga
+  memindah jalur, tepat 1 per swipe. Ketukan tidak memindah jalur. Tombol dan panah keyboard tetap jalan.
+- Hitbox rintangan dipaku ke jendela tabrakan lama (`OBS_HIT`), jadi tingkat kesulitan tidak berubah.
+- Game yang diperbaiki:
+  - balapan-kereta (g14): ukuran dan swipe.
+  - balapan-kereta-side: rasio AI terhadap pemain 1,196 menjadi 0,65. Jalur kode ini baru berjalan kalau AI punya
+    sprite.
+  - lokomotif-pemberani: swipe dari mana saja.
+- Gate `tools/qa-prd98-kereta.mjs`, terpasang, 39/39 di 1000x657, 844x390, 390x844.
+  - Merah sebelum fix: g14 P1 worst 0,401; P2 3 sampai 5 pelanggaran urutan; S1 swipe dari pita kontrol 1→1;
+    side rasio 1,196; lokomotif S1 1→1.
+  - Gate sekarang menunggu lapisan Pixi siap. Tunggu tetap 1,8 s gagal saat mesin sibuk.
+- **Belum:**
+  - penjaga jalur atas di bawah HUD;
+  - ukuran sprite g15;
+  - perbandingan jumlah tabrakan 20 rintangan (P6). Hitbox dipaku, tetapi belum diukur.
+- Offline: `train-fit.js` dan `train-swipe.js` ditambahkan ke daftar runtime game 14
+  (`games/data/offline-runtime.json`).

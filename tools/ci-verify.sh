@@ -357,6 +357,10 @@ if [ "${CI_SMOKE:-}" = "1" ]; then
   run env QA_BASE="http://127.0.0.1:$port" node tools/qa-bengkel-stuck.mjs
   # v66.20 PRD-97 phase 4: characters play what they hold (strum, mic to the mouth, drum), quiet sparse sounds
   run env QA_BASE="http://127.0.0.1:$port" node tools/qa-bengkel-play.mjs
+  # v66.21: a face goes exactly where the child puts it (owner "wajahnya harus di positioning bebas"), still on its character
+  run env QA_BASE="http://127.0.0.1:$port" node tools/qa-bengkel-face-free.mjs
+  # v66.21 PRD-98: trains drawn at one body height per lane, front lane in front; a swipe anywhere changes lane by 1
+  run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd98-kereta.mjs
   echo "== Duel Kartu by real taps: start, modes, full duel, resume, Lawan Teman, no cut text, 48 px, 5 sizes (PRD-81 K7-K12, K14)"
   run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd81-gym-card.mjs
   echo "== Duel Kartu 81b: Buku Kartu (every species), Paket Kartu after a won gym, Tim Buatanku, 4 sizes (PRD-81b B1-B7)"

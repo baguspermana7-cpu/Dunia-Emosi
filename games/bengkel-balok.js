@@ -764,7 +764,7 @@
       const isFace = stamp.vector === 'face-custom' || stamp.vector.startsWith('face-')
       if (isFace) {
         const w = Math.max(...stamp.cells.map(cell => cell[0])) + 1, h = Math.max(...stamp.cells.map(cell => cell[1])) + 1, side = Math.min(w, h)
-        g.translate((w - side) / 2, (h - side) / 2)
+        g.translate((w - side) / 2 + (stamp.fx || 0), (h - side) / 2 + (stamp.fy || 0))   // v66.20: free position
         g.scale(side, side)
         let scale = stamp.scale || 1
         if (tween && tween.stamp === stamp) scale = tween.from + (tween.to - tween.from) * ease(Math.min(1, (performance.now() - tween.t) / TWEEN_MS))
@@ -956,7 +956,7 @@
     handView.set(face, seen)
     ctx.translate(cx, foot); ctx.scale(1 + (calmly ? 0 : beat * .012), 1 - (calmly ? 0 : beat * .012)); ctx.translate(-cx, -foot)
     if (gaze) {   // the eyes turn to the finger
-      const fx = camera.x + (face.x + .5) * z, fy = camera.y + (face.y + .4) * z, d = Math.hypot(gaze.x - fx, gaze.y - fy) || 1
+      const fx = camera.x + (facePos(face)[0] + .5) * z, fy = camera.y + (facePos(face)[1] + .4) * z, d = Math.hypot(gaze.x - fx, gaze.y - fy) || 1
       drawFace.look = [(gaze.x - fx) / d * Math.min(1, d / (z * 2)) * .8, (gaze.y - fy) / d * Math.min(1, d / (z * 2)) * .8]
     }
     const carried = new Set(holds.filter(Boolean).map(hold => hold.stamp))
@@ -1065,10 +1065,11 @@
       for (const stamp of lifted) {
         if (stamp.vector === 'block') for (const [dx, dy] of stamp.cells) ctx.fillRect(camera.x + (stamp.x + dx + sx) * z + 1, camera.y + (stamp.y + dy + sy) * z + 1, z - 2, z - 2)
       }
-      if (gesture.drag.face) {
-        const f = lifted[0], ok = core.hitBlock(state, f.x + sx, f.y + sy) >= 0
-        ctx.strokeStyle = ok ? GOLD : '#9a7b62'; ctx.lineWidth = 3
-        ctx.strokeRect(camera.x + (f.x + sx) * z + 1.5, camera.y + (f.y + sy) * z + 1.5, z - 3, z - 3)
+      if (gesture.drag.face) {   // v66.20: exactly where the face will land, gold while it can stay there
+        const f = lifted[0], to = faceDrop(f, lift.x, lift.y), size = (f.scale || 1) * z
+        ctx.strokeStyle = to ? GOLD : '#9a7b62'; ctx.lineWidth = 3
+        const at = to ? [to.x + to.fx, to.y + to.fy] : [facePos(f)[0] + lift.x / z, facePos(f)[1] + lift.y / z]
+        ctx.strokeRect(camera.x + (at[0] + .5) * z - size / 2 + 1.5, camera.y + (at[1] + .5) * z - size / 2 + 1.5, size - 3, size - 3)
       }
       ctx.fillStyle = 'rgba(43, 29, 20, .22)'   // a soft shadow says "lifted"
       for (const stamp of lifted) {
@@ -1322,7 +1323,7 @@
     if (tool === 'face' && selectedFace && present.has(selectedFace) && !lifted.includes(selectedFace)) {   // which face the + and - belong to
       const z = camera.zoom, scale = tween && tween.stamp === selectedFace ? tween.from + (tween.to - tween.from) * ease(Math.min(1, (now - tween.t) / TWEEN_MS)) : selectedFace.scale || 1
       ctx.strokeStyle = GOLD; ctx.lineWidth = 3; ctx.setLineDash([7, 5])
-      ctx.strokeRect(camera.x + (selectedFace.x + .5 - scale / 2) * z - 3, camera.y + (selectedFace.y + .5 - scale / 2) * z - 3, scale * z + 6, scale * z + 6)
+      ctx.strokeRect(camera.x + (facePos(selectedFace)[0] + .5 - scale / 2) * z - 3, camera.y + (facePos(selectedFace)[1] + .5 - scale / 2) * z - 3, scale * z + 6, scale * z + 6)
       ctx.setLineDash([])
     }
     // PRD-88 8.11: the read-out is written only when its text changes (each write cost a style recalc per frame)
@@ -2013,12 +2014,27 @@
     for (let i = state.stamps.length - 1; i >= 0; i--) {
       const stamp = state.stamps[i]
       if (stamp.vector !== 'face-custom') continue
-      const half = (stamp.scale || 1) / 2 + .1
-      if (Math.abs(fx0 - (stamp.x + .5)) <= half && Math.abs(fy0 - (stamp.y + .5)) <= half) return stamp
+      const half = (stamp.scale || 1) / 2 + .1, [px, py] = facePos(stamp)
+      if (Math.abs(fx0 - (px + .5)) <= half && Math.abs(fy0 - (py + .5)) <= half) return stamp
     }
     return null
   }
-  const nearFace = (stamp, p) => Math.hypot((p.x - camera.x) / camera.zoom - (stamp.x + .5), (p.y - camera.y) / camera.zoom - (stamp.y + .5)) <= (stamp.scale || 1) / 2 + 1.5
+  const nearFace = (stamp, p) => Math.hypot((p.x - camera.x) / camera.zoom - (facePos(stamp)[0] + .5), (p.y - camera.y) / camera.zoom - (facePos(stamp)[1] + .5)) <= (stamp.scale || 1) / 2 + 1.5
+  // v66.20 (owner 2026-12-20 "wajahnya harus di positioning bebas"): a face sits on an ANCHOR block cell (x, y), so it
+  // belongs to and rides with that character, plus a free offset (fx, fy) in cells, never snapped. Old pages ignore
+  // the two keys (their check does not reject unknown keys), so a save is never wiped by a stale cached page.
+  const FACE_REACH = 1.5   // cells a face may hang past its anchor block
+  const facePos = f => [f.x + (f.fx || 0), f.y + (f.fy || 0)]
+  const cent = n => Math.round(n * 100) / 100
+  // where a face lands when dragged by (dxPx, dyPx): the block under its new centre becomes the anchor; off the
+  // blocks it keeps its anchor and hangs up to FACE_REACH past it; null = too far, it stays
+  function faceDrop(face, dxPx, dyPx) {
+    const z = camera.zoom, [x0, y0] = facePos(face), cx = x0 + .5 + dxPx / z, cy = y0 + .5 + dyPx / z
+    let x = Math.floor(cx), y = Math.floor(cy)
+    if (core.hitBlock(state, x, y) < 0) { x = face.x; y = face.y }
+    const fx = cent(cx - .5 - x), fy = cent(cy - .5 - y)
+    return Math.abs(fx) <= FACE_REACH && Math.abs(fy) <= FACE_REACH ? { x, y, fx, fy } : null
+  }
 
   function beginDrag(p, faceIndex, tower) {
     const c = cellAt(p)
@@ -2515,7 +2531,7 @@
     sfx.setContext(audio)
     sfx.hit(hold.act, { side: beat % 2, strength: .7, now })
   }
-  const mouthOf = face => [face.x + .5 * (face.scale || 1), face.y + .72 * (face.scale || 1)]   // cells
+  const mouthOf = face => [facePos(face)[0] + .5 * (face.scale || 1), facePos(face)[1] + .72 * (face.scale || 1)]   // cells
   function poseOf(stamp, item, out, face) {
     let ox = stamp.ox, oy = stamp.oy, rot = stamp.rot
     if (out.aim && item.hold.aim) {   // the aim point to the mouth, gap cells away, along the line from the mouth to where the child put it
@@ -2821,6 +2837,16 @@
     const z = camera.zoom, now = performance.now()
     const back = () => { settle = { set: drag.set, ox: drag.ox, oy: drag.oy, t: now }; kick(SETTLE_MS) }
     if (cancel || Math.hypot(drag.ox, drag.oy) < 5) return
+    if (drag.face) {   // v66.20: free, to the hundredth of a cell
+      const to = faceDrop(state.stamps[drag.idx[0]], drag.ox, drag.oy)
+      if (!to) { notice('Wajah menempel di balok ya'); return back() }
+      change(core.patch(state, drag.idx[0], to))
+      selectedFace = state.stamps[drag.idx[0]]
+      say('Wajah pindah ke balok ' + to.x + ', ' + to.y + '.')
+      tock()
+      tone(262)
+      return
+    }
     const dx = Math.round(drag.ox / z), dy = Math.round(drag.oy / z)
     if (!dx && !dy) return back()
     if (drag.face) {
@@ -2860,7 +2886,9 @@
       return
     }
     if (!pendingFace) return openFaces()
-    change(core.place(state, { key: 'face-custom', vector: 'face-custom', cells: [[0, 0]] }, c.x, c.y, hue, brightness, 0, pendingFace.parts))
+    const placed = core.place(state, { key: 'face-custom', vector: 'face-custom', cells: [[0, 0]] }, c.x, c.y, hue, brightness, 0, pendingFace.parts)
+    const z = camera.zoom, fx = cent((p.x - camera.x) / z - c.x - .5), fy = cent((p.y - camera.y) / z - c.y - .5)
+    change(fx || fy ? core.patchLive(placed, placed.stamps.length - 1, { fx, fy }) : placed)   // v66.20: on the finger, one undo step
     const face = state.stamps.at(-1)
     if (!reduced()) { born.set(face, performance.now()); kick(POP_MS) }
     selectedFace = face
@@ -2922,7 +2950,7 @@
       return
     }
     const scale = face.scale || 1, z = camera.zoom, w = handle.offsetWidth || 230, h = handle.offsetHeight || 62
-    const reach = scale * z / 2, cx = camera.x + (face.x + .5) * z, cy = camera.y + (face.y + .5) * z
+    const reach = scale * z / 2, cx = camera.x + (facePos(face)[0] + .5) * z, cy = camera.y + (facePos(face)[1] + .5) * z
     const roof = face.parts.topper !== 'none' ? .3 * scale * z : 0
     let ty = cy - reach - roof - h - 8
     if (ty < 4) ty = cy + reach + 8
@@ -3518,7 +3546,7 @@
     })(), ground: core.GROUND_Y, medal: medal ? 1 : 0, celebrated, fading: gone.length, lifting: !!sheetDrag?.on,
     faces: state.stamps.filter(stamp => stamp.vector === 'face-custom').map(stamp => {
       const a = faceState(stamp, performance.now())
-      return { x: stamp.x, y: stamp.y, scale: stamp.scale || 1, flip: !!stamp.flip, parts: stamp.parts, blink: Math.round(a.blink * 1000) / 1000, pupil: Math.round(a.pupil * 1000) / 1000, open: Math.round(a.open * 1000) / 1000, brow: a.brow, mood: a.mood,
+      return { x: stamp.x, y: stamp.y, fx: stamp.fx || 0, fy: stamp.fy || 0, scale: stamp.scale || 1, flip: !!stamp.flip, parts: stamp.parts, blink: Math.round(a.blink * 1000) / 1000, pupil: Math.round(a.pupil * 1000) / 1000, open: Math.round(a.open * 1000) / 1000, brow: a.brow, mood: a.mood,
         mouth: a.mood === 'surprised' ? 'o' : a.mood === 'happy' ? 'grin' : a.mood === 'sleepy' ? 'flat' : a.open > .04 ? 'open' : stamp.parts.mouth }
     }),
     towers: living.map(body => ({ rows: body.y1 - body.y0, sway: Math.round(swayOf(body, performance.now()) * 10000) / 10000 })),
