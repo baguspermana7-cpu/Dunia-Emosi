@@ -439,3 +439,10 @@ Halaman lama yang masih di cache tidak menolak kunci yang tidak dikenalnya, jadi
 - Merah di live v66.20: 1/5. G1 meleset 0,38 sel. G2 tergeser 0. G3 terkunci ke 1,00/2,00 untuk geseran 1,2/1,7.
 - Hijau: 5/5. Ketuk 1,15/1,35 menghasilkan pusat 1,16/1,34. Geser 0,40/0,30 tepat. Geser 1,2/1,7 tepat dengan jangkar
   1,2. Setelah muat ulang posisi tetap, dan satu urungkan mengembalikannya.
+
+### 11.1 v66.22 hotfix: the size handle on its first frame
+CI run 50588886804 failed prd82 K13-1280x800 "the size handle sticks out of the paper". `updateHandle()` measured the
+handle while it was still `hidden` (0 x 0, so the 230 x 62 guess was used; the real handle is 290 x 60) and the cached
+place key kept that first wrong spot. Now the handle is unhidden and labelled before it is measured, and its size is
+part of the key. Probe (face on the last cell at the right edge, animation frozen so the tap's own render is the one
+read): right edge 1210 px inside paper 1214 px.

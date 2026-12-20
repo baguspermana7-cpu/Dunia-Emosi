@@ -2949,19 +2949,22 @@
       if (!handle.hidden) handle.hidden = true
       return
     }
-    const scale = face.scale || 1, z = camera.zoom, w = handle.offsetWidth || 230, h = handle.offsetHeight || 62
+    // v66.21: shown and labelled BEFORE it is measured. A hidden handle measures 0, the 230 x 62 guess was smaller than
+    // the real one, and the cached key kept that first wrong place (CI K13-1280x800: "sticks out of the paper")
+    const scale = face.scale || 1, z = camera.zoom
+    if (handle.hidden) handle.hidden = false
+    setText('face-size', Math.round(scale * 100) + '%')
+    const w = handle.offsetWidth || 230, h = handle.offsetHeight || 62
     const reach = scale * z / 2, cx = camera.x + (facePos(face)[0] + .5) * z, cy = camera.y + (facePos(face)[1] + .5) * z
     const roof = face.parts.topper !== 'none' ? .3 * scale * z : 0
     let ty = cy - reach - roof - h - 8
     if (ty < 4) ty = cy + reach + 8
     ty = Math.max(4, Math.min(height - h - 4, ty))
     const tx = Math.max(4, Math.min(width - w - 4, cx - w / 2))
-    const key = Math.round(tx) + ',' + Math.round(ty) + ',' + scale
-    if (handle.hidden) handle.hidden = false
+    const key = Math.round(tx) + ',' + Math.round(ty) + ',' + scale + ',' + w + ',' + h
     if (key === handleKey) return
     handleKey = key
     handle.style.transform = 'translate(' + Math.round(tx) + 'px,' + Math.round(ty) + 'px)'
-    $('face-size').textContent = Math.round(scale * 100) + '%'
     $('face-smaller').disabled = scale <= core.SCALE_MIN + .001
     $('face-bigger').disabled = scale >= core.SCALE_MAX - .001
   }
