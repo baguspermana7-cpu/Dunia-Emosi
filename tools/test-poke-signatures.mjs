@@ -2,7 +2,7 @@
 // Node only, no browser: vfx-poke.js runs against a stub DOM + a virtual clock, and every type is recorded.
 //   L1  all 18 types produce a different effect (motion kind + node labels + count + duration), no two share a signature
 //   L2  a KO / big hit is longer AND denser than a normal hit for every type; normal <= 900 ms, big 1400-2200 ms
-//   L3  reduced motion: no sweeping motion (no projectile, no transform keyframes), at most a short fade
+//   L3  reduced motion (PRD-105): the gentle attack, it flies and lands, no cinematic frame, <= 900 ms
 //   L4a every node a signature creates is removed again (created == removed), the landing comes before the end
 //   node tools/test-poke-signatures.mjs            # prints one line per type with --table
 import { readFileSync } from 'node:fs'
@@ -55,7 +55,7 @@ function run (type, { big = false, ko = false, reduced = false } = {}) {
   for (const p of projectiles) end = Math.max(end, p.t0 + p.dur)
   const sweepAnim = anims.some(a => a.kf.some(k => k.transform && /translate|rotate|scale/.test(k.transform)) && !a.node.attrs['data-vfx']) || anims.some(a => a.kf.some(k => k.transform && /translate/.test(k.transform)))
   const info = { kind: (ret && ret.kind) || (projectiles.length ? 'projectile' : 'none'), nodes: fxLog.length + plays.length, labels, end, land: landAt == null ? (ret && ret.landMs) || end : landAt,
-    sweep: projectiles.length > 0 || sweepAnim, leaked: leakedNodes.length, ret, models: [...new Set(created.map(n => n.attrs['data-vfx3d']).filter(Boolean))].sort() }
+    sweep: projectiles.length > 0 || sweepAnim, plays: plays.map(p => p.id), leaked: leakedNodes.length, ret, models: [...new Set(created.map(n => n.attrs['data-vfx3d']).filter(Boolean))].sort() }
   return info
 }
 
@@ -84,10 +84,12 @@ if (TABLE) for (const t of TYPES) { const r = rows[t]; console.log(t.padEnd(9), 
   ok(slow.length === 0, `L2 a normal hit is <= 900 ms (over: ${slow.map(t => t + ' ' + rows[t].n.end).join(', ') || 'none'})`)
   ok(shortBig.length === 0, `L2 a KO hit is 1400-2200 ms (outside: ${shortBig.map(t => t + ' ' + rows[t].ko.end).join(', ') || 'none'})`)
 }
-// L3: reduced motion
+// L3 (PRD-105, owner 2026-12-21: no attack effects on a tablet with reduced motion): reduced motion is the GENTLE attack,
+// never none: the projectile still flies and the impact still plays, with no cinematic frame (letterbox, vignette,
+// shatter: the sig:* nodes) and inside 900 ms. Before: kind 'fade', 0 projectiles, 0 impacts.
 {
-  const bad = TYPES.filter(t => rows[t].red.sweep || rows[t].red.end > 450)
-  ok(bad.length === 0, `L3 reduced motion: no sweeping motion and <= 450 ms (violations: ${bad.map(t => t + ' sweep=' + rows[t].red.sweep + ' ' + rows[t].red.end + 'ms').join(', ') || 'none'})`)
+  const bad = TYPES.filter(t => { const r = rows[t].red; return r.kind !== 'gentle' || !r.sweep || !r.plays.includes('IMPACT') || r.labels.some(l => /^sig/.test(l)) || r.end > 900 })
+  ok(bad.length === 0, `L3 reduced motion is gentle, not none: it flies, lands, no cinematic frame, <= 900 ms (violations: ${bad.map(t => t + ' ' + rows[t].red.kind + ' sweep=' + rows[t].red.sweep + ' ' + rows[t].red.end + 'ms').join(', ') || 'none'})`)
 }
 // L4a: clean-up + landing before the end
 {

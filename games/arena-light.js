@@ -2,7 +2,7 @@
    the lit side of every card, the floor shadows, the warm / cool grade, the sky itself on the stadium plate.
    One module for the Duel Kartu table (skin 'duel') and the classic battle (skin 'classic'). ES5, no build, no library.
 
-     var al = ArenaLight.mount(hostEl, { skin: 'duel' | 'classic', plate: 'gym2_m.webp', progress: fn, active: fn })
+     var al = ArenaLight.mount(hostEl, { skin: 'duel' | 'legend' | 'classic', plate: 'gym2_m.webp', progress: fn, active: fn, p0, tau })
      al.set({ hour, hold })   pin the in-game hour (gates and screenshots)       al.cine('windup' | 'impact' | 'end')
      al.state()               { on, tier, plate, hour, phase, body, angle, elev, dim, reduced, ticks, avgMs, p95Ms, layers, ... }
      al.destroy()             ArenaLight.state() / .set() / .cine() address the newest mounted instance
@@ -76,7 +76,7 @@
     L.fixed = L.skin === 'classic'
     L.varHost = L.fixed ? D.documentElement : host
     L.h0 = PIN_T ? (+PIN_T[1] % 24) : (function () { var d = new Date(); return d.getHours() + d.getMinutes() / 60 })()
-    L.P = 0; L.Pt = 0; L.lastInc = now(); L.last = now(); L.lp0 = 0
+    L.P = L.Pt = clamp(+L.o.p0 || 0, 0, 1); L.lastInc = now(); L.last = now(); L.lp0 = 0
     L.hold = false; L.hour = L.h0
     L.timer = 0; L.ticks = 0; L.times = []; L.dead = false
     L.rm = reduced(); L.tier = 1; L.hid = false
@@ -178,7 +178,7 @@
       var target = L.progress()
       if (target > L.Pt + 1e-4) L.lastInc = t0
       L.Pt = Math.max(L.Pt, target)
-      var tau = L.rm ? 32 : 8, creep = L.rm ? 0.00018 : 0.0007
+      var tau = (L.o.tau || 8) * (L.rm ? 4 : 1), creep = L.rm ? 0.00018 : 0.0007
       L.P += (L.Pt - L.P) * (1 - Math.exp(-dt / tau))
       if (t0 - L.lastInc > 20000) L.P = Math.min(1, L.P + creep * dt)
       L.hour = (L.h0 + 6 * L.P) % 24
@@ -251,7 +251,7 @@
     }
     layers.push('radial-gradient(ellipse 72% 54% at ' + sx.toFixed(1) + '% ' + clamp(sy, 0, 40).toFixed(1) + '%,' + rgba(k.c.key, aKey) + ' 0,' + rgba(k.c.key, aKey * 0.32) + ' 42%,' + rgba(k.c.key, 0) + ' 76%)')
     if (!(m === 'open' && g.vis)) layers.push('linear-gradient(180deg,' + rgba(k.c.top, (m === 'forest' ? 0.52 : 0.30) * k.skyA * st) + ' 0,' + rgba(k.c.hor, (m === 'forest' ? 0.36 : 0.20) * k.skyA * st) + ' 40%,' + rgba(k.c.hor, 0) + ' 66%)')
-    var ambA = k.ambA * st * (L.skin === 'duel' && m !== 'open' && m !== 'lava' ? 1 + 0.7 * (1 - day) : 1)   // the Duel Kartu plates glow by themselves: without a stronger night wash night hardly showed (lab dE 2.7-7.8); the classic battle keeps its own wash (55 % night floor)
+    var ambA = k.ambA * st * (L.skin !== 'classic' && m !== 'open' && m !== 'lava' ? 1 + 0.7 * (1 - day) : 1)   // the Duel Kartu plates glow by themselves: without a stronger night wash night hardly showed (lab dE 2.7-7.8); the classic battle keeps its own wash (55 % night floor)
     // the flat ambient wash is the bottom-most paint: a background colour, not a 5th gradient layer (PRD-87 M13 budget of 4)
     var bc = rgba(k.c.amb, ambA)
     if (bc !== L.cache.c) { L.cache.c = bc; L.l.style.backgroundColor = bc }

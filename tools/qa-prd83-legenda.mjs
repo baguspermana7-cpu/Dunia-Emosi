@@ -5,7 +5,8 @@
 //   L5 the legend is picked by type from the table; Zapdos throws lightning; all 25 sheets are registered and decode
 //   L6 the round ends by itself within 20 s + the opening, then the promise resolves (crystal: qa-prd81 real play)
 //   L7 0 errors, 0 emoji, answer targets >= 48 px, no horizontal scroll, <= 60 effect nodes, at 390x844 and 844x390
-//   L8 reduced motion: no debris and no signature effects
+//   L8 reduced motion is gentler, not absent (PRD-105, v66.29; owner: 'tidak ada projectile vfx'): debris and the
+//      legend's own effect still appear, fewer than in full motion (<= 60 % of the nodes over the same 6 s)
 //   L9 (owner 2026-12-13, second call) each player answers their OWN questions: one player's tap never changes the
 //      other's question or score; both can score on the same moment; the most right answers wins
 // L1 (round comes after the duel, before the result) and the crystal of L6 are proven in real play by qa-prd81-gym-card.
@@ -151,10 +152,11 @@ for (const [w, h] of [[390, 844], [844, 390], [1000, 656]]) {
   const { page, errors } = await open(390, 844, true)
   await start(page, { slug: 'zapdos', pvp: false })
   await live(page)
-  let any = 0
-  for (let i = 0; i < 40; i++) { any += await page.evaluate(() => document.querySelectorAll('#gl-host .gl-rock, #gl-host .gl-bolt').length); await sleep(150) }
-  ok(any === 0, `L8 reduced motion: no debris and no lightning over 6 s (${any} nodes seen)`)
+  const count = async p => { let n = 0; for (let i = 0; i < 40; i++) { n += await p.evaluate(() => document.querySelectorAll('#gl-host .gl-rock, #gl-host .gl-bolt').length); await sleep(150) } return n }
+  const any = await count(page)
   await page.evaluate(() => GymLegend.finish()); await sleep(1200)
+  const full = await (async () => { const o = await open(390, 844, false); try { await start(o.page, { slug: 'zapdos', pvp: false }); await live(o.page); return await count(o.page) } finally { errors.push(...o.errors); await o.page.close() } })()
+  ok(any > 0 && any <= 0.6 * full, `L8 reduced motion: debris and lightning still come, fewer (${any} node-samples over 6 s, full motion ${full}, want 1..60 %)`)
   ok(!errors.length, `L8 0 page errors (${errors.slice(0, 2)})`)
   await page.close()
 }

@@ -8,7 +8,7 @@
 //   L12 attack dim | L13 clean after leaving | L14 script blocked = duel unchanged | L15 classic battle | L16 sky + sun in portrait,
 //   screenshots at 390x844 / 1000x657 / 844x390.
 import puppeteer from 'puppeteer'
-import { mkdir, readFile } from 'node:fs/promises'
+import { mkdir, readFile, writeFile } from 'node:fs/promises'
 
 const base = process.env.QA_BASE || 'http://127.0.0.1:8800'
 const shots = process.env.QA_SHOTS
@@ -198,6 +198,10 @@ await law('L5', 'text contrast >= 4.5 (large text 3.0) at 5 phases', async () =>
   const worst = {}
   for (const [name, h] of Object.entries(HOURS)) {
     await setHour(A, h)
+    // the computer may be playing a card: its showcase flies over the table in #gc-fx-layer and the dimmer darkens it for
+    // 1.5 s (seen in the l5-outlier shot, 2026-12-21: a 'Tebak Tipe' card over the names). Read the table at rest.
+    await A.waitForFunction(() => !document.querySelector('#gc-fx-layer > *') && !(window.GymCard && GymCard.busy && GymCard.busy()), { timeout: 20000, polling: 100 }).catch(() => info(`L5 ${name}: the table never came to rest in 20 s`))
+    await sleep(200)
     const nodes = await A.evaluate(sels => {
       const out = []
       sels.forEach(s => document.querySelectorAll('#gc-root ' + s).forEach(e => {
@@ -211,14 +215,21 @@ await law('L5', 'text contrast >= 4.5 (large text 3.0) at 5 phases', async () =>
     }, SEL)
     await A.evaluate(() => { const s = document.createElement('style'); s.id = 'qa-hide'; s.textContent = '#gc-root *, #gc-root *::before, #gc-root *::after { animation: none !important; transition: none !important; color: transparent !important; -webkit-text-fill-color: transparent !important; text-shadow: none !important; }'; document.head.appendChild(s) })
     await sleep(150)
-    const buf = await A.screenshot()
+    // three reads 250 ms apart, the MEDIAN background per text: the ambient weather canvas keeps moving (it is not frozen)
+    // and one particle passing behind a label must not decide the steady contrast. A single read under the
+    // floor is still reported (info) with its screenshot, so a real flash is seen, not hidden.
+    const bufs = []
+    for (let k = 0; k < 3; k++) { if (k) await sleep(250); bufs.push(await A.screenshot()) }
     await A.evaluate(() => document.getElementById('qa-hide').remove())
-    const res = await px(buf, nodes.map(n => ({ x: n.x, y: n.y, w: n.w, h: n.h })))
+    const rects = nodes.map(n => ({ x: n.x, y: n.y, w: n.w, h: n.h })), reads = []
+    for (const b of bufs) reads.push(await px(b, rects))
+    const lum = c => 0.2126 * ((v => v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4))(c[0] / 255)) + 0.7152 * ((v => v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4))(c[1] / 255)) + 0.0722 * ((v => v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4))(c[2] / 255))
     let min = 99, who = ''
     nodes.forEach((n, i) => {
-      const L = 0.2126 * ((v => v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4))(n.c[0] / 255)) + 0.7152 * ((v => v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4))(n.c[1] / 255)) + 0.0722 * ((v => v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4))(n.c[2] / 255))
-      const bg = L > 0.4 ? res[i].p95 : res[i].p5   // the background pixel that hurts the text most
-      const cr = ratio(L, bg), need = n.big ? 3 : 4.5, margin = cr / need
+      const L = lum(n.c), need = n.big ? 3 : 4.5
+      const crs = reads.map(r => ratio(L, L > 0.4 ? r[i].p95 : r[i].p5)).sort((a, b) => a - b)   // the background pixel that hurts the text most, per read
+      const cr = crs[1], margin = cr / need
+      if (crs[0] < need && cr >= need) { info(`L5 ${name}: one read of ${n.s} "${n.t}" fell to ${crs[0].toFixed(2)} (median ${cr.toFixed(2)}): something moved behind it, see l5-outlier-${name}.png`); if (shots) reads.forEach((r, k) => { if (ratio(L, L > 0.4 ? r[i].p95 : r[i].p5) === crs[0]) writeFile(`${shots}/l5-outlier-${name}.png`, bufs[k]).catch(() => {}) }) }
       if (margin < min) { min = margin; who = n.s + ' "' + n.t + '" ' + cr.toFixed(2) + ' (needs ' + need + ')' }
     })
     worst[name] = { min, who, n: nodes.length }
@@ -418,6 +429,34 @@ await law('L15', 'the classic Pokemon battle: the same light, the same hours', a
   }
   ok(p.errs.length === 0, 'L15 0 page errors in the classic battle ' + p.errs.slice(0, 2)); allErrors.push(...p.errs)
   await p.close()
+})
+
+await law('L17', 'Legenda Mengamuk (PRD-102 3.2 / fase 3): the same light over the bonus round, P from .75 to 1, gone with the round', async () => {
+  for (const size of ['390x844', '844x390']) {
+    const p = await openTable(size, { time: 12 })
+    const plate = await p.evaluate(() => ArenaLight.state().plate)
+    await p.evaluate(() => {
+      const tb = document.querySelector('#gc-root .gc-table'), bg = tb ? tb.style.getPropertyValue('--gc-arena-bg') : ''
+      const mathQ = () => ({ q: '2 + 3 = ?', ans: 5, choices: [5, 6, 4] })
+      window.__glRes = null
+      GymLegend.run({ host: document.getElementById('gc-root'), bg, players: [{ name: 'Kamu', img: '', type: 'electric' }, { name: 'Misty', img: '', type: 'water', cpu: { acc: 0.7, ms: [4000, 9000] } }], type: 'water', n: 0, mathQ }).then(r => { window.__glRes = r })
+    })
+    await p.waitForFunction(() => GymLegend.state() && GymLegend.state().live, { timeout: 10000 }).catch(() => {})
+    await sleep(400)
+    const a = await p.evaluate(() => { const s = ArenaLight.state(), r = document.querySelector('.gl-root .al-root'); return { s, inLegend: !!r, cls: document.querySelector('.gl-root').classList.contains('al-on') } })
+    ok(a.s.on && a.s.skin === 'legend' && a.s.plate === plate && a.inLegend && a.cls, `L17 ${size} the round has its own light: on ${a.s.on}, skin ${a.s.skin}, plate ${a.s.plate} (table ${plate}), layer inside .gl-root ${a.inLegend}, .al-on ${a.cls}`)
+    ok(a.s.p >= 0.74 && a.s.p <= 0.8, `L17 ${size} the round starts late in the day's arc: p ${a.s.p} (want .75)`)
+    if (shots) await p.screenshot({ path: `${shots}/L17-${size}-legend.png` })
+    await sleep(6000)
+    const b = await p.evaluate(() => ArenaLight.state())
+    ok(b.p > a.s.p + 0.03 && b.p <= 1 && b.hour !== a.s.hour, `L17 ${size} the light moves during the round: p ${a.s.p} -> ${b.p}, hour ${a.s.hour} -> ${b.hour}`)
+    await p.evaluate(() => GymLegend.finish())
+    await p.waitForFunction(() => window.__glRes, { timeout: 8000 }).catch(() => {})
+    const c = await p.evaluate(() => ({ gl: !!document.querySelector('.gl-root'), on: ArenaLight.state().on, left: document.querySelectorAll('.al-root').length }))
+    ok(!c.gl && !c.on && c.left === 0, `L17 ${size} the light leaves with the round: gl-root ${c.gl}, on ${c.on}, layers left ${c.left}`)
+    ok(p.errs.length === 0, `L17 ${size} 0 page errors ${p.errs.slice(0, 2)}`); allErrors.push(...p.errs)
+    await p.close()
+  }
 })
 
 await browser.close()

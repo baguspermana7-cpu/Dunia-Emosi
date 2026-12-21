@@ -20,7 +20,8 @@
   }
   function setOf (type) { var s = VFX.sets && VFX.sets(type); return (s && s.head) ? s : null }
   function ready () { return !!(VFX.db && VFX.db() && VFX.play) }
-  function red () { try { return W.matchMedia && W.matchMedia('(prefers-reduced-motion: reduce)').matches } catch (e) { return false } }
+  // PRD-105: true = the GENTLE version (DuniaMotion), never 'no effect': it flies and lands, without shake, zoom, flash or spin
+  function red () { try { return W.DuniaMotion ? W.DuniaMotion.gentle() : !!(W.matchMedia && W.matchMedia('(prefers-reduced-motion: reduce)').matches) } catch (e) { return false } }
   function hsl (h, s, l, a) { return 'hsla(' + h + ',' + s + '%,' + l + '%,' + (a == null ? 1 : a) + ')' }
   function rnd (a, b) { return a + Math.random() * (b - a) }
 
@@ -44,7 +45,7 @@
     // a pooled node must not keep an animation (fill: forwards/both) of its last use: it would rotate/scale the next effect that takes it
     try { if (n._an) { n._an.cancel(); n._an = null } } catch (e) {}
     try { if (n._spin) { n._spin.cancel(); n._spin = null } if (n._strip && n._strip.parentNode === n) n.removeChild(n._strip); n._ride = null; n.removeAttribute('data-vfx3d') } catch (e) {}
-    try { if (n.parentNode) { var sg = /^sig/.test(n.getAttribute('data-vfx') || ''); n.parentNode.removeChild(n); live--; if (sg) sigLive--; n.style.cssText = ''; n.removeAttribute('data-vfx'); if (pool.length < 24) pool.push(n) } } catch (e) {}
+    try { if (n.parentNode) { var sg = /^sig/.test(n.getAttribute('data-vfx') || ''); n.parentNode.removeChild(n); live--; if (sg) sigLive--; n.style.cssText = ''; n.removeAttribute('data-vfx'); if (pool.length < 24 && n.tagName === 'DIV') pool.push(n) } } catch (e) {}   // v66.29: only divs are pooled (the lightning <svg> went in and came back as an invisible head or burst)
   }
   function shapeStyle (n, type, hue, size, shape) {
     var sh = shape || SHAPE[type] || 'orb', st = n.style
@@ -85,7 +86,7 @@
       shapeStyle(n, type, hue, size); n.style.boxShadow = 'none'
       var a = (i / count) * 6.283 + rnd(-0.3, 0.3), d = spread * rnd(0.6, 1.1)
       put(n, x, y)
-      if (rm) { n.style.opacity = '0.8'; anim(n, [{ opacity: 0.8 }, { opacity: 0 }], 300); continue }
+      if (rm) { if (i % 4) { drop(n); continue } anim(n, [{ transform: 'translate(0,0) scale(1)', opacity: 0.9 }, { transform: 'translate(' + Math.cos(a) * d * 0.5 + 'px,' + Math.sin(a) * d * 0.5 + 'px) scale(.5)', opacity: 0 }], (ms || 520) * 1.25); continue }
       anim(n, [{ transform: 'translate(0,0) scale(1) rotate(0deg)', opacity: 1 },
         { transform: 'translate(' + Math.cos(a) * d + 'px,' + (Math.sin(a) * d + (type === 'water' || type === 'rock' || type === 'ground' ? d * 0.35 : -d * 0.1)) + 'px) scale(.3) rotate(' + rnd(-240, 240) + 'deg)', opacity: 0 }], ms || 520)
     }
@@ -103,8 +104,8 @@
     var ring = node('windup-ring', Math.round(vis * 1.15), 99989)
     ring.style.border = '6px solid ' + hsl(hue, 95, 65, 0.9)
     put(ring, c.x, c.y)
-    anim(ring, red() ? [{ opacity: 0 }, { opacity: 0.8 }, { opacity: 0 }] : [{ transform: 'scale(1.5)', opacity: 0 }, { transform: 'scale(1)', opacity: 0.95, offset: 0.7 }, { transform: 'scale(.85)', opacity: 0 }], dur, null, 'ease-in')
-    if (!red()) for (var i = 0; i < 6; i++) {
+    anim(ring, red() ? [{ transform: 'scale(1.15)', opacity: 0 }, { transform: 'scale(1)', opacity: 0.8, offset: 0.7 }, { transform: 'scale(.95)', opacity: 0 }] : [{ transform: 'scale(1.5)', opacity: 0 }, { transform: 'scale(1)', opacity: 0.95, offset: 0.7 }, { transform: 'scale(.85)', opacity: 0 }], dur, null, 'ease-in')
+    for (var i = 0; i < (red() ? 2 : 6); i++) {
       var b = node('bit:charge', Math.max(10, Math.round(vis * 0.09)), 99990); shapeStyle(b, t, hue, 12); b.style.boxShadow = 'none'
       var a = (i / 6) * 6.283, r0 = vis * 0.8
       put(b, c.x + Math.cos(a) * r0, c.y + Math.sin(a) * r0)
@@ -120,11 +121,11 @@
     var core = node('impact-core', Math.round(vis), 99993)
     core.style.background = 'radial-gradient(circle,#fff 0,' + hsl(hue, 100, 88) + ' 22%,' + hsl(hue, 95, 62, 0.95) + ' 52%,' + hsl(hue, 95, 55, 0) + ' 72%)'
     put(core, to.x, to.y)
-    anim(core, red() ? [{ opacity: 0.9 }, { opacity: 0 }] : [{ transform: 'scale(.3)', opacity: 1 }, { transform: 'scale(1)', opacity: 0.95, offset: 0.3 }, { transform: 'scale(1.15)', opacity: 0 }], ms * 0.8)
-    if (!red()) {
-      var ring = node('impact-ring', Math.round(vis * 0.9), 99993)
+    anim(core, red() ? [{ transform: 'scale(.8)', opacity: 0.85 }, { transform: 'scale(1.1)', opacity: 0 }] : [{ transform: 'scale(.3)', opacity: 1 }, { transform: 'scale(1)', opacity: 0.95, offset: 0.3 }, { transform: 'scale(1.15)', opacity: 0 }], ms * 0.8)
+    {
+      var ring = node('impact-ring', Math.round(vis * 0.9), 99993), rr = red()
       ring.style.border = Math.max(6, Math.round(vis * 0.05)) + 'px solid ' + hsl(hue, 95, 78)
-      put(ring, to.x, to.y); anim(ring, [{ transform: 'scale(.35)', opacity: 1 }, { transform: 'scale(1.35)', opacity: 0 }], ms)
+      put(ring, to.x, to.y); anim(ring, rr ? [{ transform: 'scale(.6)', opacity: 0.9 }, { transform: 'scale(1.1)', opacity: 0 }] : [{ transform: 'scale(.35)', opacity: 1 }, { transform: 'scale(1.35)', opacity: 0 }], ms)
       bits(String(type).toLowerCase(), hue, to.x, to.y, big ? 12 : 8, vis * 0.55, Math.max(14, Math.round(vis * 0.12)), ms)
     }
     VFX.play(s.impact.id, { x: to.x, y: to.y, size: vis * 1.1, vis: true, pop: [0.55, 1], blend: 'normal', filter: s.impact.filter, duration: ms, essential: true, z: 99992 })
@@ -135,6 +136,7 @@
   function extras (s, to, o, vis) {
     var n = o.crit ? 3 : (o.superEff ? 2 : 0)
     if (!n) return
+    if (red()) n = 0   // PRD-105 gentle: the flare says 'strong hit', no spinning stars around it
     VFX.play(s.flare.id, { x: to.x, y: to.y, size: (vis || 120) * 1.3, vis: true, filter: s.flare.filter, duration: 420, essential: true, z: 99993 })
     for (var i = 0; i < n; i++) {
       var a = (i / n) * 6.283 + 0.4, d = (vis || 120) * 0.5
@@ -153,9 +155,9 @@
     } catch (e) {}
   }
   function recoil (el, from, to) {
-    if (!el || !el.animate || red()) return
-    var d = from.x <= to.x ? 1 : -1
-    try { el.animate([{ translate: '0 0' }, { translate: (d * 12) + 'px -4px', offset: 0.2, easing: 'cubic-bezier(.16,1,.3,1)' }, { translate: '0 0' }], { duration: 300 }) } catch (e) {}
+    if (!el || !el.animate) return
+    var d = (from.x <= to.x ? 1 : -1) * (red() ? 0.5 : 1)   // PRD-105 gentle: half the knock-back
+    try { el.animate([{ translate: '0 0' }, { translate: (d * 12) + 'px ' + (-4 * Math.abs(d)) + 'px', offset: 0.2, easing: 'cubic-bezier(.16,1,.3,1)' }, { translate: '0 0' }], { duration: 300 }) } catch (e) {}
   }
 
   // bolt (electric): jagged line attacker -> head
@@ -182,10 +184,9 @@
     var t = String(type).toLowerCase(), hue = s.hue
     var head = Math.max(o.size || 70, Math.round(Math.max(a.w, a.h) * 0.42) * s.hs), defSize = Math.max(b.w, b.h)
     var core = null, bolt = null, lastBit = 0
-    if (!red()) {
-      if (SHAPE[t] === 'bolt') bolt = boltSvg()
-      else { core = node('core:' + SHAPE[t], Math.round(head * 0.9), 99994); shapeStyle(core, t, hue, head * 0.9) }
-    }
+    var calm = red()   // PRD-105 gentle: the core still flies, without its spin and wobble, with a sparser trail
+    if (SHAPE[t] === 'bolt') bolt = boltSvg()
+    else { core = node('core:' + SHAPE[t], Math.round(head * 0.9), 99994); shapeStyle(core, t, hue, head * 0.9) }
     function end () { if (core) { drop(core); core = null } if (bolt) { bolt.end(); bolt = null } }
     var dur = o.duration || 320, ang0 = 0
     VFX.projectile(s.head.id, a, b, {
@@ -193,13 +194,16 @@
       trail: s.trail.id, trailFilter: s.trail.filter, trailScale: 0.6,
       impact: null, arc: o.arc, onHit: o.onHit,
       onStep: function (x, y, k, ang, ms) {
-        if (core) { put(core, x, y, 'rotate(' + (SHAPE[t] === 'leaf' || SHAPE[t] === 'shard' || SHAPE[t] === 'rock' || SHAPE[t] === 'star' ? ms * 0.8 : ang) + 'deg) scale(' + (0.96 + 0.07 * Math.sin(ms / 95)) + ')') }
+        if (core && calm) put(core, x, y, 'rotate(' + ang + 'deg)')
+        else if (core) { put(core, x, y, 'rotate(' + (SHAPE[t] === 'leaf' || SHAPE[t] === 'shard' || SHAPE[t] === 'rock' || SHAPE[t] === 'star' ? ms * 0.8 : ang) + 'deg) scale(' + (0.96 + 0.07 * Math.sin(ms / 95)) + ')') }
         if (bolt) bolt.set(a, { x: x, y: y })
-        if (ms - lastBit > 45) { lastBit = ms; bits(t, hue, x, y, 1, head * 0.35, Math.max(10, Math.round(head * 0.2)), 420) }
+        // gentle: the flight keeps its head, core and sparse trail, no thrown bits
+        if (!calm && ms - lastBit > 45) { lastBit = ms; bits(t, hue, x, y, 1, head * 0.35, Math.max(10, Math.round(head * 0.2)), 420) }
       },
       onEnd: function (p) {
         if (bolt) { try { bolt.set(a, b) } catch (e) {} var bb = bolt; bolt = null; setTimeout(function () { bb.end() }, 120) }
         end()
+        if (o.noBurst) { if (o.onEnd2) try { o.onEnd2() } catch (e) {} return }
         burst(s, t, p || b, o, defSize)
         // recoil + shake (+ ~60 ms hit-stop on super-effective / crit)
         var big = !!(o.superEff || o.crit)
@@ -207,7 +211,7 @@
         shake(o.arena, big ? 10 : 6, big ? 60 : 0)
       }
     })
-    if (red()) setTimeout(end, dur + 50)
+    if (calm) setTimeout(end, Math.round(dur * 1.25) + 220)   // a safety net: onEnd drops it on landing
     return true
   }
 
@@ -733,7 +737,12 @@
       b = { x: b.x + (-my / ml) * off * sg, y: b.y + (mx / ml) * off * sg, w: b.w, h: b.h }
     }
     function land () { if (miss) { whiff(t, from, to); return } burst(s, t, b, bo, defSize); recoil(el, a, b); shake(o.arena, big ? 11 : 6, big ? 110 : 0) }
-    if (red()) { setTimeout(land, 90); return { kind: 'fade', landMs: 90, ms: 90 + 280, nodes: 0 } }
+    if (red()) {   // PRD-105 gentle: the projectile flies and lands (launch), no letterbox, vignette, shake or shatter
+      var gd = Math.round((o.duration || 300) * 1.25)
+      if (miss) { launch(t, from, b, { duration: o.duration || 300, noBurst: true, onEnd2: function () { whiff(t, from, to) } }); return { kind: 'gentle', landMs: gd, ms: gd + 320, nodes: 0 } }
+      launch(t, from, to, { duration: o.duration || 300, superEff: o.superEff, crit: o.crit })
+      return { kind: 'gentle', landMs: gd, ms: gd + 420, nodes: 0 }
+    }
     var plan = SIG[t], L = plan.land[big ? 1 : 0]
     var c = { t: t, s: s, hue: s.hue, a: a, b: b, big: big, ko: !!o.ko, arena: o.arena, L: L, end: 0, n: 0, W: W.innerWidth || 390, H: W.innerHeight || 844 }
     if (big) { vignette(c); letterbox(c) }

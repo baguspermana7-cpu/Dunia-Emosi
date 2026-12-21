@@ -128,6 +128,8 @@ Owner minta PRD untuk SEMUA sisanya, supaya tiap ide dikerjakan sampai tuntas â€
 | [PRD-93](PRD-93-bengkel-wajah-gambar.md) | Bengkel Balok wajah gambar dari lembar pemilik: versi B (124) dan C (138) di samping 72 wajah gambar-vektor (versi A), saring per versi dan per 25 nomor, wajah hidup (kedip, lirik, bicara), nomor hanya di pemilih | owner 2026-12-19 | dibangun v66.8; fase 2 (tertawa saat menempel, Terakhir dipakai, Acak) v66.10 |
 | [PRD-95](PRD-95-mojo-lebih-seru.md) | Mojo kejar-kejaran lebih seru: lencana Beruntun (hadiah tiap 5 bintang), nyaris berantai, kata besar, dorongan kamera, jejak turbo per kendaraan, finis pelan; gerak dikurangi tanpa zoom/guncang | owner 2026-12-19 | dibangun v66.11 |
 | [PRD-99](PRD-99-duel-kartu-tingkat-lawan.md) | Duel Kartu tingkat lawan Mudah / Sedang / Sulit (pemilih per anak, Sedang serakah satu langkah, Sulit dua langkah di pandangan publik tanpa mengintip), serangan lawan selalu punya projectile (meleset lewat samping), hadiah menang gym 6 kartu, LP 0 karena racun mengakhiri duel. Gate: `tools/qa-prd99-duel-tingkat.mjs` |
+| [PRD-104](PRD-104-bengkel-karakter-hidup.md) | Bengkel Balok karakter diam terlihat hidup: goyang kecil berporos di kaki untuk semua tinggi, napas, fidget; gerak dikurangi tetap bergerak lembut (diukur: samping 0 px di v66.28) |
+| [PRD-105](PRD-105-efek-serangan-gerak-lembut.md) | Efek serangan tetap tampil saat perangkat minta gerak dikurangi: kebijakan penuh/lembut bersama, proyektil lembut di Duel, Legenda, klasik; setelan orang tua; Mega Greninja tegak (v66.29) |
 
 ## Urutan & perkiraan
 | Gelombang | Isi | Perkiraan |

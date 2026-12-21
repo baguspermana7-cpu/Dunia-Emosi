@@ -600,3 +600,11 @@ Setiap fase dirilis bila gerbangnya hijau; nomor versi diambil saat rilis.
   - `GYM_STYLE` belum diubah, jadi dek gym komputer belum memakai kartu baru.
   - Lencana petunjuk di tombol serang belum ada.
 - v66.28: `qa-prd92-tactics` T3 masih mengharapkan 17 kartu di layar dek, padahal sekarang 17 + 13 = 30. Gerbang sudah diperbarui; hasil 33/0.
+- v66.29:
+  - **Gym komputer.** `GYM_STYLE` memberi dek Jaga ke gym hantu dan serangga, jadi komputer ikut memakai Kartu Jaga. Bukti di `test-prd92-engine`:
+    - M3b merah sebelumnya: "ghost FAIL kendali".
+    - M3 tetap dalam pita: pemula 72,6 %, penantang 58,5 %, juara 52,0 %. Total 31/0.
+  - **Lencana petunjuk (4.3, U6).** Tombol jurus memakai ikon Kartu Jaga lawan bila kartu itu akan menjawab jurus tersebut (`GCEngine.guardHint`). Gerbang B8 di `qa-prd100-browser`:
+    - Merah sebelumnya: "badges on attacks [] (want [1])".
+    - Sekarang hijau di 3 ukuran: Pantul hanya pada jurus kuat, Bertahan pada keduanya, Jerat Tumbuh dan tanpa kartu jaga tidak ada lencana.
+    - Lencana 30 px, tidak menutup nama atau angka. Tangkapan layar sudah dilihat.

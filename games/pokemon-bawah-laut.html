@@ -12,7 +12,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="../assets/favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="../assets/icon-192.png">
 <title>Pokemon Bawah Laut 🌊</title>
-<link rel="stylesheet" href="../assets/fonts/fonts.css?v=v66.28-20261221a">
+<link rel="stylesheet" href="../assets/fonts/fonts.css?v=v66.29-20261221a">
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 html,body{width:100%;height:100%;height:100svh;overflow:hidden;background:linear-gradient(180deg,#0077B6 0%,#00B4D8 60%,#023E8A 100%);font-family:'Fredoka One',Arial,sans-serif;touch-action:none}
@@ -98,7 +98,7 @@ html,body{width:100%;height:100%;height:100svh;overflow:hidden;background:linear
 @keyframes starSpin{0%{rotate:0deg}100%{rotate:360deg}}
 .swim-starspin{animation:starSpin 4s linear infinite}
 </style>
-<link rel="stylesheet" href="dunia-splash.css?v=v66.28-20261221a">
+<link rel="stylesheet" href="dunia-splash.css?v=v66.29-20261221a">
 </head>
 <body>
 <canvas id="pixi-canvas"></canvas>
@@ -159,15 +159,16 @@ html,body{width:100%;height:100%;height:100svh;overflow:hidden;background:linear
   <div id="start-hint">Memuat... ⏳</div>
 </div>
 
-<script src="data/emoji-map.js?v=v66.28-20261221a"></script><script src="data/ui-sprites.js?v=v66.28-20261221a"></script><!-- zero-emoji engine -->
-<script src="../shared/rz-responsive.js?v=v66.28-20261221a"></script>
+<script src="data/emoji-map.js?v=v66.29-20261221a"></script><script src="data/ui-sprites.js?v=v66.29-20261221a"></script><!-- zero-emoji engine -->
+<script src="../shared/rz-responsive.js?v=v66.29-20261221a"></script>
 <script src="lib/pixi.min.js?v=8"></script>
-<script src="vfx-engine.js?v=v66.28-20261221a"></script><!-- A-355 unified shared VFX (correct-answer reward flourish) -->
-<script src="data/speak.js?v=v66.28-20261221a"></script>
-<script src="data/freeze-watchdog.js?v=v66.28-20261221a"></script>
-<script src="data/save-engine.js?v=v66.28-20261221a"></script>
-<script src="data/g23-question-engine.js?v=v66.28-20261221a"></script>
-<script src="game-modal.js?v=v66.28-20261221a"></script>
+<script src="motion-level.js?v=v66.29-20261221a"></script>
+<script src="vfx-engine.js?v=v66.29-20261221a"></script><!-- A-355 unified shared VFX (correct-answer reward flourish) -->
+<script src="data/speak.js?v=v66.29-20261221a"></script>
+<script src="data/freeze-watchdog.js?v=v66.29-20261221a"></script>
+<script src="data/save-engine.js?v=v66.29-20261221a"></script>
+<script src="data/g23-question-engine.js?v=v66.29-20261221a"></script>
+<script src="game-modal.js?v=v66.29-20261221a"></script>
 <script>
 // ══════════════════════════════════════════════════════════════
 //  CONFIG
@@ -1818,10 +1819,10 @@ window.addEventListener('orientationchange', _g24Resize)
 // HUD level + start text
 document.getElementById('level-text').textContent=`Level ${cfg.level}`
 </script>
-<script src="dunia-icons.js?v=v66.28-20261221a"></script>
-<script src="dunia-home.js?v=v66.28-20261221a"></script>
-<script src="dunia-weather.js?v=v66.28-20261221a"></script><script>try { DuniaWeather.mount(document.body, { mode: 'waves', seed: 'pokemon-bawah-laut', fixed: true, z: 1, band: 0, intensity: 1.2 }) } catch (e) {}   /* ambient weather over the game canvas, under the HUD */</script>
-<script src="dunia-flow.js?v=v66.28-20261221a"></script><script>
+<script src="dunia-icons.js?v=v66.29-20261221a"></script>
+<script src="dunia-home.js?v=v66.29-20261221a"></script>
+<script src="dunia-weather.js?v=v66.29-20261221a"></script><script>try { DuniaWeather.mount(document.body, { mode: 'waves', seed: 'pokemon-bawah-laut', fixed: true, z: 1, band: 0, intensity: 1.2 }) } catch (e) {}   /* ambient weather over the game canvas, under the HUD */</script>
+<script src="dunia-flow.js?v=v66.29-20261221a"></script><script>
 // PRD-90 phase 4: underwater light. A moving caustic net, brightest on the sea floor (FLOOR_Y = 87 % of the height), and
 // slanted shafts that sway, drawn over the game canvas and under every sprite and the HUD (z 1, like the weather layer)
 try { (function () { var h = document.createElement('div'); h.id = 'sea-light'; h.setAttribute('aria-hidden', 'true')
@@ -1830,9 +1831,9 @@ try { (function () { var h = document.createElement('div'); h.id = 'sea-light'; 
   if (!window.__seaLight) h.remove() })() } catch (e) {}
 </script>
 <script>DuniaHome.mount({ visible: function () { return DuniaHome.shown('#start-overlay', '#pause-overlay') } })   /* Home to the Dunia Emosi landing page (2026-10-18 audit) */</script>
-<script src="dunia-cinema.js?v=v66.28-20261221a" defer></script>
-<script src="vendor/sakuga/core.js?v=v66.28-20261221a" defer></script>
-<script src="data/dunia-sakuga.js?v=v66.28-20261221a" defer></script>
+<script src="dunia-cinema.js?v=v66.29-20261221a" defer></script>
+<script src="vendor/sakuga/core.js?v=v66.29-20261221a" defer></script>
+<script src="data/dunia-sakuga.js?v=v66.29-20261221a" defer></script>
 </body>
 </html>
 <!-- g24-pixi v20260506e -->

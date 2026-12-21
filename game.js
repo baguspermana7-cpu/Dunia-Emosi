@@ -1746,7 +1746,7 @@ function openSettingsFromPause() {
   vb.ariaChecked=String(vv!=='off')
   const mb=document.getElementById('settings-mathadv-btn')
   if(mb){const adv=isMathAdvanced();mb.textContent=adv?'ON':'OFF';mb.ariaChecked=String(adv)}
-  document.getElementById('settings-overlay').style.display='flex'; const sh=document.querySelector('#settings-overlay .set-sheet'); if(sh) sh.focus({preventScroll:true})   // PRD-74: aria-checked paints the switches; focus moves into the dialog (the sheet takes it, no ring on a button)
+  if(window.DuniaMotion) DuniaMotion.paintSettings(); document.getElementById('settings-overlay').style.display='flex'; const sh=document.querySelector('#settings-overlay .set-sheet'); if(sh) sh.focus({preventScroll:true})   // PRD-74: aria-checked paints the switches; focus moves into the dialog (the sheet takes it, no ring on a button)
 }
 function toggleSoundSetting() {
   const next=localStorage.getItem('dunia-emosi-sound')==='off'?'on':'off'

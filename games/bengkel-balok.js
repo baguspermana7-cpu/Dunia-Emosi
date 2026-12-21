@@ -625,7 +625,7 @@
     const mood = gesture?.drag?.set?.has(stamp) || (shock.get(stamp) ?? 0) > now ? 'surprised' : laughing || (joy.get(stamp) ?? 0) > now ? 'happy' : (talk.get(stamp) ?? 0) > now ? 'calm' : now - lastTouch > SLEEP_AFTER ? 'sleepy' : 'calm'
     const talking = (talk.get(stamp) ?? 0) > now
     const brow = mood === 'surprised' ? 1 : mood === 'happy' ? .5 : mood === 'sleepy' ? -.6 : 0
-    if (reduced()) return { ...CALM, brow, mood, ...(talking ? { open: .3 } : {}) }   // no idle loops: only the swap of state (a laugh is the happy face)
+    if (reduced()) return { ...CALM, blink: beat(stamp, now / 2).blink, brow, mood, ...(talking ? { open: .3 } : {}) }   // PRD-104 gentle: a slow blink twice as rare, no other idle loop (a laugh is the happy face)
     const b = beat(stamp, now)
     if (laughing && mood === 'happy') return { blink: .25, pupil: 0, brow, open: .3 + .65 * Math.abs(Math.sin(now / 75)), mood, spin: now / 140 }
     return { blink: b.blink, pupil: b.pupil, brow, open: talking ? .15 + .35 * Math.abs(Math.sin(now / 95)) : mood === 'calm' ? b.open : 0, mood: talking ? 'talk' : mood, spin: now / 140 }
@@ -711,12 +711,12 @@
     g.stroke()
   }
 
-  const reduced = () => calm.matches
+  const reduced = () => globalThis.DuniaMotion ? DuniaMotion.gentle() : calm.matches   // PRD-105: gentle, never frozen
   const faceNo = stamp => stamp.vector.startsWith('face-') && stamp.vector !== 'face-custom' ? Number(stamp.vector.slice(5)) : -1
   const isFace = stamp => stamp.vector === 'face-custom' || stamp.vector.startsWith('face-')
   // each face blinks on its own beat (offset from where it stands), never while motion is reduced
-  const shutNow = (stamp, now = performance.now()) => !reduced() && Number.isInteger(stamp.x) && isFace(stamp) &&
-    (now + ((stamp.x * 7 + stamp.y * 13) % 17 + 17) % 17 * 240) % BLINK_EVERY < BLINK_MS
+  const shutNow = (stamp, now = performance.now()) => Number.isInteger(stamp.x) && isFace(stamp) &&   // PRD-104: gentle blinks too, half as often
+    ((reduced() ? now / 2 : now) + ((stamp.x * 7 + stamp.y * 13) % 17 + 17) % 17 * 240) % BLINK_EVERY < BLINK_MS
 
   function drawTrim(g, variant) {
     const sides = 3 + variant % 7
@@ -978,16 +978,18 @@
   // 1 up to a 4-cell side, then with the longest side (5 x 10 -> 2.5), at most 3
   const limbScale = body => clamp(Math.max(body.x1 - body.x0, body.y1 - body.y0) / 4, 1, 3)
   function drawBody(body, now, skip) {
-    const still = holdStill(body), k = limbScale(body)
-    const z = camera.zoom, calmly = reduced() || still, beat = calmly ? 0 : Math.sin(now / 520 + body.x0), hop = now - (hops.get(body.faces[0]) ?? -1e9)
-    const lift = still ? 0 : (calmly ? 0 : beat * z * .03) - (hop < 420 ? Math.abs(Math.sin(hop / 420 * Math.PI * 2)) * z * .28 * (1 - hop / 420) : 0)
+    const still = holdStill(body), k = limbScale(body), gentle = reduced(), lk = liveK(body, still, now), fid = still ? null : fidgetOf(body, now)
+    // PRD-104: gentle = 40 % and 1.5 x slower, never frozen; lk eases the motion back in after a selection
+    const z = camera.zoom, calmly = still, amp = lk * (gentle ? .4 : 1), beat = calmly ? 0 : Math.sin(now / (gentle ? 780 : 520) + body.x0) * amp, hop = now - (hops.get(body.faces[0]) ?? -1e9)
+    const lift = still ? 0 : beat * z * .03 - (fid?.kind === 'shrug' ? fid.k * z * .06 : 0) - (hop < 420 ? Math.abs(Math.sin(hop / 420 * Math.PI * 2)) * z * .28 * (1 - hop / 420) : 0)
     const cx = camera.x + (body.x0 + body.x1) / 2 * z, foot = camera.y + body.y1 * z
-    const face = body.faces[0], joints = limbs(body), armY = camera.y + joints.armAt * z, swing = calmly ? .2 : Math.sin(now / 380 + body.x0) * .35
+    const face = body.faces[0], joints = limbs(body), armY = camera.y + joints.armAt * z
+    const swing = calmly ? .2 : .2 * (1 - lk) + lk * (Math.sin(now / (gentle ? 570 : 380) + body.x0) * (gentle ? .12 : .35) - (fid?.kind === 'shrug' ? fid.k * .5 : 0))
     const roots = [0, 1].map(i => [camera.x + joints.shoulders[i][0] * z + (i ? -1 : 1) * z * .05, armY])
     const bob = still ? (perform(body, roots, z, now), 0) : perform(body, roots, z, now)
     ctx.save()
     ctx.translate(0, lift + bob * z)
-    const sway = still ? 0 : swayOf(body, now)   // a tall tower sways, about its feet
+    const sway = still ? 0 : (swayOf(body, now) + (fid?.kind === 'lean' ? fid.k * .03 * (mix32(body.x0, 3) & 1 ? 1 : -1) : 0)) * lk   // PRD-104: every character sways a little, about its feet
     ctx.translate(cx, foot); ctx.transform(1, 0, sway, 1, 0, 0); ctx.translate(-cx, -foot)
     ctx.lineCap = 'round'; ctx.strokeStyle = INK; ctx.lineWidth = Math.max(2, z * .09)
     // PRD-97 phase 3: a hand that holds an accessory reaches its grip with a two-part arm. Order: blocks, then the
@@ -997,7 +999,8 @@
     const tone = limbTones(body, joints), limbSeen = [], kw = Math.min(2, k)
     for (const side of [-1, 1]) {   // legs first, so the body covers their tops
       const lx = camera.x + joints.feet[side < 0 ? 0 : 1][0] * z, legTone = tone.legs[side < 0 ? 0 : 1]
-      const leg = line([lx, foot - z * .12], [lx + side * z * .06 * kw, foot + z * .3 * kw - lift], 8)
+      const tap = fid?.kind === 'tap' && side > 0 ? fid.k * z * .12 : 0   // PRD-104 fidget: the right foot taps
+      const leg = line([lx, foot - z * .12], [lx + side * z * .06 * kw, foot + z * .3 * kw - lift - tap], 8)
       drawLimb(leg, LEG_W[0] * z * kw, LEG_W[1] * z * kw, legTone)
       limbSeen.push({ kind: 'leg', side: side < 0 ? 'left' : 'right', from: leg[0], to: leg.at(-1), w0: LEG_W[0] * z * kw, w1: LEG_W[1] * z * kw, fill: legTone.fill })
       const sx = camera.x + joints.shoulders[side < 0 ? 0 : 1][0] * z, hx = sx + side * z * .38 * kw, hy = armY - z * (.12 + (side < 0 ? swing : -swing) * .5) * kw
@@ -1017,7 +1020,7 @@
     }
     handView.set(face, seen)
     limbView.set(face, limbSeen)
-    ctx.translate(cx, foot); ctx.scale(1 + (calmly ? 0 : beat * .012), 1 - (calmly ? 0 : beat * .012)); ctx.translate(-cx, -foot)
+    ctx.translate(cx, foot); ctx.scale(1 + beat * .012, 1 - beat * .012); ctx.translate(-cx, -foot)
     if (gaze) {   // the eyes turn to the finger
       const fx = camera.x + (facePos(face)[0] + .5) * z, fy = camera.y + (facePos(face)[1] + .4) * z, d = Math.hypot(gaze.x - fx, gaze.y - fy) || 1
       drawFace.look = [(gaze.x - fx) / d * Math.min(1, d / (z * 2)) * .8, (gaze.y - fy) / d * Math.min(1, d / (z * 2)) * .8]
@@ -1039,11 +1042,16 @@
   // characters and shimmer blocks need frames all the time (about 30 a second), but only while they exist and are seen
   let symLiveFor = null, symLiveCount = 0   // PRD-101: a shape with a face keeps frames coming, also under reduced motion (12 a second then)
   const symLive = () => { if (symLiveFor !== state.stamps) { symLiveFor = state.stamps; symLiveCount = state.stamps.filter(stamp => stamp.vector === 'acc' && stamp.face).length } return symLiveCount > 0 }
-  const liveNeed = () => !document.hidden && ((!reduced() && (guiding || living.length > 0 || state.stamps.some(stamp => stamp.pattern === 4))) || performs.size > 0 || symLive())
+  const liveNeed = () => !document.hidden && ((guiding || living.length > 0 || (!reduced() && state.stamps.some(stamp => stamp.pattern === 4))) || performs.size > 0 || symLive())
   function live() {
     const need = liveNeed()
-    if (need && !liveRaf) { let last = 0; const tick = time => { liveRaf = 0; if (!liveNeed()) return; if (time - last > (reduced() ? 80 : 30)) { last = time; if (!raf) render() } liveRaf = requestAnimationFrame(tick) }; liveRaf = requestAnimationFrame(tick) }
-    if (!need && liveRaf) { cancelAnimationFrame(liveRaf); liveRaf = 0 }
+    // PRD-104 gentle idle (reduced motion, nothing performing or guided): a frame every 200 ms from a timer, not a 60 Hz
+    // animation-frame spin. The slow sway moves about a pixel a step and the gentle blink (320 ms) is always caught; the
+    // spin plus a render every 80 ms cost 253 ms of main-thread work a second on an idle 40-block scene (N20 wants <= 120)
+    const slow = () => reduced() && !performs.size && !guiding
+    if (need && liveRaf < 0 && !slow()) { clearTimeout(-liveRaf); liveRaf = 0 }   // a finger or a performance: back to animation frames now
+    if (need && !liveRaf) { let last = 0; const tick = time => { liveRaf = 0; if (!liveNeed()) return; if (time - last > (slow() ? 190 : reduced() ? 80 : 30)) { last = time; if (!raf) render() } liveRaf = slow() ? -setTimeout(() => tick(performance.now()), 200) : requestAnimationFrame(tick) }; liveRaf = requestAnimationFrame(tick) }
+    if (!need && liveRaf) { if (liveRaf < 0) clearTimeout(-liveRaf); else cancelAnimationFrame(liveRaf); liveRaf = 0 }
   }
   document.addEventListener('visibilitychange', () => live())
   calm.addEventListener('change', () => { live(); render() })
@@ -1111,7 +1119,40 @@
     if (performance.now() < animUntil) raf = requestAnimationFrame(frame)
   }
 
-  const swayOf = (body, now) => reduced() || body.y1 - body.y0 < 6 ? 0 : Math.sin(now / 900 + body.x0) * .012 * Math.min(4, body.y1 - body.y0 - 5)
+  // PRD-104 (owner 2026-12-21 "kok static dan tidak bergoyang2 kecil"): every character sways a little about its feet.
+  // Shear s = tan(angle): up to 4 degrees on a short one (a 1x1 at 1.6 moved 3 px: not seen), less on a tall one so the
+  // top moves at most .22 cell; a second harmonic keeps it
+  // from looking mechanical. Gentle (reduced motion): 40 % and 1.5 x slower. Measured before: 0 px sideways below 6 tall.
+  const IDLE_AMP = 1
+  function idleSway(phase, height, now) {
+    const g = reduced(), ang = Math.min(4 * Math.PI / 180, Math.atan(.22 / Math.max(1, height))) * IDLE_AMP * (g ? .4 : 1)
+    const t = now / (2900 * (g ? 1.5 : 1) / TAU) + phase
+    return Math.tan(ang) * (Math.sin(t) + .25 * Math.sin(2.3 * t + phase)) / 1.25
+  }
+  const swayOf = (body, now) => idleSway(body.x0 * .37 + body.y1 * .61, body.y1 - body.y0, now)
+  // a fidget every 9 s per character, staggered by its place in the line-up (so two never fidget together): a shrug,
+  // a foot tap or a lean, 900 ms. Not in gentle. Returns { kind, k } with k 0..1..0, or null
+  const FIDGET_EVERY = 9000, FIDGET_MS = 900
+  function fidgetOf(body, now) {
+    if (reduced()) return null
+    const i = Math.max(0, living.indexOf(body)), seed = mix32(body.x0, body.y1)
+    const t = (now + 9000 - (i * 2300 + seed % 900) % FIDGET_EVERY) % FIDGET_EVERY
+    if (t >= FIDGET_MS) return null
+    const slot = Math.floor((now - i * 2300) / FIDGET_EVERY)
+    return { kind: ['shrug', 'tap', 'lean'][mix32(seed, slot) % 3], k: Math.sin(Math.PI * t / FIDGET_MS) }
+  }
+  // selection holds a character still (v66.26); when it is let go the motion eases back in over 400 ms (no jump)
+  const freed = new WeakMap()
+  function liveK(body, still, now) {
+    const f = body.faces[0]
+    if (still) { freed.set(f, -1); return 0 }
+    let t = freed.get(f)
+    if (t === -1) { t = now; freed.set(f, t) }
+    if (t === undefined) return 1
+    const k = Math.min(1, (now - t) / 400)
+    if (k >= 1) freed.delete(f)
+    return 1 - (1 - k) * (1 - k)
+  }
 
   // what a finger carries (or what is settling into its square): { set, x, y } in pixels
   function liftedNow(now) {
@@ -2438,9 +2479,8 @@
   const SYM_STILL = { lift: 0, sx: 1, sy: 1, sway: 0 }
   const symPhase = stamp => mix32(stamp.x + stamp.z * 31, stamp.y)
   function symAnim(stamp, now, h) {
-    if (reduced()) return SYM_STILL
-    const ph = symPhase(stamp) / 4294967296 * TAU, b = Math.sin(now / 520 + ph)
-    return { lift: (b + 1) / 2 * .03 * h, sx: 1 - b * .012, sy: 1 + b * .012, sway: Math.sin(now / 900 + ph) * .02 }
+    const ph = symPhase(stamp) / 4294967296 * TAU, g = reduced() ? .4 : 1, b = Math.sin(now / (g < 1 ? 780 : 520) + ph) * g
+    return { lift: (b + g) / 2 * .03 * h, sx: 1 - b * .012, sy: 1 + b * .012, sway: idleSway(ph, 1.4, now) }   // PRD-104: one sway for blocks and symbols
   }
   function symFaceState(stamp, now) {
     const laughing = (laughs.get(stamp) ?? 0) > now, joyful = (joy.get(stamp) ?? 0) > now, talking = (talk.get(stamp) ?? 0) > now
@@ -3777,6 +3817,7 @@
   globalThis.BengkelView = {   // PRD-88 test seams (N27 limbs, N33 counting, N34 shapes; 88a: color, paint for N1-N3)
     bgm: () => bgm ? { ...bgm.state(), on: bgmOn } : null,   // v66.14 PRD-96
     symFace: () => symView.map(v => ({ ...v })), symFrames: () => symSeen.filter(f => performance.now() - f.t < 1000).length,   // PRD-101
+    fidget: (i, ms) => { const b = living[i]; return b ? fidgetOf(b, ms) : null },   // PRD-104 test seam: the fidget schedule
     accs: accView, accColor, hands: handsView, limbShapes: limbsView, accPatch, performs: performsView, clock,   // v66.17 PRD-97
     color, paint, sliderHue, notice,
     limbs: () => living.map(body => ({ ...limbs(body), cells: body.cells.map(cell => [cell.x, cell.y]) })),

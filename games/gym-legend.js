@@ -52,7 +52,8 @@
 
   function nameOf (s) { return NAME[s] || s.charAt(0).toUpperCase() + s.slice(1) }
   function pick (type, n) { var l = BY_TYPE[String(type || '').toLowerCase()] || LIST; return l[Math.abs(n | 0) % l.length] }
-  function reduced () { try { return W.matchMedia('(prefers-reduced-motion: reduce)').matches } catch (e) { return false } }
+  // PRD-105: reduced = the GENTLE round: chaos thinner and slower, no shake, soft flashes, the attacks still fly
+  function reduced () { try { return W.DuniaMotion ? W.DuniaMotion.gentle() : !!(W.matchMedia && W.matchMedia('(prefers-reduced-motion: reduce)').matches) } catch (e) { return false } }
   function esc (s) { return String(s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';' }) }
   function rnd (a, b) { return a + Math.random() * (b - a) }
   function el (tag, cls, css, parent) { var n = document.createElement(tag); if (cls) n.className = cls; if (css) n.style.cssText = css; if (parent) parent.appendChild(n); return n }
@@ -60,8 +61,14 @@
     try { var a = n.animate(frames, { duration: ms, easing: ease || EASE, fill: 'forwards' }); return a.finished.catch(function () {}) } catch (e) { return Promise.resolve() }
   }
   // one effect node: removed when its animation ends; refused once 60 are alive
+  var KEEP = /gl-pop|gl-ring|gl-pillar|gl-crack|gl-bolt|gl-flash|gl-orb|gl-rock|gl-vortex|gl-shard/
   function fx (cls, css, frames, ms, ease) {
     if (!L || L.fxLayer.childElementCount >= FX_CAP) return null
+    if (L.reduced) {   // PRD-105 gentle: a third of the small particles, no turn past 40 degrees, a little slower
+      if (!KEEP.test(cls) && (L.fxn = (L.fxn || 0) + 1) % 3) return null
+      frames = frames.map(function (k) { var o = {}; for (var p in k) o[p] = p === 'transform' && typeof k[p] === 'string' ? k[p].replace(/rotate\((-?[\d.]+)deg\)/g, function (m, n) { return 'rotate(' + Math.max(-40, Math.min(40, +n)) + 'deg)' }) : k[p]; return o })
+      ms = ms * 1.25
+    }
     var n = el('div', 'gl-fx-n ' + cls, css, L.fxLayer)
     anim(n, frames, ms, ease || 'ease-out').then(function () { n.remove() })
     return n
@@ -71,7 +78,8 @@
   /* ── chaos: debris and the legend's own effects ─────────────────────── */
   var ROCK = ['0,40 18,6 52,0 80,20 76,58 40,72 8,64', '0,30 30,0 70,8 82,46 50,70 12,58', '6,20 40,0 74,18 66,60 24,66']
   function debris () {
-    var n = 3 + Math.floor(Math.random() * 4), W0 = L.stage.clientWidth, H0 = L.stage.clientHeight
+    // PRD-105 gentle: 2-3 rocks a shower (full 3-6); with the showers 1.6 x rarer that is about 40 % of the debris
+    var n = L.reduced ? 2 + Math.floor(Math.random() * 2) : 3 + Math.floor(Math.random() * 4), W0 = L.stage.clientWidth, H0 = L.stage.clientHeight
     for (var i = 0; i < n; i++) {
       var x = rnd(0.06, 0.9) * W0, sz = rnd(26, 58), building = Math.random() < 0.35, rot = rnd(90, 300) * (Math.random() < 0.5 ? -1 : 1)
       var svg = building
@@ -92,7 +100,7 @@
       })(x, floor, ms, delay, svg, rot)
     }
   }
-  function flash (col, peak, ms) { fx('gl-flash', 'background:' + col, [{ opacity: peak }, { opacity: 0 }], ms || 260) }
+  function flash (col, peak, ms) { fx('gl-flash', 'background:' + col, [{ opacity: L && L.reduced ? Math.min(peak, 0.35) : peak }, { opacity: 0 }], ms || 260) }
   function shake (px) { if (!L.reduced) anim(L.stage, [{ transform: 'translate(0,0)' }, { transform: 'translate(' + px + 'px,' + (-px / 2) + 'px)' }, { transform: 'translate(' + (-px) + 'px,' + (px / 2) + 'px)' }, { transform: 'translate(0,0)' }], 260, 'linear') }
   function bolt () {
     var W0 = L.stage.clientWidth, H0 = L.stage.clientHeight, x = rnd(0.08, 0.92) * W0, y = H0 * rnd(0.6, 0.9), pts = [], k = 7
@@ -152,9 +160,9 @@
     }
   }
   function chaos () {
-    if (L.reduced) return
-    ;(function d () { later(function () { debris(); d() }, rnd(1400, 2600)) })()
-    ;(function s () { later(function () { signature(); s() }, rnd(1100, 2200)) })()
+    var g = L.reduced ? 1.6 : 1   // PRD-105 gentle: the same chaos, less often (it was none at all)
+    ;(function d () { later(function () { debris(); d() }, rnd(1400, 2600) * g) })()
+    ;(function s () { later(function () { signature(); s() }, rnd(1100, 2200) * g) })()
     ;(function r () { later(function () { roar(); r() }, rnd(3800, 6000)) })()
   }
   function roar () {
@@ -187,7 +195,7 @@
   }
   function cpuTurn (pi, Q) {
     var P = L.players[pi], ms = rnd(P.cpu.ms[0], P.cpu.ms[1]) * 0.6, bar = L.panels[pi].querySelector('.gl-cpu-bar i')   // bonus questions are shorter than the duel's
-    if (bar) { if (L.reduced) bar.style.transform = 'scaleX(.5)'; else anim(bar, [{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], ms, 'linear') }
+    if (bar) anim(bar, [{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], ms, 'linear')   // PRD-105: the rival's timer is information, it runs in gentle too
     later(function () { if (L.qs[pi] === Q && !Q.done) take(pi, Q, Math.random() < P.cpu.acc) }, ms)
   }
   function take (pi, Q, ok) {
@@ -222,9 +230,8 @@
     P.score += pts; pan.querySelector('.gl-score').textContent = P.score
     pan.classList.toggle('combo', combo)
     var type = Math.random() < 0.6 ? P.type : Object.keys(COL)[Math.floor(Math.random() * Object.keys(COL).length)]
-    if (L.reduced) { flash('#FFFFFF', 0.35, 150); damage(pts, pi, type); return }
-    var Pk = W.VFX && W.VFX.Poke, from = L.pEl[pi], to = L.legend
-    anim(from, [{ transform: 'translate(0,0) scale(1)' }, { transform: 'translate(' + (pi ? -10 : 10) + 'px,' + (pi ? 8 : -8) + 'px) scale(1.12)' }, { transform: 'translate(0,0) scale(1)' }], 300)
+    var Pk = W.VFX && W.VFX.Poke, from = L.pEl[pi], to = L.legend, kq = L.reduced ? 0.5 : 1   // PRD-105 gentle: the shot still flies, a smaller hop
+    anim(from, [{ transform: 'translate(0,0) scale(1)' }, { transform: 'translate(' + (pi ? -10 : 10) * kq + 'px,' + (pi ? 8 : -8) * kq + 'px) scale(' + (1 + 0.12 * kq) + ')' }, { transform: 'translate(0,0) scale(1)' }], 300)
     var shot = null
     try { if (Pk && Pk.ready && Pk.ready()) shot = Pk.launch(type, from, to, { duration: 300, superEff: combo, crit: combo, arena: L.stage }) } catch (e) { shot = null }
     if (!shot) orb(from, to, COL[type] || '#FFC53D', combo)
@@ -244,8 +251,9 @@
     fx('gl-pop', 'left:' + (r.left - s.left + r.width * rnd(0.3, 0.7)) + 'px;top:' + (r.top - s.top + r.height * 0.3) + 'px;color:' + (COL[type] || '#F5B400'),
       [{ transform: 'translateY(0) scale(.8)', opacity: 1 }, { transform: 'translateY(-46px) scale(1.1)', opacity: 0 }], 700)
     var popEl = L.fxLayer.lastElementChild; if (popEl && popEl.classList.contains('gl-pop')) popEl.textContent = '+' + pts
-    if (!L.reduced) {
-      anim(L.legendImg, [{ filter: 'brightness(2.2)', transform: 'translateX(0)' }, { filter: 'brightness(1)', transform: 'translateX(' + (pi ? -12 : 12) + 'px)', offset: 0.4 }, { filter: 'brightness(1)', transform: 'translateX(0)' }], 380)
+    {
+      var kd = L.reduced ? 0.5 : 1
+      anim(L.legendImg, [{ filter: 'brightness(' + (L.reduced ? 1.3 : 2.2) + ')', transform: 'translateX(0)' }, { filter: 'brightness(1)', transform: 'translateX(' + (pi ? -12 : 12) * kd + 'px)', offset: 0.4 }, { filter: 'brightness(1)', transform: 'translateX(0)' }], 380)
       fx('gl-ring', 'left:' + (r.left - s.left + r.width / 2 - 40) + 'px;top:' + (r.top - s.top + r.height / 2 - 40) + 'px;border-color:' + (COL[type] || '#fff'), [{ transform: 'scale(.3)', opacity: 1 }, { transform: 'scale(1.5)', opacity: 0 }], 420)
     }
     if (L.hp <= 0) end(true)
@@ -272,7 +280,7 @@
     R.banner.innerHTML = '<b>' + esc(msg) + '</b><span>' + R.players.map(function (P) { return esc(P.name) + ' ' + P.score }).join(' · ') + '</span>' +
       (best ? '<span class="gl-best">' + esc(best) + '</span>' : (R.players.length < 2 ? '' : '<span class="gl-best">Sama banyak!</span>'))
     R.banner.className = 'gl-banner show end'
-    if (calmed && !R.reduced) anim(R.legend, [{ opacity: 1, transform: 'translate(-50%,-50%) scale(1)' }, { opacity: 0, transform: 'translate(-50%,-30%) scale(.7)' }], 900)
+    if (calmed) anim(R.legend, [{ opacity: 1, transform: 'translate(-50%,-50%) scale(1)' }, { opacity: 0, transform: 'translate(-50%,-30%) scale(.7)' }], 900)
     setTimeout(function () { close({ slug: R.slug, name: R.name, calmed: calmed, scores: scores }) }, R.reduced ? 900 : 1800)
   }
   function close (res) {
@@ -281,6 +289,7 @@
     R.done = true
     R.timers.forEach(clearTimeout); cancelAnimationFrame(R.raf)
     try { R.anim && R.anim.destroy() } catch (e) {}
+    try { R.al && R.al.destroy() } catch (e) {}
     R.root.removeEventListener('click', onTap)
     R.root.remove()
     R.resolve(res)
@@ -317,6 +326,12 @@
       var still = ''
       try { still = typeof W.pokeSpriteAlt2 === 'function' ? W.pokeSpriteAlt2(slug) : '' } catch (e) {}
       L.legendImg.src = still || ('../assets/legend/' + slug + '.webp')
+      // PRD-102 3.2: the gym's moving light goes on over the round, late in its arc (P .75 -> 1 across the 20 s)
+      try {
+        var plate = (/([\w-]+)\.webp/.exec(o.bg || '') || [])[1]
+        if (W.ArenaLight && plate) L.al = W.ArenaLight.mount(root, { skin: 'legend', plate: plate, p0: 0.75, tau: 2,
+          progress: function (R) { return function () { return 0.75 + 0.25 * (R.live && R.t0 ? Math.min(1, (performance.now() - R.t0) / ROUND_MS) : (R.done || R.root.classList.contains('over') ? 1 : 0)) } }(L) })
+      } catch (e) { L.al = null }
       try { if (W.GTMonsterAnim) L.anim = W.GTMonsterAnim.mount(L.legend, L.legendImg, 'legend/' + slug, { base: '../', reduced: rm }) } catch (e) { L.anim = null }
       if (L.anim && L.anim.el) L.legendImg = L.anim.el
       root.addEventListener('click', onTap)

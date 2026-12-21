@@ -4,7 +4,7 @@
 //   1. every one of the 18 types draws its OWN effect set (wind-up + projectile head + trail + impact), all 18 fingerprints differ
 //   2. the existing completion callback still fires at today's moment (G10 ~820 ms, Gym lands <= 1.2 s) and effects clean up (0 nodes <= 2.5 s)
 //   3. effect layer never exceeds the engine cap; no page errors
-//   4. reduced motion: no transform on any effect node, impact still lands, clean
+//   4. reduced motion (PRD-105 gentle): the attack still moves by transform, impact still lands, clean
 //   5. busiest attack at 4x CPU: worst frame <= 50 ms (rerun once if the machine is loaded)
 // QA_FAULT=1 blocks vfx-poke.js: the "own effect set" checks MUST fail (proves the gate sees a missing library).
 // QA_SHEET=<dir> writes before/after screencast frame sheets for G10 (before = vfx-poke.js blocked).
@@ -21,14 +21,14 @@ const b = await puppeteer.launch({ headless: 'new', args: ['--no-sandbox', '--us
 
 // records every library node: image id + filter, lifetimes, peak concurrent
 function instrument () {
-  window.__v = { sets: {}, cur: null, peak: 0, tf: 0, errs: [] }
+  window.__v = { sets: {}, cur: null, peak: 0, tf: 0, mv: 0, errs: [] }
   const born = new Map()
   const isFx = n => n.nodeType === 1 && n.hasAttribute && n.hasAttribute('data-vfx')
   const mo = new MutationObserver(ms => {
     for (const m of ms) {
       m.addedNodes.forEach(n => {
         if (!isFx(n)) return
-        born.set(n, 1)
+        born.set(n, null)
         window.__v.peak = Math.max(window.__v.peak, born.size)
         const id = n.getAttribute('data-vfx')
         const k = window.__v.cur; if (k) { (window.__v.sets[k] = window.__v.sets[k] || {})[id + '|' + n.getAttribute('data-vfx-tint')] = 1 }
@@ -38,7 +38,14 @@ function instrument () {
   })
   mo.observe(document, { childList: true, subtree: true })
   window.__alive = () => born.size
-  setInterval(() => { born.forEach((_, n) => { if (n.style.transform && n.style.transform !== 'none') window.__v.tf++ }) }, 40)
+  // tf: inline transforms seen; mv: nodes whose centre travelled >= 20 px during their life (the flight itself, however it
+  // is drawn: inline translate, transform or a Web Animation)
+  const sample = () => { born.forEach((p0, n) => { if (n.style.transform && n.style.transform !== 'none') window.__v.tf++
+    const r = n.getBoundingClientRect(), c = [r.left + r.width / 2, r.top + r.height / 2]
+    // a pooled node comes back for a new effect with a new generation (n._g): its first place is taken again, not read as travel
+    if (!p0 || p0.g !== n._g) born.set(n, { c, g: n._g, moved: false }); else if (!p0.moved && Math.hypot(c[0] - p0.c[0], c[1] - p0.c[1]) >= 20) { p0.moved = true; window.__v.mv++; (window.__v.mvk = window.__v.mvk || {})[n.getAttribute('data-vfx')] = 1 } }) }
+  // every animation frame and a 40 ms timer: under load one of them starves (v66.29: a run saw 2 samples in 3 flights)
+  setInterval(sample, 40); (function f () { sample(); requestAnimationFrame(f) })()
 }
 async function open (url, { reduce, throttle, block } = {}) {
   const p = await b.newPage(); const errs = []
@@ -120,12 +127,16 @@ if (on('g10')) {
         if (c) { const r = c.getBoundingClientRect(); out.imp = Math.round(Math.max(c.offsetWidth, c.offsetHeight)); c.style.pointerEvents = 'auto'
           const el = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); out.impTop = el === c; c.style.pointerEvents = 'none' }
       }
-      setTimeout(sampleImp, 420); setTimeout(sampleImp, 520); setTimeout(() => res(out), 560)
+      // the burst lands 500-680 ms after the call on this machine, old and new code alike (probe 2026-12-21: v66.28 water 523,
+      // ghost 599): sampling only at 420/520 ms read 'no burst' whenever the landing came late
+      // (and later under load, both versions missed it at 860 ms): poll every 30 ms until it is seen or 1.6 s pass
+      { const t0 = performance.now(), iv = setInterval(() => { out.seen = out.seen || {}; fxNodes().forEach(n => { const k = n.getAttribute('data-vfx'); if (!(k in out.seen)) out.seen[k] = Math.round(performance.now() - t0) }); sampleImp(); if (out.imp || performance.now() - t0 > 1600) { clearInterval(iv); res(out) } }, 30) }
     }), t)
     if (process.env.QA_DEBUG) console.log('   ' + JSON.stringify(m))
     const big = Math.max(m.A.w, m.A.h), dsz = Math.max(m.D.w, m.D.h)
     check(m.head >= Math.max(60, big * 0.3), `G10 ${t}: projectile readable mid-flight (${m.head}px vs attacker ${Math.round(big)}px)`)
     check(m.headTop && 99994 > m.zTop, `G10 ${t}: projectile is on top (elementFromPoint / z-index ${m.zTop})`)
+    // null = the burst node had no offsetWidth: a pooled <svg> reused as the burst (the lightning svg went into the pool, v66.28)
     check(m.imp >= dsz * 1.2, `G10 ${t}: impact burst >= 1.2x defender (${m.imp}px vs ${Math.round(dsz)}px)`)
     check(m.impTop, `G10 ${t}: impact is on top at its centre`)
     check(m.moved === 0, `G10 ${t}: effects move by transform only (${m.moved} nodes use left/top)`)
@@ -136,10 +147,13 @@ if (on('g10')) {
 // G10 reduced motion
 if (on('g10')) {
   const { p, errs } = await open('/index.html', { reduce: true }); await bootG10(p)
-  for (const t of ['fire', 'water', 'electric']) { await g10Run(p, t); await sleep(100) }
+  for (const t of ['fire', 'water', 'electric', 'fire', 'water']) { await g10Run(p, t); await sleep(100) }
   await sleep(2000)
-  const r = await p.evaluate(() => ({ tf: __v.tf, alive: __alive(), kinds: Object.keys(__v.sets).length }))
-  check(r.tf === 0 && r.alive === 0, `G10 reduced motion: fades only (transform ${r.tf}), clean (${r.alive})`)
+  const r = await p.evaluate(() => ({ tf: __v.tf, mv: __v.mv, mvk: Object.keys(__v.mvk || {}).join(','), alive: __alive(), kinds: Object.keys(__v.sets).length }))
+  // PRD-105 (v66.29, owner rule: gentler, not absent): reduced motion is the gentle level, the projectile still flies by
+  // transform (before: fades only, so no attack was seen on a tablet asking for reduced motion); it still cleans up
+  // the projectile head (core:*) must travel: v66.28 moved only sprite effects in place (px-vortex, px-magic8 drift), no head
+  check(/(^|,)core:/.test(r.mvk) && r.alive === 0, `G10 reduced motion: the gentle projectile head still flies (travelled >= 20 px: ${r.mvk || 'none'}; inline transforms ${r.tf}), clean (${r.alive})`)
   check(errs.length === 0, 'G10 reduced: no page errors')
   await p.close()
 }

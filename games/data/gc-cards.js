@@ -106,7 +106,8 @@
     // PRD-100: three Kartu Jaga and the Sapu that answers a rival's (16 points; tuned in tools/test-prd92-engine.mjs M1 so the five decks stay within 45-55 %)
     jaga:     { name: 'Jaga',     text: 'Kartu jaga dan sapu bersih', ids: ['gc-pantul', 'gc-tumbuh', 'gc-peluit', 'gc-sapu', 'gc-cari', 'gc-cari', 'gc-tukar', 'gc-bangkit', 'gc-bangkit', 'gc-tebak'] }
   }
-  var GYM_STYLE = { psychic: 'kendali', ghost: 'kendali', poison: 'kendali', dark: 'kendali', bug: 'kendali',
+  // PRD-100 M3b (v66.29): the trap gyms ghost and bug play Jaga, so the computer uses the Kartu Jaga too (M3 still in band)
+  var GYM_STYLE = { psychic: 'kendali', ghost: 'jaga', poison: 'kendali', dark: 'kendali', bug: 'jaga',
     rock: 'bertahan', steel: 'bertahan', ground: 'bertahan', fairy: 'bertahan', water: 'bertahan', ice: 'bertahan',
     dragon: 'evolusi', fire: 'evolusi', fighting: 'evolusi', electric: 'evolusi', flying: 'evolusi' }
   function kindOf (id) { for (var i = 0; i < SUPPORT.length; i++) if (SUPPORT[i].id === id) return SUPPORT[i].kind || null; return null }

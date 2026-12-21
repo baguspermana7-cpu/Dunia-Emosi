@@ -8657,6 +8657,12 @@ body:has(#settings-overlay[style*="flex"]) .dcine { visibility: hidden; }
 .set-switch[aria-checked="true"]::after { transform: translateX(36px); }
 .set-switch[aria-checked="true"]:active::after { transform: translateX(32px); }
 .set-switch:active::after { width: 42px; }
+/* PRD-105 "Efek gerak": three choices in one row, each a 48 px target */
+.set-row-col { flex-direction: column; align-items: stretch; gap: 8px; padding: 12px 14px; }
+.set-seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 4px; border-radius: 14px; background: var(--kp-well); box-shadow: inset 0 0 0 1px var(--kp-line); }
+.set-seg button { min-height: 48px; border: 0; border-radius: 10px; background: transparent; color: var(--kp-ink); font: 800 15px/1.15 var(--font); cursor: pointer; padding: 4px 6px; }
+.set-seg button[aria-checked="true"] { background: var(--kp-primary); color: #fff; }
+.set-seg button:focus-visible { outline: 3px solid var(--kp-primary); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .set-switch, .set-switch::after { transition: none; } }
 .set-done { width: 100%; min-height: 52px; margin-top: 4px; border: 0; border-radius: 14px; background: var(--kp-primary); color: #fff;
   font: 400 19px/1 var(--font-display); letter-spacing: .3px; cursor: pointer; box-shadow: 0 4px 0 var(--kp-primary-press); }

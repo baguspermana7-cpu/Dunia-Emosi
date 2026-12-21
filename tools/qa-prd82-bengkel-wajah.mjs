@@ -364,20 +364,22 @@ try {
     return 'stacked: ' + happy.mood + ' (' + happy.mouth + '); 1 s later ' + calm + '; idle 1.8 s: ' + sleepy.mood + '; after a tap: ' + awake
   })
   await fresh({ reduce: true })
-  await law('K11b', 'with reduced motion there are no idle loops, only state swaps', async () => {
+  // PRD-105/PRD-104 (owner rule: reduced motion is gentler, not absent): the face still blinks, half as often; no glance,
+  // no idle mouth. Before v66.29 this law demanded no blink at all.
+  await law('K11b', 'with reduced motion the face blinks (half as often) but does not glance or talk; state swaps stay', async () => {
     await tap(0, 0)
     await pickPreset('riang')
     await tap(0, 0)
     await tapButton('pindah')
-    const seen = new Set()
-    for (let i = 0; i < 40; i++) { const f = (await S()).faces[0]; seen.add(f.blink + '/' + f.pupil + '/' + f.open); await sleep(100) }
-    need(seen.size === 1 && [...seen][0] === '1/0/0', 'idle values over 4 s: ' + [...seen].join(' '))
+    let low = 1, glance = 0, mouth = 0
+    for (let i = 0; i < 100; i++) { const f = (await S()).faces[0]; low = Math.min(low, f.blink); glance = Math.max(glance, Math.abs(f.pupil)); mouth = Math.max(mouth, f.open); await sleep(100) }
+    need(low < 0.6 && glance === 0 && mouth === 0, `over 10 s: lowest eye opening ${low} (a blink < .6), glance ${glance}, idle mouth ${mouth} (both 0)`)
     const from = await centre(0, 0)
     await mouseDrag(from, [from[0] + 30, from[1]], true, 4)
     const held = (await S()).faces[0]
     await page.mouse.up()
     need(held.mood === 'surprised' && held.mouth === 'o', 'no surprised swap while carried')
-    return 'over 4 s blink/glance/mouth stayed 1/0/0; carried: ' + held.mood
+    return `over 10 s a blink (lowest ${low}), glance 0, mouth 0; carried: ` + held.mood
   })
 
   // K12 juice: rising notes, landing effects, stack counter, cheer every ten, sway of tall towers

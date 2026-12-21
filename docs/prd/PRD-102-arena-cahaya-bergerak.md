@@ -419,3 +419,14 @@ Satu rilis per fase, rilis kecil, token cache `?v=` dinaikkan di semua skrip (at
 - v66.28 (CI v66.27 gagal di 2 shard):
   - L16 water2_m dE 6,9: lapisan malam plat Duel dinaikkan menjadi 1,7 kali. Hasilnya L16 lulus 3 kali berturut-turut, L8 dan L5 tetap lulus.
   - `qa-prd87` M13 "al-l 5bg", padahal anggarannya 4 lapisan: cahaya ambien datar kini memakai `background-color`, bukan lapisan gradien ke-5. Paling banyak 4 lapisan per bingkai, dan `qa-prd87` 130/0.
+- v66.29, Legenda Mengamuk (fase 3):
+  - Babak bonus memasang cahaya yang sama (`skin: 'legend'`, plat gym). P berjalan dari 0,75 ke 1 sepanjang babak (opsi baru `p0`, `tau`).
+  - Lapisan gelap tetap `gym-legend.css` dikurangi saat cahaya aktif. Cahaya hilang bersama babaknya.
+  - Gerbang L17 di 390x844 dan 844x390: merah sebelumnya ("skin duel, layer inside .gl-root false, p 0.0184"), sekarang 11/0.
+  - Masih belum dikerjakan: Pokemon Run (fase 4, opsional, selera owner), pemilih jam (opsional), dan batas berkas 14 KB.
+  - Soal ukuran berkas: `arena-light.js` 22 KB mentah, 8,0 KB gzip, setara `dunia-cinema.js` (8,5 KB gzip). Komentar hanya 1,8 KB. Turun ke 14 KB berarti menulis ulang modul yang baru disetel, jadi tidak dikerjakan.
+- v66.29, gerbang L5 diperbaiki (cacat gerbang sejak v66.27, bukan regresi):
+  - Gejala: L5 gagal 2 dari 6 run dengan pembacaan berbeda-beda ("44" 3,99 di golden, nama jurus 1,54 di dawn). Kode v66.28 lulus 5 dari 5, tetapi selisih itu kebetulan.
+  - Bukti penyebab (tangkapan `l5-outlier-dawn.png`): kartu "Tebak Tipe" yang sedang dimainkan komputer melintas di `#gc-fx-layer` di atas nama kartu. Peredupnya (`gc-show-dim`) juga menggelapkan meja 1,5 detik. Gaya `qa-hide` hanya menyembunyikan teks di `#gc-root`, jadi kartu yang melintas ikut terpotret sebagai "latar".
+  - Perbaikan: tiap fase menunggu meja diam (`#gc-fx-layer` kosong dan `GymCard.busy()` false). Lalu diambil 3 tangkapan berjarak 250 ms, dan dipakai median per teks, karena kanvas cuaca tetap bergerak. Satu pembacaan di bawah batas tetap dilaporkan sebagai info, lengkap dengan tangkapannya.
+  - Hasil: 3 dari 3 run lulus. Label terlemah "LP" 5,98-5,99 di semua fase, kecuali satu dawn 4,61 dengan median di atas 4,5.

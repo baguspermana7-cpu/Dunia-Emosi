@@ -146,7 +146,9 @@ for (const size of SIZES) {
 
     const faces = await page.evaluate(() => [...document.querySelectorAll('#gc-root .gc-side .gc-face img')].map(i => i.complete && i.naturalWidth > 0))
     const rm = await page.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches)
-    ok((rm ? c === null : !!c && c.img) && faces.length === 2 && faces.every(Boolean) && (await page.evaluate(() => !document.querySelector('.gc-cutin'))), `${tag} K15 evolution cut-in with the trainer (${rm ? 'reduced motion: none' : JSON.stringify(c)}), HUD faces ${faces}`)
+    // PRD-105 (v66.29): reduced motion is the gentle cut-in (it fades in where it rests, drifts 6 %), no longer none
+    const gentleOk = !rm || (!!c && Math.abs(c.x) < c.w * 0.2)
+    ok(!!c && c.img && gentleOk && faces.length === 2 && faces.every(Boolean) && (await page.evaluate(() => !document.querySelector('.gc-cutin'))), `${tag} K15 evolution cut-in with the trainer (${rm ? 'gentle, band near its rest ' : ''}${JSON.stringify(c)}), HUD faces ${faces}`)
   }
   // K16 (owner "sizenya diatur jangan menumpuk"): both HUDs inside the screen; no card overlaps the other card or a HUD
   {

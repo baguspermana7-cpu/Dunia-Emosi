@@ -25,7 +25,9 @@
     poison: { col: '#8FB03A', label: 'Racun' }, cure: { col: '#7FD6C8', label: 'Penawar' }, mirror: { col: '#CFE6EE', label: 'Cermin' },
     pull: { col: '#D8754A', label: 'Tarik' }, call: { col: '#F2B866', label: 'Panggil' }
   }
-  function reduced () { try { return W.matchMedia('(prefers-reduced-motion: reduce)').matches } catch (e) { return false } }
+  // PRD-105: gentle plays the same table effects, softened in play(); 'skip' only when no DuniaMotion is loaded (old pages)
+  function gentle () { try { return W.DuniaMotion ? W.DuniaMotion.gentle() : !!(W.matchMedia && W.matchMedia('(prefers-reduced-motion: reduce)').matches) } catch (e) { return false } }
+  function reduced () { return !W.DuniaMotion && gentle() }
   function rectOf (x) {
     if (!x) return null
     if (x.getBoundingClientRect) { var r = x.getBoundingClientRect(); return r.width || r.height ? r : null }
@@ -37,8 +39,28 @@
     return l
   }
   function node (cls, html) { var n = D.createElement('div'); n.className = cls; if (html) n.innerHTML = html; layer().appendChild(n); return n }
+  // PRD-105 gentle: the same animation without the parts that upset a motion-sensitive child: a decorative turn is held
+  // to 6 degrees, a zoom to .85-1.15, a brightness flash to 1.3. Positions (a card flying to its zone) are untouched.
+  function soften (frames) {
+    return frames.map(function (k) {
+      var o = {}
+      for (var p in k) {
+        var v = k[p]
+        if (typeof v === 'string' && (p === 'transform' || p === 'rotate' || p === 'scale' || p === 'filter')) {
+          v = v.replace(/rotate\((-?[\d.]+)deg\)/g, function (m, n) { n = +n; return Math.abs(n) < 30 ? 'rotate(' + Math.max(-6, Math.min(6, n)) + 'deg)' : m })
+            .replace(/scale\((-?[\d.]+)\)/g, function (m, n) { return 'scale(' + Math.max(0.85, Math.min(1.15, +n)) + ')' })
+            .replace(/brightness\(([\d.]+)\)/g, function (m, n) { return 'brightness(' + Math.min(1.3, +n) + ')' })
+          if (p === 'rotate' && /^-?[\d.]+deg$/.test(v) && Math.abs(parseFloat(v)) < 30) v = Math.max(-6, Math.min(6, parseFloat(v))) + 'deg'
+          if (p === 'scale' && /^[\d.]+$/.test(v)) v = String(Math.max(0.85, Math.min(1.15, +v)))
+        }
+        o[p] = v
+      }
+      return o
+    })
+  }
   function play (el, frames, ms, easing, delay) {
     if (!el || !el.animate) return Promise.resolve()
+    if (gentle()) frames = soften(frames)
     try {
       var a = el.animate(frames, { duration: ms, easing: easing || EASE, delay: delay || 0, fill: 'both' })
       return a.finished.then(function () {}, function () {})

@@ -11,8 +11,9 @@
 //       point tests, and each digit is closer to the Nunito digit of the same name than to any other digit.
 //   Y4  a face attaches to a shape with the real Wajah tool: no new stamp, face.parts on the shape, one undo step.
 //   Y5  a face on a shape animates (frames differ: blink and breath), the eyes follow the finger.
-//   Y5b under reduced motion the shape and its face change only by state swaps (silhouette fixed, few distinct frames,
-//       <= 14 renders a second) and the change is not zero (a slow blink).
+//   Y5b under reduced motion the shape is gentler, not absent (owner rule, PRD-104/105, v66.29): it still breathes and
+//       sways, at most half of the normal movement (+1 px: edges are read in whole pixels), and the blink still swaps in.
+//       Before v66.29 this law demanded a fixed silhouette and <= 14 renders a second.
 //   Y6  saved and restored byte for byte (stamps and the stored string); a bad face is dropped, the work is kept.
 //   Y7  "Lepas wajah" removes the face in one undo step; it shows only on a shape that has a face.
 //   Y8  quality at 390x844, 1000x657, 844x390: handle on paper, buttons >= 48 px, 0 emoji, no "bounce"/"spring" in
@@ -357,11 +358,13 @@ async function livingShape(reduce) {
   await page.mouse.move(5, 5)   // a finger far from the shape
   await sleep(1800)             // the pop and the laugh are over
 }
+let y5Move = 0
 await law('Y5', 'a face on a shape animates: frames differ (blink, breath), and the eyes follow the finger', async () => {
   await livingShape(false)
   const w = await page.evaluate(`${WATCH_CODE}(6000, 30)`)
   { const f = (await page.evaluate(() => BengkelView.symFace()))[0], r = await paper()
     await page.screenshot({ path: path.join(shots, 'face-on-8-zoom72.png'), clip: { x: Math.max(0, r.left + f.cx - 140), y: Math.max(0, r.top + f.cy - 170), width: 280, height: 340 } }) }
+  y5Move = w.topRange + w.bottomRange + w.leftRange + w.rightRange
   need(w.n > 60, 'only ' + w.n + ' frames sampled in 6 s')
   need(w.distinct >= 8, 'only ' + w.distinct + ' distinct frames in 6 s (a still picture)')
   need(w.topRange + w.bottomRange >= 1, 'the silhouette never moved (no breath): top range ' + w.topRange + ', bottom ' + w.bottomRange)
@@ -377,16 +380,16 @@ await law('Y5', 'a face on a shape animates: frames differ (blink, breath), and 
   return w.distinct + ' distinct frames of ' + w.n + ', silhouette moved ' + w.topRange + '+' + w.bottomRange + ' px, blink ' + w.blinkMin.toFixed(2) + '..' + w.blinkMax.toFixed(2) +
     ', white px ' + w.whiteMin + '..' + w.whiteMax + ', look ' + left.toFixed(2) + ' / ' + right.toFixed(2) + ', ' + w.frames + ' renders in the last second'
 })
-await law('Y5b', 'reduced motion: only state swaps (fixed silhouette, few distinct frames, <= 14 renders a second), and not still', async () => {
+await law('Y5b', 'reduced motion is gentler, not absent: it moves at most half of normal (+1 px) and still blinks', async () => {
   await livingShape(true)
   const w = await page.evaluate(`${WATCH_CODE}(12500, 40)`)
+  const move = w.topRange + w.bottomRange + w.leftRange + w.rightRange
   need(w.n > 100, 'only ' + w.n + ' frames sampled')
-  need(w.topRange === 0 && w.bottomRange === 0 && w.leftRange === 0 && w.rightRange === 0, 'the silhouette moved under reduced motion: ' + [w.topRange, w.bottomRange, w.leftRange, w.rightRange].join(','))
-  need(w.distinct >= 2, 'a still picture: ' + w.distinct + ' distinct frame (a slow blink is expected)')
-  need(w.distinct <= 4, w.distinct + ' distinct frames: that is a continuous motion, not a state swap')
+  need(move >= 1, 'the silhouette never moved under reduced motion: a still picture (' + [w.topRange, w.bottomRange, w.leftRange, w.rightRange].join(',') + ')')
+  need(move <= 0.5 * y5Move + 1, 'reduced motion moves ' + move + ' px, normal ' + y5Move + ' px: not gentler (want <= half + 1)')
+  need(w.distinct >= 2, 'a still picture: ' + w.distinct + ' distinct frame')
   need(w.whiteMin < w.whiteMax * .85, 'the blink never swapped in the pixels: white ' + w.whiteMin + '..' + w.whiteMax)
-  need(w.frames <= 14, w.frames + ' renders in the last second (want <= 14)')
-  return w.distinct + ' distinct frames of ' + w.n + ' in 12.5 s, silhouette moved 0 px, white px ' + w.whiteMin + '..' + w.whiteMax + ', ' + w.frames + ' renders in the last second'
+  return 'moved ' + move + ' px (normal ' + y5Move + '), ' + w.distinct + ' distinct frames of ' + w.n + ' in 12.5 s, white px ' + w.whiteMin + '..' + w.whiteMax + ', ' + w.frames + ' renders in the last second'
 })
 
 // ---- Y6 save --------------------------------------------------------------------------------------------------

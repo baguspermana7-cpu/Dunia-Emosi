@@ -354,6 +354,20 @@
     if (d.effect === 'peluit' && st.players[gi].lp <= 2) return null
     return d
   }
+  // PRD-100 §4.3 hint: the rival's face-up Kartu Jaga that would answer attack idx of the side to move (declare: any attack;
+  // hitStrong: the strong one; hit: a hit worth halving; lethal: a hit that takes the last HP), else null. Uses only what
+  // both players already see; the real trigger still decides in resolve (a wrong answer, a shield, Bertahan)
+  function guardHint (st, idx) {
+    var gi = 1 - st.active, O = st.players[gi], d = O.guard && !silenced(st) ? def(st, O.guard.inst) : null
+    if (!d || !O.active || (d.effect === 'peluit' && O.lp <= 2)) return null
+    var pv = preview(st, idx), dmg = pv ? pv.right : 0
+    if (!pv) return null
+    if (d.trig === 'declare') return d
+    if (d.trig === 'hitStrong') return idx === 1 ? d : null
+    if (d.trig === 'hit') return dmg >= 2 ? d : null
+    if (d.trig === 'lethal') return dmg >= O.active.hp ? d : null
+    return null
+  }
   // fire it: ONCE, no chain. fn(d) runs the effect while st.resolving is true. Returns null when nothing fired.
   function springGuard (st, gi, trig, ev, fn) {
     var d = guardReady(st, gi, trig); if (!d) return null
@@ -916,7 +930,7 @@
     return (b.superEff || b.speed === 2 || ev.dmg >= HEAVY) ? 'big' : 'hit'
   }
   W.GCEngine = { guardScore: guardScore, sapuTargets: sapuTargets, vfxTier: vfxTier, VFX_HEAVY: HEAVY, finaleWhy: finaleWhy, COND_OF: COND_OF, COND_T: COND_T, held: held, RULES: RULES, LEVELS: LEVELS, speedBonus: speedBonus, formOf: formOf, evoMax: evoMax, why: check, stat: stat, create: create, apply: apply, legal: legal, ai: ai,
-    preview: preview, def: def, fieldDef: fieldDef, fieldMod: fieldMod,
+    preview: preview, guardHint: guardHint, def: def, fieldDef: fieldDef, fieldMod: fieldMod,
     hash: function (st) { var s = JSON.stringify([st.players, st.turn, st.active, st.phase, st.winner, st.rng, st.weather, st.arena || null]); var h = 2166136261; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) } return (h >>> 0).toString(16) } }
   if (typeof module !== 'undefined' && module.exports) module.exports = W.GCEngine
 })()

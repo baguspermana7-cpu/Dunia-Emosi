@@ -29,9 +29,10 @@ node tools/test-bengkel-core.mjs
 python3 tools/build-bengkel-accessories.py --check   # PRD-97 B1/B2: 100 accessory pictures fresh from the source strips, <= 40 kB each, transparent corners, no holes in dark items, no dark rim
 echo "== Duel Kartu engine: fair rules, evolution, balance, 2,000-seed correctness (PRD-81 K1-K6, K13, K14)"
 SIM=800 node tools/test-gym-card-engine.mjs   # release run: SIM=4000
-node tools/test-poke-signatures.mjs   # Duel Kartu: 18 different cinematic attacks, K.O. longer and denser, reduced motion a short fade, no node leaks
+node tools/test-poke-signatures.mjs   # Duel Kartu: 18 different cinematic attacks, K.O. longer and denser, reduced motion the GENTLE attack (PRD-105: it flies and lands), no node leaks
 echo "== Duel Kartu tactic cards + Jurus Pamungkas: conditions, Batu Evolusi, deck rules, 2,000 random decks, comeback, meta triangle, type balance, gym bands (PRD-92 C1-C5, P1-P4, D1-D2, F1, M1-M3)"
 node tools/test-prd92-engine.mjs
+node tools/test-form-art-upright.mjs   # v66.29 owner photo: Mega Greninja art turned upright (it hung upside down)
 echo "== Duel Kartu 81c bracket: semis then final, draw replays, immutable, 2000 random cups (PRD-81c C1-C4)"
 node tools/test-gc-cup.mjs
 echo "== no picture carries an image generator's corner star (2026-12-18: 37 backgrounds had one)"
@@ -363,6 +364,10 @@ if [ "${CI_SMOKE:-}" = "1" ]; then
   run env QA_BASE="http://127.0.0.1:$port" node tools/qa-bengkel-limbs-save.mjs
   # v66.26 owner critical bugs: arrow pads in the face/accessory handles, a character stands still while its part is selected, big characters reach what is on their body
   run env QA_BASE="http://127.0.0.1:$port" node tools/qa-bengkel-nudge-hold.mjs
+  # v66.29 PRD-104 owner "kok static dan tidak bergoyang2 kecil": every idle character sways a little about its feet, fidgets, gentle (not frozen) under reduced motion
+  run env QA_BASE="http://127.0.0.1:$port" node tools/qa-bengkel-idle-alive.mjs
+  # v66.29 PRD-105 owner "projectile vfx nggak keluar": reduced motion plays the GENTLE attack in Duel Kartu, Legenda and the classic battle; a parent choice Ikuti tablet / Penuh / Lembut
+  run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd105-gerak-lembut.mjs
   # v66.25 PRD-101: numbers and symbols 0-9 . + - x ÷ ^ √ = < > ∞ in the accessories library, true glyph shapes, a face on one comes alive
   run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd101-bengkel-simbol.mjs
   # v66.23 PRD-103 phase 1: Tantangan as math practice: generated targets per family and level, a fair checker, adaptive level, hints, learning log

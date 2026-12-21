@@ -3,6 +3,8 @@
   padding: max(8px, env(safe-area-inset-top)) 8px max(8px, env(safe-area-inset-bottom));
   background: linear-gradient(180deg, rgba(20, 12, 8, .72), rgba(20, 12, 8, .5) 40%, rgba(20, 12, 8, .78)), var(--gc-arena-bg, #2a1f18) center / cover;
   --pm: clamp(64px, 16vmin, 150px); color: #1D2433; font-family: inherit; overflow: hidden; touch-action: manipulation; }
+/* PRD-102: with the moving light on, the fixed dark wash steps back (the light layer brings its own dusk and night) */
+.gl-root.al-on { background: linear-gradient(180deg, rgba(20, 12, 8, .5), rgba(20, 12, 8, .22) 40%, rgba(20, 12, 8, .6)), var(--gc-arena-bg, #2a1f18) center / cover; }
 .gl-stage { position: relative; min-height: 0; }
 .gl-fx { position: absolute; inset: 0; pointer-events: none; z-index: 4; }
 

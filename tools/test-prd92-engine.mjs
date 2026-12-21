@@ -283,6 +283,8 @@ const clone = o => JSON.parse(JSON.stringify(o))
   ok(res.every(([, v]) => v >= 0.44 && v <= 0.56), `M2 one-type teams win 44-56 % for every type (lowest ${res[0][0]} ${(res[0][1] * 100).toFixed(1)}, highest ${res[res.length - 1][0]} ${(res[res.length - 1][1] * 100).toFixed(1)})`)
 }
 // ── M3 gyms with their style deck stay in the PRD-81 bands ──────────────
+// M3b (PRD-100 §6.2): once M3 holds, the trap gyms (ghost, bug) play the Jaga deck, so the computer uses the new cards too
+for (const ty of ['ghost', 'bug']) ok(C.GYM_STYLE[ty] === 'jaga' && C.deckCheck(C.PRESET.jaga.ids) === null, `M3b ${ty} gym plays the Jaga deck: ${C.GYM_STYLE[ty]}`)
 {
   const TIER = { base: 1, final: 2, mega: 3 }
   const gymLevel = t => { const g = TRAINERS.filter(x => x.group === t.group); const i = g.indexOf(t); return (i === g.length - 1 || /rivals|rockets/.test(t.group)) ? 'juara' : (i < 3 ? 'pemula' : 'penantang') }

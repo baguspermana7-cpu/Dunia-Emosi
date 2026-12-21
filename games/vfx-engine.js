@@ -91,8 +91,9 @@
     } catch (e2) { return '/assets/vfx/' }
   })()
 
+  // PRD-105: 'gentle' (DuniaMotion), not off: sprites hold a still frame and fade softly, projectiles still fly
   function reduced () {
-    try { return W.matchMedia && W.matchMedia('(prefers-reduced-motion: reduce)').matches }
+    try { return W.DuniaMotion ? W.DuniaMotion.gentle() : !!(W.matchMedia && W.matchMedia('(prefers-reduced-motion: reduce)').matches) }
     catch (e) { return false }
   }
   function meta (fx) { return REGISTRY[fx] || null }
@@ -652,7 +653,7 @@
     var el = takeNode()
     var loop = !!(opts.loop != null ? opts.loop : e.loop)
     var life = opts.duration || (loop ? 700 : e.dur)
-    if (red) { loop = false; life = Math.min(life, 320) }
+    if (red) { if (!loop) life = Math.min(life, 320); loop = false }   // PRD-105: a flying head lives as long as its flight
     var blend = opts.blend || e.blend
     var imgUrl = sheetUrl(e), cssFilter = opts.filter || ''
     if (cssFilter) { var bk = bakedUrl(e, cssFilter); if (bk) { imgUrl = bk; cssFilter = '' } else bake(e, cssFilter) }
@@ -703,10 +704,8 @@
       if (opts.extra) { try { opts.extra(to) } catch (e) {} }
       onHit()
     }
-    if (reduced()) {   // no travel: soft fade at the target, onHit still on schedule
-      setTimeout(landing, dur)
-      return handle
-    }
+    // PRD-105 gentle: the head still flies (a still frame, a lower arc, a sparse trail), a little slower
+    if (reduced()) { dur = Math.round(dur * 1.25); opts = Object.assign({}, opts, { arc: (opts.arc != null ? opts.arc : 30) * 0.5, trailEvery: (opts.trailEvery || 48) * 3, spin: 0 }) }
     var head = play(idOrQ, { x: from.x, y: from.y, size: size, vis: opts.vis, loop: true, duration: dur + 60, rotate: opts.align === false ? 0 : ang,
       spin: opts.spin, filter: opts.filter, blend: opts.blend, essential: true, z: 99991, pop: opts.headPop || [0.8, 1.1] })
     var t0 = now(), lastTrail = 0, landed = false

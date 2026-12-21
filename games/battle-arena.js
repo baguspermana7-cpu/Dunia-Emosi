@@ -624,7 +624,7 @@
   function orbFly (fromEl, toEl, opts, onHit) {
     opts = opts || {}
     var color = opts.color || '#fbbf24'
-    if (REDUCED || !fromEl || !toEl) {
+    if (!fromEl || !toEl) {   // PRD-105: no longer skipped under reduced motion (gentle flight)
       setTimeout(function () { if (onHit) onHit() }, 60)
       return
     }
@@ -870,10 +870,8 @@
       if (onHit) onHit()
     }
     try { if (global.VFX && global.VFX.Poke && opts.type) global.VFX.Poke.prime([opts.type]) } catch (_) {}
-    if (REDUCED) {
-      try { if (global.VFX && global.VFX.Poke && opts.type) global.VFX.Poke.impact(opts.type, tgt.img, { superEff: !!opts.superEff }) } catch (_) {}
-      setTimeout(land, 60); return
-    }
+    // PRD-105: reduced motion plays the gentle attack (VFX.Poke flies it calmly); the parallax kick and the camera
+    // punch-in stay off (they check REDUCED themselves)
     // A-339 P4 — WIND-UP charge first (type aura swirls around the attacker ~0.4s),
     // THEN the lunge + projectile launch. Matches the reference video's attack beat.
     chargeUp(atk, opts, function () { doLunge() })

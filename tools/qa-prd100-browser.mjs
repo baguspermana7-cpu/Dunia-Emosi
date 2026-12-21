@@ -2,7 +2,8 @@
 //   TMPDIR=... flock -w 3500 /tmp/claude-1000/kereta-browser.lock env QA_BASE=http://127.0.0.1:8781 SHOTS=<dir> node tools/qa-prd100-kartu-taktik.mjs
 // Laws: B1 deck screen shows 30 cards, tabs, limits · B2 each of the 13 cards is played with real taps at 390x844, 1000x657 and 844x390,
 // its effect lands on the table and the zone / arena / tool is visible and >= 48 px · B3 a Kartu Jaga fires in <= 1.2 s and the zone empties ·
-// B4 reduced motion: <= 370 ms, only opacity · B5 nothing leaked in #gc-fx-layer · B6 0 page errors, no emoji, no horizontal scroll.
+// B4 reduced motion (PRD-105): the gentle guard, <= 1.2 s, no turn over 6 deg, no zoom outside .85-1.15, no camera punch · B5 nothing leaked in #gc-fx-layer · B6 0 page errors, no emoji, no horizontal scroll ·
+// B8 hint badge on the attack buttons a rival Kartu Jaga will answer (PRD-100 §4.3, U6).
 const SIZES = (process.env.QA_SIZES || '390x844,1000x657,844x390').split(',')
 const WANT = k => !process.env.QA_ONLY || process.env.QA_ONLY.split(',').includes(k)
 const sleep = ms => new Promise(r => setTimeout(r, ms))
@@ -152,7 +153,7 @@ export async function run ({ ok, base, shots, NEW }) {
   }
 
   // ── B7 Lawan Teman (two players): the zones are on screen, >= 48 px and not covered ──
-  for (const size of WANT('b7') ? SIZES : []) {
+  for (const size of WANT('b8') ? SIZES : []) {
     const { page, errors, bctx } = await open(size)
     try {
       await tap(page, '#gm-mode [data-gm="card"]'); await sleep(500)
@@ -185,7 +186,7 @@ export async function run ({ ok, base, shots, NEW }) {
       await tap(page, '.gc-over [data-act="pick"][data-i="1"]'); await page.waitForSelector('.gc-choice'); await sleep(200); dbg('pick tapped')
       const ans = await page.evaluate(() => GymCard.answer()); dbg('answer ' + ans + ' ' + JSON.stringify(await page.evaluate(() => [...document.querySelectorAll('.gc-choice')].map(c => c.getAttribute('data-v') + '@' + Math.round(c.getBoundingClientRect().left) + ',' + Math.round(c.getBoundingClientRect().top)))))
       // sample the animations while the guard plays
-      await page.evaluate(() => { window.__anims = new Set(); window.__samp = setInterval(() => { document.getAnimations().forEach(a => { if (a.constructor.name === 'Animation' && a.effect && a.effect.getKeyframes) a.effect.getKeyframes().forEach(k => Object.keys(k).forEach(p => window.__anims.add(p))) }) }, 25) })
+      await page.evaluate(() => { window.__anims = new Set(); window.__samp = setInterval(() => { document.getAnimations().forEach(a => { if (a.constructor.name === 'Animation' && a.effect && a.effect.getKeyframes) a.effect.getKeyframes().forEach(k => { Object.keys(k).forEach(p => window.__anims.add(p)); const t = String(k.transform || '') + ' ' + String(k.rotate || '') + ' ' + String(k.scale || ''); const tg = a.effect.target, tw = tg && tg.getBoundingClientRect ? Math.round(tg.getBoundingClientRect().width) : 0, who = '@' + (tg ? tg.tagName + '.' + String(tg.className && tg.className.baseVal != null ? tg.className.baseVal : tg.className || '').slice(0, 24) + ':' + tw : ''); (t.replace(/skew[XY]?\([^)]*\)/g, '').match(/rotate\((-?[\d.]+)deg\)|(-?[\d.]+)deg/g) || []).forEach(m => { const v = Math.abs(parseFloat(m.replace(/[^\d.-]/g, ''))); if (v > 6 && v < 30) window.__anims.add('turn:' + v + who) }); (t.match(/scale\((-?[\d.]+)\)/g) || []).forEach(m => { const v = parseFloat(m.slice(6)); const ui = !!(tg && tg.closest && tg.closest('#gc-root') && !tg.closest('#gc-fx-layer')); if ((v < .85 || v > 1.15) && ui && tw >= 100) window.__anims.add('zoom:' + v + who) }) }); if (a.effect.target && a.effect.target.matches && a.effect.target.matches('#gc-root, #gc-root .gc-arena')) window.__anims.add('camera') }) }, 25) })
       await tap(page, `.gc-choice[data-v="${ans}"]`); dbg('choice tapped')
       let shotDone = false
       for (let t = 0; t < 120 && !shotDone; t++) { if (await page.evaluate(() => !!document.querySelector('#gc-root .gc-banner, #gc-fx-layer .gc-fly'))) { if (mode === 'normal') await shot(page, `${size}-guard-fire`); shotDone = true } else await sleep(60) }
@@ -193,15 +194,54 @@ export async function run ({ ok, base, shots, NEW }) {
       const ms = await page.evaluate(() => GymCard.guardMs().slice(-1)[0])
       await idle(page); await sleep(400)
       // the computer's own turn goes on after the guard and its support cards each show for 1.5 s (not part of the guard): a leak is a node that never leaves
-      await page.waitForFunction(() => document.querySelectorAll('#gc-fx-layer > *').length === 0, { timeout: 12000, polling: 100 }).catch(() => {})
+      // a leak is a node that never leaves: wait until the table is at rest (nothing busy, layer empty, 20 s), and if the
+      // computer is mid-showcase (gc-show) when the wait ends, let that showcase finish once before counting (v66.29: it
+      // read the computer's 1.5 s support-card showcase as a leak)
+      const rest = () => page.waitForFunction(() => !GymCard.busy() && document.querySelectorAll('#gc-fx-layer > *').length === 0, { timeout: 20000, polling: 100 }).catch(() => {})
+      await rest()
+      if (await page.evaluate(() => [...document.querySelectorAll('#gc-fx-layer > *')].every(n => /gc-show/.test(n.className)) && document.querySelectorAll('#gc-fx-layer > *').length > 0)) { await sleep(1800); await rest() }
       const r = await page.evaluate(() => { clearInterval(window.__samp); const s = GymCard.state(); const gz = document.querySelector('#gc-root .gc-zonebar .gc-gz[data-p="1"]'); return { anims: [...window.__anims], opGuard: s.players[1].guard, aria: gz && gz.getAttribute('aria-label'), lp0: s.players[0].lp, hp1: s.players[1].active ? s.players[1].active.hp : -1, leak: document.querySelectorAll('#gc-fx-layer > *').length, leakCls: [...document.querySelectorAll('#gc-fx-layer > *')].map(n => n.className).join('|') } })
-      const cap = mode === 'reduced' ? 370 : 1200
+      // B4 (PRD-105): skew is a fixed slant (the cut-in band), not a turn; a zoom is a piece of the table UI >= 100 px wide
+      // scaling (a card, a slot, the table). The hit burst (vfx-poke core and ring on <body>, gc-fx-layer sparks) grows by
+      // design: it is the effect the owner asked to see, not a camera punch
+      const cap = 1200   // PRD-105: the gentle guard plays as long as the full one, calmer (it was cut to a 370 ms fade)
       ok(ms <= cap, `B${mode === 'reduced' ? 4 : 3} ${size}${mode === 'reduced' ? ' reduced motion' : ''} the Kartu Jaga cinematic takes ${ms} ms (limit ${cap})`)
       ok(!r.opGuard && /kosong/.test(r.aria || ''), `B3 ${size} ${mode} the guard is gone from the table and its zone reads empty (${r.aria})`)
-      if (mode === 'reduced') ok(r.anims.every(p => ['offset', 'easing', 'composite', 'computedOffset', 'opacity'].includes(p)), `B4 reduced motion: the scripted animations touch only opacity (${r.anims.join(',')})`)
+      if (mode === 'reduced') ok(r.anims.includes('transform') && !r.anims.some(p => /^(turn|zoom|camera)/.test(p)), `B4 reduced motion is the gentle guard: it moves (transform ${r.anims.includes('transform')}), no turn over 6 deg, zoom or camera punch (${r.anims.filter(p => /^(turn|zoom|camera)/.test(p)).join(',') || 'none'})`)
       ok(r.leak === 0, `B5 ${size} ${mode} nothing leaked in #gc-fx-layer (${r.leak} ${r.leakCls})`)
     } catch (e) { const dg = await page.evaluate(() => { const s = window.GymCard && GymCard.state(); return s ? { phase: s.phase, active: s.active, busy: GymCard.busy(), over: [...document.querySelectorAll('#gc-root .gc-over')].map(o => o.className + ':' + o.textContent.slice(0, 60)) } : null }).catch(() => null); await shot(page, `${size}-B3-fail`); ok(false, `B3 ${size} ${mode}: ${e.message.slice(0, 120)} ${JSON.stringify(dg)}`) }
     ok(errors.length === 0, `B6 ${size} ${mode} guard fire: ${errors.length} page errors ${errors.slice(0, 1)}`)
+    await bctx.close()
+  }
+  // ── B8 (PRD-100 §4.3, U6) hint badge: an attack button the rival's face-up Kartu Jaga will answer wears that card's
+  // icon (24 px, inside the button, not over its name or number); the others and the no-guard case wear none ──
+  for (const size of WANT('b8') ? SIZES : []) {
+    const { page, errors, bctx } = await open(size)
+    try {
+      await duel(page)
+      const CASES = [[null, []], ['gc-pantul', [1]], ['gc-bertahan', [0, 1]], ['gc-tumbuh', []]]
+      for (const [gid, want] of CASES) {
+        await page.evaluate(g => { const st = GymCard.state(), P0 = st.players[0], P1 = st.players[1]
+          if (g) { st.cards.qh1 = g; P1.guard = { inst: 'qh1', set: 0 } } else P1.guard = null
+          st.arena = null; P0.active.star = 4; P1.active.hp = Math.max(P1.active.hp, 30); GymCard._set(() => {}, false) }, gid)
+        await sleep(250)
+        await tap(page, '#gc-root .gc-slot.me .gk'); await page.waitForSelector('.gc-over [data-act="pick"]'); await sleep(250)
+        const r = await page.evaluate(() => [...document.querySelectorAll('.gc-over [data-act="pick"]')].map(b => {
+          const h = b.querySelector('.gc-hint'), q = b.getBoundingClientRect(), hr = h && h.getBoundingClientRect()
+          const hit = t => { if (!t || !hr) return false; const a = t.getBoundingClientRect(); return hr.left < a.right - 1 && hr.right > a.left + 1 && hr.top < a.bottom - 1 && hr.bottom > a.top + 1 }
+          const name = b.querySelector('.gc-an2'), num = b.querySelector(':scope > b')
+          return { i: +b.dataset.i, has: !!h, label: (h && h.getAttribute('aria-label')) || '', aria: b.getAttribute('aria-label') || b.textContent,
+            size: hr ? Math.round(Math.min(hr.width, hr.height)) : 0, inside: !hr || (hr.left >= q.left - 1 && hr.right <= q.right + 1 && hr.top >= q.top - 1 && hr.bottom <= q.bottom + 1),
+            covers: !!hr && (hit(num) || [...(name ? name.childNodes : [])].some(n => { if (n.nodeType !== 3) return false; const rg = document.createRange(); rg.selectNodeContents(n); return [...rg.getClientRects()].some(a => hr.left < a.right - 1 && hr.right > a.left + 1 && hr.top < a.bottom - 1 && hr.bottom > a.top + 1) })) } }))
+        const got = r.filter(x => x.has).map(x => x.i)
+        const name = gid ? await page.evaluate(g => GCCards.get(g).name, gid) : ''
+        const good = JSON.stringify(got) === JSON.stringify(want) && r.filter(x => x.has).every(x => x.size >= 22 && x.inside && !x.covers && x.label.includes(name))
+        ok(good, `B8 ${size} rival guard ${gid || 'none'}: badges on attacks ${JSON.stringify(got)} (want ${JSON.stringify(want)}) ${JSON.stringify(r.filter(x => x.has).map(x => ({ i: x.i, size: x.size, inside: x.inside, covers: x.covers, label: x.label })))}`)
+        if (gid === 'gc-bertahan') await shot(page, `${size}-hint-badge`)
+        await tap(page, '.gc-over [data-act="close"]'); await sleep(250)
+      }
+    } catch (e) { ok(false, `B8 ${size} threw ${e.message.slice(0, 160)}`) }
+    ok(errors.length === 0, `B8 ${size} hint badge: ${errors.length} page errors ${errors.slice(0, 1)}`)
     await bctx.close()
   }
   await browser.close()

@@ -54,12 +54,35 @@
   /* ── helpers ─────────────────────────────────────────────────────────── */
   function $ (sel, el) { return (el || S.root).querySelector(sel) }
   function esc (t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';' }) }
-  function reduced () { try { return W.matchMedia('(prefers-reduced-motion: reduce)').matches } catch (e) { return false } }
+  // PRD-105: gentle() = the calm level (DuniaMotion): every effect still plays, softened (see soften). reduced() (the old
+  // 'skip it') is true only on a page without DuniaMotion, so no page that loads it ever loses an attack effect again
+  function gentle () { try { return W.DuniaMotion ? W.DuniaMotion.gentle() : !!(W.matchMedia && W.matchMedia('(prefers-reduced-motion: reduce)').matches) } catch (e) { return false } }
+  function reduced () { return !W.DuniaMotion && gentle() }
   function wait (ms) { return new Promise(function (r) { setTimeout(r, ms) }) }
   var EASE = 'cubic-bezier(.25, 1, .5, 1)', EASE5 = 'cubic-bezier(.22, 1, .36, 1)'
+  // PRD-105 gentle: the same animation without the parts that upset a motion-sensitive child: a decorative turn is held
+  // to 6 degrees, a zoom to .85-1.15, a brightness flash to 1.3. Positions (a card flying to its zone) are untouched.
+  function soften (frames) {
+    return frames.map(function (k) {
+      var o = {}
+      for (var p in k) {
+        var v = k[p]
+        if (typeof v === 'string' && (p === 'transform' || p === 'rotate' || p === 'scale' || p === 'filter')) {
+          v = v.replace(/rotate\((-?[\d.]+)deg\)/g, function (m, n) { n = +n; return Math.abs(n) < 30 ? 'rotate(' + Math.max(-6, Math.min(6, n)) + 'deg)' : m })
+            .replace(/scale\((-?[\d.]+)\)/g, function (m, n) { return 'scale(' + Math.max(0.85, Math.min(1.15, +n)) + ')' })
+            .replace(/brightness\(([\d.]+)\)/g, function (m, n) { return 'brightness(' + Math.min(1.3, +n) + ')' })
+          if (p === 'rotate' && /^-?[\d.]+deg$/.test(v) && Math.abs(parseFloat(v)) < 30) v = Math.max(-6, Math.min(6, parseFloat(v))) + 'deg'
+          if (p === 'scale' && /^[\d.]+$/.test(v)) v = String(Math.max(0.85, Math.min(1.15, +v)))
+        }
+        o[p] = v
+      }
+      return o
+    })
+  }
   function anim (el, frames, ms, easing) {
     if (!el || !el.animate) return Promise.resolve()
     if (reduced()) { frames = [{ opacity: frames[0].opacity == null ? 1 : frames[0].opacity }, { opacity: frames[frames.length - 1].opacity == null ? 1 : frames[frames.length - 1].opacity }]; ms = Math.min(ms, 150) }
+    else if (gentle()) frames = soften(frames)   // PRD-105 (before: opacity only in 150 ms, so every attack vanished)
     try { var a = el.animate(frames, { duration: ms, easing: easing || EASE, fill: 'none' }); return a.finished.catch(function () {}) } catch (e) { return Promise.resolve() }
   }
   function center (el) { var r = el.getBoundingClientRect(), R = S.root.getBoundingClientRect(); return { x: r.left - R.left + r.width / 2, y: r.top - R.top + r.height / 2, w: r.width, h: r.height } }
@@ -1374,6 +1397,12 @@
     var c = chipColours(C.TYPE_COLOR[t])
     return '<button type="button" class="gc-choice type" data-v="' + t + '" style="background:' + c.bg + ';color:' + c.fg + '">' + esc(typeName(t))
   }
+  // PRD-100 §4.3: the rival's face-up Kartu Jaga that would answer this attack, as its own icon beside the number
+  function hintBadge (st, i) {
+    var g = E.guardHint ? E.guardHint(st, i) : null
+    if (!g) return ''
+    return '<span class="gc-hint" role="img" aria-label="Kartu Jaga lawan, ' + esc(g.name) + ', menjawab jurus ini" style="--t:' + (SUP_COLOR[g.effect] || '#777') + '"><svg viewBox="0 0 64 64" aria-hidden="true">' + (SUP_SVG[g.effect] || '') + '</svg></span>'
+  }
   // tap my card: big attack buttons (the card's own rows are labels, too small for a finger)
   function attackPick (el) {
     var st = S.st, me = st.players[st.active], d = E.def(st, me.active.inst), f = me.active.form || {}, tip = S.tip
@@ -1383,7 +1412,7 @@
       d.attacks.map(function (a, i) {
         var pv = E.preview(st, i), can = L.some(function (c) { return c.attack === i })
         return '<button type="button" class="gc-atkbtn' + (tip && tip.type === 'attack' && tip.attack === i ? ' tip' : '') + '" data-act="pick" data-i="' + i + '"' + (can ? '' : ' disabled') + '>' +
-          '<span class="gk-cost">' + pips(a.cost) + '</span><span class="gc-an2">' + atkName(a) + '<span class="gc-need">' + (can ? 'Cepat dan benar = ' + pv.right : 'Butuh ' + a.cost + ' bintang') + '</span></span><b>' + pv.right + '</b></button>'
+          '<span class="gk-cost">' + pips(a.cost) + '</span><span class="gc-an2">' + atkName(a) + '<span class="gc-need">' + (can ? 'Cepat dan benar = ' + pv.right : 'Butuh ' + a.cost + ' bintang') + '</span></span>' + hintBadge(st, i) + '<b>' + pv.right + '</b></button>'
       }).join('') +
       // PRD-92 Jurus Pamungkas: only while it is open (LP <= FIN_LP, rival FIN_GAP+ ahead, once per duel)
       (fin ? '<button type="button" class="gc-atkbtn gc-fin' + (tip && tip.attack === -1 ? ' tip' : '') + '" data-act="finale"><span class="gk-cost gc-fin-ic" aria-hidden="true">' + finIcon() + '</span><span class="gc-an2">Jurus Pamungkas<span class="gc-need">3 soal beruntun, sekali per duel</span></span><b>' + E.RULES.FIN_ALL + '</b></button>' : '') +
@@ -1650,8 +1679,9 @@
   function fxNode (cls, css) { var n = document.createElement('div'); n.className = cls; n.style.cssText = css; document.body.appendChild(n); return n }
   function sparks (x, y, col, n, big) {
     if (reduced()) return
+    var g = gentle(); if (g) n = Math.ceil(n * 0.2)   // PRD-105 gentle: a fifth of the sparks, half as far
     for (var i = 0; i < n; i++) {
-      var a = Math.random() * Math.PI * 2, d = (big ? 90 : 60) + Math.random() * (big ? 90 : 50), sz = 6 + Math.random() * 8
+      var a = Math.random() * Math.PI * 2, d = ((big ? 90 : 60) + Math.random() * (big ? 90 : 50)) * (g ? 0.5 : 1), sz = 6 + Math.random() * 8
       var sp = fxNode('gc-spark', 'left:' + (x - sz / 2) + 'px;top:' + (y - sz / 2) + 'px;width:' + sz + 'px;height:' + sz + 'px;color:' + col)
       ;(function (el) { anim(el, [{ transform: 'translate(0,0) scale(1)', opacity: 1 }, { transform: 'translate(' + Math.cos(a) * d + 'px,' + Math.sin(a) * d + 'px) scale(.2)', opacity: 0 }], 520 + Math.random() * 260, EASE5).then(function () { el.remove() }) })(sp)
     }
@@ -1679,7 +1709,7 @@
     return charge.then(function () {
       if (ra && !reduced()) {
         var dx = (rt.left + rt.width / 2) - (ra.left + ra.width / 2), dy = (rt.top + rt.height / 2) - (ra.top + ra.height / 2), L = Math.hypot(dx, dy) || 1
-        var ux = dx / L * 7, uy = dy / L * 7
+        var lk = gentle() ? 3.5 : 7, ux = dx / L * lk, uy = dy / L * lk   // PRD-105 gentle: half the lunge
         anim(art, [{ transform: 'none' }, { transform: 'translate(' + (-ux * 0.4) + 'px,' + (-uy * 0.4) + 'px) scale(.97)', offset: 0.3 },
           { transform: 'translate(' + ux + 'px,' + uy + 'px) scale(1.06)', offset: 0.6 }, { transform: 'none' }], 520, EASE)
         return wait(300)
@@ -1702,16 +1732,18 @@
     }).then(function () {
       // 4. impact: flash, ring, sparks, recoil, camera punch, number
       var c = to.getBoundingClientRect(), cx = c.left + c.width / 2, cy = c.top + c.height * 0.45
+      var calm = gentle()   // PRD-105 gentle: one soft glow (<= .35), the ring and a few sparks; no camera punch
       if (!reduced()) {
         var fl = fxNode('gc-flash', 'background:radial-gradient(circle at ' + cx + 'px ' + cy + 'px,' + col + ' 0,transparent 55%)')
-        anim(fl, [{ opacity: big ? 0.85 : 0.55 }, { opacity: 0 }], big ? 420 : 300).then(function () { fl.remove() })
+        anim(fl, [{ opacity: calm ? 0.35 : (big ? 0.85 : 0.55) }, { opacity: 0 }], big ? 420 : 300).then(function () { fl.remove() })
         var R = big ? 70 : 50, ring = fxNode('gc-ring', 'left:' + (cx - R) + 'px;top:' + (cy - R) + 'px;width:' + 2 * R + 'px;height:' + 2 * R + 'px;color:' + col)
         anim(ring, [{ transform: 'scale(.3)', opacity: 1 }, { transform: 'scale(1.8)', opacity: 0 }], 480, EASE5).then(function () { ring.remove() })
         sparks(cx, cy, col, big ? 22 : 12, big)
-        if (arena) anim(arena, [{ transform: 'none' }, { transform: 'scale(1.035) translate(' + (ev.p === S.view ? 0 : 0) + 'px,' + (ev.p === S.view ? -6 : 6) + 'px)' }, { transform: 'none' }], big ? 360 : 260, EASE)
+        if (arena && !calm) anim(arena, [{ transform: 'none' }, { transform: 'scale(1.035) translate(' + (ev.p === S.view ? 0 : 0) + 'px,' + (ev.p === S.view ? -6 : 6) + 'px)' }, { transform: 'none' }], big ? 360 : 260, EASE)
       }
       var dir = ev.p === S.view ? -1 : 1
-      anim(to, [{ transform: 'none' }, { transform: 'translate(' + (dir * -16) + 'px,' + (dir * -10) + 'px) rotate(' + (dir * 5) + 'deg)', filter: 'brightness(2)' }, { transform: 'none', filter: 'none' }], 420)
+      var kb = calm ? 0.5 : 1
+      anim(to, [{ transform: 'none' }, { transform: 'translate(' + (dir * -16 * kb) + 'px,' + (dir * -10 * kb) + 'px) rotate(' + (dir * 5) + 'deg)', filter: 'brightness(2)' }, { transform: 'none', filter: 'none' }], 420)
       var tag = ev.breakdown.superEff ? 'SUPER!' : (ev.breakdown.speed === 2 ? 'CEPAT!' : '')
       // owner 2026-12-13 "kena serangan tapi healthbar tidak berkurang": a Perisai that takes the whole hit is said in
       // words, so an unchanged HP bar is never a mystery
@@ -1770,6 +1802,8 @@
     el.innerHTML = '<div class="gc-cutin-band"><img alt="" src="' + esc(faceOf(pi)) + '"><b>' + esc(line) + '</b></div>'
     ;(S.root || document.body).appendChild(el)
     var band = el.firstChild
+    // PRD-105 gentle: the trainer still calls, the band fades in where it rests and drifts 6 % instead of crossing the screen
+    if (gentle()) return anim(band, [{ opacity: 0, transform: 'translateX(-6%) skewX(-12deg)' }, { opacity: 1, transform: 'translateX(0) skewX(-12deg)', offset: .18 }, { opacity: 1, transform: 'translateX(2%) skewX(-12deg)', offset: .84 }, { opacity: 0, transform: 'translateX(6%) skewX(-12deg)' }], 1600, 'ease-in-out').then(function () { el.remove() })
     return anim(band, [{ transform: 'translateX(-110%) skewX(-12deg)' }, { transform: 'translateX(0) skewX(-12deg)', offset: .18 }, { transform: 'translateX(3%) skewX(-12deg)', offset: .84 }, { transform: 'translateX(115%) skewX(-12deg)' }], 1600, 'cubic-bezier(.22,1,.36,1)')
       .then(function () { el.remove() })
   }
