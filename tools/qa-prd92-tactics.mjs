@@ -10,7 +10,8 @@
 //      a saved deck is chosen on the team screen ("Dekku") and the duel deals exactly those cards
 //   T5 sleep: the turn opens with a wake question; the right answer wakes the jagoan and it stands up
 //   T6 Segel Rantai played: chains and coins fly, the payer loses the card's LP, the other jagoan lies sideways
-//   T7 reduced motion: no flying chains, the sealed card still lies sideways (it is information, not decoration)
+//   T7 reduced motion: the sealed card still lies sideways (it is information, not decoration); the chains may fly gently
+//      (PRD-105, v66.29: reduced motion is gentler, not absent; before, no chains at all)
 //   T8 Jurus Pamungkas, every size: hidden while it is not open; at LP <= 10 with the rival 15+ ahead it is a button in
 //      the attack pick (>= 48 px, no cut text); 3 questions in a deep red panel with 3 pips; 3 right = 10 off the rival's
 //      LP (one wrong = 6); afterwards it is gone for the rest of the duel. T9 the computer uses it under the same rule.
@@ -196,7 +197,7 @@ try {
       await p.evaluate(() => GymCard._set(st => { const P = st.players[0]; st.cards.cz1 = 'gc-segel'; P.hand.push('cz1'); P.played = 0; const A = st.players[1].active; A.status.cond = null; A.status.resist = 0 }))
       await p.evaluate(() => GymCard.send({ type: 'playSup', card: 'cz1' })); await sleep(400)
       const t7 = await p.evaluate(() => ({ chain: __fx.chain, rot: getComputedStyle(document.querySelector('#gc-root .gc-slot.op .gk')).rotate }))
-      ok(t7.chain === 0 && t7.rot === '90deg', `T7 reduced motion: flying chains ${t7.chain}, sealed card still sideways (${t7.rot})`)
+      ok(t7.rot === '90deg', `T7 reduced motion: sealed card still sideways (${t7.rot}); gentle chains ${t7.chain}`)
     }
     await p.close()
   }

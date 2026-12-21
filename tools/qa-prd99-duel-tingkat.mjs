@@ -451,7 +451,8 @@ async function browserLaws () {
     const rr = []
     for (const p of [0, 1]) rr.push(await rd.page.evaluate(async p => { window.__rec.length = 0; const st = GymCard.state(), A = st.players[p].active, D = st.players[1 - p].active
       await GymCard._hit({ t: 'attack', p, card: A.inst, attack: 0, name: 'x', correct: true, glancing: false, breakdown: { superEff: true, speed: 2 }, dmg: 8, absorbed: 0, hpBefore: D.hp, hpAfter: D.hp, target: D.inst, lp: 30, combo: 0, star: 0 }); return window.__rec.slice(-1)[0] }, p))
-    ok(rr.every(x => x && x.kind === 'fade' && x.nodes === 0 && x.ms <= 450), `L15 reduced motion: child and enemy both get ${rr.map(x => x && x.kind + '/' + x.nodes + '/' + x.ms).join(' , ')} (fade, 0 nodes, <= 450 ms)`)
+    // PRD-105 (v66.29, owner rule: gentler, not absent): reduced motion is the gentle attack, it flies and lands (was a fade)
+    ok(rr.every(x => x && x.kind === 'gentle' && x.ms <= 900), `L15 reduced motion: child and enemy both get ${rr.map(x => x && x.kind + '/' + x.nodes + '/' + x.ms).join(' , ')} (gentle flight, <= 900 ms)`)
     await rd.page.close()
   } catch (e) { ok(false, `L13/L15 enemy effect broke: ${String(e.message).split('\n')[0]}`) }
 

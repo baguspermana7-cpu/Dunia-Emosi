@@ -353,7 +353,8 @@ try {
   let liveFrames = await frames()
   // CI 2026-12-10 (v65.82) still saw 1 picture after 3 windows, and a local run gave 2 then 8: allow 6 windows, 800 ms apart.
   for (let t = 0; t < 5 && liveFrames < 3; t++) { await sleep(800); liveFrames = await frames() }
-  f('H-c', stillFrames === 1 && liveFrames >= 3, 'the character over 0.7 s: ' + liveFrames + ' different pictures with motion on, ' + stillFrames + ' with motion reduced')
+  // PRD-104/105 (v66.29): reduced motion is gentle, not frozen: the character still sways (a frame every 200 ms); before, 1 picture
+  f('H-c', stillFrames >= 2 && liveFrames >= 3, 'the character over 0.7 s: ' + liveFrames + ' different pictures with motion on, ' + stillFrames + ' with motion reduced (gentle, >= 2)')
   await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]); await sleep(200)
   if ((await state()).active !== 'unit') { await click('shelf-all'); await sleep(120); await page.click('#pick-items button[data-key="unit"]'); await sleep(80) }   // PRD-88 17.3: the picker replaced the arrows
   const looks = []
