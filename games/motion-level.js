@@ -26,14 +26,18 @@
   function choice () { var c = read(KEY); return c === 'full' || c === 'gentle' ? c : 'auto' }
   function deviceReduce () { return !!(mq && mq.matches) || read('du-reduced-motion') === '1' }
   function source () { var c = choice(); return c === 'full' ? 'app-full' : c === 'gentle' ? 'app-gentle' : deviceReduce() ? 'device-reduce' : 'device-normal' }
-  function level () { var s = source(); return s === 'app-gentle' || s === 'device-reduce' ? 'gentle' : 'full' }
-  function fire () { for (var i = 0; i < fns.length; i++) { try { fns[i](level()) } catch (e) {} } }
+  function compute () { var s = source(); return s === 'app-gentle' || s === 'device-reduce' ? 'gentle' : 'full' }
+  // the level is read per particle and per frame by the effect modules: keep it, and work it out again only when the
+  // device setting, another tab or set() changes it (reading storage + matchMedia on every call cost ~10 % fps, v66.29)
+  var cur = compute()
+  function level () { return cur }
+  function fire () { cur = compute(); for (var i = 0; i < fns.length; i++) { try { fns[i](cur) } catch (e) {} } }
   if (mq) { if (mq.addEventListener) mq.addEventListener('change', fire); else if (mq.addListener) mq.addListener(fire) }
   if (W.addEventListener) W.addEventListener('storage', function (e) { if (!e || e.key === KEY || e.key === 'du-reduced-motion') fire() })
   W.DuniaMotion = {
     level: level,
-    gentle: function () { return level() === 'gentle' },
-    k: function () { return K[level()] },
+    gentle: function () { return cur === 'gentle' },
+    k: function () { return K[cur] },
     source: source,
     deviceReduce: function () { return !!(mq && mq.matches) },
     choice: choice,

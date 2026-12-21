@@ -2,7 +2,8 @@
 //   TMPDIR=~/.cache/qa-tmp flock -w 900 /tmp/claude-1000/kereta-browser.lock timeout 900 env QA_BASE=http://127.0.0.1:<port> node tools/qa-poke-cinematic.mjs
 //   QA_SHOTS=<dir>   writes mid-attack screenshots (fire / grass / flying, big + K.O.) at both sizes
 //   QA_FAST=1        only the first size (390x844), the 4 listed types for fps
-// L3  reduced motion (emulated): every type is a short fade, no transform animation on any effect node, nothing left behind
+// L3  reduced motion (emulated), PRD-105 v66.29 gentle: every type is a gentle flight (kind 'gentle', <= 900 ms), no
+//     signature cinematic node (sig*) animates, nothing left behind. Before v66.29: a <= 450 ms fade, nothing moved.
 // L4  390x844, full cinematic attack: >= 50 fps, effect nodes before == after, 0 page errors
 import puppeteer from 'puppeteer'
 import { mkdir } from 'node:fs/promises'
@@ -143,17 +144,18 @@ for (const [w, h] of SIZES) {
   const { page, errors } = await table(390, 844, true)
   const rows = []
   for (const t of TYPES) rows.push([t, await attack(page, t, { big: true, ko: true })])
-  const bad = rows.filter(([, r]) => r.none || r.inlineTransform || r.ms > 450 || r.after !== r.before)
+  // nothing left behind = no more effect nodes after than before (the first attack may clear 2 from the table's opening)
+  const bad = rows.filter(([, r]) => r.none || r.kind !== 'gentle' || r.ms > 900 || r.after > r.before)
   console.log('  reduced:', rows.map(([t, r]) => t + ' ' + r.ms + 'ms').join(', '))
-  ok(bad.length === 0, `L3 reduced motion: every type is a <= 450 ms fade, no transform on any effect node, nothing left behind (bad: ${bad.map(([t, r]) => t + JSON.stringify({ ms: r.ms, tf: r.inlineTransform, b: r.before, a: r.after })).join(' ') || 'none'})`)
+  ok(bad.length === 0, `L3 reduced motion: every type is a gentle flight (<= 900 ms), nothing left behind (bad: ${bad.map(([t, r]) => t + JSON.stringify({ kind: r.kind, ms: r.ms, b: r.before, a: r.after })).join(' ') || 'none'})`)
   // no transform animation on any effect node while a reduced attack runs
   const sweep = await page.evaluate(() => new Promise(res => {
     const me = document.querySelector('#gc-root .gc-slot.me .gk'), op = document.querySelector('#gc-root .gc-slot.op .gk'); let n = 0
     VFX.Poke.signature('flying', me, op, { big: true, ko: true })
-    const iv = setInterval(() => { document.getAnimations().forEach(a => { const e = a.effect, t = e && e.target; if (t && t.getAttribute && /^sig|^bit|^impact/.test(t.getAttribute('data-vfx') || '') && e.getKeyframes().some(k => k.transform && k.transform !== 'none')) n++ }) }, 30)
+    const iv = setInterval(() => { document.getAnimations().forEach(a => { const e = a.effect, t = e && e.target; if (t && t.getAttribute && /^sig/.test(t.getAttribute('data-vfx') || '') && e.getKeyframes().some(k => k.transform && k.transform !== 'none')) n++ }) }, 30)
     setTimeout(() => { clearInterval(iv); res(n) }, 900)
   }))
-  ok(sweep === 0, `L3 reduced motion: 0 transform animations on effect nodes while a flying K.O. plays (${sweep})`)
+  ok(sweep === 0, `L3 reduced motion: 0 signature-cinematic (sig*) transform animations while a flying K.O. plays gently (${sweep})`)
   ok(errors.length === 0, 'reduced 0 page errors (' + errors.slice(0, 2).join(' | ') + ')')
   await page.close()
 }

@@ -215,6 +215,14 @@ Regresi hijau: `qa-prd100` 142/0, `qa-prd81` 193/0, `qa-prd83` (L8: lembut 32 vs
 
 Bug lama yang ditemukan oleh gerbang ini: di `vfx-poke.js`, `drop()` memasukkan elemen `<svg>` petir ke pool. Node itu lalu dipakai ulang sebagai kepala proyektil atau ledakan kena, tanpa ukuran dan tak terlihat. Di v66.28, `qa-vfx-poke` G10 gagal 2 tipe karena ini (ledakan null). Sekarang pool hanya menyimpan `div`. Dari 5 run di v66.29, semuanya lulus.
 
+Biaya `motion-level.js` versi pertama: `DuniaMotion.gentle()` membaca `localStorage` dan `matchMedia` setiap kali dipanggil, padahal efek memanggilnya per partikel dan per bingkai. A/B pada beban yang sama: p95 `qa-mojo-fx` 83 ms (v66.28 67 ms), fps `qa-poke-cinematic` sekitar 10 % lebih rendah. Sekarang level disimpan dan dihitung ulang hanya saat perangkat, tab lain, atau `set()` mengubahnya. Emulasi reduce di tengah halaman tetap terbaca (probe: full, lalu gentle, lalu full). Hasilnya: p95 66,8 ms, fps setara v66.28, dan 1 juta pemanggilan `gentle()` hanya 4 ms.
+
+`qa-prd83` L8 di CI: hitungan node-sampel 6 detik terbaca 37 vs 49 pada runner yang lambat. Sekarang yang dihitung adalah kepingan yang muncul selama 14 detik, dengan batas <= 70 %. Hasil: v66.28 0 vs 23 (merah), v66.29 12 vs 26 (46 %).
+
+Gerbang di luar CI yang juga mengunci "lembut = fade": `qa-poke-cinematic` L3 sekarang meminta "gentle, <= 900 ms, tidak ada node sig* yang beranimasi, tidak ada sisa". Di v66.28 hasilnya merah (`kind fade`), di v66.29 hijau.
+
+Gagal yang sudah ada di v66.28 dan sama di v66.29 (A/B, bukan regresi, gerbang di luar CI): `qa-dunia-cinema` 10/15 (bengkel-balok tanpa lapisan sinema; perf cek-kemampuan 14 vs 61 fps), `qa-poke-cinematic` L4 fps headless di bawah 50, `qa-sakuga-buttons` crash di 3 halaman UAE yang tidak disentuh rilis ini, `qa-mojo-fx` perf 4x (median 33,3 ms di kedua versi).
+
 Perf `qa-vfx-poke` "busiest attack" sama di kedua versi (p90 28-31 ms pada CPU 4x). Saat mesin sibuk (load 4), kedua versi melewati batas yang sama. Ini dicatat sebagai beban mesin, bukan regresi.
 
 Tangkapan dilihat: lembar Pengaturan 390 px (baris "Efek gerak", tombol 48 px), Legenda Moltres setelah serangan lembut, meja PvP setelah serangan.
