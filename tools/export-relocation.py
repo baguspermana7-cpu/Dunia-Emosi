@@ -99,6 +99,7 @@ def main():
     clean(out)
     shutil.copytree(os.path.join(G, 'uae'), os.path.join(out, 'uae'))
     shutil.copy(os.path.join(G, 'du-buttons.css'), out)
+    shutil.copy(os.path.join(G, 'dunia-palette.css'), out)   # every page links it (colour tokens)
     font_subset(out)
     icons(out)
     for a, b in PAGES.items():

@@ -8,17 +8,19 @@
   var R = window.RX, D = R.D.school, H = R.D.housing, $ = R.$, esc = R.esc, tip = R.tip
   var S = R.load()
   var GR = D.grades
-  function total(s) { var t = 0; for (var i = 0; i < S.kids.length; i++) { var f = s.fees[S.kids[i].g]; if (f == null) return null; t += f } return t }
+  function total(s) { var t = 0; for (var i = 0; i < S.kids.length; i++) { var f = s.fees[S.kids[i].g]; if (f == null) return null; t += f } return t - R.sibOff(s, S.kids) }
   function sib(s) { return /not published/i.test(s.sib || '') ? 'Tidak dipublikasikan' : s.sib }
 
   function drawKids() {
     $('kids').innerHTML = S.kids.map(function (k, i) {
-      return '<span class="rx-choice-l" id="kid-l' + i + '">Anak ' + (i + 1) + ', kelas tahun ajaran 2026-27</span><div class="rx-choice" role="group" aria-labelledby="kid-l' + i + '">' +
+      return '<span class="rx-choice-l" id="kid-l' + i + '">Anak ' + (i + 1) + ', kelas saat masuk</span><div class="rx-choice" role="group" aria-labelledby="kid-l' + i + '">' +
         GR.map(function (g) { return '<button type="button" class="u-chip" data-kid="' + i + '" data-g="' + g + '" aria-pressed="' + (k.g === g) + '">' + R.gradeShort(g) + '</button>' }).join('') +
         (S.kids.length > 1 ? '<button type="button" class="u-chip" data-kid-del="' + i + '">Hapus anak ' + (i + 1) + '</button>' : '') + '</div>'
     }).join('') + (S.kids.length < 4 ? '<div class="rx-choice"><button type="button" class="u-btn" id="kid-add">Tambah anak</button></div>' : '')
-    $('age').innerHTML = 'Menurut aturan batas 31 Desember (tahun ajaran 2026-27): Grade 1 = lahir 2020, KG1 = lahir 2022. Kebijakan ADEK Sept 2025 masih menulis 31 Agustus; minta jawaban tertulis sekolah. ' +
-      tip('Aturan usia masuk', D.ageRule.text, String(D.ageRule.source).split(' ; '))
+    $('age').innerHTML = 'Usia dihitung pada 31 Desember tahun masuk (keputusan resmi UEA, berlaku mulai 2026-27). Tahun ajaran 2026-27: KG1 = lahir 2022, Grade 1 = lahir 2020. Tahun ajaran 2027-28: KG1 = lahir 2023, Grade 1 = lahir 2021. ' +
+      tip('Aturan usia masuk', D.ageRule.text, String(D.ageRule.source).split(' ; '), { asOf: '2026-12-26' })
+    $('feeyear').innerHTML = 'Biaya di bawah adalah biaya resmi 2026-27. Untuk 2027-28, Yasmina, Yas American dan Pearl sudah menerbitkan biaya yang sama; Cambridge High dan GEMS World belum. Uang sekolah dibayar per term (3 term); anak yang masuk di tengah tahun ditagih untuk term yang tersisa, tanyakan jumlahnya ke sekolah. ' +
+      tip('Tahun biaya dan cara bayar', D.feeTerms.text, D.feeTerms.source)
   }
 
   function drawCmp() {
@@ -32,15 +34,17 @@
     S.kids.forEach(function (k, ki) {
       html += row('Anak ' + (ki + 1) + ': ' + R.gradeShort(k.g), function (s) {
         var f = s.fees[k.g]
-        return td(f == null ? '<span class="rx-far">Tidak ada kelas ini</span>' : '<span class="rx-big">' + R.aed(f) + '</span><span class="rx-sub">' + esc(s.yearLabel[k.g]) + ', per tahun</span>' + tip(s.short + ' ' + s.yearLabel[k.g], 'Uang sekolah ' + s.feesYear + '. Biaya ini disetujui ADEK dan dibayar per term.', s.feesSrc))
+        return td(f == null ? '<span class="rx-far">Tidak ada kelas ini</span>' : '<span class="rx-big">' + R.aed(f) + '</span><span class="rx-sub">' + esc(s.yearLabel[k.g]) + ', per tahun</span>' + tip(s.short + ' ' + s.yearLabel[k.g], 'Uang sekolah 2026-27, disetujui ADEK, dibayar per term.' + (s.next.same ? ' Biaya 2027-28 sudah terbit dan sama.' : ' Biaya 2027-28 belum terbit.'), s.feesSrc))
       })
     })
     html += row('Total uang sekolah', function (s, i) {
       var t = tots[i]
-      return '<td class="' + (t === min && S.kids.length ? 'rx-best' : '') + '">' + (t == null ? '<span class="rx-far">Tidak lengkap</span>' : '<span class="rx-big">' + R.aed(t) + '</span><span class="rx-sub">' + R.idr(t, S.rate) + ' per tahun</span>') + '</td>'
+      return '<td class="' + (t === min && S.kids.length ? 'rx-best' : '') + '">' + (t == null ? '<span class="rx-far">Tidak lengkap</span>' : '<span class="rx-big">' + R.aed(t) + '</span><span class="rx-sub">' + R.idr(t, S.rate) + ' per tahun</span>' + (R.sibOff(s, S.kids) ? '<span class="rx-sub">Sudah dipotong diskon anak ke-3 (' + R.aed(R.sibOff(s, S.kids)) + ')</span>' : '')) + '</td>'
     }, tip('Total uang sekolah', 'Jumlah uang sekolah semua anak yang dipilih untuk satu tahun ajaran. Belum termasuk bus, seragam, buku.', []))
+    html += row('Biaya 2027-28', function (s) { return td(s.next.same ? 'Sudah terbit, sama dengan 2026-27' : '<span class="rx-far">Belum terbit</span>') },
+      tip('Biaya 2027-28', D.feeTerms.text, D.feeTerms.source))
     html += row('Kurikulum', function (s) { return td(esc(s.cur)) })
-    html += row('Rating ADEK', function (s) { return td('<span class="rx-big">' + esc(s.adek) + '</span><span class="rx-sub">' + esc(s.adekYear) + '</span>') },
+    html += row('Rating ADEK', function (s) { return td('<span class="rx-big">' + esc(s.adek) + '</span><span class="rx-sub" lang="en">' + esc(s.adekYear) + '</span>') },
       tip('Rating ADEK (Irtiqaa)', 'Hasil inspeksi sekolah oleh ADEK, otoritas pendidikan Abu Dhabi. Urutan: Outstanding, Very Good, Good, Acceptable, Weak.', ['https://www.adek.gov.ae/en/Education-System/Private-Schools']))
     html += row('Kelas termuda dan tertua', function (s) {
       var have = GR.filter(function (g) { return s.fees[g] != null })
@@ -80,12 +84,12 @@
     $('sheet-b').innerHTML =
       '<p class="rx-note">Teks bertanda bahasa Inggris dikutip dari situs sekolah agar tidak salah arti.</p>' +
       '<div class="rx-contact"><a href="mailto:' + esc(c.admissionsEmail) + '">Email admisi</a><a href="tel:' + esc(c.phone.replace(/[^+\d]/g, '')) + '">Telepon ' + esc(c.phone) + '</a><a href="' + esc(c.admissionsUrl) + '" target="_blank" rel="noopener">Halaman pendaftaran</a><a href="' + esc(s.map) + '" target="_blank" rel="noopener">Peta</a></div>' +
-      '<h3>Ringkas</h3><dl class="rx-dl"><dt>Kurikulum</dt><dd>' + esc(s.curEn) + '</dd><dt>Rating ADEK</dt><dd>' + esc(s.adek) + ', ' + esc(s.adekYear) + '</dd><dt>Alamat</dt><dd lang="en">' + esc(s.addr) + '</dd>' +
+      '<h3>Ringkas</h3><dl class="rx-dl"><dt>Kurikulum</dt><dd>' + esc(s.curEn) + '</dd><dt>Rating ADEK</dt><dd>' + esc(s.adek) + '<span class="rx-sub" lang="en">' + esc(s.adekYear) + '</span></dd><dt>Alamat</dt><dd lang="en">' + esc(s.addr) + '</dd>' +
       '<dt>Email lain</dt><dd>' + esc([c.email, c.other && c.other.financeEmail].filter(function (x, i, a) { return x && a.indexOf(x) === i && x !== c.admissionsEmail }).join(', ') || '-') + '</dd>' +
       (c.other && c.other.transportDesk ? '<dt>Bus</dt><dd>' + esc(c.other.transportDesk) + '</dd>' : '') +
       '<dt>Catatan kontak</dt><dd lang="en">' + esc(c.note || '-') + '</dd></dl>' +
-      '<h3>Uang sekolah per kelas (' + esc(s.feesYear) + ')</h3><table class="rx-rows"><tbody>' + GR.map(function (g) { return '<tr><th scope="row">' + esc(R.gradeLabel(s, g)) + '</th><td>' + (s.fees[g] == null ? 'Tidak ada' : R.aed(s.fees[g])) + '</td></tr>' }).join('') + '</tbody></table>' +
-      '<p class="rx-note">Sumber: ' + R.srcLinks([s.feesSrc]) + '</p>' +
+      '<h3>Uang sekolah per kelas (2026-27)</h3><table class="rx-rows"><tbody>' + GR.map(function (g) { return '<tr><th scope="row">' + esc(R.gradeLabel(s, g)) + '</th><td>' + (s.fees[g] == null ? 'Tidak ada' : R.aed(s.fees[g])) + '</td></tr>' }).join('') + '</tbody></table>' +
+      '<p class="rx-note">' + (s.next.terms ? 'Dibayar per term: 40% di term 1, 30% di term 2, 30% di term 3. ' : '') + (s.next.same ? 'Biaya 2027-28 sudah terbit dan sama. ' : 'Biaya 2027-28 belum terbit. ') + 'Sumber: ' + R.srcLinks([s.feesSrc]) + '</p>' +
       '<h3>Biaya lain</h3>' + list(s.other) +
       '<h3>Cara bayar</h3><p lang="en">' + esc(s.pay || '-') + '</p>' +
       '<h3>Syarat</h3>' + list(s.req) +

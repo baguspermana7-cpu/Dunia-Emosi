@@ -92,7 +92,7 @@
       (S.mode === 'fam' ? '<label class="rx-toggle"><input type="checkbox" id="opt-bus"' + (S.bus ? ' checked' : '') + '>Pakai bus sekolah</label>' : '') +
       '<h3>Biaya per tahun</h3><table class="rx-rows"><tbody>' + rowsHtml(p.year) + '</tbody><tfoot><tr><th scope="row">Total per tahun</th><td>' + R.aed(p.yearTotal) + '<small>' + R.idr(p.yearTotal, S.rate) + '</small></td></tr></tfoot></table>' +
       '<h3>Biaya awal pindah (sekali)</h3><table class="rx-rows"><tbody>' + rowsHtml(p.once) + '</tbody><tfoot><tr><th scope="row">Total awal</th><td>' + R.aed(p.onceTotal) + '<small>' + R.idr(p.onceTotal, S.rate) + '</small></td></tr></tfoot></table>' +
-      '<dl class="rx-tot"><div><dt>Per bulan (rata-rata)</dt><dd>' + R.aed(p.yearTotal / 12) + '<small>' + R.idr(p.yearTotal / 12, S.rate) + '</small></dd></div><div><dt>Tahun pertama</dt><dd>' + R.aed(p.yearTotal + p.onceTotal) + '<small>' + R.idr(p.yearTotal + p.onceTotal, S.rate) + '</small></dd></div></dl>' +
+      '<dl class="rx-tot"><div><dt>Per bulan (rata-rata)</dt><dd>' + R.aed(Math.round(p.yearTotal / 12)) + '<small>' + R.idr(p.yearTotal / 12, S.rate) + '</small></dd></div><div><dt>Tahun pertama</dt><dd>' + R.aed(p.yearTotal + p.onceTotal) + '<small>' + R.idr(p.yearTotal + p.onceTotal, S.rate) + '</small></dd></div></dl>' +
       '<div class="rx-field"><label for="rate">Kurs: Rp per 1 AED</label><input type="text" inputmode="numeric" id="rate" maxlength="6" autocomplete="off" value="' + S.rate + '">' + tip('Kurs', R.RATE.note, [R.RATE.src], { asOf: R.RATE.asOf }) + '</div>' +
       '<p class="rx-note">' + esc(H.costs.chiller.t) + ' ' + esc(H.costs.freeze.t) + ' ' + tip('Kenaikan sewa', H.costs.freeze.t, [H.costs.freeze.src]) + '</p>'
   }

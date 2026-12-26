@@ -11,6 +11,16 @@
 //    returns; the chosen pair and the mode survive a reload.
 // R6 at 390x844, 800x1280, 1280x800 and 844x390: 0 page errors, no sideways page scroll, 0 emoji, every button, chip,
 //    checkbox label and input >= 48 px tall (inline text links exempt); the hub shows the three new cards.
+// R7 a damaged saved record (unknown ids, empty or junk children, text where numbers belong) opens every page with
+//    0 page errors and falls back to the defaults: Golden Chance at YDA, one child in Grade 1, rate Rp 5.000.
+// R8 the age rule is the official one (WAM 17 Dec 2025: 31 December from 2026-27), with birth years for 2026-27 and
+//    2027-28; the school page and the plan say the fees are 2026-27 and how a mid-year start is billed (ADEK).
+// R9 real input on Tempat Tinggal: an own rent, the exchange rate, the agent and bus toggles and the solo mode each
+//    change the plan by exactly the expected amount (re-added from the rendered rows); with the English switch on, all
+//    three pages still load with 0 page errors (they stay Indonesian; the hub cards are translated).
+// R10 a published sibling discount is applied exactly once: GEMS World, three children in Grade 1, takes 10% off the
+//    third child's tuition in the plan and in the school comparison total; two children get nothing; the other four
+//    schools publish none and get nothing.
 // Usage: QA_BASE=http://127.0.0.1:8616 [QA_SHOTS=dir] node tools/qa-prd106-reloc.mjs
 import fs from 'node:fs'
 import path from 'node:path'
@@ -57,7 +67,7 @@ console.log('R2 sums (node)')
   for (const a of D.housing.areas) for (const s of D.school.list.concat([{ id: '' }])) for (const mode of ['fam', 'solo']) for (const kids of kidsSets) for (const agent of [true, false]) {
     const p = R.plan({ area: a.id, school: s.id, mode, solo: 'studio', kids, rent: {}, bus: true, agent, rate: 5000 })
     const y = p.year.reduce((t, x) => t + x.v, 0), o = p.once.reduce((t, x) => t + x.v, 0); n++
-    if (Math.abs(y - p.yearTotal) > 1e-6 || Math.abs(o - p.onceTotal) > 1e-6 || p.year.some(x => !(x.v >= 0)) || p.once.some(x => !(x.v >= 0))) bad.push(a.id + '/' + s.id + '/' + mode)
+    if (Math.abs(y - p.yearTotal) > 1e-6 || Math.abs(o - p.onceTotal) > 1e-6 || p.year.some(x => !(x.v >= 0) && x.k !== 'sib') || p.once.some(x => !(x.v >= 0))) bad.push(a.id + '/' + s.id + '/' + mode)
     if (mode === 'fam' && s.id) { const fees = kids.reduce((t, k) => t + (s.fees[k.g] || 0), 0); const got = p.year.filter(x => /^fee/.test(x.k)).reduce((t, x) => t + x.v, 0); if (Math.abs(fees - got) > 1e-6) bad.push('fees ' + a.id + '/' + s.id) }
     if (mode === 'solo' && p.year.some(x => /^(fee|bus)/.test(x.k))) bad.push('solo has school ' + a.id)
   }
@@ -69,6 +79,15 @@ console.log('R2 sums (node)')
   const want = D.housing.areas.flatMap(a => a.near.filter(x => x.min <= D.matchMin).map(x => a.id + '|' + x.id)).sort()
   ok(pairs.every(p => p.min <= D.matchMin) && JSON.stringify(pairs.map(p => p.a.id + '|' + p.s.id).sort()) === JSON.stringify(want), `R3 pairs: ${pairs.length} offered, all <= ${D.matchMin} min, none missing`)
   ok(pairs.every((p, i) => i === 0 || !p.ok || pairs[i - 1].total <= p.total), 'R3 pairs sorted cheapest first')
+  {
+    const base = { area: 'al-reem', school: 'gems-world-academy-abudhabi', mode: 'fam', rent: {}, bus: false, agent: false, rate: 5000 }
+    const g = D.school.list.find(x => x.id === 'gems-world-academy-abudhabi'), f = g.fees.G1
+    const p3 = R.plan({ ...base, kids: [{ g: 'G1' }, { g: 'G1' }, { g: 'G1' }] }), p2 = R.plan({ ...base, kids: [{ g: 'G1' }, { g: 'G1' }] })
+    const sib = p3.year.filter(x => x.k === 'sib')
+    ok(sib.length === 1 && sib[0].v === -f * 0.1 && !p2.year.some(x => x.k === 'sib') && Math.abs(p3.yearTotal - p2.yearTotal - f * 0.9) < 1e-6, `R10 GEMS World 3 x Grade 1: discount ${sib.length ? sib[0].v : 'none'} (want ${-f * 0.1}); 2 children none; 3rd child adds ${p3.yearTotal - p2.yearTotal}`)
+    const others = D.school.list.filter(x => x.id !== g.id).filter(x => R.plan({ ...base, school: x.id, kids: [{ g: 'G1' }, { g: 'G1' }, { g: 'G1' }] }).year.some(y => y.k === 'sib'))
+    ok(others.length === 0, 'R10 no discount for the schools that publish none: ' + others.map(x => x.id).join(','))
+  }
 }
 
 // ---------- browser ----------
@@ -197,6 +216,123 @@ try {
     const r = await p.evaluate(() => ({ eye: document.getElementById('st-eye').checked, n: document.getElementById('sum-steps').textContent, path: document.querySelector('[data-path="beginner"]').getAttribute('aria-pressed') }))
     ok(r.eye && r.n === '1/10' && r.path === 'true', `a ticked step and the path survive a reload (${r.n})`)
     ok(!errs.length, 'no page errors on Jalan SIM: ' + errs.join(' | '))
+    await p.close()
+  }
+
+  console.log('R7 damaged saved record')
+  {
+    const BAD = [
+      { simSchool: 'xyz', simPath: 'turbo', kids: [], mode: 'fam', area: 'nowhere', school: 'nope', rate: 'abc', rent: { 'mbz:2br': -5 } },
+      { simSchool: null, simPath: 7, kids: [{ g: 'G99' }, null, 'G1'], mode: 'x', solo: 'castle', rate: -1, rent: [], schoolCheck: 'y', simDocs: 3 },
+      { kids: 'G1', area: 'mbz', school: 'cambridge-high-abudhabi', rent: { 'mbz:2br': 'lots' }, rate: 1e12 }
+    ]
+    for (const [i, bad] of BAD.entries()) {
+      for (const f of PAGES) {
+        const { p, errs } = await page(390, 844)
+        await go(p, f)
+        await p.evaluate(v => localStorage.setItem('dunia-uae-reloc-v1', JSON.stringify(v)), bad)
+        await go(p, f); await sleep(250)
+        const r = await p.evaluate(() => ({
+          sim: document.querySelector('[data-sch][aria-pressed="true"]') ? document.querySelector('[data-sch][aria-pressed="true"]').dataset.sch + '/' + document.querySelector('[data-path][aria-pressed="true"]').dataset.path : '',
+          kids: document.querySelectorAll('[data-g][aria-pressed="true"]').length,
+          total: (document.querySelector('#sim-total tfoot td, #plan-b tfoot td') || {}).textContent || '',
+          zero: /AED\s0(?!,|\d)/.test(document.body.innerText.replace(/\u00a0/g, ' ')),
+          nan: /NaN|undefined|Infinity/.test(document.body.innerText)
+        }))
+        const want = f === 'jalan-sim-abudhabi.html' ? r.sim === 'yda/gc' : f === 'sekolah-anak-uae.html' ? r.kids >= 1 && !r.zero : true
+        ok(!errs.length && !r.nan && want, `R7 record ${i + 1} on ${f}: errors ${errs.length}${errs.length ? ' (' + errs[0] + ')' : ''}, NaN/undefined ${r.nan}, sim ${r.sim || '-'}, kids ${r.kids}, AED 0 shown ${r.zero}`)
+        await p.close()
+      }
+    }
+  }
+
+  console.log('R8 age rule and fee year')
+  {
+    ok(D.school.ageRule.verified === true && /wam\.ae/.test(D.school.ageRule.source) && /31 December/.test(D.school.ageRule.text), 'R8 data: age rule verified from WAM, 31 December')
+    const { p, errs } = await page(390, 844)
+    await go(p, 'sekolah-anak-uae.html')
+    const t = await p.$eval('#age', e => e.textContent)
+    ok(/31 Desember/.test(t) && /2026-27/.test(t) && /2027-28/.test(t) && /lahir 2021/.test(t) && !/31 Agustus/.test(t), 'R8 school page age line: ' + t.slice(0, 160))
+    const fy = await p.$eval('#feeyear', e => e.textContent).catch(() => '')
+    ok(/2026-27/.test(fy) && /2027-28/.test(fy) && /term/.test(fy), 'R8 school page fee-year note: ' + fy.slice(0, 160))
+    await p.evaluate(() => { const s = JSON.parse(localStorage.getItem('dunia-uae-reloc-v1') || '{}'); s.area = 'mbz'; s.school = 'cambridge-high-abudhabi'; s.mode = 'fam'; localStorage.setItem('dunia-uae-reloc-v1', JSON.stringify(s)) })
+    await go(p, 'tempat-tinggal-uae.html')
+    const pn = await p.$eval('#plan-b', e => e.textContent)
+    ok(/2026-27/.test(pn) && /term/.test(pn) && /Cambridge High belum menerbitkan biaya 2027-28/.test(pn), 'R8 plan says which fee year it uses, the 2027-28 status of the school, and how a mid-year start is billed')
+    await p.evaluate(() => { const s = JSON.parse(localStorage.getItem('dunia-uae-reloc-v1')); s.area = 'khalifa-city'; s.school = 'yasmina-british-academy'; localStorage.setItem('dunia-uae-reloc-v1', JSON.stringify(s)) })
+    await go(p, 'tempat-tinggal-uae.html')
+    ok(/Yasmina British sudah menerbitkan biaya 2027-28 yang sama/.test(await p.$eval('#plan-b', e => e.textContent)), 'R8 plan with Yasmina: 2027-28 published and the same')
+    await go(p, 'sekolah-anak-uae.html')
+    const nx = await p.$$eval('#cmp tbody tr', rs => { const r = rs.find(x => /^Biaya 2027-28/.test(x.querySelector('th').textContent)); return r ? [...r.querySelectorAll('td')].map(t => /sama/.test(t.textContent) ? 'same' : /Belum/.test(t.textContent) ? 'no' : '?').join(',') : '' })
+    const want = D.school.list.map(s => s.next.same ? 'same' : 'no').join(',')
+    ok(nx === want && /same/.test(nx) && /no/.test(nx), 'R8 compare row "Biaya 2027-28" per school: ' + nx)
+    ok(!errs.length, 'R8 no page errors: ' + errs.join(' | '))
+    await p.close()
+  }
+
+  console.log('R10 sibling discount on the page')
+  {
+    const { p, errs } = await page(1280, 800)
+    await go(p, 'sekolah-anak-uae.html')
+    await p.evaluate(() => localStorage.setItem('dunia-uae-reloc-v1', JSON.stringify({ kids: [{ g: 'G1' }, { g: 'G1' }, { g: 'G1' }] })))
+    await go(p, 'sekolah-anak-uae.html')
+    const cells = await p.$$eval('#cmp tbody tr', rs => { const r = rs.find(x => /^Total uang sekolah/.test(x.querySelector('th').textContent)); return [...r.querySelectorAll('td')].map(t => t.textContent.replace(/\u00a0/g, ' ')) })
+    const gi = D.school.list.findIndex(x => x.id === 'gems-world-academy-abudhabi'), f = D.school.list[gi].fees.G1
+    const want = R.aed(3 * f - f * 0.1).replace(/\u00a0/g, ' ')
+    ok(cells[gi].includes(want) && /diskon anak ke-3/.test(cells[gi]) && cells.filter(c => /diskon/.test(c)).length === 1, `R10 comparison total GEMS World: "${cells[gi].slice(0, 70)}" (want ${want})`)
+    ok(!errs.length, 'R10 no page errors: ' + errs.join(' | '))
+    await p.close()
+  }
+
+  console.log('R9 real input')
+  {
+    const { p, errs } = await page(390, 844)
+    await go(p, 'tempat-tinggal-uae.html')
+    await p.evaluate(() => localStorage.setItem('dunia-uae-reloc-v1', JSON.stringify({ area: 'mbz', school: 'cambridge-high-abudhabi', mode: 'fam', kids: [{ g: 'G1' }] })))
+    await go(p, 'tempat-tinggal-uae.html')
+    const amt = t => Number(String(t).replace(/\u00a0/g, ' ').replace(/[^\d,]/g, '').replace(',', '.'))
+    const read = () => p.evaluate(() => {
+      const tb = [...document.querySelectorAll('#plan-b table.rx-rows')]
+      const rows = t => [...t.querySelectorAll('tbody tr')].map(r => [r.querySelector('th').textContent, r.querySelector('td').textContent])
+      return { year: rows(tb[0]), once: rows(tb[1]), yt: tb[0].querySelector('tfoot td').firstChild.textContent, ot: tb[1].querySelector('tfoot td').firstChild.textContent, yi: tb[0].querySelector('tfoot small').textContent }
+    })
+    const v = (r, re) => amt((r.find(x => re.test(x[0])) || [, 'NaN'])[1])
+    let r0 = await read()
+    const typeIn = async (sel, val) => { await p.click(sel, { clickCount: 3 }); await p.keyboard.press('Backspace'); await p.type(sel, val); await p.keyboard.press('Tab'); await sleep(250) }
+    await typeIn('#own-rent', '60.000')
+    let r1 = await read()
+    ok(v(r1.year, /^Sewa/) === 60000 && v(r1.year, /municipality/) === 3000 && amt(r1.yt) === amt(r0.yt) - 18000 - 900, `R9 own rent 60.000: rent ${v(r1.year, /^Sewa/)}, muni ${v(r1.year, /municipality/)}, year ${amt(r0.yt)} -> ${amt(r1.yt)} (want -18.900)`)
+    ok(v(r1.once, /jaminan/) === 3000 && v(r1.once, /agen/) === 3000, `R9 deposit 5% and agent 5% follow the own rent: ${v(r1.once, /jaminan/)}, ${v(r1.once, /agen/)}`)
+    await p.click('#opt-agent'); await sleep(250)
+    let r2 = await read()
+    ok(amt(r2.ot) === amt(r1.ot) - 3000 && !r2.once.some(x => /agen/.test(x[0])), `R9 agent off: move-in ${amt(r1.ot)} -> ${amt(r2.ot)}`)
+    await p.click('#opt-bus'); await sleep(250)
+    let r3 = await read()
+    ok(amt(r3.yt) === amt(r2.yt) - 5000 && !r3.year.some(x => /^Bus/.test(x[0])), `R9 bus off: year ${amt(r2.yt)} -> ${amt(r3.yt)}`)
+    await typeIn('#rate', '6000')
+    let r4 = await read()
+    const want = Math.round(amt(r4.yt) * 6000 / 1e5) / 10
+    ok(Math.abs(amt(r4.yi) - want) < 0.051, `R9 rate 6000: ${r4.yi} (want Rp ${want} juta)`)
+    await typeIn('#rate', 'abc')
+    ok(await p.$eval('#rate', e => e.value) === '5000', 'R9 a rate that is not a number goes back to 5000')
+    await typeIn('#own-rent', '12')
+    let r5 = await read()
+    ok(v(r5.year, /^Sewa/) === 78000, 'R9 an own rent below AED 10.000 is ignored (typical rent ' + v(r5.year, /^Sewa/) + ')')
+    await p.click('[data-mode="solo"]'); await sleep(250)
+    await p.click('[data-solo="1br"]'); await sleep(250)
+    let r6 = await read()
+    ok(!r6.year.some(x => /^(Uang sekolah|Bus)/.test(x[0])) && /1 kamar berperabot/.test(r6.year[0][0]) && r6.year.reduce((t, x) => t + amt(x[1]), 0) === amt(r6.yt), `R9 solo 1BR at MBZ: no school rows, rows add up to ${amt(r6.yt)}`)
+    await go(p, 'tempat-tinggal-uae.html')
+    ok(await p.$eval('[data-solo="1br"]', e => e.getAttribute('aria-pressed')) === 'true' && await p.$eval('#rate', e => e.value) === '5000', 'R9 solo 1BR survives a reload')
+    ok(!errs.length, 'R9 no page errors: ' + errs.join(' | '))
+    await p.evaluate(() => localStorage.setItem('dunia-uae-lang-v1', 'en'))
+    for (const f of PAGES) {
+      const q = await page(390, 844)
+      await go(q.p, f); await sleep(300)
+      const t = await q.p.evaluate(() => ({ h1: (document.querySelector('h1') || {}).textContent || '', nan: /NaN|undefined/.test(document.body.innerText) }))
+      ok(!q.errs.length && t.h1 && !t.nan, `R9 English switch on, ${f}: errors ${q.errs.length} ${q.errs[0] || ''}, heading "${t.h1.trim().slice(0, 40)}"`)
+      await q.p.evaluate(() => localStorage.removeItem('dunia-uae-lang-v1')); await q.p.close()
+    }
     await p.close()
   }
 } catch (e) { ok(false, 'crashed: ' + e.message) }

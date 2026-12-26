@@ -1,7 +1,8 @@
 // PRD-59 L25: the standalone Relocation to UAE app (OUT_COUNTRY_RE) is always the same as its source here.
 //   a) two exports give the same service-worker version (deterministic)
 //   b) on the export: unit tests 0 failed, no path leaves the app, 5 pages load with 0 errors and 0 failed
-//      requests, fonts loaded, no sideways scroll at 390 px, every page still loads after the server is stopped
+//      requests, the fonts the body and the heading use are loaded (not a fixed list: rl.css moved headings to Nunito),
+//      no sideways scroll at 390 px, every page still loads after the server is stopped
 //   c) with --live <url>: the live sw.js version equals this export's
 // Usage: node tools/qa-relocation-export.mjs [--live https://baguspermana7-cpu.github.io/OUT_COUNTRY_RE]
 import puppeteer from 'puppeteer'
@@ -57,7 +58,7 @@ try {
   await p.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true })
   for (const f of PAGES) {
     await p.goto(base + f, { waitUntil: 'networkidle0', timeout: 60000 })
-    const r = await p.evaluate(() => ({ h1: !!document.querySelector('h1'), font: document.fonts.check('16px Nunito') && document.fonts.check('16px "Fredoka One"'), ox: document.documentElement.scrollWidth - innerWidth, out: [...document.querySelectorAll('a[href]')].map(a => a.href).filter(h => h.startsWith(location.origin) && !h.startsWith(location.origin + '/')).length }))
+    const r = await p.evaluate(() => ({ h1: !!document.querySelector('h1'), font: (() => { const fam = e => getComputedStyle(e).fontFamily.split(',')[0].trim().replace(/["']/g, ''); const used = [...new Set([fam(document.body), fam(document.querySelector('h1') || document.body)])]; return used.every(f => [...document.fonts].some(ff => ff.family.replace(/["']/g, '') === f && ff.status === 'loaded')) })(), ox: document.documentElement.scrollWidth - innerWidth, out: [...document.querySelectorAll('a[href]')].map(a => a.href).filter(h => h.startsWith(location.origin) && !h.startsWith(location.origin + '/')).length }))
     ok(r.h1 && r.font && r.ox <= 0, `L25b: ${f || 'index.html'} renders (heading ${r.h1}, fonts ${r.font}, sideways ${r.ox})`)
   }
   ok(!errs.length && !bad.length, `L25b: page errors ${errs.length}, failed requests ${bad.length} ${[...errs, ...bad].slice(0, 3).join(' | ')}`)

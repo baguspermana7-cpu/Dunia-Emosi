@@ -28,12 +28,20 @@
   function load() {
     var v = root.UAEStore ? root.UAEStore.read(KEY, null) : null
     S = Object.assign(BLANK(), v || {})
-    if (!Array.isArray(S.kids)) S.kids = [{ g: 'G1' }]
-    S.kids = S.kids.filter(function (k) { return k && D.school.grades.indexOf(k.g) >= 0 }).slice(0, 4)
+    // a damaged or hand-edited record falls back field by field, never to a crash or a blank total
+    if (!Array.isArray(S.kids)) S.kids = []
+    S.kids = S.kids.filter(function (k) { return k && D.school.grades.indexOf(k.g) >= 0 }).map(function (k) { return { g: k.g } }).slice(0, 4)
+    if (!S.kids.length) S.kids = [{ g: 'G1' }]
     if (['fam', 'solo'].indexOf(S.mode) < 0) S.mode = 'fam'
     if (['studio', '1br'].indexOf(S.solo) < 0) S.solo = 'studio'
-    if (!(S.rate > 0)) S.rate = RATE.aedIdr
+    if (['gc', 'expert', 'beginner'].indexOf(S.simPath) < 0) S.simPath = 'gc'
+    if (!D.sim.schools.some(function (x) { return x.id === S.simSchool })) S.simSchool = 'yda'
+    if (!area(S.area)) S.area = ''
+    if (!school(S.school)) S.school = ''
+    if (!(typeof S.rate === 'number' && S.rate >= 1000 && S.rate <= 20000)) S.rate = RATE.aedIdr
+    S.bus = S.bus !== false; S.agent = S.agent !== false
     ;['simDocs', 'simSteps', 'schoolCheck', 'rent'].forEach(function (k) { if (!S[k] || typeof S[k] !== 'object' || Array.isArray(S[k])) S[k] = {} })
+    Object.keys(S.rent).forEach(function (k) { var v = S.rent[k]; if (!(typeof v === 'number' && v >= 10000 && v <= 1000000)) delete S.rent[k] })
     return S
   }
   function save() { if (root.UAEStore) root.UAEStore.write(KEY, S) }
@@ -83,6 +91,12 @@
   function gradeLabel(s, g) { var u = gradeShort(g); return s.yearLabel[g] === g || s.yearLabel[g] === u ? u : s.yearLabel[g] + ' (' + u + ')' }
   function gradeShort(g) { return g.replace(/^G/, 'Grade ') }
 
+  // a published sibling discount (only GEMS World: 10% off the 3rd child's tuition); 0 when it does not apply
+  function sibOff(s, kids) {
+    var d = s && s.sibDisc, k = d && kids[d.nth - 1], f = k && s.fees[k.g]
+    return f ? Math.round(f * d.pct) / 100 : 0
+  }
+
   // the typical yearly rent for an area and a home type, with what it is based on
   // kind: '2br' | 'studio' | '1br' (studio/1br = furnished, for one person)
   function rentOf(a, kind) {
@@ -117,12 +131,15 @@
       st.kids.forEach(function (k, i) {
         var f = s.fees[k.g]
         if (f == null) { notes.push(s.short + ' tidak punya ' + gradeShort(k.g) + '. Pilih sekolah lain untuk anak ke-' + (i + 1) + '.'); return }
-        year.push({ k: 'fee' + i, t: 'Uang sekolah anak ' + (i + 1) + ', ' + gradeLabel(s, k.g), v: f, est: false, src: [s.feesSrc], info: 'Biaya resmi ' + s.feesYear + ' dari situs sekolah (disetujui ADEK).' })
+        year.push({ k: 'fee' + i, t: 'Uang sekolah anak ' + (i + 1) + ', ' + gradeLabel(s, k.g), v: f, est: false, src: [s.feesSrc], info: 'Biaya resmi 2026-27 dari situs sekolah (disetujui ADEK).' })
         if (st.bus) {
           var bus = s.bus && s.bus.aed
           year.push({ k: 'bus' + i, t: 'Bus sekolah anak ' + (i + 1), v: bus || 5000, est: true, src: [s.bus && s.bus.src].filter(Boolean), info: bus ? 'AED 5.000 per tahun pulang-pergi adalah angka grup Aldar (Emirates Transport), bukan harga per rute sekolah ini; harga akhir tergantung rute. ' + (s.bus.note || '') : 'Harga bus tidak dipublikasikan untuk sekolah ini. Dipakai AED 5.000 per tahun (harga bus sekolah Aldar) sebagai perkiraan. ' + (s.bus && s.bus.note ? s.bus.note : '') })
         }
       })
+      var sd = sibOff(s, st.kids)
+      if (sd) year.push({ k: 'sib', t: 'Diskon saudara: anak ke-' + s.sibDisc.nth + ' ' + s.sibDisc.pct + '%', v: -sd, est: false, src: [s.feesSrc], info: 'Dari halaman biaya sekolah: anak ketiga mendapat potongan ' + s.sibDisc.pct + '% uang sekolah (2026-27). Dihitung dari uang sekolah anak ke-' + s.sibDisc.nth + ' di daftar Anda; tanyakan sekolah untuk anak keempat.' })
+      if (year.some(function (p) { return /^fee/.test(p.k) })) notes.push('Uang sekolah memakai biaya resmi 2026-27, dibayar per term. ' + (s.next && s.next.same ? s.short + ' sudah menerbitkan biaya 2027-28 yang sama.' : s.short + ' belum menerbitkan biaya 2027-28; kenaikan harus disetujui ADEK.') + ' Masuk di tengah tahun: sekolah menagih term yang tersisa.')
       var reg = st.kids.reduce(function (t, k) { return t + (s.fees[k.g] || 0) * 0.05 }, 0)
       if (reg) notes.push('Saat menerima tawaran kursi, sekolah menagih biaya pendaftaran 5% (' + aed(reg) + '). Biaya ini dipotong dari uang sekolah term pertama, jadi tidak ditambahkan ke total.')
       var d = drive(a.id, s.id)
@@ -153,5 +170,5 @@
 
   root.RX = { D: D, KEY: KEY, RATE: RATE, $: $, esc: esc, num: num, aed: aed, aedK: aedK, idr: idr, host: host, srcLinks: srcLinks,
     load: load, save: save, get S() { return S }, tip: tip, resetTips: resetTips, est: est, school: school, area: area, drive: drive,
-    gradeLabel: gradeLabel, gradeShort: gradeShort, rentOf: rentOf, kindOf: kindOf, budgetBand: budgetBand, BAND_TXT: BAND_TXT, plan: plan, pairs: pairs }
+    gradeLabel: gradeLabel, gradeShort: gradeShort, rentOf: rentOf, kindOf: kindOf, budgetBand: budgetBand, BAND_TXT: BAND_TXT, plan: plan, pairs: pairs, sibOff: sibOff }
 })(typeof window !== 'undefined' ? window : this)

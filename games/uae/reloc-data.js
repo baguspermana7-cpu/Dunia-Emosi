@@ -457,10 +457,14 @@
    "G6"
   ],
   "ageRule": {
-   "text": "CONFLICT, keep both. (1) ADEK Student Administrative Affairs Policy v1.2 (Sept 2025): for schools starting in September the age cut-off is 31 August of the registration year; Pre-KG/FS1 3 years, KG1/FS2 4, KG2/Year 1 5, Grade 1/Year 2 from 6. (2) Newer rule quoted by school sites (Yasmina, Pearl; CHS table) from AY2026-27: age is counted at 31 December of the enrolment year (FS1/Pre-KG 3, FS2/KG1 4, Year 1/KG2 5, Year 2/Grade 1 6). Birth years for AY2026-27: FS1 2023, KG1 2022, KG2 2021, G1 2020, G2 2019, G3 2018, G4 2017, G5 2016, G6 2015. For AY2027-28 add one year to each. Confirm the rule in force at the application date with the school; the ADEK page for the new rule was not found.",
-   "source": "https://www.adek.gov.ae/-/media/Project/TAMM/ADEK/Policies/School-Policies/Teaching-and-Learning/ADEK_S_Student-Administrative-Affairs-Policy_EN_1_2.pdf ; https://www.yasminabritishacademy.ae/en/admissions-age-placement-guide ; https://www.gemscis-abudhabi.com/Admissions/Age-requirements-and-Year-placement",
-   "verified": false,
-   "note": "Rule (1) is ADEK first-hand (PDF read). Rule (2) is from school websites quoting ADEK, not read on adek.gov.ae."
+   "text": "Official (WAM, 17 Dec 2025): the Education, Human Development and Community Development Council moved the age cut-off for KG and Grade 1 admissions to 31 December of the admission year, from AY 2026-27, for all UAE schools whose year starts in August or September (it replaces 31 August; April-start schools keep 31 March). Required age by 31 December: Pre-KG/FS1 3, KG1/FS2 4, KG2/Year 1 5, Grade 1/Year 2 6. It applies to new admissions; enrolled students keep their rule. The ADEK Student Administrative Affairs Policy v1.2 (Sept 2025) still prints 31 August; the later federal decision supersedes it. Birth years: AY 2026-27 Pre-KG 2023, KG1 2022, KG2 2021, Grade 1 2020 (older grades one year earlier each); AY 2027-28 add one year (Grade 1 = born 2021). Private schools may still assess readiness and seats.",
+   "source": "https://www.wam.ae/en/article/15xc1ba-uae-announces-updated-age-cut-off-date-for-kg ; https://www.adek.gov.ae/-/media/Project/TAMM/ADEK/Policies/School-Policies/Teaching-and-Learning/ADEK_S_Student-Administrative-Affairs-Policy_EN_1_2.pdf",
+   "verified": true,
+   "note": "WAM article read 2026-12-26 (headless browser). ADEK PDF read; its 31 August line predates the decision."
+  },
+  "feeTerms": {
+   "text": "Fees shown are the ADEK-approved 2026-27 fees. Yasmina, Yas American and Pearl (Aldar) already publish 2027-28 fees, identical to 2026-27; Cambridge High and GEMS World had not published 2027-28 on 2026-12-26. Tuition is paid per term: the Aldar schools bill 40% / 30% / 30% across the three terms. ADEK's School Fees Policy (3.1) asks for three or more instalments and caps the registration fee at 5% of tuition, deducted from the tuition (3.2). A child who starts mid-year is billed by the school for the remaining terms; ask the school for the amount. Any fee rise needs ADEK approval (2.3).",
+   "source": "https://www.adek.gov.ae/-/media/Project/TAMM/ADEK/Policies/School-Policies/Governance-and-Operations/ADEK_S_Fees-Policy_EN.pdf"
   },
   "process": [
    {
@@ -624,7 +628,7 @@
    "School hours and bus prices by zone: none of the five publish them on the pages read. Ask each admissions desk.",
    "Bus coverage from the family's chosen area (Khalifa City, Al Reef, Yas, Masdar, Raha) per school: not published.",
    "Arabic and Islamic Studies for Muslim Indonesian children: requirement and any exemption not verified from ADEK.",
-   "Age rule in force: ADEK Sept 2025 policy says 31 August; school sites say 31 December from 2026-27. Get the school's written answer for the intake year.",
+   "Age rule: settled federally (WAM 17 Dec 2025, 31 December from 2026-27). Still ask the school whether it places a child born in Sept-Dec by readiness assessment, and its seat availability for the intake year.",
    "ADEK's TAMM school finder could not be read by script; ratings come from each school's own site or its ADEK report PDF. Confirm Pearl and GEMS World Academy rating year on ADEK.",
    "Gender mix, WhatsApp numbers, named registrars: not found for any school.",
    "Sibling discount: published only for GEMS World Academy (3rd child 10%).",
@@ -660,6 +664,12 @@
      "note": "No WhatsApp number found on the site."
     },
     "feesYear": "2026-27 (ADEK approved, per school Tuition Fees page)",
+    "next": {
+     "same": null,
+     "terms": null,
+     "note": "No 2027-28 fees on the Tuition Fees page (read 2026-12-26)."
+    },
+    "sibDisc": null,
     "fees": {
      "KG1": 16960,
      "KG2": 20520,
@@ -866,6 +876,12 @@
      "note": "ADEK report lists another school phone, 02 501 4888 (older). No WhatsApp found."
     },
     "feesYear": "2026-27 (school fee page default tab; a 2027-28 tab also exists)",
+    "next": {
+     "same": true,
+     "terms": "40/30/30",
+     "note": "2027-2028 tab on the fee page read 2026-12-26 (headless, tab clicked): every year group identical to 2026-2027; terms 40% / 30% / 30% (e.g. Year 2-6 51,180 = 20,472 + 15,354 + 15,354)."
+    },
+    "sibDisc": null,
     "fees": {
      "KG1": 49740,
      "KG2": 49740,
@@ -1044,6 +1060,12 @@
      "note": "PRE = Parent Relations Executive, only email on contact page. ADEK report lists school phone 02 813 2111 (older). No WhatsApp found."
     },
     "feesYear": "2026-27 (school fee page default tab; a 2027-28 tab also exists)",
+    "next": {
+     "same": true,
+     "terms": "40/30/30",
+     "note": "2027-2028 tab read 2026-12-26: identical to 2026-2027 (Grade 1-5 59,330 = 23,732 + 17,799 + 17,799)."
+    },
+    "sibDisc": null,
     "fees": {
      "KG1": 57090,
      "KG2": 57090,
@@ -1215,6 +1237,12 @@
      "note": "No WhatsApp found."
     },
     "feesYear": "2026-27 (school fee page; a 2027-28 tab also exists)",
+    "next": {
+     "same": true,
+     "terms": "40/30/30",
+     "note": "2027-2028 tab read 2026-12-26: identical to 2026-2027 (FS2-Year 6 46,030 = 18,412 + 13,809 + 13,809)."
+    },
+    "sibDisc": null,
     "fees": {
      "KG1": 46030,
      "KG2": 46030,
@@ -1388,6 +1416,15 @@
      "note": "No WhatsApp found."
     },
     "feesYear": "Latest published: table labelled 'ADEK Approved Tuition Fees 2025-26' under the heading 'Our 2026/27 Fee Structure' (labels conflict)",
+    "next": {
+     "same": null,
+     "terms": null,
+     "note": "No 2027-28 fees on the tuition page (read 2026-12-26)."
+    },
+    "sibDisc": {
+     "nth": 3,
+     "pct": 10
+    },
     "fees": {
      "KG1": 59530,
      "KG2": 59530,

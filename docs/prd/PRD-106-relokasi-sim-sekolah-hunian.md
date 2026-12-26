@@ -24,7 +24,8 @@ Rancangan awal di bawah ditulis sebelum riset selesai. Keputusan implementasi:
    SIM, jalur, sekolah mengemudi, anak dan kelasnya, centang dokumen per sekolah, mode keluarga atau sendiri, daerah,
    sekolah, sewa sendiri per daerah, bus, agen, dan kurs.
 4. **Warna.**
-   - Sekolah: amber `#A35F00` (deep `#7A4600`).
+   - Sekolah: emas `#8A7300` (deep `#6B5800`). Rona ~50°, sedikitnya 30° dari merah Dilarang (PRD-67 F2); amber
+     `#A35F00` di rancangan awal gagal F2.
    - Hunian: hijau zaitun `#4D7C0F` (deep `#3A5E0B`).
    - Jalan SIM memakai hijau SIM.
    - `#1B4F72` (biru tua) dibuang karena navy dilarang pemilik.
@@ -53,9 +54,39 @@ Rancangan awal di bawah ditulis sebelum riset selesai. Keputusan implementasi:
 9. **Kebenaran yang belum pasti, ditampilkan apa adanya.**
    - Kelayakan Golden Chance untuk SIM Indonesia belum terverifikasi. TAMM memutuskannya saat traffic file dibuka.
    - Harga EDC berasal dari arsip situs Okt 2025, karena situs EDC hanya bisa dibuka dari UAE.
-   - Harga bus, jam sekolah, dan diskon saudara tidak dipublikasikan.
-   - Aturan batas usia bertentangan (31 Agustus vs 31 Desember).
+   - Harga bus per rute dan jam sekolah tidak dipublikasikan. Diskon saudara hanya dipublikasikan GEMS World.
    - Sekolah Indonesia di UAE belum terkonfirmasi.
+
+## 0B. Putaran 2 (v66.31, 2026-12-26)
+
+1. **Aturan usia selesai.** Keputusan federal (WAM, 17 Des 2025): batas usia KG dan Grade 1 adalah 31 Desember tahun
+   masuk, mulai 2026-27, untuk semua sekolah yang mulai Agustus/September. Ini menggantikan 31 Agustus di kebijakan
+   ADEK v1.2 (Sept 2025). Halaman menampilkan tahun lahir untuk 2026-27 dan 2027-28. `ageRule.verified = true`.
+2. **Biaya 2027-28.**
+   - Yasmina, Yas American, dan Pearl sudah menerbitkan tab 2027-28. Angkanya sama persis dengan 2026-27 (tab diklik
+     di peramban headless).
+   - Cambridge High dan GEMS World belum menerbitkan biaya 2027-28.
+   - Halaman Sekolah Anak punya baris "Biaya 2027-28". Rencana menyebut status sekolah yang dipilih dan cara tagih bila
+     masuk di tengah tahun (per term yang tersisa).
+   - Sekolah Aldar menagih 40% / 30% / 30% per term, walau kebijakan ADEK menulis cicilan sama besar. Halaman memakai
+     angka tagihan sekolah.
+3. **Diskon saudara.** GEMS World: anak ke-3 mendapat potongan 10% uang sekolah (halaman biaya sekolah). Potongan masuk
+   ke rencana (baris negatif `sib`) dan ke total perbandingan. Sekolah lain tidak mempublikasikan diskon, jadi tidak
+   ada potongan.
+4. **Ketahanan.** Data tersimpan yang rusak dibersihkan per bagian di `RX.load()`: id tidak dikenal, daftar anak
+   kosong atau berisi sampah, kurs di luar 1.000–20.000, dan sewa sendiri di luar 10.000–1.000.000. Sebelumnya Jalan
+   SIM crash (TypeError `packs`) dan Sekolah Anak menampilkan AED 0.
+5. **Ekspor mandiri.** `export-relocation.py` kini menyalin `dunia-palette.css`. `qa-relocation-export` memeriksa font
+   yang benar-benar dipakai body dan heading (Nunito), bukan daftar tetap yang masih menyebut "Fredoka One".
+6. **Gate.** `qa-prd106-reloc` ditambah:
+   - R7: data tersimpan rusak.
+   - R8: aturan usia dan tahun biaya.
+   - R9: input nyata (sewa sendiri, kurs, agen, bus, mode sendiri, bahasa Inggris).
+   - R10: diskon saudara.
+
+   Setiap tambahan terbukti merah lebih dulu, pada kode lama atau lewat mutasi.
+7. **Golden Chance tetap.** Sumber resmi (YDA, TAMM) menyatakan kelayakan diputuskan sistem saat traffic file dibuka.
+   Daftar negara dari situs komersial saling bertentangan, jadi tidak dipakai.
 
 ## 1. Tujuan dan batas
 
