@@ -55,7 +55,7 @@ try {
           out.tk = { codes: [...tk.querySelectorAll('.rl-tk-city b')].map(e => e.textContent), dates: ['tk-dep', 'tk-late', 'tk-stay'].map(t), days: t('tk-days'), total: t('tk-total'), segs: tk.querySelectorAll('.rl-tk-seg i').length,
             trText: t('tr-total-text'), head: [...tk.querySelectorAll('.rl-tk-head .rl-tk-k, .rl-tk-head small, .rl-tk-head h1, .rl-tk-city b')].map(e => ({ c: getComputedStyle(e).color, big: parseFloat(getComputedStyle(e).fontSize) >= 24, t: e.textContent.trim().slice(0, 20) })),
             stops: (getComputedStyle(tk.querySelector('.rl-tk-head')).backgroundImage.match(/linear-gradient\((.*)\)$/) || ['', ''])[1].match(/rgb\([^)]*\)/g) }
-          const rows = [...document.querySelectorAll('.u-menu .u-card-link')].map(e => e.getBoundingClientRect())
+          const rows = [...document.querySelectorAll('.u-menu .u-card-link')].filter(e => !/^menu-(simpath|school|house)$/.test(e.id)).map(e => e.getBoundingClientRect())   // PRD-106 sub-app cards are not move tracks
           const over = rows.some((a, i) => rows.some((b, j) => j > i && a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1))
           const pcts = ['docs', 'family', 'koper', 'sim'].map(k => { const c = document.getElementById('menu-' + k), pc = c && c.querySelector('.rl-pct'), m = c && /(\d+) dari (\d+)/.exec(c.querySelector('.u-card-stat').textContent)
             return { k, ok: !!pc && !!m && parseFloat(getComputedStyle(pc).fontSize) >= 24 && parseInt(pc.textContent) === Math.round(m[1] / m[2] * 100), t: pc ? pc.textContent : 'none' } })
