@@ -457,184 +457,184 @@
    "G6"
   ],
   "ageRule": {
-   "text": "Official (WAM, 17 Dec 2025): the Education, Human Development and Community Development Council moved the age cut-off for KG and Grade 1 admissions to 31 December of the admission year, from AY 2026-27, for all UAE schools whose year starts in August or September (it replaces 31 August; April-start schools keep 31 March). Required age by 31 December: Pre-KG/FS1 3, KG1/FS2 4, KG2/Year 1 5, Grade 1/Year 2 6. It applies to new admissions; enrolled students keep their rule. The ADEK Student Administrative Affairs Policy v1.2 (Sept 2025) still prints 31 August; the later federal decision supersedes it. Birth years: AY 2026-27 Pre-KG 2023, KG1 2022, KG2 2021, Grade 1 2020 (older grades one year earlier each); AY 2027-28 add one year (Grade 1 = born 2021). Private schools may still assess readiness and seats.",
+   "text": "Resmi (WAM, 17 Des 2025): Dewan Pendidikan, Pembangunan Manusia dan Masyarakat UEA memindahkan batas usia masuk KG dan Grade 1 ke 31 Desember tahun masuk, mulai tahun ajaran 2026-27, untuk semua sekolah di UEA yang tahun ajarannya mulai Agustus atau September (menggantikan 31 Agustus; sekolah yang mulai April tetap 31 Maret). Usia wajib pada 31 Desember: Pre-KG/FS1 3 tahun, KG1/FS2 4, KG2/Year 1 5, Grade 1/Year 2 6. Berlaku untuk murid baru; murid yang sudah terdaftar tetap memakai aturan lamanya. Kebijakan ADEK Student Administrative Affairs v1.2 (Sept 2025) masih menulis 31 Agustus; keputusan federal yang lebih baru menggantikannya. Tahun lahir: tahun ajaran 2026-27 Pre-KG 2023, KG1 2022, KG2 2021, Grade 1 2020 (kelas di atasnya masing-masing satu tahun lebih awal); tahun ajaran 2027-28 tambah satu tahun (Grade 1 = lahir 2021). Sekolah swasta tetap boleh menilai kesiapan anak dan ketersediaan kursi.",
    "source": "https://www.wam.ae/en/article/15xc1ba-uae-announces-updated-age-cut-off-date-for-kg ; https://www.adek.gov.ae/-/media/Project/TAMM/ADEK/Policies/School-Policies/Teaching-and-Learning/ADEK_S_Student-Administrative-Affairs-Policy_EN_1_2.pdf",
    "verified": true,
-   "note": "WAM article read 2026-12-26 (headless browser). ADEK PDF read; its 31 August line predates the decision."
+   "note": "Artikel WAM dibaca 2026-12-26 (browser headless). PDF ADEK dibaca; baris 31 Agustus di dalamnya terbit sebelum keputusan itu."
   },
   "feeTerms": {
-   "text": "Fees shown are the ADEK-approved 2026-27 fees. Yasmina, Yas American and Pearl (Aldar) already publish 2027-28 fees, identical to 2026-27; Cambridge High and GEMS World had not published 2027-28 on 2026-12-26. Tuition is paid per term: the Aldar schools bill 40% / 30% / 30% across the three terms. ADEK's School Fees Policy (3.1) asks for three or more instalments and caps the registration fee at 5% of tuition, deducted from the tuition (3.2). A child who starts mid-year is billed by the school for the remaining terms; ask the school for the amount. Any fee rise needs ADEK approval (2.3).",
+   "text": "Biaya yang ditampilkan adalah biaya 2026-27 yang disetujui ADEK. Yasmina, Yas American dan Pearl (Aldar) sudah menerbitkan biaya 2027-28, sama dengan 2026-27; Cambridge High dan GEMS World belum menerbitkan 2027-28 per 2026-12-26. Uang sekolah dibayar per term: sekolah Aldar menagih 40% / 30% / 30% untuk tiga term. Kebijakan Biaya Sekolah ADEK (3.1) meminta tiga cicilan atau lebih dan membatasi biaya pendaftaran 5% dari uang sekolah, dipotongkan dari uang sekolah (3.2). Anak yang masuk di tengah tahun ditagih sekolah untuk term yang tersisa; tanyakan jumlahnya ke sekolah. Setiap kenaikan biaya harus disetujui ADEK (2.3).",
    "source": "https://www.adek.gov.ae/-/media/Project/TAMM/ADEK/Policies/School-Policies/Governance-and-Operations/ADEK_S_Fees-Policy_EN.pdf"
   },
   "process": [
    {
     "order": 1,
-    "step": "Shortlist schools using ADEK's school and fee finder",
-    "detail": "ADEK's Private Schools page links 'Find Schools and Fees' to the TAMM schools portal (JavaScript app, not readable by script). Check Irtiqaa rating and ADEK-approved fees there.",
+    "step": "Pilih calon sekolah lewat pencari sekolah dan biaya ADEK",
+    "detail": "Halaman Private Schools ADEK menautkan 'Find Schools and Fees' ke portal sekolah TAMM (aplikasi JavaScript, tidak bisa dibaca skrip). Cek rating Irtiqaa dan biaya yang disetujui ADEK di sana.",
     "source": "https://www.adek.gov.ae/en/Education-System/Private-Schools ; https://www.tamm.abudhabi/wb/get-education/schools?lang=en"
    },
    {
     "order": 2,
-    "step": "Tour the campus",
-    "detail": "ADEK requires schools to run an open-campus protocol so parents and children can visit before applying.",
+    "step": "Kunjungi kampus",
+    "detail": "ADEK mewajibkan sekolah membuka kampus untuk kunjungan, supaya orang tua dan anak bisa melihat sebelum mendaftar.",
     "source": "https://www.adek.gov.ae/-/media/Project/TAMM/ADEK/Policies/School-Policies/Teaching-and-Learning/ADEK_S_Student-Administrative-Affairs-Policy_EN_1_2.pdf"
    },
    {
     "order": 3,
-    "step": "Apply online and upload documents",
-    "detail": "Schools must publish procedures, timelines and the documents they require. Incomplete files are rejected.",
+    "step": "Daftar online dan unggah dokumen",
+    "detail": "Sekolah wajib menerbitkan prosedur, jadwal dan dokumen yang diminta. Berkas yang tidak lengkap ditolak.",
     "source": "https://www.adek.gov.ae/-/media/Project/TAMM/ADEK/Policies/School-Policies/Teaching-and-Learning/ADEK_S_Student-Administrative-Affairs-Policy_EN_1_2.pdf"
    },
    {
     "order": 4,
-    "step": "Placement assessment or observation",
-    "detail": "ADEK: assessments may not decide admission; observation, interviews or placement tests are allowed for KG and Cycles 1-2, only if grade placement is guaranteed. Several schools still say a child goes on a waiting list after assessment, so ask how they apply this rule.",
+    "step": "Penilaian penempatan atau observasi",
+    "detail": "ADEK: penilaian tidak boleh menentukan diterima atau tidak; observasi, wawancara atau tes penempatan boleh untuk KG dan Cycle 1-2, hanya bila kursi di kelasnya dijamin. Beberapa sekolah tetap menulis anak masuk daftar tunggu setelah penilaian, jadi tanyakan cara mereka menerapkan aturan ini.",
     "source": "https://www.adek.gov.ae/-/media/Project/TAMM/ADEK/Policies/School-Policies/Teaching-and-Learning/ADEK_S_Student-Administrative-Affairs-Policy_EN_1_2.pdf"
    },
    {
     "order": 5,
-    "step": "Offer, or waiting list",
-    "detail": "Oversubscribed schools must publish waiting-list criteria, maximum size and refresh each term. Admissions committee approval leads to an offer letter.",
+    "step": "Penawaran, atau daftar tunggu",
+    "detail": "Sekolah yang peminatnya melebihi kursi wajib menerbitkan kriteria daftar tunggu dan jumlah maksimumnya, dan memperbaruinya tiap term. Persetujuan komite penerimaan menghasilkan surat penawaran (offer letter).",
     "source": "https://www.adek.gov.ae/-/media/Project/TAMM/ADEK/Policies/School-Policies/Teaching-and-Learning/ADEK_S_Student-Administrative-Affairs-Policy_EN_1_2.pdf"
    },
    {
     "order": 6,
-    "step": "Accept offer and pay registration fee",
-    "detail": "Registration fee capped at 5% of ADEK-approved tuition, only from enrolled students, deducted from the final-term fee (GEMS schools say first term). Schools must not take deposits or application fees before enrolment.",
+    "step": "Terima penawaran dan bayar biaya pendaftaran",
+    "detail": "Biaya pendaftaran maksimal 5% dari uang sekolah yang disetujui ADEK, hanya dari murid yang diterima, dipotongkan dari biaya term terakhir (sekolah GEMS menulis term pertama). Sekolah tidak boleh memungut deposit atau biaya formulir sebelum anak terdaftar.",
     "source": "https://www.adek.gov.ae/-/media/Project/TAMM/ADEK/Policies/School-Policies/Governance-and-Operations/ADEK_S_Fees-Policy_EN.pdf"
    },
    {
     "order": 7,
-    "step": "Transfer Certificate and records",
-    "detail": "Required for Grade 2/Year 3 and above (and mid-year Grade 1), attested if applicable to the country of transfer. Schools may ask earlier reports.",
+    "step": "Surat pindah (Transfer Certificate) dan rapor",
+    "detail": "Wajib untuk Grade 2/Year 3 ke atas (dan Grade 1 yang masuk di tengah tahun), dilegalisasi sesuai negara asal bila berlaku. Sekolah boleh meminta rapor sebelumnya.",
     "source": "https://www.adek.gov.ae/-/media/Project/TAMM/ADEK/Policies/School-Policies/Teaching-and-Learning/ADEK_S_Student-Administrative-Affairs-Policy_EN_1_2.pdf"
    },
    {
     "order": 8,
     "step": "Emirates ID",
-    "detail": "Non-UAE transfer students are temporarily exempt while registering; parents sign an undertaking to submit the card by the end of the term of enrolment.",
+    "detail": "Murid pindahan dari luar UEA sementara dibebaskan saat mendaftar; orang tua menandatangani surat pernyataan akan menyerahkan kartu itu paling lambat akhir term pertama anak masuk.",
     "source": "https://www.adek.gov.ae/-/media/Project/TAMM/ADEK/Policies/School-Policies/Teaching-and-Learning/ADEK_S_Student-Administrative-Affairs-Policy_EN_1_2.pdf"
    },
    {
     "order": 9,
-    "step": "Pay tuition in 3 or more equal instalments",
-    "detail": "First instalment may be collected up to 1 month before the year starts. Many schools bill 40/30/30; check against the ADEK rule.",
+    "step": "Bayar uang sekolah dalam 3 cicilan sama besar atau lebih",
+    "detail": "Cicilan pertama boleh ditagih paling cepat 1 bulan sebelum tahun ajaran mulai. Banyak sekolah menagih 40/30/30; bandingkan dengan aturan ADEK.",
     "source": "https://www.adek.gov.ae/-/media/Project/TAMM/ADEK/Policies/School-Policies/Governance-and-Operations/ADEK_S_Fees-Policy_EN.pdf"
    },
    {
     "order": 10,
-    "step": "Arrange bus separately",
-    "detail": "Transport is a separate fee and a separate registration; ADEK and the Integrated Transport Centre approve it.",
+    "step": "Urus bus sekolah terpisah",
+    "detail": "Bus sekolah adalah biaya dan pendaftaran terpisah; disetujui ADEK dan Integrated Transport Centre.",
     "source": "https://www.adek.gov.ae/-/media/Project/TAMM/ADEK/Policies/School-Policies/Governance-and-Operations/ADEK_S_Fees-Policy_EN.pdf"
    }
   ],
   "common": [
    {
-    "item": "Child's birth certificate",
-    "detail": "Copy. If issued overseas, schools ask for attestation (MOE/MOFA/UAE Embassy chain).",
+    "item": "Akta kelahiran anak",
+    "detail": "Fotokopi. Bila terbit di luar UEA, sekolah meminta legalisasi (berurutan: MOE/MOFA/Kedutaan UEA).",
     "source": "https://www.adek.gov.ae/-/media/Project/TAMM/ADEK/Policies/School-Policies/Teaching-and-Learning/ADEK_S_Student-Administrative-Affairs-Policy_EN_1_2.pdf ; https://www.gemscis-abudhabi.com/Admissions/Admissions-Process"
    },
    {
-    "item": "Child's passport",
-    "detail": "Copy.",
+    "item": "Paspor anak",
+    "detail": "Fotokopi.",
     "source": "https://www.adek.gov.ae/-/media/Project/TAMM/ADEK/Policies/School-Policies/Teaching-and-Learning/ADEK_S_Student-Administrative-Affairs-Policy_EN_1_2.pdf"
    },
    {
-    "item": "Child's Emirates ID or diplomatic card",
-    "detail": "Copy. New arrivals may start without it and sign an undertaking.",
+    "item": "Emirates ID anak atau kartu diplomatik",
+    "detail": "Fotokopi. Pendatang baru boleh mulai tanpa kartu ini dengan menandatangani surat pernyataan.",
     "source": "https://www.adek.gov.ae/-/media/Project/TAMM/ADEK/Policies/School-Policies/Teaching-and-Learning/ADEK_S_Student-Administrative-Affairs-Policy_EN_1_2.pdf"
    },
    {
-    "item": "Parents' passports and UAE residency",
-    "detail": "Both parents' passports and proof of UAE residency (the family's employment-visa residence permit).",
+    "item": "Paspor dan izin tinggal UEA orang tua",
+    "detail": "Paspor kedua orang tua dan bukti izin tinggal UEA (residence permit dari visa kerja keluarga).",
     "source": "https://www.adek.gov.ae/-/media/Project/TAMM/ADEK/Policies/School-Policies/Teaching-and-Learning/ADEK_S_Student-Administrative-Affairs-Policy_EN_1_2.pdf"
    },
    {
-    "item": "Medical and vaccination records",
-    "detail": "Schools file DoH-compliant medical records; GEMS asks for the immunisation record at application.",
+    "item": "Catatan kesehatan dan vaksinasi",
+    "detail": "Sekolah menyimpan catatan kesehatan sesuai aturan DoH; GEMS meminta catatan imunisasi saat mendaftar.",
     "source": "https://www.adek.gov.ae/-/media/Project/TAMM/ADEK/Policies/School-Policies/Teaching-and-Learning/ADEK_S_Student-Administrative-Affairs-Policy_EN_1_2.pdf"
    },
    {
-    "item": "Recent school or nursery reports",
-    "detail": "Two years where applicable; attested if from overseas (CHS).",
+    "item": "Rapor sekolah atau PAUD terakhir",
+    "detail": "Dua tahun terakhir bila ada; dilegalisasi bila dari luar UEA (CHS).",
     "source": "https://www.gemscis-abudhabi.com/Admissions/Admissions-Process"
    },
    {
-    "item": "Transfer Certificate",
-    "detail": "Needed for Grade 2/Year 3 and above. CHS attestation chain: District Education Officer, MOFA home country, UAE Embassy there, MOFA Abu Dhabi. Check the Indonesian equivalents with the school.",
+    "item": "Surat pindah (Transfer Certificate)",
+    "detail": "Wajib untuk Grade 2/Year 3 ke atas. Urutan legalisasi CHS: Dinas Pendidikan setempat, Kementerian Luar Negeri negara asal, Kedutaan UEA di negara itu, MOFA Abu Dhabi. Tanyakan ke sekolah padanannya untuk dokumen Indonesia.",
     "source": "https://www.adek.gov.ae/-/media/Project/TAMM/ADEK/Policies/School-Policies/Teaching-and-Learning/ADEK_S_Student-Administrative-Affairs-Policy_EN_1_2.pdf ; https://www.gemscis-abudhabi.com/Admissions/Admissions-Process"
    },
    {
-    "item": "Passport photos",
-    "detail": "GEMS schools ask for the applicant's photo.",
+    "item": "Pas foto",
+    "detail": "Sekolah GEMS meminta foto anak.",
     "source": "https://www.gemsworldacademy-abudhabi.com/en/admissions-process"
    },
    {
-    "item": "Special-needs paperwork",
-    "detail": "Documented Learning Plan or clinical assessment report if applicable; schools may ask for it.",
+    "item": "Dokumen kebutuhan khusus",
+    "detail": "Rencana belajar khusus atau laporan asesmen klinis bila ada; sekolah boleh memintanya.",
     "source": "https://www.adek.gov.ae/-/media/Project/TAMM/ADEK/Policies/School-Policies/Teaching-and-Learning/ADEK_S_Student-Administrative-Affairs-Policy_EN_1_2.pdf"
    },
    {
-    "item": "Arabic and Islamic Studies",
-    "detail": "Not verified: no source read on exemptions or on the requirement for Muslim children. Ask each school.",
+    "item": "Bahasa Arab dan Pendidikan Islam",
+    "detail": "Belum terverifikasi: aturan wajib dan pengecualian untuk anak Muslim belum ditemukan di sumber resmi yang bisa dibaca. Laporan inspeksi ADEK menunjukkan Yasmina dan Yas American mengajarkan Pendidikan Islam dan bahasa Arab. Tanyakan ke tiap sekolah.",
     "source": null
    }
   ],
   "also": [
    {
     "name": "Indonesian school in Abu Dhabi (SILN / KBRI)",
-    "why": "NOT CONFIRMED. A web-search summary named 'Sekolah Indonesia Abu Dhabi (SIAD)' in Al Mushrif, but that summary also invented a school (GEMS Westminster MBZ), so it is not trusted. The Indonesian Wikipedia 'Daftar Sekolah Indonesia di Luar Negeri' lists no school in the UAE. Ask KBRI Abu Dhabi directly. A school in Al Mushrif would also be outside the candidate areas.",
+    "why": "BELUM TERKONFIRMASI. Ringkasan mesin pencari menyebut 'Sekolah Indonesia Abu Dhabi (SIAD)' di Al Mushrif, tetapi ringkasan yang sama juga mengarang sekolah lain (GEMS Westminster MBZ), jadi tidak dipercaya. Wikipedia 'Daftar Sekolah Indonesia di Luar Negeri' tidak mencantumkan sekolah di UEA. Tanyakan langsung ke KBRI Abu Dhabi. Sekolah di Al Mushrif juga berada di luar daerah calon tempat tinggal.",
     "source": "https://id.wikipedia.org/wiki/Daftar_Sekolah_Indonesia_di_Luar_Negeri",
     "verified": false
    },
    {
     "name": "GEMS American Academy - Abu Dhabi (Khalifa City A)",
-    "why": "American/IB, school-group range AED 57,850-80,610; above the fee ceiling; not checked per grade.",
+    "why": "Amerika/IB, rentang grup sekolah AED 57.850-80.610; di atas batas biaya; tidak dicek per kelas.",
     "source": "https://www.gemseducation.com/en/Our-Schools/All-Our-Schools/GEMS-American-Academy---Abu-Dhabi"
    },
    {
     "name": "Muna British Academy (Aldar, Saadiyat Lagoons)",
-    "why": "ADEK Outstanding since 2015 per school site; Saadiyat is not a candidate area.",
+    "why": "ADEK Outstanding sejak 2015 menurut situs sekolah; Saadiyat bukan daerah calon tempat tinggal.",
     "source": "https://www.munabritishacademy.ae/"
    },
    {
     "name": "Mamoura / Bateen World / Al Ain British Academies (Aldar)",
-    "why": "Other Aldar academies; Mamoura and Bateen are in central/west Abu Dhabi outside the candidate areas; fees above 53,000 on the Aldar group page.",
+    "why": "Akademi Aldar lain; Mamoura dan Bateen ada di Abu Dhabi tengah/barat, di luar daerah calon; biaya di atas 53.000 di halaman grup Aldar.",
     "source": "https://www.aldaracademies.com/academy-fees/"
    },
    {
     "name": "GEMS Cambridge International School - Abu Dhabi (Baniyas East)",
-    "why": "British, group range AED 23,060-40,340; outside candidate areas.",
+    "why": "British, rentang grup AED 23.060-40.340; di luar daerah calon.",
     "source": "https://www.gemseducation.com/en/Our-Schools/All-Our-Schools/GEMS-Cambridge-International-School---Abu-Dhabi"
    },
    {
     "name": "GEMS United Indian School - Abu Dhabi (Baniyas West)",
-    "why": "Indian curriculum, group range AED 10,420-20,700; outside candidate areas.",
+    "why": "Kurikulum India, rentang grup AED 10.420-20.700; di luar daerah calon.",
     "source": "https://www.gemseducation.com/en/Our-Schools/All-Our-Schools/GEMS-United-Indian-School---Abu-Dhabi"
    },
    {
     "name": "GEMS Winchester School - Abu Dhabi (Madinat Zayed)",
-    "why": "British, group range AED 19,950-27,290; site address Madinat Zayed, far west, outside candidate areas.",
+    "why": "British, rentang grup AED 19.950-27.290; alamat di Madinat Zayed, jauh di barat, di luar daerah calon.",
     "source": "https://www.gemseducation.com/en/Our-Schools/All-Our-Schools/GEMS-Winchester-School---Abu-Dhabi"
    },
    {
     "name": "Raha International School (Al Raha Beach / Khalifa City)",
-    "why": "IB school; named by Wikipedia search; fees, rating and contacts not checked in this run.",
+    "why": "Sekolah IB; muncul dari pencarian Wikipedia; biaya, rating dan kontak belum dicek.",
     "source": "https://en.wikipedia.org/wiki/Raha_International_School",
     "verified": false
    }
   ],
   "open": [
-   "School hours and bus prices by zone: none of the five publish them on the pages read. Ask each admissions desk.",
-   "Bus coverage from the family's chosen area (Khalifa City, Al Reef, Yas, Masdar, Raha) per school: not published.",
-   "Arabic and Islamic Studies for Muslim Indonesian children: requirement and any exemption not verified from ADEK.",
-   "Age rule: settled federally (WAM 17 Dec 2025, 31 December from 2026-27). Still ask the school whether it places a child born in Sept-Dec by readiness assessment, and its seat availability for the intake year.",
-   "ADEK's TAMM school finder could not be read by script; ratings come from each school's own site or its ADEK report PDF. Confirm Pearl and GEMS World Academy rating year on ADEK.",
-   "Gender mix, WhatsApp numbers, named registrars: not found for any school.",
-   "Sibling discount: published only for GEMS World Academy (3rd child 10%).",
-   "Aldar group fee page (aldaracademies.com/academy-fees) differs from Yasmina's own page; school pages used.",
-   "Indonesian school (SILN/KBRI) in Abu Dhabi: existence unconfirmed; ask KBRI Abu Dhabi.",
-   "Waiting-list status: no school publishes list size; ADEK requires published criteria."
+   "Jam sekolah dan harga bus per zona: tidak satu pun dari lima sekolah menerbitkannya di halaman yang dibaca. Tanyakan ke bagian penerimaan tiap sekolah.",
+   "Jangkauan bus dari daerah pilihan keluarga (Khalifa City, Al Reef, Yas, Masdar, Raha) per sekolah: tidak dipublikasikan.",
+   "Bahasa Arab dan Pendidikan Islam untuk anak Muslim Indonesia: aturan wajib dan pengecualiannya belum terverifikasi dari dokumen ADEK.",
+   "Aturan usia: sudah ditetapkan federal (WAM 17 Des 2025, 31 Desember mulai 2026-27). Tetap tanyakan apakah sekolah menempatkan anak kelahiran Sept-Des lewat penilaian kesiapan, dan ketersediaan kursi untuk tahun masuk.",
+   "Pencari sekolah TAMM milik ADEK tidak bisa dibaca skrip; rating diambil dari situs tiap sekolah atau PDF laporan ADEK-nya. Pastikan tahun rating Pearl dan GEMS World Academy di ADEK.",
+   "Campuran laki-laki/perempuan, nomor WhatsApp, nama petugas pendaftaran: tidak ditemukan untuk sekolah mana pun.",
+   "Diskon saudara: hanya dipublikasikan GEMS World Academy (anak ke-3 10%).",
+   "Halaman biaya grup Aldar (aldaracademies.com/academy-fees) berbeda dengan halaman Yasmina sendiri; yang dipakai halaman sekolah.",
+   "Sekolah Indonesia (SILN/KBRI) di Abu Dhabi: keberadaannya belum terkonfirmasi; tanyakan ke KBRI Abu Dhabi.",
+   "Daftar tunggu: tidak ada sekolah yang menerbitkan panjang daftarnya; ADEK mewajibkan kriterianya diterbitkan."
   ],
   "list": [
    {
@@ -644,7 +644,7 @@
     "cur": "Inggris (British, sampai A Level)",
     "curEn": "British (English National Curriculum, FS2 to Year 13; IGCSE/AS/A Level/BTEC)",
     "adek": "Very Good",
-    "adekYear": "2025 (ADEK report 2024-25; site says Very Good since 2022)",
+    "adekYear": "2025 (laporan ADEK 2024-25; situs menyebut Very Good sejak 2022)",
     "area": "Mohammed Bin Zayed City (Shabiya ME9, Mussafah side)",
     "addr": "ME 9, Shabia (Near Safeer Mall), Mussafah, Mohammed Bin Zayed City, Abu Dhabi, UAE",
     "map": "https://www.google.com/maps/search/?api=1&query=24.3472,54.525",
@@ -661,13 +661,13 @@
       "transportDesk": "sde-chs@sts-group.com / +971 55 602 8200 (STS Group Service Delivery Executive)",
       "registrarName": null
      },
-     "note": "No WhatsApp number found on the site."
+     "note": "Nomor WhatsApp tidak ditemukan di situs."
     },
-    "feesYear": "2026-27 (ADEK approved, per school Tuition Fees page)",
+    "feesYear": "2026-27 (disetujui ADEK, menurut halaman Tuition Fees sekolah)",
     "next": {
      "same": null,
      "terms": null,
-     "note": "No 2027-28 fees on the Tuition Fees page (read 2026-12-26)."
+     "note": "Belum ada biaya 2027-28 di halaman Tuition Fees (dibaca 2026-12-26)."
     },
     "sibDisc": null,
     "fees": {
@@ -693,102 +693,102 @@
     },
     "other": [
      {
-      "item": "Registration fee, new admission",
+      "item": "Biaya pendaftaran, murid baru",
       "aed": null,
-      "note": "5% of annual tuition (about 848 for FS2, 1,026 for Year 1/2), due on acceptance of offer letter, non-refundable, adjustable against first term fee. ADEK caps registration at 5% (ADEK Fees Policy 3.2).",
+      "note": "5% uang sekolah setahun (sekitar 848 untuk FS2, 1.026 untuk Year 1/2), dibayar saat menerima surat penawaran, tidak dikembalikan, dipotongkan dari biaya term pertama. ADEK membatasi biaya pendaftaran 5% (Kebijakan Biaya ADEK 3.2).",
       "source": "https://www.gemscis-abudhabi.com/Admissions/Tuition-Fees"
      },
      {
-      "item": "Re-enrolment fee",
+      "item": "Biaya daftar ulang",
       "aed": null,
-      "note": "5% of annual tuition, non-refundable, adjustable against first term fees.",
+      "note": "5% uang sekolah setahun, tidak dikembalikan, dipotongkan dari biaya term pertama.",
       "source": "https://www.gemscis-abudhabi.com/Admissions/Tuition-Fees"
      },
      {
-      "item": "Application / assessment fee",
+      "item": "Biaya formulir / tes masuk",
       "aed": null,
-      "note": "None listed. ADEK Fees Policy 5.2 bars application fees and deposits before enrolment.",
+      "note": "Tidak tercantum. Kebijakan Biaya ADEK 5.2 melarang biaya formulir dan deposit sebelum anak terdaftar.",
       "source": "https://www.adek.gov.ae/-/media/Project/TAMM/ADEK/Policies/School-Policies/Governance-and-Operations/ADEK_S_Fees-Policy_EN.pdf"
      },
      {
-      "item": "Uniform",
+      "item": "Seragam",
       "aed": null,
-      "note": "Supplied by Threads Uniform Supplier; no prices on page.",
+      "note": "Disediakan Threads Uniform Supplier; tidak ada harga di halaman.",
       "source": "https://www.gemscis-abudhabi.com/Admissions/School-Uniforms"
      },
      {
-      "item": "Books/materials",
+      "item": "Buku/bahan belajar",
       "aed": null,
-      "note": "Not stated on fee page.",
+      "note": "Tidak disebut di halaman biaya.",
       "source": "https://www.gemscis-abudhabi.com/Admissions/Tuition-Fees"
      },
      {
-      "item": "Trips/extra-curricular",
+      "item": "Karyawisata/ekstrakurikuler",
       "aed": null,
-      "note": "Not stated.",
+      "note": "Tidak disebut.",
       "source": null
      }
     ],
     "bus": {
      "avail": true,
      "aed": null,
-     "note": "Outsourced to Bright Bus Transport (STS Group). Routes, zone prices and availability for Khalifa City/Al Reef/Yas must be asked: sde-chs@sts-group.com, +971 55 602 8200.",
+     "note": "Dikelola Bright Bus Transport (STS Group). Rute, harga per zona dan ketersediaan untuk Khalifa City/Al Reef/Yas harus ditanyakan: sde-chs@sts-group.com, +971 55 602 8200.",
      "src": "https://www.gemscis-abudhabi.com/Admissions/School-Transport"
     },
-    "sib": "Not published on pages read.",
-    "pay": "Annual in advance, or termly. Year 1&2 example: T1 (Sep-Dec) 8,210; T2 (Jan-Mar) 6,155; T3 (Apr-Jun) 6,155. FS2: 6,780 / 5,090 / 5,090. ADEK requires 3+ equal instalments (ADEK Fees Policy 3.1) - GEMS splits are 40/30/30, check with school. FAB GEMS World card offers up to 3% off if paid annually in advance.",
+    "sib": "Tidak dipublikasikan di halaman yang dibaca.",
+    "pay": "Setahun di muka, atau per term. Contoh Year 1&2: T1 (Sep-Des) 8.210; T2 (Jan-Mar) 6.155; T3 (Apr-Jun) 6.155. FS2: 6.780 / 5.090 / 5.090. ADEK meminta 3 cicilan sama besar atau lebih (Kebijakan Biaya ADEK 3.1) - pembagian GEMS 40/30/30, tanyakan ke sekolah. Kartu FAB GEMS World memberi potongan sampai 3% bila dibayar setahun di muka.",
     "hours": null,
-    "cal": "2026-27: new students start Mon 31 Aug 2026, all students Tue 1 Sep 2026; half term 12-16 Oct; winter break 14 Dec - 1 Jan; spring term starts Mon 4 Jan 2027; summer term starts Mon 12 Apr 2027; last day Fri 2 Jul 2027. Source https://www.gemscis-abudhabi.com/About-Us/Academic-Calendar",
+    "cal": "2026-27: murid baru mulai Senin 31 Agu 2026, semua murid Selasa 1 Sep 2026; libur tengah term 12-16 Okt; libur musim dingin 14 Des - 1 Jan; term musim semi mulai Senin 4 Jan 2027; term musim panas mulai Senin 12 Apr 2027; hari terakhir Jumat 2 Jul 2027. Sumber https://www.gemscis-abudhabi.com/About-Us/Academic-Calendar",
     "req": [
-     "FS2 entry: child must be toilet independent and able to feed independently (assessment checks this)",
-     "Online application, then assessment: FS2 observation; Year 1-2 basic literacy and numeracy; Year 3-10 CAT4",
-     "Seat offered only when available; child goes on waiting list after assessment",
-     "School may reject incomplete applications; PDF uploads only",
-     "Child with SEN: share history before offer; school says SEND alone is not a reason for refusal",
-     "Muslim or other nationality: no religion/nationality rule stated"
+     "Masuk FS2: anak harus sudah bisa ke toilet dan makan sendiri (dicek saat penilaian)",
+     "Daftar online, lalu penilaian: FS2 observasi; Year 1-2 dasar membaca dan berhitung; Year 3-10 CAT4",
+     "Kursi ditawarkan hanya bila ada; anak masuk daftar tunggu setelah penilaian",
+     "Sekolah boleh menolak berkas tidak lengkap; unggahan hanya PDF",
+     "Anak berkebutuhan khusus (SEN): sampaikan riwayatnya sebelum penawaran; sekolah menyatakan SEND saja bukan alasan menolak",
+     "Muslim atau kewarganegaraan lain: tidak ada aturan agama/kewarganegaraan yang disebut"
     ],
     "docs": [
      {
-      "item": "Sponsor Emirates ID (both sides) and passport",
-      "detail": "Upload online"
+      "item": "Emirates ID sponsor (dua sisi) dan paspor",
+      "detail": "Unggah online"
      },
      {
-      "item": "Applicant passport, Emirates ID (both sides), photo",
-      "detail": "Upload online"
+      "item": "Paspor anak, Emirates ID (dua sisi), foto",
+      "detail": "Unggah online"
      },
      {
-      "item": "Immunisation records",
-      "detail": "Upload online"
+      "item": "Catatan imunisasi",
+      "detail": "Unggah online"
      },
      {
-      "item": "Recent school/nursery report",
-      "detail": "At least 2 years if applicable; overseas reports attested by MOE/MOFA/UAE Embassy"
+      "item": "Rapor sekolah/PAUD terakhir",
+      "detail": "Minimal 2 tahun bila ada; rapor dari luar UEA dilegalisasi MOE/MOFA/Kedutaan UEA"
      },
      {
-      "item": "Transfer Certificate (if applicable)",
-      "detail": "Overseas: attested by District Education Officer, MOFA in home country, UAE Embassy there, MOFA Abu Dhabi"
+      "item": "Surat pindah / Transfer Certificate (bila ada)",
+      "detail": "Dari luar UEA: dilegalisasi Dinas Pendidikan setempat, Kementerian Luar Negeri negara asal, Kedutaan UEA di negara itu, MOFA Abu Dhabi"
      },
      {
-      "item": "Birth certificate",
-      "detail": "Attested (MOE/MOFA/UAE Embassy) if issued overseas"
+      "item": "Akta kelahiran",
+      "detail": "Dilegalisasi (MOE/MOFA/Kedutaan UEA) bila terbit di luar UEA"
      },
      {
-      "item": "Learning-support documents",
-      "detail": "If any"
+      "item": "Dokumen pendampingan belajar",
+      "detail": "Bila ada"
      }
     ],
     "steps": [
-     "1. Open Enrol Online and submit parent details (get enquiry reference by email).",
-     "2. Add applicant details: name, date of birth, academic year, current school; siblings can be added.",
-     "3. Receive email with application number and document list; upload all documents as PDF.",
-     "4. Admissions team invites child for assessment (FS2 observation, Y1-2 literacy/numeracy, Y3-10 CAT4); child goes on waiting list.",
-     "5. Seat offered when available; accept the offer letter and pay 5% registration fee.",
-     "6. Sibling and SEN: referral to Inclusion Support Team possible."
+     "1. Buka Enrol Online dan isi data orang tua (nomor referensi dikirim lewat email).",
+     "2. Isi data anak: nama, tanggal lahir, tahun ajaran, sekolah sekarang; saudara bisa ditambahkan.",
+     "3. Terima email berisi nomor pendaftaran dan daftar dokumen; unggah semua dokumen dalam PDF.",
+     "4. Tim penerimaan mengundang anak untuk penilaian (FS2 observasi, Y1-2 membaca/berhitung, Y3-10 CAT4); anak masuk daftar tunggu.",
+     "5. Kursi ditawarkan bila ada; terima surat penawaran dan bayar biaya pendaftaran 5%.",
+     "6. Saudara dan anak SEN: bisa dirujuk ke Inclusion Support Team."
     ],
-    "deadline": "No application deadline published; rolling, subject to availability.",
-    "wait": "Waiting list used after assessment; no length or position published.",
-    "eal": "Yes: English language learning (ELL) teachers listed in the FS2-Y13 inclusion team.",
-    "sen": "Inclusive school: learning support teachers, SEND classroom support, counsellor, social worker. Entry for students of determination needs medical/psychologist report, meeting with Head of Inclusion, a 3-hour trial in class, and a trained Learner Support Assistant once enrolled (parent-funded not stated); no elevators on campus.",
+    "deadline": "Tidak ada batas waktu pendaftaran; dibuka terus selama ada kursi.",
+    "wait": "Daftar tunggu dipakai setelah penilaian; panjang dan urutannya tidak dipublikasikan.",
+    "eal": "Ada: guru bahasa Inggris untuk pemula (ELL) tercantum di tim inklusi FS2-Y13.",
+    "sen": "Sekolah inklusif: guru pendamping belajar, dukungan SEND di kelas, konselor, pekerja sosial. Masuk untuk anak berkebutuhan khusus perlu laporan dokter/psikolog, pertemuan dengan Head of Inclusion, uji coba 3 jam di kelas, dan pendamping belajar terlatih setelah diterima (tidak disebut apakah dibayar orang tua); tidak ada lift di kampus.",
     "pros": [
      "Uang sekolah termurah dari lima: Grade 1 AED 20.520",
      "Rating ADEK Very Good sejak 2022",
@@ -857,7 +857,7 @@
     "cur": "Inggris (British)",
     "curEn": "British (English National Curriculum, FS1 to Year 13)",
     "adek": "Outstanding",
-    "adekYear": "2025 (ADEK inspection 6-9 Oct 2025; Outstanding sustained since 2023)",
+    "adekYear": "2025 (inspeksi ADEK 6-9 Okt 2025; Outstanding bertahan sejak 2023)",
     "area": "Khalifa City (SW17)",
     "addr": "Plus code CG8W+8VV, Khalifa City SW17, Abu Dhabi, UAE (new campus)",
     "map": "https://www.google.com/maps/search/?api=1&query=24.4159,54.5446",
@@ -871,15 +871,15 @@
      "admissionsUrl": "https://www.yasminabritishacademy.ae/en/admissions-enrolment-process",
      "other": {
       "registrarName": null,
-      "note": "PRE = Parent Relations Executive; the only email on the contact page"
+      "note": "PRE = Parent Relations Executive; satu-satunya email di halaman kontak"
      },
-     "note": "ADEK report lists another school phone, 02 501 4888 (older). No WhatsApp found."
+     "note": "Laporan ADEK mencantumkan nomor sekolah lain, 02 501 4888 (lebih lama). WhatsApp tidak ditemukan."
     },
-    "feesYear": "2026-27 (school fee page default tab; a 2027-28 tab also exists)",
+    "feesYear": "2026-27 (tab awal halaman biaya sekolah; tab 2027-28 juga ada)",
     "next": {
      "same": true,
      "terms": "40/30/30",
-     "note": "2027-2028 tab on the fee page read 2026-12-26 (headless, tab clicked): every year group identical to 2026-2027; terms 40% / 30% / 30% (e.g. Year 2-6 51,180 = 20,472 + 15,354 + 15,354)."
+     "note": "Tab 2027-2028 di halaman biaya dibaca 2026-12-26 (headless, tab diklik): semua kelas sama dengan 2026-2027; term 40% / 30% / 30% (misalnya Year 2-6 51.180 = 20.472 + 15.354 + 15.354)."
     },
     "sibDisc": null,
     "fees": {
@@ -905,78 +905,78 @@
     },
     "other": [
      {
-      "item": "FS1 (Nursery) tuition",
+      "item": "Uang sekolah FS1 (Nursery)",
       "aed": 49740,
-      "note": "Below KG1.",
+      "note": "Di bawah KG1.",
       "source": "https://www.yasminabritishacademy.ae/en/a3-admissions-academy-fees"
      },
      {
-      "item": "Registration fee, new joiner",
+      "item": "Biaya pendaftaran, murid baru",
       "aed": null,
-      "note": "5% of annual tuition (about 2,487 for FS2, 2,559 for Year 2-6), non-refundable, charged on offer acceptance, adjusted against Term 3 invoice. ADEK cap 5%.",
+      "note": "5% uang sekolah setahun (sekitar 2.487 untuk FS2, 2.559 untuk Year 2-6), tidak dikembalikan, ditagih saat menerima penawaran, dipotongkan dari tagihan Term 3. Batas ADEK 5%.",
       "source": "https://www.yasminabritishacademy.ae/en/a3-admissions-academy-fees"
      },
      {
-      "item": "Application / assessment fee",
+      "item": "Biaya formulir / tes masuk",
       "aed": null,
-      "note": "None listed. ADEK Fees Policy 5.2 bars application fees and deposits before enrolment.",
+      "note": "Tidak tercantum. Kebijakan Biaya ADEK 5.2 melarang biaya formulir dan deposit sebelum anak terdaftar.",
       "source": "https://www.adek.gov.ae/-/media/Project/TAMM/ADEK/Policies/School-Policies/Governance-and-Operations/ADEK_S_Fees-Policy_EN.pdf"
      },
      {
-      "item": "Uniform",
+      "item": "Seragam",
       "aed": null,
-      "note": "Billed separately; uniform guide PDF 2026-27 on the Student & Parent Resources page; prices not read.",
+      "note": "Ditagih terpisah; PDF panduan seragam 2026-27 di halaman Student & Parent Resources; harga tidak dibaca.",
       "source": "https://www.yasminabritishacademy.ae/en/student-parent-resources"
      },
      {
-      "item": "Books, food, exam fees, after-school activities",
+      "item": "Buku, makan, biaya ujian, kegiatan sepulang sekolah",
       "aed": null,
-      "note": "Not included in tuition; amounts not published on page.",
+      "note": "Tidak termasuk uang sekolah; jumlahnya tidak dipublikasikan di halaman.",
       "source": "https://www.yasminabritishacademy.ae/en/a3-admissions-academy-fees"
      },
      {
-      "item": "Trips",
+      "item": "Karyawisata",
       "aed": null,
-      "note": "Not stated.",
+      "note": "Tidak disebut.",
       "source": null
      }
     ],
     "bus": {
      "avail": true,
      "aed": 5000,
-     "note": "Aldar group page says Emirates Transport costs AED 5,000/year for a return journey, subject to ADEK approval; school page says fee depends on route, ask transport office. Group figure not school-specific; verify.",
+     "note": "Halaman grup Aldar menyebut Emirates Transport AED 5.000/tahun untuk pulang-pergi, menunggu persetujuan ADEK; halaman sekolah menyebut biaya tergantung rute, tanyakan ke kantor transportasi. Angka grup tidak khusus sekolah ini; pastikan.",
      "src": "https://www.aldaracademies.com/academy-fees/"
     },
-    "sib": "Not published on the fee page. Aldar has a scholarship programme and referral programme pages (not read in detail).",
-    "pay": "3 terms. Year 2-6: T1 20,472; T2 15,354; T3 15,354 (40/30/30). Fee schedule may rise before or during 2026/27 subject to ADEK approval. 'Download Full Fees & Payment Options' PDF on the page.",
+    "sib": "Tidak dipublikasikan di halaman biaya. Aldar punya halaman program beasiswa dan program referensi (tidak dibaca rinci).",
+    "pay": "3 term. Year 2-6: T1 20.472; T2 15.354; T3 15.354 (40/30/30). Biaya bisa naik sebelum atau selama 2026/27 dengan persetujuan ADEK. PDF 'Download Full Fees & Payment Options' ada di halaman.",
     "hours": null,
-    "cal": "2026-27: Term 1 starts Mon 31 Aug 2026; half term 13-17 Oct (students return 19 Oct); Eid Al Etihad 2-4 Dec; Term 1 ends Fri 11 Dec; winter break 14 Dec - 1 Jan. Spring/summer dates were empty on the page. Source https://www.yasminabritishacademy.ae/en/admissions-term-dates",
+    "cal": "2026-27: Term 1 mulai Senin 31 Agu 2026; libur tengah term 13-17 Okt (masuk lagi 19 Okt); Eid Al Etihad 2-4 Des; Term 1 selesai Jumat 11 Des; libur musim dingin 14 Des - 1 Jan. Tanggal term musim semi/panas kosong di halaman. Sumber https://www.yasminabritishacademy.ae/en/admissions-term-dates",
     "req": [
-     "Four steps: enquiry, tour, application, assessment review then offer",
-     "Age-appropriate assessment, review of previous reports, family meeting where appropriate",
-     "Joining mid-year possible subject to availability",
-     "Nursery graduates of Aldar get a guaranteed FS2 place (group FAQ)"
+     "Empat langkah: pertanyaan, tur, pendaftaran, peninjauan penilaian lalu penawaran",
+     "Penilaian sesuai usia, pemeriksaan rapor sebelumnya, pertemuan dengan keluarga bila perlu",
+     "Masuk di tengah tahun bisa bila ada kursi",
+     "Lulusan nursery Aldar dijamin dapat kursi FS2 (FAQ grup)"
     ],
     "docs": [
      {
-      "item": "Passport, Emirates ID, photographs, previous school records, vaccination documents",
-      "detail": "'Typically' per Pearl and group FAQ; the Yasmina page lists no checklist. Use ADEK minimum list."
+      "item": "Paspor, Emirates ID, foto, rapor sekolah sebelumnya, dokumen vaksinasi",
+      "detail": "'Biasanya' menurut FAQ Pearl dan grup; halaman Yasmina tidak memuat daftar dokumen. Pakai daftar minimum ADEK."
      },
      {
-      "item": "Transfer Certificate",
-      "detail": "ADEK: required for Grade 2/Year 3 and above, attested for the country of transfer"
+      "item": "Surat pindah (Transfer Certificate)",
+      "detail": "ADEK: wajib untuk Grade 2/Year 3 ke atas, dilegalisasi sesuai negara asal"
      }
     ],
     "steps": [
-     "1. Submit enquiry online; Parent Relations Executive replies within 2 working days.",
-     "2. Book a tour or meet the senior leadership team.",
-     "3. Submit application; admissions team replies within 2 working days.",
-     "4. Assessment review, then offer; accept offer and pay registration fee to be enrolled."
+     "1. Kirim pertanyaan online; Parent Relations Executive membalas dalam 2 hari kerja.",
+     "2. Pesan tur atau bertemu pimpinan sekolah.",
+     "3. Kirim pendaftaran; tim penerimaan membalas dalam 2 hari kerja.",
+     "4. Hasil penilaian ditinjau, lalu penawaran; terima penawaran dan bayar biaya pendaftaran untuk terdaftar."
     ],
-    "deadline": "None published; rolling admission.",
-    "wait": "Not published.",
-    "eal": "ADEK report: inclusion team gives tailored assistance, especially to students new to English.",
-    "sen": "Learning Support & Inclusion service; ADEK report Oct 2025 lists 181 students of determination and rates identification and support strongly.",
+    "deadline": "Tidak dipublikasikan; pendaftaran dibuka terus.",
+    "wait": "Tidak dipublikasikan.",
+    "eal": "Laporan ADEK: tim inklusi memberi bantuan khusus, terutama untuk murid yang baru belajar bahasa Inggris.",
+    "sen": "Layanan Learning Support & Inclusion; laporan ADEK Okt 2025 mencatat 181 anak berkebutuhan khusus dan menilai identifikasi serta dukungannya kuat.",
     "pros": [
      "Rating ADEK Outstanding (Okt 2025)",
      "Kampus baru di Khalifa City, 7 menit dari pusat Khalifa City",
@@ -1042,7 +1042,7 @@
     "cur": "Amerika",
     "curEn": "American (Massachusetts state standards, Pre-KG to Grade 12)",
     "adek": "Good",
-    "adekYear": "2025 (ADEK inspection 27-30 Jan 2025; Good, unchanged since previous inspection)",
+    "adekYear": "2025 (inspeksi ADEK 27-30 Jan 2025; Good, sama dengan inspeksi sebelumnya)",
     "area": "Yas Island (West Yas, Al Tahaddur St)",
     "addr": "Al Tahaddur St, West Yas, Yas Island, Abu Dhabi; plus code FHVQ+PF9 (YS3 05)",
     "map": "https://www.google.com/maps/search/?api=1&query=24.4945,54.5885",
@@ -1057,13 +1057,13 @@
      "other": {
       "registrarName": null
      },
-     "note": "PRE = Parent Relations Executive, only email on contact page. ADEK report lists school phone 02 813 2111 (older). No WhatsApp found."
+     "note": "PRE = Parent Relations Executive, satu-satunya email di halaman kontak. Laporan ADEK mencantumkan telepon sekolah 02 813 2111 (lebih lama). WhatsApp tidak ditemukan."
     },
-    "feesYear": "2026-27 (school fee page default tab; a 2027-28 tab also exists)",
+    "feesYear": "2026-27 (tab awal halaman biaya sekolah; tab 2027-28 juga ada)",
     "next": {
      "same": true,
      "terms": "40/30/30",
-     "note": "2027-2028 tab read 2026-12-26: identical to 2026-2027 (Grade 1-5 59,330 = 23,732 + 17,799 + 17,799)."
+     "note": "Tab 2027-2028 dibaca 2026-12-26: sama dengan 2026-2027 (Grade 1-5 59.330 = 23.732 + 17.799 + 17.799)."
     },
     "sibDisc": null,
     "fees": {
@@ -1089,72 +1089,72 @@
     },
     "other": [
      {
-      "item": "Pre-KG tuition (age 3)",
+      "item": "Uang sekolah Pre-KG (usia 3)",
       "aed": 57090,
-      "note": "Below KG1.",
+      "note": "Di bawah KG1.",
       "source": "https://www.yasamericanacademy.ae/en/a3-admissions-academy-fees"
      },
      {
-      "item": "Registration fee, new joiner and re-registration",
+      "item": "Biaya pendaftaran, murid baru dan daftar ulang",
       "aed": null,
-      "note": "5% of annual tuition (about 2,855 for KG, 2,967 for Grade 1-5), charged on offer acceptance, adjusted against final term tuition per ADEK.",
+      "note": "5% uang sekolah setahun (sekitar 2.855 untuk KG, 2.967 untuk Grade 1-5), ditagih saat menerima penawaran, dipotongkan dari uang sekolah term terakhir sesuai ADEK.",
       "source": "https://www.yasamericanacademy.ae/en/a3-admissions-academy-fees"
      },
      {
-      "item": "Application / assessment fee",
+      "item": "Biaya formulir / tes masuk",
       "aed": null,
-      "note": "None listed. ADEK Fees Policy 5.2 bars application fees and deposits before enrolment.",
+      "note": "Tidak tercantum. Kebijakan Biaya ADEK 5.2 melarang biaya formulir dan deposit sebelum anak terdaftar.",
       "source": "https://www.adek.gov.ae/-/media/Project/TAMM/ADEK/Policies/School-Policies/Governance-and-Operations/ADEK_S_Fees-Policy_EN.pdf"
      },
      {
-      "item": "Uniform",
+      "item": "Seragam",
       "aed": null,
-      "note": "Online or Magrudy, Al Forsan Mall, Khalifa City; uniform PDF on resources page; prices not read.",
+      "note": "Online atau Magrudy, Al Forsan Mall, Khalifa City; PDF seragam di halaman resources; harga tidak dibaca.",
       "source": "https://www.yasamericanacademy.ae/en/a3-admissions-academy-fees"
      },
      {
-      "item": "Books, food, exams, after-school activities",
+      "item": "Buku, makan, ujian, kegiatan sepulang sekolah",
       "aed": null,
-      "note": "Not included in tuition; amounts not published.",
+      "note": "Tidak termasuk uang sekolah; jumlahnya tidak dipublikasikan.",
       "source": "https://www.yasamericanacademy.ae/en/a3-admissions-academy-fees"
      },
      {
-      "item": "Trips",
+      "item": "Karyawisata",
       "aed": null,
-      "note": "Not stated.",
+      "note": "Tidak disebut.",
       "source": null
      }
     ],
     "bus": {
      "avail": true,
      "aed": 5000,
-     "note": "Aldar group page: Emirates Transport AED 5,000/year return, subject to ADEK approval; school page: fee depends on route, contact transport office. Group figure not school-specific.",
+     "note": "Halaman grup Aldar: Emirates Transport AED 5.000/tahun pulang-pergi, menunggu persetujuan ADEK; halaman sekolah: biaya tergantung rute, hubungi kantor transportasi. Angka grup tidak khusus sekolah ini.",
      "src": "https://www.aldaracademies.com/academy-fees/"
     },
-    "sib": "Not published on the fee page.",
-    "pay": "3 terms. Grade 1-5: T1 23,732; T2 17,799; T3 17,799 (40/30/30). Fees may rise subject to ADEK approval.",
+    "sib": "Tidak dipublikasikan di halaman biaya.",
+    "pay": "3 term. Grade 1-5: T1 23.732; T2 17.799; T3 17.799 (40/30/30). Biaya bisa naik dengan persetujuan ADEK.",
     "hours": null,
-    "cal": "2026-27: first day Mon 31 Aug 2026; half term shown as 13-17 Sep on the page (looks like a typo for Oct; confirm); students return 19 Oct; Eid Al Etihad 2-4 Dec; Term 1 ends Fri 11 Dec; winter break 14 Dec - 1 Jan. Source https://www.yasamericanacademy.ae/en/admissions-term-dates",
+    "cal": "2026-27: hari pertama Senin 31 Agu 2026; libur tengah term tertulis 13-17 Sep di halaman (tampaknya salah ketik untuk Okt; pastikan); masuk lagi 19 Okt; Eid Al Etihad 2-4 Des; Term 1 selesai Jumat 11 Des; libur musim dingin 14 Des - 1 Jan. Sumber https://www.yasamericanacademy.ae/en/admissions-term-dates",
     "req": [
-     "Same four-step Aldar process: enquiry, tour, application, assessment review",
-     "School FAQ says Pre-KG starts at age 3 by 31 Aug of the academic year (older rule); see ageRule for the 31 Dec change from 2026-27"
+     "Empat langkah Aldar yang sama: pertanyaan, tur, pendaftaran, peninjauan penilaian",
+     "FAQ sekolah menulis Pre-KG mulai usia 3 per 31 Agu tahun ajaran (aturan lama); mulai 2026-27 batasnya 31 Des (lihat aturan usia di atas)"
     ],
     "docs": [
      {
-      "item": "No checklist on the school page",
-      "detail": "Use ADEK minimum list: birth certificate, passport, Emirates ID, parents' passports and residency, DoH medical records, Transfer Certificate from Grade 2"
+      "item": "Tidak ada daftar dokumen di halaman sekolah",
+      "detail": "Pakai daftar minimum ADEK: akta kelahiran, paspor, Emirates ID, paspor dan izin tinggal orang tua, catatan kesehatan DoH, surat pindah mulai Grade 2"
      }
     ],
     "steps": [
-     "1. Enquiry online; reply within 2 working days.",
-     "2. Book a tour.",
-     "3. Submit application; reply within 2 working days.",
-     "4. Assessment review, offer, accept and pay registration fee."
+     "1. Kirim pertanyaan online; dibalas dalam 2 hari kerja.",
+     "2. Pesan tur.",
+     "3. Kirim pendaftaran; dibalas dalam 2 hari kerja.",
+     "4. Hasil penilaian ditinjau, penawaran, terima dan bayar biaya pendaftaran."
     ],
-    "deadline": "None published.",
-    "wait": "Not published.",
-    "eal": "Not specifically stated on pages read; ADEK Jan 2025 report not searched for EAL detail.",
-    "sen": "School states inclusion for every student; ADEK Jan 2025 report lists 97 students of determination. No dedicated page read.",
+    "deadline": "Tidak dipublikasikan.",
+    "wait": "Tidak dipublikasikan.",
+    "eal": "Tidak disebut khusus di halaman yang dibaca; laporan ADEK Jan 2025 belum diperiksa untuk rincian EAL.",
+    "sen": "Sekolah menyatakan inklusi untuk semua murid; laporan ADEK Jan 2025 mencatat 97 anak berkebutuhan khusus. Halaman khusus tidak dibaca.",
     "pros": [
      "Di Yas Island, dekat Al Reef dan Yas",
      "Bus sekolah tersedia (Aldar)"
@@ -1218,7 +1218,7 @@
     "cur": "Inggris (British, FS1 sampai Year 6 saja)",
     "curEn": "British (English National Curriculum, FS1 to Year 6 primary only)",
     "adek": "Very Good",
-    "adekYear": "Not stated on school site; ADEK report link not located (the site shows 'Very Good - Rated by ADEK'; IQM inclusion award visit Nov 2025)",
+    "adekYear": "Tahun tidak disebut di situs sekolah; tautan laporan ADEK tidak ditemukan (situs menampilkan 'Very Good - Rated by ADEK'; kunjungan penghargaan inklusi IQM Nov 2025)",
     "area": "Al Danah (Muroor Road, Zone 1) - central, near Al Muroor / Al Nahyan",
     "addr": "Muroor Road, Al Danah (Zone 1), E18 02, Abu Dhabi, UAE",
     "map": "https://www.google.com/maps/search/?api=1&query=24.4753,54.3757",
@@ -1232,15 +1232,15 @@
      "admissionsUrl": "https://www.pearlbritishacademy.ae/en/admissions-enrolment-process",
      "other": {
       "registrarName": null,
-      "note": "Contact page names the Parent Relations Executive role, no person"
+      "note": "Halaman kontak menyebut jabatan Parent Relations Executive, tanpa nama orang"
      },
-     "note": "No WhatsApp found."
+     "note": "WhatsApp tidak ditemukan."
     },
-    "feesYear": "2026-27 (school fee page; a 2027-28 tab also exists)",
+    "feesYear": "2026-27 (halaman biaya sekolah; tab 2027-28 juga ada)",
     "next": {
      "same": true,
      "terms": "40/30/30",
-     "note": "2027-2028 tab read 2026-12-26: identical to 2026-2027 (FS2-Year 6 46,030 = 18,412 + 13,809 + 13,809)."
+     "note": "Tab 2027-2028 dibaca 2026-12-26: sama dengan 2026-2027 (FS2-Year 6 46.030 = 18.412 + 13.809 + 13.809)."
     },
     "sibDisc": null,
     "fees": {
@@ -1266,73 +1266,73 @@
     },
     "other": [
      {
-      "item": "FS1 tuition (age 3)",
+      "item": "Uang sekolah FS1 (usia 3)",
       "aed": 44480,
-      "note": "Below KG1.",
+      "note": "Di bawah KG1.",
       "source": "https://www.pearlbritishacademy.ae/en/a3-admissions-academy-fees"
      },
      {
-      "item": "Registration fee, new joiner",
+      "item": "Biaya pendaftaran, murid baru",
       "aed": null,
-      "note": "5% of annual tuition (about 2,302), on offer acceptance, adjusted against Term 3 invoice.",
+      "note": "5% uang sekolah setahun (sekitar 2.302), saat menerima penawaran, dipotongkan dari tagihan Term 3.",
       "source": "https://www.pearlbritishacademy.ae/en/a3-admissions-academy-fees"
      },
      {
-      "item": "Re-registration fee",
+      "item": "Biaya daftar ulang",
       "aed": null,
-      "note": "5% of annual tuition, adjustable against final term fee.",
+      "note": "5% uang sekolah setahun, dipotongkan dari biaya term terakhir.",
       "source": "https://www.pearlbritishacademy.ae/en/a3-admissions-academy-fees"
      },
      {
-      "item": "Application / assessment fee",
+      "item": "Biaya formulir / tes masuk",
       "aed": null,
-      "note": "None listed. ADEK Fees Policy 5.2 bars application fees and deposits before enrolment.",
+      "note": "Tidak tercantum. Kebijakan Biaya ADEK 5.2 melarang biaya formulir dan deposit sebelum anak terdaftar.",
       "source": "https://www.adek.gov.ae/-/media/Project/TAMM/ADEK/Policies/School-Policies/Governance-and-Operations/ADEK_S_Fees-Policy_EN.pdf"
      },
      {
-      "item": "Uniform",
+      "item": "Seragam",
       "aed": null,
-      "note": "Online or Magrudy, Al Wahda Mall; prices not read.",
+      "note": "Online atau Magrudy, Al Wahda Mall; harga tidak dibaca.",
       "source": "https://www.pearlbritishacademy.ae/en/a3-admissions-academy-fees"
      },
      {
-      "item": "Books, food, transport, exams, activities",
+      "item": "Buku, makan, bus, ujian, kegiatan",
       "aed": null,
-      "note": "Not included in tuition; amounts not published.",
+      "note": "Tidak termasuk uang sekolah; jumlahnya tidak dipublikasikan.",
       "source": "https://www.pearlbritishacademy.ae/en/a3-admissions-academy-fees"
      }
     ],
     "bus": {
      "avail": true,
      "aed": 5000,
-     "note": "School FAQ: transport 'in the city of Abu Dhabi only'; fee depends on route (contact school). Aldar group page: AED 5,000/year return (group figure).",
+     "note": "FAQ sekolah: bus 'hanya di dalam kota Abu Dhabi'; biaya tergantung rute (hubungi sekolah). Halaman grup Aldar: AED 5.000/tahun pulang-pergi (angka grup).",
      "src": "https://www.pearlbritishacademy.ae/en/admissions-enrolment-process"
     },
-    "sib": "Not published on the fee page.",
-    "pay": "3 terms. Year 1-6: T1 18,412; T2 13,809; T3 13,809 (40/30/30). Increase possible before 2027-28 subject to ADEK approval.",
+    "sib": "Tidak dipublikasikan di halaman biaya.",
+    "pay": "3 term. Year 1-6: T1 18.412; T2 13.809; T3 13.809 (40/30/30). Biaya bisa naik sebelum 2027-28 dengan persetujuan ADEK.",
     "hours": null,
-    "cal": "2026-27: first day Mon 31 Aug 2026; half term 12-16 Oct (students return 19 Oct); Eid Al Etihad 2-4 Dec; Term 1 ends Fri 11 Dec; winter break 14 Dec - 3 Jan. Source https://www.pearlbritishacademy.ae/en/admissions-term-dates",
+    "cal": "2026-27: hari pertama Senin 31 Agu 2026; libur tengah term 12-16 Okt (masuk lagi 19 Okt); Eid Al Etihad 2-4 Des; Term 1 selesai Jumat 11 Des; libur musim dingin 14 Des - 3 Jan. Sumber https://www.pearlbritishacademy.ae/en/admissions-term-dates",
     "req": [
-     "Four-step Aldar process",
-     "FS1 age rule: child turns 3 between 1 Jan and 31 Dec of the academic year (school FAQ, 2026-27 rule)",
-     "Placement may involve assessment and professional recommendation"
+     "Proses Aldar empat langkah",
+     "Aturan usia FS1: anak berusia 3 tahun antara 1 Jan dan 31 Des tahun ajaran itu (FAQ sekolah, aturan 2026-27)",
+     "Penempatan bisa melalui penilaian dan rekomendasi tenaga ahli"
     ],
     "docs": [
      {
-      "item": "Passport, Emirates ID, photographs, previous school records, vaccination documents",
-      "detail": "'Typically' per school FAQ"
+      "item": "Paspor, Emirates ID, foto, rapor sekolah sebelumnya, dokumen vaksinasi",
+      "detail": "'Biasanya', menurut FAQ sekolah"
      }
     ],
     "steps": [
-     "1. Enquiry online; reply within 2 working days.",
-     "2. Book a tour or meeting with the senior leadership team.",
-     "3. Submit application; reply within 2 working days.",
-     "4. Assessment review, offer, accept and pay registration fee."
+     "1. Kirim pertanyaan online; dibalas dalam 2 hari kerja.",
+     "2. Pesan tur atau pertemuan dengan pimpinan sekolah.",
+     "3. Kirim pendaftaran; dibalas dalam 2 hari kerja.",
+     "4. Hasil penilaian ditinjau, penawaran, terima dan bayar biaya pendaftaran."
     ],
-    "deadline": "None published.",
-    "wait": "Not published.",
-    "eal": "Not stated on pages read.",
-    "sen": "IQM Inclusive School Award visit 17-18 Nov 2025 describes an Inclusion Hub, sensory room, intervention rooms, speech and language therapy input and Makaton signing (report PDF on school site).",
+    "deadline": "Tidak dipublikasikan.",
+    "wait": "Tidak dipublikasikan.",
+    "eal": "Tidak disebut di halaman yang dibaca.",
+    "sen": "Kunjungan IQM Inclusive School Award 17-18 Nov 2025 mencatat Inclusion Hub, ruang sensori, ruang intervensi, terapi wicara dan bahasa isyarat Makaton (PDF laporan di situs sekolah).",
     "pros": [
      "Satu harga AED 46.030 dari FS2 sampai Year 6",
      "Dekat Al Nahyan (3 menit) dan Al Muroor (8 menit), daerah sewa termurah",
@@ -1396,7 +1396,7 @@
     "cur": "IB (International Baccalaureate)",
     "curEn": "IB (PYP, MYP, DP, CP), IGCSE inside MYP, 'IB continuum within a British academic framework'",
     "adek": "Very Good",
-    "adekYear": "Year not stated (homepage banner 'Rated Very Good by ADEK'; inspection reports page not parsed)",
+    "adekYear": "Tahun tidak disebut (banner beranda 'Rated Very Good by ADEK'; halaman laporan inspeksi tidak terbaca)",
     "area": "Al Reem Island (Najmat)",
     "addr": "Najmat, Al Reem Island, Abu Dhabi, United Arab Emirates",
     "map": "https://maps.app.goo.gl/xPvqXg6edUaBMR4u6",
@@ -1411,15 +1411,15 @@
      "other": {
       "financeEmail": "finance_waa@gemsedu.com",
       "registrarName": null,
-      "note": "Process page says the school register contacts you after review; no named person"
+      "note": "Halaman proses menyebut bagian pendaftaran sekolah akan menghubungi setelah peninjauan; tanpa nama orang"
      },
-     "note": "No WhatsApp found."
+     "note": "WhatsApp tidak ditemukan."
     },
-    "feesYear": "Latest published: table labelled 'ADEK Approved Tuition Fees 2025-26' under the heading 'Our 2026/27 Fee Structure' (labels conflict)",
+    "feesYear": "Terbitan terakhir: tabel berlabel 'ADEK Approved Tuition Fees 2025-26' di bawah judul 'Our 2026/27 Fee Structure' (labelnya bertentangan)",
     "next": {
      "same": null,
      "terms": null,
-     "note": "No 2027-28 fees on the tuition page (read 2026-12-26)."
+     "note": "Belum ada biaya 2027-28 di halaman uang sekolah (dibaca 2026-12-26)."
     },
     "sibDisc": {
      "nth": 3,
@@ -1448,87 +1448,87 @@
     },
     "other": [
      {
-      "item": "FS1 tuition (age 3)",
+      "item": "Uang sekolah FS1 (usia 3)",
       "aed": 55420,
-      "note": "Below KG1.",
+      "note": "Di bawah KG1.",
       "source": "https://www.gemsworldacademy-abudhabi.com/en/tuition-fees"
      },
      {
-      "item": "Registration fee, new admission",
+      "item": "Biaya pendaftaran, murid baru",
       "aed": null,
-      "note": "5% of annual tuition (about 2,977 for FS2, 3,284 for Year 2-6), non-refundable, adjusted against first term fee.",
+      "note": "5% uang sekolah setahun (sekitar 2.977 untuk FS2, 3.284 untuk Year 2-6), tidak dikembalikan, dipotongkan dari biaya term pertama.",
       "source": "https://www.gemsworldacademy-abudhabi.com/en/tuition-fees"
      },
      {
-      "item": "Re-enrolment fee",
+      "item": "Biaya daftar ulang",
       "aed": null,
-      "note": "Non-refundable, adjustable against first term fees; amount not stated.",
+      "note": "Tidak dikembalikan, dipotongkan dari biaya term pertama; jumlahnya tidak disebut.",
       "source": "https://www.gemsworldacademy-abudhabi.com/en/tuition-fees"
      },
      {
-      "item": "Included in tuition",
+      "item": "Sudah termasuk uang sekolah",
       "aed": null,
-      "note": "Textbooks, supplementary books, materials. Not included: uniform, lunch, transport.",
+      "note": "Buku pelajaran, buku tambahan, bahan belajar. Tidak termasuk: seragam, makan siang, bus.",
       "source": "https://www.gemsworldacademy-abudhabi.com/en/tuition-fees"
      },
      {
-      "item": "Application / assessment fee",
+      "item": "Biaya formulir / tes masuk",
       "aed": null,
-      "note": "None listed. ADEK Fees Policy 5.2 bars application fees and deposits before enrolment.",
+      "note": "Tidak tercantum. Kebijakan Biaya ADEK 5.2 melarang biaya formulir dan deposit sebelum anak terdaftar.",
       "source": "https://www.adek.gov.ae/-/media/Project/TAMM/ADEK/Policies/School-Policies/Governance-and-Operations/ADEK_S_Fees-Policy_EN.pdf"
      }
     ],
     "bus": {
      "avail": true,
      "aed": null,
-     "note": "STS Group runs buses on a fee-for-service basis; contact the Administration Officer. School names the areas it serves: Al Reem, Al Khalidiya, Corniche, Tourist Club, Al Markaziyah, Al Bateen, Saadiyat, Airport Road, Al Nahyan Camp, Muroor, Al Raha Beach (not Khalifa City, Yas, Al Reef).",
+     "note": "STS Group menjalankan bus dengan biaya per layanan; hubungi Administration Officer. Sekolah menyebut daerah yang dilayani: Al Reem, Al Khalidiya, Corniche, Tourist Club, Al Markaziyah, Al Bateen, Saadiyat, Airport Road, Al Nahyan Camp, Muroor, Al Raha Beach (bukan Khalifa City, Yas, Al Reef).",
      "src": "https://www.gemsworldacademy-abudhabi.com/en/our-location"
     },
-    "sib": "3rd child: 10% tuition concession (AY26-27), per school page.",
-    "pay": "Annual or 3 terms. Year 2-6: T1 26,272; T2 19,704; T3 19,704 (40/30/30). First term due on or before the first day of the year. FAB GEMS card: up to 3% off if annual in advance.",
+    "sib": "Anak ke-3: potongan 10% uang sekolah (tahun ajaran 2026-27), menurut halaman sekolah.",
+    "pay": "Setahun atau 3 term. Year 2-6: T1 26.272; T2 19.704; T3 19.704 (40/30/30). Term pertama dibayar paling lambat hari pertama tahun ajaran. Kartu FAB GEMS: potongan sampai 3% bila dibayar setahun di muka.",
     "hours": null,
-    "cal": "2026-27 ADEK calendar (185 teaching days) is a PDF linked from the Academic Calendar page; it is an image scan and could not be read, so term start date is not confirmed here.",
+    "cal": "Kalender ADEK 2026-27 (185 hari belajar) berupa PDF di halaman Academic Calendar; isinya hasil pindai gambar dan tidak bisa dibaca, jadi tanggal mulai term belum terkonfirmasi di sini.",
     "req": [
-     "FS1-Year 1 applicants must be toilet independent",
-     "Year 2 and up: recent report card to confirm next grade",
-     "Seat offered when available after document review"
+     "Pendaftar FS1-Year 1 harus sudah bisa ke toilet sendiri",
+     "Year 2 ke atas: rapor terakhir untuk memastikan kelas berikutnya",
+     "Kursi ditawarkan bila ada, setelah dokumen diperiksa"
     ],
     "docs": [
      {
-      "item": "Passport-size photo",
-      "detail": "Upload"
+      "item": "Pas foto ukuran paspor",
+      "detail": "Unggah"
      },
      {
-      "item": "Applicant passport",
-      "detail": "Upload"
+      "item": "Paspor anak",
+      "detail": "Unggah"
      },
      {
-      "item": "Recent school or nursery report in English",
-      "detail": "Upload"
+      "item": "Rapor sekolah atau PAUD terakhir dalam bahasa Inggris",
+      "detail": "Unggah"
      },
      {
-      "item": "Birth certificate in English",
-      "detail": "Upload"
+      "item": "Akta kelahiran dalam bahasa Inggris",
+      "detail": "Unggah"
      },
      {
-      "item": "Immunisation record in English",
-      "detail": "Upload"
+      "item": "Catatan imunisasi dalam bahasa Inggris",
+      "detail": "Unggah"
      },
      {
-      "item": "Special education document",
-      "detail": "If applicable"
+      "item": "Dokumen pendidikan khusus",
+      "detail": "Bila ada"
      }
     ],
     "steps": [
-     "1. Create online application (or call 02 659 5959).",
-     "2. Complete the learner profile from the automated email and upload documents.",
-     "3. Register reviews the file; offer letter sent when a seat exists.",
-     "4. Accept offer and pay 5% registration fee to confirm the seat."
+     "1. Buat pendaftaran online (atau telepon 02 659 5959).",
+     "2. Lengkapi profil anak dari email otomatis dan unggah dokumen.",
+     "3. Bagian pendaftaran memeriksa berkas; surat penawaran dikirim bila ada kursi.",
+     "4. Terima penawaran dan bayar biaya pendaftaran 5% untuk mengunci kursi."
     ],
-    "deadline": "None published; apply early.",
-    "wait": "School says places are 'greatly sought-after'; no list size published.",
-    "eal": "Not retrieved from the school site.",
-    "sen": "Special education document accepted at application; no inclusion page read.",
+    "deadline": "Tidak dipublikasikan; daftar lebih awal.",
+    "wait": "Sekolah menyebut kursinya 'sangat diminati'; panjang daftar tunggu tidak dipublikasikan.",
+    "eal": "Tidak didapat dari situs sekolah.",
+    "sen": "Dokumen pendidikan khusus diterima saat mendaftar; halaman inklusi tidak dibaca.",
     "pros": [
      "Kurikulum IB",
      "Dekat Reem, Al Nahyan (8 menit), Al Muroor (12 menit)",

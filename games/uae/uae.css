@@ -295,7 +295,7 @@ a { color: var(--u-act); }
 .u-tip { display: inline-grid; place-items: center; width: 44px; height: 44px; margin: -12px -8px -12px 0; padding: 0; border: 0; background: none; color: var(--u-act); cursor: pointer; vertical-align: middle; border-radius: 999px; }
 .u-tip .u-icon { width: 20px; height: 20px; }
 .u-tip:focus-visible { outline: 3px solid var(--u-focus); outline-offset: -6px; }
-.u-tipbox { position: fixed; inset: auto 12px 12px; margin: 0 auto; max-width: 520px; padding: 18px; border: 1px solid var(--u-line); border-radius: var(--u-r); background: var(--u-surface); color: var(--u-ink); box-shadow: 0 12px 32px rgb(0 0 0 / .18); }
+.u-tipbox { position: fixed; inset: auto 12px 12px; margin: 0 auto; max-width: 520px; padding: 18px; max-height: calc(100dvh - 24px); overflow-y: auto; overscroll-behavior: contain; border: 1px solid var(--u-line); border-radius: var(--u-r); background: var(--u-surface); color: var(--u-ink); box-shadow: 0 12px 32px rgb(0 0 0 / .18); }
 .u-tipbox:not(:popover-open):not(.show) { display: none; }
 .u-tipbox strong { display: block; font-size: 18px; margin-bottom: 6px; }
 .u-tipbox p { margin: 0 0 12px; line-height: 1.5; }
@@ -598,7 +598,7 @@ details.u-rl-part > .u-progress { display: block; margin-bottom: 10px; }
 .u-has-tabs .u-toast { bottom: calc(132px + env(safe-area-inset-bottom)); }
 .u-has-tabs .u-qnav { bottom: calc(57px + env(safe-area-inset-bottom)); padding-bottom: 10px; }
 .u-has-tabs .u-tr-undo { bottom: calc(69px + env(safe-area-inset-bottom)); }
-.u-has-tabs .u-tipbox { bottom: calc(69px + env(safe-area-inset-bottom)); z-index: 7; }
+.u-has-tabs .u-tipbox { bottom: calc(69px + env(safe-area-inset-bottom)); max-height: calc(100dvh - 81px - env(safe-area-inset-bottom)); z-index: 7; }
 .u-gobar { position: fixed; left: 0; right: 0; bottom: calc(57px + env(safe-area-inset-bottom)); z-index: 6; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 16px; background: var(--u-surface); border-top: 1px solid var(--u-line); }
 .u-gobar[hidden] { display: none; }
 .u-gobar-t { font-size: 15px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -610,6 +610,7 @@ details.u-rl-part > .u-progress { display: block; margin-bottom: 10px; }
   .u-gobar { bottom: calc(49px + env(safe-area-inset-bottom)); padding: 2px 16px; }
   .u-has-tabs .u-qnav { bottom: calc(49px + env(safe-area-inset-bottom)); }
   .u-has-tabs .u-tr-undo, .u-has-tabs .u-tipbox { bottom: calc(57px + env(safe-area-inset-bottom)); }
+  .u-has-tabs .u-tipbox { max-height: calc(100dvh - 69px - env(safe-area-inset-bottom)); }
 }
 #kp-who { margin-bottom: 12px; }
 /* PRD-59 8.26 E: on a phone the Koper group map and the filter chips are one row each that scrolls sideways */

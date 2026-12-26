@@ -88,6 +88,32 @@ Rancangan awal di bawah ditulis sebelum riset selesai. Keputusan implementasi:
 7. **Golden Chance tetap.** Sumber resmi (YDA, TAMM) menyatakan kelayakan diputuskan sistem saat traffic file dibuka.
    Daftar negara dari situs komersial saling bertentangan, jadi tidak dipakai.
 
+## 0C. Putaran 3 (v66.32, 2026-12-27)
+
+1. **Tooltip panjang terbaca di layar kecil.** `.u-tipbox` menempel ke bawah layar tanpa batas tinggi. Tooltip
+   "Aturan usia masuk" setinggi 786 px pada layar 320x640, jadi judulnya hilang 215 px di atas layar dan tidak bisa
+   digulir. Hal yang sama terjadi pada landscape 844x390. Sekarang `max-height` mengikuti tinggi layar dikurangi jarak
+   tepi dan tab bar, dan isinya bergulir di dalam kotak. Perbaikan di `uae.css`, berlaku untuk semua halaman UAE.
+2. **Halaman Sekolah Anak berbahasa Indonesia.** 216 teks riset (langkah pendaftaran, checklist dokumen,
+   syarat, biaya lain, cara bayar, kalender, EAL/SEN, pertanyaan terbuka, dua tooltip putaran 2) masih berbahasa
+   Inggris dan ditandai `lang="en"`. Sekarang diterjemahkan lewat peta `id_map.py` di generator data. Angka memakai
+   pemisah ribuan titik. Email, telepon, URL, dan nama resmi tidak diubah. Generator gagal bila ada kunci peta yang
+   tidak lagi cocok dengan sumber, jadi perubahan teks sumber tidak bisa diam-diam kembali ke bahasa Inggris. Yang
+   tetap seperti di situs sekolah (dengan `lang="en"`) hanya nama kurikulum dan alamat.
+3. **Gate.** `qa-prd106-reloc` ditambah:
+   - R11: semua tooltip (105) menampilkan judul dan tombol Tutup di dalam layar pada 320x640 dan 844x390.
+   - R12: tidak ada kalimat Inggris di teks halaman, tooltip, atau lima lembar detail sekolah.
+
+   Keduanya merah pada kode lama: R11 dua halaman gagal, R12 17 temuan tooltip. R12 versi pertama melewatkan lembar
+   detail karena mengecualikan `lang="en"`; pengecualian itu kini hanya berlaku untuk kurikulum dan alamat.
+4. **Riset yang tidak mengubah aplikasi.**
+   - Sekolah Indonesia di Abu Dhabi: tidak ditemukan di Wikipedia (13 sekolah, tanpa UEA) maupun di hasil pencarian
+     yang bisa dibuka. Klaim "SIAD" dari ringkasan pencarian tidak punya sumber. Tetap: tanyakan KBRI.
+   - Bahasa Arab dan Pendidikan Islam: laporan inspeksi ADEK Yasmina dan Yas American menilai kedua pelajaran itu.
+     Dokumen aturan wajib dan pengecualiannya tidak bisa dibuka (ADEK 302, u.ae 404). Teks checklist menyebut ini.
+   - Navigasi keyboard (urutan Tab lengkap, cincin fokus di semua kontrol), lembar detail (`<dialog>` modal), dan
+     layar 320/360 px tanpa geser samping sudah benar; tidak diubah.
+
 ## 1. Tujuan dan batas
 
 ### 1.1 Tujuan

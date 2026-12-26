@@ -44,7 +44,7 @@
     html += row('Biaya 2027-28', function (s) { return td(s.next.same ? 'Sudah terbit, sama dengan 2026-27' : '<span class="rx-far">Belum terbit</span>') },
       tip('Biaya 2027-28', D.feeTerms.text, D.feeTerms.source))
     html += row('Kurikulum', function (s) { return td(esc(s.cur)) })
-    html += row('Rating ADEK', function (s) { return td('<span class="rx-big">' + esc(s.adek) + '</span><span class="rx-sub" lang="en">' + esc(s.adekYear) + '</span>') },
+    html += row('Rating ADEK', function (s) { return td('<span class="rx-big">' + esc(s.adek) + '</span><span class="rx-sub">' + esc(s.adekYear) + '</span>') },
       tip('Rating ADEK (Irtiqaa)', 'Hasil inspeksi sekolah oleh ADEK, otoritas pendidikan Abu Dhabi. Urutan: Outstanding, Very Good, Good, Acceptable, Weak.', ['https://www.adek.gov.ae/en/Education-System/Private-Schools']))
     html += row('Kelas termuda dan tertua', function (s) {
       var have = GR.filter(function (g) { return s.fees[g] != null })
@@ -66,41 +66,41 @@
   }
 
   function drawStatic() {
-    $('proc').innerHTML = D.process.map(function (p) { return '<li><b>' + esc(p.step) + '</b>. <span lang="en">' + esc(p.detail) + '</span> ' + tip(p.step, p.detail, String(p.source).split(' ; ')) + '</li>' }).join('')
+    $('proc').innerHTML = D.process.map(function (p) { return '<li><b>' + esc(p.step) + '</b>. <span>' + esc(p.detail) + '</span> ' + tip(p.step, p.detail, String(p.source).split(' ; ')) + '</li>' }).join('')
     $('common').innerHTML = D.common.map(function (c, i) {
       var on = !!S.schoolCheck['common:' + i]
-      return '<li><label><input type="checkbox" data-ck="common:' + i + '"' + (on ? ' checked' : '') + '><span><b lang="en">' + esc(c.item) + '</b><span class="rx-d" lang="en">' + esc(c.detail) + '</span></span>' + tip(c.item, c.detail, String(c.source).split(' ; ')) + '</label></li>'
+      return '<li><label><input type="checkbox" data-ck="common:' + i + '"' + (on ? ' checked' : '') + '><span><b>' + esc(c.item) + '</b><span class="rx-d">' + esc(c.detail) + '</span></span>' + tip(c.item, c.detail, String(c.source).split(' ; ')) + '</label></li>'
     }).join('')
-    $('open').innerHTML = D.open.map(function (q) { return '<li lang="en">' + esc(q) + '</li>' }).join('')
-    $('also').innerHTML = D.also.map(function (a) { return '<li><b>' + esc(a.name) + '</b>. <span lang="en">' + esc(a.why) + '</span></li>' }).join('')
+    $('open').innerHTML = D.open.map(function (q) { return '<li>' + esc(q) + '</li>' }).join('')
+    $('also').innerHTML = D.also.map(function (a) { return '<li><b>' + esc(a.name) + '</b>. <span>' + esc(a.why) + '</span></li>' }).join('')
   }
 
   // ---------- detail sheet ----------
-  function list(a) { return '<ul class="rx-facts">' + a.map(function (x) { return '<li lang="en">' + esc(typeof x === 'string' ? x : x.item + (x.detail ? ': ' + x.detail : '') + (x.note ? ': ' + x.note : '')) + '</li>' }).join('') + '</ul>' }
+  function list(a) { return '<ul class="rx-facts">' + a.map(function (x) { return '<li>' + esc(typeof x === 'string' ? x : x.item + (x.detail ? ': ' + x.detail : '') + (x.note ? ': ' + x.note : '')) + '</li>' }).join('') + '</ul>' }
   function detail(id) {
     var s = R.school(id), c = s.c, ck = function (k) { return S.schoolCheck[s.id + ':' + k] }
     $('sheet-h').textContent = s.name
     var docsDone = s.docs.filter(function (d, i) { return ck('d' + i) }).length
     $('sheet-b').innerHTML =
-      '<p class="rx-note">Teks bertanda bahasa Inggris dikutip dari situs sekolah agar tidak salah arti.</p>' +
+      '<p class="rx-note">Nama kurikulum dan alamat ditulis seperti di situs sekolah; teks lain diterjemahkan dari situs sekolah dan ADEK.</p>' +
       '<div class="rx-contact"><a href="mailto:' + esc(c.admissionsEmail) + '">Email admisi</a><a href="tel:' + esc(c.phone.replace(/[^+\d]/g, '')) + '">Telepon ' + esc(c.phone) + '</a><a href="' + esc(c.admissionsUrl) + '" target="_blank" rel="noopener">Halaman pendaftaran</a><a href="' + esc(s.map) + '" target="_blank" rel="noopener">Peta</a></div>' +
-      '<h3>Ringkas</h3><dl class="rx-dl"><dt>Kurikulum</dt><dd>' + esc(s.curEn) + '</dd><dt>Rating ADEK</dt><dd>' + esc(s.adek) + '<span class="rx-sub" lang="en">' + esc(s.adekYear) + '</span></dd><dt>Alamat</dt><dd lang="en">' + esc(s.addr) + '</dd>' +
+      '<h3>Ringkas</h3><dl class="rx-dl"><dt>Kurikulum</dt><dd lang="en">' + esc(s.curEn) + '</dd><dt>Rating ADEK</dt><dd>' + esc(s.adek) + '<span class="rx-sub">' + esc(s.adekYear) + '</span></dd><dt>Alamat</dt><dd lang="en">' + esc(s.addr) + '</dd>' +
       '<dt>Email lain</dt><dd>' + esc([c.email, c.other && c.other.financeEmail].filter(function (x, i, a) { return x && a.indexOf(x) === i && x !== c.admissionsEmail }).join(', ') || '-') + '</dd>' +
       (c.other && c.other.transportDesk ? '<dt>Bus</dt><dd>' + esc(c.other.transportDesk) + '</dd>' : '') +
-      '<dt>Catatan kontak</dt><dd lang="en">' + esc(c.note || '-') + '</dd></dl>' +
+      '<dt>Catatan kontak</dt><dd>' + esc(c.note || '-') + '</dd></dl>' +
       '<h3>Uang sekolah per kelas (2026-27)</h3><table class="rx-rows"><tbody>' + GR.map(function (g) { return '<tr><th scope="row">' + esc(R.gradeLabel(s, g)) + '</th><td>' + (s.fees[g] == null ? 'Tidak ada' : R.aed(s.fees[g])) + '</td></tr>' }).join('') + '</tbody></table>' +
       '<p class="rx-note">' + (s.next.terms ? 'Dibayar per term: 40% di term 1, 30% di term 2, 30% di term 3. ' : '') + (s.next.same ? 'Biaya 2027-28 sudah terbit dan sama. ' : 'Biaya 2027-28 belum terbit. ') + 'Sumber: ' + R.srcLinks([s.feesSrc]) + '</p>' +
       '<h3>Biaya lain</h3>' + list(s.other) +
-      '<h3>Cara bayar</h3><p lang="en">' + esc(s.pay || '-') + '</p>' +
+      '<h3>Cara bayar</h3><p>' + esc(s.pay || '-') + '</p>' +
       '<h3>Syarat</h3>' + list(s.req) +
       '<h3>Dokumen untuk sekolah ini (' + docsDone + '/' + s.docs.length + ')</h3><ul class="rx-check">' + s.docs.map(function (d, i) {
-        return '<li><label><input type="checkbox" data-ck="' + s.id + ':d' + i + '"' + (ck('d' + i) ? ' checked' : '') + '><span><b lang="en">' + esc(d.item) + '</b><span lang="en">' + esc(d.detail || '') + '</span></span></label></li>'
+        return '<li><label><input type="checkbox" data-ck="' + s.id + ':d' + i + '"' + (ck('d' + i) ? ' checked' : '') + '><span><b>' + esc(d.item) + '</b><span>' + esc(d.detail || '') + '</span></span></label></li>'
       }).join('') + '</ul>' +
       '<h3>Langkah pendaftaran</h3><ol class="rx-check">' + s.steps.map(function (t, i) {
-        return '<li><label><input type="checkbox" data-ck="' + s.id + ':s' + i + '"' + (ck('s' + i) ? ' checked' : '') + '><span><span class="rx-d" lang="en">' + esc(t.replace(/^\d+\.\s*/, '')) + '</span></span></label></li>'
+        return '<li><label><input type="checkbox" data-ck="' + s.id + ':s' + i + '"' + (ck('s' + i) ? ' checked' : '') + '><span><span class="rx-d">' + esc(t.replace(/^\d+\.\s*/, '')) + '</span></span></label></li>'
       }).join('') + '</ol>' +
       '<h3>Batas waktu dan daftar tunggu</h3>' + list([s.deadline, s.wait].filter(Boolean)) +
-      '<h3>Kalender</h3><p lang="en">' + esc(s.cal || '-') + '</p>' +
+      '<h3>Kalender</h3><p>' + esc(s.cal || '-') + '</p>' +
       '<h3>Bahasa Inggris tambahan dan kebutuhan khusus</h3>' + list([s.eal, s.sen].filter(Boolean)) +
       '<h3>Sumber</h3><p>' + R.srcLinks(s.src) + '</p>'
     var dlg = $('sheet'); dlg._id = id

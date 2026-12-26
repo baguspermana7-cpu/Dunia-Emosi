@@ -21,6 +21,10 @@
 // R10 a published sibling discount is applied exactly once: GEMS World, three children in Grade 1, takes 10% off the
 //    third child's tuition in the plan and in the school comparison total; two children get nothing; the other four
 //    schools publish none and get nothing.
+// R11 at 320x640 and 844x390 every tooltip opens with its title and its Tutup button inside the screen (a long one
+//    scrolls inside the box instead of running off the top).
+// R12 the three pages are Indonesian: no English sentence in the page text, any tooltip or any of the five school
+//    detail sheets (official English labels are wrapped in lang="en" and exempt).
 // Usage: QA_BASE=http://127.0.0.1:8616 [QA_SHOTS=dir] node tools/qa-prd106-reloc.mjs
 import fs from 'node:fs'
 import path from 'node:path'
@@ -122,6 +126,57 @@ try {
       if (SH && (w === 390 || w === 1280)) { fs.mkdirSync(SH, { recursive: true }); await p.screenshot({ path: path.join(SH, f.replace('.html', '') + '-' + w + '.png'), fullPage: true }) }
       await p.close()
     }
+  }
+
+  console.log('R11 every tooltip readable on a small phone and in landscape')
+  for (const [w, h] of [[320, 640], [844, 390]]) {
+    for (const f of PAGES) {
+      const { p, errs } = await page(w, h)
+      await go(p, f); await sleep(300)
+      const r = await p.evaluate(() => {
+        const bad = []; let n = 0
+        document.querySelectorAll('.rx-i').forEach(btn => {
+          if (!btn.offsetParent) return
+          btn.click(); n++
+          const box = document.getElementById('u-tipbox'), x = document.getElementById('u-tipbox-x')
+          const br = box.getBoundingClientRect()
+          box.scrollTop = box.scrollHeight
+          const xr = x.getBoundingClientRect()
+          const open = box.matches(':popover-open') || box.classList.contains('show')
+          if (!open || br.top < 0 || br.bottom > innerHeight + 0.5 || xr.top < 0 || xr.bottom > innerHeight + 0.5)
+            bad.push(document.getElementById('u-tipbox-h').textContent.slice(0, 30) + ' top ' + Math.round(br.top) + ' h ' + Math.round(br.height))
+          box.scrollTop = 0
+          box.hidePopover ? box.hidePopover() : box.classList.remove('show')
+        })
+        return { n, bad }
+      })
+      ok(!errs.length && r.n > 10 && !r.bad.length, `${w}x${h} ${f}: ${r.n} tooltips, title and Tutup in view for all${r.bad.length ? ' - cut: ' + r.bad.slice(0, 3).join('; ') : ''}`)
+      await p.close()
+    }
+  }
+
+  console.log('R12 the pages speak Indonesian: page text, every tooltip and all five school sheets')
+  for (const f of PAGES) {
+    const { p, errs } = await page(1280, 800)
+    await go(p, f); await sleep(300)
+    const r = await p.evaluate(() => {
+      // an English sentence = 3+ English function words; text marked lang="en" (official labels) and links exempt
+      const EN = /\b(the|and|of|is|are|with|from|for|not|must|only|each|which|this|their|on|by)\b/gi
+      const hits = []
+      const look = (where, t) => { t = t.replace(/https?:\/\/\S+/g, ''); const m = t.match(EN) || []; if (m.length >= 3) hits.push(where + ': ' + t.trim().slice(0, 60)) }
+      const textOf = root => { const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n, out = []; while ((n = w.nextNode())) if (!n.parentElement.closest('[lang=en], script, style, #u-tipbox')) out.push(n.textContent); return out.join(' ') }
+      document.body.querySelectorAll('p, li, td, th, h1, h2, h3, h4, label, span, div').forEach(el => { if (!el.children.length) look('text', textOf(el)) })
+      document.querySelectorAll('.rx-i').forEach(btn => { btn.click(); look('tip ' + document.getElementById('u-tipbox-h').textContent, document.getElementById('u-tipbox-h').textContent + ' ' + document.getElementById('u-tipbox-p').textContent); const bx = document.getElementById('u-tipbox'); bx.hidePopover ? bx.hidePopover() : bx.classList.remove('show') })
+      const sheets = [...document.querySelectorAll('[data-detail]')].map(b => b.dataset.detail).filter((v, i, a) => a.indexOf(v) === i)
+      sheets.forEach(id => {
+        document.querySelector('[data-detail="' + id + '"]').click()
+        document.querySelectorAll('#sheet-b li, #sheet-b p, #sheet-b td, #sheet-b span, #sheet-b label, #sheet-b dd').forEach(el => { if (!el.children.length || el.matches('li, p, dd')) look('sheet ' + id, textOf(el)) })
+        document.getElementById('sheet').close()
+      })
+      return { hits: [...new Set(hits)], sheets: sheets.length }
+    })
+    ok(!errs.length && !r.hits.length && (f !== 'sekolah-anak-uae.html' || r.sheets === 5), `${f}: ${r.sheets} sheets read, English sentences ${r.hits.length}${r.hits.length ? ': ' + r.hits.slice(0, 3).join(' | ') : ''}`)
+    await p.close()
   }
 
   console.log('R4 tooltips')
@@ -248,7 +303,7 @@ try {
 
   console.log('R8 age rule and fee year')
   {
-    ok(D.school.ageRule.verified === true && /wam\.ae/.test(D.school.ageRule.source) && /31 December/.test(D.school.ageRule.text), 'R8 data: age rule verified from WAM, 31 December')
+    ok(D.school.ageRule.verified === true && /wam\.ae/.test(D.school.ageRule.source) && /31 Desember tahun masuk/.test(D.school.ageRule.text) && !/31 Agustus tahun masuk/.test(D.school.ageRule.text), 'R8 data: age rule verified from WAM, 31 Desember')
     const { p, errs } = await page(390, 844)
     await go(p, 'sekolah-anak-uae.html')
     const t = await p.$eval('#age', e => e.textContent)
