@@ -90,7 +90,7 @@ try {
         const vis = e => { const q = e.getBoundingClientRect(), cs = getComputedStyle(e); return q.width > 0 && q.height > 0 && cs.visibility !== 'hidden' && !e.closest('[hidden]') }
         const small = [...document.querySelectorAll('button, a[href]')].filter(vis).filter(e => e.getBoundingClientRect().height < 44).map(e => (e.id || e.className || e.tagName) + ':' + Math.round(e.getBoundingClientRect().height))
         const used = s ? [...s.querySelectorAll('image, img')].map(e => new URL(e.getAttribute('href') || e.getAttribute('src'), location.href).pathname) : []
-        const ico = [...document.querySelectorAll('.u-menu .u-card-ico')].map(e => { const cs = getComputedStyle(e), m = cs.backgroundImage.match(/rgba?\([^)]*\)/); return m ? m[0] : cs.backgroundColor })
+        const ico = [...document.querySelectorAll('.u-menu .u-card-ico')].map(e => { const cs = getComputedStyle(e), m = cs.backgroundImage.match(/rgba?\([^)]*\)/); return (e.closest('a').id || '') + '=' + (m ? m[0] : cs.backgroundColor) })
         return { rl: document.body.classList.contains('rl'), has: !!s, top: rc ? rc.top : -1, bottom: rc ? rc.bottom : -1, hgt: rc ? rc.height : 0, markup: s ? s.outerHTML.length : 0, used, small, ico,
           ox: document.documentElement.scrollWidth - innerWidth }
       })
@@ -107,10 +107,12 @@ try {
       else if (r.rl) ok(big.length >= 2, `F2 ${tag} (PRD-80, no scene): ${big.length} hue buckets >= 1.5 % [${big.map(x => x[0] + '°:' + x[1] + '%').join(' ')}]`)
       else ok(big.length >= 2 && big.some(x => x[0] === 180), `F2 ${tag} (no scene): ${big.length} hue buckets >= 1.5 %, tool colour 180° ${bk[6]}% [${big.map(x => x[0] + '°:' + x[1] + '%').join(' ')}]`)
       if (pg === 'relokasi-uae.html' && w === 390) {
-        const hs = r.ico.map(c => { const [R, G, B] = c.match(/\d+/g).map(Number).map(v => v / 255), mx = Math.max(R, G, B), mn = Math.min(R, G, B); if (mx - mn < 0.15) return null; let x = mx === R ? ((G - B) / (mx - mn)) % 6 : mx === G ? (B - R) / (mx - mn) + 2 : (R - G) / (mx - mn) + 4; return Math.round((x * 60 + 360) % 360) })
+        // PRD-106: Jalan SIM is part of the SIM family and shares its hue on purpose; the other two sub-apps need their own
+        const idOf = r.ico.map(c => c.split('=')[0]), hue = c => { const [R, G, B] = c.match(/\d+/g).map(Number).map(v => v / 255), mx = Math.max(R, G, B), mn = Math.min(R, G, B); if (mx - mn < 0.15) return null; let x = mx === R ? ((G - B) / (mx - mn)) % 6 : mx === G ? (B - R) / (mx - mn) + 2 : (R - G) / (mx - mn) + 4; return Math.round((x * 60 + 360) % 360) }, all = r.ico.map(c => hue(c.split('=')[1]))
+        const hs = all.filter((h, i) => idOf[i] !== 'menu-simpath'), core = all.filter((h, i) => !/^menu-(simpath|school|house)$/.test(idOf[i])), simH = all[idOf.indexOf('menu-sim')], spH = all[idOf.indexOf('menu-simpath')]
         let minGap = 360
         hs.forEach((a, i) => hs.forEach((c, j) => { if (i < j && a != null && c != null) { const d = Math.abs(a - c); minGap = Math.min(minGap, d, 360 - d) } }))
-        ok(hs.length === 5 && hs.every(x => x != null) && minGap >= 30, `F2 ${tag}: module icon hues [${hs.join(', ')}], smallest gap ${hs.every(x => x != null) ? minGap : '-'}°`)
+        ok(core.length === 5 && hs.length === 7 && hs.every(x => x != null) && minGap >= 30 && Math.abs(simH - spH) <= 12, `F2 ${tag}: module icon hues [${hs.join(', ')}] (5 tools + Sekolah + Hunian), smallest gap ${hs.every(x => x != null) ? minGap : '-'}°; Jalan SIM ${spH}° beside SIM ${simH}°`)
       }
       ok(!errs.length && r.ox <= 0 && !r.small.length, `F3 ${tag}: errors ${errs.length}${errs.length ? ' ' + errs[0] : ''}, sideways ${r.ox}, under 44 px ${r.small.length}${r.small.length ? ' ' + r.small.slice(0, 4).join(' ') : ''}`)
       if (w === 390) {

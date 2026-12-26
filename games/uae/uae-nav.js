@@ -114,15 +114,20 @@
     'visa-keluarga-uae.html': { count: 'sum-done', todo: '.u-step:not([data-status="done"])', row: '.u-step' }
   }
   var here = location.pathname.split('/').pop()
+  // PRD-106: sub-pages reached from the landing page. Each lights the tab it belongs to (none = Beranda) and keeps
+  // its own colour; the Beranda tab then leads back to the landing page, never to the sub-page itself.
+  var SUB = { 'jalan-sim-abudhabi.html': ['ujian-sim-abudhabi.html', 'sim'], 'sekolah-anak-uae.html': [null, 'school'], 'tempat-tinggal-uae.html': [null, 'house'] }
+  var sub = SUB[here]
   // the standalone copy (OUT_COUNTRY_RE) serves the landing page as index.html: a tool page knows the landing page
   // from its own back link, and any page that is not one of the four tools is the landing page itself
-  var onTool = TOOLS.slice(1).some(function (t) { return t[0] === here }), back = document.querySelector('.u-top a[href]')
+  var onTool = !!sub || TOOLS.slice(1).some(function (t) { return t[0] === here }), back = document.querySelector('.u-top a[href]')
   TOOLS[0][0] = onTool ? (back ? back.getAttribute('href') : TOOLS[0][0]) : (here || './')
   if (!onTool) here = TOOLS[0][0]
+  if (sub) here = sub[0] || TOOLS[0][0]
 
   // PRD-67: each tool has its own colour (uae.css [data-mod]) and the page opens on a generic Abu Dhabi skyline
   var MODS = ['home', 'docs', 'family', 'koper', 'ban', 'sim']
-  var mod = MODS[Math.max(0, TOOLS.map(function (t) { return t[0] }).indexOf(here))]
+  var mod = sub ? sub[1] : MODS[Math.max(0, TOOLS.map(function (t) { return t[0] }).indexOf(here))]
   document.body.setAttribute('data-mod', mod)
   if (!document.body.classList.contains('rl')) scene(mod)   // PRD-80: the UAE pages dropped the skyline
 

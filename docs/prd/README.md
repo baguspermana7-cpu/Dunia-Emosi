@@ -130,6 +130,7 @@ Owner minta PRD untuk SEMUA sisanya, supaya tiap ide dikerjakan sampai tuntas â€
 | [PRD-99](PRD-99-duel-kartu-tingkat-lawan.md) | Duel Kartu tingkat lawan Mudah / Sedang / Sulit (pemilih per anak, Sedang serakah satu langkah, Sulit dua langkah di pandangan publik tanpa mengintip), serangan lawan selalu punya projectile (meleset lewat samping), hadiah menang gym 6 kartu, LP 0 karena racun mengakhiri duel. Gate: `tools/qa-prd99-duel-tingkat.mjs` |
 | [PRD-104](PRD-104-bengkel-karakter-hidup.md) | Bengkel Balok karakter diam terlihat hidup: goyang kecil berporos di kaki untuk semua tinggi, napas, fidget; gerak dikurangi tetap bergerak lembut (diukur: samping 0 px di v66.28) |
 | [PRD-105](PRD-105-efek-serangan-gerak-lembut.md) | Efek serangan tetap tampil saat perangkat minta gerak dikurangi: kebijakan penuh/lembut bersama, proyektil lembut di Duel, Legenda, klasik; setelan orang tua; Mega Greninja tegak (v66.29) |
+| [PRD-106](PRD-106-relokasi-sim-sekolah-hunian.md) | Relokasi UAE: tiga sub-aplikasi. Jalan SIM (Golden Chance, 10 langkah, dokumen, YDA vs EDC dengan kontak dan paket, total biaya), Sekolah Anak (5 sekolah berdampingan, biaya per kelas, rating ADEK, jarak, kontak admisi, lembar detail dengan daftar periksa), Tempat Tinggal (8 daerah, keluarga 2 kamar atau sendiri studio/1 kamar berperabot, anggaran AED 70-100 rb, rencana gabungan: hanya pasangan daerah-sekolah <= 20 menit, total tahunan dan awal dalam AED dan IDR) (v66.30) |
 
 ## Urutan & perkiraan
 | Gelombang | Isi | Perkiraan |

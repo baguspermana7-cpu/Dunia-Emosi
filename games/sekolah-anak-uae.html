@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="../manifest.json">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/favicon-32.png">
+<meta name="description" content="Perbandingan 5 sekolah anak di Abu Dhabi berdampingan: uang sekolah per kelas, rating ADEK, bus, jarak ke daerah tinggal, kontak admisi, syarat, dokumen dan daftar periksa pendaftaran.">
+<meta name="theme-color" content="#fef9e7">
+<title>Sekolah Anak di Abu Dhabi, perbandingan</title>
+<link rel="stylesheet" href="../assets/fonts/fonts.css?v=v66.30-20261226a">
+<link rel="stylesheet" href="du-buttons.css?v=v66.30-20261226a">
+<link rel="stylesheet" href="dunia-palette.css?v=v66.30-20261226a">
+<link rel="stylesheet" href="uae/uae.css?v=v66.30-20261226a">
+<link rel="stylesheet" href="uae/rl.css?v=v66.30-20261226a">
+<link rel="stylesheet" href="uae/reloc.css?v=v66.30-20261226a">
+</head>
+<body class="rl rx">
+<header class="u-top">
+  <div class="u-top-in">
+    <a class="u-icon-btn" href="relokasi-uae.html" aria-label="Kembali ke menu relokasi"><svg aria-hidden="true" class="u-icon" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></a>
+    <span class="u-top-title">Sekolah Anak</span>
+    <button type="button" class="u-icon-btn" data-print aria-label="Cetak atau simpan PDF"><svg aria-hidden="true" class="u-icon" viewBox="0 0 24 24"><path d="M7 9V3h10v6"/><rect x="4" y="9" width="16" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg></button>
+  </div>
+</header>
+<main class="u-wrap">
+  <section class="u-hero">
+    <h1>Lima sekolah anak, berdampingan</h1>
+    <p>Pilih kelas anak, lalu bandingkan uang sekolah, rating, jarak, dan kontak. Ketuk "Detail" untuk syarat, dokumen, dan daftar periksa.</p>
+  </section>
+  <section class="rx-sec" aria-labelledby="kids-h">
+    <h2 id="kids-h">Anak Anda</h2>
+    <div id="kids"></div>
+    <p class="rx-note" id="age"></p>
+  </section>
+  <section class="rx-sec" aria-labelledby="cmp-h">
+    <h2 id="cmp-h">Perbandingan</h2>
+    <p class="rx-hint">Geser tabel ke samping untuk sekolah berikutnya. Kolom pertama tetap di tempat.</p>
+    <div class="rx-scroll" tabindex="0" role="region" aria-labelledby="cmp-h"><table class="rx-cmp" id="cmp"></table></div>
+  </section>
+  <section class="rx-sec" aria-labelledby="proc-h">
+    <h2 id="proc-h">Alur pendaftaran (aturan ADEK)</h2>
+    <ol class="rx-facts" id="proc"></ol>
+  </section>
+  <section class="rx-sec" aria-labelledby="common-h">
+    <h2 id="common-h">Dokumen umum untuk semua sekolah</h2>
+    <ul class="rx-check" id="common"></ul>
+  </section>
+  <section class="rx-sec u-panel u-stack" aria-labelledby="open-h">
+    <h2 id="open-h">Belum terjawab, tanyakan ke sekolah</h2>
+    <details class="u-more"><summary>Lihat daftar</summary><ul class="rx-facts" id="open"></ul></details>
+    <details class="u-more"><summary>Sekolah lain yang dipertimbangkan</summary><ul class="rx-facts" id="also"></ul></details>
+  </section>
+  <div class="u-row u-sec u-noprint"><a class="u-btn u-btn-primary" href="tempat-tinggal-uae.html#plan">Hitung total dengan tempat tinggal</a></div>
+  <p class="u-muted u-sec">Data dicek <span id="checked"></span>. Ketuk tombol info di samping angka untuk sumber dan tanggalnya. Harga bisa berubah; tanyakan langsung sebelum membayar.</p>
+</main>
+<dialog class="rx-sheet" id="sheet" aria-labelledby="sheet-h"><div class="rx-sheet-h"><h2 id="sheet-h"></h2><button type="button" class="u-icon-btn" id="sheet-x" aria-label="Tutup detail"><svg aria-hidden="true" class="u-icon" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="rx-sheet-b" id="sheet-b"></div></dialog>
+<div class="u-tipbox" id="u-tipbox" popover role="dialog" aria-labelledby="u-tipbox-h"><strong id="u-tipbox-h"></strong><p id="u-tipbox-p"></p><p class="u-muted u-small"><span id="u-tipbox-g"></span>. <span id="u-tipbox-s"></span></p><button type="button" class="u-btn" id="u-tipbox-x">Tutup</button></div>
+<script src="uae/uae-store.js?v=v66.30-20261226a"></script>
+<script src="uae/reloc-data.js?v=v66.30-20261226a"></script>
+<script src="uae/reloc-ui.js?v=v66.30-20261226a"></script>
+<script src="uae/reloc-school.js?v=v66.30-20261226a"></script>
+<script src="uae/uae-nav.js?v=v66.30-20261226a"></script>
+<script src="sw-reload.js?v=v66.30-20261226a"></script>
+</body>
+</html>

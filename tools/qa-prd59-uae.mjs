@@ -302,7 +302,9 @@ try {
     await l.goto(BASE + '/games/relokasi-uae.html', { waitUntil: 'load' })
     // PRD-59 8.27: with six tools the cards need a third row on a phone. Every tool must still be reachable without
     // scrolling: its card is in view, or its entry in the bottom bar is (the bar came with 8.26).
-    const r = await l.evaluate(() => { const inView = e => { if (!e) return false; const b = e.getBoundingClientRect(); return b.height > 0 && b.top >= 0 && b.bottom <= innerHeight }; const cards = [...document.querySelectorAll('.u-menu .u-card-link')]; return { n: cards.length, both: cards.length === 5 && inView(document.getElementById('start-go')) && cards.every(e => inView(e) || inView(document.querySelector('.u-tabs a[href="' + e.getAttribute('href') + '"]'))), ox: document.documentElement.scrollWidth - innerWidth } })
+    // PRD-106 added three research sub-apps (Jalan SIM, Sekolah Anak, Tempat Tinggal) below the five move tools: they
+    // are planning aids, not steps of the move, so they may sit below the fold; they must exist and open their page.
+    const r = await l.evaluate(() => { const inView = e => { if (!e) return false; const b = e.getBoundingClientRect(); return b.height > 0 && b.top >= 0 && b.bottom <= innerHeight }; const SUB = { 'menu-simpath': 'jalan-sim-abudhabi.html', 'menu-school': 'sekolah-anak-uae.html', 'menu-house': 'tempat-tinggal-uae.html' }; const all = [...document.querySelectorAll('.u-menu .u-card-link')], cards = all.filter(e => !SUB[e.id]), subs = all.filter(e => SUB[e.id] && e.getAttribute('href') === SUB[e.id]); return { n: all.length, both: cards.length === 5 && subs.length === 3 && inView(document.getElementById('start-go')) && cards.every(e => inView(e) || inView(document.querySelector('.u-tabs a[href="' + e.getAttribute('href') + '"]'))), ox: document.documentElement.scrollWidth - innerWidth } })
     ok(r.both && r.ox <= 0 && !e3.length, `L1 landing ${w}x${h}: all ${r.n} menus reachable (card or bottom bar) and the start button in view ${r.both}, sideways ${r.ox}, errors ${e3.length}`)
     await shot(l, `prd59-landing-${w}x${h}`)
     await l.close()

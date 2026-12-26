@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="../manifest.json">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/favicon-32.png">
+<meta name="description" content="Jalan menuju SIM Abu Dhabi bagi pemegang SIM Indonesia: Golden Chance, urutan langkah dari dokumen sampai SIM terbit, dokumen, biaya, dan perbandingan sekolah mengemudi dengan kontaknya.">
+<meta name="theme-color" content="#fef9e7">
+<title>Jalan SIM Abu Dhabi, Golden Chance</title>
+<link rel="stylesheet" href="../assets/fonts/fonts.css?v=v66.30-20261226a">
+<link rel="stylesheet" href="du-buttons.css?v=v66.30-20261226a">
+<link rel="stylesheet" href="dunia-palette.css?v=v66.30-20261226a">
+<link rel="stylesheet" href="uae/uae.css?v=v66.30-20261226a">
+<link rel="stylesheet" href="uae/rl.css?v=v66.30-20261226a">
+<link rel="stylesheet" href="uae/reloc.css?v=v66.30-20261226a">
+</head>
+<body class="rl rx">
+<header class="u-top">
+  <div class="u-top-in">
+    <a class="u-icon-btn" href="relokasi-uae.html" aria-label="Kembali ke menu relokasi"><svg aria-hidden="true" class="u-icon" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></a>
+    <span class="u-top-title">Jalan SIM</span>
+    <button type="button" class="u-icon-btn" data-print aria-label="Cetak atau simpan PDF"><svg aria-hidden="true" class="u-icon" viewBox="0 0 24 24"><path d="M7 9V3h10v6"/><rect x="4" y="9" width="16" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg></button>
+  </div>
+</header>
+<main class="u-wrap">
+  <section class="u-hero">
+    <h1>Dari SIM Indonesia ke SIM Abu Dhabi</h1>
+    <p>Urutan langkah, dokumen, biaya, dan sekolah mengemudi. Centang yang sudah selesai; tersimpan di perangkat ini.</p>
+  </section>
+  <section class="u-summary" aria-label="Ringkasan">
+    <div class="u-panel"><span class="u-muted">Langkah selesai</span><b id="sum-steps">0/0</b><span class="u-progress"><i id="bar-steps"></i></span></div>
+    <div class="u-panel"><span class="u-muted">Perkiraan total biaya</span><b id="sum-total">-</b><span class="u-muted u-small">Dokumen siap <span id="sum-docs">0/0</span></span></div>
+  </section>
+  <section class="rx-sec" aria-labelledby="gc-h">
+    <h2 id="gc-h">Golden Chance</h2>
+    <p class="rx-lead">Jalur tercepat bagi pemegang SIM asing. Apakah SIM Indonesia boleh, baru diketahui saat traffic file dibuka di TAMM.</p>
+    <div class="u-panel u-stack" id="gc"></div>
+  </section>
+  <section class="rx-sec" aria-labelledby="cost-h">
+    <h2 id="cost-h">Hitung biaya Anda</h2>
+    <span class="rx-choice-l" id="path-l">Jalur</span>
+    <div class="rx-choice" id="path-c" role="group" aria-labelledby="path-l"></div>
+    <span class="rx-choice-l" id="school-l">Sekolah mengemudi</span>
+    <div class="rx-choice" id="school-c" role="group" aria-labelledby="school-l"></div>
+    <div class="u-panel rx-plan" id="sim-total"></div>
+  </section>
+  <section class="rx-sec" aria-labelledby="steps-h">
+    <h2 id="steps-h">Urutan langkah</h2>
+    <ol class="rx-steps" id="steps"></ol>
+  </section>
+  <section class="rx-sec" aria-labelledby="docs-h">
+    <h2 id="docs-h">Dokumen yang disiapkan</h2>
+    <ul class="rx-check" id="docs"></ul>
+  </section>
+  <section class="rx-sec" aria-labelledby="sch-h">
+    <h2 id="sch-h">Sekolah mengemudi di Abu Dhabi</h2>
+    <p class="rx-hint">Geser tabel ke samping untuk sekolah berikutnya.</p>
+    <div class="rx-scroll" tabindex="0" role="region" aria-labelledby="sch-h"><table class="rx-cmp" id="sch-cmp"></table></div>
+    <p class="rx-note" id="sch-other"></p>
+  </section>
+  <div class="u-row u-sec u-noprint"><a class="u-btn u-btn-primary" href="ujian-sim-abudhabi.html">Latihan ujian teori</a></div>
+  <p class="u-muted u-sec">Data dicek <span id="checked"></span>. Ketuk tombol info di samping angka untuk sumber dan tanggalnya. Harga bisa berubah; tanyakan langsung sebelum membayar.</p>
+</main>
+<div class="u-tipbox" id="u-tipbox" popover role="dialog" aria-labelledby="u-tipbox-h"><strong id="u-tipbox-h"></strong><p id="u-tipbox-p"></p><p class="u-muted u-small"><span id="u-tipbox-g"></span>. <span id="u-tipbox-s"></span></p><button type="button" class="u-btn" id="u-tipbox-x">Tutup</button></div>
+<script src="uae/uae-store.js?v=v66.30-20261226a"></script>
+<script src="uae/reloc-data.js?v=v66.30-20261226a"></script>
+<script src="uae/reloc-ui.js?v=v66.30-20261226a"></script>
+<script src="uae/reloc-sim.js?v=v66.30-20261226a"></script>
+<script src="uae/uae-nav.js?v=v66.30-20261226a"></script>
+<script src="sw-reload.js?v=v66.30-20261226a"></script>
+</body>
+</html>

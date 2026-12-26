@@ -280,6 +280,8 @@ if [ "${CI_SMOKE:-}" = "1" ]; then
   run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd67-uae-depth.mjs
   echo "== Relocation to UAE reads as one app: module-shade primaries, neutral ID/EN switch, SIM rows, stat cards, no violet (PRD-69B)"
   run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd69-uae-ui.mjs
+  echo "== Relocation sub-apps: every figure sourced, plan totals = sum of parts, only area-school pairs <= 20 min offered, tap tooltips, school detail sheet, 4 sizes (PRD-106)"
+  run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd106-reloc.mjs
   echo "== Persiapan SIM: every answer, exam included, locks and shows right/wrong (icon + word) and the explanation; result lists all with a filter (PRD-65A)"
   run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd65-sim-feedback.mjs
   echo "== Persiapan SIM exam: mode chooser, sign question fits, tab bar hidden, map + flags, quit dialog with resume, 5-minute warning, auto-submit, result actions, low overlap between exams (PRD-65F)"
@@ -287,7 +289,7 @@ if [ "${CI_SMOKE:-}" = "1" ]; then
   echo "== update helper never swallows a navigation: a link after SW_UPDATED lands on its page (sw-reload.js)"
   run env QA_BASE="http://127.0.0.1:$port" node tools/qa-sw-reload-nav.mjs
   echo "== responsive matrix: 9 viewports, no sideways scroll, nothing clipped, images in proportion, tap targets (owner 2026-12-06)"
-  run env QA_BASE="http://127.0.0.1:$port" QA_PAGES='^(english|relokasi|pindah|visa|koper|larangan|ujian)' node tools/qa-responsive-matrix.mjs
+  run env QA_BASE="http://127.0.0.1:$port" QA_PAGES='^(english|relokasi|pindah|visa|koper|larangan|ujian|jalan-sim|sekolah-anak|tempat-tinggal)' node tools/qa-responsive-matrix.mjs
   echo "== Relocation to UAE audit: every control tapped, damaged saved data, backup/restore, child delete, exam submit (PRD-59 8.15)"
   run env AUDIT_FAST=1 QA_BASE="http://127.0.0.1:$port" node tools/qa-prd59-audit.mjs
   run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd59-ux.mjs

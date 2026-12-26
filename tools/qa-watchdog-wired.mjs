@@ -15,6 +15,9 @@ const EXEMPT = new Map([
   ['visa-keluarga-uae.html', 'PRD-59C adult page: no game loop to freeze'],
   ['koper-uae.html', 'PRD-59D adult page: no game loop to freeze'],
   ['larangan-uae.html', 'PRD-59 8.27 adult page: no game loop to freeze'],
+  ['jalan-sim-abudhabi.html', 'PRD-106 adult page: no game loop to freeze'],
+  ['sekolah-anak-uae.html', 'PRD-106 adult page: no game loop to freeze'],
+  ['tempat-tinggal-uae.html', 'PRD-106 adult page: no game loop to freeze'],
 ])
 const pages = fs.readdirSync('games').filter(f => f.endsWith('.html') && !EXEMPT.has(f)).sort()
 let pass = 0, fail = 0
