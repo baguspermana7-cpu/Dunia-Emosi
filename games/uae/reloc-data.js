@@ -14,8 +14,15 @@
      "src": "https://yda.ae/blog/golden-chance-abu-dhabi-explained"
     },
     {
-     "t": "Tidak ada pelajaran praktik wajib sebelum tes jalan. Di YDA: 4 sesi teori + 2 sesi simulator.",
-     "src": "https://yda.ae/blog/golden-chance-abu-dhabi-explained"
+     "t": "Tidak ada pelajaran praktik wajib sebelum tes jalan. FAQ YDA (dibaca 29 Des 2026): kelas teori + 2 sesi simulator, lulus asesmen, lalu daftar tes jalan.",
+     "src": "https://yda.ae/faq",
+     "asOf": "2026-12-29"
+    },
+    {
+     "t": "Perhatikan: halaman kursus Golden Chance YDA juga menampilkan langkah \"External Road Training, minimal 6 jam di jalan umum\". Kalimatnya sama dengan halaman Beginner dan FAQ YDA tidak menyebutnya, tetapi panduan Wathim (Agu 2026) menyebutnya wajib. Tanyakan ke YDA secara tertulis sebelum membayar; bila wajib, tambahkan biaya latihan jalan.",
+     "src": "https://yda.ae/course/light-vehicle/light-vehicle-golden-chance",
+     "est": true,
+     "asOf": "2026-12-29"
     }
    ],
    "eligible": [
@@ -24,9 +31,16 @@
      "src": "https://yda.ae/blog/golden-chance-abu-dhabi-explained"
     },
     {
-     "t": "SIM Indonesia: belum terverifikasi. Status Anda baru terlihat di TAMM setelah traffic file dibuka. Bila TAMM tidak menawarkan Golden Chance, jalurnya Expert atau Beginner.",
-     "src": "https://yda.ae/blog/golden-chance-abu-dhabi-explained",
-     "est": true
+     "t": "SIM Indonesia dan Golden Chance: kemungkinan besar boleh. Seorang WNI menulis SIM A Indonesia diproses lewat Golden Chance di Abu Dhabi (blog, 2019), dan panduan drivinginstructor.ae (Mar 2026) menulis semua SIM asing yang masih berlaku boleh ikut. Kepastiannya tetap dari TAMM saat traffic file dibuka; bila tidak ditawarkan, jalurnya Expert atau Beginner.",
+     "src": "https://birumuda.home.blog/2019/05/19/uae-driving-license-untuk-wni/",
+     "est": true,
+     "asOf": "2026-12-29"
+    },
+    {
+     "t": "SIM Indonesia tidak bisa langsung ditukar menjadi SIM UAE; tukar langsung hanya untuk SIM GCC dan negara tertentu (Abu Dhabi Mobility). Indonesia tidak ada di daftar tukar RTA Dubai (diperbarui 24 Nov 2026, menurut emiratipedia.com), dan pengalaman WNI 2019 di Abu Dhabi: SIM A Indonesia masuk kategori yang wajib tes.",
+     "src": "https://admobility.gov.ae/en/driver-licensing-services",
+     "est": true,
+     "asOf": "2026-12-29"
     },
     {
      "t": "SIM Indonesia harus diterjemahkan ke bahasa Arab di kantor penerjemah yang diakui (alat resmi TAMM: Translate Foreign Driving Licence).",
@@ -96,10 +110,11 @@
    },
    {
     "id": "kbri",
-    "t": "Surat Keterangan SIM dari KBRI Abu Dhabi (bila diminta)",
-    "d": "KBRI menerbitkan surat pengganti SIM Indonesia, AED 75 per surat (tarif 2022): bawa salinan SIM, paspor, visa tinggal. Tanyakan sekolah apakah surat ini diminta selain terjemahan.",
-    "src": "https://fliphtml5.com/sqfdo/gqwa/11_Feb-Buku_Panduan_Konsuler/",
-    "est": true
+    "t": "Surat Keterangan SIM dari KBRI Abu Dhabi",
+    "d": "Layanan resmi KBRI \"Surat Keterangan Surat Izin Mengemudi (SIM)\". Serahkan berkas langsung Senin-Kamis 09.00-12.30, ambil 16.00-17.00; Jumat 09.00-12.00. Tarif AED 75 (daftar tarif KJRI Dubai dan panduan konsuler 2022; halaman KBRI tidak menulis tarif). Bawa SIM asli, paspor, visa tinggal. Pengalaman WNI 2019: Polisi Abu Dhabi hanya menerima terjemahan SIM dari KBRI, selesai 2-3 hari kerja. Tanyakan sekolah atau TAMM apakah terjemahan kantor penerjemah saja sudah cukup. KBRI: (971-2) 445-4448, abudhabi.kbri@kemlu.go.id.",
+    "src": "https://www.kemlu.go.id/id/abudhabi/pelayanan-perwakilan/layanan-surat-keterangan",
+    "est": true,
+    "asOf": "2026-12-29"
    },
    {
     "id": "eye",
@@ -158,7 +173,8 @@
      "source": "https://www.drivinginstructor.ae/abu-dhabi-driving-license-guide"
     },
     "tips": [
-     "Bawa SIM asli, bukan fotokopi."
+     "Bawa SIM asli, bukan fotokopi.",
+     "Pengalaman WNI 2019: terjemahan yang diterima polisi adalah surat dari KBRI (AED 75); tanyakan dulu sebelum membayar penerjemah lain."
     ]
    },
    {
@@ -289,7 +305,9 @@
      "source": "https://www.tamm.abudhabi/en/life-events/individual/DriveTransport/obtain-driving-licence/requesttoscheduleadrivingtestdate"
     },
     "tips": [
-     "Gagal = lanjut pelajaran praktik di sekolah; Golden Chance tidak bisa diulang."
+     "Gagal = lanjut pelajaran praktik di sekolah; Golden Chance tidak bisa diulang.",
+     "Hasil tes dikirim lewat SMS: pastikan nomor HP di traffic file benar (pengalaman WNI 2019 dan video WNI \"Cerita Kunafa\").",
+     "Pengalaman WNI di video yang sama: penguji bisa menyuruh berhenti di garis kuning atau menyalip di bundaran untuk menguji. Tolak dengan sopan bila melanggar aturan."
     ]
    },
    {
@@ -394,7 +412,7 @@
     "src": "http://web.archive.org/web/20250916224455/https://www.edcad.ae/en/contact-us",
     "checked": "2026-12-26",
     "verified": false,
-    "verifyNote": "Situs EDC hanya bisa dibuka dari dalam UAE. Nomor call center +971 600 588 880 terbaca dari halaman blokirnya (Des 2026); email dan harga dari arsip web 2025.",
+    "verifyNote": "Situs EDC hanya bisa dibuka dari dalam UAE. Nomor call center +971 600 588 880 terbaca dari halaman blokirnya (Des 2026); email dan harga dari arsip web 2025. Arsip harga terbaru tetap 17 Okt 2025 (dicek 29 Des 2026).",
     "branches": [
      {
       "n": "EDC HQ Abu Dhabi (Mussafah)",
@@ -524,8 +542,9 @@
    {
     "order": 10,
     "step": "Urus bus sekolah terpisah",
-    "detail": "Bus sekolah adalah biaya dan pendaftaran terpisah; disetujui ADEK dan Integrated Transport Centre.",
-    "source": "https://www.adek.gov.ae/-/media/Project/TAMM/ADEK/Policies/School-Policies/Governance-and-Operations/ADEK_S_Fees-Policy_EN.pdf"
+    "detail": "Bus sekolah adalah biaya dan pendaftaran terpisah; disetujui ADEK dan Integrated Transport Centre. Aturan ADEK: perjalanan bus paling lama 60 menit dari titik jemput pertama sampai titik turun terakhir (batas ITC); anak di bawah 11 tahun harus diterima orang tua atau orang dewasa yang ditunjuk di titik turun, bila tidak ada anak dibawa kembali ke sekolah; tanpa bus sekolah hanya siswa Cycle 3 (kelas 9 ke atas) yang boleh datang dan pulang sendiri; kakak 15 tahun ke atas boleh menjemput adik kelas 1 ke atas dengan surat izin orang tua. Harga bus diusulkan operator berdasarkan kerangka ITC dan disetujui ADEK.",
+    "source": "https://www.adek.gov.ae/-/media/Project/TAMM/ADEK/Policies/School-Policies/Governance-and-Operations/ADEK_S_Fees-Policy_EN.pdf ; https://www.adek.gov.ae/-/media/Project/TAMM/ADEK/Policies/School-Policies/Health-safety-and-wellbeing/ADEK_S_Transportation-Policy_EN.pdf ; https://www.thenationalnews.com/news/uae/2026/08/26/uae-school-bus-fees-will-not-increase-emirates-transport/",
+    "asOf": "2026-12-29"
    }
   ],
   "common": [
@@ -576,16 +595,25 @@
    },
    {
     "item": "Bahasa Arab dan Pendidikan Islam",
-    "detail": "Belum terverifikasi: aturan wajib dan pengecualian untuk anak Muslim belum ditemukan di sumber resmi yang bisa dibaca. Laporan inspeksi ADEK menunjukkan Yasmina dan Yas American mengajarkan Pendidikan Islam dan bahasa Arab. Tanyakan ke tiap sekolah.",
-    "source": null
+    "detail": "Wajib di semua sekolah swasta Abu Dhabi, apa pun kurikulumnya; pengecualian tidak diizinkan (Kebijakan Kurikulum ADEK v1.2, pasal 7.2-7.4). Anak Muslim non-Arab belajar Bahasa Arab B (untuk penutur non-Arab) dan Pendidikan Islam dalam bahasa pengantar sekolah. KG1-KG2: Bahasa Arab 200 menit per minggu (300 menit mulai 2027-28) dan Pendidikan Islam 90 menit per minggu; di Pre-KG/FS1 Pendidikan Islam tidak wajib (Kebijakan Mata Pelajaran MoE di KG, Juli 2025). Kurikulum Amerika kelas 9-12: 2,0 kredit Pendidikan Islam untuk siswa Muslim.",
+    "source": "https://www.adek.gov.ae/-/media/Project/TAMM/ADEK/Policies/School-Policies/Teaching-and-Learning/ADEK_S_Curriculum-Policy_EN_v1_2.pdf ; https://www.adek.gov.ae/-/media/Project/TAMM/ADEK/Policies/School-Policies/Teaching-and-Learning/ADEK-S-KG-MoE-Subjects-Policy_EN_v10.pdf",
+    "asOf": "2026-12-29"
    }
   ],
   "also": [
    {
-    "name": "Indonesian school in Abu Dhabi (SILN / KBRI)",
-    "why": "BELUM TERKONFIRMASI. Ringkasan mesin pencari menyebut 'Sekolah Indonesia Abu Dhabi (SIAD)' di Al Mushrif, tetapi ringkasan yang sama juga mengarang sekolah lain (GEMS Westminster MBZ), jadi tidak dipercaya. Wikipedia 'Daftar Sekolah Indonesia di Luar Negeri' tidak mencantumkan sekolah di UEA. Tanyakan langsung ke KBRI Abu Dhabi. Sekolah di Al Mushrif juga berada di luar daerah calon tempat tinggal.",
-    "source": "https://id.wikipedia.org/wiki/Daftar_Sekolah_Indonesia_di_Luar_Negeri",
-    "verified": false
+    "name": "Sekolah Indonesia di UEA",
+    "why": "Belum ada. KBRI Abu Dhabi dan PP Muhammadiyah baru menjajaki pendirian sekolah Indonesia di UEA (pertemuan 16 Okt 2026); Dubes menyebut sekitar 91.000 WNI tinggal di UEA. Lokasi, kurikulum dan waktunya belum ditentukan. Kabar sekolah Indonesia di Al Mushrif dari ringkasan mesin pencari tidak terbukti, dan daftar Sekolah Indonesia Luar Negeri di Wikipedia tidak memuat UEA.",
+    "source": "https://en.muhammadiyah.or.id/muhammadiyah-and-indonesian-embassy-in-abu-dhabi-explore-plans-for-indonesian-school-in-the-uae/ ; https://id.wikipedia.org/wiki/Daftar_Sekolah_Indonesia_di_Luar_Negeri",
+    "verified": true,
+    "asOf": "2026-12-29"
+   },
+   {
+    "name": "Sekolah Indonesia Riyadh, Pembelajaran Jarak Jauh (PJJ)",
+    "why": "Sekolah Indonesia Luar Negeri resmi dengan kelas daring dari TK A sampai kelas 12, berizin Kemdikbud sejak 2021. Muridnya termasuk anak WNI di Dubai dan Abu Dhabi (detikEdu, 2023); pada sosialisasi 19 Nov 2026 murid PJJ tinggal di 17 negara. Formulir daftar meminta NIK, nomor KK, NISN, serta unggahan KK, akta lahir dan ijazah. Biaya tidak dipublikasikan. Kontak: siln.riyadh@kemdikbud.go.id, Humas +966 502 159 976. Belum terverifikasi apakah ADEK menerima PJJ sebagai pengganti sekolah; tanyakan SIR dan ADEK sebelum memilihnya.",
+    "source": "https://siriyadh.sch.id/pendidikan-jarak-jauh/ ; https://siriyadh.sch.id/penerimaan-siswa-baru/ ; https://siriyadh.sch.id/sekolah-indonesia-riyadh-gelar-sosialisasi-program-pjj-dan-luncurkan-siraja/ ; https://www.detik.com/edu/sekolah/d-6835593/kelas-jarak-jauh-sekolah-indonesia-riyadh-dibuka-kembali-untuk-siswa-baru-di-timur-tengah",
+    "verified": true,
+    "asOf": "2026-12-29"
    },
    {
     "name": "GEMS American Academy - Abu Dhabi (Khalifa City A)",
@@ -625,15 +653,14 @@
    }
   ],
   "open": [
-   "Jam sekolah dan harga bus per zona: tidak satu pun dari lima sekolah menerbitkannya di halaman yang dibaca. Tanyakan ke bagian penerimaan tiap sekolah.",
+   "Jam sekolah dan harga bus per zona: tidak satu pun dari lima sekolah menerbitkannya. Di Abu Dhabi harga bus diusulkan operator berdasarkan kerangka harga ITC lalu disetujui ADEK; rentang umum di UAE AED 3.000-10.000 per tahun (The National, Agu 2026). Tanyakan harga per zona ke sekolah.",
    "Jangkauan bus dari daerah pilihan keluarga (Khalifa City, Al Reef, Yas, Masdar, Raha) per sekolah: tidak dipublikasikan.",
-   "Bahasa Arab dan Pendidikan Islam untuk anak Muslim Indonesia: aturan wajib dan pengecualiannya belum terverifikasi dari dokumen ADEK.",
    "Aturan usia: sudah ditetapkan federal (WAM 17 Des 2025, 31 Desember mulai 2026-27). Tetap tanyakan apakah sekolah menempatkan anak kelahiran Sept-Des lewat penilaian kesiapan, dan ketersediaan kursi untuk tahun masuk.",
    "Pencari sekolah TAMM milik ADEK tidak bisa dibaca skrip; rating diambil dari situs tiap sekolah atau PDF laporan ADEK-nya. Pastikan tahun rating Pearl dan GEMS World Academy di ADEK.",
    "Campuran laki-laki/perempuan, nomor WhatsApp, nama petugas pendaftaran: tidak ditemukan untuk sekolah mana pun.",
    "Diskon saudara: hanya dipublikasikan GEMS World Academy (anak ke-3 10%).",
    "Halaman biaya grup Aldar (aldaracademies.com/academy-fees) berbeda dengan halaman Yasmina sendiri; yang dipakai halaman sekolah.",
-   "Sekolah Indonesia (SILN/KBRI) di Abu Dhabi: keberadaannya belum terkonfirmasi; tanyakan ke KBRI Abu Dhabi.",
+   "Kurikulum Indonesia: sekolah Indonesia di UEA belum ada. Tanyakan biaya PJJ Sekolah Indonesia Riyadh, apakah PJJ boleh diikuti sambil bersekolah di sekolah ADEK, dan tanyakan ADEK (800 555) apakah PJJ saja memenuhi wajib belajar.",
    "Daftar tunggu: tidak ada sekolah yang menerbitkan panjang daftarnya; ADEK mewajibkan kriterianya diterbitkan."
   ],
   "list": [
@@ -2534,7 +2561,8 @@
     }
    }
   ],
-  "pairsSrc": "OSRM public demo router (router.project-osrm.org), OpenStreetMap data, free-flow driving time without traffic",
+  "pairsSrc": "https://project-osrm.org/",
+  "pairsNote": "OSRM public demo router (router.project-osrm.org), OpenStreetMap data, free-flow driving time without traffic",
   "pairsAsOf": "2026-12-26",
   "hubNames": {
    "downtown": "Pusat kota (Corniche)",

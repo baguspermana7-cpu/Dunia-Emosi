@@ -25,6 +25,12 @@
 //    scrolls inside the box instead of running off the top).
 // R12 the three pages are Indonesian: no English sentence in the page text, any tooltip or any of the five school
 //    detail sheets (official English labels are wrapped in lang="en" and exempt).
+// R13 every source link in every tooltip on the three pages is a real http(s) address (a missing source must say
+//    "Sumber resmi belum ada", never render a link named "null"), and every "Sekolah lain" entry has its source tip.
+// R14 round-4 research is in the data with its own sources: Golden Chance for an Indonesian licence (first-hand WNI
+//    report + 2026 guide, still decided by TAMM), the YDA "6 hours" contradiction, the KBRI Surat Keterangan SIM
+//    service, the ADEK rule on Arabic and Islamic Studies (no exemption), ADEK bus rules, and no Indonesian school in
+//    the UAE yet with Sekolah Indonesia Riyadh distance learning as the official Indonesian-curriculum route.
 // Usage: QA_BASE=http://127.0.0.1:8616 [QA_SHOTS=dir] node tools/qa-prd106-reloc.mjs
 import fs from 'node:fs'
 import path from 'node:path'
@@ -92,6 +98,28 @@ console.log('R2 sums (node)')
     const others = D.school.list.filter(x => x.id !== g.id).filter(x => R.plan({ ...base, school: x.id, kids: [{ g: 'G1' }, { g: 'G1' }, { g: 'G1' }] }).year.some(y => y.k === 'sib'))
     ok(others.length === 0, 'R10 no discount for the schools that publish none: ' + others.map(x => x.id).join(','))
   }
+}
+console.log('R14 round-4 research in the data (node)')
+{
+  const G = D.sim.golden, all = o => JSON.stringify(o)
+  const idEl = G.eligible.find(f => /SIM Indonesia/.test(f.t) && /Golden Chance/.test(f.t))
+  ok(!!idEl && !/belum terverifikasi/i.test(idEl.t) && /2019/.test(idEl.t) && /TAMM/.test(idEl.t) && /birumuda|drivinginstructor/.test(idEl.src) && idEl.est === true,
+    'Golden Chance for an Indonesian licence: first-hand 2019 report + 2026 guide, still decided by TAMM, flagged est: ' + (idEl ? idEl.t.slice(0, 70) : 'missing'))
+  const six = G.what.find(f => /6 jam/.test(f.t))
+  ok(!!six && /FAQ/.test(six.t) && six.src === 'https://yda.ae/course/light-vehicle/light-vehicle-golden-chance' && six.est === true, 'YDA "6 hours" step contradiction shown, with the course page as source')
+  const kb = D.sim.docs.find(d => d.id === 'kbri')
+  ok(!!kb && /kemlu\.go\.id\/id\/abudhabi/.test(kb.src) && /09\.00-12\.30/.test(kb.d) && /445-4448/.test(kb.d), 'KBRI Surat Keterangan SIM: official kemlu page, hours and phone')
+  const ar = D.school.common.find(c => /Arab/.test(c.item))
+  ok(!!ar && /adek\.gov\.ae/.test(String(ar.source)) && /tidak diizinkan/.test(ar.detail) && /90 menit/.test(ar.detail) && !/Belum terverifikasi/.test(ar.detail), 'Arabic and Islamic Studies: ADEK policy, no exemption, KG minutes: ' + (ar ? String(ar.source).slice(0, 60) : 'missing'))
+  ok(!D.school.open.some(q => /Bahasa Arab dan Pendidikan Islam/.test(q) && /belum terverifikasi/.test(q)), 'the Arabic/Islamic question left the open list')
+  const bus = D.school.process.find(p => /bus/i.test(p.step))
+  ok(!!bus && /60 menit/.test(bus.detail) && /11 tahun/.test(bus.detail) && /ADEK_S_Transportation-Policy/.test(String(bus.source)), 'ADEK bus rules (60 min, under 11 met at the stop) with the policy PDF')
+  const ind = D.school.also.filter(a => /Indonesia/.test(a.name))
+  ok(ind.length === 2 && ind.some(a => /muhammadiyah/.test(a.source) && /belum ada/i.test(a.why)) && ind.some(a => /siriyadh\.sch\.id/.test(a.source) && /siln\.riyadh@kemdikbud\.go\.id/.test(a.why)) && !/SIAD/.test(all(D.school)),
+    'Indonesian school: none in the UAE yet (KBRI + Muhammadiyah, Oct 2026) and SIR distance learning with its contact; SIAD rumour gone')
+  ok(D.school.also.every(a => /^https?:\/\//.test(String(a.source))), '"Sekolah lain" entries all carry a source URL')
+  const dated = [idEl, six, kb, ar, bus].concat(ind).filter(Boolean)
+  ok(dated.length === 7 && dated.every(x => x.asOf === '2026-12-29'), 'round-4 items carry their own read date 2026-12-29: ' + dated.filter(x => x.asOf === '2026-12-29').length + '/7')
 }
 
 // ---------- browser ----------
@@ -176,6 +204,32 @@ try {
       return { hits: [...new Set(hits)], sheets: sheets.length }
     })
     ok(!errs.length && !r.hits.length && (f !== 'sekolah-anak-uae.html' || r.sheets === 5), `${f}: ${r.sheets} sheets read, English sentences ${r.hits.length}${r.hits.length ? ': ' + r.hits.slice(0, 3).join(' | ') : ''}`)
+    await p.close()
+  }
+
+  console.log('R13 every tooltip source is a real address')
+  for (const f of PAGES) {
+    const { p, errs } = await page(1280, 800)
+    await go(p, f); await sleep(300)
+    const r = await p.evaluate(() => {
+      document.querySelectorAll('details').forEach(d => { d.open = true })
+      const bad = []; let n = 0, links = 0
+      document.querySelectorAll('.rx-i').forEach(btn => {
+        btn.click(); n++
+        const s = document.getElementById('u-tipbox-s')
+        s.querySelectorAll('a').forEach(a => { links++; if (!/^https?:\/\/[^/]+\.[a-z]{2,}/i.test(a.getAttribute('href') || '')) bad.push(document.getElementById('u-tipbox-h').textContent.slice(0, 30) + ' -> ' + a.getAttribute('href')) })
+        if (!s.querySelector('a') && !/Sumber resmi belum ada/.test(s.textContent)) bad.push(document.getElementById('u-tipbox-h').textContent.slice(0, 30) + ' (no source line)')
+        const bx = document.getElementById('u-tipbox'); bx.hidePopover ? bx.hidePopover() : bx.classList.remove('show')
+      })
+      let arabDate = ''
+      const al = [...document.querySelectorAll('#common li')].find(x => /Arab/.test(x.textContent))
+      if (al) { al.querySelector('.rx-i').click(); arabDate = document.getElementById('u-tipbox-g').textContent; const bx = document.getElementById('u-tipbox'); bx.hidePopover ? bx.hidePopover() : bx.classList.remove('show') }
+      const also = document.getElementById('also')
+      const alsoN = also ? also.children.length : 0, alsoTips = also ? also.querySelectorAll('.rx-i').length : 0
+      return { n, links, bad, alsoN, alsoTips, arabDate }
+    })
+    ok(!errs.length && r.n > 10 && !r.bad.length && (f !== 'sekolah-anak-uae.html' || (r.alsoN > 0 && r.alsoTips === r.alsoN && /2026-12-29/.test(r.arabDate))),
+      `${f}: ${r.n} tips, ${r.links} source links, all http(s)${f === 'sekolah-anak-uae.html' ? `; Sekolah lain ${r.alsoTips}/${r.alsoN} with a source tip; Arabic tip "${r.arabDate}"` : ''}${r.bad.length ? ' - bad: ' + r.bad.slice(0, 3).join('; ') : ''}`)
     await p.close()
   }
 

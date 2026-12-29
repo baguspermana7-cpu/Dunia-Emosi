@@ -114,6 +114,62 @@ Rancangan awal di bawah ditulis sebelum riset selesai. Keputusan implementasi:
    - Navigasi keyboard (urutan Tab lengkap, cincin fokus di semua kontrol), lembar detail (`<dialog>` modal), dan
      layar 320/360 px tanpa geser samping sudah benar; tidak diubah.
 
+## 0D. Putaran 4 (v66.33, 2026-12-29)
+
+Riset ulang item terbuka dari semua sumber yang bisa dibaca: situs resmi (ADEK, KBRI lewat headless browser,
+Abu Dhabi Mobility, SIR), arsip web, mesin pencari semantik Exa, blog WNI, transkrip YouTube WNI di Abu Dhabi, dan
+media (The National, Khaleej Times, Emarat Al Youm, detikEdu). Item yang dibaca putaran ini membawa `asOf: 2026-12-29`,
+jadi tooltip-nya menulis tanggal baca yang benar.
+
+1. **Golden Chance untuk SIM Indonesia.** Sebelumnya "belum terverifikasi". Sekarang "kemungkinan besar boleh",
+   tetap ditandai Perkiraan dan tetap diputuskan TAMM. Buktinya:
+   - seorang WNI menulis SIM A Indonesia diproses lewat Golden Chance di Abu Dhabi (birumuda.home.blog, 2019);
+   - panduan drivinginstructor.ae (Mar 2026) menulis semua SIM asing yang masih berlaku boleh ikut.
+   Item baru: SIM Indonesia tidak bisa ditukar langsung (Abu Dhabi Mobility: tukar langsung hanya GCC dan negara
+   tertentu; daftar RTA 24 Nov 2026 tidak memuat Indonesia).
+2. **Peringatan "6 jam".** Halaman kursus Golden Chance YDA menampilkan langkah "External Road Training, minimal
+   6 jam". Kalimatnya sama dengan halaman Beginner dan Expert, dan langkah simulatornya menulis tiga sesi padahal
+   paketnya dua, jadi kemungkinan besar salinan templat. FAQ YDA (dibaca live) menulis teori + 2 simulator lalu tes
+   jalan. Panduan Wathim (Agu 2026) menyebutnya wajib. Aplikasi mempertahankan "tidak ada praktik wajib" (sumber FAQ)
+   dan menambah peringatan agar ditanyakan tertulis sebelum membayar.
+3. **Surat Keterangan SIM KBRI.** Sumber diganti ke halaman resmi kemlu.go.id/abudhabi, berisi jam layanan,
+   telepon, dan email. Tarif AED 75 dari daftar KJRI Dubai; halaman KBRI tidak menulis tarif, dan PDF-nya 0 KB.
+   Pengalaman WNI 2019: polisi hanya menerima terjemahan KBRI.
+4. **Bahasa Arab dan Pendidikan Islam.** Dijawab dari dokumen resmi:
+   - Kebijakan Kurikulum ADEK v1.2, pasal 7.2-7.4: wajib di semua sekolah, pengecualian tidak diizinkan.
+   - Kebijakan Mata Pelajaran MoE di KG (Juli 2025):
+     - Bahasa Arab B: 200 menit per minggu, naik ke 300 menit mulai 2027-28.
+     - Pendidikan Islam untuk Muslim non-Arab: 90 menit per minggu, dalam bahasa pengantar.
+     - Pre-KG: Pendidikan Islam tidak wajib.
+   Pertanyaan ini keluar dari daftar "belum terjawab".
+5. **Bus sekolah.** Langkah "Urus bus" memuat aturan Kebijakan Transportasi ADEK:
+   - perjalanan paling lama 60 menit;
+   - anak di bawah 11 tahun harus diterima orang dewasa di titik turun;
+   - pulang-pergi tanpa bus sekolah hanya untuk Cycle 3;
+   - kakak 15 tahun ke atas boleh menjemput dengan surat izin;
+   - harga diusulkan operator berdasarkan kerangka ITC lalu disetujui ADEK.
+   The National (Agu 2026) menyebut rentang umum di UAE AED 3.000-10.000 per tahun. Harga per zona tetap tidak
+   diterbitkan sekolah mana pun (juga tidak di PDF kebijakan transportasi CHS 2026-27).
+6. **Sekolah Indonesia.** Sekolah Indonesia belum ada di UEA: KBRI Abu Dhabi dan PP Muhammadiyah baru menjajaki
+   pendiriannya (16 Okt 2026). Rumor "SIAD" dihapus. Jalur resmi kurikulum Indonesia adalah Pembelajaran Jarak Jauh
+   Sekolah Indonesia Riyadh:
+   - TK A sampai kelas 12, berizin Kemdikbud sejak 2021;
+   - murid dari Dubai dan Abu Dhabi;
+   - formulir meminta NIK, KK, NISN, akta, dan ijazah;
+   - kontak resmi tercantum.
+   Belum terverifikasi: biaya PJJ, dan apakah ADEK menerima PJJ sebagai pengganti sekolah.
+7. **Dua bug lama ditemukan gate baru.**
+   - Tooltip dengan sumber kosong menampilkan link bernama "null": `String(null)` lolos `filter(Boolean)`.
+   - Tooltip "Waktu tempuh" dan "Sekolah dekat" memakai teks deskripsi OSRM sebagai href.
+   Perbaikan: `srcs()` di `reloc-school.js`; `pairsSrc` sekarang `https://project-osrm.org/` dan deskripsinya pindah
+   ke `pairsNote`. Daftar "Sekolah lain" kini punya tooltip sumber.
+8. **Gate.**
+   - R13: setiap link sumber tooltip adalah http(s); setiap "Sekolah lain" punya tooltip sumber; tooltip Arab
+     menulis "Dicek 2026-12-29".
+   - R14: data riset putaran 4 ada beserta sumber dan tanggalnya.
+   Keduanya merah pada kode lama (9 gagal: R14 tujuh, R13 dua halaman), lalu 101/0. Mutasi yang menghapus `asOf`
+   membuat cek tanggal gagal lagi.
+
 ## 1. Tujuan dan batas
 
 ### 1.1 Tujuan

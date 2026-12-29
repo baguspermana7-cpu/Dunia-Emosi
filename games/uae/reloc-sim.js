@@ -18,7 +18,7 @@
   }
 
   function facts(list) {
-    return '<ul class="rx-facts">' + list.map(function (f) { return '<li>' + esc(f.t) + R.est(f.est) + ' ' + tip('Sumber', f.t, f.src, { est: f.est }) + '</li>' }).join('') + '</ul>'
+    return '<ul class="rx-facts">' + list.map(function (f) { return '<li>' + esc(f.t) + R.est(f.est) + ' ' + tip('Sumber', f.t, f.src, { est: f.est, asOf: f.asOf }) + '</li>' }).join('') + '</ul>'
   }
   function drawGolden() {
     var g = D.golden
@@ -66,7 +66,7 @@
     var done = 0
     $('docs').innerHTML = D.docs.map(function (d) {
       var on = !!S.simDocs[d.id]; if (on) done++
-      return '<li><label><input type="checkbox" data-doc="' + d.id + '"' + (on ? ' checked' : '') + '><span><b>' + esc(d.t) + R.est(d.est) + '</b><span class="rx-d">' + esc(d.d) + '</span></span>' + tip(d.t, d.d, d.src, { est: d.est }) + '</label></li>'
+      return '<li><label><input type="checkbox" data-doc="' + d.id + '"' + (on ? ' checked' : '') + '><span><b>' + esc(d.t) + R.est(d.est) + '</b><span class="rx-d">' + esc(d.d) + '</span></span>' + tip(d.t, d.d, d.src, { est: d.est, asOf: d.asOf }) + '</label></li>'
     }).join('')
     $('sum-docs').textContent = done + '/' + D.docs.length
   }

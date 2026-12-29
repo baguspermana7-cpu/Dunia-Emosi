@@ -65,14 +65,16 @@
     $('cmp').innerHTML = html + '</tbody>'
   }
 
+  // research sources are 'url ; url'; a missing one stays empty so the tip says no official source (never a link named null)
+  function srcs(v) { return v ? String(v).split(' ; ') : [] }
   function drawStatic() {
-    $('proc').innerHTML = D.process.map(function (p) { return '<li><b>' + esc(p.step) + '</b>. <span>' + esc(p.detail) + '</span> ' + tip(p.step, p.detail, String(p.source).split(' ; ')) + '</li>' }).join('')
+    $('proc').innerHTML = D.process.map(function (p) { return '<li><b>' + esc(p.step) + '</b>. <span>' + esc(p.detail) + '</span> ' + tip(p.step, p.detail, srcs(p.source), { asOf: p.asOf }) + '</li>' }).join('')
     $('common').innerHTML = D.common.map(function (c, i) {
       var on = !!S.schoolCheck['common:' + i]
-      return '<li><label><input type="checkbox" data-ck="common:' + i + '"' + (on ? ' checked' : '') + '><span><b>' + esc(c.item) + '</b><span class="rx-d">' + esc(c.detail) + '</span></span>' + tip(c.item, c.detail, String(c.source).split(' ; ')) + '</label></li>'
+      return '<li><label><input type="checkbox" data-ck="common:' + i + '"' + (on ? ' checked' : '') + '><span><b>' + esc(c.item) + '</b><span class="rx-d">' + esc(c.detail) + '</span></span>' + tip(c.item, c.detail, srcs(c.source), { asOf: c.asOf }) + '</label></li>'
     }).join('')
     $('open').innerHTML = D.open.map(function (q) { return '<li>' + esc(q) + '</li>' }).join('')
-    $('also').innerHTML = D.also.map(function (a) { return '<li><b>' + esc(a.name) + '</b>. <span>' + esc(a.why) + '</span></li>' }).join('')
+    $('also').innerHTML = D.also.map(function (a) { return '<li><b>' + esc(a.name) + '</b>. <span>' + esc(a.why) + '</span> ' + tip(a.name, a.why, srcs(a.source), { est: a.verified === false, asOf: a.asOf }) + '</li>' }).join('')
   }
 
   // ---------- detail sheet ----------
