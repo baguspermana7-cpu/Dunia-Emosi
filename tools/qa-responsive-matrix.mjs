@@ -24,11 +24,14 @@ const PROBE = () => {
   const vis = el => { const s = getComputedStyle(el); if (s.visibility === 'hidden' || s.display === 'none' || +s.opacity === 0) return false; const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && !el.closest('[hidden],[aria-hidden="true"],.sr-only,.visually-hidden,.u-vh') }
   // inside a sideways scroller (chip rows): off-screen is by design, the scroller itself is checked instead
   const inScroller = el => { for (let e = el.parentElement; e && e !== document.body; e = e.parentElement) if (/auto|scroll/.test(getComputedStyle(e).overflowX)) return true; return false }
+  // drawing inside an inline <svg> that clips (overflow hidden, the UA default): a zoomed view box puts shapes
+  // outside it by design; the <svg> element itself is still checked like any other box
+  const inClipSvg = el => { const svg = el.ownerSVGElement; if (!svg) return false; let root = svg; while (root.ownerSVGElement) root = root.ownerSVGElement; return /hidden|clip/.test(getComputedStyle(root).overflow) }
   const name = el => (el.id ? '#' + el.id : el.tagName.toLowerCase() + (el.className && typeof el.className === 'string' ? '.' + el.className.trim().split(/\s+/).slice(0, 2).join('.') : '')) + ' "' + (el.textContent || el.getAttribute('aria-label') || '').trim().slice(0, 24) + '"'
   for (const el of document.querySelectorAll('body *')) {
     if (!vis(el)) continue
     const s = getComputedStyle(el), r = el.getBoundingClientRect()
-    if (s.position !== 'fixed' && (r.left < -1 || r.right > W + 1) && !inScroller(el)) out.off.push(name(el) + ' x ' + Math.round(r.left) + '..' + Math.round(r.right))
+    if (s.position !== 'fixed' && (r.left < -1 || r.right > W + 1) && !inScroller(el) && !inClipSvg(el)) out.off.push(name(el) + ' x ' + Math.round(r.left) + '..' + Math.round(r.right))
     const hasText = [...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())
     if (hasText && /hidden|clip/.test(s.overflowX + s.overflow) && s.textOverflow !== 'ellipsis' && el.scrollWidth > el.clientWidth + 1) out.clip.push(name(el))
     if (hasText && /hidden|clip/.test(s.overflowY + s.overflow) && el.scrollHeight > el.clientHeight + 2 && !/auto|scroll/.test(s.overflowY) && s.webkitLineClamp === 'none') out.clip.push(name(el) + ' (height)')
