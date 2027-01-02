@@ -14,7 +14,7 @@
   var byId = {}
   D.scenarios.forEach(function (s, i) { s.idx = i; byId[s.id] = s; s.st = cumulate(s.steps) })
   var SIZE = { rb: { w: 10, h: 18, gaze: 34 }, rbf: { w: 10, h: 18, gaze: 34 }, road: { w: 16, h: 30, gaze: 50 } }
-  var OTHER = { car: { w: 1, h: 1 }, truck: { w: 1.25, h: 1.55 } }
+  var OTHER = { car: { w: 1, h: 1 }, truck: { w: 1.25, h: 1.55 }, amb: { w: 1.1, h: 1.25 }, bus: { w: 1.35, h: 2.5 } }
   var LOOK = { front: [0, 1], center: [16, 0.55], mirL: [-62, 0.8], mirR: [56, 0.8], shL: [-142, 0.9], shR: [142, 0.9], left: [-90, 1], right: [90, 1] }
 
   // every step carries the full state: keys a step leaves out keep the value of the step before
@@ -72,6 +72,8 @@
     ;[60, 74].forEach(function (r) { el('circle', { cx: 200, cy: 200, r: r, class: 'rd-dash rd-nofill' }, g) })
     el('circle', { cx: 200, cy: 200, r: 46, class: 'rd-island' }, g)
     ;['M204 290 L246 290', 'M154 110 L196 110', 'M290 154 L290 196', 'M110 204 L110 246'].forEach(function (d) { el('path', { d: d, class: 'rd-yield' }, g) })
+    // solid lane lines on the south approach: no lane change between y solid[0] and solid[1]
+    if (feat.solid) [218, 232].forEach(function (x) { el('path', { d: 'M' + x + ' ' + feat.solid[0] + ' L' + x + ' ' + feat.solid[1], class: 'rd-solid' }, g) })
     var bx = filter ? 266 : 250
     if (feat.board) { el('rect', { x: bx, y: feat.board - 6, width: 12, height: 12, rx: 2, class: 'rd-board' }, g); el('rect', { x: bx + 5, y: feat.board + 6, width: 2, height: 8, class: 'rd-post' }, g) }
   }
@@ -87,6 +89,19 @@
       el('rect', { x: 230, y: feat.bay[0], width: 28, height: feat.bay[1] - feat.bay[0], class: 'rd-asph' }, g)
       el('path', { d: 'M258 ' + feat.bay[0] + ' L258 ' + feat.bay[1], class: 'rd-kerb' }, g)
     }
+    // a building entrance crossing the pavement and the parking bay: no stopping in front of it
+    if (feat.drive) {
+      el('rect', { x: 230, y: feat.drive[0], width: 170, height: feat.drive[1] - feat.drive[0], class: 'rd-drive' }, g)
+      el('path', { d: 'M230 ' + feat.drive[0] + ' L258 ' + feat.drive[0] + ' M230 ' + feat.drive[1] + ' L258 ' + feat.drive[1], class: 'rd-kerb' }, g)
+    }
+    // a cross road with a STOP line for my direction at y = cross + 46 (my front must stay behind it)
+    if (feat.cross != null) {
+      el('rect', { x: 0, y: feat.cross - 40, width: 400, height: 80, class: 'rd-asph' }, g)
+      el('path', { d: 'M0 ' + feat.cross + ' L400 ' + feat.cross, class: 'rd-dash' }, g)
+      el('rect', { x: 146, y: feat.cross + 44, width: 84, height: 4, class: 'rd-stopline' }, g)
+      var tx = el('text', { x: 188, y: feat.cross + 66, class: 'rd-stoptxt', 'text-anchor': 'middle' }, g); tx.textContent = 'STOP'
+      el('path', { d: 'M236 ' + (feat.cross + 56) + ' l4 -4 h6 l4 4 v6 l-4 4 h-6 l-4 -4 Z', class: 'rd-stopsign' }, g)
+    }
     if (feat.hump != null) {
       el('rect', { x: 146, y: feat.hump - 4, width: 84, height: 8, class: 'rd-hump' }, g)
       el('path', { d: 'M146 ' + feat.hump + ' L230 ' + feat.hump, class: 'rd-hump-mark' }, g)
@@ -95,13 +110,13 @@
     if (feat.sign != null) { el('path', { d: 'M244 ' + (feat.sign - 7) + ' L252 ' + (feat.sign + 6) + ' L236 ' + (feat.sign + 6) + ' Z', class: 'rd-sign' }, g); el('rect', { x: 243, y: feat.sign + 6, width: 2, height: 8, class: 'rd-post' }, g) }
   }
 
-  function car(g, w, h, mine) {
+  function car(g, w, h, mine, ind) {
     var c = el('g', { class: mine ? 'rd-car rd-mine' : 'rd-car' }, g)
     if (mine) c.gaze = el('path', { class: 'rd-gaze', d: '' }, c)
     el('rect', { x: -w / 2, y: -h / 2, width: w, height: h, rx: w * 0.28, class: 'rd-body' }, c)
     el('rect', { x: -w / 2 + w * 0.14, y: -h / 2 + h * 0.2, width: w * 0.72, height: h * 0.2, rx: w * 0.1, class: 'rd-glass' }, c)
     el('rect', { x: -w / 2 + w * 0.16, y: h / 2 - h * 0.2, width: w * 0.68, height: h * 0.11, rx: w * 0.08, class: 'rd-glass' }, c)
-    if (!mine) return c
+    if (!mine && !ind) return c
     var r = w * 0.15
     c.ind = { L: [el('circle', { cx: -w / 2 + r, cy: -h / 2 + r, r: r, class: 'rd-ind' }, c), el('circle', { cx: -w / 2 + r, cy: h / 2 - r, r: r, class: 'rd-ind' }, c)],
       R: [el('circle', { cx: w / 2 - r, cy: -h / 2 + r, r: r, class: 'rd-ind' }, c), el('circle', { cx: w / 2 - r, cy: h / 2 - r, r: r, class: 'rd-ind' }, c)] }
@@ -210,9 +225,9 @@
         var q = pose(o.p, o.len, o.d(t)); q.w = o.w; q.h = o.h; q.k = o.o.k; q.on = on; return q
       }) }
   }
-  function gazePath(look) {
-    var L = LOOK[look] || LOOK.front, len = V.sz.gaze * L[1], half = 17 * Math.PI / 180, a = L[0] * Math.PI / 180
-    var x0 = V.car.dx, y0 = V.car.dy
+  function gazePath(look, sz, c) {
+    var L = LOOK[look] || LOOK.front, len = sz.gaze * L[1], half = 17 * Math.PI / 180, a = L[0] * Math.PI / 180
+    var x0 = c.dx, y0 = c.dy
     var p = function (ang) { return (x0 + Math.sin(ang) * len).toFixed(1) + ' ' + (y0 - Math.cos(ang) * len).toFixed(1) }
     return 'M' + x0.toFixed(1) + ' ' + y0.toFixed(1) + ' L' + p(a - half) + ' L' + p(a + half) + ' Z'
   }
@@ -224,7 +239,7 @@
     var W = S.zoom ? 400 / ZOOM : 400, clamp = function (v) { return Math.max(W / 2, Math.min(400 - W / 2, v)) }
     V.svg.setAttribute('viewBox', S.zoom ? (clamp(a.x) - W / 2).toFixed(1) + ' ' + (clamp(a.y) - W / 2).toFixed(1) + ' ' + W.toFixed(1) + ' ' + W.toFixed(1) : '0 0 400 400')
     V.car.setAttribute('transform', 'translate(' + a.x.toFixed(2) + ' ' + a.y.toFixed(2) + ') rotate(' + a.ang.toFixed(1) + ')')
-    V.car.gaze.setAttribute('d', gazePath(st.l))
+    V.car.gaze.setAttribute('d', gazePath(st.l, V.sz, V.car))
     ;['L', 'R'].forEach(function (k) { var on = st.s === k || st.s === 'H'; V.car.ind[k].forEach(function (n) { n.classList.toggle('is-on', on) }) })
     V.car.brk.forEach(function (n) { n.classList.toggle('is-on', !!st.b) })
     V.others.forEach(function (o, j) {
@@ -328,6 +343,8 @@
     else if (b.id === 'rd-quiz') { S.quiz = !S.quiz; b.setAttribute('aria-pressed', String(S.quiz)); S.asked = {}; S.right = 0; S.total = 0; hideQ(); S.pending = null }
   })
 
+  // shared drawing kit for reloc-road-vs.js (the side-by-side wrong/right view on the same page)
+  window.UAERoadKit = { el: el, curve: curve, cumulate: cumulate, pose: pose, car: car, gazePath: gazePath, sceneRb: sceneRb, sceneRoad: sceneRoad, links: links, esc: esc, SIZE: SIZE, OTHER: OTHER, GEARS: GEARS, RM: RM }
   build()
   load()
   // test seam for tools/qa-prd107-road.mjs: geometry and state at any time of any scenario, no timers involved

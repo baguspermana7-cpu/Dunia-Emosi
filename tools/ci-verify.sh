@@ -284,6 +284,8 @@ if [ "${CI_SMOKE:-}" = "1" ]; then
   run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd106-reloc.mjs
   echo "== Latihan tes jalan: 12 top-view scenarios obey mirror/shoulder/signal order, roundabout signals and give-way lines, no collisions, kerb gap <= 60 cm, quiz, mixed route, reduced motion (PRD-107)"
   run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd107-road.mjs
+  echo "== Salah vs benar: 8 confusing road-test situations side by side; the right side keeps each rule on the real geometry, the wrong side breaks it at its hit, 8 mutations caught by their own rule, 4 sizes, reduced motion (PRD-108)"
+  run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd108-road-vs.mjs
   echo "== Persiapan SIM: every answer, exam included, locks and shows right/wrong (icon + word) and the explanation; result lists all with a filter (PRD-65A)"
   run env QA_BASE="http://127.0.0.1:$port" node tools/qa-prd65-sim-feedback.mjs
   echo "== Persiapan SIM exam: mode chooser, sign question fits, tab bar hidden, map + flags, quit dialog with resume, 5-minute warning, auto-submit, result actions, low overlap between exams (PRD-65F)"
